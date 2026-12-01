@@ -176,9 +176,9 @@ fn beveled_zero_length_is_finite() {
     assert!(entrance_distance(1.0, -0.0).is_ok());
 }
 
-/// A bad argument is `InvalidInput` with that name, and `d` is checked first.
+/// A bad rounded-entrance argument is `InvalidInput`, and `d` is named before `rc`.
 #[test]
-fn rejects_bad_arguments() {
+fn rejects_bad_rounded() {
     assert!(named(entrance_rounded(f64::NAN, 0.1), "d"));
     assert!(named(entrance_rounded(f64::INFINITY, 0.1), "d"));
     assert!(named(entrance_rounded(f64::NEG_INFINITY, -1.0), "d"));
@@ -188,7 +188,11 @@ fn rejects_bad_arguments() {
     assert!(named(entrance_rounded(1.0, f64::INFINITY), "rc"));
     assert!(named(entrance_rounded(1.0, f64::NEG_INFINITY), "rc"));
     assert!(named(entrance_rounded(1.0, -0.1), "rc"));
+}
 
+/// A bad angled-entrance argument is `InvalidInput` named `angle` (0 and 91 included).
+#[test]
+fn rejects_bad_angled() {
     assert!(named(entrance_angled(0.0), "angle"));
     assert!(named(entrance_angled(91.0), "angle"));
     assert!(named(entrance_angled(f64::NAN), "angle"));
@@ -196,7 +200,11 @@ fn rejects_bad_arguments() {
     assert!(named(entrance_angled(f64::NEG_INFINITY), "angle"));
     assert!(named(entrance_angled(-1.0), "angle"));
     assert!(entrance_angled(f64::MIN_POSITIVE).is_ok());
+}
 
+/// A bad beveled-entrance argument is `InvalidInput`, in the order `d`, `l`, `angle`.
+#[test]
+fn rejects_bad_beveled() {
     assert!(named(entrance_beveled(f64::NAN, -1.0, -1.0), "d"));
     assert!(named(entrance_beveled(0.0, 0.0, 95.0), "d"));
     assert!(named(entrance_beveled(f64::INFINITY, 0.1, 10.0), "d"));
@@ -210,7 +218,11 @@ fn rejects_bad_arguments() {
     assert!(named(entrance_beveled(1.0, 0.1, f64::INFINITY), "angle"));
     assert!(entrance_beveled(1.0, 0.0, 0.0).is_ok());
     assert!(entrance_beveled(1.0, 0.0, 90.0).is_ok());
+}
 
+/// A bad re-entrant entrance argument is `InvalidInput`, and `d` is named before `t`.
+#[test]
+fn rejects_bad_distance() {
     assert!(named(entrance_distance(f64::NAN, -1.0), "d"));
     assert!(named(entrance_distance(f64::INFINITY, 0.1), "d"));
     assert!(named(entrance_distance(0.0, 0.1), "d"));
