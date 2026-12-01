@@ -77,7 +77,7 @@ fn given_result_callback_when_checked_then_errors_section_is_optional() {
 fn given_complete_docs_when_checked_then_ignore_nonitems_and_allow_attributes() {
     let output = check(
         "//! pub fn module_example() {}\n\
-         /* pub fn comment() {} */\n\
+         /* outer /* nested */ pub fn comment() {} */\n\
          const TEXT: &str = r###\"pub fn raw_string() {}\"###;\n\
          // pub fn line_comment() {}\n\
          pub(crate) fn internal() {}\n\
