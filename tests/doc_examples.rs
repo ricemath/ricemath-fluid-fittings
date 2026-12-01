@@ -95,3 +95,27 @@ fn package_and_repository_metadata_limits() {
     assert!((1..=20).contains(&list_len(value(metadata, "topics"))));
     assert!((10..=20).contains(&list_len(value(metadata, "search_phrases"))));
 }
+
+// Given four task guides, when their Rust blocks are read, then each matches a runnable test.
+#[test]
+fn guide_examples_match_executable_tests() {
+    let source = include_str!("doc_examples.rs");
+    for (page, test) in [
+        ("convert-valve-flow-coefficients", "convert_valve_flow_coefficients_block_1"),
+        ("pressure-drop-from-loss-coefficient", "pressure_drop_from_loss_coefficient_block_1"),
+        ("pipe-entrance-and-exit-loss-coefficients", "pipe_entrance_and_exit_loss_coefficients_block_1"),
+        ("expansion-and-contraction-loss-coefficients", "expansion_and_contraction_loss_coefficients_block_1"),
+    ] {
+        let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
+        let guide = std::fs::read_to_string(path).expect("task guide must exist");
+        assert_eq!(guide.matches("```rust\n").count(), 1, "{page}");
+        let example = guide.split_once("```rust\n")
+            .and_then(|(_, rest)| rest.split_once("```"))
+            .map(|(body, _)| body.trim());
+        let signature = format!("fn {test}() -> Result<(), ricemath_fluid_fittings::Error> {{\n");
+        let tested = source.split_once(&signature)
+            .and_then(|(_, rest)| rest.split_once("\n}"))
+            .map(|(body, _)| body.trim());
+        assert_eq!(example, tested, "{page} must match its executable test");
+    }
+}
