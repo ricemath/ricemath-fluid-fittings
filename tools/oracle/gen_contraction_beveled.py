@@ -1,11 +1,6 @@
-"""Write the data of contraction_beveled (tests/data/contraction_beveled{,_f32}.tsv).
+"""Write tests/data/contraction_beveled{,_f32}.tsv (run: <oracle python> -I this --date D).
 
-Run from the repository root with the Python of the oracle packages (mpmath, numpy, fluids):
-
-    nice -n 10 <oracle python> -I tools/oracle/gen_contraction_beveled.py --date YYYY-MM-DD
-
-Route O is mpmath at 60 digits of the method form. The float mirror (numpy scalars) of the
-method only sets the tolerance factor k. Route X is fluids (public function only).
+Route O is mpmath at 60 digits; a numpy float mirror only sets k; route X is fluids.
 """
 
 from __future__ import annotations
@@ -15,7 +10,6 @@ import itertools
 import math
 from pathlib import Path
 
-# The oracle packages exist only in the oracle environment, not where pyright checks this file.
 import fluids  # pyright: ignore[reportMissingImports]
 import fluids.fittings as ff  # pyright: ignore[reportMissingImports]
 import mpmath  # pyright: ignore[reportMissingImports]
@@ -97,16 +91,16 @@ def write(t: type, name: str, date: str) -> None:
     k = K_FLOOR
     while k < 4 * worst:
         k *= 2
-    made = (
-        f"# generator: tools/oracle/gen_contraction_beveled.py; date {date}; "
-        f"mpmath {mpmath.__version__}; numpy {np.__version__}; fluids {fluids.__version__}"
-    )
-    bound = (
-        f"# type: {t.__name__}; bound: |y - o| <= k * eps * |o|; k: the least power of two "
-        f">= 4 times the largest error of a float mirror (worst {worst:.2f}), at least 16"
-    )
-    routes = f"# o: mpmath at 60 digits; x: fluids where within {X_DROP} * |o| of o, else -"
-    lines = [made, bound, routes, COLUMNS]
+    versions = f"mpmath {mpmath.__version__}; numpy {np.__version__}; fluids {fluids.__version__}"
+    lines = [
+        f"# generator: tools/oracle/gen_contraction_beveled.py; date {date}; {versions}",
+        (
+            f"# type: {t.__name__}; bound: |y - o| <= k * eps * |o|; k: least power of two "
+            f">= 4 x float mirror error (worst {worst:.2f}), >= 16"
+        ),
+        f"# o: mpmath 60 digits; x: fluids where within {X_DROP} * |o|, else -",
+        COLUMNS,
+    ]
     for a, o, x in rows:
         fields = ["contraction_beveled", *(repr(v) for v in a), "-", repr(o), str(k)]
         lines.append("\t".join([*fields, "-" if x is None else repr(x)]))
