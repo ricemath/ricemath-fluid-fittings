@@ -1,11 +1,19 @@
 """Generate independent diffuser O/X data and numpy mirror bounds (version 1)."""
 
+from __future__ import annotations
+
 import argparse
 import platform
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import mpmath as mp
 import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+type Number = mp.mpf | np.float64 | np.float32
 
 try:
     import fluids
@@ -13,7 +21,8 @@ except ImportError:
     fluids = None
 
 
-def formula(name, a, cast, root):
+def formula(name: str, a: list[Number], cast: Callable[[str | int], Number],
+            root: Callable[[Number], Number]) -> Number:
     """Evaluate the stated formula with decimal constants in the selected arithmetic."""
     d1, d2, length, fd1, fd2 = a
     b = d1 / d2
@@ -31,7 +40,7 @@ def formula(name, a, cast, root):
             + cast("0.20") * fd2 * (length / d2) * b2 * b2)
 
 
-def cases():
+def cases() -> list[tuple[str, tuple[float, ...], str]]:
     """Return 24 curved rows, 12 reducer rows and eight named input errors."""
     curved, reducer = "diffuser_curved", "diffuser_pipe_reducer"
     rows = [(curved, (b, 1, b * t, 0, 0), "-")
@@ -48,7 +57,7 @@ def cases():
     return rows
 
 
-def generate(date, dtype):
+def generate(date: str, dtype: type[np.float64 | np.float32]) -> None:
     """Round inputs to the target type before computing the high precision oracle."""
     header = (f"# gen_diffuser_more.py version 1; date {date}; Python {platform.python_version()}; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; "
