@@ -48,12 +48,18 @@ fn given_result_when_checked_then_require_errors_only_for_return_type() {
     for heading in ["# Usage", "# Examples", "# See also"] {
         assert!(!output.contains(heading), "{output}");
     }
-    assert!(check(&format!("{docs}pub fn input(x: Result<(), ()>) {{}}"))
+    assert!(
+        check(&format!("{docs}pub fn input(x: Result<(), ()>) {{}}"))
+            .trim()
+            .is_empty()
+    );
+    assert!(
+        check(&format!(
+            "{docs}/// # Errors\npub fn ok() -> Result<(), ()> {{ Ok(()) }}"
+        ))
         .trim()
-        .is_empty());
-    assert!(check(&format!("{docs}/// # Errors\npub fn ok() -> Result<(), ()> {{ Ok(()) }}"))
-        .trim()
-        .is_empty());
+        .is_empty()
+    );
 }
 
 #[test]
@@ -90,4 +96,28 @@ fn given_crate_when_checker_runs_then_all_public_functions_pass() {
         .output()
         .expect("run checker on crate");
     assert!(output.status.success(), "{:?}", output);
+}
+
+#[test]
+fn given_nested_source_missing_docs_when_main_runs_then_exit_one_with_location() {
+    let output = Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            "import pathlib, runpy, tempfile; \
+             main = runpy.run_path('tools/lint/check_fn_docs.py')['main']; \
+             directory = tempfile.TemporaryDirectory(); root = pathlib.Path(directory.name); \
+             src = root / 'src' / 'nested'; src.mkdir(parents=True); \
+             (src / 'missing.rs').write_text('pub fn missing() {}\\n'); \
+             main.__globals__['ROOT'] = root; raise SystemExit(main())",
+        ])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("run checker on nested source");
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let diagnostic = String::from_utf8(output.stdout).expect("UTF-8 diagnostic");
+    assert!(diagnostic.contains("src/nested/missing.rs:1: missing:"));
+    for heading in ["# Usage", "# Examples", "# See also"] {
+        assert!(diagnostic.contains(heading), "{diagnostic}");
+    }
 }
