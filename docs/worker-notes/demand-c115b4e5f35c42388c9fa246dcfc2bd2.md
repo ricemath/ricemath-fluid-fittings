@@ -6,3 +6,4 @@ The seed already holds the signatures, input rules, fixture rows and the replay 
 
 Next: write `tests/entrance.rs` (replay counts and route P), then the functions, then `tools/gate.sh`.
 - 2026-12-01T06:57:47Z launcher: no commit for 60 s; 420 s elapsed. Files changed so far: docs/worker-notes/demand-c115b4e5f35c42388c9fa246dcfc2bd2.md.
+- 2026-12-01T06:58:47Z launcher: no commit for 60 s; 480 s elapsed. Files changed so far: docs/worker-notes/demand-c115b4e5f35c42388c9fa246dcfc2bd2.md.
