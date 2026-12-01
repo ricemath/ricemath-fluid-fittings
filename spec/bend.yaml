@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: bend
 module: bend
-status: planned
+status: implemented
 row: BENDS-ROUNDED-AND-MITER
 functions: [bend_rounded, bend_miter]
 signatures: |
