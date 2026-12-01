@@ -2,8 +2,7 @@
 //! radius nozzle and the venturi nozzle, and the expansibility factor of a nozzle.
 //!
 //! Status: implemented. Row `NOZZLES-ISO-5167-3` writes this module and its test file
-//! `tests/nozzle.rs`, and sets `status: implemented` in the spec file named below. Nothing
-//! else is in this file yet.
+//! `tests/nozzle.rs`, and sets `status: implemented` in the spec file named below.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes). `d` (pipe) and `d_o` (throat) in one length
@@ -149,9 +148,9 @@ pub fn venturi_nozzle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
 /// eps = sqrt( (kappa g / (kappa - 1)) * ((1 - beta^4) / (1 - beta^4 g)) * (w / u) )
 /// ```
 ///
-/// `w / u` is the stable form of `(1 - (p2/p1)^((kappa-1)/kappa)) / (1 - p2/p1)`. `1 -
-/// beta^4` comes from `Ratio::one_minus_pow(4)`. Pressures are in any one pressure unit. `kappa` is
-/// the isentropic exponent.
+/// `w / u` is the stable form of `(1 - (p2/p1)^((kappa-1)/kappa)) / (1 - p2/p1)`.
+/// `1 - beta^4` comes from `Ratio::one_minus_pow(4)`. Pressures are in any one pressure
+/// unit. `kappa` is the isentropic exponent.
 ///
 /// Checked in signature order: `d` and `d_o` each finite and `> 0` with `d_o < d`; `p1` and
 /// `p2` finite and `> 0` with `p2 <= p1`; `kappa` finite and `> 1`.
