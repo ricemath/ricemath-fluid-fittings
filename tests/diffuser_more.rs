@@ -10,10 +10,11 @@ fn replay<T: Float>(text: &str) {
         let name = fields.next().unwrap();
         let mut next = || T::from_f64(fields.next().unwrap().parse().unwrap());
         let [d1, d2, l, fd1, fd2] = core::array::from_fn(|_| next());
-        let result = match name {
-            "diffuser_curved" => diffuser_curved(d1, d2, l),
-            "diffuser_pipe_reducer" => diffuser_pipe_reducer(d1, d2, l, fd1, fd2),
-            _ => unreachable!("unknown function {name}"),
+        let result = if name == "diffuser_curved" {
+            diffuser_curved(d1, d2, l)
+        } else {
+            assert_eq!(name, "diffuser_pipe_reducer");
+            diffuser_pipe_reducer(d1, d2, l, fd1, fd2)
         };
         let error = fields.next().unwrap();
         if error == "-" {
