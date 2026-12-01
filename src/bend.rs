@@ -1,8 +1,7 @@
 //! Pipe bends: the smooth (rounded) bend and the miter bend.
 //!
-//! Status: planned. Row `BENDS-ROUNDED-AND-MITER` writes this module and its test file
-//! `tests/bend.rs`, and sets `status: implemented` in the spec file named below. Nothing else
-//! is in this file yet.
+//! Status: implemented. Row `BENDS-ROUNDED-AND-MITER` writes this module and its test file
+//! `tests/bend.rs`, and sets `status: implemented` in the spec file named below.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes). Each `K` is referred to the velocity in the
@@ -32,3 +31,120 @@
 //!     (the exponent 4 a / pi is computed as angle / 45)
 //! bend_miter:    s = sin(angle * pi / 360);  K = 0.42 s + 2.56 s^3   (s^3 = s * s * s)
 //! ```
+
+use crate::error::{Error, check_non_negative, check_positive, value};
+use crate::float::Float;
+
+/// `angle` in degrees is finite and in `(0, 180]`.
+fn check_bend_angle<T: Float>(angle: T) -> Result<(), Error> {
+    if angle.is_finite() && angle > T::ZERO && angle <= T::from_f64(180.0) {
+        Ok(())
+    } else {
+        Err(Error::InvalidInput {
+            name: "angle",
+            reason: "must be finite, greater than 0 and at most 180",
+        })
+    }
+}
+
+/// The loss coefficient of a smooth (rounded) bend, referred to the velocity in the pipe.
+///
+/// ```text
+/// r = rc / d
+/// a = angle * pi / 180
+/// s = sin(a / 2)
+/// K = fd * a * r + (0.10 + 2.4 * fd) * s + 6.6 * fd * (sqrt(s) + s) / r^(angle / 45)
+/// ```
+///
+/// The exponent `angle / 45` is `4 a / pi` with fewer rounding steps. Lengths are in any one
+/// unit; `angle` is in degrees; `fd` is the Darcy friction factor.
+///
+/// Checked first, in signature order: `d` and `rc` finite and greater than 0; `angle` finite
+/// and `0 < angle <= 180`; `fd` finite and at least 0.
+///
+/// The stated validity range of the correlation is missing (the book was not read; see
+/// `range_note` in `spec/bend.yaml`). It is documented and not checked (design point G4 of
+/// `PLAN.md`).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`d`, then `rc`, then `angle`, then `fd`) when an argument fails
+/// its rule; [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// With `fd = 0` the loss is `0.10 * sin(angle * pi / 360)`:
+///
+/// ```
+/// use ricemath_fluid_fittings::bend::bend_rounded;
+/// let k = bend_rounded(1.0_f64, 1.5, 90.0, 0.0).unwrap();
+/// assert!((k - 0.070_710_678_118_654_75).abs() < 1e-15);
+/// ```
+pub fn bend_rounded<T: Float>(d: T, rc: T, angle: T, fd: T) -> Result<T, Error> {
+    check_positive("d", d)?;
+    check_positive("rc", rc)?;
+    check_bend_angle(angle)?;
+    check_non_negative("fd", fd)?;
+    let r = rc / d;
+    let a = angle * T::PI / T::from_f64(180.0);
+    let s = (a / T::from_f64(2.0)).sin();
+    value(
+        fd * a * r
+            + (T::from_f64(0.10) + T::from_f64(2.4) * fd) * s
+            + T::from_f64(6.6) * fd * (s.sqrt() + s) / r.powf(angle / T::from_f64(45.0)),
+    )
+}
+
+/// The loss coefficient of a miter bend, referred to the velocity in the pipe.
+///
+/// ```text
+/// s = sin(angle * pi / 360)
+/// K = 0.42 * s + 2.56 * (s * s * s)
+/// ```
+///
+/// `angle` is in degrees. Checked first: `angle` is finite and `0 < angle <= 180`.
+///
+/// The stated validity range of the correlation is missing (the book was not read; see
+/// `range_note` in `spec/bend.yaml`). It is documented and not checked (design point G4 of
+/// `PLAN.md`).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`angle`) when `angle` is not finite or not in `(0, 180]`;
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::bend::bend_miter;
+/// let k = bend_miter(90.0_f64).unwrap();
+/// assert!((k - 1.202_081_5).abs() <= 1e-7 * 1.202_081_5);
+/// ```
+pub fn bend_miter<T: Float>(angle: T) -> Result<T, Error> {
+    check_bend_angle(angle)?;
+    let s = (angle * T::PI / T::from_f64(360.0)).sin();
+    value(T::from_f64(0.42) * s + T::from_f64(2.56) * (s * s * s))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::check_bend_angle;
+    use crate::error::Error;
+    use crate::float::Float;
+
+    #[test]
+    fn angle_is_open_at_zero_and_closed_at_180() {
+        assert_eq!(check_bend_angle(180.0_f64), Ok(()));
+        assert_eq!(check_bend_angle(<f32 as Float>::from_f64(1.0)), Ok(()));
+        assert!(matches!(
+            check_bend_angle(0.0_f64),
+            Err(Error::InvalidInput { name: "angle", .. })
+        ));
+        assert!(matches!(
+            check_bend_angle(<f32 as Float>::from_f64(181.0)),
+            Err(Error::InvalidInput { name: "angle", .. })
+        ));
+        assert!(check_bend_angle(f64::NAN).is_err());
+        assert!(check_bend_angle(f32::INFINITY).is_err());
+    }
+}

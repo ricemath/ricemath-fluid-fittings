@@ -65,7 +65,10 @@ fn rises_with_angle() {
             rounded > prev_rounded,
             "rounded {angle}: {prev_rounded} then {rounded}"
         );
-        assert!(miter > prev_miter, "miter {angle}: {prev_miter} then {miter}");
+        assert!(
+            miter > prev_miter,
+            "miter {angle}: {prev_miter} then {miter}"
+        );
         prev_rounded = rounded;
         prev_miter = miter;
     }
