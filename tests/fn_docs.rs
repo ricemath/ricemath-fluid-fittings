@@ -62,6 +62,18 @@ fn given_result_when_checked_then_require_errors_only_for_return_type() {
 }
 
 #[test]
+fn given_result_callback_when_checked_then_errors_section_is_optional() {
+    assert_eq!(
+        check(
+            "/// # Usage\n/// # Examples\n/// # See also\n\
+             pub fn callback<F: Fn() -> Result<(), ()>>(f: F) -> bool { true }"
+        )
+        .trim(),
+        ""
+    );
+}
+
+#[test]
 fn given_complete_docs_when_checked_then_ignore_nonitems_and_allow_attributes() {
     let output = check(
         "//! pub fn module_example() {}\n\
