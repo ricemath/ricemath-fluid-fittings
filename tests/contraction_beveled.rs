@@ -1,7 +1,60 @@
-//! Tests of the beveled contraction: route P properties and input checks.
+//! Tests of the beveled contraction: replay of the rows of `tests/data/` (routes O and X),
+//! route P properties and input checks.
 
-use ricemath_fluid_fittings::Error;
 use ricemath_fluid_fittings::contraction::{contraction_beveled, contraction_sudden};
+use ricemath_fluid_fittings::{Error, Float};
+
+const DATA: &str = include_str!("data/contraction_beveled.tsv");
+const DATA_F32: &str = include_str!("data/contraction_beveled_f32.tsv");
+
+fn number(field: &str) -> f64 {
+    field.parse().unwrap()
+}
+
+/// Checks every row; returns the numbers of value rows, error rows and route X values.
+fn replay<T: Float>(data: &str) -> (usize, usize, usize) {
+    let (mut values, mut errors, mut crosses) = (0, 0, 0);
+    let eps = T::EPSILON.to_f64();
+    let rows = data.lines().filter(|l| l.starts_with("contraction_beveled\t"));
+    for line in rows {
+        let f: Vec<&str> = line.split('\t').collect();
+        let a: Vec<T> = f[1..5].iter().map(|v| T::from_f64(number(v))).collect();
+        let result = contraction_beveled(a[0], a[1], a[2], a[3]);
+        if let Some(expected) = f[5].strip_prefix("InvalidInput:") {
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected),
+                "{line}: {result:?}"
+            );
+            errors += 1;
+            continue;
+        }
+        let y = result.unwrap().to_f64();
+        let o = number(f[6]);
+        let bound = number(f[7]) * eps * o.abs();
+        assert!((y - o).abs() <= bound, "{line}: {y}");
+        values += 1;
+        if f[8] != "-" {
+            let x = number(f[8]);
+            assert!((x - o).abs() <= 1e-9 * o.abs(), "{line}: x");
+            assert!((y - x).abs() <= bound + (x - o).abs(), "{line}: {y}");
+            crosses += 1;
+        }
+    }
+    (values, errors, crosses)
+}
+
+#[test]
+fn replay_f64() {
+    let (values, errors, crosses) = replay::<f64>(DATA);
+    assert_eq!((values, errors), (48, 6));
+    assert!(crosses > 0);
+}
+
+#[test]
+fn replay_f32() {
+    let (values, errors, _) = replay::<f32>(DATA_F32);
+    assert_eq!((values, errors), (48, 6));
+}
 
 /// Relative bound: `|a - b| <= k * eps * |b|`.
 fn close(a: f64, b: f64, k: f64) -> bool {
