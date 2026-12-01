@@ -205,20 +205,14 @@ pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
 
 /// The loss coefficient of a beveled orifice entrance from a reservoir.
 ///
-/// `K` is referred to the velocity in the orifice of diameter `d_o`, entering a pipe
-/// of diameter `d`. With `b = d_o/d`, `t = l/d_o`, and `g = angle/90`:
-///
-/// ```text
-/// cb = (1 - g) g^(1/(1+t))
-/// lam = 1 + 0.622 (1 - cb t^((1 - t^0.25)/2))
-/// K = 0.0696 (1 - cb t) lam^2 + (lam - b^2)^2
-/// ```
-///
+/// `K` uses the velocity in `d_o`, entering a pipe of diameter `d`.
+/// With `b = d_o/d`, `t = l/d_o`, and `g = angle/90`, the method is:
+/// `cb = (1-g) g^(1/(1+t))`, `lam = 1 + 0.622 (1-cb t^((1-t^0.25)/2))`,
+/// `K = 0.0696 (1-cb t) lam^2 + (lam-b^2)^2`.
 /// Powers use [`Float::powf`], including `0^p = 0` for positive `p`.
-/// The Rennels and Hudson correlation is recalled, with no source text read;
-/// see `spec/entrance_orifice.yaml`. The recalled validity range is turbulent flow
-/// above about ten thousand Reynolds number, and is not checked. The stated range
-/// and error against measurements are missing.
+/// Rennels and Hudson, recalled without reading the source; see `spec/entrance_orifice.yaml`.
+/// The recalled turbulent range (Re above about 1e4) is not checked;
+/// the stated range and measurement error are missing.
 ///
 /// # Errors
 ///
