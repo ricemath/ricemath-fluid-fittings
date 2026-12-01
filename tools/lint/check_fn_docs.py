@@ -67,6 +67,27 @@ def headings(docs: list[str]) -> set[str]:
     return found
 
 
+def returns_result(signature: str) -> bool:
+    """Recognize a Result return type after generics and balanced parameters."""
+    angles = 0
+    parentheses = 0
+    for token in re.finditer(r"->|[<>()]", signature):
+        char = token.group()
+        if parentheses:
+            parentheses += (char == "(") - (char == ")")
+            if not parentheses:
+                return bool(
+                    re.match(r"\s*->\s*(?:\w+\s*::\s*)*Result\s*<", signature[token.end() :])
+                )
+        elif char == "<":
+            angles += 1
+        elif char == ">":
+            angles -= 1
+        elif char == "(" and not angles:
+            parentheses = 1
+    return False
+
+
 def check_source(text: str) -> Iterator[tuple[int, str, list[str]]]:
     """Yield function line, name, and missing sections for a Rust source string."""
     code = mask_noncode(text)
@@ -83,8 +104,7 @@ def check_source(text: str) -> Iterator[tuple[int, str, list[str]]]:
                 docs.append(original[3:])
         required = ["# Usage", "# Examples", "# See also"]
         signature = re.split(r"[{};]", code[match.end() :], maxsplit=1)[0]
-        returned = signature.split("->", 1)
-        if len(returned) == 2 and re.search(r"\bResult\s*<", returned[1].split("where", 1)[0]):
+        if returns_result(signature):
             required.append("# Errors")
         present = headings(docs)
         missing = [section for section in required if section not in present]
