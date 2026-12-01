@@ -15,15 +15,10 @@ if TYPE_CHECKING:
     from typing import Any
 
 mp = import_module("mpmath")
+fluids = import_module("fluids")
 
 # The oracle and mirror share arithmetic across dynamically loaded mpmath and numpy.
 type Number = Any
-
-try:
-    fluids = import_module("fluids")
-except ImportError:
-    fluids = None
-
 
 def formula(name: str, a: list[Number], cast: Callable[[str | int], Number],
             root: Callable[[Number], Number]) -> Number:
@@ -65,7 +60,7 @@ def generate(date: str, dtype: type[np.float64 | np.float32]) -> None:
     """Round inputs to the target type before computing the high precision oracle."""
     header = (f"# gen_diffuser_more.py version 1; date {date}; Python {platform.python_version()}; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; "
-              f"fluids {fluids.__version__ if fluids else 'unavailable (X not run)'}\n"
+              f"fluids {fluids.__version__}\n"
               "# O: mpmath 60 digits; k: least power of 2 >= 4x mirror error, >= 16; "
               "bound: |y-o| <= k eps |o|; X: |x-o| <= 1e-9 |o|; - means unavailable\n"
               "# function\ta1\ta2\ta3\ta4\ta5\terror\to\tk\tx\n")
@@ -80,11 +75,10 @@ def generate(date: str, dtype: type[np.float64 | np.float32]) -> None:
             while k < 4 * units:
                 k *= 2
             oracle = mp.nstr(o, 65)
-            if fluids:
-                fn = getattr(fluids, name)
-                ref = fn(*[float(v) for v in a[:3 if name == "diffuser_curved" else 5]])
-                if abs(mp.mpf(ref) - o) <= mp.mpf("1e-9") * abs(o):
-                    x = repr(ref)
+            fn = getattr(fluids, name)
+            ref = fn(*[float(v) for v in a[:3 if name == "diffuser_curved" else 5]])
+            if abs(mp.mpf(ref) - o) <= mp.mpf("1e-9") * abs(o):
+                x = repr(ref)
         lines.append("\t".join([name, *[repr(float(v)) for v in a], error, oracle, str(k), x]))
     suffix = "_f32" if dtype == np.float32 else ""
     path = Path(__file__).resolve().parents[2] / "tests" / "data" / f"diffuser_more{suffix}.tsv"
@@ -95,10 +89,7 @@ def generate(date: str, dtype: type[np.float64 | np.float32]) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    parser.add_argument("--allow-missing-x", action="store_true")
     options = parser.parse_args()
-    if fluids is None and not options.allow_missing_x:
-        parser.error("fluids is required for route X; --allow-missing-x generates O only")
     with mp.workdps(60):
         for target in (np.float64, np.float32):
             generate(options.date, target)
