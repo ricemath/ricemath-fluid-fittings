@@ -6,6 +6,11 @@
 //! before f32. `worst` is the largest route O error in units of `eps * scale`. The replay
 //! panics on a failed row, so a written report means that every row passed.
 
+#[expect(
+    clippy::panic,
+    clippy::indexing_slicing,
+    reason = "the test helper is written for tests and panics on a failed row"
+)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
@@ -41,6 +46,10 @@ macro_rules! entry {
 
 /// The lines of the report: the modules `basis`, `bend`, `contraction`, `diffuser`,
 /// `entrance` and `expansion`.
+#[expect(
+    clippy::indexing_slicing,
+    reason = "the closures of the test files, the fixture row gives the arguments"
+)]
 fn fittings(out: &mut Vec<String>) {
     entry!(out, "change_k_basis", |a| change_k_basis(a[0], a[1], a[2]));
     entry!(out, "pressure_drop", |a| pressure_drop(a[0], a[1], a[2]));
@@ -75,6 +84,10 @@ fn fittings(out: &mut Vec<String>) {
 }
 
 /// The lines of the report: the modules `flow`, `nozzle`, `orifice` and `valve`.
+#[expect(
+    clippy::indexing_slicing,
+    reason = "the closures of the test files, the fixture row gives the arguments"
+)]
 fn meters_and_valves(out: &mut Vec<String>) {
     entry!(out, "mass_flow", |a| {
         let meter = common::meter(a[0].to_f64());
