@@ -45,7 +45,7 @@ fn replay_f32() {
 
 fn properties<T: Float>() {
     let c = T::from_f64;
-    for b in [0.5, 1.0] {
+    for b in [0.5_f64, 1.0] {
         let expected = 0.0696 * 1.622_f64.powi(2) + (1.622 - b * b).powi(2);
         for angle in [0.0, 15.0, 30.0, 45.0, 60.0, 90.0] {
             for t in [0.0, 0.02, 0.06, 0.2, 0.6] {
