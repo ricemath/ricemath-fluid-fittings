@@ -25,7 +25,7 @@ fn check(source: &str) -> String {
         .write_all(source.as_bytes())
         .expect("write source");
     let output = child.wait_with_output().expect("checker completed");
-    assert!(output.status.success(), "{:?}", output);
+    assert!(output.status.success(), "{output:?}");
     String::from_utf8(output.stdout).expect("UTF-8 diagnostics")
 }
 
@@ -48,17 +48,16 @@ fn given_result_when_checked_then_require_errors_only_for_return_type() {
     for heading in ["# Usage", "# Examples", "# See also"] {
         assert!(!output.contains(heading), "{output}");
     }
-    assert!(
-        check(&format!("{docs}pub fn input(x: Result<(), ()>) {{}}"))
-            .trim()
-            .is_empty()
+    assert_eq!(
+        check(&format!("{docs}pub fn input(x: Result<(), ()>) {{}}")).trim(),
+        ""
     );
-    assert!(
+    assert_eq!(
         check(&format!(
             "{docs}/// # Errors\npub fn ok() -> Result<(), ()> {{ Ok(()) }}"
         ))
-        .trim()
-        .is_empty()
+        .trim(),
+        ""
     );
 }
 
@@ -95,7 +94,7 @@ fn given_crate_when_checker_runs_then_all_public_functions_pass() {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("run checker on crate");
-    assert!(output.status.success(), "{:?}", output);
+    assert!(output.status.success(), "{output:?}");
 }
 
 #[test]
