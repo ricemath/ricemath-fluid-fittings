@@ -40,7 +40,7 @@
 //!
 //! Above 60 degrees the friction term is not part of the correlation.
 
-use crate::error::{Error, check_non_negative, ratio, value};
+use crate::error::{Error, check_non_negative, check_positive, ratio, value};
 use crate::float::Float;
 
 /// The full cone angle, in degrees: finite and in `(0, 180]`.
@@ -146,4 +146,69 @@ pub fn diffuser_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Er
         g * e
     };
     value(k)
+}
+
+/// Curved-wall diffuser loss coefficient, referred to the velocity in `d1`.
+///
+/// Lengths use one common unit; the ratio difference avoids cancellation.
+/// Formula and unchecked validity limits: `spec/diffuser_more.yaml` (book not read).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid diameters (`0 < d1 <= d2`) or `l < 0`,
+/// including nonfinite inputs, in signature order. [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::diffuser::diffuser_curved;
+/// assert_eq!(diffuser_curved(1.0_f64, 1.0, 0.5), Ok(0.0));
+/// ```
+pub fn diffuser_curved<T: Float>(d1: T, d2: T, l: T) -> Result<T, Error> {
+    let r = ratio("d1", d1, "d2", d2)?;
+    check_non_negative("l", l)?;
+    let t = l / d1;
+    let t2 = t * t;
+    let phi = T::from_f64(1.01) - T::from_f64(0.624) * t + T::from_f64(0.30) * t2
+        - T::from_f64(0.074) * t2 * t
+        + T::from_f64(0.0070) * t2 * t2;
+    let om2 = r.one_minus_pow(2);
+    value(phi * (T::from_f64(1.43) - T::from_f64(1.3) * r.beta * r.beta) * om2 * om2)
+}
+
+/// Pipe reducer expansion loss coefficient, referred to the velocity in `d1`.
+///
+/// Lengths use one common unit; `fd1` and `fd2` are Darcy friction factors.
+/// Formula and unchecked validity limits: `spec/diffuser_more.yaml` (book not read).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid diameters (`0 < d1 < d2`), `l <= 0`, or negative
+/// friction factors, including nonfinite inputs, in signature order.
+/// [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::diffuser::diffuser_pipe_reducer;
+/// assert_eq!(diffuser_pipe_reducer(0.5_f32, 1.0, 0.5, 0.0, 0.0), Ok(0.0));
+/// ```
+pub fn diffuser_pipe_reducer<T: Float>(d1: T, d2: T, l: T, fd1: T, fd2: T) -> Result<T, Error> {
+    let r = ratio("d1", d1, "d2", d2)?;
+    if d1 == d2 {
+        return Err(Error::InvalidInput {
+            name: "d1",
+            reason: "must be smaller than the other diameter",
+        });
+    }
+    check_positive("l", l)?;
+    check_non_negative("fd1", fd1)?;
+    check_non_negative("fd2", fd2)?;
+    let z = (d2 - d1) / (T::from_f64(1.2) * l);
+    let b2 = r.beta * r.beta;
+    value(
+        T::from_f64(0.20) * fd1 * l / d1
+            + fd1 * T::from_f64(1.2) * l * (T::ONE + z * z).sqrt() / (T::from_f64(8.0) * d2)
+            + T::from_f64(0.20) * fd2 * (l / d2) * b2 * b2,
+    )
 }
