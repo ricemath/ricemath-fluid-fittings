@@ -120,8 +120,9 @@ pub fn entrance_sharp<T: Float>() -> T {
 ///
 /// ```
 /// use ricemath_fluid_fittings::entrance_rounded;
-/// let k = entrance_rounded(0.1_f64, 0.2).unwrap();
-/// assert_eq!(k, 0.03);
+/// let k = entrance_rounded(0.1_f64, 0.1).unwrap();
+/// let expected = 0.0696 * (1.0 - 0.569);
+/// assert!((k - expected).abs() <= 32.0 * f64::EPSILON * expected);
 /// ```
 ///
 /// # See also
@@ -229,8 +230,10 @@ pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error> {
 ///
 /// ```
 /// use ricemath_fluid_fittings::entrance_beveled;
-/// let k = entrance_beveled(0.1_f64, 0.0, 45.0).unwrap();
-/// let expected = 0.0696 * (1.0_f64 + 0.622).powi(2) + 0.622_f64.powi(2);
+/// let k = entrance_beveled(0.1_f64, 0.1, 45.0).unwrap();
+/// let cb = 0.5 * 0.5_f64.sqrt();
+/// let l1 = 0.622 * (1.0 - 1.5 * cb);
+/// let expected = 0.0696 * (1.0 - cb) * (1.0 + l1).powi(2) + l1 * l1;
 /// assert!((k - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
@@ -289,7 +292,7 @@ pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
 ///
 /// ```
 /// use ricemath_fluid_fittings::entrance_distance;
-/// assert_eq!(entrance_distance(0.1_f64, 0.0), Ok(1.12));
+/// assert_eq!(entrance_distance(0.1_f64, 0.01), Ok(0.57));
 /// ```
 ///
 /// # See also
