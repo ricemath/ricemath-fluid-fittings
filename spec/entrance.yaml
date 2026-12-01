@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: entrance
 module: entrance
-status: planned
+status: implemented
 row: ENTRANCES-AND-EXIT
 functions: [entrance_sharp, entrance_rounded, entrance_angled, entrance_beveled, entrance_distance, exit_normal]
 signatures: |

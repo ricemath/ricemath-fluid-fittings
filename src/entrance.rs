@@ -1,11 +1,10 @@
 //! Pipe entrances (from a large reservoir into a pipe) and the pipe exit.
 //!
-//! Status: planned. Row `ENTRANCES-AND-EXIT` writes this module and its test file
-//! `tests/entrance.rs`, and sets `status: implemented` in the spec file named below.
-//! Nothing else is in this file yet.
+//! Status: implemented. Row `ENTRANCES-AND-EXIT`. Spec: `spec/entrance.yaml`.
+//! The functions below keep the signatures, the input rules and the method of this doc.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes). Each `K` is referred to the velocity in the
+//! Functions (each signature is exact; the spec file holds the formula, the input rules, the
+//! citations and the routes). Each `K` is referred to the velocity in the
 //! pipe. Angles are in degrees; lengths in any one unit.
 //!
 //! ```text
