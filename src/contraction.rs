@@ -49,10 +49,6 @@
 use crate::error::{Error, Ratio, check_non_negative, ratio, value};
 use crate::float::Float;
 
-/// The stated range of these correlations is missing (the book was not read) and is not
-/// checked. Design point G4 of `PLAN.md`: only the domain in the input rules is checked.
-const RANGE_NOTE: &str = "The stated validity range of the correlation is missing (the book was not read) and is not checked (design point G4 of `PLAN.md`).";
-
 /// `m = 0.215 (1 - b^2) + 0.785 (1 - b^5)` and `1 - b^5`, both from [`Ratio::one_minus_pow`].
 fn poly_m<T: Float>(ratios: Ratio<T>) -> (T, T) {
     let one_minus_square = ratios.one_minus_pow(2);

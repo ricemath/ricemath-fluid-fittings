@@ -65,8 +65,8 @@ fn close(a: f64, b: f64, k: f64) -> bool {
 #[test]
 fn equal_diameters_are_zero() {
     assert_eq!(contraction_sudden(1.0_f64, 1.0).unwrap().to_bits(), 0);
-    assert_eq!(contraction_rounded(2.5, 2.5, 0.0).unwrap().to_bits(), 0);
-    assert_eq!(contraction_rounded(2.5, 2.5, 2.5).unwrap().to_bits(), 0);
+    assert_eq!(contraction_rounded(2.5_f64, 2.5, 0.0).unwrap().to_bits(), 0);
+    assert_eq!(contraction_rounded(2.5_f64, 2.5, 2.5).unwrap().to_bits(), 0);
     for fd in [0.0_f64, 0.02, 1.0, 100.0] {
         assert_eq!(
             contraction_conical(1.0, 1.0, 30.0, fd).unwrap().to_bits(),
