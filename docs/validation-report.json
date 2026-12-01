@@ -1,5 +1,5 @@
 [
-  {"name": "change_k_basis", "type": "f64", "rows": 62, "error_rows": 14, "x_rows": 48, "worst": 1.048e0},
+  {"name": "change_k_basis", "type": "f64", "rows": 62, "error_rows": 14, "x_rows": 48, "worst": 1.049e0},
   {"name": "change_k_basis", "type": "f32", "rows": 62, "error_rows": 14, "x_rows": 48, "worst": 1.286e0},
   {"name": "pressure_drop", "type": "f64", "rows": 36, "error_rows": 12, "x_rows": 24, "worst": 5.487e-1},
   {"name": "pressure_drop", "type": "f32", "rows": 36, "error_rows": 12, "x_rows": 24, "worst": 3.958e-1},
