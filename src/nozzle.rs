@@ -1,7 +1,7 @@
 //! The nozzles of ISO 5167-3: the discharge coefficients of the ISA 1932 nozzle, the long
 //! radius nozzle and the venturi nozzle, and the expansibility factor of a nozzle.
 //!
-//! Status: planned. Row `NOZZLES-ISO-5167-3` writes this module and its test file
+//! Status: implemented. Row `NOZZLES-ISO-5167-3` writes this module and its test file
 //! `tests/nozzle.rs`, and sets `status: implemented` in the spec file named below. Nothing
 //! else is in this file yet.
 //!
