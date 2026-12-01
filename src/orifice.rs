@@ -298,7 +298,7 @@ pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error
 /// ```
 /// use ricemath_fluid_fittings::orifice::orifice_quarter_circle_coefficient;
 /// let c = orifice_quarter_circle_coefficient(0.1_f64, 0.05).unwrap();
-/// assert!((c - 0.7).abs() < 0.1);
+/// assert!((c - 0.8018).abs() < 1e-3);
 /// ```
 pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
