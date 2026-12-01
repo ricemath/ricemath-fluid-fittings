@@ -85,22 +85,26 @@ fn reader_harris<T: Float>(d: T, plate: Ratio<T>, re_d: T, taps: Taps) -> T {
     let m2 = T::TWO * downstream / plate.one_minus;
     let mut total =
         T::from_f64(0.5961) + T::from_f64(0.0261) * square - T::from_f64(0.216) * eighth;
-    total += T::from_f64(0.000_521) * (T::from_f64(1e6) * beta / re_d).powf(T::from_f64(0.7));
-    total += (T::from_f64(0.0188) + T::from_f64(0.0063) * a_term)
-        * beta.powf(T::from_f64(3.5))
-        * (T::from_f64(1e6) / re_d).powf(T::from_f64(0.3));
+    total =
+        total + T::from_f64(0.000_521) * (T::from_f64(1e6) * beta / re_d).powf(T::from_f64(0.7));
+    total = total
+        + (T::from_f64(0.0188) + T::from_f64(0.0063) * a_term)
+            * beta.powf(T::from_f64(3.5))
+            * (T::from_f64(1e6) / re_d).powf(T::from_f64(0.3));
     let tap = T::from_f64(0.043) + T::from_f64(0.080) * (-T::from_f64(10.0) * upstream).exp()
         - T::from_f64(0.123) * (-T::from_f64(7.0) * upstream).exp();
     let gap4 = plate.one_minus_pow(4);
-    total += tap * (T::ONE - T::from_f64(0.11) * a_term) * fourth / gap4;
+    total = total + tap * (T::ONE - T::from_f64(0.11) * a_term) * fourth / gap4;
     // `powf(0, 1.1)` is 0, which is the corner-tap value of `m2^1.1`.
-    total -= T::from_f64(0.031)
-        * (m2 - T::from_f64(0.8) * m2.powf(T::from_f64(1.1)))
-        * beta.powf(T::from_f64(1.3));
+    total = total
+        - T::from_f64(0.031)
+            * (m2 - T::from_f64(0.8) * m2.powf(T::from_f64(1.1)))
+            * beta.powf(T::from_f64(1.3));
     if d < T::from_f64(0.07112) {
-        total += T::from_f64(0.011)
-            * (T::from_f64(0.75) - beta)
-            * (T::from_f64(2.8) - d / T::from_f64(0.0254));
+        total = total
+            + T::from_f64(0.011)
+                * (T::from_f64(0.75) - beta)
+                * (T::from_f64(2.8) - d / T::from_f64(0.0254));
     }
     total
 }
