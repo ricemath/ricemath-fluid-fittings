@@ -2,9 +2,8 @@
 //! (Reader-Harris/Gallagher equation), the expansibility factor, the pressure loss and the
 //! loss coefficient.
 //!
-//! Status: planned. Row `ORIFICE-PLATE-ISO-5167-2` writes this module and its test file
-//! `tests/orifice.rs`, and sets `status: implemented` in the spec file named below. Nothing
-//! else is in this file yet.
+//! Status: implemented. Row `ORIFICE-PLATE-ISO-5167-2` writes this module and its test file
+//! `tests/orifice.rs`, and sets `status: implemented` in the spec file named below.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes). SI units: `d` (pipe) and `d_o` (orifice) in
