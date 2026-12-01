@@ -1,4 +1,4 @@
-//! Executable README examples and checks for its function index and package metadata.
+//! Executable README and guide examples, with documentation and metadata checks.
 
 #[test]
 fn readme_quick_start_block_1() -> Result<(), ricemath_fluid_fittings::Error> {
@@ -94,4 +94,120 @@ fn package_and_repository_metadata_limits() {
     assert!(value(metadata, "description").trim_matches('"').len() <= 350);
     assert!((1..=20).contains(&list_len(value(metadata, "topics"))));
     assert!((10..=20).contains(&list_len(value(metadata, "search_phrases"))));
+}
+
+// Given four task guides, when their Rust blocks are read, then each matches a runnable test.
+#[test]
+fn guide_examples_match_executable_tests() {
+    let source = include_str!("doc_examples.rs");
+    for (page, test) in [
+        (
+            "convert-valve-flow-coefficients",
+            "convert_valve_flow_coefficients_block_1",
+        ),
+        (
+            "pressure-drop-from-loss-coefficient",
+            "pressure_drop_from_loss_coefficient_block_1",
+        ),
+        (
+            "pipe-entrance-and-exit-loss-coefficients",
+            "pipe_entrance_and_exit_loss_coefficients_block_1",
+        ),
+        (
+            "expansion-and-contraction-loss-coefficients",
+            "expansion_and_contraction_loss_coefficients_block_1",
+        ),
+    ] {
+        let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
+        let guide = std::fs::read_to_string(path).expect("task guide must exist");
+        assert_eq!(guide.matches("```rust\n").count(), 1, "{page}");
+        let example = guide
+            .split_once("```rust\n")
+            .and_then(|(_, rest)| rest.split_once("```"))
+            .map(|(body, _)| body.trim());
+        let signature = format!("fn {test}()");
+        let tested = source
+            .split_once(&signature)
+            .and_then(|(_, rest)| rest.split_once("{\n"))
+            .and_then(|(_, rest)| rest.split_once("\n}"))
+            .map(|(body, _)| body.trim());
+        assert_eq!(example, tested, "{page} must match its executable test");
+    }
+}
+
+// Given the guide inputs, when computed, then the example and edge checks succeed.
+#[test]
+fn convert_valve_flow_coefficients_block_1() -> Result<(), ricemath_fluid_fittings::Error> {
+    use ricemath_fluid_fittings::{Error, cv_to_kv, k_to_cv, kv_to_k};
+    let cv = 10.0_f64; // US gal/min at 1 psi
+    let diameter_m = 0.05; // pipe inner diameter, m
+    let kv = cv_to_kv(cv)?;
+    let k = kv_to_k(kv, diameter_m)?;
+    let recovered_cv = k_to_cv(k, diameter_m)?;
+    println!("Kv = {kv} m³/h at 1 bar; K = {k}; Cv = {recovered_cv}");
+    assert!((recovered_cv - cv).abs() <= 16.0 * f64::EPSILON * cv);
+    assert!(matches!(cv_to_kv(0.0_f64), Err(Error::InvalidInput { .. })));
+    Ok::<(), Error>(())
+}
+
+// Given the guide inputs, when computed, then the example and edge checks succeed.
+#[test]
+fn pressure_drop_from_loss_coefficient_block_1() -> Result<(), ricemath_fluid_fittings::Error> {
+    use ricemath_fluid_fittings::{Error, change_k_basis, k_from_pressure_drop, pressure_drop};
+    let k = 0.5_f64; // dimensionless, referenced to the original pipe
+    let density_kg_m3 = 1000.0;
+    let velocity_m_s = 2.0;
+    let dp_pa = pressure_drop(k, density_kg_m3, velocity_m_s)?;
+    let recovered_k = k_from_pressure_drop(dp_pa, density_kg_m3, velocity_m_s)?;
+    let new_k = change_k_basis(k, 0.05, 0.10)?; // old and new diameters, m
+    println!("Pressure drop = {dp_pa} Pa; K = {recovered_k}; new basis K = {new_k}");
+    assert_eq!(recovered_k, k);
+    assert_eq!(pressure_drop(k, density_kg_m3, 0.0), Ok(0.0));
+    assert!(matches!(
+        k_from_pressure_drop(dp_pa, density_kg_m3, 0.0),
+        Err(Error::InvalidInput { name: "v", .. })
+    ));
+    Ok::<(), Error>(())
+}
+
+// Given the guide inputs, when computed, then the example and edge checks succeed.
+#[test]
+fn pipe_entrance_and_exit_loss_coefficients_block_1() -> Result<(), ricemath_fluid_fittings::Error>
+{
+    use ricemath_fluid_fittings::{Error, entrance_rounded, exit_normal, pressure_drop};
+    let pipe_diameter_m = 0.05_f64;
+    let rounding_radius_m = 0.005;
+    let inlet_k = entrance_rounded(pipe_diameter_m, rounding_radius_m)?;
+    let outlet_k = exit_normal::<f64>();
+    let total_dp_pa = pressure_drop(inlet_k + outlet_k, 1000.0, 2.0)?; // kg/m³, m/s
+    println!("Entrance K = {inlet_k}; exit K = {outlet_k}; loss = {total_dp_pa} Pa");
+    assert!(inlet_k.is_finite() && inlet_k > 0.0);
+    assert!(matches!(
+        entrance_rounded(pipe_diameter_m, -rounding_radius_m),
+        Err(Error::InvalidInput { name: "rc", .. })
+    ));
+    Ok::<(), Error>(())
+}
+
+// Given the guide inputs, when computed, then the example and edge checks succeed.
+#[test]
+fn expansion_and_contraction_loss_coefficients_block_1()
+-> Result<(), ricemath_fluid_fittings::Error> {
+    use ricemath_fluid_fittings::{Error, contraction_sudden, diffuser_conical, expansion_sudden};
+    let small_m = 0.05_f64;
+    let large_m = 0.10;
+    let expansion_k = expansion_sudden(small_m, large_m)?;
+    let contraction_k = contraction_sudden(large_m, small_m)?;
+    let diffuser_k = diffuser_conical(small_m, large_m, 20.0, 0.02)?;
+    // Full cone angle in degrees; dimensionless Darcy friction factor supplied by caller.
+    println!(
+        "Expansion K = {expansion_k}; contraction K = {contraction_k}; diffuser K = {diffuser_k}"
+    );
+    assert!(contraction_k.is_finite() && diffuser_k.is_finite());
+    assert_eq!(expansion_sudden(small_m, small_m), Ok(0.0));
+    assert!(matches!(
+        expansion_sudden(large_m, small_m),
+        Err(Error::InvalidInput { name: "d1", .. })
+    ));
+    Ok::<(), Error>(())
 }
