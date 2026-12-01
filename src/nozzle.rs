@@ -61,6 +61,14 @@ use crate::float::Float;
 /// Stated range (spec `range_note`; the standard was not read; documented, not checked,
 /// design point G4): `0.3 <= beta <= 0.8` and `2e4 <= Re_D <= 1e7`.
 ///
+/// # Usage
+///
+/// Use for an ISA 1932 nozzle; for the other nozzle shapes see the links below.
+/// `d` (pipe) and `d_o` (throat) in one length unit, `0 < d_o < d`; `re_d > 0`.
+/// Recalled range: `0.3 <= beta <= 0.8`, `2e4 <= re_d <= 1e7` (not checked).
+/// Common mistakes: passing the throat Reynolds number instead of the pipe one, or `d`
+/// and `d_o` in different units.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`d_o`, then `d`, then `d_o` again when `d_o >= d`, then
@@ -69,10 +77,17 @@ use crate::float::Float;
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::nozzle::isa_1932_nozzle_coefficient;
+/// use ricemath_fluid_fittings::isa_1932_nozzle_coefficient;
 /// let c = isa_1932_nozzle_coefficient(1.0_f64, 0.5, 1.0e6).unwrap();
 /// assert!((c - 0.976_557_628_990_061_8).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`long_radius_nozzle_coefficient`]: the long radius nozzle.
+/// - [`venturi_nozzle_coefficient`]: the venturi nozzle, with no Reynolds number.
+/// - [`nozzle_expansibility`]: the gas correction of a nozzle.
+/// - [`mass_flow`](crate::mass_flow): the flow from a differential pressure.
 pub fn isa_1932_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T, Error> {
     let beta = strict_throat(d, d_o)?.beta;
     check_positive("re_d", re_d)?;
@@ -94,6 +109,14 @@ pub fn isa_1932_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T,
 /// Stated range (spec `range_note`; the standard was not read; documented, not checked,
 /// design point G4): `0.2 <= beta <= 0.8` and `1e4 <= Re_D <= 1e7`.
 ///
+/// # Usage
+///
+/// Use for a long radius nozzle; for the other nozzle shapes see the links below.
+/// `d` (pipe) and `d_o` (throat) in one length unit, `0 < d_o < d`; `re_d > 0`.
+/// Recalled range: `0.2 <= beta <= 0.8`, `1e4 <= re_d <= 1e7` (not checked).
+/// Common mistakes: passing the throat Reynolds number instead of the pipe one, or
+/// `d_o == d`, which is an error.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`d_o`, then `d`, then `d_o` again when `d_o >= d`, then
@@ -102,10 +125,17 @@ pub fn isa_1932_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T,
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::nozzle::long_radius_nozzle_coefficient;
+/// use ricemath_fluid_fittings::long_radius_nozzle_coefficient;
 /// let c = long_radius_nozzle_coefficient(1.0_f64, 0.5, 1.0e6).unwrap();
 /// assert!((c - 0.991_882_592_718_851_9).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`isa_1932_nozzle_coefficient`]: the ISA 1932 nozzle.
+/// - [`venturi_nozzle_coefficient`]: the venturi nozzle, with no Reynolds number.
+/// - [`nozzle_expansibility`]: the gas correction of a nozzle.
+/// - [`mass_flow`](crate::mass_flow): the flow from a differential pressure.
 pub fn long_radius_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T, Error> {
     let beta = strict_throat(d, d_o)?.beta;
     check_positive("re_d", re_d)?;
@@ -123,6 +153,14 @@ pub fn long_radius_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result
 /// Stated range (spec `range_note`; the standard was not read; documented, not checked,
 /// design point G4): `0.316 <= beta <= 0.775` and `1.5e5 <= Re_D <= 2e6`.
 ///
+/// # Usage
+///
+/// Use for a venturi nozzle; for the other nozzle shapes see the links below.
+/// `d` (pipe) and `d_o` (throat) in one length unit, `0 < d_o < d`.
+/// Recalled range: `0.316 <= beta <= 0.775`, `1.5e5 <= re_d <= 2e6` (not checked).
+/// Common mistakes: expecting a Reynolds number argument (there is none, so check the
+/// range of the flow yourself), or `d_o == d`, which is an error.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`d_o`, then `d`, then `d_o` again when `d_o >= d`);
@@ -131,10 +169,17 @@ pub fn long_radius_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::nozzle::venturi_nozzle_coefficient;
+/// use ricemath_fluid_fittings::venturi_nozzle_coefficient;
 /// let c = venturi_nozzle_coefficient(1.0_f64, 0.5).unwrap();
 /// assert!((c - 0.977_137_941_930_464_8).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`isa_1932_nozzle_coefficient`]: the ISA 1932 nozzle, depends on `Re_D`.
+/// - [`long_radius_nozzle_coefficient`]: the long radius nozzle, depends on `Re_D`.
+/// - [`nozzle_expansibility`]: the gas correction of a nozzle.
+/// - [`mass_flow`](crate::mass_flow): the flow from a differential pressure.
 pub fn venturi_nozzle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
     let beta = strict_throat(d, d_o)?.beta;
     value(T::from_f64(0.9858) - T::from_f64(0.196) * beta.powf(T::from_f64(4.5)))
@@ -158,6 +203,15 @@ pub fn venturi_nozzle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
 /// Stated range (spec `range_note`; the standard was not read; documented, not checked,
 /// design point G4): `p2 / p1 >= 0.75`.
 ///
+/// # Usage
+///
+/// Use for gas flow through a nozzle; for an orifice plate use `orifice_expansibility`.
+/// `d`, `d_o` in one length unit, `0 < d_o < d`; `p1` (upstream), `p2` (downstream) in
+/// one pressure unit, `0 < p2 <= p1`; `kappa > 1`.
+/// Recalled range: `p2 / p1 >= 0.75` (not checked).
+/// Common mistakes: gauge instead of absolute pressures, or passing the pressure
+/// difference as `p2`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`d_o`, then `d`, then `d_o` again when `d_o >= d`, then `p1`,
@@ -167,12 +221,21 @@ pub fn venturi_nozzle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::nozzle::nozzle_expansibility;
-/// assert_eq!(
-///     nozzle_expansibility(0.1_f64, 0.05, 1.0e5, 1.0e5, 1.4),
-///     Ok(1.0)
-/// );
+/// use ricemath_fluid_fittings::nozzle_expansibility;
+/// let eps = nozzle_expansibility(0.1_f64, 0.05, 1.0e5, 0.9e5, 1.4).unwrap();
+/// // The plain textbook form of the same formula.
+/// let (tau, b4, k) = (0.9_f64, 0.5_f64.powi(4), 1.4_f64);
+/// let g = tau.powf(2.0 / k);
+/// let w = 1.0 - tau.powf((k - 1.0) / k);
+/// let plain = (k * g / (k - 1.0) * (1.0 - b4) / (1.0 - b4 * g) * w / (1.0 - tau)).sqrt();
+/// assert!((eps - plain).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`orifice_expansibility`](crate::orifice_expansibility): the orifice plate form.
+/// - [`isa_1932_nozzle_coefficient`]: a discharge coefficient to use with it.
+/// - [`mass_flow`](crate::mass_flow): takes this factor as `epsilon`.
 pub fn nozzle_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> Result<T, Error> {
     let throat = strict_throat(d, d_o)?;
     check_positive("p1", p1)?;
