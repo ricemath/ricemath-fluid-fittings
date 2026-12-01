@@ -144,15 +144,8 @@ pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
 /// K = 0.0696 (1 - 0.569 r) w (1 - b^5) (1 + l1)^2 + l1^2
 /// ```
 ///
-/// `1 - b^n` uses the product form of [`contraction_sudden`], so a ratio near 1 does not
-/// cancel. `rc = 0` is the sudden contraction. `d1 = d2` gives exactly 0.
-///
-/// Diameters in any one length unit. Both must be finite and greater than 0, and `d2` must
-/// not be larger than `d1`. `rc` must be finite, at least 0, and `rc / d2` at most 1.
-///
-/// The stated validity range of the correlation is missing (the book was not read) and is
-/// not checked (design point G4 of `PLAN.md`). The checked bound `rc / d2 <= 1` is the
-/// domain of the formula, not that missing range.
+/// `l = 0` is the sudden contraction. Diameters and `l` are in one length unit; `d2 < d1`,
+/// `l >= 0`, `0 < angle < 180`. The validity range is not checked (G4 of `PLAN.md`).
 ///
 /// # Errors
 ///

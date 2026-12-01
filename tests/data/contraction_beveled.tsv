@@ -1,6 +1,6 @@
 # generator: tools/oracle/gen_contraction_beveled.py; date 2026-12-01; mpmath 1.4.1; numpy 2.5.5; fluids 1.3.1
-# type: float64; bound: |y - o| <= k * eps * |o|; k: the least power of two >= 4 times the largest error of a float mirror (worst 151.48), at least 16
-# o: mpmath at 60 digits; x: fluids where within 1e-09 * |o| of o, else -
+# type: float64; bound: |y - o| <= k * eps * |o|; k: least power of two >= 4 x float mirror error (worst 151.48), >= 16
+# o: mpmath 60 digits; x: fluids where within 1e-09 * |o|, else -
 function	a1	a2	a3	a4	error	o	k	x
 contraction_beveled	1.0	0.2	0.0	10.0	-	0.5618759397360458	1024	0.5618759397360457
 contraction_beveled	1.0	0.2	0.010000000000000002	10.0	-	0.559743864490752	1024	0.5597438644907518
