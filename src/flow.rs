@@ -2,9 +2,9 @@
 //! measured differential pressure (an iteration, because the discharge coefficient depends
 //! on the Reynolds number of the flow), and the differential pressure of a given mass flow.
 //!
-//! Status: planned. Row `METER-FLOW-SOLUTION` writes this module and its test file
-//! `tests/flow.rs`, and sets `status: implemented` in the spec file named below. Nothing else
-//! is in this file yet. It needs the functions of the modules `orifice` and `nozzle`.
+//! Status: implemented. Row `METER-FLOW-SOLUTION` writes this module and its test file
+//! `tests/flow.rs`, and sets `status: implemented` in the spec file named below.
+//! It needs the functions of the modules `orifice` and `nozzle`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes). SI units: `d`, `d_o` in m, `dp` in Pa, `rho`
@@ -49,3 +49,147 @@
 //!
 //! The iteration is a fixed point: the coefficient changes little with the Reynolds number,
 //! so it converges in about 10 steps (one step for the venturi nozzle).
+
+use crate::error::{Error, check_positive, ratio, value};
+use crate::float::Float;
+use crate::meter::Meter;
+use crate::nozzle::{
+    isa_1932_nozzle_coefficient, long_radius_nozzle_coefficient, venturi_nozzle_coefficient,
+};
+use crate::orifice::orifice_coefficient;
+
+/// Mass flow in kg/s: `qm = C(Re_D) epsilon (pi/4) d_o^2 sqrt(2 dp rho) / sqrt(1-beta^4)`,
+/// where `beta = d_o/d` and `Re_D = 4 qm / (pi d mu)`.
+///
+/// Uses SI units, finite positive diameters with `d_o < d`, positive finite `dp`, `rho`,
+/// `mu`, and finite `0 < epsilon <= 1`. The coefficient's stated correlation ranges
+/// are documented in [`crate::orifice`] and [`crate::nozzle`], and are not checked (G4).
+/// Spec `range_note`: SI units; `d_o < d`; `dp`, `qm`, `rho`, `mu > 0`;
+/// `0 < epsilon <= 1`; no convergence after 100 steps; coefficient errors pass through.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid input (diameters checked by `d_o`, then
+/// `d`, then strict inequality; followed by `dp`, `rho`, `mu`, `epsilon`). Coefficient
+/// errors pass through. [`Error::NoValue`] means the result is not finite;
+/// [`Error::NoConvergence`] means the fixed point did not converge in 100 steps.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::{flow::mass_flow, meter::Meter};
+/// let qm = mass_flow(Meter::VenturiNozzle, 0.1_f64, 0.05, 100.0, 998.0, 1e-3, 1.0).unwrap();
+/// assert!(qm > 0.8 && qm < 0.9);
+/// ```
+pub fn mass_flow<T: Float>(
+    meter: Meter,
+    d: T,
+    d_o: T,
+    dp: T,
+    rho: T,
+    mu: T,
+    epsilon: T,
+) -> Result<T, Error> {
+    let om4 = throat(d, d_o)?;
+    check_flow_inputs("dp", dp, rho, mu, epsilon)?;
+    let h = epsilon * ((T::PI * T::from_f64(0.25)) * d_o * d_o) / om4.sqrt();
+    let w = h * (T::from_f64(2.0) * dp * rho).sqrt();
+    let mut q = w;
+    for _ in 0..100 {
+        let re = (q * T::from_f64(4.0)) / ((T::PI * d) * mu);
+        let qn = w * coefficient(meter, d, d_o, re)?;
+        if (qn - q).abs() <= T::from_f64(4.0) * T::EPSILON * qn {
+            return value(qn);
+        }
+        q = qn;
+    }
+    Err(Error::NoConvergence {
+        reason: "the meter mass flow fixed point did not converge in 100 steps",
+    })
+}
+
+/// Differential pressure in Pa: `dp = (qm / (C(Re_D) h))^2 / (2 rho)`, with
+/// `h = epsilon (pi/4) d_o^2 / sqrt(1-beta^4)` and `Re_D = 4 qm / (pi d mu)`.
+///
+/// Uses SI units, finite positive diameters with `d_o < d`, positive finite `qm`, `rho`,
+/// `mu`, and finite `0 < epsilon <= 1`. The coefficient's stated correlation ranges
+/// are documented in [`crate::orifice`] and [`crate::nozzle`], and are not checked (G4).
+/// Spec `range_note`: SI units; `d_o < d`; `dp`, `qm`, `rho`, `mu > 0`;
+/// `0 < epsilon <= 1`; coefficient errors pass through. This inverse is direct;
+/// the 100-step convergence limit applies to [`mass_flow`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid input (diameters checked by `d_o`, then
+/// `d`, then strict inequality; followed by `qm`, `rho`, `mu`, `epsilon`). Coefficient
+/// errors pass through. [`Error::NoValue`] means the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::{flow::{mass_flow, differential_pressure}, meter::Meter};
+/// let m = Meter::VenturiNozzle;
+/// let qm = mass_flow(m, 0.1_f64, 0.05, 100.0, 998.0, 1e-3, 1.0).unwrap();
+/// let dp = differential_pressure(m, 0.1, 0.05, qm, 998.0, 1e-3, 1.0).unwrap();
+/// assert!((dp - 100.0).abs() < 1e-10);
+/// ```
+pub fn differential_pressure<T: Float>(
+    meter: Meter,
+    d: T,
+    d_o: T,
+    qm: T,
+    rho: T,
+    mu: T,
+    epsilon: T,
+) -> Result<T, Error> {
+    let om4 = throat(d, d_o)?;
+    check_flow_inputs("qm", qm, rho, mu, epsilon)?;
+    let h = epsilon * ((T::PI * T::from_f64(0.25)) * d_o * d_o) / om4.sqrt();
+    let re = (qm * T::from_f64(4.0)) / ((T::PI * d) * mu);
+    let f = coefficient(meter, d, d_o, re)? * h;
+    let v = qm / f;
+    value((v * v) / (T::from_f64(2.0) * rho))
+}
+
+/// Check the throat and return the stable `1 - beta^4`.
+fn throat<T: Float>(d: T, d_o: T) -> Result<T, Error> {
+    let r = ratio("d_o", d_o, "d", d)?;
+    if d_o >= d {
+        return Err(Error::InvalidInput {
+            name: "d_o",
+            reason: "must be smaller than the pipe diameter",
+        });
+    }
+    Ok(r.one_minus_pow(4))
+}
+
+/// Check the remaining inputs in signature order.
+fn check_flow_inputs<T: Float>(
+    name: &'static str,
+    x: T,
+    rho: T,
+    mu: T,
+    epsilon: T,
+) -> Result<(), Error> {
+    check_positive(name, x)?;
+    check_positive("rho", rho)?;
+    check_positive("mu", mu)?;
+    check_positive("epsilon", epsilon)?;
+    if epsilon > T::ONE {
+        return Err(Error::InvalidInput {
+            name: "epsilon",
+            reason: "must not be greater than 1",
+        });
+    }
+    Ok(())
+}
+
+/// Dispatch to the selected meter's existing discharge coefficient.
+fn coefficient<T: Float>(meter: Meter, d: T, d_o: T, re: T) -> Result<T, Error> {
+    match meter {
+        Meter::Orifice(taps) => orifice_coefficient(d, d_o, re, taps),
+        Meter::Isa1932Nozzle => isa_1932_nozzle_coefficient(d, d_o, re),
+        Meter::LongRadiusNozzle => long_radius_nozzle_coefficient(d, d_o, re),
+        Meter::VenturiNozzle => venturi_nozzle_coefficient(d, d_o),
+    }
+}
