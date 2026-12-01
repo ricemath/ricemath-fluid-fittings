@@ -49,18 +49,13 @@ fn properties<T: Float>() {
         let expected = 0.0696 * 1.622_f64.powi(2) + (1.622 - b * b).powi(2);
         for angle in [0, 15, 30, 45, 60, 90] {
             for t in [0.0, 0.02, 0.06, 0.2, 0.6] {
-                let k =
-                    entrance_beveled_orifice(c(1.0), c(b), c(t * b), c(f64::from(angle))).unwrap();
-                if angle == 0 || angle == 90 || t == 0.0 {
+                let angle = c(f64::from(angle));
+                let k = entrance_beveled_orifice(c(1.0), c(b), c(t * b), angle).unwrap();
+                if angle == c(0.0) || angle == c(90.0) || t == 0.0 {
                     assert!((k.to_f64() - expected).abs() <= 8.0 * T::EPSILON.to_f64() * expected);
                 }
-                let scaled = entrance_beveled_orifice(
-                    c(2.0),
-                    c(2.0 * b),
-                    c(2.0 * t * b),
-                    c(f64::from(angle)),
-                )
-                .unwrap();
+                let scaled =
+                    entrance_beveled_orifice(c(2.0), c(2.0 * b), c(2.0 * t * b), angle).unwrap();
                 assert!((scaled - k).abs() <= c(4.0) * T::EPSILON * k.abs());
             }
         }
@@ -88,22 +83,16 @@ fn invalid_inputs<T: Float>() {
             );
         }
     }
-    assert!(matches!(
-        entrance_beveled_orifice(c(0.0), c(0.0), c(-1.0), c(-1.0)),
-        Err(Error::InvalidInput { name: "d_o", .. })
-    ));
-    assert!(matches!(
-        entrance_beveled_orifice(c(0.0), c(0.5), c(-1.0), c(-1.0)),
-        Err(Error::InvalidInput { name: "d", .. })
-    ));
-    assert!(matches!(
-        entrance_beveled_orifice(c(1.0), c(2.0), c(-1.0), c(-1.0)),
-        Err(Error::InvalidInput { name: "d_o", .. })
-    ));
-    assert!(matches!(
-        entrance_beveled_orifice(c(1.0), c(0.5), c(-1.0), c(-1.0)),
-        Err(Error::InvalidInput { name: "l", .. })
-    ));
+    for (args, name) in [
+        ([0.0, 0.0, -1.0, -1.0], "d_o"),
+        ([0.0, 0.5, -1.0, -1.0], "d"),
+        ([1.0, 2.0, -1.0, -1.0], "d_o"),
+        ([1.0, 0.5, -1.0, -1.0], "l"),
+    ] {
+        let [d, d_o, l, angle] = args.map(c);
+        assert!(matches!(entrance_beveled_orifice(d, d_o, l, angle),
+            Err(Error::InvalidInput { name: got, .. }) if got == name));
+    }
     assert!(entrance_beveled_orifice(c(1.0), c(0.5), c(-0.0), c(-0.0)).is_ok());
     assert!(matches!(
         entrance_beveled_orifice(c(1.0), c(1e-30), T::MAX, c(45.0)),
