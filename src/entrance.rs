@@ -1,11 +1,10 @@
 //! Pipe entrances (from a large reservoir into a pipe) and the pipe exit.
 //!
-//! Status: planned. Row `ENTRANCES-AND-EXIT` writes this module and its test file
-//! `tests/entrance.rs`, and sets `status: implemented` in the spec file named below.
-//! Nothing else is in this file yet.
+//! Status: implemented. Row `ENTRANCES-AND-EXIT`. Spec: `spec/entrance.yaml`.
+//! The functions below keep the signatures, the input rules and the method of this doc.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes). Each `K` is referred to the velocity in the
+//! Functions (each signature is exact; the spec file holds the formula, the input rules, the
+//! citations and the routes). Each `K` is referred to the velocity in the
 //! pipe. Angles are in degrees; lengths in any one unit.
 //!
 //! ```text
@@ -47,3 +46,219 @@
 //! The branch tests use the computed ratio (`r > 1`, `r > 0.05`). `entrance_rounded` with
 //! `rc = 0` and `entrance_beveled` with `l = 0` give the sharp-edged value 0.5700 (to four
 //! digits; the correlations are not exactly continuous there).
+
+use crate::error::{Error, check_non_negative, check_positive, value};
+use crate::float::Float;
+
+/// The loss coefficient of a sharp-edged pipe entrance, referred to the pipe velocity:
+/// `K = 0.57`.
+///
+/// There is no argument. The stated validity range of the correlation is missing (books
+/// not read; `range_note` of `spec/entrance.yaml`) and is not checked (design point G4 of
+/// `PLAN.md`). The range recalled there is turbulent flow, Reynolds number above about ten
+/// thousand. The error against measurements is not stated.
+///
+/// # Errors
+///
+/// This function returns a finite value and does not fail.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::entrance::entrance_sharp;
+/// assert_eq!(entrance_sharp::<f64>().to_bits(), 0.57_f64.to_bits());
+/// assert_eq!(entrance_sharp::<f32>().to_bits(), 0.57_f32.to_bits());
+/// ```
+#[must_use]
+pub fn entrance_sharp<T: Float>() -> T {
+    T::from_f64(0.57)
+}
+
+/// The loss coefficient of a rounded pipe entrance, referred to the pipe velocity.
+///
+/// `r = rc / d`. For `r > 1`, `K = 0.03`. Otherwise, with
+/// `s = 0.30 (1 - r) / (1 + sqrt(r)) + 0.70 (1 - r)`:
+///
+/// ```text
+/// l1 = 0.622 s^4,   lam = 1 + l1,   K = 0.0696 (1 - 0.569 r) lam^2 + l1^2
+/// ```
+///
+/// `s^4` is `(s * s) * (s * s)`. The branch uses the computed ratio. `rc = 0` gives
+/// 0.5700 to four digits (not exactly the sharp value 0.57).
+///
+/// Checked input, in order: `d` finite and `> 0`, then `rc` finite and `>= 0`. The stated
+/// validity range is missing (books not read; `range_note` of `spec/entrance.yaml`) and is
+/// not checked (design point G4 of `PLAN.md`). The recalled range is turbulent flow,
+/// Reynolds number above about ten thousand. The error against measurements is not stated.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`d`, then `rc`) when an argument is not finite or is outside
+/// the domain above; [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::entrance::entrance_rounded;
+/// let k = entrance_rounded(1.0_f64, 2.0).unwrap();
+/// assert_eq!(k.to_bits(), 0.03_f64.to_bits());
+/// ```
+pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error> {
+    check_positive("d", d)?;
+    check_non_negative("rc", rc)?;
+    let r = rc / d;
+    if r > T::ONE {
+        return value(T::from_f64(0.03));
+    }
+    let one = T::ONE;
+    let om = one - r;
+    let s = T::from_f64(0.30) * om / (one + r.sqrt()) + T::from_f64(0.70) * om;
+    let s2 = s * s;
+    let l1 = T::from_f64(0.622) * (s2 * s2);
+    let lam = one + l1;
+    value(T::from_f64(0.0696) * (one - T::from_f64(0.569) * r) * lam * lam + l1 * l1)
+}
+
+/// The loss coefficient of an angled pipe entrance, referred to the pipe velocity.
+///
+/// `c = cos(angle * pi / 180)` and `K = 0.57 + c (0.30 + 0.20 c)`. `angle` is in degrees.
+/// At 90 degrees, `K` is 0.57 within a few units of epsilon (cosine of `pi / 2` is not a
+/// bit-exact zero).
+///
+/// Checked input: `angle` finite and `0 < angle <= 90`. The stated validity range is
+/// missing (books not read; `range_note` of `spec/entrance.yaml`) and is not checked
+/// (design point G4 of `PLAN.md`). The recalled range is the same angle interval. The error
+/// against measurements is not stated.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`angle`) when the angle is not finite or not in `(0, 90]`;
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::entrance::entrance_angled;
+/// let k = entrance_angled(90.0_f64).unwrap();
+/// assert!((k - 0.57).abs() <= 4.0 * f64::EPSILON * 0.57);
+/// ```
+pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error> {
+    if !(angle.is_finite() && angle > T::ZERO && angle <= T::from_f64(90.0)) {
+        return Err(Error::InvalidInput {
+            name: "angle",
+            reason: "must be finite, greater than 0 and at most 90",
+        });
+    }
+    let c = (angle * T::PI / T::from_f64(180.0)).cos();
+    value(T::from_f64(0.57) + c * (T::from_f64(0.30) + T::from_f64(0.20) * c))
+}
+
+/// The loss coefficient of a beveled pipe entrance, referred to the pipe velocity.
+///
+/// `x = l / d` and `a = angle / 90` (`angle` in degrees). With `cb = (1 - a) a^(1 / (1 + x))`:
+///
+/// ```text
+/// l1 = 0.622 (1 - 1.5 cb x^((1 - x^0.25) / 2))
+/// K  = 0.0696 (1 - cb x) (1 + l1)^2 + l1^2
+/// ```
+///
+/// Powers use [`Float::powf`]. At `x = 0` the power is `0^0.5 = 0`, so `l = 0` gives 0.5700
+/// to four digits for every allowed angle.
+///
+/// Checked input, in order: `d` finite and `> 0`, `l` finite and `>= 0`, `angle` finite and
+/// `0 <= angle <= 90`. The stated validity range is missing (books not read; `range_note`
+/// of `spec/entrance.yaml`) and is not checked (design point G4 of `PLAN.md`). The recalled
+/// range is turbulent flow, Reynolds number above about ten thousand. The error against
+/// measurements is not stated.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`d`, then `l`, then `angle`) when an argument is not finite or
+/// is outside the domain above; [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::entrance::entrance_beveled;
+/// let k = entrance_beveled(1.0_f64, 0.0, 45.0).unwrap();
+/// assert!((k - 0.5700).abs() <= 1e-5);
+/// ```
+pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
+    check_positive("d", d)?;
+    check_non_negative("l", l)?;
+    if !(angle.is_finite() && angle >= T::ZERO && angle <= T::from_f64(90.0)) {
+        return Err(Error::InvalidInput {
+            name: "angle",
+            reason: "must be finite and from 0 to 90 degrees",
+        });
+    }
+    let one = T::ONE;
+    let x = l / d;
+    let a = angle / T::from_f64(90.0);
+    let cb = (one - a) * a.powf(one / (one + x));
+    let expo = (one - x.powf(T::from_f64(0.25))) / T::TWO;
+    let l1 = T::from_f64(0.622) * (one - T::from_f64(1.5) * cb * x.powf(expo));
+    let lam = one + l1;
+    value(T::from_f64(0.0696) * (one - cb * x) * lam * lam + l1 * l1)
+}
+
+/// The loss coefficient of a re-entrant pipe entrance at a wall distance `t`, referred to
+/// the pipe velocity.
+///
+/// `r = t / d`. For `r > 0.05`, `K = 0.57`. Otherwise
+/// `K = 1.12 + r (-22 + r (216 + 80 r))`. The branch uses the computed ratio. `r = 0`
+/// gives 1.12.
+///
+/// Checked input, in order: `d` finite and `> 0`, then `t` finite and `>= 0`. The stated
+/// validity range is missing (books not read; `range_note` of `spec/entrance.yaml`) and is
+/// not checked (design point G4 of `PLAN.md`). The recalled range is turbulent flow,
+/// Reynolds number above about ten thousand. The error against measurements is not stated.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`d`, then `t`) when an argument is not finite or is outside the
+/// domain above; [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::entrance::entrance_distance;
+/// assert_eq!(entrance_distance(1.0_f64, 0.0).unwrap().to_bits(), 1.12_f64.to_bits());
+/// assert_eq!(entrance_distance(1.0_f64, 1.0).unwrap().to_bits(), 0.57_f64.to_bits());
+/// ```
+pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error> {
+    check_positive("d", d)?;
+    check_non_negative("t", t)?;
+    let r = t / d;
+    let k = if r > T::from_f64(0.05) {
+        T::from_f64(0.57)
+    } else {
+        T::from_f64(1.12)
+            + r * (T::from_f64(-22.0) + r * (T::from_f64(216.0) + T::from_f64(80.0) * r))
+    };
+    value(k)
+}
+
+/// The loss coefficient of a pipe exit into a large reservoir, referred to the pipe
+/// velocity: `K = 1` (the whole velocity head is lost).
+///
+/// There is no argument. The stated validity range of the correlation is missing (books
+/// not read; `range_note` of `spec/entrance.yaml`) and is not checked (design point G4 of
+/// `PLAN.md`). The range recalled there is turbulent flow, Reynolds number above about ten
+/// thousand. The error against measurements is not stated.
+///
+/// # Errors
+///
+/// This function returns a finite value and does not fail.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::entrance::exit_normal;
+/// assert_eq!(exit_normal::<f64>().to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(exit_normal::<f32>().to_bits(), 1.0_f32.to_bits());
+/// ```
+#[must_use]
+pub fn exit_normal<T: Float>() -> T {
+    T::from_f64(1.0)
+}
