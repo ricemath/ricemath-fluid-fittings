@@ -2,3 +2,4 @@ Implement the meter flow row using the stub contract and existing coefficient AP
 Write replay and property tests first and confirm they fail before implementation.
 Keep changes within the three row files plus this required worker record.
 Run the focused Rust tests and the declared project gate before handing off.
+Confirmed the new flow tests fail with unresolved imports on the base; implemented the documented fixed point, direct inverse, checks and coefficient dispatch, then began focused validation.

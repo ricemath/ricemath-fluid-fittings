@@ -11,11 +11,27 @@ type Counts = (usize, usize, usize);
 fn replay_all<T: Float>() -> [Counts; 2] {
     [
         common::replay::<T, _>("mass_flow", |a| {
-            mass_flow(common::meter(a[0].to_f64()), a[1], a[2], a[3], a[4], a[5], a[6])
+            mass_flow(
+                common::meter(a[0].to_f64()),
+                a[1],
+                a[2],
+                a[3],
+                a[4],
+                a[5],
+                a[6],
+            )
         })
         .counts(),
         common::replay::<T, _>("differential_pressure", |a| {
-            differential_pressure(common::meter(a[0].to_f64()), a[1], a[2], a[3], a[4], a[5], a[6])
+            differential_pressure(
+                common::meter(a[0].to_f64()),
+                a[1],
+                a[2],
+                a[3],
+                a[4],
+                a[5],
+                a[6],
+            )
         })
         .counts(),
     ]
@@ -47,7 +63,10 @@ fn pressure_round_trips() {
         for dp in [1e2_f64, 1e4, 1e5] {
             let qm = mass_flow(meter, 0.1, 0.05, dp, 998.0, 1e-3, 1.0).unwrap();
             let recovered = differential_pressure(meter, 0.1, 0.05, qm, 998.0, 1e-3, 1.0).unwrap();
-            assert!((recovered - dp).abs() <= 1e-12 * dp, "{meter:?}: {dp} {recovered}");
+            assert!(
+                (recovered - dp).abs() <= 1e-12 * dp,
+                "{meter:?}: {dp} {recovered}"
+            );
         }
     }
 }
@@ -57,7 +76,8 @@ fn pressure_round_trips() {
 fn venturi_square_root_scaling() {
     for dp in [1e2_f64, 1e4, 1e5] {
         let qm = mass_flow(Meter::VenturiNozzle, 0.1, 0.05, dp, 998.0, 1e-3, 1.0).unwrap();
-        let doubled = mass_flow(Meter::VenturiNozzle, 0.1, 0.05, 4.0 * dp, 998.0, 1e-3, 1.0).unwrap();
+        let doubled =
+            mass_flow(Meter::VenturiNozzle, 0.1, 0.05, 4.0 * dp, 998.0, 1e-3, 1.0).unwrap();
         assert!((doubled - 2.0 * qm).abs() <= 1e-14 * 2.0 * qm);
     }
 }
@@ -83,7 +103,10 @@ fn input_checks() {
             for epsilon in [0.0, 1.5] {
                 assert!(matches!(
                     solve(meter, 0.1, 0.05, 100.0, 998.0, 1e-3, epsilon),
-                    Err(Error::InvalidInput { name: "epsilon", .. })
+                    Err(Error::InvalidInput {
+                        name: "epsilon",
+                        ..
+                    })
                 ));
             }
             for d_o in [0.1, 0.2] {
