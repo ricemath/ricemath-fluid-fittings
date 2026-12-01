@@ -14,19 +14,46 @@ Body for a function returning `Result<(), Error>`:
     let density_kg_m3 = 1000.0;
     let viscosity_pa_s = 0.001;
     let epsilon = 1.0; // incompressible liquid
-    for meter in [Meter::Orifice(Taps::Corner), Meter::Isa1932Nozzle,
-        Meter::LongRadiusNozzle, Meter::VenturiNozzle] {
-        let qm = mass_flow(meter, pipe_diameter_m, bore_diameter_m, dp_pa,
-            density_kg_m3, viscosity_pa_s, epsilon)?;
-        let recovered_dp = differential_pressure(meter, pipe_diameter_m, bore_diameter_m, qm,
-            density_kg_m3, viscosity_pa_s, epsilon)?;
+    for meter in [
+        Meter::Orifice(Taps::Corner),
+        Meter::Isa1932Nozzle,
+        Meter::LongRadiusNozzle,
+        Meter::VenturiNozzle,
+    ] {
+        let qm = mass_flow(
+            meter,
+            pipe_diameter_m,
+            bore_diameter_m,
+            dp_pa,
+            density_kg_m3,
+            viscosity_pa_s,
+            epsilon,
+        )?;
+        let recovered_dp = differential_pressure(
+            meter,
+            pipe_diameter_m,
+            bore_diameter_m,
+            qm,
+            density_kg_m3,
+            viscosity_pa_s,
+            epsilon,
+        )?;
         println!("Mass flow = {qm} kg/s; differential pressure = {recovered_dp} Pa");
         assert!(qm.is_finite() && qm > 0.0);
         assert!((recovered_dp - dp_pa).abs() <= 128.0 * f64::EPSILON * dp_pa);
     }
-    assert!(matches!(mass_flow(Meter::Orifice(Taps::Corner), pipe_diameter_m,
-        pipe_diameter_m, dp_pa, density_kg_m3, viscosity_pa_s, epsilon),
-        Err(Error::InvalidInput { name: "d_o", .. })));
+    assert!(matches!(
+        mass_flow(
+            Meter::Orifice(Taps::Corner),
+            pipe_diameter_m,
+            pipe_diameter_m,
+            dp_pa,
+            density_kg_m3,
+            viscosity_pa_s,
+            epsilon
+        ),
+        Err(Error::InvalidInput { name: "d_o", .. })
+    ));
     Ok::<(), Error>(())
 ```
 

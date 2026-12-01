@@ -225,15 +225,22 @@ fn expansion_and_contraction_loss_coefficients_block_1()
 fn guide_index_covers_readme_tasks() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let readme = include_str!("../README.md");
-    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))
-        .expect("guide index must exist");
-    let (_, questions) = index.split_once("## Which function do I need?")
+    let index =
+        std::fs::read_to_string(root.join("docs/guide/index.md")).expect("guide index must exist");
+    let (_, questions) = index
+        .split_once("## Which function do I need?")
         .expect("guide index must map questions to pages");
     for link in readme.split("](docs/guide/").skip(1) {
         let (target, _) = link.split_once(')').expect("closed task link");
         assert!(root.join("docs/guide").join(target).is_file(), "{target}");
+        if target == "index.md" {
+            continue;
+        }
         assert!(index.contains(&format!("]({target})")), "index: {target}");
-        assert!(questions.contains(&format!("]({target})")), "question: {target}");
+        assert!(
+            questions.contains(&format!("]({target})")),
+            "question: {target}"
+        );
     }
 }
 
@@ -253,9 +260,90 @@ fn readme_and_guide_links_resolve() {
         for link in text.split("](").skip(1) {
             let (target, _) = link.split_once(')').expect("closed Markdown link");
             let path = target.split('#').next().expect("link path");
-            let resolved = page.parent().expect("page directory").join(path)
-                .canonicalize().unwrap_or_else(|error| panic!("{}: {target}: {error}", page.display()));
-            assert!(resolved.starts_with(root), "link leaves repository: {target}");
+            let resolved = page
+                .parent()
+                .expect("page directory")
+                .join(path)
+                .canonicalize()
+                .unwrap_or_else(|error| panic!("{}: {target}: {error}", page.display()));
+            assert!(
+                resolved.starts_with(root),
+                "link leaves repository: {target}"
+            );
         }
     }
+}
+
+// Given the guide inputs, when computed, then the example and edge checks succeed.
+#[test]
+fn pipe_bend_loss_coefficients_block_1() -> Result<(), ricemath_fluid_fittings::Error> {
+    use ricemath_fluid_fittings::{Error, bend_miter, bend_rounded, pressure_drop};
+    let diameter_m = 0.10_f64;
+    let bend_radius_m = 0.15;
+    let bend_angle_deg = 90.0;
+    let darcy_factor = 0.02;
+    let rounded_k = bend_rounded(diameter_m, bend_radius_m, bend_angle_deg, darcy_factor)?;
+    let miter_k = bend_miter(bend_angle_deg)?;
+    let dp_pa = pressure_drop(rounded_k, 1000.0, 2.0)?; // kg/m³, m/s
+    println!("Rounded K = {rounded_k}; miter K = {miter_k}; elbow loss = {dp_pa} Pa");
+    assert!(rounded_k.is_finite() && rounded_k > 0.0);
+    assert!(miter_k.is_finite() && miter_k > 0.0);
+    assert!(matches!(
+        bend_miter(0.0_f64),
+        Err(Error::InvalidInput { name: "angle", .. })
+    ));
+    Ok::<(), Error>(())
+}
+
+// Given the guide inputs, when computed, then the example and edge checks succeed.
+#[test]
+fn iso_5167_orifice_and_nozzle_flow_block_1() -> Result<(), ricemath_fluid_fittings::Error> {
+    use ricemath_fluid_fittings::{Error, Meter, Taps, differential_pressure, mass_flow};
+    let pipe_diameter_m = 0.10_f64;
+    let bore_diameter_m = 0.05;
+    let dp_pa = 1000.0;
+    let density_kg_m3 = 1000.0;
+    let viscosity_pa_s = 0.001;
+    let epsilon = 1.0; // incompressible liquid
+    for meter in [
+        Meter::Orifice(Taps::Corner),
+        Meter::Isa1932Nozzle,
+        Meter::LongRadiusNozzle,
+        Meter::VenturiNozzle,
+    ] {
+        let qm = mass_flow(
+            meter,
+            pipe_diameter_m,
+            bore_diameter_m,
+            dp_pa,
+            density_kg_m3,
+            viscosity_pa_s,
+            epsilon,
+        )?;
+        let recovered_dp = differential_pressure(
+            meter,
+            pipe_diameter_m,
+            bore_diameter_m,
+            qm,
+            density_kg_m3,
+            viscosity_pa_s,
+            epsilon,
+        )?;
+        println!("Mass flow = {qm} kg/s; differential pressure = {recovered_dp} Pa");
+        assert!(qm.is_finite() && qm > 0.0);
+        assert!((recovered_dp - dp_pa).abs() <= 128.0 * f64::EPSILON * dp_pa);
+    }
+    assert!(matches!(
+        mass_flow(
+            Meter::Orifice(Taps::Corner),
+            pipe_diameter_m,
+            pipe_diameter_m,
+            dp_pa,
+            density_kg_m3,
+            viscosity_pa_s,
+            epsilon
+        ),
+        Err(Error::InvalidInput { name: "d_o", .. })
+    ));
+    Ok::<(), Error>(())
 }

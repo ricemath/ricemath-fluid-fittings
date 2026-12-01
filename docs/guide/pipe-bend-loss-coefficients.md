@@ -18,7 +18,10 @@ Body for a function returning `Result<(), Error>`:
     println!("Rounded K = {rounded_k}; miter K = {miter_k}; elbow loss = {dp_pa} Pa");
     assert!(rounded_k.is_finite() && rounded_k > 0.0);
     assert!(miter_k.is_finite() && miter_k > 0.0);
-    assert!(matches!(bend_miter(0.0_f64), Err(Error::InvalidInput { name: "angle", .. })));
+    assert!(matches!(
+        bend_miter(0.0_f64),
+        Err(Error::InvalidInput { name: "angle", .. })
+    ));
     Ok::<(), Error>(())
 ```
 
