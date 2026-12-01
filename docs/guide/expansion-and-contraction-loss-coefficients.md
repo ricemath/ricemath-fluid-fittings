@@ -6,24 +6,23 @@ Expansion and diffuser K use inlet velocity; contraction K uses outlet velocity.
 
 ## Compute a loss for each diameter change
 
+Body for a function returning `Result<(), Error>`:
+
 ```rust
     use ricemath_fluid_fittings::{Error, contraction_sudden, diffuser_conical, expansion_sudden};
-    let small_diameter_m = 0.05_f64;
-    let large_diameter_m = 0.10;
-    let expansion_k = expansion_sudden(small_diameter_m, large_diameter_m)?;
-    let contraction_k = contraction_sudden(large_diameter_m, small_diameter_m)?;
-    let diffuser_k = diffuser_conical(small_diameter_m, large_diameter_m, 20.0, 0.02)?;
+    let small_m = 0.05_f64;
+    let large_m = 0.10;
+    let expansion_k = expansion_sudden(small_m, large_m)?;
+    let contraction_k = contraction_sudden(large_m, small_m)?;
+    let diffuser_k = diffuser_conical(small_m, large_m, 20.0, 0.02)?;
     // Full cone angle in degrees; dimensionless Darcy friction factor supplied by caller.
     println!(
         "Expansion K = {expansion_k}; contraction K = {contraction_k}; diffuser K = {diffuser_k}"
     );
     assert!(contraction_k.is_finite() && diffuser_k.is_finite());
-    assert_eq!(
-        expansion_sudden(small_diameter_m, small_diameter_m),
-        Ok(0.0)
-    );
+    assert_eq!(expansion_sudden(small_m, small_m), Ok(0.0));
     assert!(matches!(
-        expansion_sudden(large_diameter_m, small_diameter_m),
+        expansion_sudden(large_m, small_m),
         Err(Error::InvalidInput { name: "d1", .. })
     ));
     Ok::<(), Error>(())
@@ -51,8 +50,8 @@ leave a fallback arm when matching `Error`. Equal diameters give zero loss.
 
 ## Check numerical accuracy
 
-[Validation report](../validation-report.json): largest route O errors in units of
-machine epsilon × scale (observed formula errors, not measurement uncertainties):
+[Validation report](../validation-report.json): largest route O errors in machine epsilon × scale.
+These are observed formula errors, not measurement uncertainties.
 
 | Function | f64 | f32 |
 |---|---|---|
@@ -76,5 +75,4 @@ These validity limits are not checked; source texts were not read and measuremen
 
 [Compute pressure drop or change K basis](pressure-drop-from-loss-coefficient.md).
 [Entrance and exit losses](pipe-entrance-and-exit-loss-coefficients.md).
-Specs: [expansion](../../spec/expansion.yaml), [contraction](../../spec/contraction.yaml),
-[diffuser](../../spec/diffuser.yaml).
+Specs: [expansion](../../spec/expansion.yaml), [contraction](../../spec/contraction.yaml), [diffuser](../../spec/diffuser.yaml).

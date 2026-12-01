@@ -6,6 +6,8 @@ Use `k_from_pressure_drop` to recover K from a measured pressure loss.
 
 ## Compute and recover the loss coefficient
 
+Body for a function returning `Result<(), Error>`:
+
 ```rust
     use ricemath_fluid_fittings::{Error, change_k_basis, k_from_pressure_drop, pressure_drop};
     let k = 0.5_f64; // dimensionless, referenced to the original pipe
