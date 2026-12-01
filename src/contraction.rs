@@ -1,9 +1,9 @@
 //! Contractions: sudden (sharp-edged), rounded and conical, from the diameter `d1` to the
 //! smaller diameter `d2`.
 //!
-//! Status: planned. Row `CONTRACTIONS-SUDDEN-ROUNDED-CONICAL` writes this module and its
+//! Status: implemented. Row `CONTRACTIONS-SUDDEN-ROUNDED-CONICAL` writes this module and its
 //! test file `tests/contraction.rs`, and sets `status: implemented` in the spec file named
-//! below. Nothing else is in this file yet.
+//! below.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes). Each `K` is referred to the velocity in the
@@ -45,3 +45,189 @@
 //! ```
 //!
 //! `contraction_sudden` with a very small `b` tends to the sharp entrance (0.570).
+
+use crate::error::{Error, Ratio, check_non_negative, ratio, value};
+use crate::float::Float;
+
+/// The stated range of these correlations is missing (the book was not read) and is not
+/// checked. Design point G4 of `PLAN.md`: only the domain in the input rules is checked.
+const RANGE_NOTE: &str = "The stated validity range of the correlation is missing (the book was not read) and is not checked (design point G4 of `PLAN.md`).";
+
+/// `m = 0.215 (1 - b^2) + 0.785 (1 - b^5)` and `1 - b^5`, both from [`Ratio::one_minus_pow`].
+fn poly_m<T: Float>(ratios: Ratio<T>) -> (T, T) {
+    let one_minus_square = ratios.one_minus_pow(2);
+    let one_minus_fifth = ratios.one_minus_pow(5);
+    let m = T::from_f64(0.215) * one_minus_square + T::from_f64(0.785) * one_minus_fifth;
+    (m, one_minus_fifth)
+}
+
+/// `lead * (1 - b^5) * (1 + l1)^2 + l1^2`, products associated to the left.
+fn k_of<T: Float>(lead: T, one_minus_fifth: T, l1: T) -> T {
+    let lam = T::ONE + l1;
+    lead * one_minus_fifth * lam * lam + l1 * l1
+}
+
+/// `rc` finite, at least 0, and `rc / d2 <= 1` (compared as `rc <= d2`).
+fn check_rc<T: Float>(rc: T, d2: T) -> Result<(), Error> {
+    check_non_negative("rc", rc)?;
+    if rc > d2 {
+        Err(Error::InvalidInput {
+            name: "rc",
+            reason: "rc / d2 must be at most 1",
+        })
+    } else {
+        Ok(())
+    }
+}
+
+/// `angle` finite and `0 < angle <= 180` (degrees, the full cone angle).
+fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
+    if angle.is_finite() && angle > T::ZERO && angle <= T::from_f64(180.0) {
+        Ok(())
+    } else {
+        Err(Error::InvalidInput {
+            name: "angle",
+            reason: "must be finite, greater than 0 and at most 180",
+        })
+    }
+}
+
+/// The loss coefficient of a sudden (sharp-edged) contraction from the diameter `d1` to the
+/// diameter `d2`, referred to the velocity in `d2`.
+///
+/// ```text
+/// b = d2 / d1
+/// m = 0.215 (1 - b^2) + 0.785 (1 - b^5)
+/// l1 = 0.622 m
+/// K = 0.0696 (1 - b^5) (1 + l1)^2 + l1^2
+/// ```
+///
+/// `1 - b^n` is `(1 - b) (1 + b + ... + b^(n-1))`, so a ratio near 1 does not cancel.
+/// `d1 = d2` gives exactly 0. A very small `b` tends to the sharp entrance (0.570).
+///
+/// Diameters in any one length unit. Both must be finite and greater than 0, and `d2` must
+/// not be larger than `d1`.
+///
+/// The stated validity range of the correlation is missing (the book was not read) and is
+/// not checked (design point G4 of `PLAN.md`).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`d2`, then `d1`) when a diameter is not finite or not greater
+/// than 0, and (`d2`) when `d2 > d1`; [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::contraction::contraction_sudden;
+/// assert_eq!(contraction_sudden(1.0_f64, 1.0), Ok(0.0));
+/// let k = contraction_sudden(1.0_f64, 1e-6).unwrap();
+/// assert!((k - 0.57).abs() < 1e-5);
+/// ```
+pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
+    let ratios = ratio("d2", d2, "d1", d1)?;
+    let (m, one_minus_fifth) = poly_m(ratios);
+    let l1 = T::from_f64(0.622) * m;
+    value(k_of(T::from_f64(0.0696), one_minus_fifth, l1))
+}
+
+/// The loss coefficient of a rounded contraction from the diameter `d1` to the diameter `d2`
+/// with an inlet radius `rc`, referred to the velocity in `d2`.
+///
+/// ```text
+/// b = d2 / d1
+/// r = rc / d2
+/// q = (1 - r) / (1 + sqrt(r))
+/// s = 0.30 q + 0.70 (1 - r)
+/// m = 0.215 (1 - b^2) + 0.785 (1 - b^5)
+/// l1 = 0.622 s^4 m
+/// w = (1 - b) + b q
+/// K = 0.0696 (1 - 0.569 r) w (1 - b^5) (1 + l1)^2 + l1^2
+/// ```
+///
+/// `1 - b^n` uses the product form of [`contraction_sudden`], so a ratio near 1 does not
+/// cancel. `rc = 0` is the sudden contraction. `d1 = d2` gives exactly 0.
+///
+/// Diameters in any one length unit. Both must be finite and greater than 0, and `d2` must
+/// not be larger than `d1`. `rc` must be finite, at least 0, and `rc / d2` at most 1.
+///
+/// The stated validity range of the correlation is missing (the book was not read) and is
+/// not checked (design point G4 of `PLAN.md`). The checked bound `rc / d2 <= 1` is the
+/// domain of the formula, not that missing range.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`d2`, then `d1`, then `rc`) when a diameter is not finite or not
+/// greater than 0, when `d2 > d1`, or when `rc` is not finite, is below 0, or `rc / d2 > 1`;
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::contraction::contraction_rounded;
+/// assert_eq!(contraction_rounded(1.0_f64, 1.0, 0.2), Ok(0.0));
+/// ```
+pub fn contraction_rounded<T: Float>(d1: T, d2: T, rc: T) -> Result<T, Error> {
+    let ratios = ratio("d2", d2, "d1", d1)?;
+    check_rc(rc, d2)?;
+    let (m, one_minus_fifth) = poly_m(ratios);
+    let r = rc / d2;
+    let gap = T::ONE - r;
+    let q = gap / (T::ONE + r.sqrt());
+    let s = T::from_f64(0.30) * q + T::from_f64(0.70) * gap;
+    let s2 = s * s;
+    let l1 = T::from_f64(0.622) * (s2 * s2) * m;
+    let w = ratios.one_minus + ratios.beta * q;
+    let factor = T::ONE - T::from_f64(0.569) * r;
+    let lead = T::from_f64(0.0696) * factor * w;
+    value(k_of(lead, one_minus_fifth, l1))
+}
+
+/// The loss coefficient of a conical contraction from the diameter `d1` to the diameter `d2`
+/// with full cone angle `angle` (degrees) and Darcy friction factor `fd`, referred to the
+/// velocity in `d2`.
+///
+/// ```text
+/// b = d2 / d1
+/// m = 0.215 (1 - b^2) + 0.785 (1 - b^5)
+/// h = angle * pi / 360
+/// l1 = 0.622 (angle / 180)^0.8 m
+/// K = 0.0696 sin(h) (1 - b^5) (1 + l1)^2 + l1^2 + fd (1 - b^4) / (8 sin(h))
+/// ```
+///
+/// `1 - b^n` uses the product form of [`contraction_sudden`], so a ratio near 1 does not
+/// cancel. `angle = 180` and `fd = 0` is the sudden contraction. `d1 = d2` gives exactly 0
+/// for every finite `fd >= 0`.
+///
+/// Diameters in any one length unit. Both must be finite and greater than 0, and `d2` must
+/// not be larger than `d1`. `angle` must be finite and in `(0, 180]`. `fd` must be finite
+/// and at least 0 (the caller gives the Darcy friction factor).
+///
+/// The stated validity range of the correlation is missing (the book was not read) and is
+/// not checked (design point G4 of `PLAN.md`).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`d2`, then `d1`, then `angle`, then `fd`) when a diameter is not
+/// finite or not greater than 0, when `d2 > d1`, when `angle` is not finite or not in
+/// `(0, 180]`, or when `fd` is not finite or is below 0; [`Error::NoValue`] when the result
+/// is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::contraction::contraction_conical;
+/// assert_eq!(contraction_conical(1.0_f64, 1.0, 40.0, 0.02), Ok(0.0));
+/// ```
+pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Error> {
+    let ratios = ratio("d2", d2, "d1", d1)?;
+    check_angle(angle)?;
+    check_non_negative("fd", fd)?;
+    let (m, one_minus_fifth) = poly_m(ratios);
+    let half_sine = (angle * T::PI / T::from_f64(360.0)).sin();
+    let l1 = T::from_f64(0.622) * (angle / T::from_f64(180.0)).powf(T::from_f64(0.8)) * m;
+    let one_minus_fourth = ratios.one_minus_pow(4);
+    let friction = fd * one_minus_fourth / (T::from_f64(8.0) * half_sine);
+    value(k_of(T::from_f64(0.0696) * half_sine, one_minus_fifth, l1) + friction)
+}
+
