@@ -67,6 +67,17 @@ use crate::orifice::orifice_coefficient;
 /// Spec `range_note`: SI units; `d_o < d`; `dp`, `qm`, `rho`, `mu > 0`;
 /// `0 < epsilon <= 1`; no convergence after 100 steps; coefficient errors pass through.
 ///
+/// # Usage
+///
+/// Use to infer kg/s from meter pressure difference; use [`differential_pressure`]
+/// for the inverse. Select the geometry and taps with `meter`.
+/// Finite positive `d`, `d_o` are in m with `d_o < d`; `dp` is positive Pa,
+/// `rho` positive kg/m^3, `mu` positive Pa s, all finite. Dimensionless
+/// `epsilon` is finite in `(0, 1]`: use 1 for liquids, an expansibility model for gas.
+/// Do not use permanent pressure loss for `dp` or kinematic viscosity for `mu`.
+/// Check the selected coefficient's validity limits in [`crate::orifice`] or
+/// [`crate::nozzle`]; these correlation limits are not enforced.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid input (diameters checked by `d_o`, then
@@ -77,10 +88,19 @@ use crate::orifice::orifice_coefficient;
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::{flow::mass_flow, meter::Meter};
+/// use ricemath_fluid_fittings::{mass_flow, venturi_nozzle_coefficient, Meter};
 /// let qm = mass_flow(Meter::VenturiNozzle, 0.1_f64, 0.05, 100.0, 998.0, 1e-3, 1.0).unwrap();
-/// assert!(qm > 0.8 && qm < 0.9);
+/// let c = venturi_nozzle_coefficient(0.1_f64, 0.05).unwrap();
+/// let expected = c * core::f64::consts::PI / 4.0 * 0.05_f64.powi(2)
+///     * (2.0_f64 * 100.0 * 998.0).sqrt() / (1.0_f64 - 0.5_f64.powi(4)).sqrt();
+/// assert!((qm - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// - [`differential_pressure`](crate::differential_pressure): direct inverse.
+/// - [`orifice_expansibility`](crate::orifice_expansibility): gas correction for an orifice.
+/// - [`nozzle_expansibility`](crate::nozzle_expansibility): gas correction for a nozzle.
 pub fn mass_flow<T: Float>(
     meter: Meter,
     d: T,
@@ -118,6 +138,17 @@ pub fn mass_flow<T: Float>(
 /// `0 < epsilon <= 1`; coefficient errors pass through. This inverse is direct;
 /// the 100-step convergence limit applies to [`mass_flow`].
 ///
+/// # Usage
+///
+/// Use to predict meter differential pressure in Pa from kg/s;
+/// use [`mass_flow`] for the iterative inverse. Select geometry and taps with `meter`.
+/// Finite positive `d`, `d_o` are in m with `d_o < d`; `qm` is positive kg/s,
+/// `rho` positive kg/m^3, `mu` positive Pa s, all finite. Dimensionless
+/// `epsilon` is finite in `(0, 1]`: use 1 for liquids, an expansibility model for gas.
+/// Do not confuse this pressure difference with permanent loss, or kg/s with m^3/s.
+/// Check the selected coefficient's validity limits in [`crate::orifice`] or
+/// [`crate::nozzle`]; these correlation limits are not enforced.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid input (diameters checked by `d_o`, then
@@ -127,12 +158,18 @@ pub fn mass_flow<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::{flow::{mass_flow, differential_pressure}, meter::Meter};
-/// let m = Meter::VenturiNozzle;
-/// let qm = mass_flow(m, 0.1_f64, 0.05, 100.0, 998.0, 1e-3, 1.0).unwrap();
-/// let dp = differential_pressure(m, 0.1, 0.05, qm, 998.0, 1e-3, 1.0).unwrap();
-/// assert!((dp - 100.0).abs() < 1e-10);
+/// use ricemath_fluid_fittings::{mass_flow, differential_pressure, Meter};
+/// let meter = Meter::VenturiNozzle;
+/// let qm = mass_flow(meter, 0.1_f64, 0.05, 100.0, 998.0, 1e-3, 1.0).unwrap();
+/// let dp = differential_pressure(meter, 0.1, 0.05, qm, 998.0, 1e-3, 1.0).unwrap();
+/// assert!((dp - 100.0).abs() <= 128.0 * f64::EPSILON * 100.0);
 /// ```
+///
+/// # See also
+///
+/// - [`mass_flow`](crate::mass_flow): iterative inverse.
+/// - [`orifice_pressure_loss`](crate::orifice_pressure_loss): permanent loss for an orifice.
+/// - [`nozzle_expansibility`](crate::nozzle_expansibility): gas correction for a nozzle.
 pub fn differential_pressure<T: Float>(
     meter: Meter,
     d: T,
