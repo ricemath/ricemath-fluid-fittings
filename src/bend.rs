@@ -92,7 +92,7 @@ fn check_bend_angle<T: Float>(angle: T) -> Result<(), Error> {
 ///
 /// # See also
 ///
-/// - [`bend_miter`](crate::bend_miter): miter bend correlation.
+/// - [`bend_miter`]: miter bend correlation.
 /// - [`pressure_drop`](crate::pressure_drop): convert pipe-based K to Pa.
 pub fn bend_rounded<T: Float>(d: T, rc: T, angle: T, fd: T) -> Result<T, Error> {
     check_positive("d", d)?;
@@ -147,7 +147,7 @@ pub fn bend_rounded<T: Float>(d: T, rc: T, angle: T, fd: T) -> Result<T, Error> 
 ///
 /// # See also
 ///
-/// - [`bend_rounded`](crate::bend_rounded): smooth bend with radius and friction.
+/// - [`bend_rounded`]: smooth bend with radius and friction.
 /// - [`pressure_drop`](crate::pressure_drop): convert pipe-based K to Pa.
 pub fn bend_miter<T: Float>(angle: T) -> Result<T, Error> {
     check_bend_angle(angle)?;

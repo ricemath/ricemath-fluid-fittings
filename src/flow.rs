@@ -98,7 +98,7 @@ use crate::orifice::orifice_coefficient;
 ///
 /// # See also
 ///
-/// - [`differential_pressure`](crate::differential_pressure): direct inverse.
+/// - [`differential_pressure`]: direct inverse.
 /// - [`orifice_expansibility`](crate::orifice_expansibility): gas correction for an orifice.
 /// - [`nozzle_expansibility`](crate::nozzle_expansibility): gas correction for a nozzle.
 pub fn mass_flow<T: Float>(
@@ -167,7 +167,7 @@ pub fn mass_flow<T: Float>(
 ///
 /// # See also
 ///
-/// - [`mass_flow`](crate::mass_flow): iterative inverse.
+/// - [`mass_flow`]: iterative inverse.
 /// - [`orifice_pressure_loss`](crate::orifice_pressure_loss): permanent loss for an orifice.
 /// - [`nozzle_expansibility`](crate::nozzle_expansibility): gas correction for a nozzle.
 pub fn differential_pressure<T: Float>(

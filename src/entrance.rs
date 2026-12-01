@@ -76,9 +76,9 @@ use crate::float::Float;
 ///
 /// # See also
 ///
-/// - [`entrance_rounded`](crate::entrance_rounded): radiused inlet.
-/// - [`entrance_beveled`](crate::entrance_beveled): beveled inlet.
-/// - [`exit_normal`](crate::exit_normal): flow leaving the pipe.
+/// - [`entrance_rounded`]: radiused inlet.
+/// - [`entrance_beveled`]: beveled inlet.
+/// - [`exit_normal`]: flow leaving the pipe.
 #[must_use]
 pub fn entrance_sharp<T: Float>() -> T {
     T::from_f64(0.57)
@@ -126,8 +126,8 @@ pub fn entrance_sharp<T: Float>() -> T {
 ///
 /// # See also
 ///
-/// - [`entrance_sharp`](crate::entrance_sharp): sharp-edged entrance.
-/// - [`entrance_beveled`](crate::entrance_beveled): beveled edge.
+/// - [`entrance_sharp`]: sharp-edged entrance.
+/// - [`entrance_beveled`]: beveled edge.
 pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error> {
     check_positive("d", d)?;
     check_non_negative("rc", rc)?;
@@ -179,8 +179,8 @@ pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`entrance_sharp`](crate::entrance_sharp): normal sharp entrance.
-/// - [`entrance_beveled`](crate::entrance_beveled): bevel geometry.
+/// - [`entrance_sharp`]: normal sharp entrance.
+/// - [`entrance_beveled`]: bevel geometry.
 pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error> {
     if !(angle.is_finite() && angle > T::ZERO && angle <= T::from_f64(90.0)) {
         return Err(Error::InvalidInput {
@@ -236,9 +236,9 @@ pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`entrance_rounded`](crate::entrance_rounded): curved edge.
-/// - [`entrance_sharp`](crate::entrance_sharp): sharp edge.
-/// - [`entrance_angled`](crate::entrance_angled): angled entrance.
+/// - [`entrance_rounded`]: curved edge.
+/// - [`entrance_sharp`]: sharp edge.
+/// - [`entrance_angled`]: angled entrance.
 pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
     check_positive("d", d)?;
     check_non_negative("l", l)?;
@@ -294,8 +294,8 @@ pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`entrance_sharp`](crate::entrance_sharp): sharp-edged entrance.
-/// - [`entrance_rounded`](crate::entrance_rounded): rounding radius instead of wall distance.
+/// - [`entrance_sharp`]: sharp-edged entrance.
+/// - [`entrance_rounded`]: rounding radius instead of wall distance.
 pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error> {
     check_positive("d", d)?;
     check_non_negative("t", t)?;
@@ -335,7 +335,7 @@ pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`entrance_sharp`](crate::entrance_sharp): flow entering the pipe.
+/// - [`entrance_sharp`]: flow entering the pipe.
 /// - [`pressure_drop`](crate::pressure_drop): convert K to pressure loss.
 /// - [`change_k_basis`](crate::change_k_basis): change the velocity reference.
 #[must_use]
