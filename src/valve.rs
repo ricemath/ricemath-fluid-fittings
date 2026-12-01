@@ -203,6 +203,12 @@ pub fn k_to_cv<T: Float>(k: T, d: T) -> Result<T, Error> {
 /// The loss coefficient `K`, referred to a pipe of inner diameter `d` (m), of a valve with
 /// the US flow coefficient `cv`: [`kv_to_k`] of `0.8649776554... * cv`.
 ///
+/// # Usage
+///
+/// Use to put a valve's `Cv` into a pipe calculation; for a `Kv` use `kv_to_k`.
+/// `cv` in US gal/min at 1 psi, `d` in metres, both finite and `> 0`.
+/// Common mistakes: `d` in inches, or passing a `Kv` as `cv`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`cv`, then `d`) when an argument is not finite or not greater
@@ -211,9 +217,16 @@ pub fn k_to_cv<T: Float>(k: T, d: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// let k = ricemath_fluid_fittings::valve::cv_to_k(462.0_f64, 0.1).unwrap();
+/// use ricemath_fluid_fittings::cv_to_k;
+/// let k = cv_to_k(462.0_f64, 0.1).unwrap();
 /// assert!((k - 1.001_200_439_191_843_9).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`k_to_cv`]: the inverse.
+/// - [`kv_to_k`]: the same from a `Kv`.
+/// - [`pressure_drop`](crate::pressure_drop): the pressure drop of this `K`.
 pub fn cv_to_k<T: Float>(cv: T, d: T) -> Result<T, Error> {
     check_positive("cv", cv)?;
     check_positive("d", d)?;
