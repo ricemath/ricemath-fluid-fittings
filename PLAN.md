@@ -1,9 +1,7 @@
 # PLAN: ricemath-fluid-fittings
 
-Status: seeded. The seed holds the shared API, the valve conversions, the loss coefficient basis, the
-sudden expansion, the oracle fixtures of every planned function, the specs, the stubs and the gate. The
-SkyBuild factory writes the other modules row by row (section "Rows"). Nothing is published; the crate has
-`publish = false`.
+Status: all rows of release 0.1 are done (version 0.1.0). The owner publishes
+(`docs/release-checklist-0.1.md`). Nothing is published; the crate has `publish = false`.
 
 Plan row: FLUID-2 (`ricemathplan/domains/fluid-fluids-aero.md`). Its note: "Data from books: check which
 constants are copyrightable (R4-8)". This seed uses no constant table from a book (section "Scope cuts").
@@ -106,7 +104,42 @@ against the formula is the fixture bound (`k eps |o|`, section "Sources and vali
 
 ## Accuracy table
 
-ACCURACY: the release row fills this table from `docs/validation-report.json`.
+Largest route O error of each function, from `docs/validation-report.json`, in units of `eps * scale`:
+
+| Function | f64 | f32 |
+|---|---|---|
+| `change_k_basis` | 1.05e+00 | 1.29e+00 |
+| `pressure_drop` | 5.49e-01 | 3.96e-01 |
+| `k_from_pressure_drop` | 8.85e-01 | 3.95e-01 |
+| `bend_rounded` | 1.52e+00 | 1.21e+00 |
+| `bend_miter` | 1.89e+00 | 1.26e+00 |
+| `contraction_sudden` | 1.44e+00 | 2.27e+00 |
+| `contraction_rounded` | 3.90e+00 | 4.69e+00 |
+| `contraction_conical` | 1.95e+00 | 2.19e+00 |
+| `diffuser_conical` | 2.60e+00 | 2.11e+00 |
+| `entrance_sharp` | 0.00e+00 | 1.05e-01 |
+| `entrance_rounded` | 4.47e+00 | 3.54e+00 |
+| `entrance_angled` | 5.10e-01 | 4.93e-01 |
+| `entrance_beveled` | 3.39e+00 | 3.47e+00 |
+| `entrance_distance` | 1.30e+00 | 2.76e-01 |
+| `exit_normal` | 0.00e+00 | 0.00e+00 |
+| `expansion_sudden` | 1.14e+00 | 2.61e+00 |
+| `mass_flow` | 2.62e+00 | 3.04e+00 |
+| `differential_pressure` | 2.80e+01 | 1.79e+01 |
+| `isa_1932_nozzle_coefficient` | 5.56e-01 | 5.18e-01 |
+| `long_radius_nozzle_coefficient` | 5.33e-01 | 3.73e-01 |
+| `venturi_nozzle_coefficient` | 0.00e+00 | 5.00e-01 |
+| `nozzle_expansibility` | 1.98e+00 | 1.16e+00 |
+| `orifice_coefficient` | 1.67e+00 | 1.58e+00 |
+| `orifice_expansibility` | 1.05e+00 | 9.44e-01 |
+| `orifice_pressure_loss` | 1.57e+00 | 1.47e+00 |
+| `orifice_loss_coefficient` | 3.69e+00 | 1.73e+00 |
+| `cv_to_kv` | 0.00e+00 | 3.19e-01 |
+| `kv_to_cv` | 0.00e+00 | 2.27e-01 |
+| `k_to_kv` | 9.77e-01 | 1.38e+00 |
+| `kv_to_k` | 2.50e+00 | 1.93e+00 |
+| `k_to_cv` | 1.42e+00 | 1.26e+00 |
+| `cv_to_k` | 2.47e+00 | 2.82e+00 |
 
 ## Fixture rule for the rows
 

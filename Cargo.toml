@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-fluid-fittings"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Pipe fitting loss coefficients and ISO 5167 flow meter equations for f32 and f64: valve Cv and Kv conversions, sudden and gradual expansions and contractions, entrances and exits, bends, orifice plates, nozzles and the iterative meter flow solution; no_std, no allocation, bit-identical on every platform through libm."
