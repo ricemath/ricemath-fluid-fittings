@@ -1,8 +1,6 @@
 # Compute expansion, contraction and diffuser loss coefficients
 
-Compute dimensionless loss coefficient K with Borda-Carnot for sudden pipe expansions
-and Rennels and Hudson for contractions and conical diffusers; use inlet velocity
-for expansions and diffusers, and outlet velocity for contractions.
+Compute dimensionless loss coefficient K with Borda-Carnot for sudden pipe expansions and Rennels and Hudson for contractions and conical diffusers; use inlet velocity for expansions and diffusers, and outlet velocity for contractions.
 
 ## Compute a loss for each diameter change
 
@@ -43,14 +41,11 @@ All inputs must be finite; lengths can use any one common unit.
 
 ## Handle errors
 
-Correct the argument named by `InvalidInput { name, reason }`. For `NoValue { reason }`,
-check magnitudes and consider `f64`: the result is nonfinite. Propagate with `?` or match
-`Error` with a fallback arm. Equal diameters give zero loss.
+Correct the argument named by `InvalidInput { name, reason }`. For `NoValue { reason }`, check magnitudes and consider `f64`: the result is nonfinite. Propagate with `?` or match `Error` with a fallback arm. Equal diameters give zero loss.
 
 ## Check numerical accuracy
 
-[Validation report](../validation-report.json): largest route O errors in machine epsilon × scale.
-These are observed formula errors, not measurement uncertainties.
+[Validation report](../validation-report.json): largest route O errors in machine epsilon × scale. These are observed formula errors, not measurement uncertainties.
 
 | Function | f64 | f32 |
 |---|---|---|
@@ -62,8 +57,7 @@ These are observed formula errors, not measurement uncertainties.
 
 ## Avoid velocity-basis and edge-input mistakes
 
-Use small-pipe velocity. Convert bases before adding K from different cross-sections.
-Supply the full angle in degrees and a Darcy, not Fanning, factor. Diffuser branches
+Use small-pipe velocity. Convert bases before adding K from different cross-sections. Supply the full angle in degrees and a Darcy, not Fanning, factor. Diffuser branches
 do not join exactly at 20 degrees. Near equal diameters, `f32` may erase the input
 difference; `f64` preserves smaller differences. [PLAN.md](../../PLAN.md#correlations-validity-ranges-and-error-rules)
 recalls turbulent, uniform-profile flow for Borda-Carnot and Re above about 1e4 for Rennels.
