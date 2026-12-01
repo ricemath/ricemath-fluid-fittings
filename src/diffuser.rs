@@ -213,7 +213,9 @@ pub fn diffuser_pipe_reducer<T: Float>(d1: T, d2: T, l: T, fd1: T, fd2: T) -> Re
     check_non_negative("fd2", fd2)?;
     let z = (d2 - d1) / (T::from_f64(1.2) * l);
     let b2 = r.beta * r.beta;
-    value(T::from_f64(0.20) * fd1 * l / d1
-        + fd1 * T::from_f64(1.2) * l * (T::ONE + z * z).sqrt() / (T::from_f64(8.0) * d2)
-        + T::from_f64(0.20) * fd2 * (l / d2) * b2 * b2)
+    value(
+        T::from_f64(0.20) * fd1 * l / d1
+            + fd1 * T::from_f64(1.2) * l * (T::ONE + z * z).sqrt() / (T::from_f64(8.0) * d2)
+            + T::from_f64(0.20) * fd2 * (l / d2) * b2 * b2,
+    )
 }
