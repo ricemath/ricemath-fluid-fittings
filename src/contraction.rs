@@ -130,8 +130,8 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
 ///
 /// # See also
 ///
-/// - [`contraction_rounded`](crate::contraction_rounded): radiused inlet.
-/// - [`contraction_conical`](crate::contraction_conical): taper with friction.
+/// - [`contraction_rounded`]: radiused inlet.
+/// - [`contraction_conical`]: taper with friction.
 /// - [`expansion_sudden`](crate::expansion_sudden): abrupt increase in diameter.
 pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
@@ -189,8 +189,8 @@ pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`contraction_sudden`](crate::contraction_sudden): zero-radius case.
-/// - [`contraction_conical`](crate::contraction_conical): tapered contraction.
+/// - [`contraction_sudden`]: zero-radius case.
+/// - [`contraction_conical`]: tapered contraction.
 /// - [`change_k_basis`](crate::change_k_basis): change the velocity reference.
 pub fn contraction_rounded<T: Float>(d1: T, d2: T, rc: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
@@ -257,8 +257,8 @@ pub fn contraction_rounded<T: Float>(d1: T, d2: T, rc: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`contraction_sudden`](crate::contraction_sudden): abrupt step.
-/// - [`contraction_rounded`](crate::contraction_rounded): radiused inlet.
+/// - [`contraction_sudden`]: abrupt step.
+/// - [`contraction_rounded`]: radiused inlet.
 /// - [`diffuser_conical`](crate::diffuser_conical): tapered expansion.
 pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;

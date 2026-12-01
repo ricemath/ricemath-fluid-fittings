@@ -38,8 +38,8 @@ use crate::float::Float;
 ///
 /// # See also
 ///
-/// - [`pressure_drop`](crate::pressure_drop): convert K to pressure loss.
-/// - [`k_from_pressure_drop`](crate::k_from_pressure_drop): recover K from a measured loss.
+/// - [`pressure_drop`]: convert K to pressure loss.
+/// - [`k_from_pressure_drop`]: recover K from a measured loss.
 pub fn change_k_basis<T: Float>(k1: T, d1: T, d2: T) -> Result<T, Error> {
     check_non_negative("k1", k1)?;
     check_positive("d1", d1)?;
@@ -78,8 +78,8 @@ pub fn change_k_basis<T: Float>(k1: T, d1: T, d2: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`k_from_pressure_drop`](crate::k_from_pressure_drop): inverse conversion.
-/// - [`change_k_basis`](crate::change_k_basis): change the reference diameter.
+/// - [`k_from_pressure_drop`]: inverse conversion.
+/// - [`change_k_basis`]: change the reference diameter.
 pub fn pressure_drop<T: Float>(k: T, rho: T, v: T) -> Result<T, Error> {
     check_non_negative("k", k)?;
     check_positive("rho", rho)?;
@@ -117,8 +117,8 @@ pub fn pressure_drop<T: Float>(k: T, rho: T, v: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`pressure_drop`](crate::pressure_drop): inverse conversion.
-/// - [`change_k_basis`](crate::change_k_basis): refer K to another diameter.
+/// - [`pressure_drop`]: inverse conversion.
+/// - [`change_k_basis`]: refer K to another diameter.
 pub fn k_from_pressure_drop<T: Float>(dp: T, rho: T, v: T) -> Result<T, Error> {
     check_non_negative("dp", dp)?;
     check_positive("rho", rho)?;
