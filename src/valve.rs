@@ -39,6 +39,12 @@ fn kv_area<T: Float>() -> T {
 /// The metric flow coefficient `Kv` (m^3/h at 1 bar) of a valve with the US flow
 /// coefficient `cv` (US gal/min at 1 psi): `Kv = 0.8649776554... * Cv`.
 ///
+/// # Usage
+///
+/// Use to convert a US data sheet value; for a loss coefficient use `cv_to_k`.
+/// `cv` in US gal/min at 1 psi, finite and `> 0`; the result is in m^3/h at 1 bar.
+/// Common mistakes: passing a `Kv` as `cv`, or `0` for a closed valve (an error).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`cv`) when `cv` is not finite or not greater than 0;
@@ -47,9 +53,15 @@ fn kv_area<T: Float>() -> T {
 /// # Examples
 ///
 /// ```
-/// let kv = ricemath_fluid_fittings::valve::cv_to_kv(10.0_f64).unwrap();
+/// use ricemath_fluid_fittings::cv_to_kv;
+/// let kv = cv_to_kv(10.0_f64).unwrap();
 /// assert!((kv - 8.649_776_554_423_017).abs() < 1e-13);
 /// ```
+///
+/// # See also
+///
+/// - [`kv_to_cv`]: the inverse.
+/// - [`cv_to_k`]: the loss coefficient in a pipe.
 pub fn cv_to_kv<T: Float>(cv: T) -> Result<T, Error> {
     check_positive("cv", cv)?;
     value(cv * kv_per_cv())
@@ -57,6 +69,12 @@ pub fn cv_to_kv<T: Float>(cv: T) -> Result<T, Error> {
 
 /// The US flow coefficient `Cv` of a valve with the metric flow coefficient `kv`:
 /// `Cv = Kv / 0.8649776554...`.
+///
+/// # Usage
+///
+/// Use to convert a metric value to US units; for a loss coefficient use `kv_to_k`.
+/// `kv` in m^3/h at 1 bar, finite and `> 0`; the result is in US gal/min at 1 psi.
+/// Common mistakes: passing a `Cv` as `kv`, or a flow in L/min instead of m^3/h.
 ///
 /// # Errors
 ///
@@ -66,9 +84,15 @@ pub fn cv_to_kv<T: Float>(cv: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// let cv = ricemath_fluid_fittings::valve::kv_to_cv(10.0_f64).unwrap();
+/// use ricemath_fluid_fittings::kv_to_cv;
+/// let cv = kv_to_cv(10.0_f64).unwrap();
 /// assert!((cv - 11.560_992_283_536_564).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`cv_to_kv`]: the inverse.
+/// - [`kv_to_k`]: the loss coefficient in a pipe.
 pub fn kv_to_cv<T: Float>(kv: T) -> Result<T, Error> {
     check_positive("kv", kv)?;
     value(kv / kv_per_cv())
@@ -79,6 +103,12 @@ pub fn kv_to_cv<T: Float>(kv: T) -> Result<T, Error> {
 ///
 /// Order of operations: `((900 pi * d) * d) * sqrt(200 / k)`.
 ///
+/// # Usage
+///
+/// Use to turn a fitting's `K` into a metric flow coefficient; for `Cv` use `k_to_cv`.
+/// `k > 0`, `d` in metres and `> 0`, both finite; the result is in m^3/h at 1 bar.
+/// Common mistakes: `d` in mm, or a `K` referred to another diameter than `d`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`k`, then `d`) when an argument is not finite or not greater
@@ -87,9 +117,16 @@ pub fn kv_to_cv<T: Float>(kv: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// let kv = ricemath_fluid_fittings::valve::k_to_kv(1.0_f64, 0.1).unwrap();
+/// use ricemath_fluid_fittings::k_to_kv;
+/// let kv = k_to_kv(1.0_f64, 0.1).unwrap();
 /// assert!((kv - 399.859_464_434_253).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// - [`kv_to_k`]: the inverse.
+/// - [`k_to_cv`]: the same in US units.
+/// - [`change_k_basis`](crate::change_k_basis): refer `K` to `d` first.
 pub fn k_to_kv<T: Float>(k: T, d: T) -> Result<T, Error> {
     check_positive("k", k)?;
     check_positive("d", d)?;
@@ -101,6 +138,12 @@ pub fn k_to_kv<T: Float>(k: T, d: T) -> Result<T, Error> {
 ///
 /// Order of operations: `q = ((900 pi * d) * d) / kv`, then `200 * (q * q)`.
 ///
+/// # Usage
+///
+/// Use to put a valve's `Kv` into a pipe calculation; for a `Cv` use `cv_to_k`.
+/// `kv` in m^3/h at 1 bar, `d` in metres, both finite and `> 0`.
+/// Common mistakes: `d` in mm, or using `K` with the velocity of another diameter.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`kv`, then `d`) when an argument is not finite or not greater
@@ -109,9 +152,16 @@ pub fn k_to_kv<T: Float>(k: T, d: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// let k = ricemath_fluid_fittings::valve::kv_to_k(400.0_f64, 0.1).unwrap();
+/// use ricemath_fluid_fittings::kv_to_k;
+/// let k = kv_to_k(400.0_f64, 0.1).unwrap();
 /// assert!((k - 0.999_297_445_610_297_5).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`k_to_kv`]: the inverse.
+/// - [`cv_to_k`]: the same from a `Cv`.
+/// - [`pressure_drop`](crate::pressure_drop): the pressure drop of this `K`.
 pub fn kv_to_k<T: Float>(kv: T, d: T) -> Result<T, Error> {
     check_positive("kv", kv)?;
     check_positive("d", d)?;
@@ -122,6 +172,12 @@ pub fn kv_to_k<T: Float>(kv: T, d: T) -> Result<T, Error> {
 /// The US flow coefficient `Cv` of a fitting with the loss coefficient `k`, referred to a
 /// pipe of inner diameter `d` (m): [`k_to_kv`] divided by `0.8649776554...`.
 ///
+/// # Usage
+///
+/// Use to turn a fitting's `K` into a US flow coefficient; for `Kv` use `k_to_kv`.
+/// `k > 0`, `d` in metres and `> 0`, both finite; the result is in US gal/min at 1 psi.
+/// Common mistakes: `d` in inches or mm, or a `K` referred to another diameter than `d`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`k`, then `d`) when an argument is not finite or not greater
@@ -130,9 +186,15 @@ pub fn kv_to_k<T: Float>(kv: T, d: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// let cv = ricemath_fluid_fittings::valve::k_to_cv(1.0_f64, 0.1).unwrap();
+/// use ricemath_fluid_fittings::k_to_cv;
+/// let cv = k_to_cv(1.0_f64, 0.1).unwrap();
 /// assert!((cv - 462.277_218_282_346_3).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// - [`cv_to_k`]: the inverse.
+/// - [`k_to_kv`]: the same in metric units.
 pub fn k_to_cv<T: Float>(k: T, d: T) -> Result<T, Error> {
     let kv = k_to_kv(k, d)?;
     value(kv / kv_per_cv())
@@ -140,6 +202,12 @@ pub fn k_to_cv<T: Float>(k: T, d: T) -> Result<T, Error> {
 
 /// The loss coefficient `K`, referred to a pipe of inner diameter `d` (m), of a valve with
 /// the US flow coefficient `cv`: [`kv_to_k`] of `0.8649776554... * cv`.
+///
+/// # Usage
+///
+/// Use to put a valve's `Cv` into a pipe calculation; for a `Kv` use `kv_to_k`.
+/// `cv` in US gal/min at 1 psi, `d` in metres, both finite and `> 0`.
+/// Common mistakes: `d` in inches, or passing a `Kv` as `cv`.
 ///
 /// # Errors
 ///
@@ -149,9 +217,16 @@ pub fn k_to_cv<T: Float>(k: T, d: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// let k = ricemath_fluid_fittings::valve::cv_to_k(462.0_f64, 0.1).unwrap();
+/// use ricemath_fluid_fittings::cv_to_k;
+/// let k = cv_to_k(462.0_f64, 0.1).unwrap();
 /// assert!((k - 1.001_200_439_191_843_9).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`k_to_cv`]: the inverse.
+/// - [`kv_to_k`]: the same from a `Kv`.
+/// - [`pressure_drop`](crate::pressure_drop): the pressure drop of this `K`.
 pub fn cv_to_k<T: Float>(cv: T, d: T) -> Result<T, Error> {
     check_positive("cv", cv)?;
     check_positive("d", d)?;
