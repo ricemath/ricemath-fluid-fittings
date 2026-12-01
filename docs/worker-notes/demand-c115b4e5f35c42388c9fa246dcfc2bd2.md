@@ -14,3 +14,4 @@ Functions and `tests/entrance.rs` are on disk. Next: rustfmt, then `cargo test -
 - 2026-12-01T06:57:47Z launcher: no commit for 60 s; 420 s elapsed. Files changed so far: docs/worker-notes/demand-c115b4e5f35c42388c9fa246dcfc2bd2.md.
 - 2026-12-01T06:58:47Z launcher: no commit for 60 s; 480 s elapsed. Files changed so far: docs/worker-notes/demand-c115b4e5f35c42388c9fa246dcfc2bd2.md.
 - 2026-12-01T06:59:47Z launcher: no commit for 60 s; 541 s elapsed. Files changed so far: docs/worker-notes/demand-c115b4e5f35c42388c9fa246dcfc2bd2.md.
+- 2026-12-01T07:03:47Z launcher: no commit for 60 s; 781 s elapsed. Files changed so far: docs/worker-notes/demand-c115b4e5f35c42388c9fa246dcfc2bd2.md, spec/entrance.yaml, src/entrance.rs, tests/entrance.rs.
