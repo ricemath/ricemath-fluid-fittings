@@ -233,7 +233,8 @@ pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error> {
     let k = if r > T::from_f64(0.05) {
         T::from_f64(0.57)
     } else {
-        T::from_f64(1.12) + r * (T::from_f64(-22.0) + r * (T::from_f64(216.0) + T::from_f64(80.0) * r))
+        T::from_f64(1.12)
+            + r * (T::from_f64(-22.0) + r * (T::from_f64(216.0) + T::from_f64(80.0) * r))
     };
     value(k)
 }
@@ -261,4 +262,3 @@ pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error> {
 pub fn exit_normal<T: Float>() -> T {
     T::from_f64(1.0)
 }
-
