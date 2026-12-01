@@ -14,10 +14,7 @@ fn replay<T: Float>(data: &str) {
             .map(|s| T::from_f64(s.parse().unwrap()))
             .collect();
         let result = entrance_beveled_orifice(args[0], args[1], args[2], args[3]);
-        if fields[5] != "-" {
-            assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == fields[5]));
-            counts.1 += 1;
-        } else {
+        if fields[5] == "-" {
             let o: f64 = fields[6].parse().unwrap();
             let k: f64 = fields[7].parse().unwrap();
             let x: f64 = fields[8].parse().unwrap();
@@ -28,6 +25,9 @@ fn replay<T: Float>(data: &str) {
             );
             assert!((x - o).abs() <= 1e-9 * o.abs(), "{line}");
             counts.0 += 1;
+        } else {
+            assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == fields[5]));
+            counts.1 += 1;
         }
     }
     assert_eq!(counts, (60, 6));
@@ -47,14 +47,20 @@ fn properties<T: Float>() {
     let c = T::from_f64;
     for b in [0.5_f64, 1.0] {
         let expected = 0.0696 * 1.622_f64.powi(2) + (1.622 - b * b).powi(2);
-        for angle in [0.0, 15.0, 30.0, 45.0, 60.0, 90.0] {
+        for angle in [0, 15, 30, 45, 60, 90] {
             for t in [0.0, 0.02, 0.06, 0.2, 0.6] {
-                let k = entrance_beveled_orifice(c(1.0), c(b), c(t * b), c(angle)).unwrap();
-                if angle == 0.0 || angle == 90.0 || t == 0.0 {
+                let k =
+                    entrance_beveled_orifice(c(1.0), c(b), c(t * b), c(f64::from(angle))).unwrap();
+                if angle == 0 || angle == 90 || t == 0.0 {
                     assert!((k.to_f64() - expected).abs() <= 8.0 * T::EPSILON.to_f64() * expected);
                 }
-                let scaled =
-                    entrance_beveled_orifice(c(2.0), c(2.0 * b), c(2.0 * t * b), c(angle)).unwrap();
+                let scaled = entrance_beveled_orifice(
+                    c(2.0),
+                    c(2.0 * b),
+                    c(2.0 * t * b),
+                    c(f64::from(angle)),
+                )
+                .unwrap();
                 assert!((scaled - k).abs() <= c(4.0) * T::EPSILON * k.abs());
             }
         }
