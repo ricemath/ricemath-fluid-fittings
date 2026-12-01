@@ -125,7 +125,11 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
 ///
 /// ```
 /// use ricemath_fluid_fittings::contraction_sudden;
-/// assert_eq!(contraction_sudden(0.1_f64, 0.1), Ok(0.0));
+/// let k = contraction_sudden(0.1_f64, 0.05).unwrap();
+/// let m = 0.215 * (1.0_f64 - 0.5_f64.powi(2)) + 0.785 * (1.0 - 0.5_f64.powi(5));
+/// let l1 = 0.622 * m;
+/// let expected = 0.0696 * (1.0 - 0.5_f64.powi(5)) * (1.0 + l1).powi(2) + l1 * l1;
+/// assert!((k - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
 /// # See also
@@ -184,7 +188,9 @@ pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
 ///
 /// ```
 /// use ricemath_fluid_fittings::contraction_rounded;
-/// assert_eq!(contraction_rounded(0.1_f64, 0.1, 0.02), Ok(0.0));
+/// let k = contraction_rounded(0.1_f64, 0.05, 0.05).unwrap();
+/// let expected = 0.0696 * (1.0 - 0.569) * (1.0 - 0.5) * (1.0 - 0.5_f64.powi(5));
+/// assert!((k - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
 /// # See also
@@ -251,8 +257,10 @@ pub fn contraction_rounded<T: Float>(d1: T, d2: T, rc: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::contraction_conical;
-/// assert_eq!(contraction_conical(0.1_f64, 0.1, 40.0, 0.02), Ok(0.0));
+/// use ricemath_fluid_fittings::{contraction_conical, contraction_sudden};
+/// let k = contraction_conical(0.1_f64, 0.05, 180.0, 0.0).unwrap();
+/// let sudden = contraction_sudden(0.1_f64, 0.05).unwrap();
+/// assert!((k - sudden).abs() <= 16.0 * f64::EPSILON * sudden);
 /// ```
 ///
 /// # See also
