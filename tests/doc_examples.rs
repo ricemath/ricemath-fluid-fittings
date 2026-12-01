@@ -96,11 +96,19 @@ fn package_and_repository_metadata_limits() {
     assert!((10..=20).contains(&list_len(value(metadata, "search_phrases"))));
 }
 
-// Given four task guides, when their Rust blocks are read, then each matches a runnable test.
+// Given all task guides, when their Rust blocks are read, then each matches a runnable test.
 #[test]
 fn guide_examples_match_executable_tests() {
     let source = include_str!("doc_examples.rs");
     for (page, test) in [
+        (
+            "pipe-bend-loss-coefficients",
+            "pipe_bend_loss_coefficients_block_1",
+        ),
+        (
+            "iso-5167-orifice-and-nozzle-flow",
+            "iso_5167_orifice_and_nozzle_flow_block_1",
+        ),
         (
             "convert-valve-flow-coefficients",
             "convert_valve_flow_coefficients_block_1",
@@ -208,6 +216,134 @@ fn expansion_and_contraction_loss_coefficients_block_1()
     assert!(matches!(
         expansion_sudden(large_m, small_m),
         Err(Error::InvalidInput { name: "d1", .. })
+    ));
+    Ok::<(), Error>(())
+}
+
+// Given README task links, when indexed, then every task has a guide and a question mapping.
+#[test]
+fn guide_index_covers_readme_tasks() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = include_str!("../README.md");
+    let index =
+        std::fs::read_to_string(root.join("docs/guide/index.md")).expect("guide index must exist");
+    let (_, questions) = index
+        .split_once("## Which function do I need?")
+        .expect("guide index must map questions to pages");
+    for link in readme.split("](docs/guide/").skip(1) {
+        let (target, _) = link.split_once(')').expect("closed task link");
+        assert!(root.join("docs/guide").join(target).is_file(), "{target}");
+        if target == "index.md" {
+            continue;
+        }
+        assert!(index.contains(&format!("]({target})")), "index: {target}");
+        assert!(
+            questions.contains(&format!("]({target})")),
+            "question: {target}"
+        );
+    }
+}
+
+// Given README and guide links, when resolved relative to each page, then all stay in the repo and exist.
+#[test]
+fn readme_and_guide_links_resolve() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).expect("guide directory") {
+        let path = entry.expect("guide entry").path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page).expect("documentation page");
+        for link in text.split("](").skip(1) {
+            let (target, _) = link.split_once(')').expect("closed Markdown link");
+            let path = target.split('#').next().expect("link path");
+            let resolved = page
+                .parent()
+                .expect("page directory")
+                .join(path)
+                .canonicalize()
+                .unwrap_or_else(|error| panic!("{}: {target}: {error}", page.display()));
+            assert!(
+                resolved.starts_with(root),
+                "link leaves repository: {target}"
+            );
+        }
+    }
+}
+
+// Given the guide inputs, when computed, then the example and edge checks succeed.
+#[test]
+fn pipe_bend_loss_coefficients_block_1() -> Result<(), ricemath_fluid_fittings::Error> {
+    use ricemath_fluid_fittings::{Error, bend_miter, bend_rounded, pressure_drop};
+    let diameter_m = 0.10_f64;
+    let bend_radius_m = 0.15;
+    let bend_angle_deg = 90.0;
+    let darcy_factor = 0.02;
+    let rounded_k = bend_rounded(diameter_m, bend_radius_m, bend_angle_deg, darcy_factor)?;
+    let miter_k = bend_miter(bend_angle_deg)?;
+    let dp_pa = pressure_drop(rounded_k, 1000.0, 2.0)?; // kg/m³, m/s
+    println!("Rounded K = {rounded_k}; miter K = {miter_k}; elbow loss = {dp_pa} Pa");
+    assert!(rounded_k.is_finite() && rounded_k > 0.0);
+    assert!(miter_k.is_finite() && miter_k > 0.0);
+    assert!(matches!(
+        bend_miter(0.0_f64),
+        Err(Error::InvalidInput { name: "angle", .. })
+    ));
+    Ok::<(), Error>(())
+}
+
+// Given the guide inputs, when computed, then the example and edge checks succeed.
+#[test]
+fn iso_5167_orifice_and_nozzle_flow_block_1() -> Result<(), ricemath_fluid_fittings::Error> {
+    use ricemath_fluid_fittings::{Error, Meter, Taps, differential_pressure, mass_flow};
+    let pipe_diameter_m = 0.10_f64;
+    let bore_diameter_m = 0.05;
+    let dp_pa = 1000.0;
+    let density_kg_m3 = 1000.0;
+    let viscosity_pa_s = 0.001;
+    let epsilon = 1.0; // incompressible liquid
+    for meter in [
+        Meter::Orifice(Taps::Corner),
+        Meter::Isa1932Nozzle,
+        Meter::LongRadiusNozzle,
+        Meter::VenturiNozzle,
+    ] {
+        let qm = mass_flow(
+            meter,
+            pipe_diameter_m,
+            bore_diameter_m,
+            dp_pa,
+            density_kg_m3,
+            viscosity_pa_s,
+            epsilon,
+        )?;
+        let recovered_dp = differential_pressure(
+            meter,
+            pipe_diameter_m,
+            bore_diameter_m,
+            qm,
+            density_kg_m3,
+            viscosity_pa_s,
+            epsilon,
+        )?;
+        println!("Mass flow = {qm} kg/s; differential pressure = {recovered_dp} Pa");
+        assert!(qm.is_finite() && qm > 0.0);
+        assert!((recovered_dp - dp_pa).abs() <= 128.0 * f64::EPSILON * dp_pa);
+    }
+    assert!(matches!(
+        mass_flow(
+            Meter::Orifice(Taps::Corner),
+            pipe_diameter_m,
+            pipe_diameter_m,
+            dp_pa,
+            density_kg_m3,
+            viscosity_pa_s,
+            epsilon
+        ),
+        Err(Error::InvalidInput { name: "d_o", .. })
     ));
     Ok::<(), Error>(())
 }
