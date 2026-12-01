@@ -68,13 +68,10 @@ def generate(date: str, dtype: type[np.float64 | np.float32]) -> None:
             oracle = mp.nstr(o, 65)
             d, d_o, loss = (float(v) for v in a)
             if name == QUARTER:
-                ref = fluids.C_quarter_circle_orifice_ISO15377(D=d, Do=d_o)
+                ref = fluids.C_quarter_circle_orifice_ISO_15377_1998(D=d, Do=d_o)
             else:
-                ref = fluids.C_eccentric_orifice_ISO_15376_1 if False else (
-                    fluids.differential_pressure_meter_C_epsilon  # placeholder never used
-                    if False else fluids.orifice_K_to_C(d, d_o, loss)
-                    if hasattr(fluids, "orifice_K_to_C") else None)
-            if ref is not None and abs(mp.mpf(ref) - o) <= mp.mpf("1e-9") * abs(o):
+                ref = fluids.K_to_discharge_coefficient(D=d, Do=d_o, K=loss)
+            if abs(mp.mpf(ref) - o) <= mp.mpf("1e-9") * abs(o):
                 x = repr(float(ref))
         lines.append("\t".join([name, *[repr(float(v)) for v in a], error, oracle, str(k), x]))
     suffix = "_f32" if dtype == np.float32 else ""
