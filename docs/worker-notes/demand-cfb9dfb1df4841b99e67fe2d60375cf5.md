@@ -5,3 +5,5 @@ Implement `diffuser_conical` from the module doc and `spec/diffuser.yaml`, using
 Tests in `tests/diffuser.rs` replay fixture counts f64 219/21/198 and f32 197/21/176, plus route P (exact 0, 180 degrees = 1.005 * sudden expansion, K falls with beta, input names). Set spec status to implemented. No other product files.
 
 Next: write the test and the function, then `cargo test --offline --test diffuser`, then `tools/gate.sh`.
+
+Wrote tests/diffuser.rs, the function in src/diffuser.rs (four branches, one_minus_pow, friction only through 60 degrees) and spec status implemented. Running rustfmt and cargo test --test diffuser.
