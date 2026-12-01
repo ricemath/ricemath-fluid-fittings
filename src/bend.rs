@@ -66,6 +66,16 @@ fn check_bend_angle<T: Float>(angle: T) -> Result<(), Error> {
 /// `range_note` in `spec/bend.yaml`). It is documented and not checked (design point G4 of
 /// `PLAN.md`).
 ///
+/// # Usage
+///
+/// Use for a smooth bend; use [`bend_miter`] for a miter bend.
+/// `d` (pipe diameter) and `rc` (bend radius) are finite and positive in one
+/// length unit; `angle` is finite in `(0, 180]` degrees; dimensionless Darcy
+/// factor `fd` is finite and nonnegative. K uses the pipe velocity.
+/// PLAN.md recalls turbulent flow (Re above about `1e4`) and `rc/d >= 0.5`;
+/// these validity limits are not checked and the book was not read.
+/// Do not pass radians or a Fanning friction factor.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`d`, then `rc`, then `angle`, then `fd`) when an argument fails
@@ -73,13 +83,17 @@ fn check_bend_angle<T: Float>(angle: T) -> Result<(), Error> {
 ///
 /// # Examples
 ///
-/// With `fd = 0` the loss is `0.10 * sin(angle * pi / 360)`:
+/// ```
+/// use ricemath_fluid_fittings::bend_rounded;
+/// let k = bend_rounded(0.1_f64, 0.15, 90.0, 0.0).unwrap();
+/// let expected = 0.10 * core::f64::consts::FRAC_1_SQRT_2;
+/// assert!((k - expected).abs() <= 16.0 * f64::EPSILON * expected);
+/// ```
 ///
-/// ```
-/// use ricemath_fluid_fittings::bend::bend_rounded;
-/// let k = bend_rounded(1.0_f64, 1.5, 90.0, 0.0).unwrap();
-/// assert!((k - 0.070_710_678_118_654_75).abs() < 1e-15);
-/// ```
+/// # See also
+///
+/// - [`bend_miter`]: miter bend correlation.
+/// - [`pressure_drop`](crate::pressure_drop): convert pipe-based K to Pa.
 pub fn bend_rounded<T: Float>(d: T, rc: T, angle: T, fd: T) -> Result<T, Error> {
     check_positive("d", d)?;
     check_positive("rc", rc)?;
@@ -108,6 +122,14 @@ pub fn bend_rounded<T: Float>(d: T, rc: T, angle: T, fd: T) -> Result<T, Error> 
 /// `range_note` in `spec/bend.yaml`). It is documented and not checked (design point G4 of
 /// `PLAN.md`).
 ///
+/// # Usage
+///
+/// Use for a miter bend; use [`bend_rounded`] when the bend is smooth.
+/// `angle` is finite in `(0, 180]` degrees; K is dimensionless and uses the
+/// pipe velocity. PLAN.md recalls turbulent flow (Re above about `1e4`);
+/// this validity limit is not checked and the book was not read.
+/// Do not supply radians; zero angle is outside the checked domain.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`angle`) when `angle` is not finite or not in `(0, 180]`;
@@ -116,10 +138,17 @@ pub fn bend_rounded<T: Float>(d: T, rc: T, angle: T, fd: T) -> Result<T, Error> 
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::bend::bend_miter;
+/// use ricemath_fluid_fittings::bend_miter;
 /// let k = bend_miter(90.0_f64).unwrap();
-/// assert!((k - 1.202_081_5).abs() <= 1e-7 * 1.202_081_5);
+/// let s = core::f64::consts::FRAC_1_SQRT_2;
+/// let expected = 0.42 * s + 2.56 * s * s * s;
+/// assert!((k - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// - [`bend_rounded`]: smooth bend with radius and friction.
+/// - [`pressure_drop`](crate::pressure_drop): convert pipe-based K to Pa.
 pub fn bend_miter<T: Float>(angle: T) -> Result<T, Error> {
     check_bend_angle(angle)?;
     let s = (angle * T::PI / T::from_f64(360.0)).sin();

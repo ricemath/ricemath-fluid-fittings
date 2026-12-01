@@ -15,6 +15,14 @@ use crate::float::Float;
 ///
 /// Order of operations: `r = d2 / d1`, `s = r * r`, `k1 * (s * s)`.
 ///
+/// # Usage
+///
+/// Use when the same flow and pressure loss need a different reference diameter;
+/// use [`crate::pressure_drop`] when you need the loss in Pa.
+/// `k1` is dimensionless, finite and nonnegative; `d1` and `d2` are finite,
+/// positive diameters in one common length unit. Either diameter may be larger.
+/// Do not mix length units or reverse the old (`d1`) and new (`d2`) bases.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`k1` when not finite or below 0; `d1`, `d2` when not finite or
@@ -23,9 +31,15 @@ use crate::float::Float;
 /// # Examples
 ///
 /// ```
-/// let k2 = ricemath_fluid_fittings::basis::change_k_basis(1.0_f64, 0.1, 0.2).unwrap();
+/// use ricemath_fluid_fittings::change_k_basis;
+/// let k2 = change_k_basis(1.0_f64, 0.1, 0.2).unwrap();
 /// assert_eq!(k2, 16.0);
 /// ```
+///
+/// # See also
+///
+/// - [`pressure_drop`]: convert K to pressure loss.
+/// - [`k_from_pressure_drop`]: recover K from a measured loss.
 pub fn change_k_basis<T: Float>(k1: T, d1: T, d2: T) -> Result<T, Error> {
     check_non_negative("k1", k1)?;
     check_positive("d1", d1)?;
@@ -40,6 +54,15 @@ pub fn change_k_basis<T: Float>(k1: T, d1: T, d2: T) -> Result<T, Error> {
 ///
 /// Order of operations: `((k * rho) * (v * v)) * 0.5`.
 ///
+/// # Usage
+///
+/// Use to turn a dimensionless loss coefficient into pressure loss in Pa;
+/// use [`k_from_pressure_drop`] for the inverse.
+/// `k` is finite and nonnegative, `rho` is finite and positive (kg/m^3), and
+/// `v` is finite (m/s). Zero or negative velocity is allowed: velocity is squared.
+/// Use velocity at the coefficient's reference diameter, not another cross-section;
+/// do not supply density in g/cm^3.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`k` when not finite or below 0, `rho` when not finite or not
@@ -48,9 +71,15 @@ pub fn change_k_basis<T: Float>(k1: T, d1: T, d2: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// let dp = ricemath_fluid_fittings::basis::pressure_drop(0.5_f64, 1000.0, 2.0).unwrap();
+/// use ricemath_fluid_fittings::pressure_drop;
+/// let dp = pressure_drop(0.5_f64, 1000.0, 2.0).unwrap();
 /// assert_eq!(dp, 1000.0);
 /// ```
+///
+/// # See also
+///
+/// - [`k_from_pressure_drop`]: inverse conversion.
+/// - [`change_k_basis`]: change the reference diameter.
 pub fn pressure_drop<T: Float>(k: T, rho: T, v: T) -> Result<T, Error> {
     check_non_negative("k", k)?;
     check_positive("rho", rho)?;
@@ -63,6 +92,15 @@ pub fn pressure_drop<T: Float>(k: T, rho: T, v: T) -> Result<T, Error> {
 ///
 /// Order of operations: `(dp * 2) / (rho * (v * v))`.
 ///
+/// # Usage
+///
+/// Use to infer dimensionless K from a measured pressure loss;
+/// use [`pressure_drop`] to predict the loss from K.
+/// `dp` is finite and nonnegative (Pa), `rho` is finite and positive (kg/m^3),
+/// and `v` is finite and nonzero (m/s); either velocity sign is allowed.
+/// Use the velocity at the desired reference diameter. Zero velocity is invalid
+/// even when `dp` is zero; do not substitute pressure in bar for Pa.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`dp` when not finite or below 0, `rho` when not finite or not
@@ -72,9 +110,15 @@ pub fn pressure_drop<T: Float>(k: T, rho: T, v: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// let k = ricemath_fluid_fittings::basis::k_from_pressure_drop(1000.0_f64, 1000.0, 2.0);
-/// assert_eq!(k, Ok(0.5));
+/// use ricemath_fluid_fittings::k_from_pressure_drop;
+/// let k = k_from_pressure_drop(1000.0_f64, 1000.0, 2.0).unwrap();
+/// assert_eq!(k, 0.5);
 /// ```
+///
+/// # See also
+///
+/// - [`pressure_drop`]: inverse conversion.
+/// - [`change_k_basis`]: refer K to another diameter.
 pub fn k_from_pressure_drop<T: Float>(dp: T, rho: T, v: T) -> Result<T, Error> {
     check_non_negative("dp", dp)?;
     check_positive("rho", rho)?;

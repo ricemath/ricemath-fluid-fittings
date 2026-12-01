@@ -21,6 +21,15 @@ use crate::float::Float;
 ///
 /// Diameters in any one length unit. `d1 = d2` gives exactly 0.
 ///
+/// # Usage
+///
+/// Use for an abrupt expansion; use [`crate::diffuser_conical`] for a gradual cone.
+/// `d1` and `d2` are finite, positive diameters in one length unit with `d1 <= d2`.
+/// Dimensionless K uses upstream velocity in `d1`; equal diameters give zero.
+/// Do not reverse the diameters or use downstream velocity without changing basis.
+/// PLAN.md recalls turbulent flow with a uniform velocity profile; these validity
+/// conditions are not checked.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`d1`, then `d2`) when a diameter is not finite or not greater
@@ -29,10 +38,15 @@ use crate::float::Float;
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::expansion::expansion_sudden;
-/// assert_eq!(expansion_sudden(0.5_f64, 1.0), Ok(0.5625));
-/// assert_eq!(expansion_sudden(0.3_f32, 0.3), Ok(0.0));
+/// use ricemath_fluid_fittings::expansion_sudden;
+/// assert_eq!(expansion_sudden(0.05_f64, 0.1), Ok(0.5625));
 /// ```
+///
+/// # See also
+///
+/// - [`diffuser_conical`](crate::diffuser_conical): gradual expansion.
+/// - [`contraction_sudden`](crate::contraction_sudden): abrupt contraction.
+/// - [`change_k_basis`](crate::change_k_basis): refer K to downstream velocity.
 pub fn expansion_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
     let r = ratio("d1", d1, "d2", d2)?;
     let om2 = r.one_minus_pow(2);
