@@ -3,10 +3,10 @@ name = "ricemath-fluid-fittings"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Pipe fitting loss coefficients and ISO 5167 flow meter equations for f32 and f64: valve Cv and Kv conversions, sudden and gradual expansions and contractions, entrances and exits, bends, orifice plates, nozzles and the iterative meter flow solution; no_std, no allocation, bit-identical on every platform through libm."
+description = "Pipe fitting pressure loss coefficients, valve Cv and Kv conversions, and ISO 5167 orifice and nozzle flow meters for f32 and f64 in no_std Rust."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-keywords = ["fluids", "pipe-fittings", "loss-coefficient", "orifice", "no-std"]
+keywords = ["pipe-fittings", "pressure-drop", "flow-meter", "iso-5167", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-fluid-fittings-rust"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
