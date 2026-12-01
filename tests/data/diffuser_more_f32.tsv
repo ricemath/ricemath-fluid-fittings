@@ -1,6 +1,5 @@
 # gen_diffuser_more.py version 1; date 2026-12-01; Python 3.13.16; mpmath 1.4.1; numpy 2.5.5; fluids unavailable (X not run)
-# O: mpmath 60 digits; k: least power of 2 >= 4x mirror error, >= 16
-# bound: |y-o| <= k eps |o|; X: |x-o| <= 1e-9 |o|; - means unavailable
+# O: mpmath 60 digits; k: least power of 2 >= 4x mirror error, >= 16; bound: |y-o| <= k eps |o|; X: |x-o| <= 1e-9 |o|; - means unavailable
 # function	a1	a2	a3	a4	a5	error	o	k	x
 diffuser_curved	0.30000001192092896	1.0	0.0	0.0	0.0	-	1.0981682279599556233052552690213346161568569383858317144812764541	16	-
 diffuser_curved	0.30000001192092896	1.0	0.07500000298023224	0.0	0.0	-	0.94770949700589688275919761159141204972215452098825247374218613333	16	-

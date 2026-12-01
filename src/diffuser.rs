@@ -150,17 +150,13 @@ pub fn diffuser_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Er
 
 /// Curved-wall diffuser loss coefficient, referred to the velocity in `d1`.
 ///
-/// Lengths use one common unit. With `b = d1/d2` and `t = l/d1`, the method is
-/// `phi = 1.01 - 0.624 t + 0.30 t² - 0.074 t³ + 0.0070 t⁴` and
-/// `K = phi (1.43 - 1.3 b²) (1 - b²)²`. The last factor uses the stable ratio
-/// difference. Correlation validity limits are missing (book not read); they
-/// are not checked. See `spec/diffuser_more.yaml`.
+/// Lengths use one common unit; the ratio difference avoids cancellation.
+/// Formula and unchecked validity limits: `spec/diffuser_more.yaml` (book not read).
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for nonpositive or nonfinite diameters, `d1 > d2`,
-/// or nonfinite or negative `l`, checked in signature order.
-/// [`Error::NoValue`] if the computed result is not finite.
+/// [`Error::InvalidInput`] for invalid diameters (`0 < d1 <= d2`) or `l < 0`,
+/// including nonfinite inputs, in signature order. [`Error::NoValue`] for a nonfinite result.
 ///
 /// # Examples
 ///
@@ -183,16 +179,13 @@ pub fn diffuser_curved<T: Float>(d1: T, d2: T, l: T) -> Result<T, Error> {
 /// Pipe reducer expansion loss coefficient, referred to the velocity in `d1`.
 ///
 /// Lengths use one common unit; `fd1` and `fd2` are Darcy friction factors.
-/// With `b = d1/d2` and `z = (d2-d1)/(1.2 l)`, the method is
-/// `K = 0.20 fd1 l/d1 + fd1 1.2 l sqrt(1+z²)/(8 d2) + 0.20 fd2 (l/d2) b⁴`.
-/// The square root evaluates the secant of the half angle `atan(z)` directly.
-/// Correlation validity limits are missing (book not read); they are not checked.
+/// Formula and unchecked validity limits: `spec/diffuser_more.yaml` (book not read).
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for nonpositive or nonfinite diameters, `d1 >= d2`
-/// (named `d1`), nonpositive or nonfinite `l`, or negative or nonfinite friction
-/// factors, checked in signature order. [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] for invalid diameters (`0 < d1 < d2`), `l <= 0`, or negative
+/// friction factors, including nonfinite inputs, in signature order.
+/// [`Error::NoValue`] for a nonfinite result.
 ///
 /// # Examples
 ///
