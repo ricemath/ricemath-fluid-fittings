@@ -281,3 +281,71 @@ pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error
     let g = gap4 / ((q + cb) * cb);
     value(g * g)
 }
+
+/// The discharge coefficient of a quarter-circle orifice at low Reynolds number (ISO 15377
+/// equation, as recalled; the standard was not read): with `beta = d_o / d`,
+/// `C = ((1.5084 beta - 1.16158) beta + 0.3309) beta + 0.73823`.
+///
+/// Diameters in metres. The stated range of the standard is documented, not checked.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `d_o` or `d` is not finite or not greater than 0 (`d_o`,
+/// then `d`), or when `d_o >= d` (`d_o`). [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::orifice::orifice_quarter_circle_coefficient;
+/// let c = orifice_quarter_circle_coefficient(0.1_f64, 0.05).unwrap();
+/// assert!((c - 0.7).abs() < 0.1);
+/// ```
+pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
+    let plate = ratio("d_o", d_o, "d", d)?;
+    if d_o >= d {
+        return Err(Error::InvalidInput {
+            name: "d_o",
+            reason: "must be smaller than the pipe diameter",
+        });
+    }
+    let beta = plate.beta;
+    let c = ((T::from_f64(1.5084) * beta - T::from_f64(1.16158)) * beta + T::from_f64(0.3309))
+        * beta
+        + T::from_f64(0.73823);
+    value(c)
+}
+
+/// The discharge coefficient of an orifice from its loss coefficient `k`, referred to the
+/// velocity in the pipe `d` (the inverse of [`orifice_loss_coefficient`]):
+/// `C = sqrt((1 - beta^4) / (beta^4 (k + 2 sqrt(k))))`, `beta = d_o / d`.
+///
+/// `1 - beta^4` is [`Ratio::one_minus_pow`], so a beta near 1 does not cancel. Diameters in
+/// metres.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `d_o` or `d` is not finite or not greater than 0 (`d_o`,
+/// then `d`), when `d_o >= d` (`d_o`), or when `k` is not finite or not greater than 0.
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::orifice::orifice_coefficient_from_loss;
+/// let c = orifice_coefficient_from_loss(0.1_f64, 0.05, 10.0).unwrap();
+/// assert!(c > 0.0 && c < 1.0);
+/// ```
+pub fn orifice_coefficient_from_loss<T: Float>(d: T, d_o: T, k: T) -> Result<T, Error> {
+    let plate = ratio("d_o", d_o, "d", d)?;
+    if d_o >= d {
+        return Err(Error::InvalidInput {
+            name: "d_o",
+            reason: "must be smaller than the pipe diameter",
+        });
+    }
+    check_positive("k", k)?;
+    let square = plate.beta * plate.beta;
+    let fourth = square * square;
+    let gap4 = plate.one_minus_pow(4);
+    value((gap4 / (fourth * (k + T::TWO * k.sqrt()))).sqrt())
+}
