@@ -12,13 +12,13 @@ mod common;
 use std::{env, fs, io};
 
 use ricemath_fluid_fittings::{
-    bend_miter, bend_rounded, change_k_basis, contraction_conical, contraction_rounded,
+    Float, bend_miter, bend_rounded, change_k_basis, contraction_conical, contraction_rounded,
     contraction_sudden, cv_to_k, cv_to_kv, differential_pressure, diffuser_conical,
     entrance_angled, entrance_beveled, entrance_distance, entrance_rounded, entrance_sharp,
     exit_normal, expansion_sudden, isa_1932_nozzle_coefficient, k_from_pressure_drop, k_to_cv,
     k_to_kv, kv_to_cv, kv_to_k, long_radius_nozzle_coefficient, mass_flow, nozzle_expansibility,
     orifice_coefficient, orifice_expansibility, orifice_loss_coefficient, orifice_pressure_loss,
-    pressure_drop, venturi_nozzle_coefficient, Float,
+    pressure_drop, venturi_nozzle_coefficient,
 };
 
 /// One line of the report, with a fixed order of keys.
@@ -44,17 +44,31 @@ macro_rules! entry {
 fn fittings(out: &mut Vec<String>) {
     entry!(out, "change_k_basis", |a| change_k_basis(a[0], a[1], a[2]));
     entry!(out, "pressure_drop", |a| pressure_drop(a[0], a[1], a[2]));
-    entry!(out, "k_from_pressure_drop", |a| k_from_pressure_drop(a[0], a[1], a[2]));
-    entry!(out, "bend_rounded", |a| bend_rounded(a[0], a[1], a[2], a[3]));
+    entry!(out, "k_from_pressure_drop", |a| k_from_pressure_drop(
+        a[0], a[1], a[2]
+    ));
+    entry!(out, "bend_rounded", |a| bend_rounded(
+        a[0], a[1], a[2], a[3]
+    ));
     entry!(out, "bend_miter", |a| bend_miter(a[0]));
-    entry!(out, "contraction_sudden", |a| contraction_sudden(a[0], a[1]));
-    entry!(out, "contraction_rounded", |a| contraction_rounded(a[0], a[1], a[2]));
-    entry!(out, "contraction_conical", |a| contraction_conical(a[0], a[1], a[2], a[3]));
-    entry!(out, "diffuser_conical", |a| diffuser_conical(a[0], a[1], a[2], a[3]));
+    entry!(out, "contraction_sudden", |a| contraction_sudden(
+        a[0], a[1]
+    ));
+    entry!(out, "contraction_rounded", |a| contraction_rounded(
+        a[0], a[1], a[2]
+    ));
+    entry!(out, "contraction_conical", |a| contraction_conical(
+        a[0], a[1], a[2], a[3]
+    ));
+    entry!(out, "diffuser_conical", |a| diffuser_conical(
+        a[0], a[1], a[2], a[3]
+    ));
     entry!(out, "entrance_sharp", |_| Ok(entrance_sharp()));
     entry!(out, "entrance_rounded", |a| entrance_rounded(a[0], a[1]));
     entry!(out, "entrance_angled", |a| entrance_angled(a[0]));
-    entry!(out, "entrance_beveled", |a| entrance_beveled(a[0], a[1], a[2]));
+    entry!(out, "entrance_beveled", |a| entrance_beveled(
+        a[0], a[1], a[2]
+    ));
     entry!(out, "entrance_distance", |a| entrance_distance(a[0], a[1]));
     entry!(out, "exit_normal", |_| Ok(exit_normal()));
     entry!(out, "expansion_sudden", |a| expansion_sudden(a[0], a[1]));
@@ -76,7 +90,9 @@ fn meters_and_valves(out: &mut Vec<String>) {
     entry!(out, "long_radius_nozzle_coefficient", |a| {
         long_radius_nozzle_coefficient(a[0], a[1], a[2])
     });
-    entry!(out, "venturi_nozzle_coefficient", |a| venturi_nozzle_coefficient(a[0], a[1]));
+    entry!(out, "venturi_nozzle_coefficient", |a| {
+        venturi_nozzle_coefficient(a[0], a[1])
+    });
     entry!(out, "nozzle_expansibility", |a| {
         nozzle_expansibility(a[0], a[1], a[2], a[3], a[4])
     });
@@ -86,8 +102,12 @@ fn meters_and_valves(out: &mut Vec<String>) {
     entry!(out, "orifice_expansibility", |a| {
         orifice_expansibility(a[0], a[1], a[2], a[3], a[4])
     });
-    entry!(out, "orifice_pressure_loss", |a| orifice_pressure_loss(a[0], a[1], a[2], a[3]));
-    entry!(out, "orifice_loss_coefficient", |a| orifice_loss_coefficient(a[0], a[1], a[2]));
+    entry!(out, "orifice_pressure_loss", |a| orifice_pressure_loss(
+        a[0], a[1], a[2], a[3]
+    ));
+    entry!(out, "orifice_loss_coefficient", |a| {
+        orifice_loss_coefficient(a[0], a[1], a[2])
+    });
     entry!(out, "cv_to_kv", |a| cv_to_kv(a[0]));
     entry!(out, "kv_to_cv", |a| kv_to_cv(a[0]));
     entry!(out, "k_to_kv", |a| k_to_kv(a[0], a[1]));
