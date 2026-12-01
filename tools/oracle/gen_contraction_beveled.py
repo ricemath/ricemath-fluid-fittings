@@ -22,9 +22,7 @@ LENGTHS = [0.0, 0.05]  # l / d2
 ERRORS = [((1.0, 2.0, 0.0, 30.0), "d2"), ((1.0, 1.0, 0.0, 30.0), "d2")]
 ERRORS += [((0.0, 0.5, 0.0, 30.0), "d1"), ((1.0, 0.5, -0.1, 30.0), "l")]
 ERRORS += [((1.0, 0.5, 0.0, 0.0), "angle"), ((1.0, 0.5, 0.0, 180.0), "angle")]
-X_DROP = 1e-9
-K_FLOOR = 16
-COLUMNS = "function\ta1\ta2\ta3\ta4\terror\to\tk\tx"
+X_DROP, K_FLOOR = 1e-9, 16
 
 
 def oracle(a: tuple[float, ...]) -> mpmath.mpf:
@@ -73,9 +71,7 @@ def route_x(a: tuple[float, ...], o: float) -> float | None:
 
 def write(t: type, name: str, date: str) -> None:
     """Write one data file."""
-    eps = float(np.finfo(t).eps)
-    rows = []
-    worst = 0.0
+    eps, rows, worst = float(np.finfo(t).eps), [], 0.0
     for beta, angle, ratio in itertools.product(BETAS, ANGLES, LENGTHS):
         a = tuple(float(t(v)) for v in (1.0, beta, ratio * beta, angle))
         exact = oracle(a)
@@ -92,7 +88,7 @@ def write(t: type, name: str, date: str) -> None:
         f"# generator: tools/oracle/gen_contraction_beveled.py; date {date}; {versions}",
         f"# type: {t.__name__}; bound: |y - o| <= k eps |o|; {bound}",
         f"# o: mpmath 60 digits; x: fluids within {X_DROP} |o|, else -",
-        COLUMNS,
+        "function\ta1\ta2\ta3\ta4\terror\to\tk\tx",
     ]
     for a, o, x in rows:
         fields = ["contraction_beveled", *(repr(v) for v in a), "-", repr(o), str(k)]
