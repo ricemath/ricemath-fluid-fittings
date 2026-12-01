@@ -203,9 +203,7 @@ pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
     value(T::from_f64(0.0696) * (one - cb * x) * lam * lam + l1 * l1)
 }
 
-/// The loss coefficient of a beveled orifice entrance from a reservoir.
-///
-/// `K` uses the velocity in `d_o`, entering a pipe of diameter `d`.
+/// Beveled orifice entrance from a reservoir; `K` uses the velocity in `d_o` entering pipe `d`.
 /// With `b = d_o/d`, `t = l/d_o`, and `g = angle/90`, the method is:
 /// `cb = (1-g) g^(1/(1+t))`, `lam = 1 + 0.622 (1-cb t^((1-t^0.25)/2))`,
 /// `K = 0.0696 (1-cb t) lam^2 + (lam-b^2)^2`.
