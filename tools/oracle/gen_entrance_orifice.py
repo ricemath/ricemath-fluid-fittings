@@ -9,7 +9,6 @@ from pathlib import Path
 
 import numpy as np
 
-VERSION = "1"
 # Oracle-only dependencies are supplied by the generator interpreter.
 fluids = import_module("fluids")
 mp = import_module("mpmath")
@@ -60,7 +59,8 @@ def main() -> None:
     """Write the two data files with reproducible provenance headers."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True, type=dt.date.fromisoformat)
-    header = (f"# generator: tools/oracle/gen_entrance_orifice.py version {VERSION}; date {parser.parse_args().date}\n"
+    date = parser.parse_args().date
+    header = (f"# generator: tools/oracle/gen_entrance_orifice.py version 1; date {date}\n"
               f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
               f"numpy {np.__version__}; fluids {fluids.__version__}\n"
               "# O: 60 digits, target-rounded inputs; |y-o| <= k eps |o|; "
@@ -68,7 +68,7 @@ def main() -> None:
               "# X: fluids public function, float64; |x-o| <= 1e-9 |o|; InvalidInput errors\n"
               "# function\ta1\ta2\ta3\ta4\terror\to\tk\tx\n")
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        path = Path(__file__).resolve().parents[2] / "tests" / "data" / f"entrance_orifice{suffix}.tsv"
+        path = Path(__file__).resolve().parents[2] / f"tests/data/entrance_orifice{suffix}.tsv"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(header + "\n".join(rows(dtype)) + "\n", encoding="utf-8")
 
