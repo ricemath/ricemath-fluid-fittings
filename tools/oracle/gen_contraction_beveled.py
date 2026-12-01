@@ -15,9 +15,10 @@ import itertools
 import math
 from pathlib import Path
 
-import fluids
-import fluids.fittings as ff
-import mpmath
+# The oracle packages exist only in the oracle environment, not where pyright checks this file.
+import fluids  # pyright: ignore[reportMissingImports]
+import fluids.fittings as ff  # pyright: ignore[reportMissingImports]
+import mpmath  # pyright: ignore[reportMissingImports]
 import numpy as np
 
 DATA = Path(__file__).resolve().parents[2] / "tests" / "data"
