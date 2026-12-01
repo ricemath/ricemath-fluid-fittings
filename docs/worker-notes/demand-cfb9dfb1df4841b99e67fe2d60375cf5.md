@@ -1,9 +1,7 @@
-# Worker notes: demand-cfb9dfb1df4841b99e67fe2d60375cf5
+# CONICAL-DIFFUSER
 
-- 2026-12-01T06:52:20Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T06:53:20Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-cfb9dfb1df4841b99e67fe2d60375cf5.md.
-- 2026-12-01T06:54:20Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-cfb9dfb1df4841b99e67fe2d60375cf5.md.
-- 2026-12-01T06:55:20Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-cfb9dfb1df4841b99e67fe2d60375cf5.md.
-- 2026-12-01T06:56:20Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: docs/worker-notes/demand-cfb9dfb1df4841b99e67fe2d60375cf5.md.
-- 2026-12-01T06:57:21Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-cfb9dfb1df4841b99e67fe2d60375cf5.md.
-- 2026-12-01T06:58:21Z launcher: no commit for 60 s; 450 s elapsed. Files changed so far: docs/worker-notes/demand-cfb9dfb1df4841b99e67fe2d60375cf5.md.
+Implement `diffuser_conical` from the module doc and `spec/diffuser.yaml`, using `Ratio::one_minus_pow` so `K` is 0 at equal diameters and stays accurate near `b = 1`.
+
+Tests in `tests/diffuser.rs` replay fixture counts f64 219/21/198 and f32 197/21/176, plus route P (exact 0, 180 degrees = 1.005 * sudden expansion, K falls with beta, input names). Set spec status to implemented. No other product files.
+
+Next: write the test and the function, then `cargo test --offline --test diffuser`, then `tools/gate.sh`.
