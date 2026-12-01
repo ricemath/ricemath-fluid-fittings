@@ -144,6 +144,15 @@ fn root_terms<T: Float>(c: T, plate: Ratio<T>) -> (T, T, T) {
 /// `0.1 <= beta <= 0.75`, `Re_D >= 5000` (more for a large beta). The uncertainty of `C`
 /// stated by the standard is not given here.
 ///
+/// # Usage
+///
+/// Use for a square-edged orifice plate; for a nozzle use the nozzle coefficients.
+/// `d`, `d_o` in metres, `0 < d_o < d`; `re_d > 0` is the pipe Reynolds number.
+/// Recalled range: `50 mm <= d <= 1000 mm`, `d_o >= 12.5 mm`,
+/// `0.1 <= beta <= 0.75`, `re_d >= 5000` (not checked).
+/// Common mistakes: diameters in mm (the flange and small-pipe terms need metres), or
+/// the orifice Reynolds number instead of the pipe one.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `d_o` or `d` is not finite or not greater than 0 (`d_o`,
@@ -153,11 +162,17 @@ fn root_terms<T: Float>(c: T, plate: Ratio<T>) -> (T, T, T) {
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::meter::Taps;
-/// use ricemath_fluid_fittings::orifice::orifice_coefficient;
+/// use ricemath_fluid_fittings::{Taps, orifice_coefficient};
 /// let c = orifice_coefficient(0.1_f64, 0.05, 1.0e6, Taps::Corner).unwrap();
 /// assert!((c - 0.604).abs() < 1e-3);
 /// ```
+///
+/// # See also
+///
+/// - [`orifice_expansibility`]: the gas correction of the plate.
+/// - [`orifice_pressure_loss`]: the permanent loss, from this coefficient.
+/// - [`isa_1932_nozzle_coefficient`](crate::isa_1932_nozzle_coefficient): a nozzle instead.
+/// - [`mass_flow`](crate::mass_flow): the flow from a differential pressure.
 pub fn orifice_coefficient<T: Float>(d: T, d_o: T, re_d: T, taps: Taps) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
     if d_o >= d {
@@ -181,6 +196,15 @@ pub fn orifice_coefficient<T: Float>(d: T, d_o: T, re_d: T, taps: Taps) -> Resul
 /// `0.1 <= beta <= 0.75`, `p2/p1 >= 0.75`. The uncertainty of `C` stated by the standard is
 /// not given here.
 ///
+/// # Usage
+///
+/// Use for gas flow through an orifice plate; for a nozzle use `nozzle_expansibility`.
+/// `d`, `d_o` in metres, `0 < d_o <= d`; `p1`, `p2` in Pa, `0 < p2 <= p1`; `kappa > 0`.
+/// Recalled range: `p2 / p1 >= 0.75` and the plate ranges of [`orifice_coefficient`]
+/// (not checked).
+/// Common mistakes: gauge instead of absolute pressures, or passing the pressure
+/// difference as `p2`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `d_o` or `d` is not finite or not greater than 0, or
@@ -191,10 +215,18 @@ pub fn orifice_coefficient<T: Float>(d: T, d_o: T, re_d: T, taps: Taps) -> Resul
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::orifice::orifice_expansibility;
-/// let eps = orifice_expansibility(0.1_f64, 0.05, 2.0e5, 2.0e5, 1.4).unwrap();
-/// assert_eq!(eps.to_bits(), 1.0_f64.to_bits());
+/// use ricemath_fluid_fittings::orifice_expansibility;
+/// let eps = orifice_expansibility(0.1_f64, 0.05, 2.0e5, 1.8e5, 1.4).unwrap();
+/// let b4 = 0.5_f64.powi(4);
+/// let plain = 1.0 - (0.351 + 0.256 * b4 + 0.93 * b4 * b4) * (1.0 - 0.9_f64.powf(1.0 / 1.4));
+/// assert!((eps - plain).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`nozzle_expansibility`](crate::nozzle_expansibility): the nozzle form.
+/// - [`orifice_coefficient`]: the discharge coefficient of the same plate.
+/// - [`mass_flow`](crate::mass_flow): takes this factor as `epsilon`.
 pub fn orifice_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
     check_positive("p1", p1)?;
