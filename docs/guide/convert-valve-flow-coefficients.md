@@ -9,7 +9,7 @@ K refers to velocity in the pipe of diameter `d`; the water density definition i
 Run this body in a function returning `Result<(), Error>`; `?` propagates errors.
 
 ```rust
-    use ricemath_fluid_fittings::{Error, cv_to_kv, kv_to_k, k_to_cv};
+    use ricemath_fluid_fittings::{Error, cv_to_kv, k_to_cv, kv_to_k};
     let cv = 10.0_f64; // US gal/min at 1 psi
     let diameter_m = 0.05; // pipe inner diameter, m
     let kv = cv_to_kv(cv)?;

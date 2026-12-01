@@ -9,7 +9,7 @@ Use `k_from_pressure_drop` to recover K from a measured pressure loss.
 Run this body in a function returning `Result<(), Error>`; it prints the result in Pa.
 
 ```rust
-    use ricemath_fluid_fittings::{Error, pressure_drop, k_from_pressure_drop, change_k_basis};
+    use ricemath_fluid_fittings::{Error, change_k_basis, k_from_pressure_drop, pressure_drop};
     let k = 0.5_f64; // dimensionless, referenced to the original pipe
     let density_kg_m3 = 1000.0;
     let velocity_m_s = 2.0;
@@ -19,8 +19,10 @@ Run this body in a function returning `Result<(), Error>`; it prints the result 
     println!("Pressure drop = {dp_pa} Pa; K = {recovered_k}; new basis K = {new_k}");
     assert_eq!(recovered_k, k);
     assert_eq!(pressure_drop(k, density_kg_m3, 0.0), Ok(0.0));
-    assert!(matches!(k_from_pressure_drop(dp_pa, density_kg_m3, 0.0),
-        Err(Error::InvalidInput { name: "v", .. })));
+    assert!(matches!(
+        k_from_pressure_drop(dp_pa, density_kg_m3, 0.0),
+        Err(Error::InvalidInput { name: "v", .. })
+    ));
     Ok::<(), Error>(())
 ```
 
