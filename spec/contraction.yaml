@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: contraction
 module: contraction
-status: planned
+status: implemented
 row: CONTRACTIONS-SUDDEN-ROUNDED-CONICAL
 functions: [contraction_sudden, contraction_rounded, contraction_conical]
 signatures: |
