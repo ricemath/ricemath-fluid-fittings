@@ -5,7 +5,8 @@
 //!
 //! Functions (each signature is exact; the spec file holds the formula, the input rules, the
 //! citations and the routes). Each `K` is referred to the velocity in the
-//! pipe. Angles are in degrees; lengths in any one unit.
+//! pipe, except `entrance_beveled_orifice`, which uses the orifice velocity.
+//! Angles are in degrees; lengths in any one unit.
 //!
 //! ```text
 //! #[must_use] pub fn entrance_sharp<T: Float>() -> T
@@ -259,6 +260,44 @@ pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
     let l1 = T::from_f64(0.622) * (one - T::from_f64(1.5) * cb * x.powf(expo));
     let lam = one + l1;
     value(T::from_f64(0.0696) * (one - cb * x) * lam * lam + l1 * l1)
+}
+
+/// Beveled orifice entrance from a reservoir; `K` uses the velocity in `d_o` entering pipe `d`.
+/// With `b = d_o/d`, `t = l/d_o`, and `g = angle/90`, the method is:
+/// `cb = (1-g) g^(1/(1+t))`, `lam = 1 + 0.622 (1-cb t^((1-t^0.25)/2))`,
+/// `K = 0.0696 (1-cb t) lam^2 + (lam-b^2)^2`.
+/// Powers use [`Float::powf`], including `0^p = 0` for positive `p`.
+/// Rennels and Hudson, recalled without reading the source; see `spec/entrance_orifice.yaml`.
+/// Re above about 1e4 is recalled, not checked; stated range and measurement error are missing.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for nonfinite inputs or inputs outside the domain:
+/// first `d_o > 0`, then `d > 0`, then `d_o <= d`, then `l >= 0`, then
+/// `0 <= angle <= 90` degrees. [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_fluid_fittings::entrance::entrance_beveled_orifice;
+/// let k = entrance_beveled_orifice(1.0_f64, 0.5, 0.0, 45.0).unwrap();
+/// assert!(k > 2.0);
+/// ```
+pub fn entrance_beveled_orifice<T: Float>(d: T, d_o: T, l: T, angle: T) -> Result<T, Error> {
+    let b = crate::error::ratio("d_o", d_o, "d", d)?.beta;
+    check_non_negative("l", l)?;
+    if !(angle.is_finite() && angle >= T::ZERO && angle <= T::from_f64(90.0)) {
+        return Err(Error::InvalidInput {
+            name: "angle",
+            reason: "must be finite and from 0 to 90 degrees",
+        });
+    }
+    let one = T::ONE;
+    let t = l / d_o;
+    let g = angle / T::from_f64(90.0);
+    let cb = (one - g) * g.powf(one / (one + t));
+    let expo = (one - t.powf(T::from_f64(0.25))) / T::TWO;
+    let lam = one + T::from_f64(0.622) * (one - cb * t.powf(expo));
+    let delta = lam - b * b;
+    value(T::from_f64(0.0696) * (one - cb * t) * lam * lam + delta * delta)
 }
 
 /// The loss coefficient of a re-entrant pipe entrance at a wall distance `t`, referred to
