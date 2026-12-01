@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: diffuser
 module: diffuser
-status: planned
+status: implemented
 row: CONICAL-DIFFUSER
 functions: [diffuser_conical]
 signatures: |

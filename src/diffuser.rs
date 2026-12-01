@@ -1,9 +1,8 @@
 //! The conical diffuser (gradual expansion) from the diameter `d1` to the larger diameter
 //! `d2`.
 //!
-//! Status: planned. Row `CONICAL-DIFFUSER` writes this module and its test file
-//! `tests/diffuser.rs`, and sets `status: implemented` in the spec file named below. Nothing
-//! else is in this file yet.
+//! Status: implemented. Row `CONICAL-DIFFUSER` writes this module and its test file
+//! `tests/diffuser.rs`, and sets `status: implemented` in the spec file named below.
 //!
 //! Function to write (keep the signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes). `K` is referred to the velocity in the small
@@ -40,3 +39,110 @@
 //! ```
 //!
 //! Above 60 degrees the friction term is not part of the correlation.
+
+use crate::error::{Error, check_non_negative, ratio, value};
+use crate::float::Float;
+
+/// The full cone angle, in degrees: finite and in `(0, 180]`.
+fn check_cone_angle<T: Float>(angle: T) -> Result<(), Error> {
+    if angle.is_finite() && angle > T::ZERO && angle <= T::from_f64(180.0) {
+        Ok(())
+    } else {
+        Err(Error::InvalidInput {
+            name: "angle",
+            reason: "must be finite, greater than 0 and at most 180",
+        })
+    }
+}
+
+/// The loss coefficient of a conical diffuser from the diameter `d1` to the larger diameter
+/// `d2`, referred to the velocity in `d1`.
+///
+/// `angle` is the full cone angle in degrees, lengths are in any one unit and `fd` is the
+/// Darcy friction factor. With `b = d1 / d2`, `e = (1 - b^2)^2` and `h = angle * pi / 360`,
+/// and with `fr = fd (1 - b^4) / (8 sin(h))` only when `angle <= 60`:
+///
+/// ```text
+/// angle <= 20:          K = 8.30 tan(h)^1.75 e + fr
+/// 20 < angle <= 60:     g = 1.366 sqrt(sin((angle - 15) * pi / 90)) - 0.170
+///                       b < 0.5: g = g - 3.28 (0.0625 - b^4) sqrt((angle - 20) / 40)
+///                       K = g e + fr
+/// angle > 60, b < 0.5:  K = (1.205 - 3.28 (0.0625 - b^4)
+///                            - 12.8 b^6 sqrt((angle - 60) / 120)) e
+/// angle > 60, b >= 0.5: K = (1.205 - 0.20 sqrt((angle - 60) / 120)) e
+/// ```
+///
+/// `1 - b^n` is `Ratio::one_minus_pow`, so equal diameters give exactly 0 and a ratio near 1
+/// does not cancel. The branches do not join exactly at 20 degrees (about 0.5 percent); that
+/// is the correlation. At 180 degrees and `b >= 0.5`, `K` is `1.005` times `(1 - b^2)^2`.
+///
+/// Checked domain: `d1 <= d2`, `0 < angle <= 180` and `fd >= 0`. The stated validity range of
+/// the correlation is not checked (design point G4 of `PLAN.md`). `spec/diffuser.yaml`
+/// records that range as missing (the book was not read). The recalled range is turbulent
+/// flow, a Reynolds number above about `1e4`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `d1` or `d2` is not finite or not greater than 0 (`d1`, then
+/// `d2`), when `d1 > d2` (`d1`), when `angle` is not finite or not in `(0, 180]` (`angle`),
+/// or when `fd` is not finite or is negative (`fd`). [`Error::NoValue`] when the result is
+/// not finite.
+///
+/// # Examples
+///
+/// Equal diameters give 0. A cone of 180 degrees at `d1 / d2 = 0.5` is `1.005` times the
+/// sudden expansion `(1 - 0.5^2)^2 = 0.5625`, within `1e-12`.
+///
+/// ```
+/// use ricemath_fluid_fittings::diffuser::diffuser_conical;
+///
+/// assert_eq!(diffuser_conical(1.0_f64, 1.0, 20.0, 0.02), Ok(0.0));
+/// assert_eq!(diffuser_conical(1.0_f32, 1.0, 90.0, 0.0), Ok(0.0));
+/// let k = diffuser_conical(0.5_f64, 1.0, 180.0, 0.0).unwrap();
+/// assert!((k - 0.5625 * 1.005).abs() <= 1e-12);
+/// ```
+pub fn diffuser_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Error> {
+    let r = ratio("d1", d1, "d2", d2)?;
+    check_cone_angle(angle)?;
+    check_non_negative("fd", fd)?;
+
+    let b = r.beta;
+    let om2 = r.one_minus_pow(2);
+    let e = om2 * om2;
+    let h = angle * T::PI / T::from_f64(360.0);
+    let fr = fd * r.one_minus_pow(4) / (T::from_f64(8.0) * h.sin());
+    let twenty = T::from_f64(20.0);
+    let sixty = T::from_f64(60.0);
+    let half = T::from_f64(0.5);
+
+    // Branch tests use `angle` and `b` as given. Above 60 degrees, `fr` is not used.
+    let k = if angle <= twenty {
+        T::from_f64(8.30) * h.tan().powf(T::from_f64(1.75)) * e + fr
+    } else if angle <= sixty {
+        let mut g = T::from_f64(1.366)
+            * ((angle - T::from_f64(15.0)) * T::PI / T::from_f64(90.0))
+                .sin()
+                .sqrt()
+            - T::from_f64(0.170);
+        if b < half {
+            let b4 = (b * b) * (b * b);
+            g -= T::from_f64(3.28)
+                * (T::from_f64(0.0625) - b4)
+                * ((angle - twenty) / T::from_f64(40.0)).sqrt();
+        }
+        g * e + fr
+    } else {
+        let root = ((angle - sixty) / T::from_f64(120.0)).sqrt();
+        let g = if b < half {
+            let b2 = b * b;
+            let b4 = b2 * b2;
+            let b6 = b4 * b2;
+            T::from_f64(1.205) - T::from_f64(3.28) * (T::from_f64(0.0625) - b4)
+                - T::from_f64(12.8) * b6 * root
+        } else {
+            T::from_f64(1.205) - T::from_f64(0.20) * root
+        };
+        g * e
+    };
+    value(k)
+}
