@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
+
+- Functions of release 0.1 (32): `cv_to_kv`, `kv_to_cv`, `k_to_kv`, `kv_to_k`, `k_to_cv`, `cv_to_k`,
+  `change_k_basis`, `pressure_drop`, `k_from_pressure_drop`, `expansion_sudden`, `contraction_sudden`,
+  `contraction_rounded`, `contraction_conical`, `diffuser_conical`, `entrance_sharp`, `entrance_rounded`,
+  `entrance_angled`, `entrance_beveled`, `entrance_distance`, `exit_normal`, `bend_rounded`, `bend_miter`,
+  `orifice_coefficient`, `orifice_expansibility`, `orifice_pressure_loss`, `orifice_loss_coefficient`,
+  `isa_1932_nozzle_coefficient`, `long_radius_nozzle_coefficient`, `venturi_nozzle_coefficient`,
+  `nozzle_expansibility`, `mass_flow`, `differential_pressure`.
+- Validation report: `examples/validation_report.rs` and its output `docs/validation-report.json`, the
+  largest route O error of each function for f64 and f32.
 
 - Repository seeded (gate, rules, licences, lint standard v1).
 - Shared API: the sealed `Float` trait (f32, f64, libm), `Error` with the input checks and the stable
