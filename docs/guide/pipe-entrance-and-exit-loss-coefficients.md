@@ -30,6 +30,7 @@ Use `entrance_sharp` for a sharp edge, `entrance_angled` for an angled inlet,
 ## Supply geometry in consistent units
 
 All numeric inputs must be finite; see [the entrance spec](../../spec/entrance.yaml).
+
 | Input | Unit | Valid range | Outside range |
 |---|---|---|---|
 | Pipe `d` | m, or one common length unit | > 0 | `InvalidInput` |
