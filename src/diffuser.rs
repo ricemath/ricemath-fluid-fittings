@@ -164,6 +164,12 @@ pub fn diffuser_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Er
 /// Lengths use one common unit; the ratio difference avoids cancellation.
 /// Formula and unchecked validity limits: `spec/diffuser_more.yaml` (book not read).
 ///
+/// # Usage
+///
+/// Use for a curved-wall expansion with finite diameters `0 < d1 <= d2` and
+/// finite length `l >= 0`, all in one length unit. Dimensionless K uses the
+/// velocity in `d1`; equal diameters give zero. The correlation limits are not checked.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid diameters (`0 < d1 <= d2`) or `l < 0`,
@@ -175,6 +181,11 @@ pub fn diffuser_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Er
 /// use ricemath_fluid_fittings::diffuser::diffuser_curved;
 /// assert_eq!(diffuser_curved(1.0_f64, 1.0, 0.5), Ok(0.0));
 /// ```
+///
+/// # See also
+///
+/// - [`diffuser_conical`]: conical expansion.
+/// - [`crate::expansion_sudden`]: abrupt expansion.
 pub fn diffuser_curved<T: Float>(d1: T, d2: T, l: T) -> Result<T, Error> {
     let r = ratio("d1", d1, "d2", d2)?;
     check_non_negative("l", l)?;
@@ -192,6 +203,13 @@ pub fn diffuser_curved<T: Float>(d1: T, d2: T, l: T) -> Result<T, Error> {
 /// Lengths use one common unit; `fd1` and `fd2` are Darcy friction factors.
 /// Formula and unchecked validity limits: `spec/diffuser_more.yaml` (book not read).
 ///
+/// # Usage
+///
+/// Use for a pipe reducer carrying expanding flow with finite diameters
+/// `0 < d1 < d2`, positive finite length `l`, and finite nonnegative Darcy
+/// friction factors `fd1` and `fd2`. Dimensionless K uses velocity in `d1`.
+/// Use one length unit throughout; the correlation limits are not checked.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid diameters (`0 < d1 < d2`), `l <= 0`, or negative
@@ -204,6 +222,11 @@ pub fn diffuser_curved<T: Float>(d1: T, d2: T, l: T) -> Result<T, Error> {
 /// use ricemath_fluid_fittings::diffuser::diffuser_pipe_reducer;
 /// assert_eq!(diffuser_pipe_reducer(0.5_f32, 1.0, 0.5, 0.0, 0.0), Ok(0.0));
 /// ```
+///
+/// # See also
+///
+/// - [`diffuser_conical`]: conical expansion with an included angle.
+/// - [`diffuser_curved`]: curved-wall expansion.
 pub fn diffuser_pipe_reducer<T: Float>(d1: T, d2: T, l: T, fd1: T, fd2: T) -> Result<T, Error> {
     let r = ratio("d1", d1, "d2", d2)?;
     if d1 == d2 {
