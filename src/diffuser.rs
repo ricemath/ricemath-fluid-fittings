@@ -40,7 +40,7 @@
 //!
 //! Above 60 degrees the friction term is not part of the correlation.
 
-use crate::error::{Error, check_non_negative, ratio, value};
+use crate::error::{Error, check_non_negative, check_positive, ratio, value};
 use crate::float::Float;
 
 /// The full cone angle, in degrees: finite and in `(0, 180]`.
@@ -146,4 +146,74 @@ pub fn diffuser_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Er
         g * e
     };
     value(k)
+}
+
+/// Curved-wall diffuser loss coefficient, referred to the velocity in `d1`.
+///
+/// Lengths use one common unit. With `b = d1/d2` and `t = l/d1`, the method is
+/// `phi = 1.01 - 0.624 t + 0.30 t² - 0.074 t³ + 0.0070 t⁴` and
+/// `K = phi (1.43 - 1.3 b²) (1 - b²)²`. The last factor uses the stable ratio
+/// difference. Correlation validity limits are missing (book not read); they
+/// are not checked. See `spec/diffuser_more.yaml`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonpositive or nonfinite diameters, `d1 > d2`,
+/// or nonfinite or negative `l`, checked in signature order.
+/// [`Error::NoValue`] if the computed result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::diffuser::diffuser_curved;
+/// assert_eq!(diffuser_curved(1.0_f64, 1.0, 0.5), Ok(0.0));
+/// ```
+pub fn diffuser_curved<T: Float>(d1: T, d2: T, l: T) -> Result<T, Error> {
+    let r = ratio("d1", d1, "d2", d2)?;
+    check_non_negative("l", l)?;
+    let t = l / d1;
+    let t2 = t * t;
+    let phi = T::from_f64(1.01) - T::from_f64(0.624) * t + T::from_f64(0.30) * t2
+        - T::from_f64(0.074) * t2 * t
+        + T::from_f64(0.0070) * t2 * t2;
+    let om2 = r.one_minus_pow(2);
+    value(phi * (T::from_f64(1.43) - T::from_f64(1.3) * r.beta * r.beta) * om2 * om2)
+}
+
+/// Pipe reducer expansion loss coefficient, referred to the velocity in `d1`.
+///
+/// Lengths use one common unit; `fd1` and `fd2` are Darcy friction factors.
+/// With `b = d1/d2` and `z = (d2-d1)/(1.2 l)`, the method is
+/// `K = 0.20 fd1 l/d1 + fd1 1.2 l sqrt(1+z²)/(8 d2) + 0.20 fd2 (l/d2) b⁴`.
+/// The square root evaluates the secant of the half angle `atan(z)` directly.
+/// Correlation validity limits are missing (book not read); they are not checked.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonpositive or nonfinite diameters, `d1 >= d2`
+/// (named `d1`), nonpositive or nonfinite `l`, or negative or nonfinite friction
+/// factors, checked in signature order. [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::diffuser::diffuser_pipe_reducer;
+/// assert_eq!(diffuser_pipe_reducer(0.5_f32, 1.0, 0.5, 0.0, 0.0), Ok(0.0));
+/// ```
+pub fn diffuser_pipe_reducer<T: Float>(d1: T, d2: T, l: T, fd1: T, fd2: T) -> Result<T, Error> {
+    let r = ratio("d1", d1, "d2", d2)?;
+    if d1 == d2 {
+        return Err(Error::InvalidInput {
+            name: "d1",
+            reason: "must be smaller than the other diameter",
+        });
+    }
+    check_positive("l", l)?;
+    check_non_negative("fd1", fd1)?;
+    check_non_negative("fd2", fd2)?;
+    let z = (d2 - d1) / (T::from_f64(1.2) * l);
+    let b2 = r.beta * r.beta;
+    value(T::from_f64(0.20) * fd1 * l / d1
+        + fd1 * T::from_f64(1.2) * l * (T::ONE + z * z).sqrt() / (T::from_f64(8.0) * d2)
+        + T::from_f64(0.20) * fd2 * (l / d2) * b2 * b2)
 }
