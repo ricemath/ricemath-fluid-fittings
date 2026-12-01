@@ -96,11 +96,19 @@ fn package_and_repository_metadata_limits() {
     assert!((10..=20).contains(&list_len(value(metadata, "search_phrases"))));
 }
 
-// Given four task guides, when their Rust blocks are read, then each matches a runnable test.
+// Given all task guides, when their Rust blocks are read, then each matches a runnable test.
 #[test]
 fn guide_examples_match_executable_tests() {
     let source = include_str!("doc_examples.rs");
     for (page, test) in [
+        (
+            "pipe-bend-loss-coefficients",
+            "pipe_bend_loss_coefficients_block_1",
+        ),
+        (
+            "iso-5167-orifice-and-nozzle-flow",
+            "iso_5167_orifice_and_nozzle_flow_block_1",
+        ),
         (
             "convert-valve-flow-coefficients",
             "convert_valve_flow_coefficients_block_1",
@@ -210,4 +218,44 @@ fn expansion_and_contraction_loss_coefficients_block_1()
         Err(Error::InvalidInput { name: "d1", .. })
     ));
     Ok::<(), Error>(())
+}
+
+// Given README task links, when indexed, then every task has a guide and a question mapping.
+#[test]
+fn guide_index_covers_readme_tasks() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = include_str!("../README.md");
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))
+        .expect("guide index must exist");
+    let (_, questions) = index.split_once("## Which function do I need?")
+        .expect("guide index must map questions to pages");
+    for link in readme.split("](docs/guide/").skip(1) {
+        let (target, _) = link.split_once(')').expect("closed task link");
+        assert!(root.join("docs/guide").join(target).is_file(), "{target}");
+        assert!(index.contains(&format!("]({target})")), "index: {target}");
+        assert!(questions.contains(&format!("]({target})")), "question: {target}");
+    }
+}
+
+// Given README and guide links, when resolved relative to each page, then all stay in the repo and exist.
+#[test]
+fn readme_and_guide_links_resolve() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).expect("guide directory") {
+        let path = entry.expect("guide entry").path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page).expect("documentation page");
+        for link in text.split("](").skip(1) {
+            let (target, _) = link.split_once(')').expect("closed Markdown link");
+            let path = target.split('#').next().expect("link path");
+            let resolved = page.parent().expect("page directory").join(path)
+                .canonicalize().unwrap_or_else(|error| panic!("{}: {target}: {error}", page.display()));
+            assert!(resolved.starts_with(root), "link leaves repository: {target}");
+        }
+    }
 }
