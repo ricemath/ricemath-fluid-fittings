@@ -226,4 +226,3 @@ pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T,
     let friction = fd * one_minus_fourth / (T::from_f64(8.0) * half_sine);
     value(k_of(T::from_f64(0.0696) * half_sine, one_minus_fifth, l1) + friction)
 }
-
