@@ -111,7 +111,7 @@ fn reader_harris<T: Float>(d: T, plate: Ratio<T>, re_d: T, taps: Taps) -> T {
 
 /// `cb = C * beta^2` and `q = sqrt(1 - beta^4 * (1 - C^2))` in the stable form.
 ///
-/// Returns `(1 - beta^4, q, cb)`. `1 - beta^4` is [`Ratio::one_minus_pow`], so a beta near 1
+/// Returns `(1 - beta^4, q, cb)`. `1 - beta^4` is computed without cancellation, so a beta near 1
 /// does not cancel.
 fn root_terms<T: Float>(c: T, plate: Ratio<T>) -> (T, T, T) {
     let square = plate.beta * plate.beta;
@@ -319,7 +319,7 @@ pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, E
 /// velocity in the pipe `d` (the inverse of [`orifice_loss_coefficient`]):
 /// `C = sqrt((1 - beta^4) / (beta^4 (k + 2 sqrt(k))))`, `beta = d_o / d`.
 ///
-/// `1 - beta^4` is [`Ratio::one_minus_pow`], so a beta near 1 does not cancel. Diameters in
+/// `1 - beta^4` is computed without cancellation, so a beta near 1 does not cancel. Diameters in
 /// metres.
 ///
 /// # Errors
