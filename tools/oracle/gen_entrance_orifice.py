@@ -1,7 +1,7 @@
 """Generate independent beveled orifice values; never import the Rust implementation."""
 
 import argparse
-import datetime
+import datetime as dt
 import itertools
 import platform
 from pathlib import Path
@@ -62,7 +62,7 @@ def rows(dtype: type) -> list[str]:
 def main() -> None:
     """Write the two data files with reproducible provenance headers."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True, type=datetime.date.fromisoformat)
+    parser.add_argument("--date", required=True, type=dt.date.fromisoformat)
     date = parser.parse_args().date
     mp.mp.dps = 60
     header = (f"# generator: tools/oracle/gen_entrance_orifice.py version {VERSION}; date {date}\n"
