@@ -236,16 +236,9 @@ pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T,
 /// K = 0.0696 (1 + cb (sin(h) - 1)) (1 - b^5) (1 + l1)^2 + l1^2
 /// ```
 ///
-/// `1 - b^n` uses the product form of [`contraction_sudden`], so a ratio near 1 does not
-/// cancel. `l = 0` is the sudden contraction.
-///
-/// Diameters and `l` in any one length unit. Both diameters must be finite and greater than
-/// 0, and `d2` must be smaller than `d1`. `l` must be finite and at least 0. `angle` must be
-/// finite and in `(0, 180)`.
-///
-/// The stated validity range of the correlation is missing (the book was not read) and is
-/// not checked (design point G4 of `PLAN.md`). A large `cb` (a long bevel for the step
-/// between the diameters) is not rejected.
+/// `1 - b^n` uses the product form of [`contraction_sudden`]. `l = 0` is the sudden
+/// contraction. Lengths in one unit; `d2 < d1`, `l >= 0`, `0 < angle < 180`. The validity
+/// range is not checked (G4 of `PLAN.md`); a large `cb` is not rejected.
 ///
 /// # Errors
 ///

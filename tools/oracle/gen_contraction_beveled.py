@@ -19,14 +19,9 @@ DATA = Path(__file__).resolve().parents[2] / "tests" / "data"
 BETAS = [0.2, 0.5, 0.8, 1 - 2.0**-20]
 ANGLES = [10.0, 30.0, 60.0, 90.0, 120.0, 170.0]
 LENGTHS = [0.0, 0.05]  # l / d2
-ERRORS = [
-    ((1.0, 2.0, 0.0, 30.0), "d2"),
-    ((1.0, 1.0, 0.0, 30.0), "d2"),
-    ((0.0, 0.5, 0.0, 30.0), "d1"),
-    ((1.0, 0.5, -0.1, 30.0), "l"),
-    ((1.0, 0.5, 0.0, 0.0), "angle"),
-    ((1.0, 0.5, 0.0, 180.0), "angle"),
-]
+ERRORS = [((1.0, 2.0, 0.0, 30.0), "d2"), ((1.0, 1.0, 0.0, 30.0), "d2")]
+ERRORS += [((0.0, 0.5, 0.0, 30.0), "d1"), ((1.0, 0.5, -0.1, 30.0), "l")]
+ERRORS += [((1.0, 0.5, 0.0, 0.0), "angle"), ((1.0, 0.5, 0.0, 180.0), "angle")]
 X_DROP = 1e-9
 K_FLOOR = 16
 COLUMNS = "function\ta1\ta2\ta3\ta4\terror\to\tk\tx"
@@ -92,13 +87,11 @@ def write(t: type, name: str, date: str) -> None:
     while k < 4 * worst:
         k *= 2
     versions = f"mpmath {mpmath.__version__}; numpy {np.__version__}; fluids {fluids.__version__}"
+    bound = f"k = least power of 2 >= 4 x float mirror error (worst {worst:.2f}), >= 16"
     lines = [
         f"# generator: tools/oracle/gen_contraction_beveled.py; date {date}; {versions}",
-        (
-            f"# type: {t.__name__}; bound: |y - o| <= k * eps * |o|; k: least power of two "
-            f">= 4 x float mirror error (worst {worst:.2f}), >= 16"
-        ),
-        f"# o: mpmath 60 digits; x: fluids where within {X_DROP} * |o|, else -",
+        f"# type: {t.__name__}; bound: |y - o| <= k eps |o|; {bound}",
+        f"# o: mpmath 60 digits; x: fluids within {X_DROP} |o|, else -",
         COLUMNS,
     ]
     for a, o, x in rows:
@@ -109,8 +102,7 @@ def write(t: type, name: str, date: str) -> None:
         fields = ["contraction_beveled", *args, f"InvalidInput:{argument}", "-", "-", "-"]
         lines.append("\t".join(fields))
     (DATA / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
-    found = sum(x is not None for _, _, x in rows)
-    print(f"{name}: {len(lines) - 4} rows, k {k}, worst {worst:.2f}, route X {found}")
+    print(f"{name}: {len(lines) - 4} rows, k {k}, worst {worst:.2f}")
 
 
 def main() -> None:
@@ -118,7 +110,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    DATA.mkdir(exist_ok=True)
     write(np.float64, "contraction_beveled.tsv", date)
     write(np.float32, "contraction_beveled_f32.tsv", date)
 
