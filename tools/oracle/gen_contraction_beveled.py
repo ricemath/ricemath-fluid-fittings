@@ -34,6 +34,7 @@ ERRORS = [
 ]
 X_DROP = 1e-9
 K_FLOOR = 16
+COLUMNS = "function\ta1\ta2\ta3\ta4\terror\to\tk\tx"
 
 
 def oracle(a: tuple[float, ...]) -> mpmath.mpf:
@@ -95,14 +96,16 @@ def write(t: type, name: str, date: str) -> None:
     k = K_FLOOR
     while k < 4 * worst:
         k *= 2
-    lines = [
+    made = (
         f"# generator: tools/oracle/gen_contraction_beveled.py; date {date}; "
-        f"mpmath {mpmath.__version__}; numpy {np.__version__}; fluids {fluids.__version__}",
+        f"mpmath {mpmath.__version__}; numpy {np.__version__}; fluids {fluids.__version__}"
+    )
+    bound = (
         f"# type: {t.__name__}; bound: |y - o| <= k * eps * |o|; k: the least power of two "
-        f">= 4 times the largest error of a float mirror (worst {worst:.2f}), at least 16",
-        f"# o: mpmath at 60 digits; x: fluids where within {X_DROP} * |o| of o, else -",
-        "\t".join(["function", "a1", "a2", "a3", "a4", "error", "o", "k", "x"]),
-    ]
+        f">= 4 times the largest error of a float mirror (worst {worst:.2f}), at least 16"
+    )
+    routes = f"# o: mpmath at 60 digits; x: fluids where within {X_DROP} * |o| of o, else -"
+    lines = [made, bound, routes, COLUMNS]
     for a, o, x in rows:
         fields = ["contraction_beveled", *(repr(v) for v in a), "-", repr(o), str(k)]
         lines.append("\t".join([*fields, "-" if x is None else repr(x)]))
