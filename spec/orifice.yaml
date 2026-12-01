@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: orifice
 module: orifice
-status: planned
+status: implemented
 row: ORIFICE-PLATE-ISO-5167-2
 functions: [orifice_coefficient, orifice_expansibility, orifice_pressure_loss, orifice_loss_coefficient]
 signatures: |
