@@ -17,22 +17,19 @@ TOKEN = re.compile(
 )
 
 
-def block_end(text: str, start: int) -> int:
-    """Find the end of a possibly nested Rust block comment."""
-    depth = 1
-    position = start + 2
-    while depth and (match := re.search(r"/\*|\*/", text[position:])):
-        depth += 1 if match.group() == "/*" else -1
-        position += match.end()
-    return position if depth == 0 else len(text)
-
-
 def mask_noncode(text: str) -> str:
     """Blank comments, literals, and attributes while preserving offsets and lines."""
     result = list(text)
     position = 0
     while match := TOKEN.search(text, position):
-        position = block_end(text, match.start()) if match.group() == "/*" else match.end()
+        position = match.end()
+        if match.group() == "/*":
+            depth = 1
+            while depth and (delimiter := re.search(r"/\*|\*/", text[position:])):
+                depth += 1 if delimiter.group() == "/*" else -1
+                position += delimiter.end()
+            if depth:
+                position = len(text)
         result[match.start() : position] = [
             "\n" if char == "\n" else " " for char in text[match.start() : position]
         ]
