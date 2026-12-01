@@ -4,3 +4,4 @@ Implement the four ISO 5167-2 functions in `src/orifice.rs` from the module-doc 
 
 - Read AGENTS.md, PLAN.md, the orifice stub and spec, `error`/`float`/`meter`, and the valve/expansion test pattern. The float mirror confirms the operation order the fixture bounds were measured for.
 - Next: write `tests/orifice.rs` and the functions, then `cargo test --offline --test orifice` and `tools/gate.sh`.
+- Wrote the four functions from the module-doc order and the replay plus route P tests. Running `cargo test --offline --test orifice`.

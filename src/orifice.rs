@@ -54,3 +54,227 @@
 //! ```
 //!
 //! `orifice_loss_coefficient` is referred to the velocity in the pipe `d`.
+
+use crate::error::{Error, Ratio, check_non_negative, check_positive, ratio, value};
+use crate::float::Float;
+use crate::meter::Taps;
+
+/// `T::from_f64` of a decimal literal (design point G1). The same bits on every platform.
+#[inline]
+fn lit<T: Float>(decimal: f64) -> T {
+    T::from_f64(decimal)
+}
+
+/// Upstream `L1` and downstream `L2'` of the Reader-Harris/Gallagher equation.
+///
+/// Corner taps are both 0. D and D/2 taps are `1` and `0.47`. Flange taps are both
+/// `0.0254 / d` (the diameter is in metres).
+fn tap_lengths<T: Float>(d: T, taps: Taps) -> (T, T) {
+    match taps {
+        Taps::Corner => (T::ZERO, T::ZERO),
+        Taps::DAndHalfD => (T::ONE, lit(0.47)),
+        Taps::Flange => {
+            let length = lit(0.0254) / d;
+            (length, length)
+        }
+    }
+}
+
+/// The Reader-Harris/Gallagher coefficient. Terms are added in the order of the module doc.
+fn reader_harris<T: Float>(d: T, plate: Ratio<T>, re_d: T, taps: Taps) -> T {
+    let beta = plate.beta;
+    let square = beta * beta;
+    let fourth = square * square;
+    let eighth = fourth * fourth;
+    let (upstream, downstream) = tap_lengths(d, taps);
+    let a_term = (lit(19_000.0) * beta / re_d).powf(lit(0.8));
+    let m2 = T::TWO * downstream / plate.one_minus;
+    let mut total = lit(0.5961) + lit(0.0261) * square - lit(0.216) * eighth;
+    total += lit(0.000_521) * (lit(1e6) * beta / re_d).powf(lit(0.7));
+    total += (lit(0.0188) + lit(0.0063) * a_term)
+        * beta.powf(lit(3.5))
+        * (lit(1e6) / re_d).powf(lit(0.3));
+    let tap = lit(0.043) + lit(0.080) * (-lit(10.0) * upstream).exp()
+        - lit(0.123) * (-lit(7.0) * upstream).exp();
+    let gap4 = plate.one_minus_pow(4);
+    total += tap * (T::ONE - lit(0.11) * a_term) * fourth / gap4;
+    // `powf(0, 1.1)` is 0, which is the corner-tap value of `m2^1.1`.
+    total -= lit(0.031) * (m2 - lit(0.8) * m2.powf(lit(1.1))) * beta.powf(lit(1.3));
+    if d < lit(0.07112) {
+        total += lit(0.011) * (lit(0.75) - beta) * (lit(2.8) - d / lit(0.0254));
+    }
+    total
+}
+
+/// `cb = C * beta^2` and `q = sqrt(1 - beta^4 * (1 - C^2))` in the stable form.
+///
+/// Returns `(1 - beta^4, q, cb)`. `1 - beta^4` is [`Ratio::one_minus_pow`], so a beta near 1
+/// does not cancel.
+fn root_terms<T: Float>(c: T, plate: Ratio<T>) -> (T, T, T) {
+    let square = plate.beta * plate.beta;
+    let cb = c * square;
+    let gap4 = plate.one_minus_pow(4);
+    let q = (gap4 + cb * cb).sqrt();
+    (gap4, q, cb)
+}
+
+/// The discharge coefficient of a square-edged orifice plate (Reader-Harris/Gallagher,
+/// ISO 5167-2) for the pipe diameter `d` (m), the orifice diameter `d_o` (m), the pipe
+/// Reynolds number `re_d` and the pressure taps.
+///
+/// `beta = d_o / d`. With `A = (19000 beta / Re_D)^0.8` and `M2' = 2 L2' / (1 - beta)`:
+///
+/// ```text
+/// C = 0.5961 + 0.0261 beta^2 - 0.216 beta^8
+///   + 0.000521 (1e6 beta / Re_D)^0.7
+///   + (0.0188 + 0.0063 A) beta^3.5 (1e6 / Re_D)^0.3
+///   + (0.043 + 0.080 exp(-10 L1) - 0.123 exp(-7 L1)) (1 - 0.11 A) beta^4 / (1 - beta^4)
+///   - 0.031 (M2' - 0.8 M2'^1.1) beta^1.3
+///   + 0.011 (0.75 - beta) (2.8 - d / 0.0254)    only when d < 0.07112
+/// ```
+///
+/// `L1` and `L2'` are 0 (corner), `0.0254 / d` (flange) or `1` and `0.47` (D and D/2). The
+/// terms are added in that order. Powers that are not integers use `powf`.
+///
+/// Stated range of ISO 5167-2, as recalled (the standard was not read; documented, not
+/// checked, design point G4): `50 mm <= d <= 1000 mm`, `d_o >= 12.5 mm`,
+/// `0.1 <= beta <= 0.75`, `Re_D >= 5000` (more for a large beta). The uncertainty of `C`
+/// stated by the standard is not given here.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `d_o` or `d` is not finite or not greater than 0 (`d_o`,
+/// then `d`), when `d_o >= d` (`d_o`), or when `re_d` is not finite or not greater than 0.
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::meter::Taps;
+/// use ricemath_fluid_fittings::orifice::orifice_coefficient;
+/// let c = orifice_coefficient(0.1_f64, 0.05, 1.0e6, Taps::Corner).unwrap();
+/// assert!((c - 0.604).abs() < 1e-3);
+/// ```
+pub fn orifice_coefficient<T: Float>(d: T, d_o: T, re_d: T, taps: Taps) -> Result<T, Error> {
+    let plate = ratio("d_o", d_o, "d", d)?;
+    if d_o >= d {
+        return Err(Error::InvalidInput {
+            name: "d_o",
+            reason: "must be smaller than the pipe diameter",
+        });
+    }
+    check_positive("re_d", re_d)?;
+    value(reader_harris(d, plate, re_d, taps))
+}
+
+/// The expansibility factor of an orifice plate (ISO 5167-2):
+/// `eps = 1 - (0.351 + 0.256 beta^4 + 0.93 beta^8) (1 - (p2/p1)^(1/kappa))`.
+///
+/// `beta = d_o / d`. The power is `w = -exp_m1(ln_1p(-(p1 - p2) / p1) / kappa)`, so `p2 = p1`
+/// gives exactly 1. Diameters in metres, pressures in pascals, `kappa` the isentropic exponent.
+///
+/// Stated range of ISO 5167-2, as recalled (the standard was not read; documented, not
+/// checked, design point G4): `50 mm <= d <= 1000 mm`, `d_o >= 12.5 mm`,
+/// `0.1 <= beta <= 0.75`, `p2/p1 >= 0.75`. The uncertainty of `C` stated by the standard is
+/// not given here.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `d_o` or `d` is not finite or not greater than 0, or
+/// `d_o > d` (`d_o`, then `d`); when `p1` or `p2` is not finite or not greater than 0; when
+/// `p2 > p1` (`p2`); when `kappa` is not finite or not greater than 0. [`Error::NoValue`]
+/// when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::orifice::orifice_expansibility;
+/// let eps = orifice_expansibility(0.1_f64, 0.05, 2.0e5, 2.0e5, 1.4).unwrap();
+/// assert_eq!(eps.to_bits(), 1.0_f64.to_bits());
+/// ```
+pub fn orifice_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> Result<T, Error> {
+    let plate = ratio("d_o", d_o, "d", d)?;
+    check_positive("p1", p1)?;
+    check_positive("p2", p2)?;
+    if p2 > p1 {
+        return Err(Error::InvalidInput {
+            name: "p2",
+            reason: "must not be larger than the upstream pressure",
+        });
+    }
+    check_positive("kappa", kappa)?;
+    let beta = plate.beta;
+    let square = beta * beta;
+    let fourth = square * square;
+    let eighth = fourth * fourth;
+    let u = (p1 - p2) / p1;
+    let w = -((-u).ln_1p() / kappa).exp_m1();
+    let poly = lit(0.351) + lit(0.256) * fourth + lit(0.93) * eighth;
+    value(T::ONE - poly * w)
+}
+
+/// The permanent pressure loss of an orifice plate, `dp` the measured differential pressure:
+/// `(sqrt(1 - beta^4 (1 - C^2)) - C beta^2) / (sqrt(...) + C beta^2) * dp`.
+///
+/// Computed as `om4 / (q + C beta^2)^2 * dp` with `q = sqrt(om4 + (C beta^2)^2)` and
+/// `om4 = 1 - beta^4`, so a beta near 1 does not cancel. The loss is 0 when `d_o = d` or
+/// `dp = 0`, and it is at most `dp`. Diameters in metres, `c` the discharge coefficient,
+/// `dp` in pascals.
+///
+/// Stated range of ISO 5167-2, as recalled (the standard was not read; documented, not
+/// checked, design point G4): `50 mm <= d <= 1000 mm`, `d_o >= 12.5 mm`,
+/// `0.1 <= beta <= 0.75`. The uncertainty of `C` stated by the standard is not given here.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `d_o` or `d` is not finite or not greater than 0, or
+/// `d_o > d` (`d_o`, then `d`); when `c` is not finite or not greater than 0; when `dp` is
+/// not finite or below 0. [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::orifice::orifice_pressure_loss;
+/// let loss = orifice_pressure_loss(0.1_f64, 0.1, 0.6, 1_000.0).unwrap();
+/// assert_eq!(loss.to_bits(), 0);
+/// ```
+pub fn orifice_pressure_loss<T: Float>(d: T, d_o: T, c: T, dp: T) -> Result<T, Error> {
+    let plate = ratio("d_o", d_o, "d", d)?;
+    check_positive("c", c)?;
+    check_non_negative("dp", dp)?;
+    let (gap4, q, cb) = root_terms(c, plate);
+    let sum = q + cb;
+    value(gap4 / (sum * sum) * dp)
+}
+
+/// The loss coefficient of an orifice plate, referred to the velocity in the pipe `d`:
+/// `K = (sqrt(1 - beta^4 (1 - C^2)) / (C beta^2) - 1)^2`.
+///
+/// Computed as `g = om4 / ((q + C beta^2) C beta^2)`, `K = g^2`, with the same `q` and
+/// `om4 = 1 - beta^4` as [`orifice_pressure_loss`], so a beta near 1 does not cancel.
+/// `d_o = d` gives exactly 0. Diameters in metres, `c` the discharge coefficient.
+///
+/// Stated range of ISO 5167-2, as recalled (the standard was not read; documented, not
+/// checked, design point G4): `50 mm <= d <= 1000 mm`, `d_o >= 12.5 mm`,
+/// `0.1 <= beta <= 0.75`. The uncertainty of `C` stated by the standard is not given here.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `d_o` or `d` is not finite or not greater than 0, or
+/// `d_o > d` (`d_o`, then `d`); when `c` is not finite or not greater than 0.
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::orifice::orifice_loss_coefficient;
+/// let k = orifice_loss_coefficient(0.05_f64, 0.05, 1.0).unwrap();
+/// assert_eq!(k.to_bits(), 0);
+/// ```
+pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error> {
+    let plate = ratio("d_o", d_o, "d", d)?;
+    check_positive("c", c)?;
+    let (gap4, q, cb) = root_terms(c, plate);
+    let g = gap4 / ((q + cb) * cb);
+    value(g * g)
+}
