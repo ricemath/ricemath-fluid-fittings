@@ -8,10 +8,23 @@
 //! differential pressure meter. Every function is generic over the sealed trait [`Float`] and
 //! returns a value or an [`Error`].
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`valve`], [`basis`] and [`expansion`] are written. Each other function
-//! module holds the description of the functions that a row writes; functions are called by
-//! their module path, for example `ricemath_fluid_fittings::bend::bend_rounded`.
+//! The function modules are [`basis`], [`bend`], [`contraction`], [`diffuser`],
+//! [`entrance`], [`expansion`], [`flow`], [`nozzle`], [`orifice`] and [`valve`]; [`meter`]
+//! holds the enums of the meters. Every public function of these modules is also re-exported
+//! at the crate root:
+//!
+//! ```
+//! use ricemath_fluid_fittings::{
+//!     bend_miter, bend_rounded, change_k_basis, contraction_conical, contraction_rounded,
+//!     contraction_sudden, cv_to_k, cv_to_kv, differential_pressure, diffuser_conical,
+//!     entrance_angled, entrance_beveled, entrance_distance, entrance_rounded, entrance_sharp,
+//!     exit_normal, expansion_sudden, isa_1932_nozzle_coefficient, k_from_pressure_drop,
+//!     k_to_cv, k_to_kv, kv_to_cv, kv_to_k, long_radius_nozzle_coefficient, mass_flow,
+//!     nozzle_expansibility, orifice_coefficient, orifice_expansibility,
+//!     orifice_loss_coefficient, orifice_pressure_loss, pressure_drop,
+//!     venturi_nozzle_coefficient,
+//! };
+//! ```
 //!
 //! A loss coefficient `K` gives the pressure drop `dp = K rho v^2 / 2` at the velocity `v`
 //! of the cross-section that the function names. Angles are in degrees.
@@ -49,10 +62,24 @@ pub use error::Error;
 pub use float::Float;
 pub use meter::{Meter, Taps};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of every public function of the function modules.
 pub use basis::{change_k_basis, k_from_pressure_drop, pressure_drop};
+pub use bend::{bend_miter, bend_rounded};
+pub use contraction::{contraction_conical, contraction_rounded, contraction_sudden};
+pub use diffuser::diffuser_conical;
+pub use entrance::{
+    entrance_angled, entrance_beveled, entrance_distance, entrance_rounded, entrance_sharp,
+    exit_normal,
+};
 pub use expansion::expansion_sudden;
+pub use flow::{differential_pressure, mass_flow};
+pub use nozzle::{
+    isa_1932_nozzle_coefficient, long_radius_nozzle_coefficient, nozzle_expansibility,
+    venturi_nozzle_coefficient,
+};
+pub use orifice::{
+    orifice_coefficient, orifice_expansibility, orifice_loss_coefficient, orifice_pressure_loss,
+};
 pub use valve::{cv_to_k, cv_to_kv, k_to_cv, k_to_kv, kv_to_cv, kv_to_k};
 
 /// The crate version, from `Cargo.toml`.
