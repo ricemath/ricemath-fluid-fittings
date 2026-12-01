@@ -6,6 +6,8 @@ K refers to velocity in the pipe of diameter `d`; the water density definition i
 
 ## Convert a data sheet value
 
+Body for a function returning `Result<(), Error>`:
+
 ```rust
     use ricemath_fluid_fittings::{Error, cv_to_kv, k_to_cv, kv_to_k};
     let cv = 10.0_f64; // US gal/min at 1 psi

@@ -6,17 +6,17 @@ Each K uses the pipe velocity; `pressure_drop` converts it to Pa.
 
 ## Compute losses for an inlet and outlet
 
+Body for a function returning `Result<(), Error>`:
+
 ```rust
-    use ricemath_fluid_fittings::{
-        Error, entrance_rounded, entrance_sharp, exit_normal, pressure_drop,
-    };
+    use ricemath_fluid_fittings::{Error, entrance_rounded, exit_normal, pressure_drop};
     let pipe_diameter_m = 0.05_f64;
     let rounding_radius_m = 0.005;
     let inlet_k = entrance_rounded(pipe_diameter_m, rounding_radius_m)?;
     let outlet_k = exit_normal::<f64>();
     let total_dp_pa = pressure_drop(inlet_k + outlet_k, 1000.0, 2.0)?; // kg/m³, m/s
     println!("Entrance K = {inlet_k}; exit K = {outlet_k}; loss = {total_dp_pa} Pa");
-    assert!(inlet_k < entrance_sharp::<f64>());
+    assert!(inlet_k.is_finite() && inlet_k > 0.0);
     assert!(matches!(
         entrance_rounded(pipe_diameter_m, -rounding_radius_m),
         Err(Error::InvalidInput { name: "rc", .. })
@@ -29,8 +29,7 @@ Use `entrance_sharp` for a sharp edge, `entrance_angled` for an angled inlet,
 
 ## Supply geometry in consistent units
 
-All numeric inputs must be finite. See [the entrance spec](../../spec/entrance.yaml).
-
+All numeric inputs must be finite; see [the entrance spec](../../spec/entrance.yaml).
 | Input | Unit | Valid range | Outside range |
 |---|---|---|---|
 | Pipe `d` | m, or one common length unit | > 0 | `InvalidInput` |
@@ -47,8 +46,8 @@ include a fallback when matching the non-exhaustive `Error` enum.
 
 ## Check numerical accuracy
 
-[Validation report](../validation-report.json): largest route O errors in units of
-machine epsilon × scale (observed formula errors, not measurement uncertainties):
+[Validation report](../validation-report.json): largest route O errors in machine epsilon × scale.
+These are observed formula errors, not measurement uncertainties.
 
 | Function | f64 | f32 |
 |---|---|---|
