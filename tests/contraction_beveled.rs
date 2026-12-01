@@ -12,8 +12,7 @@ fn number(field: &str) -> f64 {
 
 /// Checks every row; returns the numbers of value rows, error rows and route X values.
 fn replay<T: Float>(data: &str) -> (usize, usize, usize) {
-    let (mut values, mut errors, mut crosses) = (0, 0, 0);
-    let eps = T::EPSILON.to_f64();
+    let (mut values, mut errors, mut crosses, eps) = (0, 0, 0, T::EPSILON.to_f64());
     let rows = data
         .lines()
         .filter(|l| l.starts_with("contraction_beveled\t"));
@@ -75,20 +74,17 @@ fn zero_length_is_sudden() {
 /// Route P: the loss falls as the diameter ratio rises.
 #[test]
 fn falls_as_beta_rises() {
-    let mut previous = f64::INFINITY;
-    for beta in [0.1_f64, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9] {
-        let k = contraction_beveled(1.0, beta, 0.05 * beta, 30.0).unwrap();
-        assert!(previous > k, "{beta}: {previous} then {k}");
-        previous = k;
-    }
+    let betas = [0.1_f64, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9];
+    let k = betas.map(|b| contraction_beveled(1.0, b, 0.05 * b, 30.0).unwrap());
+    assert!(k.windows(2).all(|w| w[0] > w[1]), "{k:?}");
 }
 
 /// Route P: only the ratios of the lengths matter.
 #[test]
 fn scale_does_not_matter() {
-    for beta in [0.2_f64, 0.5, 0.8] {
-        let one = contraction_beveled(1.0, beta, 0.05 * beta, 30.0).unwrap();
-        let two = contraction_beveled(2.0, 2.0 * beta, 0.1 * beta, 30.0).unwrap();
-        assert!(close(two, one, 4.0), "{beta}: {two} {one}");
+    for b in [0.2_f64, 0.5, 0.8] {
+        let one = contraction_beveled(1.0, b, 0.05 * b, 30.0).unwrap();
+        let two = contraction_beveled(2.0, 2.0 * b, 0.1 * b, 30.0).unwrap();
+        assert!(close(two, one, 4.0), "{b}: {two} {one}");
     }
 }
