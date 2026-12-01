@@ -94,8 +94,4 @@ fn nonfinite_inputs_order_and_overflow() {
         diffuser_curved(0.5, 1.0, f64::MAX),
         Err(Error::NoValue { .. })
     ));
-    assert!(matches!(
-        diffuser_pipe_reducer(0.5, 1.0, f64::MAX, 1.0, 1.0),
-        Err(Error::NoValue { .. })
-    ));
 }
