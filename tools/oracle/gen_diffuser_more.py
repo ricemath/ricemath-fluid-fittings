@@ -62,8 +62,8 @@ def generate(date: str, dtype: type[np.float64 | np.float32]) -> None:
     header = (f"# gen_diffuser_more.py version 1; date {date}; Python {platform.python_version()}; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; "
               f"fluids {fluids.__version__ if fluids else 'unavailable (X not run)'}\n"
-              "# O: mpmath 60 digits; k: least power of 2 >= 4x mirror error, >= 16\n"
-              "# bound: |y-o| <= k eps |o|; X: |x-o| <= 1e-9 |o|; - means unavailable\n"
+              "# O: mpmath 60 digits; k: least power of 2 >= 4x mirror error, >= 16; "
+              "bound: |y-o| <= k eps |o|; X: |x-o| <= 1e-9 |o|; - means unavailable\n"
               "# function\ta1\ta2\ta3\ta4\ta5\terror\to\tk\tx\n")
     lines = []
     for name, args, error in cases():
