@@ -260,6 +260,15 @@ pub fn orifice_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> 
 /// checked, design point G4): `50 mm <= d <= 1000 mm`, `d_o >= 12.5 mm`,
 /// `0.1 <= beta <= 0.75`. The uncertainty of `C` stated by the standard is not given here.
 ///
+/// # Usage
+///
+/// Use for the permanent loss when you have the measured `dp`; for a loss coefficient
+/// independent of the flow use `orifice_loss_coefficient`.
+/// `d`, `d_o` in metres, `0 < d_o <= d`; `c > 0`; `dp >= 0` in Pa.
+/// Recalled range: `0.1 <= beta <= 0.75` (not checked).
+/// Common mistakes: taking the measured `dp` as the permanent loss, or giving `dp` in kPa
+/// and reading the result as Pa.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `d_o` or `d` is not finite or not greater than 0, or
@@ -269,10 +278,19 @@ pub fn orifice_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> 
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::orifice::orifice_pressure_loss;
-/// let loss = orifice_pressure_loss(0.1_f64, 0.1, 0.6, 1_000.0).unwrap();
-/// assert_eq!(loss.to_bits(), 0);
+/// use ricemath_fluid_fittings::orifice_pressure_loss;
+/// let loss = orifice_pressure_loss(0.1_f64, 0.05, 0.6, 1_000.0).unwrap();
+/// let b2 = 0.25_f64;
+/// let q = (1.0 - b2 * b2 * (1.0 - 0.6 * 0.6)).sqrt();
+/// let plain = (q - 0.6 * b2) / (q + 0.6 * b2) * 1_000.0;
+/// assert!((loss - plain).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// - [`orifice_loss_coefficient`]: the same loss as a coefficient `K`.
+/// - [`orifice_coefficient`]: gives the `c` argument.
+/// - [`differential_pressure`](crate::differential_pressure): the `dp` of a mass flow.
 pub fn orifice_pressure_loss<T: Float>(d: T, d_o: T, c: T, dp: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
     check_positive("c", c)?;
@@ -293,6 +311,15 @@ pub fn orifice_pressure_loss<T: Float>(d: T, d_o: T, c: T, dp: T) -> Result<T, E
 /// checked, design point G4): `50 mm <= d <= 1000 mm`, `d_o >= 12.5 mm`,
 /// `0.1 <= beta <= 0.75`. The uncertainty of `C` stated by the standard is not given here.
 ///
+/// # Usage
+///
+/// Use to add the plate to a pipe system as a `K` on the pipe velocity; for the loss from
+/// a measured `dp` use `orifice_pressure_loss`.
+/// `d`, `d_o` in metres, `0 < d_o <= d`; `c > 0`.
+/// Recalled range: `0.1 <= beta <= 0.75` (not checked).
+/// Common mistakes: using `K` with the velocity in the orifice (it is the pipe velocity),
+/// or passing a `K` as `c`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `d_o` or `d` is not finite or not greater than 0, or
@@ -302,10 +329,20 @@ pub fn orifice_pressure_loss<T: Float>(d: T, d_o: T, c: T, dp: T) -> Result<T, E
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::orifice::orifice_loss_coefficient;
-/// let k = orifice_loss_coefficient(0.05_f64, 0.05, 1.0).unwrap();
-/// assert_eq!(k.to_bits(), 0);
+/// use ricemath_fluid_fittings::orifice_loss_coefficient;
+/// let k = orifice_loss_coefficient(0.1_f64, 0.05, 0.6).unwrap();
+/// let b2 = 0.25_f64;
+/// let q = (1.0 - b2 * b2 * (1.0 - 0.6 * 0.6)).sqrt();
+/// let plain = (q / (0.6 * b2) - 1.0).powi(2);
+/// assert!((k - plain).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// - [`orifice_pressure_loss`]: the loss in Pa from a measured `dp`.
+/// - [`pressure_drop`](crate::pressure_drop): the loss in Pa of this `K`.
+/// - [`change_k_basis`](crate::change_k_basis): `K` referred to another diameter.
+/// - [`k_to_kv`](crate::k_to_kv): this `K` as a flow coefficient.
 pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
     check_positive("c", c)?;
