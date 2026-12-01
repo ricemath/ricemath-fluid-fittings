@@ -4,19 +4,23 @@ from __future__ import annotations
 
 import argparse
 import platform
+from importlib import import_module
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import mpmath as mp
 import numpy as np
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import Any
 
-type Number = mp.mpf | np.float64 | np.float32
+mp = import_module("mpmath")
+
+# The oracle and mirror share arithmetic across dynamically loaded mpmath and numpy.
+type Number = Any
 
 try:
-    import fluids
+    fluids = import_module("fluids")
 except ImportError:
     fluids = None
 
@@ -95,6 +99,6 @@ if __name__ == "__main__":
     options = parser.parse_args()
     if fluids is None and not options.allow_missing_x:
         parser.error("fluids is required for route X; --allow-missing-x generates O only")
-    mp.mp.dps = 60
-    for target in (np.float64, np.float32):
-        generate(options.date, target)
+    with mp.workdps(60):
+        for target in (np.float64, np.float32):
+            generate(options.date, target)
