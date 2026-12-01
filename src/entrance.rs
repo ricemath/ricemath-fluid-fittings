@@ -50,12 +50,6 @@
 use crate::error::{Error, check_non_negative, check_positive, value};
 use crate::float::Float;
 
-/// The stated range is missing (books not read) and is not checked (design point G4).
-///
-/// The range recalled in `PLAN.md` is turbulent flow, Reynolds number above about ten
-/// thousand. The error of the correlation against measurements is not stated.
-const RANGE_NOTE: &str = "see the function docs";
-
 /// The loss coefficient of a sharp-edged pipe entrance, referred to the pipe velocity:
 /// `K = 0.57`.
 ///
