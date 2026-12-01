@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: flow
 module: flow
-status: planned
+status: implemented
 row: METER-FLOW-SOLUTION
 functions: [mass_flow, differential_pressure]
 signatures: |
