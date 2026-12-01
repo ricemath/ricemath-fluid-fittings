@@ -59,12 +59,6 @@ use crate::error::{Error, Ratio, check_non_negative, check_positive, ratio, valu
 use crate::float::Float;
 use crate::meter::Taps;
 
-/// `T::from_f64` of a decimal literal (design point G1). The same bits on every platform.
-#[inline]
-fn lit<T: Float>(decimal: f64) -> T {
-    T::from_f64(decimal)
-}
-
 /// Upstream `L1` and downstream `L2'` of the Reader-Harris/Gallagher equation.
 ///
 /// Corner taps are both 0. D and D/2 taps are `1` and `0.47`. Flange taps are both
@@ -72,9 +66,9 @@ fn lit<T: Float>(decimal: f64) -> T {
 fn tap_lengths<T: Float>(d: T, taps: Taps) -> (T, T) {
     match taps {
         Taps::Corner => (T::ZERO, T::ZERO),
-        Taps::DAndHalfD => (T::ONE, lit(0.47)),
+        Taps::DAndHalfD => (T::ONE, T::from_f64(0.47)),
         Taps::Flange => {
-            let length = lit(0.0254) / d;
+            let length = T::from_f64(0.0254) / d;
             (length, length)
         }
     }
@@ -87,21 +81,26 @@ fn reader_harris<T: Float>(d: T, plate: Ratio<T>, re_d: T, taps: Taps) -> T {
     let fourth = square * square;
     let eighth = fourth * fourth;
     let (upstream, downstream) = tap_lengths(d, taps);
-    let a_term = (lit(19_000.0) * beta / re_d).powf(lit(0.8));
+    let a_term = (T::from_f64(19_000.0) * beta / re_d).powf(T::from_f64(0.8));
     let m2 = T::TWO * downstream / plate.one_minus;
-    let mut total = lit(0.5961) + lit(0.0261) * square - lit(0.216) * eighth;
-    total += lit(0.000_521) * (lit(1e6) * beta / re_d).powf(lit(0.7));
-    total += (lit(0.0188) + lit(0.0063) * a_term)
-        * beta.powf(lit(3.5))
-        * (lit(1e6) / re_d).powf(lit(0.3));
-    let tap = lit(0.043) + lit(0.080) * (-lit(10.0) * upstream).exp()
-        - lit(0.123) * (-lit(7.0) * upstream).exp();
+    let mut total =
+        T::from_f64(0.5961) + T::from_f64(0.0261) * square - T::from_f64(0.216) * eighth;
+    total += T::from_f64(0.000_521) * (T::from_f64(1e6) * beta / re_d).powf(T::from_f64(0.7));
+    total += (T::from_f64(0.0188) + T::from_f64(0.0063) * a_term)
+        * beta.powf(T::from_f64(3.5))
+        * (T::from_f64(1e6) / re_d).powf(T::from_f64(0.3));
+    let tap = T::from_f64(0.043) + T::from_f64(0.080) * (-T::from_f64(10.0) * upstream).exp()
+        - T::from_f64(0.123) * (-T::from_f64(7.0) * upstream).exp();
     let gap4 = plate.one_minus_pow(4);
-    total += tap * (T::ONE - lit(0.11) * a_term) * fourth / gap4;
+    total += tap * (T::ONE - T::from_f64(0.11) * a_term) * fourth / gap4;
     // `powf(0, 1.1)` is 0, which is the corner-tap value of `m2^1.1`.
-    total -= lit(0.031) * (m2 - lit(0.8) * m2.powf(lit(1.1))) * beta.powf(lit(1.3));
-    if d < lit(0.07112) {
-        total += lit(0.011) * (lit(0.75) - beta) * (lit(2.8) - d / lit(0.0254));
+    total -= T::from_f64(0.031)
+        * (m2 - T::from_f64(0.8) * m2.powf(T::from_f64(1.1)))
+        * beta.powf(T::from_f64(1.3));
+    if d < T::from_f64(0.07112) {
+        total += T::from_f64(0.011)
+            * (T::from_f64(0.75) - beta)
+            * (T::from_f64(2.8) - d / T::from_f64(0.0254));
     }
     total
 }
@@ -209,7 +208,7 @@ pub fn orifice_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> 
     let eighth = fourth * fourth;
     let u = (p1 - p2) / p1;
     let w = -((-u).ln_1p() / kappa).exp_m1();
-    let poly = lit(0.351) + lit(0.256) * fourth + lit(0.93) * eighth;
+    let poly = T::from_f64(0.351) + T::from_f64(0.256) * fourth + T::from_f64(0.93) * eighth;
     value(T::ONE - poly * w)
 }
 
