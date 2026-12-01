@@ -125,9 +125,10 @@ fn guide_examples_match_executable_tests() {
             .split_once("```rust\n")
             .and_then(|(_, rest)| rest.split_once("```"))
             .map(|(body, _)| body.trim());
-        let signature = format!("fn {test}() -> Result<(), ricemath_fluid_fittings::Error> {{\n");
+        let signature = format!("fn {test}()");
         let tested = source
             .split_once(&signature)
+            .and_then(|(_, rest)| rest.split_once("{\n"))
             .and_then(|(_, rest)| rest.split_once("\n}"))
             .map(|(body, _)| body.trim());
         assert_eq!(example, tested, "{page} must match its executable test");

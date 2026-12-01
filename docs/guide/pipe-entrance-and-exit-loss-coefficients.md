@@ -6,10 +6,10 @@ Each K uses the pipe velocity; `pressure_drop` converts it to Pa.
 
 ## Compute losses for an inlet and outlet
 
-Run this body in a function returning `Result<(), Error>`; all lengths here are metres.
-
 ```rust
-    use ricemath_fluid_fittings::{Error, entrance_rounded, entrance_sharp, exit_normal, pressure_drop};
+    use ricemath_fluid_fittings::{
+        Error, entrance_rounded, entrance_sharp, exit_normal, pressure_drop,
+    };
     let pipe_diameter_m = 0.05_f64;
     let rounding_radius_m = 0.005;
     let inlet_k = entrance_rounded(pipe_diameter_m, rounding_radius_m)?;
@@ -17,8 +17,10 @@ Run this body in a function returning `Result<(), Error>`; all lengths here are 
     let total_dp_pa = pressure_drop(inlet_k + outlet_k, 1000.0, 2.0)?; // kg/m³, m/s
     println!("Entrance K = {inlet_k}; exit K = {outlet_k}; loss = {total_dp_pa} Pa");
     assert!(inlet_k < entrance_sharp::<f64>());
-    assert!(matches!(entrance_rounded(pipe_diameter_m, -rounding_radius_m),
-        Err(Error::InvalidInput { name: "rc", .. })));
+    assert!(matches!(
+        entrance_rounded(pipe_diameter_m, -rounding_radius_m),
+        Err(Error::InvalidInput { name: "rc", .. })
+    ));
     Ok::<(), Error>(())
 ```
 
