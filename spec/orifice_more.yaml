@@ -1,0 +1,31 @@
+# Quarter-circle orifice coefficient and the discharge coefficient from a loss coefficient.
+name: orifice_more
+module: orifice
+status: implemented
+row: FFIT-ORIFICE-QUARTER-CIRCLE-AND-C-FROM-K
+functions: [orifice_quarter_circle_coefficient, orifice_coefficient_from_loss]
+signatures: |
+  pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error>
+  pub fn orifice_coefficient_from_loss<T: Float>(d: T, d_o: T, k: T) -> Result<T, Error>
+summary: "quarter-circle orifice discharge coefficient (ISO 15377 equation) and the discharge coefficient from a loss coefficient referred to the pipe velocity"
+fixture: ../data/orifice_more.tsv orifice_quarter_circle_coefficient
+formula: "b=d_o/d; quarter circle: C=((1.5084b-1.16158)b+0.3309)b+0.73823; from loss: C=sqrt((1-b^4)/(b^4(K+2sqrt(K))))"
+range_note: "finite positive diameters, d_o<d, K finite and >0; the stated range of ISO 15377 is not checked (standard not read)"
+citations:
+  - source: "ISO 15377, Measurement of fluid flow by means of pressure-differential devices, orifice plates and nozzles; standard not read, equation recalled"
+    locator: missing
+    read: none
+  - source: "fluids 1.3.1 (MIT), public function values only; source not read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath oracle, f64 and f32 inputs, generated bounds and named errors; replay_f64 and replay_f32"
+    test: tests/orifice_more.rs
+  - route: X
+    what: "fluids public functions in float64, x within 1e-9 |o|; replay_f64 and replay_f32"
+    test: tests/orifice_more.rs
+  - route: P
+    what: "route_p_both_types: round trip with orifice_loss_coefficient within 32 eps; C falls as K rises"
+    test: tests/orifice_more.rs
+types: [f32, f64]
