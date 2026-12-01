@@ -211,17 +211,14 @@ pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
 /// `K = 0.0696 (1-cb t) lam^2 + (lam-b^2)^2`.
 /// Powers use [`Float::powf`], including `0^p = 0` for positive `p`.
 /// Rennels and Hudson, recalled without reading the source; see `spec/entrance_orifice.yaml`.
-/// The recalled turbulent range (Re above about 1e4) is not checked;
-/// the stated range and measurement error are missing.
+/// Re above about 1e4 is recalled, not checked; stated range and measurement error are missing.
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] for nonfinite inputs or inputs outside the domain:
 /// first `d_o > 0`, then `d > 0`, then `d_o <= d`, then `l >= 0`, then
 /// `0 <= angle <= 90` degrees. [`Error::NoValue`] for a nonfinite result.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_fluid_fittings::entrance::entrance_beveled_orifice;
 /// let k = entrance_beveled_orifice(1.0_f64, 0.5, 0.0, 45.0).unwrap();

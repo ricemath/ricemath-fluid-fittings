@@ -1,8 +1,7 @@
 # generator: tools/oracle/gen_entrance_orifice.py version 1; date 2026-12-01
 # Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; fluids 1.3.1
-# O: 60 digits on target-rounded inputs; X: fluids public function, float64
-# bound: |y-o| <= k eps |o|; k = least power of 2 >= 4x mirror error, >= 16
-# X bound: |x-o| <= 1e-9 |o|; errors name InvalidInput argument
+# O: 60 digits, target-rounded inputs; |y-o| <= k eps |o|; k = least power of 2 >= 4x mirror error, >= 16
+# X: fluids public function, float64; |x-o| <= 1e-9 |o|; InvalidInput errors
 # function	a1	a2	a3	a4	error	o	k	x
 entrance_beveled_orifice	1.0	0.5	0.0	0.0	-	2.0654935264	16	2.0654935263999996
 entrance_beveled_orifice	1.0	1.0	0.0	0.0	-	0.5699935264	16	0.5699935263999998
