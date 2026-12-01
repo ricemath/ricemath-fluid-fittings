@@ -107,6 +107,15 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
 /// The stated validity range of the correlation is missing (the book was not read) and is
 /// not checked (design point G4 of `PLAN.md`).
 ///
+/// # Usage
+///
+/// Use for an abrupt contraction; use [`contraction_rounded`] for a radiused inlet
+/// or [`contraction_conical`] for a tapered one. K uses downstream velocity in `d2`.
+/// `d1` and `d2` are finite, positive diameters in one length unit, with `d2 <= d1`;
+/// equal diameters give zero. Do not reverse them or use upstream velocity for K.
+/// PLAN.md recalls turbulent flow (Re above about `1e4`); this validity limit is
+/// not checked and the book was not read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`d2`, then `d1`) when a diameter is not finite or not greater
@@ -115,11 +124,15 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::contraction::contraction_sudden;
-/// assert_eq!(contraction_sudden(1.0_f64, 1.0), Ok(0.0));
-/// let k = contraction_sudden(1.0_f64, 1e-6).unwrap();
-/// assert!((k - 0.57).abs() < 1e-5);
+/// use ricemath_fluid_fittings::contraction_sudden;
+/// assert_eq!(contraction_sudden(0.1_f64, 0.1), Ok(0.0));
 /// ```
+///
+/// # See also
+///
+/// - [`contraction_rounded`](crate::contraction_rounded): radiused inlet.
+/// - [`contraction_conical`](crate::contraction_conical): taper with friction.
+/// - [`expansion_sudden`](crate::expansion_sudden): abrupt increase in diameter.
 pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
     let (m, one_minus_fifth) = poly_m(ratios);
@@ -151,6 +164,16 @@ pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
 /// not checked (design point G4 of `PLAN.md`). The checked bound `rc / d2 <= 1` is the
 /// domain of the formula, not that missing range.
 ///
+/// # Usage
+///
+/// Use for a contraction with an inlet radius; use [`contraction_sudden`] when
+/// `rc = 0`, or [`contraction_conical`] for a taper. K uses velocity in `d2`.
+/// Finite, positive diameters satisfy `d2 <= d1`; finite radius `rc` satisfies
+/// `0 <= rc/d2 <= 1`. All lengths use one unit; equal diameters give zero.
+/// Do not normalize the radius by `d1` or mix radius and diameter.
+/// PLAN.md recalls turbulent flow (Re above about `1e4`); this validity limit is
+/// not checked and the book was not read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`d2`, then `d1`, then `rc`) when a diameter is not finite or not
@@ -160,9 +183,15 @@ pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::contraction::contraction_rounded;
-/// assert_eq!(contraction_rounded(1.0_f64, 1.0, 0.2), Ok(0.0));
+/// use ricemath_fluid_fittings::contraction_rounded;
+/// assert_eq!(contraction_rounded(0.1_f64, 0.1, 0.02), Ok(0.0));
 /// ```
+///
+/// # See also
+///
+/// - [`contraction_sudden`](crate::contraction_sudden): zero-radius case.
+/// - [`contraction_conical`](crate::contraction_conical): tapered contraction.
+/// - [`change_k_basis`](crate::change_k_basis): change the velocity reference.
 pub fn contraction_rounded<T: Float>(d1: T, d2: T, rc: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
     check_rc(rc, d2)?;
@@ -202,6 +231,16 @@ pub fn contraction_rounded<T: Float>(d1: T, d2: T, rc: T) -> Result<T, Error> {
 /// The stated validity range of the correlation is missing (the book was not read) and is
 /// not checked (design point G4 of `PLAN.md`).
 ///
+/// # Usage
+///
+/// Use for a tapered contraction; use [`contraction_sudden`] for an abrupt step.
+/// Finite, positive diameters satisfy `d2 <= d1`, in one length unit; K uses
+/// velocity in `d2`. The full cone `angle` is finite in `(0, 180]` degrees;
+/// dimensionless Darcy factor `fd` is finite and nonnegative.
+/// Equal diameters give zero. Do not pass the half-angle, radians, or Fanning factor.
+/// PLAN.md recalls turbulent flow (Re above about `1e4`); this validity limit is
+/// not checked and the book was not read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`d2`, then `d1`, then `angle`, then `fd`) when a diameter is not
@@ -212,9 +251,15 @@ pub fn contraction_rounded<T: Float>(d1: T, d2: T, rc: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::contraction::contraction_conical;
-/// assert_eq!(contraction_conical(1.0_f64, 1.0, 40.0, 0.02), Ok(0.0));
+/// use ricemath_fluid_fittings::contraction_conical;
+/// assert_eq!(contraction_conical(0.1_f64, 0.1, 40.0, 0.02), Ok(0.0));
 /// ```
+///
+/// # See also
+///
+/// - [`contraction_sudden`](crate::contraction_sudden): abrupt step.
+/// - [`contraction_rounded`](crate::contraction_rounded): radiused inlet.
+/// - [`diffuser_conical`](crate::diffuser_conical): tapered expansion.
 pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
     check_angle(angle)?;

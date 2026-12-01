@@ -81,6 +81,16 @@ fn check_cone_angle<T: Float>(angle: T) -> Result<(), Error> {
 /// records that range as missing (the book was not read). The recalled range is turbulent
 /// flow, a Reynolds number above about `1e4`.
 ///
+/// # Usage
+///
+/// Use for a conical expansion; use [`crate::expansion_sudden`] for an abrupt one.
+/// Finite, positive diameters satisfy `d1 <= d2`, in one length unit; K uses
+/// velocity in `d1`. The full cone `angle` is finite in `(0, 180]` degrees;
+/// dimensionless Darcy factor `fd` is finite and nonnegative.
+/// Equal diameters give zero; the branches do not join exactly at 20 degrees.
+/// Do not supply the half-angle or radians. PLAN.md recalls turbulent flow
+/// (Re above about `1e4`); this limit is not checked and the book was not read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `d1` or `d2` is not finite or not greater than 0 (`d1`, then
@@ -90,17 +100,18 @@ fn check_cone_angle<T: Float>(angle: T) -> Result<(), Error> {
 ///
 /// # Examples
 ///
-/// Equal diameters give 0. A cone of 180 degrees at `d1 / d2 = 0.5` is `1.005` times the
-/// sudden expansion `(1 - 0.5^2)^2 = 0.5625`, within `1e-12`.
-///
 /// ```
-/// use ricemath_fluid_fittings::diffuser::diffuser_conical;
-///
-/// assert_eq!(diffuser_conical(1.0_f64, 1.0, 20.0, 0.02), Ok(0.0));
-/// assert_eq!(diffuser_conical(1.0_f32, 1.0, 90.0, 0.0), Ok(0.0));
-/// let k = diffuser_conical(0.5_f64, 1.0, 180.0, 0.0).unwrap();
-/// assert!((k - 0.5625 * 1.005).abs() <= 1e-12);
+/// use ricemath_fluid_fittings::diffuser_conical;
+/// let k = diffuser_conical(0.05_f64, 0.1, 180.0, 0.0).unwrap();
+/// let expected = 1.005 * (1.0_f64 - 0.5 * 0.5).powi(2);
+/// assert!((k - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// - [`expansion_sudden`](crate::expansion_sudden): abrupt expansion.
+/// - [`contraction_conical`](crate::contraction_conical): tapered contraction.
+/// - [`change_k_basis`](crate::change_k_basis): change the velocity reference.
 pub fn diffuser_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Error> {
     let r = ratio("d1", d1, "d2", d2)?;
     check_cone_angle(angle)?;

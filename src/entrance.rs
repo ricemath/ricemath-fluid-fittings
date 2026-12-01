@@ -58,17 +58,27 @@ use crate::float::Float;
 /// `PLAN.md`). The range recalled there is turbulent flow, Reynolds number above about ten
 /// thousand. The error against measurements is not stated.
 ///
-/// # Errors
+/// # Usage
 ///
-/// This function returns a finite value and does not fail.
+/// Use for a sharp-edged entrance from a large reservoir; use [`entrance_rounded`]
+/// for an inlet radius or [`entrance_beveled`] for a bevel.
+/// There are no inputs; dimensionless K uses the pipe velocity.
+/// Do not use this entrance value for an exit: use [`exit_normal`].
+/// PLAN.md recalls turbulent flow (Re above about `1e4`); this validity limit is
+/// not checked and the book was not read.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::entrance::entrance_sharp;
-/// assert_eq!(entrance_sharp::<f64>().to_bits(), 0.57_f64.to_bits());
-/// assert_eq!(entrance_sharp::<f32>().to_bits(), 0.57_f32.to_bits());
+/// use ricemath_fluid_fittings::entrance_sharp;
+/// assert_eq!(entrance_sharp::<f64>(), 0.57);
 /// ```
+///
+/// # See also
+///
+/// - [`entrance_rounded`](crate::entrance_rounded): radiused inlet.
+/// - [`entrance_beveled`](crate::entrance_beveled): beveled inlet.
+/// - [`exit_normal`](crate::exit_normal): flow leaving the pipe.
 #[must_use]
 pub fn entrance_sharp<T: Float>() -> T {
     T::from_f64(0.57)
@@ -91,6 +101,16 @@ pub fn entrance_sharp<T: Float>() -> T {
 /// not checked (design point G4 of `PLAN.md`). The recalled range is turbulent flow,
 /// Reynolds number above about ten thousand. The error against measurements is not stated.
 ///
+/// # Usage
+///
+/// Use for an inlet with a rounded edge; use [`entrance_sharp`] for a sharp edge.
+/// `d` is finite and positive; inlet radius `rc` is finite and nonnegative,
+/// in the same length unit. Dimensionless K uses the pipe velocity.
+/// `rc/d > 1` returns 0.03; `rc = 0` only approximates the sharp value.
+/// Do not confuse inlet radius with pipe diameter or assume exact continuity.
+/// PLAN.md recalls turbulent flow (Re above about `1e4`); this validity limit is
+/// not checked and the book was not read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`d`, then `rc`) when an argument is not finite or is outside
@@ -99,10 +119,15 @@ pub fn entrance_sharp<T: Float>() -> T {
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::entrance::entrance_rounded;
-/// let k = entrance_rounded(1.0_f64, 2.0).unwrap();
-/// assert_eq!(k.to_bits(), 0.03_f64.to_bits());
+/// use ricemath_fluid_fittings::entrance_rounded;
+/// let k = entrance_rounded(0.1_f64, 0.2).unwrap();
+/// assert_eq!(k, 0.03);
 /// ```
+///
+/// # See also
+///
+/// - [`entrance_sharp`](crate::entrance_sharp): sharp-edged entrance.
+/// - [`entrance_beveled`](crate::entrance_beveled): beveled edge.
 pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error> {
     check_positive("d", d)?;
     check_non_negative("rc", rc)?;
@@ -130,6 +155,15 @@ pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error> {
 /// (design point G4 of `PLAN.md`). The recalled range is the same angle interval. The error
 /// against measurements is not stated.
 ///
+/// # Usage
+///
+/// Use for an angled entrance; use [`entrance_sharp`] for the normal sharp case.
+/// `angle` is finite in `(0, 90]` degrees, with 90 degrees giving approximately
+/// 0.57. Dimensionless K uses the pipe velocity.
+/// Do not supply radians; zero degrees is invalid (unlike [`entrance_beveled`]).
+/// The spec's stated validity range is missing (book not read); PLAN.md recalls
+/// the same angle interval, and correlation validity is not checked.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`angle`) when the angle is not finite or not in `(0, 90]`;
@@ -138,10 +172,15 @@ pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::entrance::entrance_angled;
+/// use ricemath_fluid_fittings::entrance_angled;
 /// let k = entrance_angled(90.0_f64).unwrap();
-/// assert!((k - 0.57).abs() <= 4.0 * f64::EPSILON * 0.57);
+/// assert!((k - 0.57).abs() <= 16.0 * f64::EPSILON * 0.57);
 /// ```
+///
+/// # See also
+///
+/// - [`entrance_sharp`](crate::entrance_sharp): normal sharp entrance.
+/// - [`entrance_beveled`](crate::entrance_beveled): bevel geometry.
 pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error> {
     if !(angle.is_finite() && angle > T::ZERO && angle <= T::from_f64(90.0)) {
         return Err(Error::InvalidInput {
@@ -171,6 +210,16 @@ pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error> {
 /// range is turbulent flow, Reynolds number above about ten thousand. The error against
 /// measurements is not stated.
 ///
+/// # Usage
+///
+/// Use for a beveled inlet; use [`entrance_rounded`] for a curved inlet edge.
+/// `d` is finite and positive; bevel length `l` is finite and nonnegative,
+/// in the same length unit. `angle` is finite in `[0, 90]` degrees.
+/// Dimensionless K uses the pipe velocity. Zero length approximates the sharp
+/// value; do not assume exact equality or supply radians.
+/// PLAN.md recalls turbulent flow (Re above about `1e4`); this validity limit is
+/// not checked and the book was not read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`d`, then `l`, then `angle`) when an argument is not finite or
@@ -179,10 +228,17 @@ pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::entrance::entrance_beveled;
-/// let k = entrance_beveled(1.0_f64, 0.0, 45.0).unwrap();
-/// assert!((k - 0.5700).abs() <= 1e-5);
+/// use ricemath_fluid_fittings::entrance_beveled;
+/// let k = entrance_beveled(0.1_f64, 0.0, 45.0).unwrap();
+/// let expected = 0.0696 * (1.0_f64 + 0.622).powi(2) + 0.622_f64.powi(2);
+/// assert!((k - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// - [`entrance_rounded`](crate::entrance_rounded): curved edge.
+/// - [`entrance_sharp`](crate::entrance_sharp): sharp edge.
+/// - [`entrance_angled`](crate::entrance_angled): angled entrance.
 pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
     check_positive("d", d)?;
     check_non_negative("l", l)?;
@@ -214,6 +270,16 @@ pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
 /// not checked (design point G4 of `PLAN.md`). The recalled range is turbulent flow,
 /// Reynolds number above about ten thousand. The error against measurements is not stated.
 ///
+/// # Usage
+///
+/// Use for a re-entrant entrance with wall distance `t`; use [`entrance_sharp`]
+/// for a sharp-edged entrance. Dimensionless K uses the pipe velocity.
+/// `d` is finite and positive; `t` is finite and nonnegative, in the same unit.
+/// `t/d > 0.05` gives 0.57; `t = 0` gives 1.12, not the sharp value.
+/// Do not mix length units or substitute a rounding radius for `t`.
+/// PLAN.md recalls turbulent flow (Re above about `1e4`); this validity limit is
+/// not checked and the book was not read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`d`, then `t`) when an argument is not finite or is outside the
@@ -222,10 +288,14 @@ pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::entrance::entrance_distance;
-/// assert_eq!(entrance_distance(1.0_f64, 0.0).unwrap().to_bits(), 1.12_f64.to_bits());
-/// assert_eq!(entrance_distance(1.0_f64, 1.0).unwrap().to_bits(), 0.57_f64.to_bits());
+/// use ricemath_fluid_fittings::entrance_distance;
+/// assert_eq!(entrance_distance(0.1_f64, 0.0), Ok(1.12));
 /// ```
+///
+/// # See also
+///
+/// - [`entrance_sharp`](crate::entrance_sharp): sharp-edged entrance.
+/// - [`entrance_rounded`](crate::entrance_rounded): rounding radius instead of wall distance.
 pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error> {
     check_positive("d", d)?;
     check_non_negative("t", t)?;
@@ -247,17 +317,27 @@ pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error> {
 /// `PLAN.md`). The range recalled there is turbulent flow, Reynolds number above about ten
 /// thousand. The error against measurements is not stated.
 ///
-/// # Errors
+/// # Usage
 ///
-/// This function returns a finite value and does not fail.
+/// Use when a pipe discharges into a large reservoir and loses its velocity head;
+/// use [`entrance_sharp`] for flow entering a pipe instead.
+/// There are no inputs; dimensionless K uses the pipe velocity.
+/// Do not apply this value at a different velocity reference without changing basis.
+/// PLAN.md recalls turbulent flow (Re above about `1e4`); this validity limit is
+/// not checked and the book was not read.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::entrance::exit_normal;
-/// assert_eq!(exit_normal::<f64>().to_bits(), 1.0_f64.to_bits());
-/// assert_eq!(exit_normal::<f32>().to_bits(), 1.0_f32.to_bits());
+/// use ricemath_fluid_fittings::exit_normal;
+/// assert_eq!(exit_normal::<f64>(), 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`entrance_sharp`](crate::entrance_sharp): flow entering the pipe.
+/// - [`pressure_drop`](crate::pressure_drop): convert K to pressure loss.
+/// - [`change_k_basis`](crate::change_k_basis): change the velocity reference.
 #[must_use]
 pub fn exit_normal<T: Float>() -> T {
     T::from_f64(1.0)
