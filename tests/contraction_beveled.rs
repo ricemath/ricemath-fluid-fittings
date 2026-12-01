@@ -15,7 +15,9 @@ fn number(field: &str) -> f64 {
 fn replay<T: Float>(data: &str) -> (usize, usize, usize) {
     let (mut values, mut errors, mut crosses) = (0, 0, 0);
     let eps = T::EPSILON.to_f64();
-    let rows = data.lines().filter(|l| l.starts_with("contraction_beveled\t"));
+    let rows = data
+        .lines()
+        .filter(|l| l.starts_with("contraction_beveled\t"));
     for line in rows {
         let f: Vec<&str> = line.split('\t').collect();
         let a: Vec<T> = f[1..5].iter().map(|v| T::from_f64(number(v))).collect();
