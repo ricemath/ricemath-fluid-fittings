@@ -1,8 +1,6 @@
 # Compute pipe entrance and exit loss coefficients
 
-Compute dimensionless pipe entrance and exit loss coefficients K with the Rennels
-and Hudson correlations and the Idelchik angled entrance correlation.
-Each K uses the pipe velocity; `pressure_drop` converts it to Pa.
+Compute dimensionless pipe entrance and exit loss coefficients K with the Rennels and Hudson correlations and the Idelchik angled entrance correlation. Each K uses the pipe velocity; `pressure_drop` converts it to Pa.
 
 ## Compute losses for an inlet and outlet
 
@@ -24,8 +22,7 @@ Body for a function returning `Result<(), Error>`:
     Ok::<(), Error>(())
 ```
 
-Use `entrance_sharp` for a sharp edge, `entrance_angled` for an angled inlet,
-`entrance_beveled` for a bevel, or `entrance_distance` for a re-entrant entrance.
+Use `entrance_sharp` for a sharp edge, `entrance_angled` for an angled inlet, `entrance_beveled` for a bevel, or `entrance_distance` for a re-entrant entrance.
 
 ## Supply geometry in consistent units
 
@@ -41,14 +38,11 @@ All numeric inputs must be finite; see [the entrance spec](../../spec/entrance.y
 
 ## Handle errors
 
-Correct inputs named by `InvalidInput { name, reason }`. `NoValue { reason }` means
-a nonfinite result; check magnitudes and consider `f64`. Use `?` to propagate errors;
-include a fallback when matching the non-exhaustive `Error` enum.
+Correct inputs named by `InvalidInput { name, reason }`. `NoValue { reason }` means a nonfinite result; check magnitudes and consider `f64`. Use `?` to propagate errors; include a fallback when matching the non-exhaustive `Error` enum.
 
 ## Check numerical accuracy
 
-[Validation report](../validation-report.json): largest route O errors in machine epsilon × scale.
-These are observed formula errors, not measurement uncertainties.
+[Validation report](../validation-report.json): largest route O errors in machine epsilon × scale. These are observed formula errors, not measurement uncertainties.
 
 | Function | f64 | f32 |
 |---|---|---|

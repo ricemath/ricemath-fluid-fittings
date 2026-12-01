@@ -1,8 +1,6 @@
 # Compute pressure drop from a loss coefficient
 
-Compute pressure drop in Pa from a dimensionless pipe loss coefficient K, density in
-kg/m³ and velocity in m/s using `pressure_drop`: Δp = K ρ v² / 2.
-Use `k_from_pressure_drop` to recover K from a measured pressure loss.
+Compute pressure drop in Pa from a dimensionless pipe loss coefficient K, density in kg/m³ and velocity in m/s using `pressure_drop`: Δp = K ρ v² / 2. Use `k_from_pressure_drop` to recover K from a measured pressure loss.
 
 ## Compute and recover the loss coefficient
 
@@ -40,14 +38,11 @@ All inputs must be finite. The [basis spec](../../spec/basis.yaml) defines these
 
 ## Handle errors
 
-`InvalidInput { name, reason }` identifies the rejected argument. Correct its units or domain.
-`NoValue { reason }` means arithmetic produced a nonfinite result; check magnitudes,
-then consider `f64`. Propagate errors with `?`; include a fallback when matching `Error`.
+`InvalidInput { name, reason }` identifies the rejected argument. Correct its units or domain. `NoValue { reason }` means arithmetic produced a nonfinite result; check magnitudes, then consider `f64`. Propagate errors with `?`; include a fallback when matching `Error`.
 
 ## Check numerical accuracy
 
-[Validation report](../validation-report.json): largest route O errors, in units of
-machine epsilon × scale, are observed formula errors, not measurement uncertainties.
+[Validation report](../validation-report.json): largest route O errors, in units of machine epsilon × scale, are observed formula errors, not measurement uncertainties.
 
 | Function | f64 | f32 |
 |---|---|---|
@@ -57,8 +52,7 @@ machine epsilon × scale, are observed formula errors, not measurement uncertain
 
 ## Avoid velocity-basis and edge-input mistakes
 
-Use velocity at K's reference diameter. `change_k_basis(k1, d1, d2)` gives
-K2 = K1 (d2/d1)⁴ for the same flow and loss; adjust velocity for the new cross-section.
+Use velocity at K's reference diameter. `change_k_basis(k1, d1, d2)` gives K2 = K1 (d2/d1)⁴ for the same flow and loss; adjust velocity for the new cross-section.
 Negative velocity is allowed because it is squared. Zero velocity cannot recover K,
 even with zero pressure drop. Supply Pa, not bar, and kg/m³, not g/cm³.
 `f32` has less precision and range than `f64`; squaring a large velocity can overflow.

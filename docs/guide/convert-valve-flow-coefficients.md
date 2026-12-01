@@ -1,8 +1,6 @@
 # Convert valve Cv, Kv and K
 
-Convert valve flow coefficients Cv (US gal/min at 1 psi), Kv (m³/h at 1 bar)
-and dimensionless loss coefficient K with the crate's exact water-flow definitions.
-K refers to velocity in the pipe of diameter `d`; the water density definition is 1000 kg/m³.
+Convert valve flow coefficients Cv (US gal/min at 1 psi), Kv (m³/h at 1 bar) and dimensionless loss coefficient K with the crate's exact water-flow definitions. K refers to velocity in the pipe of diameter `d`; the water density definition is 1000 kg/m³.
 
 ## Convert a data sheet value
 
@@ -34,14 +32,11 @@ Use `kv_to_cv` for Kv to Cv, `cv_to_k` for Cv to K, and `k_to_kv` for K to Kv.
 
 ## Handle errors
 
-`InvalidInput { name, reason }` identifies the bad input; correct it before retrying.
-`NoValue { reason }` means a nonfinite result; check magnitudes and consider `f64`.
-Propagate with `?` as above. `Error` is non-exhaustive: include a fallback when matching.
+`InvalidInput { name, reason }` identifies the bad input; correct it before retrying. `NoValue { reason }` means a nonfinite result; check magnitudes and consider `f64`. Propagate with `?` as above. `Error` is non-exhaustive: include a fallback when matching.
 
 ## Check numerical accuracy
 
-[Validation report](../validation-report.json): largest route O errors in units of
-machine epsilon × scale, for f64 / f32, are:
+[Validation report](../validation-report.json): largest route O errors in units of machine epsilon × scale, for f64 / f32, are:
 
 | Function | f64 | f32 |
 |---|---|---|
@@ -56,8 +51,7 @@ These are observed formula errors, not measurement uncertainties or universal bo
 
 ## Avoid unit and edge-input mistakes
 
-Do not enter millimetres for `d`, L/min for Kv, or Imperial gallons for Cv.
-Zero is rejected even for a closed valve. All arguments must use the same float type.
+Do not enter millimetres for `d`, L/min for Kv, or Imperial gallons for Cv. Zero is rejected even for a closed valve. All arguments must use the same float type.
 `f32` can overflow at magnitudes that fit in `f64`; intermediate arithmetic also matters.
 The exact K conversions differ by about 0.07 percent from the rounded handbook form;
 these four functions have no route X comparison. See [the spec](../../spec/valve.yaml).
