@@ -1,0 +1,174 @@
+//! Valve flow coefficients: conversions between the loss coefficient `K`, the metric flow
+//! coefficient `Kv` and the US flow coefficient `Cv`.
+//!
+//! Status: implemented (seed). Spec: `spec/valve.yaml`. Design point G6 of `PLAN.md`.
+//!
+//! Definitions (exact; no rounded handbook constant):
+//!
+//! - `Kv` is the flow of water in m^3/h through the valve at a pressure drop of 1 bar
+//!   (`1e5` Pa), with the water density `rho0 = 1000 kg/m^3`.
+//! - `Cv` is the flow of water in US gallons per minute at a pressure drop of 1 psi, with
+//!   the same water. One US gallon is `0.003785411784 m^3`; one psi is
+//!   `0.45359237 * 9.80665 / 0.0254^2` Pa.
+//! - `K` is the loss coefficient referred to the velocity in a pipe of inner diameter `d`
+//!   (m): `dp = K rho v^2 / 2`.
+//!
+//! From these: `Kv = KV_PER_CV * Cv` with `KV_PER_CV = 60 * 0.003785411784 * sqrt(1e5 /
+//! psi) = 0.8649776554423...`, and `Kv = 900 pi d^2 sqrt(200 / K)` (`3600` s/h times the pipe
+//! area times the velocity at `K` and 1 bar). The handbook form `K = 0.0016 D^4 / Kv^2` (`D`
+//! in mm) is this relation with the constant rounded; this crate does not round it.
+
+use crate::error::{Error, check_positive, value};
+use crate::float::Float;
+
+/// One US gallon in m^3 (exact by definition).
+const GALLON_M3: f64 = 0.003_785_411_784;
+/// One psi in Pa: one pound-force (`0.45359237 kg * 9.80665 m/s^2`) per square inch.
+const PSI_PA: f64 = 0.453_592_37 * 9.806_65 / (0.0254 * 0.0254);
+
+/// `Kv / Cv` for the same valve: `60 * GALLON_M3 * sqrt(1e5 / PSI_PA)`.
+fn kv_per_cv<T: Float>() -> T {
+    T::from_f64(60.0 * GALLON_M3 * libm::sqrt(100_000.0 / PSI_PA))
+}
+
+/// `900 pi`: the flow in m^3/h of a pipe of diameter 1 m at 1 m/s, over 4.
+fn kv_area<T: Float>() -> T {
+    T::from_f64(900.0 * core::f64::consts::PI)
+}
+
+/// The metric flow coefficient `Kv` (m^3/h at 1 bar) of a valve with the US flow
+/// coefficient `cv` (US gal/min at 1 psi): `Kv = 0.8649776554... * Cv`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`cv`) when `cv` is not finite or not greater than 0;
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let kv = ricemath_fluid_fittings::valve::cv_to_kv(10.0_f64).unwrap();
+/// assert!((kv - 8.649_776_554_423_017).abs() < 1e-13);
+/// ```
+pub fn cv_to_kv<T: Float>(cv: T) -> Result<T, Error> {
+    check_positive("cv", cv)?;
+    value(cv * kv_per_cv())
+}
+
+/// The US flow coefficient `Cv` of a valve with the metric flow coefficient `kv`:
+/// `Cv = Kv / 0.8649776554...`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`kv`) when `kv` is not finite or not greater than 0;
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let cv = ricemath_fluid_fittings::valve::kv_to_cv(10.0_f64).unwrap();
+/// assert!((cv - 11.560_992_283_536_564).abs() < 1e-12);
+/// ```
+pub fn kv_to_cv<T: Float>(kv: T) -> Result<T, Error> {
+    check_positive("kv", kv)?;
+    value(kv / kv_per_cv())
+}
+
+/// The metric flow coefficient `Kv` of a fitting with the loss coefficient `k`, referred to
+/// a pipe of inner diameter `d` (m): `Kv = 900 pi d^2 sqrt(200 / K)`.
+///
+/// Order of operations: `((900 pi * d) * d) * sqrt(200 / k)`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`k`, then `d`) when an argument is not finite or not greater
+/// than 0; [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let kv = ricemath_fluid_fittings::valve::k_to_kv(1.0_f64, 0.1).unwrap();
+/// assert!((kv - 399.859_464_434_253).abs() < 1e-9);
+/// ```
+pub fn k_to_kv<T: Float>(k: T, d: T) -> Result<T, Error> {
+    check_positive("k", k)?;
+    check_positive("d", d)?;
+    value(kv_area::<T>() * d * d * (T::from_f64(200.0) / k).sqrt())
+}
+
+/// The loss coefficient `K`, referred to a pipe of inner diameter `d` (m), of a valve with
+/// the metric flow coefficient `kv`: `K = 200 (900 pi d^2 / Kv)^2`.
+///
+/// Order of operations: `q = ((900 pi * d) * d) / kv`, then `200 * (q * q)`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`kv`, then `d`) when an argument is not finite or not greater
+/// than 0; [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let k = ricemath_fluid_fittings::valve::kv_to_k(400.0_f64, 0.1).unwrap();
+/// assert!((k - 0.999_297_445_610_297_5).abs() < 1e-12);
+/// ```
+pub fn kv_to_k<T: Float>(kv: T, d: T) -> Result<T, Error> {
+    check_positive("kv", kv)?;
+    check_positive("d", d)?;
+    let q = kv_area::<T>() * d * d / kv;
+    value(T::from_f64(200.0) * (q * q))
+}
+
+/// The US flow coefficient `Cv` of a fitting with the loss coefficient `k`, referred to a
+/// pipe of inner diameter `d` (m): [`k_to_kv`] divided by `0.8649776554...`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`k`, then `d`) when an argument is not finite or not greater
+/// than 0; [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let cv = ricemath_fluid_fittings::valve::k_to_cv(1.0_f64, 0.1).unwrap();
+/// assert!((cv - 462.277_218_282_346_3).abs() < 1e-9);
+/// ```
+pub fn k_to_cv<T: Float>(k: T, d: T) -> Result<T, Error> {
+    let kv = k_to_kv(k, d)?;
+    value(kv / kv_per_cv())
+}
+
+/// The loss coefficient `K`, referred to a pipe of inner diameter `d` (m), of a valve with
+/// the US flow coefficient `cv`: [`kv_to_k`] of `0.8649776554... * cv`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`cv`, then `d`) when an argument is not finite or not greater
+/// than 0; [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let k = ricemath_fluid_fittings::valve::cv_to_k(462.0_f64, 0.1).unwrap();
+/// assert!((k - 1.001_200_439_191_843_9).abs() < 1e-12);
+/// ```
+pub fn cv_to_k<T: Float>(cv: T, d: T) -> Result<T, Error> {
+    check_positive("cv", cv)?;
+    check_positive("d", d)?;
+    kv_to_k(value(cv * kv_per_cv())?, d)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{GALLON_M3, PSI_PA, kv_area, kv_per_cv};
+
+    #[test]
+    fn constants() {
+        assert_eq!(PSI_PA.to_bits(), 6_894.757_293_168_361_f64.to_bits());
+        assert_eq!(GALLON_M3.to_bits(), 0.003_785_411_784_f64.to_bits());
+        let c: f64 = kv_per_cv();
+        assert!(libm::fabs(c - 0.864_977_655_442_301_8) < 1e-15);
+        let a: f64 = kv_area();
+        assert!(libm::fabs(a - 2_827.433_388_230_814) < 1e-11);
+    }
+}

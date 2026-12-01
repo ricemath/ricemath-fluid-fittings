@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: entrance
+module: entrance
+status: planned
+row: ENTRANCES-AND-EXIT
+functions: [entrance_sharp, entrance_rounded, entrance_angled, entrance_beveled, entrance_distance, exit_normal]
+signatures: |
+  #[must_use] pub fn entrance_sharp<T: Float>() -> T
+  pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error>
+  pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error>
+  pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error>
+  pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error>
+  #[must_use] pub fn exit_normal<T: Float>() -> T
+summary: "loss coefficients of pipe entrances (sharp, rounded, angled, beveled, re-entrant at a distance) and of the pipe exit, referred to the pipe velocity"
+fixture: values.tsv entrance_rounded
+formula: "Rennels: sharp 0.57; rounded lam = 1 + 0.622 (1 - 0.30 sqrt(r) - 0.70 r)^4, K = 0.0696 (1 - 0.569 r) lam^2 + (lam - 1)^2, r = rc/d (0.03 above r = 1); beveled with cb = (1 - a) a^(1/(1+x)); distance 1.12 - 22 r + 216 r^2 + 80 r^3 up to r = t/d = 0.05, then 0.57; Idelchik angled 0.57 + 0.30 cos + 0.20 cos^2; exit 1.0 (module doc of src/entrance.rs)"
+range_note: "d > 0; rc, l, t >= 0; angled 0 < angle <= 90; beveled 0 <= angle <= 90; the stated ranges of the correlations are missing (books not read); the error of a correlation against measurements is not stated here"
+citations:
+  - source: "Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read"
+    locator: "missing"
+    read: none
+  - source: "Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled)"
+    locator: "missing"
+    read: none
+  - source: "fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the method form (route S, the plain form at 100 digits, agrees), values.tsv and its _f32 twin; the bound k eps |o| of the fixture header; the error rows (InvalidInput with its name)"
+    test: tests/entrance.rs
+  - route: X
+    what: "fluids 1.3.1 in float64, the x column, where it agrees with the oracle within 1e-9; check as in the fixture header"
+    test: tests/entrance.rs
+  - route: P
+    what: "rc = 0 and l = 0 give the sharp value 0.570 to four digits; angle 90 gives 0.57; the mono column"
+    test: tests/entrance.rs
+types: [f32, f64]

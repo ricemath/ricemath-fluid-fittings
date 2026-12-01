@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: flow
+module: flow
+status: planned
+row: METER-FLOW-SOLUTION
+functions: [mass_flow, differential_pressure]
+signatures: |
+  pub fn mass_flow<T: Float>(meter: Meter, d: T, d_o: T, dp: T, rho: T, mu: T, epsilon: T) -> Result<T, Error>
+  pub fn differential_pressure<T: Float>(meter: Meter, d: T, d_o: T, qm: T, rho: T, mu: T, epsilon: T) -> Result<T, Error>
+summary: "the flow equation of a differential pressure meter: the mass flow from the differential pressure (fixed point iteration on the Reynolds number) and the differential pressure of a mass flow"
+fixture: values.tsv mass_flow
+formula: "qm = C(Re_D) / sqrt(1 - b^4) epsilon (pi/4) d_o^2 sqrt(2 dp rho), Re_D = 4 qm / (pi d mu); mass_flow by the fixed point of the module doc of src/flow.rs, differential_pressure directly"
+range_note: "SI units; d_o < d; dp, qm, rho, mu > 0; 0 < epsilon <= 1; NoConvergence after 100 steps; the errors of the coefficient functions pass through"
+citations:
+  - source: "ISO 5167-1:2003, Part 1: General principles and requirements; standard not read"
+    locator: "missing"
+    read: none
+  - source: "fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the fixed point (route S: mpmath findroot of q - C(Re(q)) w at 100 digits agrees); the bound of the fixture header; the error rows"
+    test: tests/flow.rs
+  - route: X
+    what: "fluids 1.3.1 differential_pressure_meter_solver with epsilon given, in float64, the x column where it agrees within 1e-9; check as in the fixture header"
+    test: tests/flow.rs
+  - route: P
+    what: "the round trip differential_pressure(mass_flow(dp)) = dp; the flow rises with dp (the mono column); the venturi nozzle needs one step"
+    test: tests/flow.rs
+types: [f32, f64]

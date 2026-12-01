@@ -1,0 +1,67 @@
+//! Pipe fitting loss coefficients and the ISO 5167 flow meter equations, for `f32` and `f64`.
+//!
+//! Release 0.1 holds the valve flow coefficients (`K`, `Kv`, `Cv` conversions), the basis
+//! change of a loss coefficient and its pressure drop, the sudden expansion (Borda-Carnot),
+//! the pipe entrances and the exit, the sudden, rounded and conical contractions, the conical
+//! diffuser, the rounded and miter bends, the orifice plate of ISO 5167-2
+//! (Reader-Harris/Gallagher), the nozzles of ISO 5167-3 and the iterative flow solution of a
+//! differential pressure meter. Every function is generic over the sealed trait [`Float`] and
+//! returns a value or an [`Error`].
+//!
+//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
+//! Today the modules [`valve`], [`basis`] and [`expansion`] are written. Each other function
+//! module holds the description of the functions that a row writes; functions are called by
+//! their module path, for example `ricemath_fluid_fittings::bend::bend_rounded`.
+//!
+//! A loss coefficient `K` gives the pressure drop `dp = K rho v^2 / 2` at the velocity `v`
+//! of the cross-section that the function names. Angles are in degrees.
+//!
+//! The crate is `no_std` without the default feature `std`. It allocates nothing. All
+//! transcendental math goes through `libm`, so results are the same bits on every platform.
+//!
+//! ```
+//! use ricemath_fluid_fittings::{cv_to_kv, expansion_sudden, kv_to_k};
+//! let kv = cv_to_kv(10.0_f64).unwrap(); // 8.6497...
+//! assert!((kv - 8.649_776_554_423_017).abs() < 1e-13);
+//! let k = kv_to_k(400.0_f64, 0.1).unwrap(); // K in a 0.1 m pipe
+//! assert!((k - 0.999_297_445_610_297_5).abs() < 1e-12);
+//! assert_eq!(expansion_sudden(0.5_f64, 1.0), Ok(0.5625));
+//! ```
+#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "std"), no_std)]
+
+mod error;
+mod float;
+
+pub mod basis;
+pub mod bend;
+pub mod contraction;
+pub mod diffuser;
+pub mod entrance;
+pub mod expansion;
+pub mod flow;
+pub mod meter;
+pub mod nozzle;
+pub mod orifice;
+pub mod valve;
+
+pub use error::Error;
+pub use float::Float;
+pub use meter::{Meter, Taps};
+
+// Root-level re-exports of the functions. A function row adds nothing here: the report row of
+// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use basis::{change_k_basis, k_from_pressure_drop, pressure_drop};
+pub use expansion::expansion_sudden;
+pub use valve::{cv_to_k, cv_to_kv, k_to_cv, k_to_kv, kv_to_cv, kv_to_k};
+
+/// The crate version, from `Cargo.toml`.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert_ne!(super::VERSION, "");
+    }
+}

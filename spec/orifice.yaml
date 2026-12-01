@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: orifice
+module: orifice
+status: planned
+row: ORIFICE-PLATE-ISO-5167-2
+functions: [orifice_coefficient, orifice_expansibility, orifice_pressure_loss, orifice_loss_coefficient]
+signatures: |
+  pub fn orifice_coefficient<T: Float>(d: T, d_o: T, re_d: T, taps: Taps) -> Result<T, Error>
+  pub fn orifice_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> Result<T, Error>
+  pub fn orifice_pressure_loss<T: Float>(d: T, d_o: T, c: T, dp: T) -> Result<T, Error>
+  pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error>
+summary: "the orifice plate of ISO 5167-2: the Reader-Harris/Gallagher discharge coefficient, the expansibility factor, the pressure loss and the loss coefficient"
+fixture: values.tsv orifice_coefficient
+formula: "Reader-Harris/Gallagher equation with the tap terms L1, L2 and the small-pipe term below D = 71.12 mm; eps = 1 - (0.351 + 0.256 b^4 + 0.93 b^8)(1 - (p2/p1)^(1/kappa)); loss = (sqrt(1 - b^4 (1 - C^2)) - C b^2) / (sqrt(...) + C b^2) dp; K = (sqrt(...) / (C b^2) - 1)^2 (module doc of src/orifice.rs)"
+range_note: "SI units (d in m); d_o < d for the coefficient, d_o <= d else; p2 <= p1; stated ranges as recalled (standard not read; check before use): 50 mm <= D <= 1000 mm, d >= 12.5 mm, 0.1 <= beta <= 0.75, Re_D >= 5000 (more for large beta), p2/p1 >= 0.75; documented, not checked; the uncertainty of C stated by the standard is not given here"
+citations:
+  - source: "ISO 5167-2:2003, Measurement of fluid flow by means of pressure differential devices, Part 2: Orifice plates; standard not read"
+    locator: "missing"
+    read: none
+  - source: "Reader-Harris, M. J. and Gallagher, J. E., the orifice plate discharge coefficient equation (paper); not read"
+    locator: "missing"
+    read: none
+  - source: "fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the method form (route S, the plain form at 100 digits, agrees), values.tsv and its _f32 twin; the bound k eps |o| of the fixture header; the error rows (InvalidInput with its name)"
+    test: tests/orifice.rs
+  - route: X
+    what: "fluids 1.3.1 in float64, the x column, where it agrees with the oracle within 1e-9; check as in the fixture header"
+    test: tests/orifice.rs
+  - route: P
+    what: "C falls with Re_D at fixed beta (the mono column where it holds); eps is 1 at p2 = p1 and rises with p2; the loss is at most dp; C = 1 gives K = 0 at beta = 1"
+    test: tests/orifice.rs
+types: [f32, f64]
