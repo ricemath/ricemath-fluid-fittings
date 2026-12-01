@@ -6,21 +6,26 @@ Expansion and diffuser K use inlet velocity; contraction K uses outlet velocity.
 
 ## Compute a loss for each diameter change
 
-Run this body in a function returning `Result<(), Error>`; lengths are metres.
-
 ```rust
-    use ricemath_fluid_fittings::{Error, expansion_sudden, contraction_sudden, diffuser_conical};
+    use ricemath_fluid_fittings::{Error, contraction_sudden, diffuser_conical, expansion_sudden};
     let small_diameter_m = 0.05_f64;
     let large_diameter_m = 0.10;
     let expansion_k = expansion_sudden(small_diameter_m, large_diameter_m)?;
     let contraction_k = contraction_sudden(large_diameter_m, small_diameter_m)?;
     let diffuser_k = diffuser_conical(small_diameter_m, large_diameter_m, 20.0, 0.02)?;
     // Full cone angle in degrees; dimensionless Darcy friction factor supplied by caller.
-    println!("Expansion K = {expansion_k}; contraction K = {contraction_k}; diffuser K = {diffuser_k}");
+    println!(
+        "Expansion K = {expansion_k}; contraction K = {contraction_k}; diffuser K = {diffuser_k}"
+    );
     assert!(contraction_k.is_finite() && diffuser_k.is_finite());
-    assert_eq!(expansion_sudden(small_diameter_m, small_diameter_m), Ok(0.0));
-    assert!(matches!(expansion_sudden(large_diameter_m, small_diameter_m),
-        Err(Error::InvalidInput { name: "d1", .. })));
+    assert_eq!(
+        expansion_sudden(small_diameter_m, small_diameter_m),
+        Ok(0.0)
+    );
+    assert!(matches!(
+        expansion_sudden(large_diameter_m, small_diameter_m),
+        Err(Error::InvalidInput { name: "d1", .. })
+    ));
     Ok::<(), Error>(())
 ```
 
