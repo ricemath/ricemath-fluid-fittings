@@ -151,15 +151,15 @@ fn distance_above_the_gap_is_sharp() {
 fn ratios_are_scale_free() {
     assert_eq!(
         entrance_rounded(1.0_f64, 0.25).unwrap().to_bits(),
-        entrance_rounded(4.0, 1.0).unwrap().to_bits()
+        entrance_rounded(4.0_f64, 1.0).unwrap().to_bits()
     );
     assert_eq!(
         entrance_beveled(1.0_f64, 0.25, 30.0).unwrap().to_bits(),
-        entrance_beveled(4.0, 1.0, 30.0).unwrap().to_bits()
+        entrance_beveled(4.0_f64, 1.0, 30.0).unwrap().to_bits()
     );
     assert_eq!(
         entrance_distance(1.0_f64, 0.25).unwrap().to_bits(),
-        entrance_distance(4.0, 1.0).unwrap().to_bits()
+        entrance_distance(4.0_f64, 1.0).unwrap().to_bits()
     );
 }
 
