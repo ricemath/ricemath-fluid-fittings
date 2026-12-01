@@ -97,7 +97,7 @@ fn coefficients_rise_with_reynolds_number() {
 #[test]
 fn venturi_coefficient_is_unchanged_by_a_scale() {
     let c = venturi_nozzle_coefficient(1.0_f64, 0.5).unwrap();
-    let scaled = venturi_nozzle_coefficient(2.0, 1.0).unwrap();
+    let scaled = venturi_nozzle_coefficient(2.0_f64, 1.0).unwrap();
     assert_eq!(scaled.to_bits(), c.to_bits());
 }
 
