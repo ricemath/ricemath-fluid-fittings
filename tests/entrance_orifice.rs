@@ -9,10 +9,7 @@ fn replay<T: Float>(data: &str) {
         let fields: Vec<_> = line.split('\t').collect();
         assert_eq!(fields.len(), 9);
         assert_eq!(fields[0], "entrance_beveled_orifice");
-        let args: Vec<_> = fields[1..5]
-            .iter()
-            .map(|s| T::from_f64(s.parse().unwrap()))
-            .collect();
+        let args: [T; 4] = core::array::from_fn(|i| T::from_f64(fields[i + 1].parse().unwrap()));
         let result = entrance_beveled_orifice(args[0], args[1], args[2], args[3]);
         if fields[5] == "-" {
             let o: f64 = fields[6].parse().unwrap();
