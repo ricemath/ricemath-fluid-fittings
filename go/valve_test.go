@@ -3,8 +3,8 @@ package fluidfittings
 import (
 	"errors"
 	"math"
+	"io/fs"
 	"os"
-	"path/filepath"
 	"reflect"
 	"regexp"
 	"strings"
@@ -138,14 +138,15 @@ var rustNames = map[string]any{
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	files, err := filepath.Glob("../src/*.rs")
+	sources := os.DirFS("../src")
+	files, err := fs.Glob(sources, "*.rs")
 	if err != nil || len(files) == 0 {
 		t.Fatalf("no sources: %v", err)
 	}
 	re := regexp.MustCompile(`(?m)^pub fn (\w+)`)
 	found := map[string]bool{}
 	for _, f := range files {
-		data, err := os.ReadFile(f)
+		data, err := fs.ReadFile(sources, f)
 		if err != nil {
 			t.Fatal(err)
 		}
