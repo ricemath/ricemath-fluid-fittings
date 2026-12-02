@@ -3,11 +3,18 @@ package fluidfittings
 import "testing"
 
 func TestMeterCompare(t *testing.T) {
-	if NewOrificeMeter(TapsFlange) != NewOrificeMeter(TapsFlange) ||
-		NewOrificeMeter(TapsCorner) == NewOrificeMeter(TapsDAndHalfD) ||
-		NewIsa1932NozzleMeter() == NewLongRadiusNozzleMeter() ||
-		NewVenturiNozzleMeter() == NewIsa1932NozzleMeter() {
-		t.Fatal("meter equality")
+	for _, tc := range []struct {
+		a, b  Meter
+		equal bool
+	}{
+		{NewOrificeMeter(TapsFlange), NewOrificeMeter(TapsFlange), true},
+		{NewOrificeMeter(TapsCorner), NewOrificeMeter(TapsDAndHalfD), false},
+		{NewIsa1932NozzleMeter(), NewLongRadiusNozzleMeter(), false},
+		{NewVenturiNozzleMeter(), NewIsa1932NozzleMeter(), false},
+	} {
+		if (tc.a == tc.b) != tc.equal {
+			t.Errorf("meter equality: %+v", tc)
+		}
 	}
 	for _, tc := range []struct {
 		got  Meter
