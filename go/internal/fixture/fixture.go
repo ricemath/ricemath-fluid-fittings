@@ -2,7 +2,6 @@
 package fixture
 
 import (
-	"encoding/csv"
 	"errors"
 	"fmt"
 	"os"
@@ -18,20 +17,29 @@ type Table struct {
 
 // Read skips comment lines and rejects inconsistent row widths or a missing header.
 func Read(path string) (*Table, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // Callers select the fixture file to read.
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}
-	reader := csv.NewReader(strings.NewReader(string(data)))
-	reader.Comma, reader.Comment = '\t', '#'
-	records, err := reader.ReadAll()
-	if err != nil {
-		return nil, fmt.Errorf("parse fixture: %w", err)
+	table := &Table{}
+	for _, line := range strings.Split(strings.TrimSuffix(string(data), "\n"), "\n") {
+		if strings.HasPrefix(line, "#") {
+			continue
+		}
+		fields := strings.Split(strings.TrimSuffix(line, "\r"), "\t")
+		if table.Columns == nil {
+			table.Columns = fields
+			continue
+		}
+		if len(fields) != len(table.Columns) {
+			return nil, fmt.Errorf("fixture row has %d fields, want %d", len(fields), len(table.Columns))
+		}
+		table.Rows = append(table.Rows, fields)
 	}
-	if len(records) == 0 {
+	if len(data) == 0 || table.Columns == nil {
 		return nil, errors.New("fixture has no header")
 	}
-	return &Table{Columns: records[0], Rows: records[1:]}, nil
+	return table, nil
 }
 
 // Col returns the index of name, or -1 when absent.

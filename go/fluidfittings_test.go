@@ -52,7 +52,7 @@ func TestErrors(t *testing.T) {
 				t.Fatal("text or errors.As mismatch")
 			}
 			for _, sentinel := range []error{ErrInvalidInput, ErrNoValue, ErrNoConvergence, errors.New("other"), nil} {
-				if errors.Is(wrapped, sentinel) != (sentinel == tc.sentinel) {
+				if errors.Is(wrapped, sentinel) != errors.Is(sentinel, tc.sentinel) {
 					t.Fatalf("errors.Is mismatch: %v", sentinel)
 				}
 			}
@@ -74,7 +74,7 @@ func TestFixtureTables(t *testing.T) {
 			if len(table.Rows) != count {
 				t.Fatalf("rows: got %d, want %d", len(table.Rows), count)
 			}
-			data, err := os.ReadFile(path)
+			data, err := os.ReadFile(path) //nolint:gosec // Paths are the two repository fixture tables above.
 			if err != nil {
 				t.Fatal(err)
 			}
