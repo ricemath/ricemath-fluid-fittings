@@ -2,8 +2,8 @@ package fluidfittings
 
 import (
 	"errors"
-	"math"
 	"io/fs"
+	"math"
 	"os"
 	"reflect"
 	"regexp"
