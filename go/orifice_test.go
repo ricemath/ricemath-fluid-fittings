@@ -49,6 +49,20 @@ func orificeNumber(t *testing.T, s string) float64 {
 	return v
 }
 
+func orificeMoreReference(t *testing.T, f []string) fixtureRow {
+	t.Helper()
+	row := fixtureRow{o: orificeNumber(t, f[5]), k: orificeNumber(t, f[6]), mono: "-"}
+	row.scale = math.Abs(row.o)
+	if f[7] != "-" {
+		x := orificeNumber(t, f[7])
+		row.x = &x
+		if !(math.Abs(x-row.o) <= 1e-9*row.scale) {
+			t.Errorf("route X reference: %v", f)
+		}
+	}
+	return row
+}
+
 func replayOrificeMore[T Float](t *testing.T) {
 	path := "../tests/data/orifice_more.tsv"
 	if is32[T]() {
@@ -88,15 +102,7 @@ func replayOrificeMore[T Float](t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", line, err)
 		}
-		row := fixtureRow{o: orificeNumber(t, f[5]), k: orificeNumber(t, f[6]), mono: "-"}
-		row.scale = math.Abs(row.o)
-		if f[7] != "-" {
-			x := orificeNumber(t, f[7])
-			row.x = &x
-			if !(math.Abs(x-row.o) <= 1e-9*row.scale) {
-				t.Errorf("route X reference: %s", line)
-			}
-		}
+		row := orificeMoreReference(t, f)
 		for _, failure := range checkRoutes(row, float64(y), float64(epsilon[T]()), line, nil, &r) {
 			t.Error(failure)
 		}
