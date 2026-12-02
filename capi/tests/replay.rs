@@ -295,7 +295,7 @@ table! {
                     row.error = "-";
                 }
                 row.error = "null-out";
-                assert!(replay(&row).1.is_empty());
+                assert_eq!(replay(&row).1, Vec::<String>::new());
                 count += 1;
             }
             println!("input checks: {count} cases");
