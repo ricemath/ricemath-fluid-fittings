@@ -259,3 +259,38 @@ func BenchmarkChangeKBasisGo(b *testing.B)  { benchmarkBasis(b, pure.ChangeKBasi
 func BenchmarkChangeKBasisCgo(b *testing.B) { benchmarkBasis(b, ChangeKBasis) }
 func BenchmarkMassFlowGo(b *testing.B)      { benchmarkFlow(b, pure.MassFlow[float64]) }
 func BenchmarkMassFlowCgo(b *testing.B)     { benchmarkFlow(b, MassFlow) }
+
+// Given each ABI status, decoding preserves typed details or names the boundary failure.
+func TestStatusErrors(t *testing.T) {
+	if err := statusError(0, "", ""); err != nil {
+		t.Fatal(err)
+	}
+	for _, code := range []int32{257, 2, 3} {
+		err := statusError(code, "d_o", "reason from C")
+		switch code {
+		case 257:
+			var e *pure.InvalidInputError
+			if !errors.As(err, &e) || e.Name != "d_o" || e.Reason != "reason from C" {
+				t.Fatal(err)
+			}
+		case 2:
+			var e *pure.NoValueError
+			if !errors.As(err, &e) || e.Reason != "reason from C" {
+				t.Fatal(err)
+			}
+		case 3:
+			var e *pure.NoConvergenceError
+			if !errors.As(err, &e) || e.Reason != "reason from C" {
+				t.Fatal(err)
+			}
+		}
+	}
+	for _, c := range []struct {
+		code int32
+		name string
+	}{{4, "null_pointer"}, {5, "panic"}, {6, "unknown_error"}} {
+		if err := statusError(c.code, "", ""); err == nil || !strings.Contains(err.Error(), c.name) {
+			t.Fatalf("status %d: %v", c.code, err)
+		}
+	}
+}

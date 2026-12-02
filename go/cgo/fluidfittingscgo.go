@@ -84,26 +84,28 @@ func calculate[T float32 | float64](op C.int, enum C.int32_t, args ...T) (T, err
 		status = C.dispatch64(op, enum, &a[0], &out, &detail)
 		result = T(out)
 	}
-	if err := statusError(status, &detail); err != nil {
+	if status == C.RM_FLUIDFITTINGS_OK {
+		return result, nil
+	}
+	if err := statusError(int32(status), C.GoString(&detail.field[0]), C.GoString(&detail.reason[0])); err != nil {
 		return 0, err
 	}
 	return result, nil
 }
 
-func statusError(status C.int32_t, detail *C.rm_fluidfittings_error_detail) error {
-	reason := C.GoString(&detail.reason[0])
+func statusError(status int32, name, reason string) error {
 	switch status & 255 {
 	case C.RM_FLUIDFITTINGS_OK:
 		return nil
 	case C.RM_FLUIDFITTINGS_INVALID_INPUT:
 		// field preserves the Rust name even when it differs from the C argument at status/256-1.
-		return &pure.InvalidInputError{Name: C.GoString(&detail.field[0]), Reason: reason}
+		return &pure.InvalidInputError{Name: name, Reason: reason}
 	case C.RM_FLUIDFITTINGS_NO_VALUE:
 		return &pure.NoValueError{Reason: reason}
 	case C.RM_FLUIDFITTINGS_NO_CONVERGENCE:
 		return &pure.NoConvergenceError{Reason: reason}
 	default:
-		return fmt.Errorf("cgo status %d (%s)", int32(status), C.GoString(C.rm_fluidfittings_error_kind_name(status)))
+		return fmt.Errorf("cgo status %d (%s)", int32(status), C.GoString(C.rm_fluidfittings_error_kind_name(C.int32_t(status))))
 	}
 }
 
