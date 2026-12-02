@@ -398,18 +398,26 @@ mod tests {
         let mut out: f64 = 12345.0;
         assert_eq!(
             // SAFETY: the pointers are null or valid for one write, as the callee requires.
-            unsafe { rm_fluidfittings_k_to_kv(-1.0, 0.1, &raw mut out) },
+            unsafe { rm_fluidfittings_k_to_kv(-1.0, 0.1, &raw mut out, core::ptr::null_mut()) },
             257
         );
         assert_eq!(out.to_bits(), 12345.0_f64.to_bits());
         assert_eq!(
             // SAFETY: the pointers are null or valid for one write, as the callee requires.
-            unsafe { rm_fluidfittings_k_to_kv(0.5, f64::NAN, &raw mut out) },
+            unsafe { rm_fluidfittings_k_to_kv(0.5, f64::NAN, &raw mut out, core::ptr::null_mut()) },
             513
         );
         assert_eq!(
             // SAFETY: the pointers are null or valid for one write, as the callee requires.
-            unsafe { rm_fluidfittings_pressure_drop(0.5, 998.0, f64::NAN, &raw mut out) },
+            unsafe {
+                rm_fluidfittings_pressure_drop(
+                    0.5,
+                    998.0,
+                    f64::NAN,
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            },
             769
         );
         assert_eq!(out.to_bits(), 12345.0_f64.to_bits());
@@ -418,13 +426,14 @@ mod tests {
     #[test]
     fn null_out() {
         let n = core::ptr::null_mut();
+        let n2 = core::ptr::null_mut();
         // SAFETY: the pointers are null or valid for one write, as the callee requires.
-        assert_eq!(unsafe { rm_fluidfittings_cv_to_kv(10.0, n) }, 516);
+        assert_eq!(unsafe { rm_fluidfittings_cv_to_kv(10.0, n, n2) }, 516);
         // SAFETY: the pointers are null or valid for one write, as the callee requires.
-        assert_eq!(unsafe { rm_fluidfittings_k_to_kv(0.5, 0.1, n) }, 772);
+        assert_eq!(unsafe { rm_fluidfittings_k_to_kv(0.5, 0.1, n, n2) }, 772);
         assert_eq!(
             // SAFETY: the pointers are null or valid for one write, as the callee requires.
-            unsafe { rm_fluidfittings_pressure_drop(0.5, 998.0, 2.0, n) },
+            unsafe { rm_fluidfittings_pressure_drop(0.5, 998.0, 2.0, n, n2) },
             1028
         );
     }
@@ -471,5 +480,283 @@ mod tests {
         // SAFETY: the pointers are null or valid for one write, as the callee requires.
         let v = unsafe { CStr::from_ptr(rm_fluidfittings_version()) };
         assert_eq!(v.to_str().unwrap(), core_crate::VERSION);
+    }
+
+    type D = RmFluidfittingsErrorDetail;
+
+    fn junk() -> D {
+        let mut d = ZERO_DETAIL;
+        d.code = 99;
+        d.set = 31;
+        d.expected = 7;
+        d.field = [0x41; 32];
+        d.reason = [0x42; 128];
+        d
+    }
+
+    fn text(a: &[c_char]) -> &str {
+        // SAFETY: `a` is a slice of `c_char`; `u8` has the same size and layout.
+        let b = unsafe { core::slice::from_raw_parts(a.as_ptr().cast::<u8>(), a.len()) };
+        let n = b.iter().position(|x| *x == 0).expect("zero at the end");
+        assert!(b.iter().skip(n).all(|x| *x == 0));
+        core::str::from_utf8(b.get(..n).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn layout() {
+        assert_eq!(size_of::<D>(), 208);
+        assert_eq!(core::mem::offset_of!(D, code), 0);
+        assert_eq!(core::mem::offset_of!(D, set), 4);
+        assert_eq!(core::mem::offset_of!(D, expected), 8);
+        assert_eq!(core::mem::offset_of!(D, found), 16);
+        assert_eq!(core::mem::offset_of!(D, index), 24);
+        assert_eq!(core::mem::offset_of!(D, expected_value), 32);
+        assert_eq!(core::mem::offset_of!(D, found_value), 40);
+        assert_eq!(core::mem::offset_of!(D, field), 48);
+        assert_eq!(core::mem::offset_of!(D, reason), 80);
+    }
+
+    /// The four error calls of the spec, for one type, with a detail pointer.
+    macro_rules! four {
+        ($t:ty, $max:expr, $d:expr, $cv_to_kv:ident, $kv_to_cv:ident, $k_to_kv:ident, $pd:ident) => {{
+            let d: *mut D = $d;
+            let mut out: $t = 12345.0;
+            let o = &raw mut out;
+            // SAFETY: `o` and `d` are valid for one write or null, as the callee requires.
+            let r = [
+                unsafe { $k_to_kv(-1.0, 0.1, o, d) },
+                unsafe { $pd(0.5, 998.0, <$t>::NAN, o, d) },
+                unsafe { $kv_to_cv($max, o, d) },
+                unsafe { $cv_to_kv(10.0, core::ptr::null_mut(), d) },
+            ];
+            assert_eq!(out.to_bits(), (12345.0 as $t).to_bits());
+            r
+        }};
+    }
+
+    fn check_one(d: &D, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!(d.set, 0);
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+        assert_eq!(text(&d.field), field);
+        assert_eq!(text(&d.reason), reason);
+    }
+
+    #[test]
+    fn details_and_null_detail() {
+        let want = [
+            (257, "k", "must be finite and greater than 0"),
+            (769, "v", "must be finite"),
+            (2, "", "the result is not a finite value of the type"),
+            (516, "out", "the pointer is null"),
+        ];
+        for f32_run in [false, true] {
+            let mut ds = [junk(); 4];
+            for (i, w) in want.iter().enumerate() {
+                let slot: *mut D = ds.get_mut(i).unwrap();
+                let (a, b);
+                if f32_run {
+                    a = four!(
+                        f32,
+                        f32::MAX,
+                        slot,
+                        rm_fluidfittings_cv_to_kv_f32,
+                        rm_fluidfittings_kv_to_cv_f32,
+                        rm_fluidfittings_k_to_kv_f32,
+                        rm_fluidfittings_pressure_drop_f32
+                    );
+                    b = four!(
+                        f32,
+                        f32::MAX,
+                        core::ptr::null_mut(),
+                        rm_fluidfittings_cv_to_kv_f32,
+                        rm_fluidfittings_kv_to_cv_f32,
+                        rm_fluidfittings_k_to_kv_f32,
+                        rm_fluidfittings_pressure_drop_f32
+                    );
+                } else {
+                    a = four!(
+                        f64,
+                        f64::MAX,
+                        slot,
+                        rm_fluidfittings_cv_to_kv,
+                        rm_fluidfittings_kv_to_cv,
+                        rm_fluidfittings_k_to_kv,
+                        rm_fluidfittings_pressure_drop
+                    );
+                    b = four!(
+                        f64,
+                        f64::MAX,
+                        core::ptr::null_mut(),
+                        rm_fluidfittings_cv_to_kv,
+                        rm_fluidfittings_kv_to_cv,
+                        rm_fluidfittings_k_to_kv,
+                        rm_fluidfittings_pressure_drop
+                    );
+                }
+                assert_eq!(a, b);
+                assert_eq!(a.get(i).copied(), Some(w.0));
+            }
+            // each call above wrote slot i with the results of all four calls; the last write
+            // wins, so check each call alone below
+            for (i, w) in want.iter().enumerate() {
+                let mut dd = junk();
+                let r = if f32_run {
+                    four!(
+                        f32,
+                        f32::MAX,
+                        &raw mut dd,
+                        rm_fluidfittings_cv_to_kv_f32,
+                        rm_fluidfittings_kv_to_cv_f32,
+                        rm_fluidfittings_k_to_kv_f32,
+                        rm_fluidfittings_pressure_drop_f32
+                    )
+                } else {
+                    four!(
+                        f64,
+                        f64::MAX,
+                        &raw mut dd,
+                        rm_fluidfittings_cv_to_kv,
+                        rm_fluidfittings_kv_to_cv,
+                        rm_fluidfittings_k_to_kv,
+                        rm_fluidfittings_pressure_drop
+                    )
+                };
+                // the last call (null out) wrote the struct
+                check_one(&dd, 516, "out", "the pointer is null");
+                assert_eq!(r.get(i).copied(), Some(w.0));
+            }
+        }
+    }
+
+    #[test]
+    fn each_call_fills_its_struct() {
+        let mut o = 12345.0_f64;
+        let mut d = junk();
+        // SAFETY: `o` and `d` are valid for one write, as the callee requires.
+        let c = unsafe { rm_fluidfittings_k_to_kv(-1.0, 0.1, &raw mut o, &raw mut d) };
+        check_one(&d, c, "k", "must be finite and greater than 0");
+        let mut d = junk();
+        // SAFETY: as above.
+        let c =
+            unsafe { rm_fluidfittings_pressure_drop(0.5, 998.0, f64::NAN, &raw mut o, &raw mut d) };
+        check_one(&d, c, "v", "must be finite");
+        let mut d = junk();
+        // SAFETY: as above.
+        let c = unsafe { rm_fluidfittings_kv_to_cv(f64::MAX, &raw mut o, &raw mut d) };
+        check_one(&d, c, "", "the result is not a finite value of the type");
+        let mut d = junk();
+        let mut o32 = 12345.0_f32;
+        // SAFETY: as above.
+        let c = unsafe { rm_fluidfittings_kv_to_cv_f32(f32::MAX, &raw mut o32, &raw mut d) };
+        check_one(&d, c, "", "the result is not a finite value of the type");
+        let mut d = junk();
+        // SAFETY: `d` is valid; `out` is null on purpose.
+        let c = unsafe { rm_fluidfittings_cv_to_kv(10.0, core::ptr::null_mut(), &raw mut d) };
+        check_one(&d, c, "out", "the pointer is null");
+        assert_eq!(o.to_bits(), 12345.0_f64.to_bits());
+    }
+
+    #[test]
+    fn success_zeroes() {
+        let mut d = junk();
+        let mut o = 0.0_f64;
+        // SAFETY: `o` and `d` are valid for one write.
+        let c = unsafe { rm_fluidfittings_k_to_kv(0.5, 0.1, &raw mut o, &raw mut d) };
+        assert_eq!(c, 0);
+        assert_eq!(d, ZERO_DETAIL);
+        let mut d = junk();
+        let mut o = 0.0_f32;
+        // SAFETY: as above.
+        let c = unsafe { rm_fluidfittings_k_to_kv_f32(0.5, 0.1, &raw mut o, &raw mut d) };
+        assert_eq!(c, 0);
+        assert_eq!(d, ZERO_DETAIL);
+    }
+
+    #[test]
+    fn fault_of_variants() {
+        let e = Error::InvalidInput {
+            name: "d",
+            reason: "r",
+        };
+        for (names, code) in [(&["k", "d"][..], 513), (&["x"][..], 1)] {
+            let f = fault_of(&e, names);
+            let d = f.detail();
+            check_one(&d, code, "d", "r");
+            assert_eq!((d.expected_value, d.found_value), (0.0, 0.0));
+        }
+        let d = fault_of(&Error::NoValue { reason: "r" }, &[]).detail();
+        check_one(&d, 2, "", "r");
+        let d = fault_of(&Error::NoConvergence { reason: "r" }, &[]).detail();
+        check_one(&d, 3, "", "r");
+    }
+
+    #[test]
+    fn text_copy() {
+        let ascii = "abcdefghijklmnopqrstuvwxyzabcdefghijklmn";
+        for (len, want) in [(31, 31), (32, 31), (40, 31)] {
+            let mut a = [1 as c_char; 32];
+            copy_text(&mut a, ascii.get(..len).unwrap());
+            // bytes after the text must be zero: the buffer was not zero, so clear first
+            assert_eq!(a.get(31).copied(), Some(1));
+            let mut z = [0 as c_char; 32];
+            copy_text(&mut z, ascii.get(..len).unwrap());
+            assert_eq!(text(&z).len(), want);
+        }
+        let s = "a".repeat(30) + "\u{e9}";
+        let mut z = [0 as c_char; 32];
+        copy_text(&mut z, &s);
+        assert_eq!(text(&z).len(), 30);
+        let s = "a".repeat(29) + "\u{e9}b";
+        let mut z = [0 as c_char; 32];
+        copy_text(&mut z, &s);
+        assert_eq!(text(&z).len(), 31);
+        let long = "x".repeat(200);
+        let mut r = [0 as c_char; 128];
+        copy_text(&mut r, &long);
+        assert_eq!(text(&r).len(), 127);
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_fills() {
+        let r = call::<f64>(|| panic!("test panic"));
+        assert!(r.is_err());
+        let mut d = junk();
+        let f = Fault {
+            code: RM_FLUIDFITTINGS_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        };
+        assert_eq!(finish(Err(f), &raw mut d), 5);
+        check_one(&d, 5, "", "the library had an internal error");
+    }
+
+    #[test]
+    fn threads() {
+        std::thread::scope(|s| {
+            for i in 0..4_usize {
+                s.spawn(move || {
+                    for _ in 0..50 {
+                        let mut d = junk();
+                        let mut o = 1.0_f64;
+                        let po = &raw mut o;
+                        let pd = &raw mut d;
+                        // SAFETY: `po` and `pd` are valid and private to this thread.
+                        let c = unsafe {
+                            match i {
+                                0 => rm_fluidfittings_k_to_kv(-1.0, 0.1, po, pd),
+                                1 => rm_fluidfittings_pressure_drop(0.5, 998.0, f64::NAN, po, pd),
+                                2 => rm_fluidfittings_kv_to_cv(f64::MAX, po, pd),
+                                _ => rm_fluidfittings_cv_to_kv(10.0, core::ptr::null_mut(), pd),
+                            }
+                        };
+                        let f = ["k", "v", "", "out"];
+                        assert_eq!(c, d.code);
+                        assert_eq!(text(&d.field), *f.get(i).unwrap());
+                    }
+                });
+            }
+        });
     }
 }
