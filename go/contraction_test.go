@@ -33,6 +33,7 @@ func replayContractions[T Float](t *testing.T) {
 func TestContractionSuddenContractionRoundedContractionConicalReplayF64(t *testing.T) {
 	replayContractions[float64](t)
 }
+
 func TestContractionSuddenContractionRoundedContractionConicalReplayF32(t *testing.T) {
 	replayContractions[float32](t)
 }
@@ -177,10 +178,12 @@ func testContractionInputs[T Float](t *testing.T) {
 	for _, bad := range []float64{0, -1, math.NaN(), math.Inf(1)} {
 		for i, a := range [][2]T{{0, T(bad)}, {T(bad), T(0.5)}} {
 			name := []string{"d2", "d1"}[i]
-			for _, fn := range []func(T, T) (T, error){ContractionSudden[T],
+			for _, fn := range []func(T, T) (T, error){
+				ContractionSudden[T],
 				func(d1, d2 T) (T, error) { return ContractionRounded(d1, d2, T(-1)) },
 				func(d1, d2 T) (T, error) { return ContractionConical(d1, d2, T(0), T(-1)) },
-				func(d1, d2 T) (T, error) { return ContractionBeveled(d1, d2, T(-1), T(0)) }} {
+				func(d1, d2 T) (T, error) { return ContractionBeveled(d1, d2, T(-1), T(0)) },
+			} {
 				_, err := fn(a[0], a[1])
 				requireFittingInvalid(t, err, name)
 			}
