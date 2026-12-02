@@ -66,7 +66,6 @@ func rows[T Float](t replaySink) []fixtureRow {
 	return result
 }
 
-// taps preserves the bitwise fixture codes, including rejection of negative zero.
 func taps(code float64) string {
 	switch math.Float64bits(code) {
 	case math.Float64bits(0):
@@ -80,7 +79,6 @@ func taps(code float64) string {
 	}
 }
 
-// meter identifies the fixture meter without requiring the later public meter API.
 func meter(code float64) string {
 	switch math.Float64bits(code) {
 	case math.Float64bits(3):
@@ -149,6 +147,8 @@ func replayCall[T Float](f any, a []T) (T, error) {
 	switch f := f.(type) {
 	case func([]T) (T, error):
 		return f(a)
+	case func() T:
+		return f(), nil
 	case func() (T, error):
 		return f()
 	case func(T) (T, error):
