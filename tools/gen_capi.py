@@ -48,11 +48,11 @@ def exports(source: str) -> list[str]:
     """Read macro invocations and explicit signatures, rejecting unknown shapes."""
     lines = []
     signatures = re.compile(
-        r'pub (?:unsafe )?extern "C" fn (\$?\w+)\((.*?)\)\s*->\s*([^\n{]+)\{', re.S,
+        r'pub (?:unsafe )?extern "C" fn (\$?\w+)\((.*?)\)\s*->\s*([^\n{]+)\{', re.DOTALL,
     )
     events = [(m.start(), "signature", m) for m in signatures.finditer(source)]
     events += [(m.start(), "macro", m) for m in re.finditer(
-        r'^(\w+)!\("([^"\n]*)",\s*(.*?)\);$', source, re.M,
+        r'^(\w+)!\("([^"\n]*)",\s*(.*?)\);$', source, re.MULTILINE,
     )]
     for offset, kind, match in sorted(events):
         line = source.count("\n", 0, offset) + 1
@@ -98,7 +98,7 @@ def generate(source: str) -> str:
         lines.append(f"#define {name} {value}{'u' if rust == 'u32' else ''} /* {comment} */")
     struct = re.search(
         r"#\[repr\(C\)\]\s*#\[derive\([^\n]*\)\]\s*"
-        r"pub struct RmFluidfittingsErrorDetail \{(.*?)\n\}", source, re.S,
+        r"pub struct RmFluidfittingsErrorDetail \{(.*?)\n\}", source, re.DOTALL,
     )
     if struct is None:
         message = "missing repr(C) RmFluidfittingsErrorDetail"
@@ -107,7 +107,7 @@ def generate(source: str) -> str:
     for docs, name, rust in re.findall(r"/// ([^\n]+)\n\s*pub (\w+): ([^\n]+),", struct[1]):
         lines.append(f"    {declaration(name, rust)}; /* {docs} */")
     lines += ["} rm_fluidfittings_error_detail;", *exports(source),
-              '#ifdef __cplusplus\n}\n#endif\n#endif']
+              "#ifdef __cplusplus\n}\n#endif\n#endif"]
     return "\n".join(lines) + "\n"
 
 
