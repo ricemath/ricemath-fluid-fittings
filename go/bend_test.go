@@ -5,6 +5,7 @@ import (
 	"testing"
 )
 
+// replayFittings covers Rust replay and input_checks cases, matching error types and input names.
 func replayFittings[T Float](t *testing.T) {
 	sudden := [3]int{33, 11, 21}
 	if is32[T]() {
@@ -28,20 +29,19 @@ func replayFittings[T Float](t *testing.T) {
 		}
 	}
 }
-func TestBendRoundedContractionSuddenReplayF64(t *testing.T) { replayFittings[float64](t) }
-func TestBendRoundedContractionSuddenReplayF32(t *testing.T) { replayFittings[float32](t) }
+
+func TestBendRoundedReplayF64(t *testing.T) {
+	replayFittings[float64](t)
+}
+
+func TestBendRoundedReplayF32(t *testing.T) {
+	replayFittings[float32](t)
+}
 
 func requireFittingValue(t *testing.T, got float64, err error, want, k float64) {
 	t.Helper()
 	if err != nil || !closeBasis(got, want, k) {
 		t.Fatalf("got %g, %v; want %g within %g eps", got, err, want, k)
-	}
-}
-
-func requireFittingError(t *testing.T, err error, want string) {
-	t.Helper()
-	if !errorMatches(want, err) {
-		t.Fatalf("got %v, want %s", err, want)
 	}
 }
 
@@ -97,9 +97,8 @@ func TestBendRoundedBendMiterInputs(t *testing.T) {
 			if e1 != nil || e2 != nil {
 				t.Fatalf("closed endpoint: %v, %v", e1, e2)
 			}
-		} else {
-			requireFittingError(t, e1, "InvalidInput:angle")
-			requireFittingError(t, e2, "InvalidInput:angle")
+		} else if !errorMatches("InvalidInput:angle", e1) || !errorMatches("InvalidInput:angle", e2) {
+			t.Fatalf("open endpoint: %v, %v", e1, e2)
 		}
 	}
 }

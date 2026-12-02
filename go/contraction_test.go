@@ -107,24 +107,3 @@ func TestContractionSuddenContractionBeveledFallsAsBetaRises(t *testing.T) {
 	fittingTrend(t, []float64{0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9}, false,
 		func(b float64) (float64, error) { return ContractionBeveled(1.0, b, 0.05*b, 30) })
 }
-
-func TestContractionSuddenContractionRoundedContractionConicalContractionBeveledInputs(t *testing.T) {
-	for _, tc := range []struct {
-		fn   any
-		args []float64
-		name string
-	}{
-		{ContractionSudden[float64], []float64{1, 2}, "d2"},
-		{ContractionRounded[float64], []float64{1, 2, 0}, "d2"},
-		{ContractionRounded[float64], []float64{1, 0.5, 0.75}, "rc"},
-		{ContractionConical[float64], []float64{1, 2, 30, 0}, "d2"},
-		{ContractionConical[float64], []float64{1, 0.5, 0, 0.02}, "angle"},
-		{ContractionConical[float64], []float64{1, 0.5, 181, 0.02}, "angle"},
-		{ContractionBeveled[float64], []float64{1, 1, -1, 0}, "d2"},
-		{ContractionBeveled[float64], []float64{1, 0.5, -1, 0}, "l"},
-		{ContractionBeveled[float64], []float64{1, 0.5, 0, 180}, "angle"},
-	} {
-		_, err := replayCall[float64](tc.fn, tc.args)
-		requireFittingError(t, err, "InvalidInput:"+tc.name)
-	}
-}
