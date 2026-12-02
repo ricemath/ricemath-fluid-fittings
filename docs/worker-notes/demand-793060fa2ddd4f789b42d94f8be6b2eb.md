@@ -4,3 +4,4 @@ Verify generated-header freshness, all exported calls, deliberate mismatch detec
 Only task paths and this required worker record will change; no git writes or publishing.
 Read all C exports and existing tests; smoke test first fails because the generated header is absent. Added typed taps pointers to detect declaration-width mutations.
 Implemented generator, documented header, paired f64/f32 smoke checks and append-only gate steps. Initial ruff found four cosmetic issues, auto-fixed without exceptions; release build started offline with two jobs.
+Focused C99 smoke passed 82 checks. Full gate is running; task implementation totals 389 lines before required notes. Next verify mutation failures and exact export coverage.
