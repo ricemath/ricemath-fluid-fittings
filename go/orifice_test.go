@@ -69,11 +69,12 @@ func replayOrificeMore[T Float](t *testing.T) {
 		}
 		d, do, k := T(orificeNumber(t, f[1])), T(orificeNumber(t, f[2])), T(orificeNumber(t, f[3]))
 		var y T
-		if f[0] == "orifice_quarter_circle_coefficient" {
+		switch f[0] {
+		case "orifice_quarter_circle_coefficient":
 			y, err = OrificeQuarterCircleCoefficient(d, do)
-		} else if f[0] == "orifice_coefficient_from_loss" {
+		case "orifice_coefficient_from_loss":
 			y, err = OrificeCoefficientFromLoss(d, do, k)
-		} else {
+		default:
 			t.Fatalf("unknown function: %s", f[0])
 		}
 		r.rows++
@@ -122,7 +123,7 @@ func orificeProperties[T Float](t *testing.T) {
 	previous := equal
 	for _, ratio := range []float64{0.99, 0.9, 0.8} {
 		y, err := OrificeExpansibility(T(0.1), T(0.05), T(1e5), T(ratio)*T(1e5), T(1.4))
-		if err != nil || !(y < previous) {
+		if err != nil || !isFinite(y) || y >= previous {
 			t.Fatalf("expansibility trend: %v, %v", y, err)
 		}
 		previous = y
@@ -130,7 +131,7 @@ func orificeProperties[T Float](t *testing.T) {
 	for _, beta := range []float64{0.2, 0.5, 0.75} {
 		for _, c := range []float64{0.6, 0.62} {
 			y, err := OrificePressureLoss(T(0.1), T(beta)*T(0.1), T(c), T(1000))
-			if err != nil || !(y >= 0 && y <= 1000) {
+			if err != nil || !isFinite(y) || y < 0 || y > 1000 {
 				t.Fatalf("pressure loss bound: %v, %v", y, err)
 			}
 		}
@@ -156,7 +157,7 @@ func orificeInverseProperties[T Float](t *testing.T) {
 		last := T(math.Inf(1))
 		for _, k := range []float64{0.01, 0.1, 1, 10, 100} {
 			y, err := OrificeCoefficientFromLoss(T(1), T(beta), T(k))
-			if err != nil || !(y < last) {
+			if err != nil || !isFinite(y) || y >= last {
 				t.Fatalf("inverse trend: %v, %v", y, err)
 			}
 			last = y
