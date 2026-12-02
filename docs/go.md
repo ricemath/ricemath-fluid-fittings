@@ -15,7 +15,7 @@ It uses the standard library only and is not published.
 | 6 | Orifices and nozzles | Done |
 | 7 | Meter flow and valve conversions | Done |
 | 8 | Guide, checked examples and README link | Done |
-| 9 | cgo package | Planned |
+| 9 | cgo package | Done |
 
 ## Use
 
@@ -234,3 +234,43 @@ errors.Is(err, ErrInvalidInput) = true
 field=cv reason=must be finite and greater than 0
 invalid input cv: must be finite and greater than 0
 ```
+
+## cgo package
+
+The optional package imports as
+`github.com/ricemath/ricemath-fluid-fittings-rust/go/cgo` (package name
+`fluidfittingscgo`). It calls the Rust results through the C library, including
+Rust's `libm` arithmetic for each precision. Build the static library first,
+from the repository root:
+
+```sh
+cargo build --release -p ricemath-fluid-fittings-capi
+```
+
+The package needs cgo and a C compiler. Its linker flags use the archive at
+`target/release/libricemath_fluid_fittings_capi.a` and the Unix libraries
+`dl`, `pthread`, and `m`. The supported host build is Linux with cgo enabled.
+With `CGO_ENABLED=0`, only package documentation is built; calculation symbols
+are unavailable, so applications that call them need their own build tags.
+
+Functions use the pure Go names with `float64` arguments and results. The `F32`
+suffix selects `float32` arguments, computation, and results. `Meter` and `Taps`
+arguments, concrete errors, and error sentinels come from the pure Go package.
+`EntranceSharp` and `ExitNormal` return values without errors, as in pure Go.
+Every C call owns its output and error record, including concurrent calls.
+
+The current C header exposes 32 calculations, each in both precisions.
+`ContractionBeveled`, `DiffuserCurved`, `DiffuserPipeReducer`,
+`EntranceBeveledOrifice`, `OrificeQuarterCircleCoefficient`, and
+`OrificeCoefficientFromLoss` remain available only in pure Go.
+
+`TestFixtureAgreement` replays every fixture row for each C export in both
+precisions. Each result satisfies its oracle bound, and the difference between
+Go and cgo is at most twice that bound. The test reports equal-bit row counts.
+`TestConcurrentCalls` checks eight callers with distinct valid and invalid inputs.
+The four benchmarks use the first good `values.tsv` row for each calculation;
+fixture loading happens before the timer starts.
+
+Choose pure Go by default: it has no native build requirement, supports all 38
+calculations, and cross-compiles without cgo. Choose cgo when matching the Rust
+results is required and a native static-library build is acceptable.
