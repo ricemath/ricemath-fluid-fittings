@@ -105,7 +105,6 @@ func errorMatches(want string, err error) bool {
 // replay applies O: |y-o| <= k*eps*scale; X adds |x-o| to that bound.
 // P permits a reverse step of at most twice the larger adjacent bound.
 // Zero scale requires exact equality. NaN fails every bound comparison.
-// Numeric arguments omit absent fields and preserve signature order; codes use meter/taps.
 func replay[T Float](t replaySink, function string, f any) replayReport {
 	report := replayReport{}
 	failures := make([]string, 0)
@@ -176,7 +175,9 @@ func checkRoutes(r fixtureRow, y, eps float64, at string, last map[string][2]flo
 	unit := eps * r.scale
 	bound := r.k * unit
 	if unit > 0 {
-		report.worst = math.Max(report.worst, math.Abs(y-r.o)/unit)
+		if worst := math.Abs(y-r.o) / unit; worst > report.worst {
+			report.worst = worst
+		}
 	}
 	if !(math.Abs(y-r.o) <= bound) {
 		failures = append(failures, fmt.Sprintf("%s: route O: got %e, oracle %e, bound %e", at, y, r.o, bound))

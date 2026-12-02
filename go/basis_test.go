@@ -9,7 +9,6 @@ import (
 )
 
 func replayBasis[T Float](t *testing.T) {
-	t.Helper()
 	for i, f := range []func(T, T, T) (T, error){ChangeKBasis[T], PressureDrop[T], KFromPressureDrop[T]} {
 		name := []string{"change_k_basis", "pressure_drop", "k_from_pressure_drop"}[i]
 		r := replay[T](t, name, f)
