@@ -19,8 +19,8 @@ func strictThroat[T Float](d, do T) (contractionRatio[T], error) {
 // Isa1932NozzleCoefficient returns dimensionless C=0.9900-0.2262*b^4.1
 // -(0.00175*b^2-0.0033*b^4.15)*(1e6/reD)^1.15, where b=do/d.
 // Diameters share a length unit; reD is the dimensionless pipe Reynolds number.
-// InvalidInputError checks finite positive do (d_o), then d, do<d, then finite
-// positive reD (re_d). NoValueError means a nonfinite result.
+// InvalidInputError checks finite positive do (named d_o), then d, do<d,
+// then finite positive reD (named re_d). NoValueError means a nonfinite result.
 // Recalled validity: 0.3<=b<=0.8, 2e4<=reD<=1e7; not checked.
 func Isa1932NozzleCoefficient[T Float](d T, do T, reD T) (T, error) {
 	throat, err := strictThroat(d, do)
@@ -39,8 +39,8 @@ func Isa1932NozzleCoefficient[T Float](d T, do T, reD T) (T, error) {
 
 // LongRadiusNozzleCoefficient returns dimensionless C=0.9965-0.00653*sqrt(b*1e6/reD),
 // where b=do/d. Diameters share a length unit; reD is the pipe Reynolds number.
-// InvalidInputError checks finite positive do (d_o), then d, do<d, then finite
-// positive reD (re_d). NoValueError means a nonfinite result.
+// InvalidInputError checks finite positive do (named d_o), then d, do<d,
+// then finite positive reD (named re_d). NoValueError means a nonfinite result.
 // Recalled validity: 0.2<=b<=0.8, 1e4<=reD<=1e7; not checked.
 func LongRadiusNozzleCoefficient[T Float](d T, do T, reD T) (T, error) {
 	throat, err := strictThroat(d, do)
