@@ -88,7 +88,7 @@ func TestFloatHelpers(t *testing.T) {
 	if !is32[named32]() || is32[float64]() || epsilon[named32]() != 0x1p-23 || epsilon[float64]() != 0x1p-52 {
 		t.Fatal("float type or epsilon")
 	}
-	for _, v := range []float64{float64(sqrt(float32(4))), exp(0.0), float64(exp(float32(0))), ln(1.0), float64(ln(float32(1))), float64(exp_m1(float32(0))), float64(ln_1p(float32(0))), sin(0.0), cos(0.0), tan(0.0), float64(sin(float32(0))), float64(cos(float32(0))), float64(tan(float32(0))), float64(powf(float32(2), 10)), powf(2.0, 10)} {
+	for _, v := range []float64{float64(sqrt(float32(4))), exp(0.0), float64(exp(float32(0))), ln(1.0), float64(ln(float32(1))), float64(expM1(float32(0))), float64(ln1p(float32(0))), sin(0.0), cos(0.0), tan(0.0), float64(sin(float32(0))), float64(cos(float32(0))), float64(tan(float32(0))), float64(powf(float32(2), 10)), powf(2.0, 10)} {
 		if !isFinite(v) || math.Signbit(abs(math.Copysign(0, -1))) {
 			t.Error("wrapper or sign")
 		}
