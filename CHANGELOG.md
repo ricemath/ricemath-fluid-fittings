@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static, shared and no_std static library, generated header `capi/include/ricemath_fluidfittings.h`, every function in f64 and f32, not published).
+
 ## 0.1.0 (not yet published)
 
 - Functions of release 0.1 (32): `cv_to_kv`, `kv_to_cv`, `k_to_kv`, `kv_to_k`, `k_to_cv`, `cv_to_k`,
