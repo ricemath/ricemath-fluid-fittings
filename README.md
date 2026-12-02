@@ -4,7 +4,7 @@ Compute pipe fitting loss coefficients K, pressure drop (Pa), valve Cv/Kv conver
 
 ## What you can compute
 
-Guide pages below are planned companion documentation; use the function index for the current API.
+Use the [guide index and question map](docs/guide/index.md) to choose a calculation.
 
 - [Convert valve Cv, Kv and K](docs/guide/convert-valve-flow-coefficients.md).
 - [Compute pressure drop from a loss coefficient](docs/guide/pressure-drop-from-loss-coefficient.md).

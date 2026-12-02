@@ -1,0 +1,29 @@
+name: entrance_orifice
+module: entrance
+status: implemented
+row: FFIT-ENTRANCE-BEVELED-ORIFICE
+functions: [entrance_beveled_orifice]
+signatures: |
+  pub fn entrance_beveled_orifice<T: Float>(d: T, d_o: T, l: T, angle: T) -> Result<T, Error>
+summary: "beveled orifice entrance from a reservoir, K referred to the velocity in d_o"
+fixture: ../data/entrance_orifice.tsv entrance_beveled_orifice
+formula: "b = d_o/d; t = l/d_o; g = angle/90; cb = (1-g) g^(1/(1+t)); lam = 1 + 0.622 (1-cb t^((1-t^0.25)/2)); K = 0.0696 (1-cb t) lam^2 + (lam-b^2)^2; Float powf"
+range_note: "check ratio d_o > 0, d > 0, d_o <= d, then finite l >= 0, then finite angle in [0,90]; nonfinite result is NoValue; recalled turbulent flow above about Re 1e4 is not checked; stated range and measurement error missing"
+citations:
+  - source: "Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow, Wiley; correlation recalled, book not read"
+    locator: missing
+    read: none
+  - source: "fluids 1.3.1 (Caleb Bell), MIT; public function calls for reference values only"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath on exact target-rounded inputs; both data files, 60 values bounded by k eps |o| and six named errors each; replay_f64 and replay_f32"
+    test: tests/entrance_orifice.rs
+  - route: X
+    what: "public fluids entrance_beveled_orifice in float64; x within 1e-9 |o|; replay_f64 and replay_f32"
+    test: tests/entrance_orifice.rs
+  - route: P
+    what: "Given valid inputs, when angle is 0 or 90 or l is zero, then the limit holds within 8 eps; scaling lengths by two preserves K within 4 eps; b=1 and angle=0 agrees with entrance_sharp within 1e-3 relative; limits_and_scale; invalid_and_overflow checks validation precedence and nonfinite inputs/results"
+    test: tests/entrance_orifice.rs
+types: [f32, f64]

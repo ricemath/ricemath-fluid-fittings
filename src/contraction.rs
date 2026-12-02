@@ -44,6 +44,9 @@
 //!     K  = 0.0696 sh om_5 (1 + l1)^2 + l1^2 + fd om_4 / (8 sh)
 //! ```
 //!
+//! [`contraction_beveled`] is a later addition: its spec is `spec/contraction_beveled.yaml`,
+//! and its method and input rules are in its own doc.
+//!
 //! `contraction_sudden` with a very small `b` tends to the sharp entrance (0.570).
 
 use crate::error::{Error, Ratio, check_non_negative, ratio, value};
@@ -158,15 +161,8 @@ pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
 /// K = 0.0696 (1 - 0.569 r) w (1 - b^5) (1 + l1)^2 + l1^2
 /// ```
 ///
-/// `1 - b^n` uses the product form of [`contraction_sudden`], so a ratio near 1 does not
-/// cancel. `rc = 0` is the sudden contraction. `d1 = d2` gives exactly 0.
-///
-/// Diameters in any one length unit. Both must be finite and greater than 0, and `d2` must
-/// not be larger than `d1`. `rc` must be finite, at least 0, and `rc / d2` at most 1.
-///
-/// The stated validity range of the correlation is missing (the book was not read) and is
-/// not checked (design point G4 of `PLAN.md`). The checked bound `rc / d2 <= 1` is the
-/// domain of the formula, not that missing range.
+/// `l = 0` is the sudden contraction. Diameters and `l` are in one length unit; `d2 < d1`,
+/// `l >= 0`, `0 < angle < 180`. The validity range is not checked (G4 of `PLAN.md`).
 ///
 /// # Usage
 ///
@@ -278,4 +274,63 @@ pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T,
     let one_minus_fourth = ratios.one_minus_pow(4);
     let friction = fd * one_minus_fourth / (T::from_f64(8.0) * half_sine);
     value(k_of(T::from_f64(0.0696) * half_sine, one_minus_fifth, l1) + friction)
+}
+
+/// The loss coefficient of a beveled contraction from the diameter `d1` to the diameter `d2`
+/// with a bevel of length `l` and full angle `angle` (degrees), referred to the velocity in
+/// `d2`.
+///
+/// ```text
+/// b = d2 / d1
+/// h = angle * pi / 360
+/// cb = (l / d2) 2 b tan(h) / (1 - b)
+/// m = 0.215 (1 - b^2) + 0.785 (1 - b^5)
+/// l1 = 0.622 (1 + cb ((angle / 180)^0.8 - 1)) m
+/// K = 0.0696 (1 + cb (sin(h) - 1)) (1 - b^5) (1 + l1)^2 + l1^2
+/// ```
+///
+/// `1 - b^n` uses the product form of [`contraction_sudden`]. `l = 0` is the sudden
+/// contraction. Lengths in one unit; `d2 < d1`, `l >= 0`, `0 < angle < 180`. The validity
+/// range is not checked (G4 of `PLAN.md`); a large `cb` is not rejected.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`d2`, then `d1`, then `l`, then `angle`) when a diameter is not
+/// finite or not greater than 0, when `d2 >= d1`, when `l` is not finite or is below 0, or
+/// when `angle` is not finite or not in `(0, 180)`; [`Error::NoValue`] when the result is not
+/// finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::contraction::{contraction_beveled, contraction_sudden};
+/// assert_eq!(
+///     contraction_beveled(1.0_f64, 0.5, 0.0, 45.0),
+///     contraction_sudden(1.0, 0.5)
+/// );
+/// ```
+pub fn contraction_beveled<T: Float>(d1: T, d2: T, l: T, angle: T) -> Result<T, Error> {
+    let ratios = ratio("d2", d2, "d1", d1)?;
+    if d2 >= d1 {
+        return Err(Error::InvalidInput {
+            name: "d2",
+            reason: "must be smaller than d1",
+        });
+    }
+    check_non_negative("l", l)?;
+    let straight = T::from_f64(180.0);
+    if !(angle.is_finite() && angle > T::ZERO && angle < straight) {
+        return Err(Error::InvalidInput {
+            name: "angle",
+            reason: "must be finite, greater than 0 and below 180",
+        });
+    }
+    let (m, one_minus_fifth) = poly_m(ratios);
+    let half = angle * T::PI / T::from_f64(360.0);
+    let cb = (l / d2) * T::TWO * ratios.beta * half.tan() / ratios.one_minus;
+    let power = (angle / straight).powf(T::from_f64(0.8));
+    // l1 is lambda - 1, kept apart from lambda so that it does not cancel near b = 1.
+    let l1 = T::from_f64(0.622) * (T::ONE + cb * (power - T::ONE)) * m;
+    let lead = T::from_f64(0.0696) * (T::ONE + cb * (half.sin() - T::ONE));
+    value(k_of(lead, one_minus_fifth, l1))
 }

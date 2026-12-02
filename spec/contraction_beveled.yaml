@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: contraction_beveled
+module: contraction
+status: implemented
+row: FFIT-CONTRACTION-BEVELED
+functions: [contraction_beveled]
+signatures: |
+  pub fn contraction_beveled<T: Float>(d1: T, d2: T, l: T, angle: T) -> Result<T, Error>
+summary: "loss coefficient of a beveled contraction from d1 to d2 < d1, referred to the velocity in d2"
+fixture: ../data/contraction_beveled.tsv contraction_beveled
+formula: "Rennels: cb = (l/d2) 2 b tan(angle/2) / (1 - b), lam = 1 + 0.622 (1 + cb ((angle/180)^0.8 - 1)) (1 - 0.215 b^2 - 0.785 b^5), K = 0.0696 (1 + cb (sin(angle/2) - 1)) (1 - b^5) lam^2 + (lam - 1)^2; stable forms 1 - b^n = (1 - b)(1 + ... + b^(n-1))"
+range_note: "d2 < d1 (else InvalidInput d2); l >= 0; 0 < angle < 180; a large cb is not rejected; the stated range of the correlation is missing (book not read)"
+citations:
+  - source: "Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled; book not read"
+    locator: "missing"
+    read: none
+  - source: "fluids (Caleb Bell), version 1.3.1, MIT; contraction_beveled called for route X values only; its source was not read"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the method form, the two files of tests/data; the bound k eps |o|; the error rows (InvalidInput with its name)"
+    test: tests/contraction_beveled.rs
+  - route: X
+    what: "fluids 1.3.1 in float64, the x column, where it agrees with the oracle within 1e-9"
+    test: tests/contraction_beveled.rs
+  - route: P
+    what: "l = 0 is contraction_sudden; scaling all lengths changes nothing; K falls as the diameter ratio rises"
+    test: tests/contraction_beveled.rs
+types: [f32, f64]
