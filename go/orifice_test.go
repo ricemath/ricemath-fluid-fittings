@@ -113,13 +113,9 @@ func replayOrificeMore[T Float](t *testing.T) {
 	}
 }
 
-func TestOrificeQuarterCircleCoefficientOrificeCoefficientFromLossReplayF64(t *testing.T) {
-	replayOrificeMore[float64](t)
-}
+func TestOrificeQuarterCircleCoefficientReplayF64(t *testing.T) { replayOrificeMore[float64](t) }
 
-func TestOrificeQuarterCircleCoefficientOrificeCoefficientFromLossReplayF32(t *testing.T) {
-	replayOrificeMore[float32](t)
-}
+func TestOrificeQuarterCircleCoefficientReplayF32(t *testing.T) { replayOrificeMore[float32](t) }
 
 func orificeProperties[T Float](t *testing.T) {
 	equal, err := OrificeExpansibility(T(0.1), T(0.05), T(1e5), T(1e5), T(1.4))
