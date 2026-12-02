@@ -2,3 +2,5 @@ I will check the existing C API documentation and example against the work packe
 I will keep changes within the named paths and preserve the existing gate steps.
 I will verify error-detail smoke checks, example output comparison, and the full project gate.
 The launcher records changes; I will leave the files ready for review without git writes.
+The existing head already contains the C guide, example, gate step, README section, changelog entry, plan row, and detail checks. The README heading test still omits the new section; I am reproducing that failure before adding the authorized expected heading.
+The README heading failure was reproduced, then fixed with the single allowed expected-heading entry. All 12 doc_examples Rust tests now pass; the release C library build and focused example checks are next.
