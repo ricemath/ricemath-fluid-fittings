@@ -4,3 +4,4 @@ Use focused Go tests and the declared project gate to verify the final changes.
 Only the four task Go files and this required progress record will change.
 Confirmed 543 task lines; empty CodeGraph index required direct reads. Consolidating replay, validation, and property assertions without dropping Rust property ports.
 Focused race tests passed all 444/442 main fixture rows and both 54-row beveled tables; retained every Rust property port while trimming duplicate validation checks covered by fixture replay.
+Shared main-table replay now proves Rust input_checks via errorMatches (errors.As and argument names); duplicate explicit contraction input table removed. All property ports remain.
