@@ -71,6 +71,15 @@ func entranceDiffuserInvalid[T Float](t *testing.T) {
 			}
 		}
 	}
+	largest := fromF64[T](math.MaxFloat64)
+	if is32[T]() {
+		largest = T(math.MaxFloat32)
+	}
+	_, curved := DiffuserCurved(T(0.5), T(1), largest)
+	_, orifice := EntranceBeveledOrifice(T(1), T(1e-30), largest, T(45))
+	if !errorMatches("NoValue", curved) || !errorMatches("NoValue", orifice) {
+		t.Fatalf("overflow errors: %v, %v", curved, orifice)
+	}
 }
 
 func TestEntranceRoundedEntranceAngledEntranceBeveledOrificeEntranceDistanceDiffuserConicalInvalid(t *testing.T) {

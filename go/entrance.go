@@ -3,15 +3,13 @@ package fluidfittings
 import "math"
 
 // EntranceSharp returns dimensionless pipe-velocity K=0.57 for a sharp entrance.
-// There are no inputs or errors.
 func EntranceSharp[T Float]() T { return T(0.57) }
 
 // ExitNormal returns dimensionless pipe-velocity K=1 for discharge into a reservoir.
-// There are no inputs or errors.
 func ExitNormal[T Float]() T { return T(1) }
 
 // EntranceRounded returns dimensionless pipe-velocity K for a rounded entrance.
-// With r=rc/d, s=0.30*(1-r)/(1+sqrt(r))+0.70*(1-r), l1=0.622*s^4,
+// With r=rc/d, s=0.30*(1-r)/(1+sqrt(r))+0.70*(1-r), l1=0.622*s^4:
 // K=0.0696*(1-0.569*r)*(1+l1)^2+l1^2; r>1 returns 0.03.
 // Lengths share a unit. InvalidInputError checks finite positive d, then finite rc>=0.
 // NoValueError means a nonfinite result.
