@@ -66,10 +66,10 @@ func (c *replayCapture) Errorf(format string, args ...any) {
 }
 
 func TestReplayRejectsWrongValues(t *testing.T) {
-	for _, factor := range []float64{1 + 1e-6, 1 + math.Ldexp(1, -40)} {
+	for _, factor := range []float64{1 + 1e-6, 1 + math.Ldexp(1, -40), math.NaN()} {
 		c := &replayCapture{T: t}
-		replay[float64](c, "change_k_basis", func(k, d1, d2 float64) (float64, error) { y, err := ChangeKBasis(k, d1, d2); return y * factor, err })
-		if len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows") {
+		r := replay[float64](c, "change_k_basis", func(k, d1, d2 float64) (float64, error) { y, err := ChangeKBasis(k, d1, d2); return y * factor, err })
+		if len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows") || math.IsNaN(r.worst) {
 			t.Errorf("perturbation %g not rejected: %v", factor, c.messages)
 		}
 	}
