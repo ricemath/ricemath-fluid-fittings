@@ -33,6 +33,7 @@ func fileOf[T Float]() string {
 	}
 	return "values.tsv"
 }
+
 func rows[T Float](t replaySink) []fixtureRow {
 	t.Helper()
 	table, err := fixture.Read("../tests/fixtures/" + fileOf[T]())
@@ -96,6 +97,7 @@ func meter(code float64) string {
 		return "orifice:" + taps(code)
 	}
 }
+
 func errorMatches(want string, err error) bool {
 	if name, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
 		var invalid *InvalidInputError
@@ -174,6 +176,7 @@ func replay[T Float](t replaySink, function string, f func([]T) (T, error)) repl
 	}
 	return report
 }
+
 func replay3[T Float](t replaySink, name string, f func(T, T, T) (T, error)) replayReport {
 	return replay(t, name, func(a []T) (T, error) { return f(a[0], a[1], a[2]) })
 }
