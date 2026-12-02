@@ -299,8 +299,10 @@ table! {
                 count += 1;
             }
             println!("input checks: {count} cases");
+            assert_eq!(count, 302, "input cases per type from the first run");
             total += count;
         }
+        assert_eq!(total, 604, "input cases across both types");
         println!(
             "input checks: {total} cases in {:.6} s",
             started.elapsed().as_secs_f64()
