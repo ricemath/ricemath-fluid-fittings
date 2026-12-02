@@ -1,0 +1,21 @@
+[package]
+name = "ricemath-fluid-fittings-capi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "C ABI over ricemath-fluid-fittings: status codes and out pointers, no state."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-fluid-fittings = { path = "..", default-features = false }
+
+[features]
+default = ["std"]
+std = ["ricemath-fluid-fittings/std"]
+
+[lints]
+workspace = true
