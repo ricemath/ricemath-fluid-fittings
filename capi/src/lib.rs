@@ -662,10 +662,8 @@ mod tests {
             }
             for k in 0..=5 {
                 // SAFETY: as above.
-                assert_eq!(
-                    unsafe { $mf(k, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0, &raw mut out, nul) },
-                    0
-                );
+                let st = unsafe { $mf(k, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0, &raw mut out, nul) };
+                assert_eq!(st, 0);
                 let want = c::flow::mass_flow::<$t>(
                     meter_of(k).unwrap(),
                     0.1,
@@ -677,10 +675,8 @@ mod tests {
                 );
                 assert_eq!(out.to_bits(), want.unwrap().to_bits());
                 // SAFETY: as above.
-                assert_eq!(
-                    unsafe { $dpf(k, 0.1, 0.05, 0.8, 998.0, 1e-3, 1.0, &raw mut out, nul) },
-                    0
-                );
+                let st = unsafe { $dpf(k, 0.1, 0.05, 0.8, 998.0, 1e-3, 1.0, &raw mut out, nul) };
+                assert_eq!(st, 0);
                 let want = c::flow::differential_pressure::<$t>(
                     meter_of(k).unwrap(),
                     0.1,
@@ -692,19 +688,16 @@ mod tests {
                 );
                 assert_eq!(out.to_bits(), want.unwrap().to_bits());
             }
-            // SAFETY: as above; `out` stays at its marker on an error.
             out = 12345.0;
-            assert_eq!(unsafe { $oc(0.1, 0.05, 1e5, 3, &raw mut out, nul) }, 1025);
+            // SAFETY: as above; `out` stays at its marker on an error.
+            let st = unsafe { $oc(0.1, 0.05, 1e5, 3, &raw mut out, nul) };
+            assert_eq!(st, 1025);
             // SAFETY: as above.
-            assert_eq!(
-                unsafe { $mf(-1, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0, &raw mut out, nul) },
-                257
-            );
+            let st = unsafe { $mf(-1, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0, &raw mut out, nul) };
+            assert_eq!(st, 257);
             // SAFETY: as above.
-            assert_eq!(
-                unsafe { $mf(0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.5, &raw mut out, nul) },
-                1793
-            );
+            let st = unsafe { $mf(0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.5, &raw mut out, nul) };
+            assert_eq!(st, 1793);
             assert_eq!(out.to_bits(), <$t>::from(12345_u16).to_bits());
         }};
     }
@@ -768,12 +761,10 @@ mod tests {
         // SAFETY: the out pointer is null on purpose; `detail` is null.
         assert_eq!(unsafe { rm_fluidfittings_entrance_sharp(n, n.cast()) }, 260);
         // SAFETY: as above.
-        assert_eq!(
-            unsafe {
-                rm_fluidfittings_mass_flow(0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0, n, n.cast())
-            },
-            2052
-        );
+        let st = unsafe {
+            rm_fluidfittings_mass_flow(0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0, n, n.cast())
+        };
+        assert_eq!(st, 2052);
     }
 
     #[test]
