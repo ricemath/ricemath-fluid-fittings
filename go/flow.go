@@ -33,9 +33,10 @@ func meterCoefficient[T Float](m Meter, d, do, re T) (T, error) {
 		return Isa1932NozzleCoefficient(d, do, re)
 	case MeterLongRadiusNozzle:
 		return LongRadiusNozzleCoefficient(d, do, re)
-	default:
+	case MeterVenturiNozzle:
 		return VenturiNozzleCoefficient(d, do)
 	}
+	return VenturiNozzleCoefficient(d, do)
 }
 
 func flowFactor[T Float](do, eps, om4 T) T {
