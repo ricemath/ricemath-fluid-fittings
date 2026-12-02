@@ -664,28 +664,14 @@ mod tests {
                 // SAFETY: as above.
                 let st = unsafe { $mf(k, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0, &raw mut out, nul) };
                 assert_eq!(st, 0);
-                let want = c::flow::mass_flow::<$t>(
-                    meter_of(k).unwrap(),
-                    0.1,
-                    0.05,
-                    100.0,
-                    998.0,
-                    1e-3,
-                    1.0,
-                );
+                #[rustfmt::skip]
+                let want = c::flow::mass_flow::<$t>(meter_of(k).unwrap(), 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0);
                 assert_eq!(out.to_bits(), want.unwrap().to_bits());
                 // SAFETY: as above.
                 let st = unsafe { $dpf(k, 0.1, 0.05, 0.8, 998.0, 1e-3, 1.0, &raw mut out, nul) };
                 assert_eq!(st, 0);
-                let want = c::flow::differential_pressure::<$t>(
-                    meter_of(k).unwrap(),
-                    0.1,
-                    0.05,
-                    0.8,
-                    998.0,
-                    1e-3,
-                    1.0,
-                );
+                #[rustfmt::skip]
+                let want = c::flow::differential_pressure::<$t>(meter_of(k).unwrap(), 0.1, 0.05, 0.8, 998.0, 1e-3, 1.0);
                 assert_eq!(out.to_bits(), want.unwrap().to_bits());
             }
             out = 12345.0;
