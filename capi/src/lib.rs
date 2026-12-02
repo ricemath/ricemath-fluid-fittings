@@ -64,23 +64,144 @@ fn call<T>(f: impl FnOnce() -> Result<T, Error>) -> Result<Result<T, Error>, ()>
     Ok(f())
 }
 
+/// Bit of `set`: `expected` is valid.
+pub const RM_FLUIDFITTINGS_DETAIL_EXPECTED: u32 = 1;
+/// Bit of `set`: `found` is valid.
+pub const RM_FLUIDFITTINGS_DETAIL_FOUND: u32 = 2;
+/// Bit of `set`: `index` is valid.
+pub const RM_FLUIDFITTINGS_DETAIL_INDEX: u32 = 4;
+/// Bit of `set`: `expected_value` is valid.
+pub const RM_FLUIDFITTINGS_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// Bit of `set`: `found_value` is valid.
+pub const RM_FLUIDFITTINGS_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// The caller-owned detail of one failed call. The library keeps no copy.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmFluidfittingsErrorDetail {
+    /// The status code, as returned by the function.
+    pub code: i32,
+    /// The bits of the numbers that are valid (`RM_FLUIDFITTINGS_DETAIL_*`).
+    pub set: u32,
+    /// An expected count or size; valid if its bit is set, else 0.
+    pub expected: u64,
+    /// A found count or size; valid if its bit is set, else 0.
+    pub found: u64,
+    /// A position; valid if its bit is set, else 0.
+    pub index: u64,
+    /// An expected value; valid if its bit is set, else 0.
+    pub expected_value: f64,
+    /// A found value; valid if its bit is set, else 0.
+    pub found_value: f64,
+    /// The core name of the argument, UTF-8, 0 at the end; empty if none.
+    pub field: [c_char; 32],
+    /// The reason, UTF-8, 0 at the end; empty if none.
+    pub reason: [c_char; 128],
+}
+
+const ZERO_DETAIL: RmFluidfittingsErrorDetail = RmFluidfittingsErrorDetail {
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.0,
+    found_value: 0.0,
+    field: [0; 32],
+    reason: [0; 128],
+};
+
+/// A small error value: the code, the core name of the argument and the reason.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+/// The fault of a core error. Its code is `error_code(e, inputs)`.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+
+fn copy_text(dst: &mut [c_char], text: &str) {
+    let mut end = text.len().min(dst.len().saturating_sub(1));
+    while !text.is_char_boundary(end) {
+        end = end.saturating_sub(1);
+    }
+    let bytes = text.as_bytes().get(..end).unwrap_or_default();
+    for (d, b) in dst.iter_mut().zip(bytes) {
+        *d = c_char::from_ne_bytes([*b]);
+    }
+}
+
+impl Fault {
+    /// The detail struct of this fault: all zero except the code and the two texts.
+    #[must_use]
+    pub fn detail(&self) -> RmFluidfittingsErrorDetail {
+        let mut d = ZERO_DETAIL;
+        d.code = self.code;
+        copy_text(&mut d.field, self.field);
+        copy_text(&mut d.reason, self.reason);
+        d
+    }
+}
+
+/// Writes the detail once (if `detail` is not null) and returns the code.
+fn finish(result: Result<(), Fault>, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
+    let (code, d) = match result {
+        Ok(()) => (RM_FLUIDFITTINGS_OK, ZERO_DETAIL),
+        Err(f) => (f.code, f.detail()),
+    };
+    if !detail.is_null() {
+        // SAFETY: `detail` is not null and the caller promises it is aligned and writable.
+        unsafe { detail.write(d) };
+    }
+    code
+}
+
 /// Shared body of every exported function.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one value.
-unsafe fn run<T>(out: *mut T, names: &[&str], f: impl FnOnce() -> Result<T, Error>) -> i32 {
-    if out.is_null() {
-        return with_position(RM_FLUIDFITTINGS_NULL_POINTER, Some(names.len()));
-    }
-    match call(f) {
-        Err(()) => RM_FLUIDFITTINGS_PANIC,
-        Ok(Err(e)) => error_code(&e, names),
-        Ok(Ok(v)) => {
-            // SAFETY: `out` is not null and the caller promises it is aligned and writable.
-            unsafe { out.write(v) };
-            RM_FLUIDFITTINGS_OK
+/// `out` and `detail` must each be null or aligned and writable for one value.
+unsafe fn run<T>(
+    out: *mut T,
+    names: &[&str],
+    detail: *mut RmFluidfittingsErrorDetail,
+    f: impl FnOnce() -> Result<T, Error>,
+) -> i32 {
+    let result = if out.is_null() {
+        Err(Fault {
+            code: with_position(RM_FLUIDFITTINGS_NULL_POINTER, Some(names.len())),
+            field: "out",
+            reason: "the pointer is null",
+        })
+    } else {
+        match call(f) {
+            Err(()) => Err(Fault {
+                code: RM_FLUIDFITTINGS_PANIC,
+                field: "",
+                reason: "the library had an internal error",
+            }),
+            Ok(Err(e)) => Err(fault_of(&e, names)),
+            Ok(Ok(v)) => {
+                // SAFETY: `out` is not null and the caller promises it is aligned and writable.
+                unsafe { out.write(v) };
+                Ok(())
+            }
         }
-    }
+    };
+    finish(result, detail)
 }
 
 macro_rules! export {
@@ -88,11 +209,14 @@ macro_rules! export {
         #[doc = $doc]
         ///
         /// # Safety
-        /// `out` must be null or aligned and writable for one value.
+        /// `out` must be null or aligned and writable for one value. `detail` is null, or
+        /// aligned and valid for a write of one struct, and it does not overlap another
+        /// argument. The library does not check overlap. A thread or task uses its own struct
+        /// for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($a: $t,)+ out: *mut $t) -> i32 {
-            // SAFETY: the contract of `out` is the contract of this function.
-            unsafe { run(out, &[$(stringify!($a)),+], || $path($($a),+)) }
+        pub unsafe extern "C" fn $name($($a: $t,)+ out: *mut $t, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
+            // SAFETY: the contract of `out` and `detail` is the contract of this function.
+            unsafe { run(out, &[$(stringify!($a)),+], detail, || $path($($a),+)) }
         }
     };
 }
@@ -192,7 +316,7 @@ mod tests {
                 fn f64_bits() {
                     let mut out: f64 = 12345.0;
                     // SAFETY: `out` is valid for one write, as the callee requires.
-                    let st = unsafe { $f($($x,)+ &mut out) };
+                    let st = unsafe { $f($($x,)+ &mut out, core::ptr::null_mut()) };
                     assert_eq!(st, 0);
                     assert_eq!(out.to_bits(), $($core)::+::<f64>($($x),+).unwrap().to_bits());
                 }
@@ -200,7 +324,7 @@ mod tests {
                 fn f32_bits() {
                     let mut out: f32 = 12345.0;
                     // SAFETY: `out` is valid for one write, as the callee requires.
-                    let st = unsafe { $f32($($x,)+ &mut out) };
+                    let st = unsafe { $f32($($x,)+ &mut out, core::ptr::null_mut()) };
                     assert_eq!(st, 0);
                     assert_eq!(out.to_bits(), $($core)::+::<f32>($($x),+).unwrap().to_bits());
                 }
@@ -274,18 +398,26 @@ mod tests {
         let mut out: f64 = 12345.0;
         assert_eq!(
             // SAFETY: the pointers are null or valid for one write, as the callee requires.
-            unsafe { rm_fluidfittings_k_to_kv(-1.0, 0.1, &raw mut out) },
+            unsafe { rm_fluidfittings_k_to_kv(-1.0, 0.1, &raw mut out, core::ptr::null_mut()) },
             257
         );
         assert_eq!(out.to_bits(), 12345.0_f64.to_bits());
         assert_eq!(
             // SAFETY: the pointers are null or valid for one write, as the callee requires.
-            unsafe { rm_fluidfittings_k_to_kv(0.5, f64::NAN, &raw mut out) },
+            unsafe { rm_fluidfittings_k_to_kv(0.5, f64::NAN, &raw mut out, core::ptr::null_mut()) },
             513
         );
         assert_eq!(
             // SAFETY: the pointers are null or valid for one write, as the callee requires.
-            unsafe { rm_fluidfittings_pressure_drop(0.5, 998.0, f64::NAN, &raw mut out) },
+            unsafe {
+                rm_fluidfittings_pressure_drop(
+                    0.5,
+                    998.0,
+                    f64::NAN,
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            },
             769
         );
         assert_eq!(out.to_bits(), 12345.0_f64.to_bits());
@@ -294,13 +426,14 @@ mod tests {
     #[test]
     fn null_out() {
         let n = core::ptr::null_mut();
+        let n2 = core::ptr::null_mut();
         // SAFETY: the pointers are null or valid for one write, as the callee requires.
-        assert_eq!(unsafe { rm_fluidfittings_cv_to_kv(10.0, n) }, 516);
+        assert_eq!(unsafe { rm_fluidfittings_cv_to_kv(10.0, n, n2) }, 516);
         // SAFETY: the pointers are null or valid for one write, as the callee requires.
-        assert_eq!(unsafe { rm_fluidfittings_k_to_kv(0.5, 0.1, n) }, 772);
+        assert_eq!(unsafe { rm_fluidfittings_k_to_kv(0.5, 0.1, n, n2) }, 772);
         assert_eq!(
             // SAFETY: the pointers are null or valid for one write, as the callee requires.
-            unsafe { rm_fluidfittings_pressure_drop(0.5, 998.0, 2.0, n) },
+            unsafe { rm_fluidfittings_pressure_drop(0.5, 998.0, 2.0, n, n2) },
             1028
         );
     }
@@ -347,5 +480,250 @@ mod tests {
         // SAFETY: the pointers are null or valid for one write, as the callee requires.
         let v = unsafe { CStr::from_ptr(rm_fluidfittings_version()) };
         assert_eq!(v.to_str().unwrap(), core_crate::VERSION);
+    }
+
+    type D = RmFluidfittingsErrorDetail;
+
+    fn junk() -> D {
+        let mut d = ZERO_DETAIL;
+        d.code = 99;
+        d.set = 31;
+        d.expected = 7;
+        d.field = [0x41; 32];
+        d.reason = [0x42; 128];
+        d
+    }
+
+    fn text(a: &[c_char]) -> &str {
+        // SAFETY: `a` is a slice of `c_char`; `u8` has the same size and layout.
+        let b = unsafe { core::slice::from_raw_parts(a.as_ptr().cast::<u8>(), a.len()) };
+        let n = b.iter().position(|x| *x == 0).expect("zero at the end");
+        assert!(b.iter().skip(n).all(|x| *x == 0));
+        core::str::from_utf8(b.get(..n).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn layout() {
+        assert_eq!(size_of::<D>(), 208);
+        assert_eq!(core::mem::offset_of!(D, code), 0);
+        assert_eq!(core::mem::offset_of!(D, set), 4);
+        assert_eq!(core::mem::offset_of!(D, expected), 8);
+        assert_eq!(core::mem::offset_of!(D, found), 16);
+        assert_eq!(core::mem::offset_of!(D, index), 24);
+        assert_eq!(core::mem::offset_of!(D, expected_value), 32);
+        assert_eq!(core::mem::offset_of!(D, found_value), 40);
+        assert_eq!(core::mem::offset_of!(D, field), 48);
+        assert_eq!(core::mem::offset_of!(D, reason), 80);
+    }
+
+    /// The four error calls of the spec, for one type, with a detail pointer.
+    macro_rules! four {
+        ($t:ty, $max:expr, $d:expr, $cv_to_kv:ident, $kv_to_cv:ident, $k_to_kv:ident, $pd:ident) => {{
+            let d: *mut D = $d;
+            let mut out: $t = 12345.0;
+            let o = &raw mut out;
+            // SAFETY: `o` and `d` are valid for one write or null, as the callee requires.
+            let r0 = unsafe { $k_to_kv(-1.0, 0.1, o, d) };
+            // SAFETY: as above.
+            let r1 = unsafe { $pd(0.5, 998.0, <$t>::NAN, o, d) };
+            // SAFETY: as above.
+            let r2 = unsafe { $kv_to_cv($max, o, d) };
+            // SAFETY: `d` is valid or null; `out` is null on purpose.
+            let r3 = unsafe { $cv_to_kv(10.0, core::ptr::null_mut(), d) };
+            let r = [r0, r1, r2, r3];
+            assert_eq!(out.to_bits(), <$t>::from(12345_u16).to_bits());
+            r
+        }};
+    }
+
+    fn check_one(d: &D, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!(d.set, 0);
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+        assert_eq!(text(&d.field), field);
+        assert_eq!(text(&d.reason), reason);
+    }
+
+    #[test]
+    fn details_and_null_detail() {
+        let want = [257, 769, 2, 516];
+        let mut dd = junk();
+        let a = four!(
+            f64,
+            f64::MAX,
+            &raw mut dd,
+            rm_fluidfittings_cv_to_kv,
+            rm_fluidfittings_kv_to_cv,
+            rm_fluidfittings_k_to_kv,
+            rm_fluidfittings_pressure_drop
+        );
+        let b = four!(
+            f64,
+            f64::MAX,
+            core::ptr::null_mut(),
+            rm_fluidfittings_cv_to_kv,
+            rm_fluidfittings_kv_to_cv,
+            rm_fluidfittings_k_to_kv,
+            rm_fluidfittings_pressure_drop
+        );
+        assert_eq!((a, b), (want, want));
+        check_one(&dd, 516, "out", "the pointer is null");
+        let mut df = junk();
+        let a = four!(
+            f32,
+            f32::MAX,
+            &raw mut df,
+            rm_fluidfittings_cv_to_kv_f32,
+            rm_fluidfittings_kv_to_cv_f32,
+            rm_fluidfittings_k_to_kv_f32,
+            rm_fluidfittings_pressure_drop_f32
+        );
+        let b = four!(
+            f32,
+            f32::MAX,
+            core::ptr::null_mut(),
+            rm_fluidfittings_cv_to_kv_f32,
+            rm_fluidfittings_kv_to_cv_f32,
+            rm_fluidfittings_k_to_kv_f32,
+            rm_fluidfittings_pressure_drop_f32
+        );
+        assert_eq!((a, b), (want, want));
+        check_one(&df, 516, "out", "the pointer is null");
+    }
+
+    #[test]
+    fn each_call_fills_its_struct() {
+        let mut o = 12345.0_f64;
+        let mut d = junk();
+        // SAFETY: `o` and `d` are valid for one write, as the callee requires.
+        let c = unsafe { rm_fluidfittings_k_to_kv(-1.0, 0.1, &raw mut o, &raw mut d) };
+        check_one(&d, c, "k", "must be finite and greater than 0");
+        let mut d = junk();
+        // SAFETY: as above.
+        let c =
+            unsafe { rm_fluidfittings_pressure_drop(0.5, 998.0, f64::NAN, &raw mut o, &raw mut d) };
+        check_one(&d, c, "v", "must be finite");
+        let mut d = junk();
+        // SAFETY: as above.
+        let c = unsafe { rm_fluidfittings_kv_to_cv(f64::MAX, &raw mut o, &raw mut d) };
+        check_one(&d, c, "", "the result is not a finite value of the type");
+        let mut d = junk();
+        let mut o32 = 12345.0_f32;
+        // SAFETY: as above.
+        let c = unsafe { rm_fluidfittings_kv_to_cv_f32(f32::MAX, &raw mut o32, &raw mut d) };
+        check_one(&d, c, "", "the result is not a finite value of the type");
+        let mut d = junk();
+        // SAFETY: `d` is valid; `out` is null on purpose.
+        let c = unsafe { rm_fluidfittings_cv_to_kv(10.0, core::ptr::null_mut(), &raw mut d) };
+        check_one(&d, c, "out", "the pointer is null");
+        assert_eq!(o.to_bits(), 12345.0_f64.to_bits());
+    }
+
+    #[test]
+    fn success_zeroes() {
+        let mut d = junk();
+        let mut o = 0.0_f64;
+        // SAFETY: `o` and `d` are valid for one write.
+        let c = unsafe { rm_fluidfittings_k_to_kv(0.5, 0.1, &raw mut o, &raw mut d) };
+        assert_eq!(c, 0);
+        assert_eq!(d, ZERO_DETAIL);
+        let mut d = junk();
+        let mut o = 0.0_f32;
+        // SAFETY: as above.
+        let c = unsafe { rm_fluidfittings_k_to_kv_f32(0.5, 0.1, &raw mut o, &raw mut d) };
+        assert_eq!(c, 0);
+        assert_eq!(d, ZERO_DETAIL);
+    }
+
+    #[test]
+    fn fault_of_variants() {
+        let e = Error::InvalidInput {
+            name: "d",
+            reason: "r",
+        };
+        for (names, code) in [(&["k", "d"][..], 513), (&["x"][..], 1)] {
+            let f = fault_of(&e, names);
+            let d = f.detail();
+            check_one(&d, code, "d", "r");
+            assert_eq!((d.expected_value, d.found_value), (0.0, 0.0));
+        }
+        let d = fault_of(&Error::NoValue { reason: "r" }, &[]).detail();
+        check_one(&d, 2, "", "r");
+        let d = fault_of(&Error::NoConvergence { reason: "r" }, &[]).detail();
+        check_one(&d, 3, "", "r");
+    }
+
+    #[test]
+    fn text_copy() {
+        let ascii = "abcdefghijklmnopqrstuvwxyzabcdefghijklmn";
+        for (len, want) in [(31, 31), (32, 31), (40, 31)] {
+            let mut a = [1; 32];
+            copy_text(&mut a, ascii.get(..len).unwrap());
+            // bytes after the text must be zero: the buffer was not zero, so clear first
+            assert_eq!(a.get(31).copied(), Some(1));
+            let mut z = [0; 32];
+            copy_text(&mut z, ascii.get(..len).unwrap());
+            assert_eq!(text(&z).len(), want);
+        }
+        let s = "a".repeat(30) + "\u{e9}";
+        let mut z = [0; 32];
+        copy_text(&mut z, &s);
+        assert_eq!(text(&z).len(), 30);
+        let s = "a".repeat(29) + "\u{e9}b";
+        let mut z = [0; 32];
+        copy_text(&mut z, &s);
+        assert_eq!(text(&z).len(), 31);
+        let long = "x".repeat(200);
+        let mut r = [0; 128];
+        copy_text(&mut r, &long);
+        assert_eq!(text(&r).len(), 127);
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_fills() {
+        let r = call::<f64>(|| panic!("test panic"));
+        assert!(r.is_err());
+        let mut d = junk();
+        let f = Fault {
+            code: RM_FLUIDFITTINGS_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        };
+        assert_eq!(finish(Err(f), &raw mut d), 5);
+        check_one(&d, 5, "", "the library had an internal error");
+    }
+
+    #[test]
+    fn threads() {
+        std::thread::scope(|s| {
+            for i in 0..4_usize {
+                s.spawn(move || {
+                    for _ in 0..50 {
+                        let mut d = junk();
+                        let mut o = 1.0_f64;
+                        let po = &raw mut o;
+                        let pd = &raw mut d;
+                        let c = match i {
+                            // SAFETY: `po` and `pd` are valid and private to this thread.
+                            0 => unsafe { rm_fluidfittings_k_to_kv(-1.0, 0.1, po, pd) },
+                            // SAFETY: as above.
+                            1 => unsafe {
+                                rm_fluidfittings_pressure_drop(0.5, 998.0, f64::NAN, po, pd)
+                            },
+                            // SAFETY: as above.
+                            2 => unsafe { rm_fluidfittings_kv_to_cv(f64::MAX, po, pd) },
+                            // SAFETY: as above; `out` is null on purpose.
+                            _ => unsafe {
+                                rm_fluidfittings_cv_to_kv(10.0, core::ptr::null_mut(), pd)
+                            },
+                        };
+                        let f = ["k", "v", "", "out"];
+                        assert_eq!(c, d.code);
+                        assert_eq!(text(&d.field), *f.get(i).unwrap());
+                    }
+                });
+            }
+        });
     }
 }
