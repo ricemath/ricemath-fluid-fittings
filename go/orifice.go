@@ -20,6 +20,7 @@ func orificeReaderHarris[T Float](d T, plate contractionRatio[T], reD T, taps Ta
 	eighth := fourth * fourth
 	var upstream, downstream T
 	switch taps {
+	case TapsCorner:
 	case TapsDAndHalfD:
 		upstream, downstream = 1, T(0.47)
 	case TapsFlange:
@@ -48,8 +49,7 @@ func orificeRootTerms[T Float](c T, plate contractionRatio[T]) (T, T, T) {
 	return gap4, q, cb
 }
 
-// OrificeCoefficient returns dimensionless Reader-Harris/Gallagher C for diameters
-// d and do in metres, pipe Reynolds number reD, and pressure taps.
+// OrificeCoefficient returns dimensionless Reader-Harris/Gallagher C; d/do in m, reD is pipe Reynolds number.
 // With b=do/d, A=(19000*b/reD)^0.8 and M=2*L2/(1-b), the formula is
 // C=0.5961+0.0261*b^2-0.216*b^8+0.000521*(1e6*b/reD)^0.7+(0.0188+0.0063*A)*b^3.5*(1e6/reD)^0.3
 // +(0.043+0.080*exp(-10*L1)-0.123*exp(-7*L1))*(1-0.11*A)*b^4/(1-b^4)
@@ -138,10 +138,8 @@ func OrificeLossCoefficient[T Float](d T, do T, c T) (T, error) {
 	return value(g * g)
 }
 
-// OrificeQuarterCircleCoefficient returns dimensionless low-Re C=
-// ((1.5084*b-1.16158)*b+0.3309)*b+0.73823; b=do/d, diameters in metres.
-// InvalidInputError checks finite positive do (named d_o), then d, then do<d;
-// NoValueError means nonfinite C. Correlation validity is not checked.
+// OrificeQuarterCircleCoefficient returns C=((1.5084*b-1.16158)*b+0.3309)*b+0.73823 (dimensionless; b=do/d, d/do in m).
+// InvalidInputError checks positive finite do (d_o), d, do<d; NoValueError means nonfinite C. Validity is not checked.
 func OrificeQuarterCircleCoefficient[T Float](d T, do T) (T, error) {
 	plate, err := strictThroat(d, do)
 	if err != nil {
