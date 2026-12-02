@@ -3,6 +3,7 @@ package fluidfittings
 import (
 	"math"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -24,7 +25,7 @@ func extraReplay[T Float](t *testing.T, name string, nargs, count, errors int, f
 	if is32[T]() {
 		suffix = "_f32.tsv"
 	}
-	data, err := os.ReadFile("../tests/data/" + name + suffix)
+	data, err := os.ReadFile(filepath.Clean("../tests/data/" + name + suffix))
 	if err != nil {
 		t.Fatal(err)
 	}
