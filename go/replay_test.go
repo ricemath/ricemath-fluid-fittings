@@ -140,33 +140,7 @@ func replay[T Float](t replaySink, function string, f func([]T) (T, error)) repl
 			failures = append(failures, fmt.Sprintf("%s: expected %e, got %v", at, r.o, err))
 			continue
 		}
-		y := float64(got)
-		unit := float64(epsilon[T]()) * r.scale
-		bound := r.k * unit
-		if unit > 0 {
-			report.worst = math.Max(report.worst, math.Abs(y-r.o)/unit)
-		}
-		if !(math.Abs(y-r.o) <= bound) {
-			failures = append(failures, fmt.Sprintf("%s: route O: got %e, oracle %e, bound %e", at, y, r.o, bound))
-		}
-		if r.x != nil {
-			report.xRows++
-			if !(math.Abs(y-*r.x) <= bound+math.Abs(*r.x-r.o)) {
-				failures = append(failures, fmt.Sprintf("%s: route X: got %e, fluids %e", at, y, *r.x))
-			}
-		}
-		if r.mono != "-" {
-			if prev, ok := last[r.group]; ok {
-				step := y - prev[0]
-				if r.mono != "up" {
-					step = prev[0] - y
-				}
-				if !(-step <= 2*math.Max(bound, prev[1])) {
-					failures = append(failures, fmt.Sprintf("%s: route P: not %s: %e then %e", at, r.mono, prev[0], y))
-				}
-			}
-			last[r.group] = [2]float64{y, bound}
-		}
+		failures = append(failures, checkRoutes(r, float64(got), float64(epsilon[T]()), at, last, &report)...)
 	}
 	if report.rows == 0 {
 		failures = append(failures, "no rows of "+function)
@@ -179,4 +153,35 @@ func replay[T Float](t replaySink, function string, f func([]T) (T, error)) repl
 
 func replay3[T Float](t replaySink, name string, f func(T, T, T) (T, error)) replayReport {
 	return replay(t, name, func(a []T) (T, error) { return f(a[0], a[1], a[2]) })
+}
+
+func checkRoutes(r fixtureRow, y, eps float64, at string, last map[string][2]float64, report *replayReport) []string {
+	failures := make([]string, 0)
+	unit := eps * r.scale
+	bound := r.k * unit
+	if unit > 0 {
+		report.worst = math.Max(report.worst, math.Abs(y-r.o)/unit)
+	}
+	if !(math.Abs(y-r.o) <= bound) {
+		failures = append(failures, fmt.Sprintf("%s: route O: got %e, oracle %e, bound %e", at, y, r.o, bound))
+	}
+	if r.x != nil {
+		report.xRows++
+		if !(math.Abs(y-*r.x) <= bound+math.Abs(*r.x-r.o)) {
+			failures = append(failures, fmt.Sprintf("%s: route X: got %e, fluids %e", at, y, *r.x))
+		}
+	}
+	if r.mono != "-" {
+		if prev, ok := last[r.group]; ok {
+			step := y - prev[0]
+			if r.mono != "up" {
+				step = prev[0] - y
+			}
+			if !(-step <= 2*math.Max(bound, prev[1])) {
+				failures = append(failures, fmt.Sprintf("%s: route P: not %s: %e then %e", at, r.mono, prev[0], y))
+			}
+		}
+		last[r.group] = [2]float64{y, bound}
+	}
+	return failures
 }
