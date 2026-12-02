@@ -168,10 +168,10 @@ func orificeInverseProperties[T Float](t *testing.T) {
 }
 
 func TestOrificeCoefficientProperties(t *testing.T) {
-	for _, check := range []func(*testing.T){orificeProperties[float64], orificeProperties[float32],
-		orificeInverseProperties[float64], orificeInverseProperties[float32]} {
-		check(t)
-	}
+	orificeProperties[float64](t)
+	orificeProperties[float32](t)
+	orificeInverseProperties[float64](t)
+	orificeInverseProperties[float32](t)
 }
 
 func TestOrificeCoefficientSmallPipeSwitch(t *testing.T) {
