@@ -165,6 +165,7 @@ Key prefix `FFIT-`.
 | METER-FLOW-SOLUTION | `flow`: `mass_flow`, `differential_pressure` | orifice row, nozzle row |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 32 functions in f64 and f32, error details, generated header, C test, fixture replay through C, input checks, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and makes its own test file, so the six
 rows without a dependency run in parallel on disjoint files. Only the seed and the report row edit

@@ -123,6 +123,12 @@ Route X is partial: exact K/Kv/Cv conversions use definitions that differ from f
 Largest route O errors are 27.98 (f64) and 17.93 (f32) in units of machine epsilon times scale, not percentages; each fixture has its own bound. These compare computations with formulas, not predictions with measurements.
 See [validation routes and bounds](PLAN.md#sources-and-validation-routes); no measurement accuracy or speed is claimed.
 
+## C library
+
+The C library `capi/` gives every function to C with the bits of the Rust result, in f64 and f32, also as a no_std static library.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code. It is not published.
+See [docs/c-api.md](docs/c-api.md).
+
 ## Citations and licence
 
 The [specs](spec/) record every citation as `read: none`. Book, standard and paper locators
