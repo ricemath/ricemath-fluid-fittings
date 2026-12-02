@@ -19,12 +19,10 @@ type replayReport struct {
 	worst                  float64
 }
 type fixtureRow struct {
-	function    string
-	args        []float64
-	want        string
-	o, scale, k float64
-	x           *float64
-	mono, group string
+	function, want, mono, group string
+	args                        []float64
+	o, scale, k                 float64
+	x                           *float64
 }
 
 func fileOf[T Float]() string {
@@ -110,7 +108,7 @@ func errorMatches(want string, err error) bool {
 // P permits a reverse step of at most twice the larger adjacent bound.
 // Zero scale requires exact equality. NaN fails every bound comparison.
 // Numeric arguments omit absent fields and preserve signature order; codes use meter/taps.
-func replay[T Float](t replaySink, function string, f func([]T) (T, error)) replayReport {
+func replay[T Float](t replaySink, function string, f any) replayReport {
 	t.Helper()
 	report := replayReport{}
 	failures := make([]string, 0)
@@ -128,7 +126,7 @@ func replay[T Float](t replaySink, function string, f func([]T) (T, error)) repl
 		for i, v := range r.args {
 			a[i] = fromF64[T](v)
 		}
-		got, err := f(a)
+		got, err := replayCall[T](f, a)
 		if r.want != "-" {
 			report.errorRows++
 			if !errorMatches(r.want, err) {
@@ -151,8 +149,29 @@ func replay[T Float](t replaySink, function string, f func([]T) (T, error)) repl
 	return report
 }
 
-func replay3[T Float](t replaySink, name string, f func(T, T, T) (T, error)) replayReport {
-	return replay(t, name, func(a []T) (T, error) { return f(a[0], a[1], a[2]) })
+func replayCall[T Float](f any, a []T) (T, error) {
+	switch f := f.(type) {
+	case func([]T) (T, error):
+		return f(a)
+	case func() (T, error):
+		return f()
+	case func(T) (T, error):
+		return f(a[0])
+	case func(T, T) (T, error):
+		return f(a[0], a[1])
+	case func(T, T, T) (T, error):
+		return f(a[0], a[1], a[2])
+	case func(T, T, T, T) (T, error):
+		return f(a[0], a[1], a[2], a[3])
+	case func(T, T, T, T, T) (T, error):
+		return f(a[0], a[1], a[2], a[3], a[4])
+	case func(T, T, T, T, T, T) (T, error):
+		return f(a[0], a[1], a[2], a[3], a[4], a[5])
+	case func(T, T, T, T, T, T, T) (T, error):
+		return f(a[0], a[1], a[2], a[3], a[4], a[5], a[6])
+	default:
+		panic("unsupported replay function shape")
+	}
 }
 
 func checkRoutes(r fixtureRow, y, eps float64, at string, last map[string][2]float64, report *replayReport) []string {

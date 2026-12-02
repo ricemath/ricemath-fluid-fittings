@@ -12,7 +12,7 @@ func replayBasis[T Float](t *testing.T) {
 	t.Helper()
 	for i, f := range []func(T, T, T) (T, error){ChangeKBasis[T], PressureDrop[T], KFromPressureDrop[T]} {
 		name := []string{"change_k_basis", "pressure_drop", "k_from_pressure_drop"}[i]
-		r := replay3(t, name, f)
+		r := replay[T](t, name, f)
 		t.Logf("%s %s: %+v", fileOf[T](), name, r)
 		want := [][3]int{{62, 14, 48}, {36, 12, 24}, {32, 14, 0}}[i]
 		if [3]int{r.rows, r.errorRows, r.xRows} != want {
@@ -68,29 +68,20 @@ func (c *replayCapture) Errorf(format string, args ...any) {
 func TestReplayRejectsWrongValues(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + math.Ldexp(1, -40)} {
 		c := &replayCapture{T: t}
-		replay3(c, "change_k_basis", func(k, d1, d2 float64) (float64, error) { y, err := ChangeKBasis(k, d1, d2); return y * factor, err })
+		replay[float64](c, "change_k_basis", func(k, d1, d2 float64) (float64, error) { y, err := ChangeKBasis(k, d1, d2); return y * factor, err })
 		if len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows") {
 			t.Errorf("perturbation %g not rejected: %v", factor, c.messages)
 		}
 	}
 	c := &replayCapture{T: t}
-	replay3(c, "absent_function", ChangeKBasis[float64])
+	replay[float64](c, "absent_function", ChangeKBasis[float64])
 	if len(c.messages) != 1 || !strings.Contains(c.messages[0], "no rows") {
 		t.Errorf("missing rows: %v", c.messages)
 	}
 }
 
 func TestFloatHelpers(t *testing.T) {
-	type named32 float32
-	if !is32[named32]() || is32[float64]() || epsilon[named32]() != 0x1p-23 || epsilon[float64]() != 0x1p-52 {
-		t.Fatal("float type or epsilon")
-	}
-	for _, v := range []float64{float64(sqrt(float32(4))), exp(0.0), float64(exp(float32(0))), ln(1.0), float64(ln(float32(1))), float64(expM1(float32(0))), float64(ln1p(float32(0))), sin(0.0), cos(0.0), tan(0.0), float64(sin(float32(0))), float64(cos(float32(0))), float64(tan(float32(0))), float64(powf(float32(2), 10)), powf(2.0, 10)} {
-		if !isFinite(v) || math.Signbit(abs(math.Copysign(0, -1))) {
-			t.Error("wrapper or sign")
-		}
-	}
-	if isFinite(math.NaN()) || isFinite(float32(math.Inf(1))) {
-		t.Error("nonfinite flags")
+	if !is32[float32]() || is32[float64]() || epsilon[float32]() != 0x1p-23 || epsilon[float64]() != 0x1p-52 || sqrt(float32(4)) != 2 || exp(0.0) != 1 || expM1(float32(0)) != 0 || ln(1.0) != 0 || ln1p(float32(0)) != 0 || powf(float32(2), 10) != 1024 || sin(0.0) != 0 || cos(float32(0)) != 1 || tan(0.0) != 0 || math.Signbit(abs(math.Copysign(0, -1))) || isFinite(math.NaN()) || isFinite(float32(math.Inf(1))) {
+		t.Fatal("float wrapper, constant, or flag mismatch")
 	}
 }
