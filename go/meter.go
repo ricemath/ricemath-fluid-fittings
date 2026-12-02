@@ -1,68 +1,48 @@
 package fluidfittings
 
-// Taps selects dimensionless tap distances L1 and L2 in the orifice correlation.
-// Selection performs no calculation and returns no error.
+// Taps selects dimensionless orifice tap distances L1 and L2 without errors.
 type Taps int
 
 const (
-	// TapsCorner sets L1=L2=0 (dimensionless).
-	TapsCorner Taps = iota
-	// TapsFlange sets L1=L2=0.0254 m/D (dimensionless).
-	TapsFlange
-	// TapsDAndHalfD sets L1=1 and L2=0.47 (dimensionless).
-	TapsDAndHalfD
+	TapsCorner    Taps = iota // TapsCorner sets L1=L2=0 (dimensionless).
+	TapsFlange                // TapsFlange sets L1=L2=0.0254 m/D (dimensionless).
+	TapsDAndHalfD             // TapsDAndHalfD sets L1=1 and L2=0.47 (dimensionless).
 )
 
-// String returns the fixture name of the tap arrangement, or "unknown".
-// It performs no numerical calculation, uses no units, and returns no error.
+// String returns the unitless fixture tap name, or "unknown", without errors.
 func (t Taps) String() string {
-	switch t {
-	case TapsCorner:
-		return "corner"
-	case TapsFlange:
-		return "flange"
-	case TapsDAndHalfD:
-		return "d_and_half_d"
-	default:
+	names := [...]string{"corner", "flange", "d_and_half_d"}
+	if t < 0 || int(t) >= len(names) {
 		return "unknown"
 	}
+	return names[t]
 }
 
-// MeterKind selects the dimensionless discharge-coefficient correlation.
-// Selection performs no calculation and returns no error.
+// MeterKind selects a dimensionless discharge-coefficient correlation without errors.
 type MeterKind int
 
 const (
-	// MeterOrifice selects the square-edged orifice correlation with Meter.Taps.
-	MeterOrifice MeterKind = iota
-	// MeterIsa1932Nozzle selects the ISA 1932 nozzle correlation.
-	MeterIsa1932Nozzle
-	// MeterLongRadiusNozzle selects the long radius nozzle correlation.
-	MeterLongRadiusNozzle
-	// MeterVenturiNozzle selects the venturi nozzle correlation.
-	MeterVenturiNozzle
+	MeterOrifice          MeterKind = iota // MeterOrifice selects the square-edged orifice correlation with Meter.Taps.
+	MeterIsa1932Nozzle                     // MeterIsa1932Nozzle selects the ISA 1932 nozzle correlation.
+	MeterLongRadiusNozzle                  // MeterLongRadiusNozzle selects the long radius nozzle correlation.
+	MeterVenturiNozzle                     // MeterVenturiNozzle selects the venturi nozzle correlation.
 )
 
-// Meter identifies a discharge-coefficient correlation and its pressure taps.
-// Taps applies only to MeterOrifice. Meter stores no measured quantities,
-// performs no calculation, and returns no error.
+// Meter selects a unitless correlation and taps without calculation or errors.
+// Taps applies only to MeterOrifice.
 type Meter struct {
 	Kind MeterKind
 	Taps Taps
 }
 
-// NewOrificeMeter selects the orifice correlation with the given taps.
-// It performs no calculation, uses no units, and returns no error.
+// NewOrificeMeter selects the unitless orifice correlation and taps without errors.
 func NewOrificeMeter(taps Taps) Meter { return Meter{Kind: MeterOrifice, Taps: taps} }
 
-// NewIsa1932NozzleMeter selects the ISA 1932 correlation.
-// It performs no calculation, uses no units, and returns no error.
+// NewIsa1932NozzleMeter selects the unitless ISA 1932 correlation without errors.
 func NewIsa1932NozzleMeter() Meter { return Meter{Kind: MeterIsa1932Nozzle} }
 
-// NewLongRadiusNozzleMeter selects the long radius correlation.
-// It performs no calculation, uses no units, and returns no error.
+// NewLongRadiusNozzleMeter selects the unitless long radius correlation without errors.
 func NewLongRadiusNozzleMeter() Meter { return Meter{Kind: MeterLongRadiusNozzle} }
 
-// NewVenturiNozzleMeter selects the venturi nozzle correlation.
-// It performs no calculation, uses no units, and returns no error.
+// NewVenturiNozzleMeter selects the unitless venturi nozzle correlation without errors.
 func NewVenturiNozzleMeter() Meter { return Meter{Kind: MeterVenturiNozzle} }

@@ -11,23 +11,13 @@ func TestMeterCompare(t *testing.T) {
 		{NewOrificeMeter(TapsCorner), NewOrificeMeter(TapsDAndHalfD), false},
 		{NewIsa1932NozzleMeter(), NewLongRadiusNozzleMeter(), false},
 		{NewVenturiNozzleMeter(), NewIsa1932NozzleMeter(), false},
+		{NewOrificeMeter(TapsFlange), Meter{Kind: MeterOrifice, Taps: TapsFlange}, true},
+		{NewIsa1932NozzleMeter(), Meter{Kind: MeterIsa1932Nozzle}, true},
+		{NewLongRadiusNozzleMeter(), Meter{Kind: MeterLongRadiusNozzle}, true},
+		{NewVenturiNozzleMeter(), Meter{Kind: MeterVenturiNozzle}, true},
 	} {
 		if (tc.a == tc.b) != tc.equal {
 			t.Errorf("meter equality: %+v", tc)
-		}
-	}
-	for _, tc := range []struct {
-		got  Meter
-		kind MeterKind
-		taps Taps
-	}{
-		{NewOrificeMeter(TapsFlange), MeterOrifice, TapsFlange},
-		{NewIsa1932NozzleMeter(), MeterIsa1932Nozzle, TapsCorner},
-		{NewLongRadiusNozzleMeter(), MeterLongRadiusNozzle, TapsCorner},
-		{NewVenturiNozzleMeter(), MeterVenturiNozzle, TapsCorner},
-	} {
-		if tc.got.Kind != tc.kind || tc.got.Taps != tc.taps {
-			t.Errorf("constructor: %+v", tc)
 		}
 	}
 }
