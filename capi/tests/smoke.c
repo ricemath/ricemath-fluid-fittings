@@ -1,5 +1,6 @@
 #include "ricemath_fluidfittings.h"
 #include <math.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
@@ -66,6 +67,26 @@ static void check_result(int32_t status, int valid, const char *name) {
 #define F32(x) (x##f)
 BOTH(double, , F64, 1e-13, 1e-10)
 BOTH(float, _f32, F32, 1e-5, 1e-4)
+static void detail_checks(void) {
+    rm_fluidfittings_error_detail d;
+    double out = 0.0;
+    int32_t status;
+    check(sizeof d == 208, "detail size");
+    check(offsetof(rm_fluidfittings_error_detail, code) == 0 && offsetof(rm_fluidfittings_error_detail, set) == 4 &&
+          offsetof(rm_fluidfittings_error_detail, expected) == 8 && offsetof(rm_fluidfittings_error_detail, found) == 16 &&
+          offsetof(rm_fluidfittings_error_detail, index) == 24 && offsetof(rm_fluidfittings_error_detail, expected_value) == 32 &&
+          offsetof(rm_fluidfittings_error_detail, found_value) == 40 && offsetof(rm_fluidfittings_error_detail, field) == 48 &&
+          offsetof(rm_fluidfittings_error_detail, reason) == 80, "detail offsets");
+    memset(&d, 0xff, sizeof d);
+    status = rm_fluidfittings_k_to_kv(-1.0, 0.1, &out, &d);
+    check(status == 257 && d.code == 257 && d.set == 0u, "detail code");
+    check(strcmp(d.field, "k") == 0 && strcmp(d.reason, "must be finite and greater than 0") == 0, "detail text");
+    status = rm_fluidfittings_mass_flow(0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0, NULL, &d);
+    check(status == 2052 && strcmp(d.field, "out") == 0, "detail null out");
+    status = rm_fluidfittings_cv_to_kv(10.0, &out, &d);
+    check(status == 0 && d.code == 0 && d.set == 0u && d.expected == 0u && d.found == 0u && d.index == 0u &&
+          d.expected_value == 0.0 && d.found_value == 0.0 && d.field[0] == '\0' && d.reason[0] == '\0', "detail zero");
+}
 int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
     int32_t i;
@@ -75,6 +96,7 @@ int main(void) {
     for (i = 0; i <= 6; ++i) { check(strcmp(rm_fluidfittings_error_kind_name(i), names[i]) == 0, names[i]); }
     check(strcmp(rm_fluidfittings_error_kind_name(99), "unknown") == 0, "unknown");
     check(rm_fluidfittings_version()[0] != '\0', "version");
+    detail_checks();
     printf("%d checks\n", checks);
     return failed;
 }
