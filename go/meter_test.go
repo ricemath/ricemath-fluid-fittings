@@ -23,18 +23,12 @@ func TestMeterCompare(t *testing.T) {
 }
 
 func TestTapsString(t *testing.T) {
-	for _, tc := range []struct {
-		taps Taps
-		want string
-	}{
-		{TapsCorner, "corner"},
-		{TapsFlange, "flange"},
-		{TapsDAndHalfD, "d_and_half_d"},
-		{Taps(-1), "unknown"},
-		{Taps(3), "unknown"},
+	for taps, want := range map[Taps]string{
+		TapsCorner: "corner", TapsFlange: "flange", TapsDAndHalfD: "d_and_half_d",
+		Taps(-1): "unknown", Taps(3): "unknown",
 	} {
-		if got := tc.taps.String(); got != tc.want {
-			t.Errorf("taps %d: %q, want %q", int(tc.taps), got, tc.want)
+		if got := taps.String(); got != want {
+			t.Errorf("taps %d: %q, want %q", int(taps), got, want)
 		}
 	}
 }
