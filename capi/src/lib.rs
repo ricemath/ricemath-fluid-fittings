@@ -41,6 +41,7 @@ fn with_position(kind: i32, position: Option<usize>) -> i32 {
 
 /// Status code of a core error: kind plus 256 times (position of the named argument in
 /// `inputs` plus 1), or the kind alone.
+#[must_use]
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     match e {
         Error::InvalidInput { name, .. } => with_position(
@@ -221,12 +222,13 @@ pub extern "C" fn rm_fluidfittings_error_kind_name(code: i32) -> *const c_char {
 
 const VERSION_LEN: usize = ricemath_fluid_fittings::VERSION.len() + 1;
 static VERSION_C: [u8; VERSION_LEN] = {
-    let src = ricemath_fluid_fittings::VERSION.as_bytes();
+    let mut rest = ricemath_fluid_fittings::VERSION.as_bytes();
     let mut a = [0_u8; VERSION_LEN];
-    let mut i = 0;
-    while i < src.len() {
-        a[i] = src[i];
-        i += 1;
+    let mut dst: &mut [u8] = &mut a;
+    while let ([b, r @ ..], [d, dr @ ..]) = (rest, dst) {
+        *d = *b;
+        rest = r;
+        dst = dr;
     }
     a
 };
@@ -250,6 +252,7 @@ mod tests {
             #[test]
             fn $test() {
                 let mut out: $t = 12345.0;
+                // SAFETY: the pointers are null or valid for one write, as the callee requires.
                 let st = unsafe { $f($($x,)+ &mut out) };
                 assert_eq!(st, 0);
                 let want = $($core)::+::<$t>($($x),+).unwrap();
@@ -348,16 +351,19 @@ mod tests {
     fn error_inputs() {
         let mut out: f64 = 12345.0;
         assert_eq!(
-            unsafe { rm_fluidfittings_k_to_kv(-1.0, 0.1, &mut out) },
+            // SAFETY: the pointers are null or valid for one write, as the callee requires.
+            unsafe { rm_fluidfittings_k_to_kv(-1.0, 0.1, &raw mut out) },
             257
         );
         assert_eq!(out.to_bits(), 12345.0_f64.to_bits());
         assert_eq!(
-            unsafe { rm_fluidfittings_k_to_kv(0.5, f64::NAN, &mut out) },
+            // SAFETY: the pointers are null or valid for one write, as the callee requires.
+            unsafe { rm_fluidfittings_k_to_kv(0.5, f64::NAN, &raw mut out) },
             513
         );
         assert_eq!(
-            unsafe { rm_fluidfittings_pressure_drop(0.5, 998.0, f64::NAN, &mut out) },
+            // SAFETY: the pointers are null or valid for one write, as the callee requires.
+            unsafe { rm_fluidfittings_pressure_drop(0.5, 998.0, f64::NAN, &raw mut out) },
             769
         );
         assert_eq!(out.to_bits(), 12345.0_f64.to_bits());
@@ -367,9 +373,12 @@ mod tests {
     #[test]
     fn null_out() {
         let n = core::ptr::null_mut();
+        // SAFETY: the pointers are null or valid for one write, as the callee requires.
         assert_eq!(unsafe { rm_fluidfittings_cv_to_kv(10.0, n) }, 516);
+        // SAFETY: the pointers are null or valid for one write, as the callee requires.
         assert_eq!(unsafe { rm_fluidfittings_k_to_kv(0.5, 0.1, n) }, 772);
         assert_eq!(
+            // SAFETY: the pointers are null or valid for one write, as the callee requires.
             unsafe { rm_fluidfittings_pressure_drop(0.5, 998.0, 2.0, n) },
             1028
         );
@@ -395,6 +404,7 @@ mod tests {
     fn kinds_and_version() {
         assert_eq!(rm_fluidfittings_error_kind(769), 1);
         let name = |c: i32| {
+            // SAFETY: the pointers are null or valid for one write, as the callee requires.
             unsafe { CStr::from_ptr(rm_fluidfittings_error_kind_name(c)) }
                 .to_str()
                 .unwrap()
@@ -413,6 +423,7 @@ mod tests {
         }
         assert_eq!(name(769), "invalid_input");
         assert_eq!(name(99), "unknown");
+        // SAFETY: the pointers are null or valid for one write, as the callee requires.
         let v = unsafe { CStr::from_ptr(rm_fluidfittings_version()) };
         assert_eq!(v.to_str().unwrap(), core_crate::VERSION);
     }
