@@ -127,7 +127,7 @@ func ContractionBeveled[T Float](d1 T, d2 T, l T, angle T) (T, error) {
 	if err := checkNonNegative("l", l); err != nil {
 		return 0, err
 	}
-	if !(isFinite(angle) && angle > 0 && angle < 180) {
+	if !isFinite(angle) || angle <= 0 || angle >= 180 {
 		return 0, &InvalidInputError{Name: "angle", Reason: "must be finite, greater than 0 and below 180"}
 	}
 	m, om5 := contractionPoly(r)
