@@ -44,8 +44,12 @@ func TestMassFlowDifferentialPressureReplayF64(t *testing.T) { flowReplay[float6
 func TestMassFlowDifferentialPressureReplayF32(t *testing.T) { flowReplay[float32](t) }
 
 var flowMeters = []Meter{
-	NewOrificeMeter(TapsCorner), NewOrificeMeter(TapsFlange), NewOrificeMeter(TapsDAndHalfD),
-	NewIsa1932NozzleMeter(), NewLongRadiusNozzleMeter(), NewVenturiNozzleMeter(),
+	NewOrificeMeter(TapsCorner),
+	NewOrificeMeter(TapsFlange),
+	NewOrificeMeter(TapsDAndHalfD),
+	NewIsa1932NozzleMeter(),
+	NewLongRadiusNozzleMeter(),
+	NewVenturiNozzleMeter(),
 }
 
 func TestMassFlowDifferentialPressureRoundTrips(t *testing.T) {
@@ -86,19 +90,30 @@ func TestMassFlowRisesWithPressure(t *testing.T) {
 	}
 }
 
+type flowCase struct {
+	want                 string
+	d, do, x, rho, mu, e float64
+}
+
+type flowSolver = func(Meter, float64, float64, float64, float64, float64, float64) (float64, error)
+
 func TestMassFlowDifferentialPressureInputChecks(t *testing.T) {
 	nan := math.NaN()
-	type solver = func(Meter, float64, float64, float64, float64, float64, float64) (float64, error)
-	for name, solve := range map[string]solver{"MassFlow": MassFlow[float64], "DifferentialPressure": DifferentialPressure[float64]} {
+	cases := []flowCase{
+		{"epsilon", 0.1, 0.05, 100, 998, 1e-3, 0},
+		{"epsilon", 0.1, 0.05, 100, 998, 1e-3, 1.5},
+		{"d_o", 0.1, 0.1, 100, 998, 1e-3, 1},
+		{"d_o", 0.1, 0.2, 100, 998, 1e-3, 1},
+		{"mu", 0.1, 0.05, 100, 998, 0, 1},
+		{"rho", 0.1, 0.05, 100, nan, 0, 0},
+	}
+	solvers := map[string]flowSolver{
+		"MassFlow":             MassFlow[float64],
+		"DifferentialPressure": DifferentialPressure[float64],
+	}
+	for name, solve := range solvers {
 		for _, m := range flowMeters {
-			for _, c := range []struct {
-				want                 string
-				d, do, x, rho, mu, e float64
-			}{
-				{"epsilon", 0.1, 0.05, 100, 998, 1e-3, 0}, {"epsilon", 0.1, 0.05, 100, 998, 1e-3, 1.5},
-				{"d_o", 0.1, 0.1, 100, 998, 1e-3, 1}, {"d_o", 0.1, 0.2, 100, 998, 1e-3, 1},
-				{"mu", 0.1, 0.05, 100, 998, 0, 1}, {"rho", 0.1, 0.05, 100, nan, 0, 0},
-			} {
+			for _, c := range cases {
 				_, err := solve(m, c.d, c.do, c.x, c.rho, c.mu, c.e)
 				var bad *InvalidInputError
 				if !errors.As(err, &bad) || bad.Name != c.want {
