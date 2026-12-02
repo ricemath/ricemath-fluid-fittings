@@ -523,13 +523,15 @@ mod tests {
             let mut out: $t = 12345.0;
             let o = &raw mut out;
             // SAFETY: `o` and `d` are valid for one write or null, as the callee requires.
-            let r = [
-                unsafe { $k_to_kv(-1.0, 0.1, o, d) },
-                unsafe { $pd(0.5, 998.0, <$t>::NAN, o, d) },
-                unsafe { $kv_to_cv($max, o, d) },
-                unsafe { $cv_to_kv(10.0, core::ptr::null_mut(), d) },
-            ];
-            assert_eq!(out.to_bits(), (12345.0 as $t).to_bits());
+            let r0 = unsafe { $k_to_kv(-1.0, 0.1, o, d) };
+            // SAFETY: as above.
+            let r1 = unsafe { $pd(0.5, 998.0, <$t>::NAN, o, d) };
+            // SAFETY: as above.
+            let r2 = unsafe { $kv_to_cv($max, o, d) };
+            // SAFETY: `d` is valid or null; `out` is null on purpose.
+            let r3 = unsafe { $cv_to_kv(10.0, core::ptr::null_mut(), d) };
+            let r = [r0, r1, r2, r3];
+            assert_eq!(out.to_bits(), <$t>::from(12345_u16).to_bits());
             r
         }};
     }
@@ -695,24 +697,24 @@ mod tests {
     fn text_copy() {
         let ascii = "abcdefghijklmnopqrstuvwxyzabcdefghijklmn";
         for (len, want) in [(31, 31), (32, 31), (40, 31)] {
-            let mut a = [1 as c_char; 32];
+            let mut a = [1; 32];
             copy_text(&mut a, ascii.get(..len).unwrap());
             // bytes after the text must be zero: the buffer was not zero, so clear first
             assert_eq!(a.get(31).copied(), Some(1));
-            let mut z = [0 as c_char; 32];
+            let mut z = [0; 32];
             copy_text(&mut z, ascii.get(..len).unwrap());
             assert_eq!(text(&z).len(), want);
         }
         let s = "a".repeat(30) + "\u{e9}";
-        let mut z = [0 as c_char; 32];
+        let mut z = [0; 32];
         copy_text(&mut z, &s);
         assert_eq!(text(&z).len(), 30);
         let s = "a".repeat(29) + "\u{e9}b";
-        let mut z = [0 as c_char; 32];
+        let mut z = [0; 32];
         copy_text(&mut z, &s);
         assert_eq!(text(&z).len(), 31);
         let long = "x".repeat(200);
-        let mut r = [0 as c_char; 128];
+        let mut r = [0; 128];
         copy_text(&mut r, &long);
         assert_eq!(text(&r).len(), 127);
     }
@@ -742,14 +744,19 @@ mod tests {
                         let mut o = 1.0_f64;
                         let po = &raw mut o;
                         let pd = &raw mut d;
-                        // SAFETY: `po` and `pd` are valid and private to this thread.
-                        let c = unsafe {
-                            match i {
-                                0 => rm_fluidfittings_k_to_kv(-1.0, 0.1, po, pd),
-                                1 => rm_fluidfittings_pressure_drop(0.5, 998.0, f64::NAN, po, pd),
-                                2 => rm_fluidfittings_kv_to_cv(f64::MAX, po, pd),
-                                _ => rm_fluidfittings_cv_to_kv(10.0, core::ptr::null_mut(), pd),
-                            }
+                        let c = match i {
+                            // SAFETY: `po` and `pd` are valid and private to this thread.
+                            0 => unsafe { rm_fluidfittings_k_to_kv(-1.0, 0.1, po, pd) },
+                            // SAFETY: as above.
+                            1 => unsafe {
+                                rm_fluidfittings_pressure_drop(0.5, 998.0, f64::NAN, po, pd)
+                            },
+                            // SAFETY: as above.
+                            2 => unsafe { rm_fluidfittings_kv_to_cv(f64::MAX, po, pd) },
+                            // SAFETY: as above; `out` is null on purpose.
+                            _ => unsafe {
+                                rm_fluidfittings_cv_to_kv(10.0, core::ptr::null_mut(), pd)
+                            },
                         };
                         let f = ["k", "v", "", "out"];
                         assert_eq!(c, d.code);
