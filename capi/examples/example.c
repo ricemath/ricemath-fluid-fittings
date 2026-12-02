@@ -20,8 +20,8 @@ int main(void) {
     code = rm_fluidfittings_cv_to_kv_f32(10.0f, &outf, NULL);
     if (code == 0) { printf("cv_to_kv_f32(10) = %.6g\n", (double)outf); }
     code = rm_fluidfittings_k_to_kv(-1.0, 0.1, &out, &d);
-    printf("k_to_kv(-1, 0.1): code=%d kind=%d name=%s argument=%d\n", (int)code,
-           (int)rm_fluidfittings_error_kind(code), rm_fluidfittings_error_kind_name(code), (int)(code / 256 - 1));
+    printf("k_to_kv(-1, 0.1): code=%d kind=%d name=%s argument=%d\n", code,
+           rm_fluidfittings_error_kind(code), rm_fluidfittings_error_kind_name(code), code / 256 - 1);
     printf("field=%s reason=%s\n", d.field, d.reason);
     return 0;
 }
