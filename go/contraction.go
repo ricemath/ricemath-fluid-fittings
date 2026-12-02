@@ -38,8 +38,7 @@ func contractionK[T Float](lead, om5, l1 T) T {
 // ContractionSudden returns dimensionless outlet-velocity K. With b = d2/d1,
 // m = 0.215*(1-b^2)+0.785*(1-b^5), l1 = 0.622*m,
 // K = 0.0696*(1-b^5)*(1+l1)^2+l1^2, using cancellation-safe differences.
-// Diameters share a unit. InvalidInputError checks finite positive d2, then d1,
-// then d2 <= d1. NoValueError means a nonfinite result.
+// Diameters share a unit. InvalidInputError checks finite positive d2, d1, then d2 <= d1; NoValueError means nonfinite K.
 func ContractionSudden[T Float](d1 T, d2 T) (T, error) {
 	r, err := checkedContractionRatio(d1, d2)
 	if err != nil {
@@ -54,8 +53,7 @@ func ContractionSudden[T Float](d1 T, d2 T) (T, error) {
 // r = rc/d2, q = (1-r)/(1+sqrt(r)), s = 0.30*q+0.70*(1-r),
 // m = 0.215*(1-b^2)+0.785*(1-b^5), l1 = 0.622*s^4*m, w = (1-b)+b*q,
 // K = 0.0696*(1-0.569*r)*w*(1-b^5)*(1+l1)^2+l1^2. Lengths share a unit.
-// InvalidInputError checks diameters as ContractionSudden, then finite rc in [0,d2].
-// NoValueError means a nonfinite result.
+// InvalidInputError checks diameters as ContractionSudden, then finite rc in [0,d2]; NoValueError means nonfinite K.
 func ContractionRounded[T Float](d1 T, d2 T, rc T) (T, error) {
 	r, err := checkedContractionRatio(d1, d2)
 	if err != nil {
@@ -84,8 +82,8 @@ func ContractionRounded[T Float](d1 T, d2 T, rc T) (T, error) {
 // h = angle*pi/360, m = 0.215*(1-b^2)+0.785*(1-b^5), l1 = 0.622*(angle/180)^0.8*m,
 // K = 0.0696*sin(h)*(1-b^5)*(1+l1)^2+l1^2+fd*(1-b^4)/(8*sin(h)).
 // Diameters share a unit; full angle uses degrees; fd is the Darcy factor.
-// InvalidInputError checks diameters as ContractionSudden, then finite angle in
-// (0,180], then finite fd >= 0. NoValueError means a nonfinite result.
+// InvalidInputError checks diameters as ContractionSudden, then finite angle in (0,180], then finite fd >= 0.
+// NoValueError means a nonfinite result.
 func ContractionConical[T Float](d1 T, d2 T, angle T, fd T) (T, error) {
 	r, err := checkedContractionRatio(d1, d2)
 	if err != nil {

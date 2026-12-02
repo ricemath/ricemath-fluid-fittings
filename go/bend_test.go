@@ -5,22 +5,31 @@ import (
 	"testing"
 )
 
-func replayFittings[T Float](t *testing.T, names []string, functions []any, counts [][3]int) {
-	for i, name := range names {
-		r := replay[T](t, name, functions[i])
-		t.Logf("%s %s: %+v", fileOf[T](), name, r)
-		if [3]int{r.rows, r.errorRows, r.xRows} != counts[i] {
-			t.Errorf("%s: counts %+v, want %v", name, r, counts[i])
+func replayFittings[T Float](t *testing.T) {
+	sudden := [3]int{33, 11, 21}
+	if is32[T]() {
+		sudden = [3]int{31, 11, 20}
+	}
+	for _, tc := range []struct {
+		name   string
+		fn     any
+		counts [3]int
+	}{
+		{"bend_rounded", BendRounded[T], [3]int{213, 21, 192}},
+		{"bend_miter", BendMiter[T], [3]int{16, 6, 10}},
+		{"contraction_sudden", ContractionSudden[T], sudden},
+		{"contraction_rounded", ContractionRounded[T], [3]int{65, 16, 49}},
+		{"contraction_conical", ContractionConical[T], [3]int{117, 21, 96}},
+	} {
+		r := replay[T](t, tc.name, tc.fn)
+		t.Logf("%s %s: %+v", fileOf[T](), tc.name, r)
+		if [3]int{r.rows, r.errorRows, r.xRows} != tc.counts {
+			t.Errorf("%s: counts %+v, want %v", tc.name, r, tc.counts)
 		}
 	}
 }
-
-func replayBends[T Float](t *testing.T) {
-	replayFittings[T](t, []string{"bend_rounded", "bend_miter"},
-		[]any{BendRounded[T], BendMiter[T]}, [][3]int{{213, 21, 192}, {16, 6, 10}})
-}
-func TestBendRoundedBendMiterReplayF64(t *testing.T) { replayBends[float64](t) }
-func TestBendRoundedBendMiterReplayF32(t *testing.T) { replayBends[float32](t) }
+func TestBendRoundedContractionSuddenReplayF64(t *testing.T) { replayFittings[float64](t) }
+func TestBendRoundedContractionSuddenReplayF32(t *testing.T) { replayFittings[float32](t) }
 
 func requireFittingValue(t *testing.T, got float64, err error, want, k float64) {
 	t.Helper()

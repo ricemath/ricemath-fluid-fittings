@@ -8,24 +8,6 @@ import (
 	"github.com/ricemath/ricemath-fluid-fittings-rust/go/internal/fixture"
 )
 
-func replayContractions[T Float](t *testing.T) {
-	sudden := [3]int{33, 11, 21}
-	if is32[T]() {
-		sudden = [3]int{31, 11, 20}
-	}
-	replayFittings[T](t, []string{"contraction_sudden", "contraction_rounded", "contraction_conical"},
-		[]any{ContractionSudden[T], ContractionRounded[T], ContractionConical[T]},
-		[][3]int{sudden, {65, 16, 49}, {117, 21, 96}})
-}
-
-func TestContractionSuddenContractionRoundedContractionConicalReplayF64(t *testing.T) {
-	replayContractions[float64](t)
-}
-
-func TestContractionSuddenContractionRoundedContractionConicalReplayF32(t *testing.T) {
-	replayContractions[float32](t)
-}
-
 func replayBeveled[T Float](t *testing.T) {
 	file := "contraction_beveled.tsv"
 	if is32[T]() {
