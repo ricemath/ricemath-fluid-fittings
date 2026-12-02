@@ -4,9 +4,10 @@ package fluidfittings
 type Taps int
 
 const (
-	TapsCorner    Taps = iota // TapsCorner sets L1=L2=0 (dimensionless).
-	TapsFlange                // TapsFlange sets L1=L2=0.0254 m/D (dimensionless).
-	TapsDAndHalfD             // TapsDAndHalfD sets L1=1 and L2=0.47 (dimensionless).
+	// TapsCorner sets L1=L2=0 (dimensionless).
+	TapsCorner    Taps = iota
+	TapsFlange         // TapsFlange sets L1=L2=0.0254 m/D (dimensionless).
+	TapsDAndHalfD      // TapsDAndHalfD sets L1=1 and L2=0.47 (dimensionless).
 )
 
 // String returns the unitless fixture tap name, or "unknown", without errors.
@@ -22,10 +23,11 @@ func (t Taps) String() string {
 type MeterKind int
 
 const (
-	MeterOrifice          MeterKind = iota // MeterOrifice selects the square-edged orifice correlation with Meter.Taps.
-	MeterIsa1932Nozzle                     // MeterIsa1932Nozzle selects the ISA 1932 nozzle correlation.
-	MeterLongRadiusNozzle                  // MeterLongRadiusNozzle selects the long radius nozzle correlation.
-	MeterVenturiNozzle                     // MeterVenturiNozzle selects the venturi nozzle correlation.
+	// MeterOrifice selects the square-edged orifice correlation with Meter.Taps.
+	MeterOrifice          MeterKind = iota
+	MeterIsa1932Nozzle              // MeterIsa1932Nozzle selects the ISA 1932 nozzle correlation.
+	MeterLongRadiusNozzle           // MeterLongRadiusNozzle selects the long radius nozzle correlation.
+	MeterVenturiNozzle              // MeterVenturiNozzle selects the venturi nozzle correlation.
 )
 
 // Meter selects a unitless correlation and taps without calculation or errors.
