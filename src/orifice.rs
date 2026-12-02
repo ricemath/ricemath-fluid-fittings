@@ -357,6 +357,12 @@ pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error
 ///
 /// Diameters in metres. The stated range of the standard is documented, not checked.
 ///
+/// # Usage
+///
+/// Use for a quarter-circle orifice at low Reynolds number, with finite pipe
+/// diameter `d` and bore diameter `d_o` in metres satisfying `0 < d_o < d`.
+/// The result is a dimensionless discharge coefficient; validity limits are not checked.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `d_o` or `d` is not finite or not greater than 0 (`d_o`,
@@ -369,6 +375,11 @@ pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error
 /// let c = orifice_quarter_circle_coefficient(0.1_f64, 0.05).unwrap();
 /// assert!((c - 0.8018).abs() < 1e-3);
 /// ```
+///
+/// # See also
+///
+/// - [`orifice_coefficient`]: sharp-edged orifice discharge coefficient.
+/// - [`orifice_loss_coefficient`]: convert a discharge coefficient to permanent loss.
 pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
     if d_o >= d {
@@ -391,6 +402,12 @@ pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, E
 /// `1 - beta^4` is computed without cancellation, so a beta near 1 does not cancel. Diameters in
 /// metres.
 ///
+/// # Usage
+///
+/// Recover a dimensionless discharge coefficient from a finite positive permanent
+/// loss coefficient `k` based on pipe velocity. Supply finite diameters in metres
+/// satisfying `0 < d_o < d`. Use the same velocity basis as [`orifice_loss_coefficient`].
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `d_o` or `d` is not finite or not greater than 0 (`d_o`,
@@ -404,6 +421,11 @@ pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, E
 /// let c = orifice_coefficient_from_loss(0.1_f64, 0.05, 10.0).unwrap();
 /// assert!(c > 0.0 && c < 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`orifice_loss_coefficient`]: the forward conversion from discharge to loss coefficient.
+/// - [`orifice_pressure_loss`]: permanent pressure loss for an orifice.
 pub fn orifice_coefficient_from_loss<T: Float>(d: T, d_o: T, k: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
     if d_o >= d {
