@@ -69,7 +69,7 @@ func entranceRoundedDistanceProperties[T Float](t *testing.T) {
 		k, err := EntranceDistance(T(1), gap)
 		requirePortValue(t, k, err, T(0.57), 0)
 	}
-	k, err = EntranceDistance(T(1), T(0))
+	k, err := EntranceDistance(T(1), T(0))
 	requirePortValue(t, k, err, T(1.12), 0)
 	k, err = EntranceDistance(T(1), T(0.05))
 	requirePortValue(t, k, err, T(0.57), 16)
