@@ -80,12 +80,17 @@ func TestContractionBeveledReplayF64(t *testing.T) { replayBeveled[float64](t) }
 func TestContractionBeveledReplayF32(t *testing.T) { replayBeveled[float32](t) }
 
 func TestContractionSuddenContractionRoundedContractionConicalEqualDiameters(t *testing.T) {
-	for _, rc := range []float64{0, 2.5} {
-		k, err := ContractionRounded(2.5, 2.5, rc)
+	for _, tc := range []struct {
+		fn   any
+		args []float64
+	}{
+		{ContractionSudden[float64], []float64{1, 1}},
+		{ContractionRounded[float64], []float64{2.5, 2.5, 0}},
+		{ContractionRounded[float64], []float64{2.5, 2.5, 2.5}},
+	} {
+		k, err := replayCall[float64](tc.fn, tc.args)
 		requireFittingValue(t, k, err, 0, 0)
 	}
-	k, err := ContractionSudden(1.0, 1)
-	requireFittingValue(t, k, err, 0, 0)
 	for _, fd := range []float64{0, 0.02, 1, 100} {
 		for _, a := range [][2]float64{{1, 30}, {0.4, 180}} {
 			k, err := ContractionConical(a[0], a[0], a[1], fd)
@@ -93,56 +98,40 @@ func TestContractionSuddenContractionRoundedContractionConicalEqualDiameters(t *
 		}
 	}
 }
-
 func TestContractionSuddenSharpEntranceLimit(t *testing.T) {
 	k, err := ContractionSudden(1.0, 1e-6)
 	if err != nil || !(math.Abs(k-0.5700) < 1e-5) {
 		t.Fatalf("sharp limit: %g, %v", k, err)
 	}
 }
-
-func TestContractionRoundedContractionConicalMatchSudden(t *testing.T) {
-	for _, beta := range []float64{0.2, 0.5, 0.9} {
+func TestContractionRoundedContractionConicalContractionBeveledMatchSuddenAndScale(t *testing.T) {
+	for _, beta := range []float64{0.2, 0.5, 0.8, 0.9, 1 - 0x1p-20} {
 		sudden, err := ContractionSudden(1.0, beta)
-		if err != nil {
-			t.Fatal(err)
-		}
-		rounded, err := ContractionRounded(1.0, beta, 0)
-		requireFittingValue(t, rounded, err, sudden, 16)
-		conical, err := ContractionConical(1.0, beta, 180, 0)
-		requireFittingValue(t, conical, err, sudden, 16)
-	}
-}
-
-func TestContractionBeveledZeroLengthIsSudden(t *testing.T) {
-	for _, beta := range []float64{0.2, 0.5, 0.8, 1 - 0x1p-20} {
-		sudden, err := ContractionSudden(1.0, beta)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, angle := range []float64{10, 90, 170} {
-			k, err := ContractionBeveled(1.0, beta, 0, angle)
+		requireFittingValue(t, sudden, err, sudden, 0)
+		for _, tc := range []struct {
+			fn   any
+			args []float64
+		}{
+			{ContractionRounded[float64], []float64{1, beta, 0}},
+			{ContractionConical[float64], []float64{1, beta, 180, 0}},
+			{ContractionBeveled[float64], []float64{1, beta, 0, 10}},
+			{ContractionBeveled[float64], []float64{1, beta, 0, 90}},
+			{ContractionBeveled[float64], []float64{1, beta, 0, 170}},
+		} {
+			k, err := replayCall[float64](tc.fn, tc.args)
 			requireFittingValue(t, k, err, sudden, 8)
 		}
+		one, err := ContractionBeveled(1.0, beta, 0.05*beta, 30)
+		requireFittingValue(t, one, err, one, 0)
+		two, err := ContractionBeveled(2.0, 2*beta, 0.1*beta, 30)
+		requireFittingValue(t, two, err, one, 4)
 	}
 }
-
 func TestContractionSuddenContractionBeveledFallsAsBetaRises(t *testing.T) {
 	fittingTrend(t, []float64{0.1, 0.3, 0.5, 0.7, 0.9, 0.99}, false,
 		func(b float64) (float64, error) { return ContractionSudden(1.0, b) })
 	fittingTrend(t, []float64{0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9}, false,
 		func(b float64) (float64, error) { return ContractionBeveled(1.0, b, 0.05*b, 30) })
-}
-
-func TestContractionBeveledScaleDoesNotMatter(t *testing.T) {
-	for _, beta := range []float64{0.2, 0.5, 0.8} {
-		one, err := ContractionBeveled(1.0, beta, 0.05*beta, 30)
-		if err != nil {
-			t.Fatal(err)
-		}
-		two, err := ContractionBeveled(2.0, 2*beta, 0.1*beta, 30)
-		requireFittingValue(t, two, err, one, 4)
-	}
 }
 
 func TestContractionSuddenContractionRoundedContractionConicalContractionBeveledInputs(t *testing.T) {

@@ -35,12 +35,11 @@ func contractionK[T Float](lead, om5, l1 T) T {
 	return T(lead*om5*lam*lam) + l1*l1
 }
 
-// ContractionSudden returns dimensionless K referred to velocity in d2.
-// For b = d2/d1, m = 0.215*(1-b^2)+0.785*(1-b^5), l1 = 0.622*m,
-// K = 0.0696*(1-b^5)*(1+l1)^2+l1^2. Powers use cancellation-safe differences.
-// Diameters use one length unit. InvalidInputError checks d2 then d1 for finite,
-// positive values, then requires d2 <= d1. NoValueError indicates a nonfinite
-// result. Equal diameters give zero; correlation validity is not checked.
+// ContractionSudden returns dimensionless outlet-velocity K. With b = d2/d1,
+// m = 0.215*(1-b^2)+0.785*(1-b^5), l1 = 0.622*m,
+// K = 0.0696*(1-b^5)*(1+l1)^2+l1^2, using cancellation-safe differences.
+// Diameters share a unit. InvalidInputError checks finite positive d2, then d1,
+// then d2 <= d1. NoValueError means a nonfinite result.
 func ContractionSudden[T Float](d1 T, d2 T) (T, error) {
 	r, err := checkedContractionRatio(d1, d2)
 	if err != nil {
@@ -51,13 +50,12 @@ func ContractionSudden[T Float](d1 T, d2 T) (T, error) {
 	return value(contractionK(T(0.0696), om5, l1))
 }
 
-// ContractionRounded returns dimensionless K referred to velocity in d2.
-// With b = d2/d1, r = rc/d2, q = (1-r)/(1+sqrt(r)), s = 0.30*q+0.70*(1-r),
+// ContractionRounded returns dimensionless outlet-velocity K. With b = d2/d1,
+// r = rc/d2, q = (1-r)/(1+sqrt(r)), s = 0.30*q+0.70*(1-r),
 // m = 0.215*(1-b^2)+0.785*(1-b^5), l1 = 0.622*s^4*m, w = (1-b)+b*q,
-// K = 0.0696*(1-0.569*r)*w*(1-b^5)*(1+l1)^2+l1^2.
-// Lengths use one unit. InvalidInputError checks d2 then d1 as in
-// ContractionSudden, then requires finite rc in [0, d2]. NoValueError indicates
-// a nonfinite result. Correlation validity is not checked.
+// K = 0.0696*(1-0.569*r)*w*(1-b^5)*(1+l1)^2+l1^2. Lengths share a unit.
+// InvalidInputError checks diameters as ContractionSudden, then finite rc in [0,d2].
+// NoValueError means a nonfinite result.
 func ContractionRounded[T Float](d1 T, d2 T, rc T) (T, error) {
 	r, err := checkedContractionRatio(d1, d2)
 	if err != nil {
@@ -82,14 +80,12 @@ func ContractionRounded[T Float](d1 T, d2 T, rc T) (T, error) {
 	return value(contractionK(lead, om5, l1))
 }
 
-// ContractionConical returns dimensionless K referred to velocity in d2.
-// With b = d2/d1, h = angle*pi/360, m = 0.215*(1-b^2)+0.785*(1-b^5),
-// l1 = 0.622*(angle/180)^0.8*m,
+// ContractionConical returns dimensionless outlet-velocity K. With b = d2/d1,
+// h = angle*pi/360, m = 0.215*(1-b^2)+0.785*(1-b^5), l1 = 0.622*(angle/180)^0.8*m,
 // K = 0.0696*sin(h)*(1-b^5)*(1+l1)^2+l1^2+fd*(1-b^4)/(8*sin(h)).
-// Diameters use one unit, full cone angle uses degrees, and fd is the Darcy factor.
-// InvalidInputError checks d2 then d1 as in ContractionSudden, then finite
-// angle in (0, 180], then finite nonnegative fd. NoValueError indicates a
-// nonfinite result. Correlation validity is not checked.
+// Diameters share a unit; full angle uses degrees; fd is the Darcy factor.
+// InvalidInputError checks diameters as ContractionSudden, then finite angle in
+// (0,180], then finite fd >= 0. NoValueError means a nonfinite result.
 func ContractionConical[T Float](d1 T, d2 T, angle T, fd T) (T, error) {
 	r, err := checkedContractionRatio(d1, d2)
 	if err != nil {
@@ -108,14 +104,13 @@ func ContractionConical[T Float](d1 T, d2 T, angle T, fd T) (T, error) {
 	return value(contractionK(T(0.0696)*sh, om5, l1) + friction)
 }
 
-// ContractionBeveled returns dimensionless K referred to velocity in d2.
-// With b = d2/d1, h = angle*pi/360, cb = (l/d2)*2*b*tan(h)/(1-b),
-// m = 0.215*(1-b^2)+0.785*(1-b^5), l1 = 0.622*(1+cb*((angle/180)^0.8-1))*m,
+// ContractionBeveled returns dimensionless outlet-velocity K. With b = d2/d1,
+// h = angle*pi/360, cb = (l/d2)*2*b*tan(h)/(1-b), m = 0.215*(1-b^2)+0.785*(1-b^5),
+// l1 = 0.622*(1+cb*((angle/180)^0.8-1))*m,
 // K = 0.0696*(1+cb*(sin(h)-1))*(1-b^5)*(1+l1)^2+l1^2.
-// Lengths use one unit and full angle uses degrees. InvalidInputError checks
-// d2 then d1 as in ContractionSudden, then requires d2 < d1, finite l >= 0,
-// and finite angle in (0, 180). NoValueError indicates a nonfinite result.
-// Correlation validity and large cb are not checked; l = 0 is a sudden contraction.
+// Lengths share a unit; full angle uses degrees. InvalidInputError checks diameters
+// as ContractionSudden, then d2 < d1, finite l >= 0, finite angle in (0,180).
+// NoValueError means a nonfinite result; large cb and validity are not checked.
 func ContractionBeveled[T Float](d1 T, d2 T, l T, angle T) (T, error) {
 	r, err := checkedContractionRatio(d1, d2)
 	if err != nil {
