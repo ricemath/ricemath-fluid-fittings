@@ -100,3 +100,12 @@
 | `tools/lint/` | Lint standard v1 |
 | `spec/` | One spec per module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+- Each C function that can fail takes `detail: *mut RmFluidfittingsErrorDetail` as its last argument; null is allowed and means no details.
+- `rm_fluidfittings_error_kind`, `_error_kind_name` and `_version` cannot fail and do not take it.
+- A fault is a small `Fault`, never the detail struct; `finish` is the only code that writes the struct, once, as the last action.
+- Order: null checks, core call, output on success, `detail`, return. Success writes an all-zero struct.
+- The code gives the C argument position; `field` gives the core name of the argument.
+- The library stores no error between calls: no `thread_local`, no `static mut`, no lock.
