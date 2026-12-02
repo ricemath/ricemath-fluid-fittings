@@ -15,16 +15,15 @@ func diffuserRatio[T Float](d1, d2 T) (contractionRatio[T], error) {
 	return contractionRatio[T]{beta: d1 / d2, oneMinus: (d2 - d1) / d2}, nil
 }
 
-// DiffuserConical returns dimensionless inlet-velocity K for a conical expansion.
-// Lengths share a unit; angle is the full cone angle in degrees; fd is the Darcy factor.
+// DiffuserConical returns dimensionless inlet-velocity K; lengths share a unit,
+// angle is the full cone angle in degrees, and fd is the Darcy factor.
 // With b=d1/d2, e=(1-b^2)^2, h=angle*pi/360, fr=fd*(1-b^4)/(8*sin(h)):
-// angle <= 20: K=8.30*tan(h)^1.75*e+fr;
-// angle <= 60: K=g*e+fr, g=1.366*sqrt(sin((angle-15)*pi/90))-0.170,
-// subtracting 3.28*(0.0625-b^4)*sqrt((angle-20)/40) from g when b<0.5.
-// Above 60: K=g*e, g=1.205-0.20*sqrt((angle-60)/120) for b>=0.5;
+// angle<=20: K=8.30*tan(h)^1.75*e+fr; angle<=60: K=g*e+fr,
+// g=1.366*sqrt(sin((angle-15)*pi/90))-0.170, minus 3.28*(0.0625-b^4)*sqrt((angle-20)/40) if b<0.5.
+// Above 60: K=g*e; g=1.205-0.20*sqrt((angle-60)/120) if b>=0.5,
 // otherwise g=1.205-3.28*(0.0625-b^4)-12.8*b^6*sqrt((angle-60)/120).
-// InvalidInputError checks finite positive d1, d2, d1<=d2, angle in (0,180],
-// then finite fd>=0. NoValueError means a nonfinite result.
+// InvalidInputError checks finite positive d1, d2, d1<=d2, angle in (0,180], then finite fd>=0.
+// NoValueError means a nonfinite result.
 func DiffuserConical[T Float](d1 T, d2 T, angle T, fd T) (T, error) {
 	r, err := diffuserRatio(d1, d2)
 	if err != nil {
