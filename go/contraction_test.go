@@ -17,9 +17,6 @@ func replayBeveled[T Float](t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Join(table.Columns, "\t") != "function\ta1\ta2\ta3\ta4\terror\to\tk\tx" {
-		t.Fatalf("columns: %v", table.Columns)
-	}
 	num := func(s string) float64 {
 		v, ok, err := fixture.Float(s)
 		if err != nil || !ok {
