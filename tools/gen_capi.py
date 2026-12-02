@@ -40,7 +40,7 @@ def declaration(name: str, rust: str) -> str:
     """Map a Rust field or parameter, including the two fixed character arrays."""
     if array := re.fullmatch(r"\[c_char; (32|128)\]", rust):
         return f"char {name}[{array[1]}]"
-    ctype = TYPES[rust] if not rust.startswith("*mut f") else TYPES[rust[5:]] + " *"
+    ctype = TYPES[rust] if not rust.startswith("*mut ") else TYPES[rust[5:]] + " *"
     return ctype + ("" if ctype.endswith("*") else " ") + name
 
 
@@ -67,7 +67,8 @@ def exports(source: str) -> list[str]:
             if name.startswith("$"):
                 continue
             params = [declaration(*a.strip().split(": ", 1)) for a in args.split(",") if a]
-            lines += [f"/* Fixed functions: {name.removeprefix('rm_fluidfittings_')}. */",
+            doc = source[:offset].rsplit("/// ", maxsplit=1)[-1].splitlines()[0]
+            lines += [f"/* Fixed functions: {doc} */",
                       f"{TYPES[result.strip()]} {name}({', '.join(params) or 'void'});"]
             continue
         shape, doc, tail = match.groups()

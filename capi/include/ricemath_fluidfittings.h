@@ -149,11 +149,11 @@ int32_t rm_fluidfittings_mass_flow_f32(int32_t meter, float d, float d_o, float 
 /* flow: Pressure difference of a meter from the mass flow; Pa. `meter` is 0 to 5 (`RM_FLUIDFITTINGS_METER_*`). */
 int32_t rm_fluidfittings_differential_pressure(int32_t meter, double d, double d_o, double qm, double rho, double mu, double epsilon, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_differential_pressure_f32(int32_t meter, float d, float d_o, float qm, float rho, float mu, float epsilon, float *out, rm_fluidfittings_error_detail *detail);
-/* Fixed functions: error_kind. */
+/* Fixed functions: The kind of a status code (`code & 255`). */
 int32_t rm_fluidfittings_error_kind(int32_t code);
-/* Fixed functions: error_kind_name. */
+/* Fixed functions: The name of the kind of a status code, as a static C string. */
 const char * rm_fluidfittings_error_kind_name(int32_t code);
-/* Fixed functions: version. */
+/* Fixed functions: The version of the core crate, as a static C string. */
 const char * rm_fluidfittings_version(void);
 #ifdef __cplusplus
 }
