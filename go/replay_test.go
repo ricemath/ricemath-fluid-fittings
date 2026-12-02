@@ -10,7 +10,6 @@ import (
 )
 
 type replaySink interface {
-	Helper()
 	Fatalf(string, ...any)
 	Errorf(string, ...any)
 }
@@ -33,7 +32,6 @@ func fileOf[T Float]() string {
 }
 
 func rows[T Float](t replaySink) []fixtureRow {
-	t.Helper()
 	table, err := fixture.Read("../tests/fixtures/" + fileOf[T]())
 	if err != nil {
 		t.Fatalf("fixture: %v", err)
@@ -109,7 +107,6 @@ func errorMatches(want string, err error) bool {
 // Zero scale requires exact equality. NaN fails every bound comparison.
 // Numeric arguments omit absent fields and preserve signature order; codes use meter/taps.
 func replay[T Float](t replaySink, function string, f any) replayReport {
-	t.Helper()
 	report := replayReport{}
 	failures := make([]string, 0)
 	last := make(map[string][2]float64)
