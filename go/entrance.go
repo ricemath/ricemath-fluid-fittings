@@ -2,10 +2,10 @@ package fluidfittings
 
 import "math"
 
-// EntranceSharp returns dimensionless pipe-velocity K=0.57 for a sharp entrance.
+// EntranceSharp returns dimensionless pipe-velocity K=0.57; there are no inputs or errors.
 func EntranceSharp[T Float]() T { return T(0.57) }
 
-// ExitNormal returns dimensionless pipe-velocity K=1 for discharge into a reservoir.
+// ExitNormal returns dimensionless reservoir-discharge K=1; there are no inputs or errors.
 func ExitNormal[T Float]() T { return T(1) }
 
 // EntranceRounded returns dimensionless pipe-velocity K for a rounded entrance.
