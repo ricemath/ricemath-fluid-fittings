@@ -21,6 +21,18 @@ mod tests {
         reason: [0; 128],
     };
 
+    const JUNK: Detail = Detail {
+        code: -7,
+        set: u32::MAX,
+        expected: 11,
+        found: 12,
+        index: 13,
+        expected_value: 14.0,
+        found_value: 15.0,
+        field: [1; 32],
+        reason: [2; 128],
+    };
+
     trait Bits: Float {
         fn bits(self) -> u64;
     }
@@ -76,19 +88,32 @@ mod tests {
         result: Result<T, Error>,
         mut call: impl FnMut(*mut T, *mut Detail) -> i32,
     ) -> (bool, Vec<String>) {
+        if row.error == "null-out" {
+            let expected_code = 4 + 256 * (i32::try_from(names.len()).unwrap() + 1);
+            let mut expected = ZERO;
+            expected.code = expected_code;
+            for (dst, byte) in expected.field.iter_mut().zip(b"out") {
+                *dst = core::ffi::c_char::from_ne_bytes([*byte]);
+            }
+            for (dst, byte) in expected.reason.iter_mut().zip(b"the pointer is null") {
+                *dst = core::ffi::c_char::from_ne_bytes([*byte]);
+            }
+            let mut detail = JUNK;
+            assert_eq!(call(ptr::null_mut(), &raw mut detail), expected_code);
+            assert_eq!(detail, expected, "{row:?}");
+            assert_eq!(call(ptr::null_mut(), ptr::null_mut()), expected_code);
+            return (true, Vec::new());
+        }
+        if let Some(name) = row.error.strip_prefix("check:") {
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name: actual, .. })
+                if actual == name),
+                "{row:?}: core result {result:?}"
+            );
+        }
         let marker = T::from_f64(-12345.0);
         let mut out = marker;
-        let mut detail = Detail {
-            code: -7,
-            set: u32::MAX,
-            expected: 11,
-            found: 12,
-            index: 13,
-            expected_value: 14.0,
-            found_value: 15.0,
-            field: [1; 32],
-            reason: [2; 128],
-        };
+        let mut detail = JUNK;
         let status = call(&raw mut out, &raw mut detail);
         let (expected_code, expected_out, expected_detail) = match result {
             Ok(value) => (0, value, ZERO),
@@ -112,7 +137,11 @@ mod tests {
         if detail != expected_detail {
             failures.push(format!("detail {detail:?}, expected {expected_detail:?}"));
         }
-        if let Some(name) = row.error.strip_prefix("InvalidInput:") {
+        if let Some(name) = row
+            .error
+            .strip_prefix("InvalidInput:")
+            .or_else(|| row.error.strip_prefix("check:"))
+        {
             let position = names.iter().position(|&n| n == name).unwrap();
             let positional_code = 1 + 256 * (i32::try_from(position).unwrap() + 1);
             if status != positional_code {
@@ -167,6 +196,9 @@ mod tests {
     };
     ($( $mode:ident $module:ident::$name:ident, $c64:ident, $c32:ident, ($($arg:ident),*); )*) => {
         const FUNCTIONS: &[&str] = &[$(stringify!($name)),*];
+        const ARGUMENTS: &[(&str, &[&str])] = &[
+            $((stringify!($name), &[$(stringify!($arg)),*])),*
+        ];
         table!(@dispatch replay_f64, f64, $($mode $module::$name, $c64, ($($arg),*);)*);
         table!(@dispatch replay_f32, f32, $($mode $module::$name, $c32, ($($arg),*);)*);
     };
@@ -225,6 +257,57 @@ table! {
     }
 
     type Replay = fn(&Row<'_>) -> (bool, Vec<String>);
+
+    #[test]
+    fn input_checks_through_c_exports() {
+        let started = Instant::now();
+        let files: [(&str, Replay); 2] = [
+            (include_str!("../../tests/fixtures/values.tsv"), replay_f64),
+            (
+                include_str!("../../tests/fixtures/values_f32.tsv"),
+                replay_f32,
+            ),
+        ];
+        let mut total = 0;
+        for (text, replay) in files {
+            let mut count = 0;
+            for &(function, names) in ARGUMENTS {
+                let checks: Vec<_> = names.iter().map(|name| format!("check:{name}")).collect();
+                let mut row = rows(text)
+                    .find(|r| r.function == function && r.error == "-")
+                    .unwrap();
+                assert_eq!(row.args.len(), names.len());
+                for (j, &name) in names.iter().enumerate() {
+                    let original = row.args[j];
+                    let bad_values = match name {
+                        "taps" => [-1.0, 3.0, 99.0],
+                        "meter" => [-1.0, 6.0, 99.0],
+                        _ => [f64::NAN, f64::INFINITY, f64::NEG_INFINITY],
+                    };
+                    for value in bad_values {
+                        row.args[j] = value;
+                        row.error = &checks[j];
+                        let (is_error, failures) = replay(&row);
+                        assert!(is_error && failures.is_empty(), "{row:?}: {failures:?}");
+                        count += 1;
+                    }
+                    row.args[j] = original;
+                    row.error = "-";
+                }
+                row.error = "null-out";
+                assert_eq!(replay(&row).1, Vec::<String>::new());
+                count += 1;
+            }
+            println!("input checks: {count} cases");
+            assert_eq!(count, 302, "input cases per type from the first run");
+            total += count;
+        }
+        assert_eq!(total, 604, "input cases across both types");
+        println!(
+            "input checks: {total} cases in {:.6} s",
+            started.elapsed().as_secs_f64()
+        );
+    }
 
     #[test]
     fn replay_values_through_c_exports() {
