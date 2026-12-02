@@ -64,23 +64,144 @@ fn call<T>(f: impl FnOnce() -> Result<T, Error>) -> Result<Result<T, Error>, ()>
     Ok(f())
 }
 
+/// Bit of `set`: `expected` is valid.
+pub const RM_FLUIDFITTINGS_DETAIL_EXPECTED: u32 = 1;
+/// Bit of `set`: `found` is valid.
+pub const RM_FLUIDFITTINGS_DETAIL_FOUND: u32 = 2;
+/// Bit of `set`: `index` is valid.
+pub const RM_FLUIDFITTINGS_DETAIL_INDEX: u32 = 4;
+/// Bit of `set`: `expected_value` is valid.
+pub const RM_FLUIDFITTINGS_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// Bit of `set`: `found_value` is valid.
+pub const RM_FLUIDFITTINGS_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// The caller-owned detail of one failed call. The library keeps no copy.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmFluidfittingsErrorDetail {
+    /// The status code, as returned by the function.
+    pub code: i32,
+    /// The bits of the numbers that are valid (`RM_FLUIDFITTINGS_DETAIL_*`).
+    pub set: u32,
+    /// An expected count or size; valid if its bit is set, else 0.
+    pub expected: u64,
+    /// A found count or size; valid if its bit is set, else 0.
+    pub found: u64,
+    /// A position; valid if its bit is set, else 0.
+    pub index: u64,
+    /// An expected value; valid if its bit is set, else 0.
+    pub expected_value: f64,
+    /// A found value; valid if its bit is set, else 0.
+    pub found_value: f64,
+    /// The core name of the argument, UTF-8, 0 at the end; empty if none.
+    pub field: [c_char; 32],
+    /// The reason, UTF-8, 0 at the end; empty if none.
+    pub reason: [c_char; 128],
+}
+
+const ZERO_DETAIL: RmFluidfittingsErrorDetail = RmFluidfittingsErrorDetail {
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.0,
+    found_value: 0.0,
+    field: [0; 32],
+    reason: [0; 128],
+};
+
+/// A small error value: the code, the core name of the argument and the reason.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+/// The fault of a core error. Its code is `error_code(e, inputs)`.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+
+fn copy_text(dst: &mut [c_char], text: &str) {
+    let mut end = text.len().min(dst.len().saturating_sub(1));
+    while !text.is_char_boundary(end) {
+        end = end.saturating_sub(1);
+    }
+    let bytes = text.as_bytes().get(..end).unwrap_or_default();
+    for (d, b) in dst.iter_mut().zip(bytes) {
+        *d = c_char::from_ne_bytes([*b]);
+    }
+}
+
+impl Fault {
+    /// The detail struct of this fault: all zero except the code and the two texts.
+    #[must_use]
+    pub fn detail(&self) -> RmFluidfittingsErrorDetail {
+        let mut d = ZERO_DETAIL;
+        d.code = self.code;
+        copy_text(&mut d.field, self.field);
+        copy_text(&mut d.reason, self.reason);
+        d
+    }
+}
+
+/// Writes the detail once (if `detail` is not null) and returns the code.
+fn finish(result: Result<(), Fault>, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
+    let (code, d) = match result {
+        Ok(()) => (RM_FLUIDFITTINGS_OK, ZERO_DETAIL),
+        Err(f) => (f.code, f.detail()),
+    };
+    if !detail.is_null() {
+        // SAFETY: `detail` is not null and the caller promises it is aligned and writable.
+        unsafe { detail.write(d) };
+    }
+    code
+}
+
 /// Shared body of every exported function.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one value.
-unsafe fn run<T>(out: *mut T, names: &[&str], f: impl FnOnce() -> Result<T, Error>) -> i32 {
-    if out.is_null() {
-        return with_position(RM_FLUIDFITTINGS_NULL_POINTER, Some(names.len()));
-    }
-    match call(f) {
-        Err(()) => RM_FLUIDFITTINGS_PANIC,
-        Ok(Err(e)) => error_code(&e, names),
-        Ok(Ok(v)) => {
-            // SAFETY: `out` is not null and the caller promises it is aligned and writable.
-            unsafe { out.write(v) };
-            RM_FLUIDFITTINGS_OK
+/// `out` and `detail` must each be null or aligned and writable for one value.
+unsafe fn run<T>(
+    out: *mut T,
+    names: &[&str],
+    detail: *mut RmFluidfittingsErrorDetail,
+    f: impl FnOnce() -> Result<T, Error>,
+) -> i32 {
+    let result = if out.is_null() {
+        Err(Fault {
+            code: with_position(RM_FLUIDFITTINGS_NULL_POINTER, Some(names.len())),
+            field: "out",
+            reason: "the pointer is null",
+        })
+    } else {
+        match call(f) {
+            Err(()) => Err(Fault {
+                code: RM_FLUIDFITTINGS_PANIC,
+                field: "",
+                reason: "the library had an internal error",
+            }),
+            Ok(Err(e)) => Err(fault_of(&e, names)),
+            Ok(Ok(v)) => {
+                // SAFETY: `out` is not null and the caller promises it is aligned and writable.
+                unsafe { out.write(v) };
+                Ok(())
+            }
         }
-    }
+    };
+    finish(result, detail)
 }
 
 macro_rules! export {
@@ -88,11 +209,14 @@ macro_rules! export {
         #[doc = $doc]
         ///
         /// # Safety
-        /// `out` must be null or aligned and writable for one value.
+        /// `out` must be null or aligned and writable for one value. `detail` is null, or
+        /// aligned and valid for a write of one struct, and it does not overlap another
+        /// argument. The library does not check overlap. A thread or task uses its own struct
+        /// for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($a: $t,)+ out: *mut $t) -> i32 {
-            // SAFETY: the contract of `out` is the contract of this function.
-            unsafe { run(out, &[$(stringify!($a)),+], || $path($($a),+)) }
+        pub unsafe extern "C" fn $name($($a: $t,)+ out: *mut $t, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
+            // SAFETY: the contract of `out` and `detail` is the contract of this function.
+            unsafe { run(out, &[$(stringify!($a)),+], detail, || $path($($a),+)) }
         }
     };
 }
@@ -192,7 +316,7 @@ mod tests {
                 fn f64_bits() {
                     let mut out: f64 = 12345.0;
                     // SAFETY: `out` is valid for one write, as the callee requires.
-                    let st = unsafe { $f($($x,)+ &mut out) };
+                    let st = unsafe { $f($($x,)+ &mut out, core::ptr::null_mut()) };
                     assert_eq!(st, 0);
                     assert_eq!(out.to_bits(), $($core)::+::<f64>($($x),+).unwrap().to_bits());
                 }
@@ -200,7 +324,7 @@ mod tests {
                 fn f32_bits() {
                     let mut out: f32 = 12345.0;
                     // SAFETY: `out` is valid for one write, as the callee requires.
-                    let st = unsafe { $f32($($x,)+ &mut out) };
+                    let st = unsafe { $f32($($x,)+ &mut out, core::ptr::null_mut()) };
                     assert_eq!(st, 0);
                     assert_eq!(out.to_bits(), $($core)::+::<f32>($($x),+).unwrap().to_bits());
                 }
