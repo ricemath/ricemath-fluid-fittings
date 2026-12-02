@@ -74,7 +74,7 @@ func TestFixtureTables(t *testing.T) {
 			if len(table.Rows) != count {
 				t.Fatalf("rows: got %d, want %d", len(table.Rows), count)
 			}
-			data, err := os.ReadFile(path) //nolint:gosec // Paths are the two repository fixture tables above.
+			data, err := os.ReadFile(filepath.Clean(path))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -101,7 +101,7 @@ func TestFixtureTables(t *testing.T) {
 
 func TestFixtureReadErrors(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "table.tsv")
-	for _, text := range []string{"a\tb\n1\n", "a\tb\n1\t2\t3\n", "# comment\n"} {
+	for _, text := range []string{"", "a\tb\n1\n", "a\tb\n1\t2\t3\n", "a\tb\n\n", "# comment\n"} {
 		if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
 			t.Fatal(err)
 		}
