@@ -18,8 +18,8 @@ func replayOrifices[T Float](t *testing.T) {
 		loss[2], coefficient[2] = 60, 20
 	}
 	for _, tc := range []struct {
-		name string
-		fn any
+		name   string
+		fn     any
 		counts [3]int
 	}{
 		{"orifice_coefficient", func(a []T) (T, error) {
@@ -188,7 +188,7 @@ func TestOrificeCoefficientSmallPipeSwitch(t *testing.T) {
 
 func TestOrificeCoefficientRejectedInputsAndOrder(t *testing.T) {
 	for _, tc := range []struct {
-		a [3]float64
+		a    [3]float64
 		name string
 	}{
 		{[3]float64{0.1, 0.1, 1e5}, "d_o"},
