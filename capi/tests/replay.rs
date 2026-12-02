@@ -22,15 +22,15 @@ mod tests {
     };
 
     const JUNK: Detail = Detail {
-            code: -7,
-            set: u32::MAX,
-            expected: 11,
-            found: 12,
-            index: 13,
-            expected_value: 14.0,
-            found_value: 15.0,
-            field: [1; 32],
-            reason: [2; 128],
+        code: -7,
+        set: u32::MAX,
+        expected: 11,
+        found: 12,
+        index: 13,
+        expected_value: 14.0,
+        found_value: 15.0,
+        field: [1; 32],
+        reason: [2; 128],
     };
 
     trait Bits: Float {
@@ -105,8 +105,11 @@ mod tests {
             return (true, Vec::new());
         }
         if let Some(name) = row.error.strip_prefix("check:") {
-            assert!(matches!(result, Err(Error::InvalidInput { name: actual, .. })
-                if actual == name), "{row:?}: core result {result:?}");
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name: actual, .. })
+                if actual == name),
+                "{row:?}: core result {result:?}"
+            );
         }
         let marker = T::from_f64(-12345.0);
         let mut out = marker;
@@ -134,8 +137,11 @@ mod tests {
         if detail != expected_detail {
             failures.push(format!("detail {detail:?}, expected {expected_detail:?}"));
         }
-        if let Some(name) = row.error.strip_prefix("InvalidInput:")
-            .or_else(|| row.error.strip_prefix("check:")) {
+        if let Some(name) = row
+            .error
+            .strip_prefix("InvalidInput:")
+            .or_else(|| row.error.strip_prefix("check:"))
+        {
             let position = names.iter().position(|&n| n == name).unwrap();
             let positional_code = 1 + 256 * (i32::try_from(position).unwrap() + 1);
             if status != positional_code {
@@ -257,13 +263,18 @@ table! {
         let started = Instant::now();
         let files: [(&str, Replay); 2] = [
             (include_str!("../../tests/fixtures/values.tsv"), replay_f64),
-            (include_str!("../../tests/fixtures/values_f32.tsv"), replay_f32),
+            (
+                include_str!("../../tests/fixtures/values_f32.tsv"),
+                replay_f32,
+            ),
         ];
         let mut total = 0;
         for (text, replay) in files {
             let mut count = 0;
             for &(function, names) in ARGUMENTS {
-                let mut row = rows(text).find(|r| r.function == function && r.error == "-")
+                let checks: Vec<_> = names.iter().map(|name| format!("check:{name}")).collect();
+                let mut row = rows(text)
+                    .find(|r| r.function == function && r.error == "-")
                     .unwrap();
                 assert_eq!(row.args.len(), names.len());
                 for (j, &name) in names.iter().enumerate() {
@@ -273,10 +284,9 @@ table! {
                         "meter" => [-1.0, 6.0, 99.0],
                         _ => [f64::NAN, f64::INFINITY, f64::NEG_INFINITY],
                     };
-                    let error = format!("check:{name}");
                     for value in bad_values {
                         row.args[j] = value;
-                        row.error = &error;
+                        row.error = &checks[j];
                         let (is_error, failures) = replay(&row);
                         assert!(is_error && failures.is_empty(), "{row:?}: {failures:?}");
                         count += 1;
@@ -291,7 +301,10 @@ table! {
             println!("input checks: {count} cases");
             total += count;
         }
-        println!("input checks: {total} cases in {:.6} s", started.elapsed().as_secs_f64());
+        println!(
+            "input checks: {total} cases in {:.6} s",
+            started.elapsed().as_secs_f64()
+        );
     }
 
     #[test]
