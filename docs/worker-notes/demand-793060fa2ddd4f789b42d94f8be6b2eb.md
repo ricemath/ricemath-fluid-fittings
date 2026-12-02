@@ -12,3 +12,5 @@ Added gate steps take 12.01 s including the first embedded-target build; absent-
 The embedded no_std static library builds successfully. Implementation is 397 lines; only the mandatory worker record takes total additions over 400. No existing gate step or protected source was changed.
 Full gate passed in 94.37 seconds, ending GATE GREEN, including ASan/UBSan, strict C lint, 82 C checks, workspace tests, documentation, and embedded no_std builds. Final generator doc/format refinement now receives a complete repeat gate.
 Diff against the initial head has only the four task files plus this mandatory record; tools/gate.sh has 20 added lines and zero removed lines.
+Final measurement: added gate steps take 1.24 seconds with warm artifacts; smoke remains 82 checks. Required negative checks and skip simulations passed.
+COMPLETE: final full gate exited 0 in 24.36 seconds and ended GATE GREEN; header freshness and diff whitespace checks passed. All implementation and checks are complete; launcher handles commits.
