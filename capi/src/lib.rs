@@ -116,87 +116,26 @@ macro_rules! f3 {
     };
 }
 
-f1!(
-    "Kv from Cv; m^3/h.",
-    rm_fluidfittings_cv_to_kv,
-    rm_fluidfittings_cv_to_kv_f32,
-    ricemath_fluid_fittings::valve::cv_to_kv,
-    cv
-);
-f1!(
-    "Cv from Kv; US gal/min.",
-    rm_fluidfittings_kv_to_cv,
-    rm_fluidfittings_kv_to_cv_f32,
-    ricemath_fluid_fittings::valve::kv_to_cv,
-    kv
-);
-f2!(
-    "Kv from K and the pipe diameter; m^3/h.",
-    rm_fluidfittings_k_to_kv,
-    rm_fluidfittings_k_to_kv_f32,
-    ricemath_fluid_fittings::valve::k_to_kv,
-    k,
-    d
-);
-f2!(
-    "K from Kv and the pipe diameter; dimensionless K.",
-    rm_fluidfittings_kv_to_k,
-    rm_fluidfittings_kv_to_k_f32,
-    ricemath_fluid_fittings::valve::kv_to_k,
-    kv,
-    d
-);
-f2!(
-    "Cv from K and the pipe diameter; US gal/min.",
-    rm_fluidfittings_k_to_cv,
-    rm_fluidfittings_k_to_cv_f32,
-    ricemath_fluid_fittings::valve::k_to_cv,
-    k,
-    d
-);
-f2!(
-    "K from Cv and the pipe diameter; dimensionless K.",
-    rm_fluidfittings_cv_to_k,
-    rm_fluidfittings_cv_to_k_f32,
-    ricemath_fluid_fittings::valve::cv_to_k,
-    cv,
-    d
-);
-f3!(
-    "K on a new diameter basis; dimensionless K.",
-    rm_fluidfittings_change_k_basis,
-    rm_fluidfittings_change_k_basis_f32,
-    ricemath_fluid_fittings::basis::change_k_basis,
-    k1,
-    d1,
-    d2
-);
-f3!(
-    "Pressure drop from K, density and velocity; Pa.",
-    rm_fluidfittings_pressure_drop,
-    rm_fluidfittings_pressure_drop_f32,
-    ricemath_fluid_fittings::basis::pressure_drop,
-    k,
-    rho,
-    v
-);
-f3!(
-    "K from pressure drop, density and velocity; dimensionless K.",
-    rm_fluidfittings_k_from_pressure_drop,
-    rm_fluidfittings_k_from_pressure_drop_f32,
-    ricemath_fluid_fittings::basis::k_from_pressure_drop,
-    dp,
-    rho,
-    v
-);
-f2!(
-    "K of a sudden expansion from inlet and outlet diameters; dimensionless K.",
-    rm_fluidfittings_expansion_sudden,
-    rm_fluidfittings_expansion_sudden_f32,
-    ricemath_fluid_fittings::expansion::expansion_sudden,
-    d1,
-    d2
-);
+#[rustfmt::skip]
+f1!("Kv from Cv; m^3/h.", rm_fluidfittings_cv_to_kv, rm_fluidfittings_cv_to_kv_f32, ricemath_fluid_fittings::valve::cv_to_kv, cv);
+#[rustfmt::skip]
+f1!("Cv from Kv; US gal/min.", rm_fluidfittings_kv_to_cv, rm_fluidfittings_kv_to_cv_f32, ricemath_fluid_fittings::valve::kv_to_cv, kv);
+#[rustfmt::skip]
+f2!("Kv from K and the pipe diameter; m^3/h.", rm_fluidfittings_k_to_kv, rm_fluidfittings_k_to_kv_f32, ricemath_fluid_fittings::valve::k_to_kv, k, d);
+#[rustfmt::skip]
+f2!("K from Kv and the pipe diameter; dimensionless K.", rm_fluidfittings_kv_to_k, rm_fluidfittings_kv_to_k_f32, ricemath_fluid_fittings::valve::kv_to_k, kv, d);
+#[rustfmt::skip]
+f2!("Cv from K and the pipe diameter; US gal/min.", rm_fluidfittings_k_to_cv, rm_fluidfittings_k_to_cv_f32, ricemath_fluid_fittings::valve::k_to_cv, k, d);
+#[rustfmt::skip]
+f2!("K from Cv and the pipe diameter; dimensionless K.", rm_fluidfittings_cv_to_k, rm_fluidfittings_cv_to_k_f32, ricemath_fluid_fittings::valve::cv_to_k, cv, d);
+#[rustfmt::skip]
+f3!("K on a new diameter basis; dimensionless K.", rm_fluidfittings_change_k_basis, rm_fluidfittings_change_k_basis_f32, ricemath_fluid_fittings::basis::change_k_basis, k1, d1, d2);
+#[rustfmt::skip]
+f3!("Pressure drop from K, density and velocity; Pa.", rm_fluidfittings_pressure_drop, rm_fluidfittings_pressure_drop_f32, ricemath_fluid_fittings::basis::pressure_drop, k, rho, v);
+#[rustfmt::skip]
+f3!("K from pressure drop, density and velocity; dimensionless K.", rm_fluidfittings_k_from_pressure_drop, rm_fluidfittings_k_from_pressure_drop_f32, ricemath_fluid_fittings::basis::k_from_pressure_drop, dp, rho, v);
+#[rustfmt::skip]
+f2!("K of a sudden expansion from inlet and outlet diameters; dimensionless K.", rm_fluidfittings_expansion_sudden, rm_fluidfittings_expansion_sudden_f32, ricemath_fluid_fittings::expansion::expansion_sudden, d1, d2);
 
 /// The kind of a status code (`code & 255`).
 #[unsafe(no_mangle)]
