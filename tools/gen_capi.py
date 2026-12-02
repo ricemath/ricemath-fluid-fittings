@@ -69,7 +69,7 @@ def exports(source: str) -> list[str]:
             params = [declaration(*a.strip().split(": ", 1)) for a in args.split(",") if a]
             doc = source[:offset].rsplit("/// ", maxsplit=1)[-1].splitlines()[0]
             lines += [f"/* Fixed functions: {doc} */",
-                      f"{TYPES[result.strip()]} {name}({', '.join(params) or 'void'});"]
+                      f"{declaration(name, result.strip())}({', '.join(params) or 'void'});"]
             continue
         shape, doc, tail = match.groups()
         parts = [part.strip() for part in tail.split(",")]

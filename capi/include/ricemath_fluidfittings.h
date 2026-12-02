@@ -152,9 +152,9 @@ int32_t rm_fluidfittings_differential_pressure_f32(int32_t meter, float d, float
 /* Fixed functions: The kind of a status code (`code & 255`). */
 int32_t rm_fluidfittings_error_kind(int32_t code);
 /* Fixed functions: The name of the kind of a status code, as a static C string. */
-const char * rm_fluidfittings_error_kind_name(int32_t code);
+const char *rm_fluidfittings_error_kind_name(int32_t code);
 /* Fixed functions: The version of the core crate, as a static C string. */
-const char * rm_fluidfittings_version(void);
+const char *rm_fluidfittings_version(void);
 #ifdef __cplusplus
 }
 #endif
