@@ -50,10 +50,13 @@ func entranceProperties[T Float](t *testing.T) {
 			}
 		}
 	}
+}
+
+func entranceRoundedDistanceProperties[T Float](t *testing.T) {
 	prev := T(1)
 	for _, r := range []T{0, 0.02, 0.05, 0.1, 0.2, 0.5, 1} {
 		k, err := EntranceRounded(T(1), r)
-		if err != nil || !(k < prev) {
+		if err != nil || (!isFinite(k) || k >= prev) {
 			t.Fatalf("rounded trend: %g %v", k, err)
 		}
 		prev = k
@@ -113,6 +116,8 @@ func orificeProperties[T Float](t *testing.T) {
 func TestEntranceRoundedEntranceAngledEntranceBeveledEntranceDistanceProperties(t *testing.T) {
 	entranceProperties[float64](t)
 	entranceProperties[float32](t)
+	entranceRoundedDistanceProperties[float64](t)
+	entranceRoundedDistanceProperties[float32](t)
 	orificeProperties[float64](t)
 	orificeProperties[float32](t)
 }
@@ -145,6 +150,9 @@ func entranceInvalid[T Float](t *testing.T) {
 			requirePortError(t, err, name)
 		}
 	}
+}
+
+func entranceEndpoints[T Float](t *testing.T) {
 	for _, angle := range []T{0, 91} {
 		_, err := EntranceAngled(angle)
 		requirePortError(t, err, "angle")
@@ -175,15 +183,15 @@ func entranceInvalid[T Float](t *testing.T) {
 		_, err := EntranceBeveledOrifice(a[0], a[1], a[2], a[3])
 		requirePortError(t, err, tc.name)
 	}
-	tiny, max := T(0x1p-126), T(math.MaxFloat32)
+	tiny, largest := T(0x1p-126), T(math.MaxFloat32)
 	if !is32[T]() {
-		tiny, max = fromF64[T](0x1p-1022), fromF64[T](math.MaxFloat64)
+		tiny, largest = fromF64[T](0x1p-1022), fromF64[T](math.MaxFloat64)
 	}
 	k, err := EntranceAngled(tiny)
 	if err != nil || !isFinite(k) {
 		t.Fatalf("small positive angle: %g %v", k, err)
 	}
-	_, err = EntranceBeveledOrifice(T(1), T(1e-30), max, T(45))
+	_, err = EntranceBeveledOrifice(T(1), T(1e-30), largest, T(45))
 	if !errorMatches("NoValue", err) {
 		t.Fatalf("orifice overflow: %v", err)
 	}
@@ -197,4 +205,6 @@ func entranceInvalid[T Float](t *testing.T) {
 func TestEntranceRoundedEntranceAngledEntranceBeveledOrificeEntranceDistanceInvalidAndOverflow(t *testing.T) {
 	entranceInvalid[float64](t)
 	entranceInvalid[float32](t)
+	entranceEndpoints[float64](t)
+	entranceEndpoints[float32](t)
 }

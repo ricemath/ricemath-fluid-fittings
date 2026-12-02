@@ -3,6 +3,7 @@ package fluidfittings
 import (
 	"math"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -29,7 +30,7 @@ func extraReplay[T Float](t *testing.T, name string, nargs, count, errors int, f
 	if is32[T]() {
 		suffix = "_f32.tsv"
 	}
-	data, err := os.ReadFile("../tests/data/" + name + suffix)
+	data, err := os.ReadFile(filepath.Clean("../tests/data/" + name + suffix))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -111,7 +112,7 @@ func diffuserProperties[T Float](t *testing.T) {
 	prev := T(math.MaxFloat32)
 	for _, b := range []T{0.2, 0.4, 0.6, 0.8, 0.95} {
 		k, err := DiffuserConical(b, T(1), T(10), T(0))
-		if err != nil || !(k < prev) {
+		if err != nil || (!isFinite(k) || k >= prev) {
 			t.Fatalf("falls_with_ratio: %g %v", k, err)
 		}
 		prev = k
@@ -132,7 +133,7 @@ func diffuserProperties[T Float](t *testing.T) {
 		requirePortValue(t, zero, err, T(0), 0)
 		low, e1 := DiffuserPipeReducer(b, T(1), T(1), T(0.01), T(0))
 		high, e2 := DiffuserPipeReducer(b, T(1), T(1), T(0.02), T(0))
-		if e1 != nil || e2 != nil || !(high > low) {
+		if e1 != nil || e2 != nil || (!isFinite(high) || !isFinite(low) || high <= low) {
 			t.Fatalf("friction trend: %g %g %v %v", low, high, e1, e2)
 		}
 	}
@@ -186,11 +187,11 @@ func diffuserInvalid[T Float](t *testing.T) {
 	requirePortError(t, err, "d1")
 	_, err = DiffuserPipeReducer(T(0.5), T(1), T(0), T(0), T(0))
 	requirePortError(t, err, "l")
-	max := T(math.MaxFloat32)
+	largest := T(math.MaxFloat32)
 	if !is32[T]() {
-		max = fromF64[T](math.MaxFloat64)
+		largest = fromF64[T](math.MaxFloat64)
 	}
-	_, err = DiffuserCurved(T(0.5), T(1), max)
+	_, err = DiffuserCurved(T(0.5), T(1), largest)
 	if !errorMatches("NoValue", err) {
 		t.Fatalf("curved overflow: %v", err)
 	}
