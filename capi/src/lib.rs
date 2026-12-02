@@ -546,89 +546,49 @@ mod tests {
 
     #[test]
     fn details_and_null_detail() {
-        let want = [
-            (257, "k", "must be finite and greater than 0"),
-            (769, "v", "must be finite"),
-            (2, "", "the result is not a finite value of the type"),
-            (516, "out", "the pointer is null"),
-        ];
-        for f32_run in [false, true] {
-            let mut ds = [junk(); 4];
-            for (i, w) in want.iter().enumerate() {
-                let slot: *mut D = ds.get_mut(i).unwrap();
-                let (a, b);
-                if f32_run {
-                    a = four!(
-                        f32,
-                        f32::MAX,
-                        slot,
-                        rm_fluidfittings_cv_to_kv_f32,
-                        rm_fluidfittings_kv_to_cv_f32,
-                        rm_fluidfittings_k_to_kv_f32,
-                        rm_fluidfittings_pressure_drop_f32
-                    );
-                    b = four!(
-                        f32,
-                        f32::MAX,
-                        core::ptr::null_mut(),
-                        rm_fluidfittings_cv_to_kv_f32,
-                        rm_fluidfittings_kv_to_cv_f32,
-                        rm_fluidfittings_k_to_kv_f32,
-                        rm_fluidfittings_pressure_drop_f32
-                    );
-                } else {
-                    a = four!(
-                        f64,
-                        f64::MAX,
-                        slot,
-                        rm_fluidfittings_cv_to_kv,
-                        rm_fluidfittings_kv_to_cv,
-                        rm_fluidfittings_k_to_kv,
-                        rm_fluidfittings_pressure_drop
-                    );
-                    b = four!(
-                        f64,
-                        f64::MAX,
-                        core::ptr::null_mut(),
-                        rm_fluidfittings_cv_to_kv,
-                        rm_fluidfittings_kv_to_cv,
-                        rm_fluidfittings_k_to_kv,
-                        rm_fluidfittings_pressure_drop
-                    );
-                }
-                assert_eq!(a, b);
-                assert_eq!(a.get(i).copied(), Some(w.0));
-            }
-            // each call above wrote slot i with the results of all four calls; the last write
-            // wins, so check each call alone below
-            for (i, w) in want.iter().enumerate() {
-                let mut dd = junk();
-                let r = if f32_run {
-                    four!(
-                        f32,
-                        f32::MAX,
-                        &raw mut dd,
-                        rm_fluidfittings_cv_to_kv_f32,
-                        rm_fluidfittings_kv_to_cv_f32,
-                        rm_fluidfittings_k_to_kv_f32,
-                        rm_fluidfittings_pressure_drop_f32
-                    )
-                } else {
-                    four!(
-                        f64,
-                        f64::MAX,
-                        &raw mut dd,
-                        rm_fluidfittings_cv_to_kv,
-                        rm_fluidfittings_kv_to_cv,
-                        rm_fluidfittings_k_to_kv,
-                        rm_fluidfittings_pressure_drop
-                    )
-                };
-                // the last call (null out) wrote the struct
-                check_one(&dd, 516, "out", "the pointer is null");
-                assert_eq!(r.get(i).copied(), Some(w.0));
-            }
-        }
+        let want = [257, 769, 2, 516];
+        let mut dd = junk();
+        let a = four!(
+            f64,
+            f64::MAX,
+            &raw mut dd,
+            rm_fluidfittings_cv_to_kv,
+            rm_fluidfittings_kv_to_cv,
+            rm_fluidfittings_k_to_kv,
+            rm_fluidfittings_pressure_drop
+        );
+        let b = four!(
+            f64,
+            f64::MAX,
+            core::ptr::null_mut(),
+            rm_fluidfittings_cv_to_kv,
+            rm_fluidfittings_kv_to_cv,
+            rm_fluidfittings_k_to_kv,
+            rm_fluidfittings_pressure_drop
+        );
+        assert_eq!((a, b), (want, want));
+        check_one(&dd, 516, "out", "the pointer is null");
+        let mut df = junk();
+        let a = four!(
+            f32,
+            f32::MAX,
+            &raw mut df,
+            rm_fluidfittings_cv_to_kv_f32,
+            rm_fluidfittings_kv_to_cv_f32,
+            rm_fluidfittings_k_to_kv_f32,
+            rm_fluidfittings_pressure_drop_f32
+        );
+        let b = four!(
+            f32,
+            f32::MAX,
+            core::ptr::null_mut(),
+            rm_fluidfittings_cv_to_kv_f32,
+            rm_fluidfittings_kv_to_cv_f32,
+            rm_fluidfittings_k_to_kv_f32,
+            rm_fluidfittings_pressure_drop_f32
+        );
+        assert_eq!((a, b), (want, want));
+        check_one(&df, 516, "out", "the pointer is null");
     }
 
     #[test]
