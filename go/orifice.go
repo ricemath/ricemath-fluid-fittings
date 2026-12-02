@@ -124,8 +124,7 @@ func OrificePressureLoss[T Float](d T, do T, c T, dp T) (T, error) {
 // OrificeLossCoefficient returns dimensionless K referred to pipe velocity,
 // K=((1-b^4)/((q+c*b^2)*c*b^2))^2, q=sqrt(1-b^4+(c*b^2)^2), b=do/d.
 // Diameters are in metres, c is dimensionless; differences near b=1 are stable.
-// InvalidInputError checks finite positive do (named d_o), then d, do<=d,
-// then finite positive c. NoValueError means a nonfinite result.
+// InvalidInputError checks finite positive do (named d_o), d, do<=d, then positive c; NoValueError means nonfinite K.
 func OrificeLossCoefficient[T Float](d T, do T, c T) (T, error) {
 	plate, err := orificeRatio(d, do)
 	if err != nil {
@@ -139,8 +138,8 @@ func OrificeLossCoefficient[T Float](d T, do T, c T) (T, error) {
 	return value(g * g)
 }
 
-// OrificeQuarterCircleCoefficient returns dimensionless low-Reynolds-number
-// C=((1.5084*b-1.16158)*b+0.3309)*b+0.73823, b=do/d, diameters in metres.
+// OrificeQuarterCircleCoefficient returns dimensionless low-Re C=
+// ((1.5084*b-1.16158)*b+0.3309)*b+0.73823; b=do/d, diameters in metres.
 // InvalidInputError checks finite positive do (named d_o), then d, then do<d;
 // NoValueError means nonfinite C. Correlation validity is not checked.
 func OrificeQuarterCircleCoefficient[T Float](d T, do T) (T, error) {
@@ -156,8 +155,7 @@ func OrificeQuarterCircleCoefficient[T Float](d T, do T) (T, error) {
 
 // OrificeCoefficientFromLoss returns dimensionless C=sqrt((1-b^4)/(b^4*(k+2*sqrt(k)))),
 // b=do/d, with stable differences near b=1; diameters in m, k referred to pipe velocity.
-// InvalidInputError checks finite positive do (named d_o), then d, do<d,
-// then finite positive k. NoValueError means a nonfinite result.
+// InvalidInputError checks finite positive do (named d_o), d, do<d, then positive k; NoValueError means nonfinite C.
 func OrificeCoefficientFromLoss[T Float](d T, do T, k T) (T, error) {
 	plate, err := strictThroat(d, do)
 	if err != nil {
