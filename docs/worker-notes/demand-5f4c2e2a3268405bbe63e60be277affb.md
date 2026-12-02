@@ -5,3 +5,5 @@ Run focused race tests and the project gate; record results here.
 - 2026-12-02T18:36:10Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-5f4c2e2a3268405bbe63e60be277affb.md.
 Read Rust formulas, input ordering, fixture headers, and Go replay helpers; CodeGraph index returned no symbols. Writing table-driven tests before implementations.
 Wrote all replay and Rust behavior ports first; running missing-function check before adding Go implementations.
+Confirmed tests fail on missing APIs. Implemented all six functions with explicit Go rounding at product/sum boundaries; focused race verification running.
+Focused race tests passed: 444 float64 and 442 float32 main rows, plus 54 beveled rows per type. All Rust property ports fit in 537 lines; running full project gate.

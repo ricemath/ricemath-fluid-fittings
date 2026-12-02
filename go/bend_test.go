@@ -8,8 +8,8 @@ import (
 
 func replayBends[T Float](t *testing.T) {
 	for _, tc := range []struct {
-		name string
-		fn any
+		name   string
+		fn     any
 		counts [3]int
 	}{
 		{"bend_rounded", BendRounded[T], [3]int{213, 21, 192}},
@@ -102,7 +102,11 @@ func testBendInputs[T Float](t *testing.T) {
 		_, err := BendRounded(T(1), T(1.5), T(90), T(bad))
 		requireFittingInvalid(t, err, "fd")
 	}
-	_, err := BendRounded(T(math.SmallestNonzeroFloat32), T(math.MaxFloat32), T(180), T(math.MaxFloat32))
+	small, large := math.SmallestNonzeroFloat64, math.MaxFloat64
+	if is32[T]() {
+		small, large = math.SmallestNonzeroFloat32, math.MaxFloat32
+	}
+	_, err := BendRounded(T(small), T(large), T(180), T(large))
 	var noValue *NoValueError
 	if !errors.As(err, &noValue) {
 		t.Fatalf("overflow: %v", err)

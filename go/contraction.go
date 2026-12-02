@@ -2,7 +2,7 @@ package fluidfittings
 
 import "math"
 
-type contractionRatio[T Float] struct { beta, oneMinus T }
+type contractionRatio[T Float] struct{ beta, oneMinus T }
 
 func checkedContractionRatio[T Float](d1, d2 T) (contractionRatio[T], error) {
 	if err := checkPositive("d2", d2); err != nil {
@@ -14,7 +14,7 @@ func checkedContractionRatio[T Float](d1, d2 T) (contractionRatio[T], error) {
 	if d2 > d1 {
 		return contractionRatio[T]{}, &InvalidInputError{Name: "d2", Reason: "must not be larger than the other diameter"}
 	}
-	return contractionRatio[T]{beta: d2/d1, oneMinus: (d1-d2)/d1}, nil
+	return contractionRatio[T]{beta: d2 / d1, oneMinus: (d1 - d2) / d1}, nil
 }
 
 func (r contractionRatio[T]) oneMinusPow(n int) T {
@@ -74,8 +74,8 @@ func ContractionRounded[T Float](d1 T, d2 T, rc T) (T, error) {
 	gap := T(1) - radius
 	q := gap / (T(1) + sqrt(radius))
 	s := T(T(0.30)*q) + T(0.70)*gap
-	s2 := s*s
-	l1 := T(0.622) * (s2*s2) * m
+	s2 := s * s
+	l1 := T(0.622) * (s2 * s2) * m
 	w := r.oneMinus + T(r.beta*q)
 	factor := T(1) - T(T(0.569)*radius)
 	lead := T(0.0696) * factor * w
@@ -102,9 +102,9 @@ func ContractionConical[T Float](d1 T, d2 T, angle T, fd T) (T, error) {
 		return 0, err
 	}
 	m, om5 := contractionPoly(r)
-	sh := sin(angle*T(math.Pi)/T(360))
+	sh := sin(angle * T(math.Pi) / T(360))
 	l1 := T(0.622) * powf(angle/T(180), T(0.8)) * m
-	friction := fd * r.oneMinusPow(4) / (T(8)*sh)
+	friction := fd * r.oneMinusPow(4) / (T(8) * sh)
 	return value(contractionK(T(0.0696)*sh, om5, l1) + friction)
 }
 
@@ -131,8 +131,8 @@ func ContractionBeveled[T Float](d1 T, d2 T, l T, angle T) (T, error) {
 		return 0, &InvalidInputError{Name: "angle", Reason: "must be finite, greater than 0 and below 180"}
 	}
 	m, om5 := contractionPoly(r)
-	half := angle*T(math.Pi)/T(360)
-	cb := (l/d2)*T(2)*r.beta*tan(half)/r.oneMinus
+	half := angle * T(math.Pi) / T(360)
+	cb := (l / d2) * T(2) * r.beta * tan(half) / r.oneMinus
 	power := powf(angle/T(180), T(0.8))
 	l1 := T(0.622) * (T(1) + T(cb*(power-T(1)))) * m
 	lead := T(0.0696) * (T(1) + T(cb*(sin(half)-T(1))))
