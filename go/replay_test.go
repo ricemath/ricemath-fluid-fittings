@@ -155,6 +155,34 @@ func replay3[T Float](t replaySink, name string, f func(T, T, T) (T, error)) rep
 	return replay(t, name, func(a []T) (T, error) { return f(a[0], a[1], a[2]) })
 }
 
+func replay0[T Float](t replaySink, name string, f func() (T, error)) replayReport {
+	return replay(t, name, func(a []T) (T, error) { return f() })
+}
+
+func replay1[T Float](t replaySink, name string, f func(T) (T, error)) replayReport {
+	return replay(t, name, func(a []T) (T, error) { return f(a[0]) })
+}
+
+func replay2[T Float](t replaySink, name string, f func(T, T) (T, error)) replayReport {
+	return replay(t, name, func(a []T) (T, error) { return f(a[0], a[1]) })
+}
+
+func replay4[T Float](t replaySink, name string, f func(T, T, T, T) (T, error)) replayReport {
+	return replay(t, name, func(a []T) (T, error) { return f(a[0], a[1], a[2], a[3]) })
+}
+
+func replay5[T Float](t replaySink, name string, f func(T, T, T, T, T) (T, error)) replayReport {
+	return replay(t, name, func(a []T) (T, error) { return f(a[0], a[1], a[2], a[3], a[4]) })
+}
+
+func replay6[T Float](t replaySink, name string, f func(T, T, T, T, T, T) (T, error)) replayReport {
+	return replay(t, name, func(a []T) (T, error) { return f(a[0], a[1], a[2], a[3], a[4], a[5]) })
+}
+
+func replay7[T Float](t replaySink, name string, f func(T, T, T, T, T, T, T) (T, error)) replayReport {
+	return replay(t, name, func(a []T) (T, error) { return f(a[0], a[1], a[2], a[3], a[4], a[5], a[6]) })
+}
+
 func checkRoutes(r fixtureRow, y, eps float64, at string, last map[string][2]float64, report *replayReport) []string {
 	failures := make([]string, 0)
 	unit := eps * r.scale

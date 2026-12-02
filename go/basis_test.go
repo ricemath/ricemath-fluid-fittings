@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -95,5 +96,47 @@ func TestFloatHelpers(t *testing.T) {
 	}
 	if isFinite(math.NaN()) || isFinite(float32(math.Inf(1))) {
 		t.Error("nonfinite flags")
+	}
+}
+
+// Given fixture arguments, each adapter must preserve their signature order.
+func TestReplayArgumentShapes(t *testing.T) {
+	for n, name := range []string{"exit_normal", "bend_miter", "expansion_sudden", "change_k_basis", "bend_rounded", "nozzle_expansibility", "absent_function", "mass_flow"} {
+		c := &replayCapture{T: t}
+		index := 0
+		var expected [][]float64
+		for _, row := range rows[float64](t) {
+			if row.function == name {
+				expected = append(expected, row.args)
+			}
+		}
+		check := func(a ...float64) (float64, error) {
+			if !slices.Equal(a, expected[index]) {
+				t.Errorf("arity %d: got %v, want %v", n, a, expected[index])
+			}
+			index++
+			return math.NaN(), nil
+		}
+		switch n {
+		case 0:
+			replay0(c, name, func() (float64, error) { return check() })
+		case 1:
+			replay1(c, name, func(a float64) (float64, error) { return check(a) })
+		case 2:
+			replay2(c, name, func(a, b float64) (float64, error) { return check(a, b) })
+		case 3:
+			replay3(c, name, func(a, b, d float64) (float64, error) { return check(a, b, d) })
+		case 4:
+			replay4(c, name, func(a, b, d, e float64) (float64, error) { return check(a, b, d, e) })
+		case 5:
+			replay5(c, name, func(a, b, d, e, f float64) (float64, error) { return check(a, b, d, e, f) })
+		case 6:
+			replay6(c, name, func(a, b, d, e, f, g float64) (float64, error) { return check(a, b, d, e, f, g) })
+		case 7:
+			replay7(c, name, func(a, b, d, e, f, g, h float64) (float64, error) { return check(a, b, d, e, f, g, h) })
+		}
+		if index != len(expected) || len(c.messages) != 1 {
+			t.Errorf("arity %d: calls %d, failures %v", n, index, c.messages)
+		}
 	}
 }
