@@ -30,18 +30,21 @@ func checkPositive[T Float](name string, v T) error {
 	}
 	return &InvalidInputError{Name: name, Reason: "must be finite and greater than 0"}
 }
+
 func checkNonNegative[T Float](name string, v T) error {
 	if isFinite(v) && v >= 0 {
 		return nil
 	}
 	return &InvalidInputError{Name: name, Reason: "must be finite and at least 0"}
 }
+
 func checkFinite[T Float](name string, v T) error {
 	if isFinite(v) {
 		return nil
 	}
 	return &InvalidInputError{Name: name, Reason: "must be finite"}
 }
+
 func value[T Float](v T) (T, error) {
 	if isFinite(v) {
 		return v, nil

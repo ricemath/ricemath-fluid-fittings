@@ -82,3 +82,29 @@ func TestReplayRejectsWrongValues(t *testing.T) {
 		t.Errorf("missing rows: %v", c.messages)
 	}
 }
+
+func TestFloatHelpers(t *testing.T) {
+	type named32 float32
+	if !is32[named32]() || is32[float64]() || epsilon[named32]() != 0x1p-23 || epsilon[float64]() != 0x1p-52 {
+		t.Fatal("float type or epsilon")
+	}
+	for _, f := range []func(float32) float32{abs[float32], sqrt[float32], exp[float32], exp_m1[float32], ln[float32], ln_1p[float32], sin[float32], cos[float32], tan[float32]} {
+		if !isFinite(f(0.5)) {
+			t.Error("float32 wrapper is not finite")
+		}
+	}
+	for _, f := range []func(float64) float64{abs[float64], sqrt[float64], exp[float64], exp_m1[float64], ln[float64], ln_1p[float64], sin[float64], cos[float64], tan[float64]} {
+		if !isFinite(f(0.5)) {
+			t.Error("float64 wrapper is not finite")
+		}
+	}
+	if sqrt(float32(4)) != 2 || powf(float32(2), 10) != 1024 || powf(2.0, 10) != 1024 || math.Signbit(abs(math.Copysign(0, -1))) {
+		t.Error("exact operations")
+	}
+	if exp_m1(0x1p-60) != 0x1p-60 || ln_1p(0x1p-60) != 0x1p-60 {
+		t.Error("small arguments")
+	}
+	if isFinite(math.NaN()) || isFinite(float32(math.Inf(1))) {
+		t.Error("nonfinite flags")
+	}
+}
