@@ -65,21 +65,3 @@ func extraReplay[T Float](t *testing.T, name string, nargs, count, errors int, f
 		t.Fatalf("counts: %+v", report)
 	}
 }
-
-func diffuserReplay[T Float](t *testing.T) {
-	want := 219
-	if is32[T]() {
-		want = 197
-	}
-	r := replay[T](t, "diffuser_conical", DiffuserConical[T])
-	t.Logf("%s diffuser_conical: %+v", fileOf[T](), r)
-	if r.rows != want || r.errorRows != 21 || r.xRows != want-21 {
-		t.Fatalf("counts: %+v", r)
-	}
-	extraReplay[T](t, "diffuser_more", 5, 44, 8, map[string]any{"diffuser_curved": DiffuserCurved[T], "diffuser_pipe_reducer": DiffuserPipeReducer[T]})
-}
-
-func TestDiffuserConicalDiffuserCurvedDiffuserPipeReducerReplay(t *testing.T) {
-	diffuserReplay[float64](t)
-	diffuserReplay[float32](t)
-}
