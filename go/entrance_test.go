@@ -5,12 +5,17 @@ import (
 	"testing"
 )
 
-func entranceReplay[T Float](t *testing.T) {
+func entranceDiffuserReplay[T Float](t *testing.T) {
+	conical := [3]int{219, 21, 198}
+	if is32[T]() {
+		conical = [3]int{197, 21, 176}
+	}
 	for _, tc := range []struct {
 		name   string
 		fn     any
 		counts [3]int
 	}{
+		{"diffuser_conical", DiffuserConical[T], conical},
 		{"entrance_sharp", EntranceSharp[T], [3]int{1, 0, 1}},
 		{"entrance_rounded", EntranceRounded[T], [3]int{35, 9, 26}},
 		{"entrance_angled", EntranceAngled[T], [3]int{14, 6, 8}},
@@ -24,12 +29,13 @@ func entranceReplay[T Float](t *testing.T) {
 			t.Errorf("%s counts: %+v", tc.name, r)
 		}
 	}
+	extraReplay[T](t, "diffuser_more", 5, 44, 8, map[string]any{"diffuser_curved": DiffuserCurved[T], "diffuser_pipe_reducer": DiffuserPipeReducer[T]})
 	extraReplay[T](t, "entrance_orifice", 4, 66, 6, map[string]any{"entrance_beveled_orifice": EntranceBeveledOrifice[T]})
 }
 
-func TestEntranceRoundedEntranceAngledEntranceBeveledEntranceDistanceReplay(t *testing.T) {
-	entranceReplay[float64](t)
-	entranceReplay[float32](t)
+func TestDiffuserConicalDiffuserCurvedDiffuserPipeReducerEntranceRoundedEntranceAngledEntranceBeveledEntranceDistanceReplay(t *testing.T) {
+	entranceDiffuserReplay[float64](t)
+	entranceDiffuserReplay[float32](t)
 }
 
 // Exercise every invalid position, including first-error precedence, in both types.
@@ -49,7 +55,7 @@ func entranceDiffuserInvalid[T Float](t *testing.T) {
 		{EntranceDistance[T], []T{1, 0.1}, []string{"d", "t"}},
 	} {
 		fn := tc.fn
-		if _, ok := fn.(func(T, T, T, T) (T, error)); ok && tc.names[0] == "d_o" {
+		if tc.names[0] == "d_o" {
 			fn = func(a []T) (T, error) { return EntranceBeveledOrifice(a[1], a[0], a[2], a[3]) }
 		}
 		for _, bad := range []T{T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1)), -1} {
