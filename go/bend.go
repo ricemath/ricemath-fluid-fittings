@@ -33,7 +33,10 @@ func BendRounded[T Float](d T, rc T, angle T, fd T) (T, error) {
 	r := rc / d
 	a := angle * T(math.Pi) / T(180)
 	s := sin(a / T(2))
-	return value(T(T(fd*a*r)+T(T(0.10)+T(T(2.4)*fd))*s) + T(6.6)*fd*T(sqrt(s)+s)/powf(r, angle/T(45)))
+	friction := fd * a * r
+	turn := (T(0.10) + T(T(2.4)*fd)) * s
+	correction := T(6.6) * fd * (sqrt(s) + s) / powf(r, angle/T(45))
+	return value(T(T(friction)+T(turn)) + correction)
 }
 
 // BendMiter returns dimensionless K = 0.42*s + 2.56*(s*s*s), with

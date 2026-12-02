@@ -7,3 +7,5 @@ Read Rust formulas, input ordering, fixture headers, and Go replay helpers; Code
 Wrote all replay and Rust behavior ports first; running missing-function check before adding Go implementations.
 Confirmed tests fail on missing APIs. Implemented all six functions with explicit Go rounding at product/sum boundaries; focused race verification running.
 Focused race tests passed: 444 float64 and 442 float32 main rows, plus 54 beveled rows per type. All Rust property ports fit in 537 lines; running full project gate.
+All focused tests pass; applied gofumpt to contraction tests. Gate passed fixture, spec, Rust lint, C lint, Python lint and shell lint checks; Rust test build is running.
+Go lint found one De Morgan simplification; fixed without changing angle semantics. Rust workspace tests passed. No Rust test ports omitted; only four Go files plus the required worker note changed.
