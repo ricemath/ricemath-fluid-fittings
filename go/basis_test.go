@@ -21,12 +21,9 @@ func replayBasis[T Float](t *testing.T) {
 		}
 	}
 }
-
-func TestReplayF64(t *testing.T) { replayBasis[float64](t) }
-func TestReplayF32(t *testing.T) { replayBasis[float32](t) }
-
+func TestReplayF64(t *testing.T)      { replayBasis[float64](t) }
+func TestReplayF32(t *testing.T)      { replayBasis[float32](t) }
 func closeBasis(a, b, k float64) bool { return math.Abs(a-b) <= k*epsilon[float64]()*math.Abs(b) }
-
 func TestChangeKBasisKeepsThePressureDrop(t *testing.T) {
 	for _, a := range [][3]float64{{0.5, 0.1, 0.05}, {2, 0.025, 0.3}, {12, 1, 1.25}} {
 		k1, d1, d2 := a[0], a[1], a[2]
@@ -111,7 +108,7 @@ func TestReplayArgumentShapes(t *testing.T) {
 			}
 		}
 		check := func(a ...float64) (float64, error) {
-			if !slices.Equal(a, expected[index]) {
+			if !slices.EqualFunc(a, expected[index], func(x, y float64) bool { return math.Float64bits(x) == math.Float64bits(y) }) {
 				t.Errorf("arity %d: got %v, want %v", n, a, expected[index])
 			}
 			index++
