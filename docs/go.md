@@ -274,3 +274,17 @@ fixture loading happens before the timer starts.
 Choose pure Go by default: it has no native build requirement, supports all 38
 calculations, and cross-compiles without cgo. Choose cgo when matching the Rust
 results is required and a native static-library build is acceptable.
+
+One run of `go test -run '^$' -bench . -benchtime 1x ./cgo/` on an
+Intel(R) Xeon(R) CPU @ 2.80GHz produced:
+
+| Benchmark | ns/op |
+| --- | ---: |
+| ChangeKBasisGo | 8,942 |
+| ChangeKBasisCgo | 9,172 |
+| MassFlowGo | 10,668 |
+| MassFlowCgo | 31,760 |
+
+These are single-iteration measurements, including cold-call effects, rather than
+steady-state performance estimates. Repeat with a longer `-benchtime` when
+choosing a package for throughput. The first good basis fixture has K equal to zero.
