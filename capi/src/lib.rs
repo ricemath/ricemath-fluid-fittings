@@ -6,7 +6,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
-use ricemath_fluid_fittings::Error;
+use ricemath_fluid_fittings::{Error, Meter, Taps};
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -205,7 +205,7 @@ unsafe fn run<T>(
 }
 
 macro_rules! export {
-    ($doc:literal, $name:ident, $t:ty, $path:path, ($($a:ident),+)) => {
+    ($doc:literal, $name:ident, $t:ty, $path:path, ($($a:ident),*)) => {
         #[doc = $doc]
         ///
         /// # Safety
@@ -216,7 +216,7 @@ macro_rules! export {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($a: $t,)+ out: *mut $t, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
             // SAFETY: the contract of `out` and `detail` is the contract of this function.
-            unsafe { run(out, &[$(stringify!($a)),+], detail, || $path($($a),+)) }
+            unsafe { run(out, &[$(stringify!($a)),*], detail, || $path($($a),*)) }
         }
     };
 }
@@ -260,6 +260,152 @@ f3!("Pressure drop from K, density and velocity; Pa.", rm_fluidfittings_pressure
 f3!("K from pressure drop, density and velocity; dimensionless K.", rm_fluidfittings_k_from_pressure_drop, rm_fluidfittings_k_from_pressure_drop_f32, ricemath_fluid_fittings::basis::k_from_pressure_drop, dp, rho, v);
 #[rustfmt::skip]
 f2!("K of a sudden expansion from inlet and outlet diameters; dimensionless K.", rm_fluidfittings_expansion_sudden, rm_fluidfittings_expansion_sudden_f32, ricemath_fluid_fittings::expansion::expansion_sudden, d1, d2);
+
+/// Code of the taps `Corner`.
+pub const RM_FLUIDFITTINGS_TAPS_CORNER: i32 = 0;
+/// Code of the taps `Flange`.
+pub const RM_FLUIDFITTINGS_TAPS_FLANGE: i32 = 1;
+/// Code of the taps `DAndHalfD`.
+pub const RM_FLUIDFITTINGS_TAPS_D_AND_HALF_D: i32 = 2;
+/// Code of the meter orifice plate with corner taps.
+pub const RM_FLUIDFITTINGS_METER_ORIFICE_CORNER: i32 = 0;
+/// Code of the meter orifice plate with flange taps.
+pub const RM_FLUIDFITTINGS_METER_ORIFICE_FLANGE: i32 = 1;
+/// Code of the meter orifice plate with D and D/2 taps.
+pub const RM_FLUIDFITTINGS_METER_ORIFICE_D_AND_HALF_D: i32 = 2;
+/// Code of the meter ISA 1932 nozzle.
+pub const RM_FLUIDFITTINGS_METER_ISA_1932_NOZZLE: i32 = 3;
+/// Code of the meter long radius nozzle.
+pub const RM_FLUIDFITTINGS_METER_LONG_RADIUS_NOZZLE: i32 = 4;
+/// Code of the meter venturi nozzle.
+pub const RM_FLUIDFITTINGS_METER_VENTURI_NOZZLE: i32 = 5;
+
+/// The taps of a code (`RM_FLUIDFITTINGS_TAPS_*`).
+///
+/// # Errors
+/// `Error::InvalidInput` for the name `taps` if the code is not 0, 1 or 2.
+pub fn taps_of(code: i32) -> Result<Taps, Error> {
+    match code {
+        RM_FLUIDFITTINGS_TAPS_CORNER => Ok(Taps::Corner),
+        RM_FLUIDFITTINGS_TAPS_FLANGE => Ok(Taps::Flange),
+        RM_FLUIDFITTINGS_TAPS_D_AND_HALF_D => Ok(Taps::DAndHalfD),
+        _ => Err(Error::InvalidInput {
+            name: "taps",
+            reason: "must be 0 (corner), 1 (flange) or 2 (D and D/2)",
+        }),
+    }
+}
+
+/// The meter of a code (`RM_FLUIDFITTINGS_METER_*`).
+///
+/// # Errors
+/// `Error::InvalidInput` for the name `meter` if the code is not 0 to 5.
+pub fn meter_of(code: i32) -> Result<Meter, Error> {
+    match code {
+        0..=2 => Ok(Meter::Orifice(taps_of(code)?)),
+        RM_FLUIDFITTINGS_METER_ISA_1932_NOZZLE => Ok(Meter::Isa1932Nozzle),
+        RM_FLUIDFITTINGS_METER_LONG_RADIUS_NOZZLE => Ok(Meter::LongRadiusNozzle),
+        RM_FLUIDFITTINGS_METER_VENTURI_NOZZLE => Ok(Meter::VenturiNozzle),
+        _ => Err(Error::InvalidInput {
+            name: "meter",
+            reason: "must be 0 to 5",
+        }),
+    }
+}
+
+/// Like `export!`, with typed arguments and a body that returns a `Result`.
+macro_rules! export_with {
+    ($doc:literal, $name:ident, $t:ty, ($($a:ident: $at:ty),*), ($($nm:ident),*), $body:expr) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` must be null or aligned and writable for one value. `detail` is null, or
+        /// aligned and valid for a write of one struct, and it does not overlap another
+        /// argument. The library does not check overlap. A thread or task uses its own struct
+        /// for each call in progress.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($a: $at,)* out: *mut $t, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
+            // SAFETY: the contract of `out` and `detail` is the contract of this function.
+            unsafe { run(out, &[$(stringify!($nm)),*], detail, || $body) }
+        }
+    };
+}
+
+macro_rules! f0 {
+    ($doc:literal, $n:ident, $n32:ident, $p:path) => {
+        export_with!($doc, $n, f64, (), (), Ok($p()));
+        export_with!($doc, $n32, f32, (), (), Ok($p()));
+    };
+}
+macro_rules! f4 {
+    ($doc:literal, $n:ident, $n32:ident, $p:path, $a:ident, $b:ident, $c:ident, $d:ident) => {
+        export!($doc, $n, f64, $p, ($a, $b, $c, $d));
+        export!($doc, $n32, f32, $p, ($a, $b, $c, $d));
+    };
+}
+macro_rules! f5 {
+    ($doc:literal, $n:ident, $n32:ident, $p:path, $a:ident, $b:ident, $c:ident, $d:ident, $e:ident) => {
+        export!($doc, $n, f64, $p, ($a, $b, $c, $d, $e));
+        export!($doc, $n32, f32, $p, ($a, $b, $c, $d, $e));
+    };
+}
+macro_rules! taps {
+    ($doc:literal, $n:ident, $n32:ident, $p:path, $a:ident, $b:ident, $c:ident, $k:ident) => {
+        export_with!($doc, $n, f64, ($a: f64, $b: f64, $c: f64, $k: i32), ($a, $b, $c, $k), $p($a, $b, $c, taps_of($k)?));
+        export_with!($doc, $n32, f32, ($a: f32, $b: f32, $c: f32, $k: i32), ($a, $b, $c, $k), $p($a, $b, $c, taps_of($k)?));
+    };
+}
+macro_rules! meter {
+    ($doc:literal, $n:ident, $n32:ident, $p:path, $m:ident, $a:ident, $b:ident, $c:ident, $d:ident, $e:ident, $f:ident) => {
+        export_with!($doc, $n, f64, ($m: i32, $a: f64, $b: f64, $c: f64, $d: f64, $e: f64, $f: f64), ($m, $a, $b, $c, $d, $e, $f), $p(meter_of($m)?, $a, $b, $c, $d, $e, $f));
+        export_with!($doc, $n32, f32, ($m: i32, $a: f32, $b: f32, $c: f32, $d: f32, $e: f32, $f: f32), ($m, $a, $b, $c, $d, $e, $f), $p(meter_of($m)?, $a, $b, $c, $d, $e, $f));
+    };
+}
+
+#[rustfmt::skip]
+f0!("K of a sharp entrance; dimensionless K.", rm_fluidfittings_entrance_sharp, rm_fluidfittings_entrance_sharp_f32, ricemath_fluid_fittings::entrance::entrance_sharp);
+#[rustfmt::skip]
+f0!("K of a normal exit; dimensionless K.", rm_fluidfittings_exit_normal, rm_fluidfittings_exit_normal_f32, ricemath_fluid_fittings::entrance::exit_normal);
+#[rustfmt::skip]
+f2!("K of a rounded entrance; dimensionless K.", rm_fluidfittings_entrance_rounded, rm_fluidfittings_entrance_rounded_f32, ricemath_fluid_fittings::entrance::entrance_rounded, d, rc);
+#[rustfmt::skip]
+f1!("K of an angled entrance; dimensionless K. The angle is in degrees.", rm_fluidfittings_entrance_angled, rm_fluidfittings_entrance_angled_f32, ricemath_fluid_fittings::entrance::entrance_angled, angle);
+#[rustfmt::skip]
+f3!("K of a beveled entrance; dimensionless K. The angle is in degrees.", rm_fluidfittings_entrance_beveled, rm_fluidfittings_entrance_beveled_f32, ricemath_fluid_fittings::entrance::entrance_beveled, d, l, angle);
+#[rustfmt::skip]
+f2!("K of an entrance with a protruding pipe; dimensionless K.", rm_fluidfittings_entrance_distance, rm_fluidfittings_entrance_distance_f32, ricemath_fluid_fittings::entrance::entrance_distance, d, t);
+#[rustfmt::skip]
+f2!("K of a sudden contraction; dimensionless K.", rm_fluidfittings_contraction_sudden, rm_fluidfittings_contraction_sudden_f32, ricemath_fluid_fittings::contraction::contraction_sudden, d1, d2);
+#[rustfmt::skip]
+f3!("K of a rounded contraction; dimensionless K.", rm_fluidfittings_contraction_rounded, rm_fluidfittings_contraction_rounded_f32, ricemath_fluid_fittings::contraction::contraction_rounded, d1, d2, rc);
+#[rustfmt::skip]
+f4!("K of a conical contraction; dimensionless K. The angle is in degrees.", rm_fluidfittings_contraction_conical, rm_fluidfittings_contraction_conical_f32, ricemath_fluid_fittings::contraction::contraction_conical, d1, d2, angle, fd);
+#[rustfmt::skip]
+f4!("K of a conical diffuser; dimensionless K. The angle is in degrees.", rm_fluidfittings_diffuser_conical, rm_fluidfittings_diffuser_conical_f32, ricemath_fluid_fittings::diffuser::diffuser_conical, d1, d2, angle, fd);
+#[rustfmt::skip]
+f4!("K of a rounded bend; dimensionless K. The angle is in degrees.", rm_fluidfittings_bend_rounded, rm_fluidfittings_bend_rounded_f32, ricemath_fluid_fittings::bend::bend_rounded, d, rc, angle, fd);
+#[rustfmt::skip]
+f1!("K of a miter bend; dimensionless K. The angle is in degrees.", rm_fluidfittings_bend_miter, rm_fluidfittings_bend_miter_f32, ricemath_fluid_fittings::bend::bend_miter, angle);
+#[rustfmt::skip]
+f5!("Expansibility of an orifice plate; dimensionless epsilon.", rm_fluidfittings_orifice_expansibility, rm_fluidfittings_orifice_expansibility_f32, ricemath_fluid_fittings::orifice::orifice_expansibility, d, d_o, p1, p2, kappa);
+#[rustfmt::skip]
+f4!("Permanent pressure loss of an orifice plate; Pa.", rm_fluidfittings_orifice_pressure_loss, rm_fluidfittings_orifice_pressure_loss_f32, ricemath_fluid_fittings::orifice::orifice_pressure_loss, d, d_o, c, dp);
+#[rustfmt::skip]
+f3!("Loss coefficient of an orifice plate; dimensionless K.", rm_fluidfittings_orifice_loss_coefficient, rm_fluidfittings_orifice_loss_coefficient_f32, ricemath_fluid_fittings::orifice::orifice_loss_coefficient, d, d_o, c);
+#[rustfmt::skip]
+f3!("Discharge coefficient of an ISA 1932 nozzle; dimensionless C.", rm_fluidfittings_isa_1932_nozzle_coefficient, rm_fluidfittings_isa_1932_nozzle_coefficient_f32, ricemath_fluid_fittings::nozzle::isa_1932_nozzle_coefficient, d, d_o, re_d);
+#[rustfmt::skip]
+f3!("Discharge coefficient of a long radius nozzle; dimensionless C.", rm_fluidfittings_long_radius_nozzle_coefficient, rm_fluidfittings_long_radius_nozzle_coefficient_f32, ricemath_fluid_fittings::nozzle::long_radius_nozzle_coefficient, d, d_o, re_d);
+#[rustfmt::skip]
+f2!("Discharge coefficient of a venturi nozzle; dimensionless C.", rm_fluidfittings_venturi_nozzle_coefficient, rm_fluidfittings_venturi_nozzle_coefficient_f32, ricemath_fluid_fittings::nozzle::venturi_nozzle_coefficient, d, d_o);
+#[rustfmt::skip]
+f5!("Expansibility of a nozzle; dimensionless epsilon.", rm_fluidfittings_nozzle_expansibility, rm_fluidfittings_nozzle_expansibility_f32, ricemath_fluid_fittings::nozzle::nozzle_expansibility, d, d_o, p1, p2, kappa);
+#[rustfmt::skip]
+taps!("Discharge coefficient of an orifice plate; dimensionless C. `taps` is 0 (corner), 1 (flange) or 2 (D and D/2).", rm_fluidfittings_orifice_coefficient, rm_fluidfittings_orifice_coefficient_f32, ricemath_fluid_fittings::orifice::orifice_coefficient, d, d_o, re_d, taps);
+#[rustfmt::skip]
+meter!("Mass flow of a meter from the pressure difference; kg/s. `meter` is 0 to 5 (`RM_FLUIDFITTINGS_METER_*`).", rm_fluidfittings_mass_flow, rm_fluidfittings_mass_flow_f32, ricemath_fluid_fittings::flow::mass_flow, meter, d, d_o, dp, rho, mu, epsilon);
+#[rustfmt::skip]
+meter!("Pressure difference of a meter from the mass flow; Pa. `meter` is 0 to 5 (`RM_FLUIDFITTINGS_METER_*`).", rm_fluidfittings_differential_pressure, rm_fluidfittings_differential_pressure_f32, ricemath_fluid_fittings::flow::differential_pressure, meter, d, d_o, qm, rho, mu, epsilon);
 
 /// The kind of a status code (`code & 255`).
 #[unsafe(no_mangle)]
@@ -392,6 +538,276 @@ mod tests {
         c::expansion::expansion_sudden,
         (0.05, 0.1)
     );
+
+    both!(
+        rm_fluidfittings_entrance_rounded,
+        rm_fluidfittings_entrance_rounded_f32,
+        c::entrance::entrance_rounded,
+        (0.1, 0.02)
+    );
+    both!(
+        rm_fluidfittings_entrance_angled,
+        rm_fluidfittings_entrance_angled_f32,
+        c::entrance::entrance_angled,
+        (30.0)
+    );
+    both!(
+        rm_fluidfittings_entrance_beveled,
+        rm_fluidfittings_entrance_beveled_f32,
+        c::entrance::entrance_beveled,
+        (0.1, 0.01, 30.0)
+    );
+    both!(
+        rm_fluidfittings_entrance_distance,
+        rm_fluidfittings_entrance_distance_f32,
+        c::entrance::entrance_distance,
+        (0.1, 0.001)
+    );
+    both!(
+        rm_fluidfittings_contraction_sudden,
+        rm_fluidfittings_contraction_sudden_f32,
+        c::contraction::contraction_sudden,
+        (0.1, 0.05)
+    );
+    both!(
+        rm_fluidfittings_contraction_rounded,
+        rm_fluidfittings_contraction_rounded_f32,
+        c::contraction::contraction_rounded,
+        (0.1, 0.05, 0.02)
+    );
+    both!(
+        rm_fluidfittings_contraction_conical,
+        rm_fluidfittings_contraction_conical_f32,
+        c::contraction::contraction_conical,
+        (0.1, 0.05, 30.0, 0.02)
+    );
+    both!(
+        rm_fluidfittings_diffuser_conical,
+        rm_fluidfittings_diffuser_conical_f32,
+        c::diffuser::diffuser_conical,
+        (0.05, 0.1, 30.0, 0.02)
+    );
+    both!(
+        rm_fluidfittings_bend_rounded,
+        rm_fluidfittings_bend_rounded_f32,
+        c::bend::bend_rounded,
+        (0.1, 0.02, 30.0, 0.02)
+    );
+    both!(
+        rm_fluidfittings_bend_miter,
+        rm_fluidfittings_bend_miter_f32,
+        c::bend::bend_miter,
+        (30.0)
+    );
+    both!(
+        rm_fluidfittings_orifice_expansibility,
+        rm_fluidfittings_orifice_expansibility_f32,
+        c::orifice::orifice_expansibility,
+        (0.1, 0.05, 2e5, 1.9e5, 1.4)
+    );
+    both!(
+        rm_fluidfittings_orifice_pressure_loss,
+        rm_fluidfittings_orifice_pressure_loss_f32,
+        c::orifice::orifice_pressure_loss,
+        (0.1, 0.05, 0.6, 1000.0)
+    );
+    both!(
+        rm_fluidfittings_orifice_loss_coefficient,
+        rm_fluidfittings_orifice_loss_coefficient_f32,
+        c::orifice::orifice_loss_coefficient,
+        (0.1, 0.05, 0.6)
+    );
+    both!(
+        rm_fluidfittings_isa_1932_nozzle_coefficient,
+        rm_fluidfittings_isa_1932_nozzle_coefficient_f32,
+        c::nozzle::isa_1932_nozzle_coefficient,
+        (0.1, 0.05, 1e5)
+    );
+    both!(
+        rm_fluidfittings_long_radius_nozzle_coefficient,
+        rm_fluidfittings_long_radius_nozzle_coefficient_f32,
+        c::nozzle::long_radius_nozzle_coefficient,
+        (0.1, 0.05, 1e5)
+    );
+    both!(
+        rm_fluidfittings_venturi_nozzle_coefficient,
+        rm_fluidfittings_venturi_nozzle_coefficient_f32,
+        c::nozzle::venturi_nozzle_coefficient,
+        (0.1, 0.05)
+    );
+    both!(
+        rm_fluidfittings_nozzle_expansibility,
+        rm_fluidfittings_nozzle_expansibility_f32,
+        c::nozzle::nozzle_expansibility,
+        (0.1, 0.05, 2e5, 1.9e5, 1.4)
+    );
+
+    /// Entrance, exit, taps and meter functions for one type: bits of the core value.
+    macro_rules! coded_bits {
+        ($t:ty, $sharp:ident, $exit:ident, $oc:ident, $mf:ident, $dpf:ident) => {{
+            let nul = core::ptr::null_mut();
+            let mut out: $t = 12345.0;
+            // SAFETY: `out` is valid for one write; `detail` is null.
+            assert_eq!(unsafe { $sharp(&raw mut out, nul) }, 0);
+            assert_eq!(out.to_bits(), c::entrance::entrance_sharp::<$t>().to_bits());
+            // SAFETY: as above.
+            assert_eq!(unsafe { $exit(&raw mut out, nul) }, 0);
+            assert_eq!(out.to_bits(), c::entrance::exit_normal::<$t>().to_bits());
+            for k in 0..=2 {
+                // SAFETY: as above.
+                assert_eq!(unsafe { $oc(0.1, 0.05, 1e5, k, &raw mut out, nul) }, 0);
+                let want =
+                    c::orifice::orifice_coefficient::<$t>(0.1, 0.05, 1e5, taps_of(k).unwrap());
+                assert_eq!(out.to_bits(), want.unwrap().to_bits());
+            }
+            for k in 0..=5 {
+                // SAFETY: as above.
+                assert_eq!(
+                    unsafe { $mf(k, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0, &raw mut out, nul) },
+                    0
+                );
+                let want = c::flow::mass_flow::<$t>(
+                    meter_of(k).unwrap(),
+                    0.1,
+                    0.05,
+                    100.0,
+                    998.0,
+                    1e-3,
+                    1.0,
+                );
+                assert_eq!(out.to_bits(), want.unwrap().to_bits());
+                // SAFETY: as above.
+                assert_eq!(
+                    unsafe { $dpf(k, 0.1, 0.05, 0.8, 998.0, 1e-3, 1.0, &raw mut out, nul) },
+                    0
+                );
+                let want = c::flow::differential_pressure::<$t>(
+                    meter_of(k).unwrap(),
+                    0.1,
+                    0.05,
+                    0.8,
+                    998.0,
+                    1e-3,
+                    1.0,
+                );
+                assert_eq!(out.to_bits(), want.unwrap().to_bits());
+            }
+            // SAFETY: as above; `out` stays at its marker on an error.
+            out = 12345.0;
+            assert_eq!(unsafe { $oc(0.1, 0.05, 1e5, 3, &raw mut out, nul) }, 1025);
+            // SAFETY: as above.
+            assert_eq!(
+                unsafe { $mf(-1, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0, &raw mut out, nul) },
+                257
+            );
+            // SAFETY: as above.
+            assert_eq!(
+                unsafe { $mf(0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.5, &raw mut out, nul) },
+                1793
+            );
+            assert_eq!(out.to_bits(), <$t>::from(12345_u16).to_bits());
+        }};
+    }
+
+    #[test]
+    fn coded_functions_f64() {
+        coded_bits!(
+            f64,
+            rm_fluidfittings_entrance_sharp,
+            rm_fluidfittings_exit_normal,
+            rm_fluidfittings_orifice_coefficient,
+            rm_fluidfittings_mass_flow,
+            rm_fluidfittings_differential_pressure
+        );
+    }
+
+    #[test]
+    fn coded_functions_f32() {
+        coded_bits!(
+            f32,
+            rm_fluidfittings_entrance_sharp_f32,
+            rm_fluidfittings_exit_normal_f32,
+            rm_fluidfittings_orifice_coefficient_f32,
+            rm_fluidfittings_mass_flow_f32,
+            rm_fluidfittings_differential_pressure_f32
+        );
+    }
+
+    #[test]
+    fn meter_codes() {
+        let want = [
+            Meter::Orifice(Taps::Corner),
+            Meter::Orifice(Taps::Flange),
+            Meter::Orifice(Taps::DAndHalfD),
+            Meter::Isa1932Nozzle,
+            Meter::LongRadiusNozzle,
+            Meter::VenturiNozzle,
+        ];
+        for (k, w) in (0..).zip(want) {
+            assert_eq!(meter_of(k), Ok(w));
+        }
+        assert!(meter_of(6).is_err());
+        assert!(taps_of(-1).is_err());
+    }
+
+    #[test]
+    fn contraction_error_code() {
+        let mut out = 12345.0_f64;
+        // SAFETY: `out` is valid for one write; `detail` is null.
+        let st = unsafe {
+            rm_fluidfittings_contraction_sudden(0.1, 0.2, &raw mut out, core::ptr::null_mut())
+        };
+        let e = c::contraction::contraction_sudden::<f64>(0.1, 0.2).unwrap_err();
+        assert_eq!(st, error_code(&e, &["d1", "d2"]));
+        assert_eq!(out.to_bits(), 12345.0_f64.to_bits());
+    }
+
+    #[test]
+    fn null_out_new() {
+        let n = core::ptr::null_mut();
+        // SAFETY: the out pointer is null on purpose; `detail` is null.
+        assert_eq!(unsafe { rm_fluidfittings_entrance_sharp(n, n.cast()) }, 260);
+        // SAFETY: as above.
+        assert_eq!(
+            unsafe {
+                rm_fluidfittings_mass_flow(0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0, n, n.cast())
+            },
+            2052
+        );
+    }
+
+    #[test]
+    fn new_details() {
+        let mut o = 12345.0_f64;
+        let po = &raw mut o;
+        let mut d = junk();
+        // SAFETY: `po` and `d` are valid for one write.
+        let c = unsafe { rm_fluidfittings_orifice_coefficient(0.1, 0.05, 1e5, 3, po, &raw mut d) };
+        assert_eq!(c, 1025);
+        check_one(
+            &d,
+            c,
+            "taps",
+            "must be 0 (corner), 1 (flange) or 2 (D and D/2)",
+        );
+        let mut d = junk();
+        // SAFETY: as above.
+        let c = unsafe {
+            rm_fluidfittings_mass_flow(0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.5, po, &raw mut d)
+        };
+        assert_eq!(c, 1793);
+        check_one(&d, c, "epsilon", "must not be greater than 1");
+        let mut d = junk();
+        // SAFETY: as above.
+        let c = unsafe { rm_fluidfittings_contraction_sudden(0.1, 0.2, po, &raw mut d) };
+        assert_eq!(c, 513);
+        check_one(&d, c, "d2", "must not be larger than the other diameter");
+        let mut d = junk();
+        // SAFETY: as above; `out` is null on purpose.
+        let c = unsafe { rm_fluidfittings_entrance_sharp(core::ptr::null_mut(), &raw mut d) };
+        assert_eq!(c, 260);
+        check_one(&d, c, "out", "the pointer is null");
+    }
 
     #[test]
     fn error_inputs() {
