@@ -9,3 +9,4 @@ Confirmed tests fail on missing APIs. Implemented all six functions with explici
 Focused race tests passed: 444 float64 and 442 float32 main rows, plus 54 beveled rows per type. All Rust property ports fit in 537 lines; running full project gate.
 All focused tests pass; applied gofumpt to contraction tests. Gate passed fixture, spec, Rust lint, C lint, Python lint and shell lint checks; Rust test build is running.
 Go lint found one De Morgan simplification; fixed without changing angle semantics. Rust workspace tests passed. No Rust test ports omitted; only four Go files plus the required worker note changed.
+Focused race tests passed after lint fix. First full gate reached Go lint, then failed because staticcheck tried its read-only default cache; rerunning unchanged gate with tool caches under /tmp.
