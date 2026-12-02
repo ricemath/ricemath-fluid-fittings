@@ -293,6 +293,10 @@ pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T,
 /// contraction. Lengths in one unit; `d2 < d1`, `l >= 0`, `0 < angle < 180`. The validity
 /// range is not checked (G4 of `PLAN.md`); a large `cb` is not rejected.
 ///
+/// # Usage
+///
+/// Use for a pipe contraction from `d1` to `d2` with a bevel of length `l` and included angle `angle`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`d2`, then `d1`, then `l`, then `angle`) when a diameter is not
@@ -309,6 +313,10 @@ pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T,
 ///     contraction_sudden(1.0, 0.5)
 /// );
 /// ```
+///
+/// # See also
+///
+/// - [`contraction_sudden`]: no bevel.
 pub fn contraction_beveled<T: Float>(d1: T, d2: T, l: T, angle: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
     if d2 >= d1 {
