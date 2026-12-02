@@ -280,10 +280,10 @@ Intel(R) Xeon(R) CPU @ 2.80GHz produced:
 
 | Benchmark | ns/op |
 | --- | ---: |
-| ChangeKBasisGo | 8,942 |
-| ChangeKBasisCgo | 9,172 |
-| MassFlowGo | 10,668 |
-| MassFlowCgo | 31,760 |
+| ChangeKBasisGo | 9,890 |
+| ChangeKBasisCgo | 6,164 |
+| MassFlowGo | 9,786 |
+| MassFlowCgo | 31,241 |
 
 These are single-iteration measurements, including cold-call effects, rather than
 steady-state performance estimates. Repeat with a longer `-benchtime` when
