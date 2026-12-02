@@ -13,25 +13,19 @@ func orificeRatio[T Float](d, do T) (contractionRatio[T], error) {
 	return contractionRatio[T]{beta: do / d, oneMinus: (d - do) / d}, nil
 }
 
-func orificeTapLengths[T Float](d T, taps Taps) (T, T) {
-	switch taps {
-	case TapsCorner:
-		return 0, 0
-	case TapsDAndHalfD:
-		return 1, T(0.47)
-	case TapsFlange:
-		length := T(0.0254) / d
-		return length, length
-	}
-	return 0, 0
-}
-
 func orificeReaderHarris[T Float](d T, plate contractionRatio[T], reD T, taps Taps) T {
 	beta := plate.beta
 	square := beta * beta
 	fourth := square * square
 	eighth := fourth * fourth
-	upstream, downstream := orificeTapLengths(d, taps)
+	var upstream, downstream T
+	switch taps {
+	case TapsDAndHalfD:
+		upstream, downstream = 1, T(0.47)
+	case TapsFlange:
+		upstream = T(0.0254) / d
+		downstream = upstream
+	}
 	a := powf(T(19000)*beta/reD, T(0.8))
 	m2 := T(2) * downstream / plate.oneMinus
 	total := T(0.5961) + T(T(0.0261)*square) - T(T(0.216)*eighth)
@@ -54,18 +48,16 @@ func orificeRootTerms[T Float](c T, plate contractionRatio[T]) (T, T, T) {
 	return gap4, q, cb
 }
 
-// OrificeCoefficient returns the dimensionless Reader-Harris/Gallagher C for
-// diameters d and do in metres, pipe Reynolds number reD, and pressure taps.
+// OrificeCoefficient returns dimensionless Reader-Harris/Gallagher C for diameters
+// d and do in metres, pipe Reynolds number reD, and pressure taps.
 // With b=do/d, A=(19000*b/reD)^0.8 and M=2*L2/(1-b), the formula is
-// C=0.5961+0.0261*b^2-0.216*b^8+0.000521*(1e6*b/reD)^0.7
-// +(0.0188+0.0063*A)*b^3.5*(1e6/reD)^0.3
+// C=0.5961+0.0261*b^2-0.216*b^8+0.000521*(1e6*b/reD)^0.7+(0.0188+0.0063*A)*b^3.5*(1e6/reD)^0.3
 // +(0.043+0.080*exp(-10*L1)-0.123*exp(-7*L1))*(1-0.11*A)*b^4/(1-b^4)
 // -0.031*(M-0.8*M^1.1)*b^1.3, plus 0.011*(0.75-b)*(2.8-d/0.0254)
 // for d<0.07112. L1,L2 are (0,0), (0.0254/d,0.0254/d), or (1,0.47).
 // InvalidInputError checks finite positive do (named d_o), then d, do<d,
 // then finite positive reD (named re_d). NoValueError means a nonfinite result.
-// Recalled validity: 0.05<=d<=1, do>=0.0125, 0.1<=b<=0.75, reD>=5000;
-// these correlation ranges are documented and not checked.
+// Recalled validity (not checked): 0.05<=d<=1, do>=0.0125, 0.1<=b<=0.75, reD>=5000.
 func OrificeCoefficient[T Float](d T, do T, reD T, taps Taps) (T, error) {
 	plate, err := strictThroat(d, do)
 	if err != nil {
@@ -78,8 +70,7 @@ func OrificeCoefficient[T Float](d T, do T, reD T, taps Taps) (T, error) {
 }
 
 // OrificeExpansibility returns dimensionless eps=1-(0.351+0.256*b^4+0.93*b^8)*w,
-// with b=do/d, u=(p1-p2)/p1, w=-expm1(log1p(-u)/kappa).
-// Diameters are in metres, absolute pressures in Pa, kappa is dimensionless.
+// b=do/d, u=(p1-p2)/p1, w=-expm1(log1p(-u)/kappa); diameters in m, pressures in Pa, kappa dimensionless.
 // InvalidInputError checks finite positive do (named d_o), then d, do<=d,
 // finite positive p1, p2, p2<=p1, then finite positive kappa.
 // NoValueError means a nonfinite result. Recalled p2/p1>=0.75 is not checked.
@@ -150,8 +141,8 @@ func OrificeLossCoefficient[T Float](d T, do T, c T) (T, error) {
 
 // OrificeQuarterCircleCoefficient returns dimensionless low-Reynolds-number
 // C=((1.5084*b-1.16158)*b+0.3309)*b+0.73823, b=do/d, diameters in metres.
-// InvalidInputError checks finite positive do (named d_o), then d, then do<d.
-// NoValueError means a nonfinite result. Correlation validity is not checked.
+// InvalidInputError checks finite positive do (named d_o), then d, then do<d;
+// NoValueError means nonfinite C. Correlation validity is not checked.
 func OrificeQuarterCircleCoefficient[T Float](d T, do T) (T, error) {
 	plate, err := strictThroat(d, do)
 	if err != nil {
@@ -164,8 +155,7 @@ func OrificeQuarterCircleCoefficient[T Float](d T, do T) (T, error) {
 }
 
 // OrificeCoefficientFromLoss returns dimensionless C=sqrt((1-b^4)/(b^4*(k+2*sqrt(k)))),
-// with b=do/d and stable differences near b=1. Diameters are in metres;
-// dimensionless k is the permanent loss coefficient referred to pipe velocity.
+// b=do/d, with stable differences near b=1; diameters in m, k referred to pipe velocity.
 // InvalidInputError checks finite positive do (named d_o), then d, do<d,
 // then finite positive k. NoValueError means a nonfinite result.
 func OrificeCoefficientFromLoss[T Float](d T, do T, k T) (T, error) {
