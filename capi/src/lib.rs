@@ -245,105 +245,88 @@ mod tests {
     use core::ffi::CStr;
     use ricemath_fluid_fittings as core_crate;
 
-    const MARK: u64 = 12345;
-
-    macro_rules! same_bits {
-        ($test:ident, $t:ty, $f:ident, $($core:ident)::+, ($($x:expr),+)) => {
-            #[test]
-            fn $test() {
-                let mut out: $t = 12345.0;
-                // SAFETY: the pointers are null or valid for one write, as the callee requires.
-                let st = unsafe { $f($($x,)+ &mut out) };
-                assert_eq!(st, 0);
-                let want = $($core)::+::<$t>($($x),+).unwrap();
-                assert_eq!(out.to_bits(), want.to_bits());
+    macro_rules! both {
+        ($f:ident, $f32:ident, $($core:ident)::+, ($($x:expr),+)) => {
+            mod $f {
+                use super::*;
+                #[test]
+                fn f64_bits() {
+                    let mut out: f64 = 12345.0;
+                    // SAFETY: `out` is valid for one write, as the callee requires.
+                    let st = unsafe { $f($($x,)+ &mut out) };
+                    assert_eq!(st, 0);
+                    assert_eq!(out.to_bits(), $($core)::+::<f64>($($x),+).unwrap().to_bits());
+                }
+                #[test]
+                fn f32_bits() {
+                    let mut out: f32 = 12345.0;
+                    // SAFETY: `out` is valid for one write, as the callee requires.
+                    let st = unsafe { $f32($($x,)+ &mut out) };
+                    assert_eq!(st, 0);
+                    assert_eq!(out.to_bits(), $($core)::+::<f32>($($x),+).unwrap().to_bits());
+                }
             }
         };
     }
-    macro_rules! both {
-        ($a:ident, $b:ident, $f:ident, $f32:ident, $($core:ident)::+, $args:tt) => {
-            same_bits!($a, f64, $f, $($core)::+, $args);
-            same_bits!($b, f32, $f32, $($core)::+, $args);
-        };
-    }
+    use core_crate as c;
     both!(
-        t1,
-        t1f,
         rm_fluidfittings_cv_to_kv,
         rm_fluidfittings_cv_to_kv_f32,
-        core_crate::valve::cv_to_kv,
+        c::valve::cv_to_kv,
         (10.0)
     );
     both!(
-        t2,
-        t2f,
         rm_fluidfittings_kv_to_cv,
         rm_fluidfittings_kv_to_cv_f32,
-        core_crate::valve::kv_to_cv,
+        c::valve::kv_to_cv,
         (8.0)
     );
     both!(
-        t3,
-        t3f,
         rm_fluidfittings_k_to_kv,
         rm_fluidfittings_k_to_kv_f32,
-        core_crate::valve::k_to_kv,
+        c::valve::k_to_kv,
         (0.5, 0.1)
     );
     both!(
-        t4,
-        t4f,
         rm_fluidfittings_kv_to_k,
         rm_fluidfittings_kv_to_k_f32,
-        core_crate::valve::kv_to_k,
+        c::valve::kv_to_k,
         (8.0, 0.1)
     );
     both!(
-        t5,
-        t5f,
         rm_fluidfittings_k_to_cv,
         rm_fluidfittings_k_to_cv_f32,
-        core_crate::valve::k_to_cv,
+        c::valve::k_to_cv,
         (0.5, 0.1)
     );
     both!(
-        t6,
-        t6f,
         rm_fluidfittings_cv_to_k,
         rm_fluidfittings_cv_to_k_f32,
-        core_crate::valve::cv_to_k,
+        c::valve::cv_to_k,
         (10.0, 0.1)
     );
     both!(
-        t7,
-        t7f,
         rm_fluidfittings_change_k_basis,
         rm_fluidfittings_change_k_basis_f32,
-        core_crate::basis::change_k_basis,
+        c::basis::change_k_basis,
         (0.5, 0.1, 0.05)
     );
     both!(
-        t8,
-        t8f,
         rm_fluidfittings_pressure_drop,
         rm_fluidfittings_pressure_drop_f32,
-        core_crate::basis::pressure_drop,
+        c::basis::pressure_drop,
         (0.5, 998.0, 2.0)
     );
     both!(
-        t9,
-        t9f,
         rm_fluidfittings_k_from_pressure_drop,
         rm_fluidfittings_k_from_pressure_drop_f32,
-        core_crate::basis::k_from_pressure_drop,
+        c::basis::k_from_pressure_drop,
         (1000.0, 998.0, 2.0)
     );
     both!(
-        t10,
-        t10f,
         rm_fluidfittings_expansion_sudden,
         rm_fluidfittings_expansion_sudden_f32,
-        core_crate::expansion::expansion_sudden,
+        c::expansion::expansion_sudden,
         (0.05, 0.1)
     );
 
@@ -367,7 +350,6 @@ mod tests {
             769
         );
         assert_eq!(out.to_bits(), 12345.0_f64.to_bits());
-        let _ = MARK;
     }
 
     #[test]
