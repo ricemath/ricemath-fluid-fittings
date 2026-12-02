@@ -270,6 +270,10 @@ pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
 /// Rennels and Hudson, recalled without reading the source; see `spec/entrance_orifice.yaml`.
 /// Re above about 1e4 is recalled, not checked; stated range and measurement error are missing.
 ///
+/// # Usage
+///
+/// Use for a flush orifice-type entrance with a bevel, when the orifice diameter `d_o` is below pipe diameter `d`.
+///
 /// # Errors
 /// [`Error::InvalidInput`] for nonfinite inputs or inputs outside the domain:
 /// first `d_o > 0`, then `d > 0`, then `d_o <= d`, then `l >= 0`, then
@@ -281,6 +285,11 @@ pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
 /// let k = entrance_beveled_orifice(1.0_f64, 0.5, 0.0, 45.0).unwrap();
 /// assert!(k > 2.0);
 /// ```
+///
+/// # See also
+///
+/// - [`entrance_beveled`]: bevel without an orifice.
+/// - [`entrance_sharp`]: sharp edge.
 pub fn entrance_beveled_orifice<T: Float>(d: T, d_o: T, l: T, angle: T) -> Result<T, Error> {
     let b = crate::error::ratio("d_o", d_o, "d", d)?.beta;
     check_non_negative("l", l)?;
