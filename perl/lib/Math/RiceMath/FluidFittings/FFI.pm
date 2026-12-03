@@ -3,21 +3,47 @@ use strict;
 use warnings;
 {
 
-    package Math::RiceMath::FluidFittings::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep the private ABI record with its loader.
+    package Math::RiceMath::FluidFittings::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep the private ABI buffer with its loader.
     use strict;
     use warnings;
-    use FFI::Platypus::Record;
-    record_layout_1(
-        'sint32'      => 'code',
-        'uint32'      => 'set',
-        'uint64'      => 'expected',
-        'uint64'      => 'found',
-        'uint64'      => 'index',
-        'double'      => 'expected_value',
-        'double'      => 'found_value',
-        'string(32)'  => 'field',
-        'string(128)' => 'reason',
+    my $size   = 208;
+    my @layout = (
+        [ code           => 0,  'l<' ],
+        [ set            => 4,  'L<' ],
+        [ expected       => 8,  'Q<' ],
+        [ found          => 16, 'Q<' ],
+        [ index          => 24, 'Q<' ],
+        [ expected_value => 32, 'd<' ],
+        [ found_value    => 40, 'd<' ],
     );
+    for my $row (@layout) {
+        my ( $name, $offset, $template ) = @{$row};
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the field readers and writers.
+        *{$name} = sub {
+            my ( $self, @value ) = @_;
+            if (@value) {
+                substr(
+                    ${$self}, $offset,
+                    length pack( $template, 0 ),
+                    pack( $template, $value[0] )
+                ) = q{};
+                return $value[0];
+            }
+            return unpack $template, substr ${$self}, $offset;
+        };
+    }
+    for my $row ( [ field => 48, 32 ], [ reason => 80, 128 ] ) {
+        my ( $name, $offset, $length ) = @{$row};
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the text readers.
+        *{$name} = sub { return unpack 'Z*', substr ${ $_[0] }, $offset, $length };
+    }
+    sub new              { my $buffer = "\0" x $size; return bless \$buffer, shift }
+    sub _ffi_record_size { return length ${ $_[0] } }
+
+    sub pointer {
+        require FFI::Platypus::Buffer;
+        return ( FFI::Platypus::Buffer::scalar_to_buffer( ${ $_[0] } ) )[0];
+    }
 
 }
 use File::Basename qw(dirname);
@@ -51,9 +77,7 @@ sub function {
         $loaded->lib( $class->library );
         $ffi = $loaded;
     }
-    return $ffi->function( $name,
-        [ ( ($type) x $count ), "$type*", 'record(Math::RiceMath::FluidFittings::FFI::Detail)*' ],
-        'sint32' );
+    return $ffi->function( $name, [ ( ($type) x $count ), "$type*", 'opaque' ], 'sint32' );
 }
 1;
 __END__
@@ -64,7 +88,7 @@ Math::RiceMath::FluidFittings::FFI - internal C loader and ABI record
 =head1 DESCRIPTION
 
 Uses C<RICEMATH_FLUID_FITTINGS_LIB> when set, otherwise the repository release
-library. Each call owns a detail record matching the 208-byte C header layout.
+library. Each call owns a detail buffer matching the 208-byte C header layout.
 The current header has scalar outputs and no result structs.
 
 =cut
