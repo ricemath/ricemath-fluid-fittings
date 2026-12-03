@@ -131,24 +131,44 @@ def significant(text: str) -> list[str]:
 
 
 def rust_attributes(text: str) -> Iterator[str]:
-    """Extract complete attributes, ignoring comments and ordinary string literals."""
-    token = re.compile(r'//[^\n]*|/\*.*?\*/|r(\#*)".*?"\1|"(?:\\.|[^"\\])*"|#\s*!?\s*\[', re.DOTALL)
+    """Extract attributes; comments are skipped and string contents are emptied."""
+    string = re.compile(r'r(#*)".*?"\1|"(?:\\.|[^"\\])*"', re.DOTALL)
+    opener = re.compile(r"#\s*!?\s*\[")
     position = 0
-    while match := token.search(text, position):
-        position = match.end()
-        if not match.group().startswith("#"):
-            continue
-        depth = 1
-        start = position
-        while position < len(text) and depth:
-            if text[position] == '"':
-                string = re.match(r'"(?:\\.|[^"\\])*"', text[position:], re.DOTALL)
-                if string:
-                    position += string.end()
+    while position < len(text):
+        if text.startswith("//", position):
+            end = text.find("\n", position)
+            position = len(text) if end < 0 else end
+        elif text.startswith("/*", position):
+            depth = 0
+            while position < len(text):
+                if text.startswith("/*", position):
+                    depth += 1
+                    position += 2
+                elif text.startswith("*/", position):
+                    depth -= 1
+                    position += 2
+                    if not depth:
+                        break
+                else:
+                    position += 1
+        elif literal := string.match(text, position):
+            position = literal.end()
+        elif head := opener.match(text, position):
+            position = head.end()
+            depth = 1
+            out = []
+            while position < len(text) and depth:
+                if literal := string.match(text, position):
+                    out.append('""')
+                    position = literal.end()
                     continue
-            depth += (text[position] == "[") - (text[position] == "]")
+                depth += (text[position] == "[") - (text[position] == "]")
+                out.append(text[position])
+                position += 1
+            yield "".join(out[:-1])
+        else:
             position += 1
-        yield text[start : position - 1]
 
 
 def ruff_pairs(root: Path) -> set[tuple[str, str]]:
