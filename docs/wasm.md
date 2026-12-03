@@ -9,10 +9,10 @@ and runs the core in `f32`.
 
 | Part | Content | State |
 |---|---|---|
-| 1 | The crate `wasm/`: the calls of 38 functions, this document | done | Cv |
-| 2 | The JavaScript wrapper | not written | Kv |
-| 3 | The gate step: types check and fixture replay | not written | K |
-| 4 | The document and the example | not written | Cv |
+| 1 | The crate `wasm/`: the calls of 38 functions, this document | done |
+| 2 | The JavaScript wrapper | not written |
+| 3 | The gate step: types check and fixture replay | not written |
+| 4 | The document and the example | not written |
 
 ## Module ABI
 
@@ -42,13 +42,13 @@ Record layout: the detail record is the C library struct `RmFluidfittingsErrorDe
 `docs/c-api.md`), with this 208-byte layout (all integers little-endian):
 
 | Offset | Field | Type |
-|---|---|---|---|
-| 0 | code | i32 | Kv |
-| 4 | set | u32 | Cv |
+|---|---|---|
+| 0 | code | i32 |
+| 4 | set | u32 |
 | 8, 16, 24 | expected, found, index | u64 each |
 | 32, 40 | expected_value, found_value | f64 each |
-| 48 | field | 32 UTF-8 bytes, zero-terminated | K |
-| 80 | reason | 128 UTF-8 bytes, zero-terminated | K |
+| 48 | field | 32 UTF-8 bytes, zero-terminated |
+| 80 | reason | 128 UTF-8 bytes, zero-terminated |
 
 Success writes a zero record. Core errors in this version set no numeric detail bits.
 
