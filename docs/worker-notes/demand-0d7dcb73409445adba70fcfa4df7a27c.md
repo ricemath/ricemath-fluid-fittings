@@ -8,3 +8,6 @@ Implemented strict protocol parsing, 38-function dispatch, exact bit comparison,
 Initial Perl lint found three style issues; fixing those before focused replay and gate execution.
 Perl critic now passes; built the C library and generated native replay input without fixture edits.
 Running the full Perl suite with the gate environment, then the project gate.
+Focused prove passed: 6176 replayed rows, zero differences, 648 assertions across four files, 1.61 seconds.
+Confirmed an unset RICEMATH_FLUID_FITTINGS_RESULTS fails and names the variable.
+Corrected the END parser to preserve its literal space under extended regex mode; the gate is running.
