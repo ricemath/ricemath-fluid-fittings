@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python package `python/ricemath_fluid_fittings` (ctypes over the C library, f64 and f32, fixture replay, thread test and a checked example in `docs/python.md`; not published).
 - WebAssembly module `wasm/` with a private JavaScript wrapper, f64 and f32 calls, fixture replay and a gate-checked Node example in `docs/wasm.md` (not published).
 - C library `capi/` (static, shared and no_std static library, generated header `capi/include/ricemath_fluidfittings.h`, every function in f64 and f32, not published).
 

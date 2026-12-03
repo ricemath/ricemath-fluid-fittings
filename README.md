@@ -136,6 +136,11 @@ A pure Go port of every function is in `go/` (package `fluidfittings`, standard 
 The WebAssembly module `wasm/` provides a JavaScript wrapper with f64 and f32 calls for Node and browsers.
 The package is private and is not published; see [docs/wasm.md](docs/wasm.md) for the build steps and a Node example checked by the gate.
 
+## Python
+
+The package `python/ricemath_fluid_fittings` calls the C library through `ctypes`, with the bits of the Rust result.
+It is not published; see [docs/python.md](docs/python.md).
+
 ## Citations and licence
 
 The [specs](spec/) record every citation as `read: none`. Book, standard and paper locators
