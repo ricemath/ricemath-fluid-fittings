@@ -21,3 +21,4 @@ Rerunning the unchanged gate with XDG_CACHE_HOME and Go lint cache redirected to
 - 2026-12-03T16:16:47Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-0d7dcb73409445adba70fcfa4df7a27c.md, perl/MANIFEST, perl/t/10-replay.t, perl/t/lib/Replay.pm.
 Writable cache rerun passed staticcheck and golangci-lint with zero issues; Go tests are running.
 Go race tests and benchmark smoke runs passed; the gate is checking Go cross builds next.
+Go cross builds continue without errors; waiting for the remaining gate steps and final GATE GREEN.
