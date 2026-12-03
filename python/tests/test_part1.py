@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_fluid_fittings as ff
-from ricemath_fluid_fittings import _native
+from ricemath_fluid_fittings import _errors, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = re.findall(r'\d+, c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text())
@@ -107,3 +107,23 @@ def test_native_prototypes() -> None:
         function = getattr(_native.LIB, name)
         assert function.restype is result
         assert function.argtypes == args
+
+
+@pytest.mark.parametrize("kind", range(1, 7))
+def test_error_kinds_and_optional_numbers(kind: int) -> None:
+    """Given marked detail fields, when checked, then only those numbers are copied."""
+    detail = _native.Detail(set=5, expected=12, found=99, index=3)
+    detail.field, detail.reason = b"d", b"test reason"
+    status = kind + 512
+    with pytest.raises(ff.FluidFittingsError) as caught:
+        _errors.check(status, detail)
+    error = caught.value
+    assert (error.status, error.kind, error.position) == (status, kind, 1)
+    assert (error.name, error.reason, error.expected, error.index) == ("d", "test reason", 12, 3)
+    assert not hasattr(error, "found")
+    assert not hasattr(error, "found_value")
+    assert error.kind_name == _native.LIB.rm_fluidfittings_error_kind_name(status).decode()
+    if kind == 1:
+        assert isinstance(error, ValueError)
+    if kind in {2, 3}:
+        assert isinstance(error, ArithmeticError)

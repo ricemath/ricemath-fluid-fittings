@@ -1,6 +1,5 @@
 from ._native import Detail
 
-__all__: list[str] = ...
 __version__: str
 
 class LibraryNotFoundError(OSError): ...
