@@ -53,8 +53,7 @@ macro_rules! functions {
         #[cfg(test)]
         mod core_bits {
             use super::*;
-            $(#[test]
-            fn $test() {
+            $(#[test] fn $test() {
                 fn check<$t: Float>() {
                     let base = [$($sample),*];
                     let variants = match $number { 29 => 3, 30 | 31 => 6, _ => 1 };
@@ -103,15 +102,9 @@ functions! { T;
     26, c"long_radius_nozzle_coefficient", f26, [0.1, 0.05, 1e5] => ["d", "d_o", "re_d"], |[a, b, c]| nozzle::long_radius_nozzle_coefficient(a, b, c);
     27, c"venturi_nozzle_coefficient", f27, [0.1, 0.05] => ["d", "d_o"], |[a, b]| nozzle::venturi_nozzle_coefficient(a, b);
     28, c"nozzle_expansibility", f28, [0.1, 0.05, 2e5, 1.9e5, 1.4] => ["d", "d_o", "p1", "p2", "kappa"], |[a, b, c, d, e]| nozzle::nozzle_expansibility(a, b, c, d, e);
-    29, c"orifice_coefficient", f29, [0.1, 0.05, 1e5, 0.0] => ["d", "d_o", "re_d", "taps"], |[a, b, c, t]: [T; 4]| {
-            capi::taps_of(code_of(t.to_f64())).and_then(|t| orifice::orifice_coefficient(a, b, c, t))
-        };
-    30, c"mass_flow", f30, [0.0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0] => ["meter", "d", "d_o", "dp", "rho", "mu", "epsilon"], |[m, a, b, c, d, e, f]: [T; 7]| {
-            capi::meter_of(code_of(m.to_f64())).and_then(|m| flow::mass_flow(m, a, b, c, d, e, f))
-        };
-    31, c"differential_pressure", f31, [0.0, 0.1, 0.05, 0.8, 998.0, 1e-3, 1.0] => ["meter", "d", "d_o", "qm", "rho", "mu", "epsilon"], |[m, a, b, c, d, e, f]: [T; 7]| {
-            capi::meter_of(code_of(m.to_f64())).and_then(|m| flow::differential_pressure(m, a, b, c, d, e, f))
-        };
+    29, c"orifice_coefficient", f29, [0.1, 0.05, 1e5, 0.0] => ["d", "d_o", "re_d", "taps"], |[a, b, c, t]: [T; 4]| { capi::taps_of(code_of(t.to_f64())).and_then(|t| orifice::orifice_coefficient(a, b, c, t)) };
+    30, c"mass_flow", f30, [0.0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0] => ["meter", "d", "d_o", "dp", "rho", "mu", "epsilon"], |[m, a, b, c, d, e, f]: [T; 7]| { capi::meter_of(code_of(m.to_f64())).and_then(|m| flow::mass_flow(m, a, b, c, d, e, f)) };
+    31, c"differential_pressure", f31, [0.0, 0.1, 0.05, 0.8, 998.0, 1e-3, 1.0] => ["meter", "d", "d_o", "qm", "rho", "mu", "epsilon"], |[m, a, b, c, d, e, f]: [T; 7]| { capi::meter_of(code_of(m.to_f64())).and_then(|m| flow::differential_pressure(m, a, b, c, d, e, f)) };
     32, c"contraction_beveled", f32, [0.1, 0.05, 0.02, 30.0] => ["d1", "d2", "l", "angle"], |[a, b, c, d]| contraction::contraction_beveled(a, b, c, d);
     33, c"diffuser_curved", f33, [0.05, 0.1, 0.1] => ["d1", "d2", "l"], |[a, b, c]| diffuser::diffuser_curved(a, b, c);
     34, c"diffuser_pipe_reducer", f34, [0.05, 0.1, 0.1, 0.02, 0.02] => ["d1", "d2", "l", "fd1", "fd2"], |[a, b, c, d, e]| diffuser::diffuser_pipe_reducer(a, b, c, d, e);
@@ -214,12 +207,11 @@ mod tests {
     pub(super) fn run<T: Float>(f: u32, a: &[f64]) -> Result<Vec<f64>, Fault> {
         let mut out = Vec::new();
         call::<T>(f, a, &mut out)?;
+        assert_eq!(out.len(), 1);
         rm_fluidfittings_wasm_args(u32::try_from(a.len()).unwrap());
         with(|s| s.args.copy_from_slice(a));
-        let status = if size_of::<T>() == size_of::<f64>() {
-            rm_fluidfittings_wasm_call(f)
-        } else { rm_fluidfittings_wasm_call_f32(f) };
-        assert_eq!(status, 0);
+        let invoke = if size_of::<T>() == 8 { rm_fluidfittings_wasm_call } else { rm_fluidfittings_wasm_call_f32 };
+        assert_eq!(invoke(f), 0);
         with(|s| { assert_eq!(s.result, out); assert_eq!(s.detail, ZERO_DETAIL); });
         Ok(out)
     }

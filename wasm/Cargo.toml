@@ -6,13 +6,10 @@ rust-version = "1.85"
 description = "WebAssembly module over ricemath-fluid-fittings: a plain C ABI with numbered calls. Not published."
 license = "MIT OR Apache-2.0"
 publish = false
-
 [lib]
 crate-type = ["cdylib", "rlib"]
-
 [dependencies]
 ricemath-fluid-fittings = { path = ".." }
 ricemath-fluid-fittings-capi = { path = "../capi" }
-
 [lints]
 workspace = true

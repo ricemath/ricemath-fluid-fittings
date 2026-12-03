@@ -33,12 +33,10 @@ Recreate memory views after memory growth; pointers last until the next `args` o
 
 | Offset | Field | Type |
 |---|---|---|
-| 0 | code | i32 |
-| 4 | set | u32 |
+| 0, 4 | code, set | i32, u32 |
 | 8, 16, 24 | expected, found, index | u64 each |
 | 32, 40 | expected_value, found_value | f64 each |
-| 48 | field | 32 UTF-8 bytes, zero-terminated |
-| 80 | reason | 128 UTF-8 bytes, zero-terminated |
+| 48, 80 | field, reason | 32, 128 UTF-8 bytes respectively, zero-terminated |
 
 Success: status 0, zero detail record. Core errors: kind 1 (`invalid_input`), 2 (`no_value`) or 3 (`no_convergence`), plus 256 times the 1-based argument position when named; no numeric detail bits.
 Status 100 (`RM_FLUIDFITTINGS_WASM_BAD_CALL`, `bad_call`): wrong count, unknown function or more than 16777216 arguments; results are empty.
