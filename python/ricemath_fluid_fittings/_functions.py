@@ -8,26 +8,19 @@ from inspect import Parameter, Signature
 from ._errors import check
 from ._native import FUNCTIONS, LIB, Detail
 
-PUBLIC = [
-    name
-    for name in FUNCTIONS
-    if re.match(
-        r"^(change_k_basis|pressure_drop|k_from_pressure_drop|entrance_|exit_|contraction_|diffuser_|bend_)",
-        name,
-    )
-]
+_FITTINGS = re.compile(
+    r"^(change_k_basis|pressure_drop|k_from_pressure_drop|entrance_|exit_|contraction_|diffuser_|bend_)"
+)
+PUBLIC = list(filter(_FITTINGS.match, FUNCTIONS))
 
 
 def make(name: str, parameters: str) -> Callable[..., float]:
     """Bind a checked Python signature to a typed native call."""
     native = getattr(LIB, "rm_fluidfittings_" + name)
-    signature = Signature(
-        [
-            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float)
-            for p in parameters.split()
-        ],
-        return_annotation=float,
-    )
+    params = [
+        Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float) for p in parameters.split()
+    ]
+    signature = Signature(params, return_annotation=float)
 
     def function(*args: float, **kwargs: float) -> float:
         bound = signature.bind(*args, **kwargs)
