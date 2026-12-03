@@ -85,7 +85,7 @@ def test_surface_and_version() -> None:
     version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
     assert version is not None
     assert ff.__version__ == version[1]
-    assert len(definitions) == 38
+    assert len(definitions) == 76
     for name, node in definitions.items():
         kind = "f32" if name.endswith("_f32") else "f64"
         valid = [r for r in CASES if r[1] == kind and NAMES[int(r[2])] == name.removesuffix("_f32")]
