@@ -14,15 +14,15 @@ from ._native import LIB, LibraryNotFoundError
 
 __version__ = LIB.rm_fluidfittings_version().decode()
 __all__ = [
-    "__version__",
-    "LibraryNotFoundError",
     "FluidFittingsError",
     "InvalidInputError",
-    "NoValueError",
+    "LibraryNotFoundError",
     "NoConvergenceError",
+    "NoValueError",
     "NullPointerError",
     "PanicError",
     "UnknownError",
-    *EXPORTS,
+    "__version__",
 ]
+__all__.extend(EXPORTS)
 globals().update(EXPORTS)
