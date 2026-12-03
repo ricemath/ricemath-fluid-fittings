@@ -19,8 +19,8 @@ class Detail(ct.Structure):
     _fields_ += [("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
 
 
-FUNCTIONS = dict(
-    spec.strip().split(":", 1)
+FUNCTIONS = {
+    name: args
     for line in """
 cv_to_kv: cv; kv_to_cv: kv; k_to_kv: k d; kv_to_k: kv d; k_to_cv: k d; cv_to_k: cv d
 change_k_basis: k1 d1 d2; pressure_drop: k rho v; k_from_pressure_drop: dp rho v
@@ -38,7 +38,8 @@ diffuser_pipe_reducer: d1 d2 l fd1 fd2; entrance_beveled_orifice: d d_o l angle
 """.splitlines()
     for spec in line.split(";")
     if spec.strip()
-)
+    for name, args in [spec.strip().split(":", 1)]
+}
 PROTOTYPES = []
 for _name, _args in FUNCTIONS.items():
     for _suffix, _scalar in (("", ct.c_double), ("_f32", ct.c_float)):
