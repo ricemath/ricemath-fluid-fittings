@@ -25,6 +25,8 @@ Each function takes floats and returns a float. Selector arguments (`meter`, `ta
 Each function has an `_f32` form that calls the single-precision C function and returns the result as a float.
 A nonzero C status raises an exception; nothing is returned in that case.
 
+The C column names the f64 entry point; append `_f32` for the f32 entry point.
+
 | Python name | f32 name | C function (f64 and f32) |
 |---|---|---|
 | `change_k_basis` | `change_k_basis_f32` | `rm_fluidfittings_change_k_basis` |
@@ -66,7 +68,11 @@ A nonzero C status raises an exception; nothing is returned in that case.
 | `k_to_cv` | `k_to_cv_f32` | `rm_fluidfittings_k_to_cv` |
 | `cv_to_k` | `cv_to_k_f32` | `rm_fluidfittings_cv_to_k` |
 
-Result types: every function returns a `float`. `__version__` is the version string of the core crate.
+Result types: every calculation returns a `float`.
+
+| Python name | Type | C function |
+|---|---|---|
+| `__version__` | `str`, the core crate version | `rm_fluidfittings_version` |
 
 Error classes (all but `LibraryNotFoundError` derive from `FluidFittingsError`):
 
@@ -89,7 +95,8 @@ Fields of an error: `status` (the C code), `kind`, `kind_name`, `name` (the argu
 
 The C library has no state, so calls may run at the same time. Each Python call makes its own detail struct,
 and `ctypes` releases the interpreter lock during the native call. The test `python/tests/test_threads.py`
-runs every fixture call 4 times on 8 threads and compares each result with the serial run.
+runs every fixture call 4 times on 8 threads and compares packed result bits, error classes, statuses
+and argument names with the serial run. It also checks that the replay completes within 20 seconds.
 
 ## Equal bits
 
