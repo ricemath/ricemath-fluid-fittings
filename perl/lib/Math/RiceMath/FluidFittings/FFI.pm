@@ -20,8 +20,6 @@ use warnings;
     );
 
 }
-use strict;
-use warnings;
 use File::Basename qw(dirname);
 use File::Spec     ();
 use FFI::Platypus;
@@ -49,8 +47,9 @@ sub library {
 sub function {
     my ( $class, $name, $type, $count ) = @_;
     if ( !$ffi ) {
-        $ffi = FFI::Platypus->new( api => 2 );
-        $ffi->lib( $class->library );
+        my $loaded = FFI::Platypus->new( api => 2 );
+        $loaded->lib( $class->library );
+        $ffi = $loaded;
     }
     return $ffi->function( $name,
         [ ( ($type) x $count ), "$type*", 'record(Math::RiceMath::FluidFittings::FFI::Detail)*' ],
