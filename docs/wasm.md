@@ -22,7 +22,7 @@ Exports:
 
 | Export | Meaning |
 |---|---|
-| `rm_fluidfittings_wasm_args(count) -> u32` | Sets the argument list to `count` zeros; returns its address (0 if `count` is above 16777216). |
+| `rm_fluidfittings_wasm_args(count) -> u32` | Clears results and sets the argument list to `count` zeros; returns its address (0 if `count` is above 16777216). |
 | `rm_fluidfittings_wasm_call(function) -> i32` | Calls the function with the `f64` arguments; returns the status. |
 | `rm_fluidfittings_wasm_call_f32(function) -> i32` | The same, in `f32`. |
 | `rm_fluidfittings_wasm_result_ptr() -> u32` | Address of the result list (`f64`). |
@@ -47,6 +47,8 @@ position of the named argument (kind 1 `invalid_input`, 2 `no_value`, 3 `no_conv
 (`RM_FLUIDFITTINGS_WASM_BAD_CALL`, `bad_call`) is a wrong argument count, an unknown function number or
 a list above 16777216 values; the result list is then empty. An argument of an enum (`taps`, `meter`) is
 its integer code as `f64`; any other value is `invalid_input` for that argument.
+An oversized `args` request clears the arguments and results and sets status 100 in the detail
+record. Calls keep returning 100 until a valid `args` request replaces the rejected list.
 
 Function numbers 0 to 31 follow the export lines of the C library. Numbers 32 to 37 are core functions
 that the C library does not export. Each function gives one result value.

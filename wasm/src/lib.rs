@@ -169,11 +169,12 @@ struct State {
     args: Vec<f64>,
     result: Vec<f64>,
     detail: Detail,
+    rejected_args: bool,
 }
 
 std::thread_local! {
     static STATE: RefCell<State> = const {
-        RefCell::new(State { args: Vec::new(), result: Vec::new(), detail: ZERO_DETAIL })
+        RefCell::new(State { args: Vec::new(), result: Vec::new(), detail: ZERO_DETAIL, rejected_args: false })
     };
 }
 
@@ -203,7 +204,12 @@ fn detail_of(fault: &Fault) -> Detail {
 fn execute<T: Float>(function: u32) -> i32 {
     with(|s| {
         s.result.clear();
-        match call::<T>(function, &s.args, &mut s.result) {
+        let result = if s.rejected_args {
+            Err(Fault::BadCall("the argument list is too long"))
+        } else {
+            call::<T>(function, &s.args, &mut s.result)
+        };
+        match result {
             Ok(()) => {
                 s.detail = ZERO_DETAIL;
                 0
@@ -222,11 +228,15 @@ fn execute<T: Float>(function: u32) -> i32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_fluidfittings_wasm_args(count: u32) -> u32 {
     let n = usize::try_from(count).unwrap_or(usize::MAX);
-    if n > MAX_VALUES {
-        return 0;
-    }
     with(|s| {
         s.args.clear();
+        s.result.clear();
+        s.rejected_args = n > MAX_VALUES;
+        s.detail = ZERO_DETAIL;
+        if s.rejected_args {
+            s.detail = detail_of(&Fault::BadCall("the argument list is too long"));
+            return 0;
+        }
         s.args.resize(n, 0.0);
         addr(s.args.as_ptr())
     })
@@ -410,41 +420,66 @@ mod tests {
         [0.1, 0.05, 0.6]
     );
 
-    #[test]
-    fn entrance_sharp_and_exit_normal_give_the_core_bits() {
-        let a = run::<f64>(10, &[]).unwrap();
-        assert_eq!(a[0].to_bits(), entrance::entrance_sharp::<f64>().to_bits());
-        let b = run::<f32>(11, &[]).unwrap();
-        let want = entrance::exit_normal::<f32>().to_f64();
-        assert_eq!(b[0].to_bits(), want.to_bits());
-    }
-
-    #[test]
-    fn taps_and_meter_functions_give_the_core_bits() {
+    fn enum_and_constant_bits<T: Float>() {
+        for (f, want) in [
+            (10, entrance::entrance_sharp::<T>()),
+            (11, entrance::exit_normal::<T>()),
+        ] {
+            assert_eq!(
+                run::<T>(f, &[]).unwrap()[0].to_bits(),
+                want.to_f64().to_bits()
+            );
+        }
         for t in 0..3 {
-            let want =
-                orifice::orifice_coefficient::<f64>(0.1, 0.05, 1e5, capi::taps_of(t).unwrap());
-            let got = run::<f64>(29, &[0.1, 0.05, 1e5, f64::from(t)]).unwrap();
-            assert_eq!(got[0].to_bits(), want.unwrap().to_bits());
+            let want = orifice::orifice_coefficient::<T>(
+                T::from_f64(0.1),
+                T::from_f64(0.05),
+                T::from_f64(1e5),
+                capi::taps_of(t).unwrap(),
+            )
+            .unwrap();
+            assert_eq!(
+                run::<T>(29, &[0.1, 0.05, 1e5, f64::from(t)]).unwrap()[0].to_bits(),
+                want.to_f64().to_bits()
+            );
         }
         for m in 0..6 {
             let me = capi::meter_of(m).unwrap();
-            let want = flow::mass_flow::<f64>(me, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0).unwrap();
-            let got = run::<f64>(30, &[f64::from(m), 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0]).unwrap();
-            assert_eq!(got[0].to_bits(), want.to_bits());
-            let want =
-                flow::differential_pressure::<f32>(me, 0.1, 0.05, 0.8, 998.0, 1e-3, 1.0).unwrap();
-            let got = run::<f32>(31, &[f64::from(m), 0.1, 0.05, 0.8, 998.0, 1e-3, 1.0]).unwrap();
-            assert_eq!(got[0].to_bits(), f64::from(want).to_bits());
+            let a = [0.1, 0.05, 100.0, 998.0, 1e-3, 1.0].map(T::from_f64);
+            let [d, d_o, dp, rho, mu, epsilon] = a;
+            let want = flow::mass_flow(me, d, d_o, dp, rho, mu, epsilon).unwrap();
+            assert_eq!(
+                run::<T>(30, &[f64::from(m), 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0]).unwrap()[0]
+                    .to_bits(),
+                want.to_f64().to_bits()
+            );
+            let want = flow::differential_pressure(me, d, d_o, T::from_f64(0.8), rho, mu, epsilon)
+                .unwrap();
+            assert_eq!(
+                run::<T>(31, &[f64::from(m), 0.1, 0.05, 0.8, 998.0, 1e-3, 1.0]).unwrap()[0]
+                    .to_bits(),
+                want.to_f64().to_bits()
+            );
         }
+    }
+
+    #[test]
+    fn enums_and_constants_give_core_bits_in_both_precisions() {
+        enum_and_constant_bits::<f64>();
+        enum_and_constant_bits::<f32>();
     }
 
     #[test]
     fn core_errors_give_the_c_code_and_field() {
-        let cases: [(u32, &[f64], i32, &str); 6] = [
+        let cases: [(u32, &[f64], i32, &str); 11] = [
             (2, &[-1.0, 0.1], 257, "k"),
             (7, &[0.5, 998.0, f64::NAN], 769, "v"),
             (9, &[-1.0, 0.1], 257, "d1"),
+            (12, &[-1.0, 0.02], 257, "d"),
+            (16, &[-1.0, 0.05], 257, "d1"),
+            (19, &[-1.0, 0.1, 30.0, 0.02], 257, "d1"),
+            (20, &[-1.0, 0.02, 30.0, 0.02], 257, "d"),
+            (25, &[-1.0, 0.05, 1e5], 257, "d"),
             (29, &[0.1, 0.05, 1e5, 3.0], 1025, "taps"),
             (
                 30,
@@ -455,8 +490,14 @@ mod tests {
             (30, &[9.0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0], 257, "meter"),
         ];
         for (f, a, code, field) in cases {
-            let e = run::<f64>(f, a).unwrap_err();
-            let d = detail_of(&e);
+            with(|s| {
+                s.args = a.to_vec();
+                s.rejected_args = false;
+            });
+            assert_eq!(rm_fluidfittings_wasm_call(f), code);
+            assert_eq!(rm_fluidfittings_wasm_call_f32(f), code);
+            assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
+            let d = with(|s| s.detail);
             assert_eq!(d.code, code);
             let bytes = d.field.map(|c| c.to_ne_bytes()[0]);
             let name = CStr::from_bytes_until_nul(&bytes).unwrap();
