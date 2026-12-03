@@ -8,7 +8,7 @@
 |---|---|---|
 | 1 | The crate `wasm/`: the calls of 38 functions, this document | done |
 | 2 | The JavaScript wrapper | done |
-| 3 | The gate step: types check and fixture replay | not written |
+| 3 | The gate step: types check and fixture replay | done |
 | 4 | The document and the example | not written |
 
 ## Module ABI
