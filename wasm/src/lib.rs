@@ -233,7 +233,7 @@ mod tests {
         call::<T>(f, a, &mut out)?;
         rm_fluidfittings_wasm_args(u32::try_from(a.len()).unwrap());
         with(|s| s.args.copy_from_slice(a));
-        let status = if T::EPSILON.to_f64() == f64::EPSILON {
+        let status = if core::mem::size_of::<T>() == core::mem::size_of::<f64>() {
             rm_fluidfittings_wasm_call(f)
         } else { rm_fluidfittings_wasm_call_f32(f) };
         assert_eq!(status, 0);
