@@ -70,9 +70,17 @@ sub library {
     return $path;
 }
 
+# Zero based positions of the arguments that the C library takes as sint32.
+my %integer_at = (
+    rm_fluidfittings_orifice_coefficient   => [3],
+    rm_fluidfittings_mass_flow             => [0],
+    rm_fluidfittings_differential_pressure => [0],
+);
+
 sub function {
-    my ( $class, $name, $type, $count, $ints ) = @_;
-    my %int = map { $_ => 1 } @{ $ints // [] };
+    my ( $class, $name, $type, $count ) = @_;
+    my ($base) = $name =~ m{\A (.+?) (?: _f32 )? \z}xms;
+    my %int = map { $_ => 1 } @{ $integer_at{$base} // [] };
     if ( !$ffi ) {
         require FFI::Platypus;
         my $loaded = FFI::Platypus->new( api => 2 );
