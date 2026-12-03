@@ -167,6 +167,7 @@ Key prefix `FFIT-`.
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 | C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 32 functions in f64 and f32, error details, generated header, C test, fixture replay through C, input checks, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 | WASM-1 to -4 | WebAssembly module `wasm/`, private JavaScript wrapper, type checks, fixture replay with native result bits, `docs/wasm.md` and gate-checked Node example | C-LIBRARY-1 to -7 |
+| PYTHON-1 to -4 | Python package `python/ricemath_fluid_fittings` (ctypes over the C library), fixture replay with equal bits, thread test, `docs/python.md` and checked example | C-LIBRARY-1 to -7 |
 
 Each function row edits only its own module file and spec file and makes its own test file, so the six
 rows without a dependency run in parallel on disjoint files. Only the seed and the report row edit
