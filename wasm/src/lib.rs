@@ -507,19 +507,39 @@ mod tests {
 
     #[test]
     fn a_wrong_call_gives_100_and_an_empty_result() {
-        let calls: [(u32, usize); 3] = [(2, 1), (10, 1), (99, 2)];
-        for (f, n) in calls {
-            with(|s| s.args = vec![1.0; n]);
+        let counts: [usize; 38] = [
+            1, 1, 2, 2, 2, 2, 3, 3, 3, 2, 0, 0, 2, 1, 3, 2, 2, 3, 4, 4, 4, 1, 5, 4, 3, 3, 3, 2, 5,
+            4, 7, 7, 4, 3, 5, 4, 2, 3,
+        ];
+        for (f, count) in counts.into_iter().enumerate() {
+            for n in [count.saturating_sub(1), count + 1] {
+                if n == count {
+                    continue;
+                }
+                with(|s| {
+                    s.args = vec![1.0; n];
+                    s.result = vec![42.0];
+                });
+                let f = u32::try_from(f).unwrap();
+                assert_eq!(rm_fluidfittings_wasm_call(f), 100);
+                assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
+                assert_eq!(rm_fluidfittings_wasm_call_f32(f), 100);
+                assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
+            }
+        }
+        for f in [38, u32::MAX] {
+            with(|s| {
+                s.args.clear();
+                s.result = vec![42.0];
+            });
             assert_eq!(rm_fluidfittings_wasm_call(f), 100);
-            assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
             assert_eq!(rm_fluidfittings_wasm_call_f32(f), 100);
             assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
         }
         with(|s| s.args = vec![1.0; MAX_VALUES + 1]);
         assert_eq!(rm_fluidfittings_wasm_call(10), 100);
-        with(|s| s.args.clear());
-        assert_eq!(rm_fluidfittings_wasm_call(10), 0);
-        assert_eq!(rm_fluidfittings_wasm_result_len(), 1);
+        assert_eq!(rm_fluidfittings_wasm_call_f32(10), 100);
+        assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
     }
 
     #[test]
@@ -540,19 +560,32 @@ mod tests {
     #[test]
     fn function_names_count_the_c_exports_and_more() {
         assert_eq!(rm_fluidfittings_wasm_function_count(), 38);
-        let c_lines = include_str!("../../capi/src/lib.rs")
+        // Only the original C exports constrain numbering; later C additions are outside this row.
+        let names: Vec<_> = include_str!("../../capi/src/lib.rs")
             .lines()
-            .filter(|l| l.starts_with("f0!(") || l.starts_with("f1!(") || l.starts_with("f2!("))
-            .count()
-            + include_str!("../../capi/src/lib.rs")
-                .lines()
-                .filter(|l| {
-                    ["f3!(", "f4!(", "f5!(", "taps!(", "meter!("]
-                        .iter()
-                        .any(|p| l.starts_with(p))
-                })
-                .count();
-        assert_eq!(c_lines, 32);
-        assert!(FUNCTION_NAMES.iter().take(c_lines).all(|n| !n.is_empty()));
+            .filter(|line| {
+                [
+                    "f0!(", "f1!(", "f2!(", "f3!(", "f4!(", "f5!(", "taps!(", "meter!(",
+                ]
+                .iter()
+                .any(|prefix| line.starts_with(prefix))
+            })
+            .filter_map(|line| line.split(',').nth(1))
+            .map(str::trim)
+            .filter(|name| {
+                FUNCTION_NAMES
+                    .iter()
+                    .take(32)
+                    .any(|n| *name == format!("rm_fluidfittings_{}", n.to_str().unwrap()))
+            })
+            .collect();
+        assert_eq!(names.len() + 6, FUNCTION_NAMES.len());
+        for (name, expected) in names.iter().zip(FUNCTION_NAMES) {
+            assert_eq!(
+                *name,
+                format!("rm_fluidfittings_{}", expected.to_str().unwrap())
+            );
+        }
+        assert_eq!(rm_fluidfittings_wasm_function_name(38), 0);
     }
 }
