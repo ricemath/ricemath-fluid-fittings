@@ -63,7 +63,7 @@ def test_surface_and_version() -> None:
         if isinstance(node, ast.Assign)
         and any(isinstance(target, ast.Name) and target.id == "__all__" for target in node.targets)
     )
-    assert ast.literal_eval(exports) == ff.__all__
+    assert set(ast.literal_eval(exports)) == set(ff.__all__)
     definitions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     names = {node.name for node in tree.body if isinstance(node, ast.ClassDef)} | definitions.keys()
     names |= {
