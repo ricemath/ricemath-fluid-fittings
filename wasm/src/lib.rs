@@ -308,76 +308,107 @@ mod tests {
 
     /// One valid call: the bits of `call` equal the bits of the core, as f64 and as f32.
     macro_rules! bits {
-        ($f:expr, $($core:ident)::+, [$($x:expr),*]) => {{
+        ($n:ident, $f:expr, $($core:ident)::+, [$($x:expr),*]) => {
+            #[test]
+            fn $n() {
             let got = run::<f64>($f, &[$($x),*]).unwrap();
             assert_eq!(got.len(), 1);
             assert_eq!(got[0].to_bits(), $($core)::+::<f64>($($x),*).unwrap().to_bits());
             let got = run::<f32>($f, &[$($x),*]).unwrap();
             let want = $($core)::+::<f32>($(Float::from_f64($x)),*).unwrap();
             assert_eq!(got[0].to_bits(), want.to_f64().to_bits());
-        }};
+            }
+        };
     }
 
-    #[test]
-    fn every_function_gives_the_core_bits() {
-        bits!(0, valve::cv_to_kv, [10.0]);
-        bits!(1, valve::kv_to_cv, [8.0]);
-        bits!(2, valve::k_to_kv, [0.5, 0.1]);
-        bits!(3, valve::kv_to_k, [8.0, 0.1]);
-        bits!(4, valve::k_to_cv, [0.5, 0.1]);
-        bits!(5, valve::cv_to_k, [10.0, 0.1]);
-        bits!(6, basis::change_k_basis, [0.5, 0.1, 0.05]);
-        bits!(7, basis::pressure_drop, [0.5, 998.0, 2.0]);
-        bits!(8, basis::k_from_pressure_drop, [1000.0, 998.0, 2.0]);
-        bits!(9, expansion::expansion_sudden, [0.05, 0.1]);
-        bits!(12, entrance::entrance_rounded, [0.1, 0.02]);
-        bits!(13, entrance::entrance_angled, [30.0]);
-        bits!(14, entrance::entrance_beveled, [0.1, 0.01, 30.0]);
-        bits!(15, entrance::entrance_distance, [0.1, 0.001]);
-        bits!(16, contraction::contraction_sudden, [0.1, 0.05]);
-        bits!(17, contraction::contraction_rounded, [0.1, 0.05, 0.02]);
-        bits!(
-            18,
-            contraction::contraction_conical,
-            [0.1, 0.05, 30.0, 0.02]
-        );
-        bits!(19, diffuser::diffuser_conical, [0.05, 0.1, 30.0, 0.02]);
-        bits!(20, bend::bend_rounded, [0.1, 0.02, 30.0, 0.02]);
-        bits!(21, bend::bend_miter, [30.0]);
-        bits!(
-            22,
-            orifice::orifice_expansibility,
-            [0.1, 0.05, 2e5, 1.9e5, 1.4]
-        );
-        bits!(23, orifice::orifice_pressure_loss, [0.1, 0.05, 0.6, 1000.0]);
-        bits!(24, orifice::orifice_loss_coefficient, [0.1, 0.05, 0.6]);
-        bits!(25, nozzle::isa_1932_nozzle_coefficient, [0.1, 0.05, 1e5]);
-        bits!(26, nozzle::long_radius_nozzle_coefficient, [0.1, 0.05, 1e5]);
-        bits!(27, nozzle::venturi_nozzle_coefficient, [0.1, 0.05]);
-        bits!(
-            28,
-            nozzle::nozzle_expansibility,
-            [0.1, 0.05, 2e5, 1.9e5, 1.4]
-        );
-        bits!(
-            32,
-            contraction::contraction_beveled,
-            [0.1, 0.05, 0.02, 30.0]
-        );
-        bits!(33, diffuser::diffuser_curved, [0.05, 0.1, 0.1]);
-        bits!(
-            34,
-            diffuser::diffuser_pipe_reducer,
-            [0.05, 0.1, 0.1, 0.02, 0.02]
-        );
-        bits!(
-            35,
-            entrance::entrance_beveled_orifice,
-            [0.1, 0.05, 0.01, 30.0]
-        );
-        bits!(36, orifice::orifice_quarter_circle_coefficient, [0.1, 0.05]);
-        bits!(37, orifice::orifice_coefficient_from_loss, [0.1, 0.05, 0.6]);
-    }
+    bits!(f0, 0, valve::cv_to_kv, [10.0]);
+    bits!(f1, 1, valve::kv_to_cv, [8.0]);
+    bits!(f2, 2, valve::k_to_kv, [0.5, 0.1]);
+    bits!(f3, 3, valve::kv_to_k, [8.0, 0.1]);
+    bits!(f4, 4, valve::k_to_cv, [0.5, 0.1]);
+    bits!(f5, 5, valve::cv_to_k, [10.0, 0.1]);
+    bits!(f6, 6, basis::change_k_basis, [0.5, 0.1, 0.05]);
+    bits!(f7, 7, basis::pressure_drop, [0.5, 998.0, 2.0]);
+    bits!(f8, 8, basis::k_from_pressure_drop, [1000.0, 998.0, 2.0]);
+    bits!(f9, 9, expansion::expansion_sudden, [0.05, 0.1]);
+    bits!(f12, 12, entrance::entrance_rounded, [0.1, 0.02]);
+    bits!(f13, 13, entrance::entrance_angled, [30.0]);
+    bits!(f14, 14, entrance::entrance_beveled, [0.1, 0.01, 30.0]);
+    bits!(f15, 15, entrance::entrance_distance, [0.1, 0.001]);
+    bits!(f16, 16, contraction::contraction_sudden, [0.1, 0.05]);
+    bits!(f17, 17, contraction::contraction_rounded, [0.1, 0.05, 0.02]);
+    bits!(
+        f18,
+        18,
+        contraction::contraction_conical,
+        [0.1, 0.05, 30.0, 0.02]
+    );
+    bits!(f19, 19, diffuser::diffuser_conical, [0.05, 0.1, 30.0, 0.02]);
+    bits!(f20, 20, bend::bend_rounded, [0.1, 0.02, 30.0, 0.02]);
+    bits!(f21, 21, bend::bend_miter, [30.0]);
+    bits!(
+        f22,
+        22,
+        orifice::orifice_expansibility,
+        [0.1, 0.05, 2e5, 1.9e5, 1.4]
+    );
+    bits!(
+        f23,
+        23,
+        orifice::orifice_pressure_loss,
+        [0.1, 0.05, 0.6, 1000.0]
+    );
+    bits!(f24, 24, orifice::orifice_loss_coefficient, [0.1, 0.05, 0.6]);
+    bits!(
+        f25,
+        25,
+        nozzle::isa_1932_nozzle_coefficient,
+        [0.1, 0.05, 1e5]
+    );
+    bits!(
+        f26,
+        26,
+        nozzle::long_radius_nozzle_coefficient,
+        [0.1, 0.05, 1e5]
+    );
+    bits!(f27, 27, nozzle::venturi_nozzle_coefficient, [0.1, 0.05]);
+    bits!(
+        f28,
+        28,
+        nozzle::nozzle_expansibility,
+        [0.1, 0.05, 2e5, 1.9e5, 1.4]
+    );
+    bits!(
+        f32,
+        32,
+        contraction::contraction_beveled,
+        [0.1, 0.05, 0.02, 30.0]
+    );
+    bits!(f33, 33, diffuser::diffuser_curved, [0.05, 0.1, 0.1]);
+    bits!(
+        f34,
+        34,
+        diffuser::diffuser_pipe_reducer,
+        [0.05, 0.1, 0.1, 0.02, 0.02]
+    );
+    bits!(
+        f35,
+        35,
+        entrance::entrance_beveled_orifice,
+        [0.1, 0.05, 0.01, 30.0]
+    );
+    bits!(
+        f36,
+        36,
+        orifice::orifice_quarter_circle_coefficient,
+        [0.1, 0.05]
+    );
+    bits!(
+        f37,
+        37,
+        orifice::orifice_coefficient_from_loss,
+        [0.1, 0.05, 0.6]
+    );
 
     #[test]
     fn entrance_sharp_and_exit_normal_give_the_core_bits() {
