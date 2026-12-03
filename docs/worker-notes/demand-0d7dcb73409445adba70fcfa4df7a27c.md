@@ -15,3 +15,6 @@ Replay-only prove passed all 22 checks in 0.79 seconds; 6176 rows had equal stat
 The full gate passed workspace Rust tests and is now checking no_std and remaining bindings.
 Scope check against the dependency head shows only the three authorized Perl files plus the required worker note.
 Rust workspace, no_std host, microcontroller build, and C smoke checks passed; the gate continues through other bindings.
+Gate reached Go lint checks without errors; implementation and focused replay validation are complete.
+The gate stopped at staticcheck because its default home cache is read-only in this sandbox.
+Rerunning the unchanged gate with XDG_CACHE_HOME and Go lint cache redirected to writable /tmp.
