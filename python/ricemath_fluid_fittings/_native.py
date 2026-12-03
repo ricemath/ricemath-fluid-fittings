@@ -27,7 +27,7 @@ k_to_kv: k d; kv_to_k: kv d
 k_to_cv: k d; cv_to_k: cv d
 change_k_basis: k1 d1 d2; pressure_drop: k rho v
 k_from_pressure_drop: dp rho v; expansion_sudden: d1 d2
-entrance_sharp: ; exit_normal: 
+entrance_sharp: ; exit_normal:
 entrance_rounded: d rc; entrance_angled: angle
 entrance_beveled: d l angle; entrance_distance: d t
 contraction_sudden: d1 d2; contraction_rounded: d1 d2 rc
