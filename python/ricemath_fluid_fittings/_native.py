@@ -19,44 +19,31 @@ class Detail(ct.Structure):
     _fields_ += [("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
 
 
-FUNCTIONS = {
-    "cv_to_kv": "cv",
-    "kv_to_cv": "kv",
-    "k_to_kv": "k d",
-    "kv_to_k": "kv d",
-    "k_to_cv": "k d",
-    "cv_to_k": "cv d",
-    "change_k_basis": "k1 d1 d2",
-    "pressure_drop": "k rho v",
-    "k_from_pressure_drop": "dp rho v",
-    "expansion_sudden": "d1 d2",
-    "entrance_sharp": "",
-    "exit_normal": "",
-    "entrance_rounded": "d rc",
-    "entrance_angled": "angle",
-    "entrance_beveled": "d l angle",
-    "entrance_distance": "d t",
-    "contraction_sudden": "d1 d2",
-    "contraction_rounded": "d1 d2 rc",
-    "contraction_conical": "d1 d2 angle fd",
-    "diffuser_conical": "d1 d2 angle fd",
-    "bend_rounded": "d rc angle fd",
-    "bend_miter": "angle",
-    "orifice_expansibility": "d d_o p1 p2 kappa",
-    "orifice_pressure_loss": "d d_o c dp",
-    "orifice_loss_coefficient": "d d_o c",
-    "isa_1932_nozzle_coefficient": "d d_o re_d",
-    "long_radius_nozzle_coefficient": "d d_o re_d",
-    "venturi_nozzle_coefficient": "d d_o",
-    "nozzle_expansibility": "d d_o p1 p2 kappa",
-    "orifice_coefficient": "d d_o re_d taps",
-    "mass_flow": "meter d d_o dp rho mu epsilon",
-    "differential_pressure": "meter d d_o qm rho mu epsilon",
-    "contraction_beveled": "d1 d2 l angle",
-    "diffuser_curved": "d1 d2 l",
-    "diffuser_pipe_reducer": "d1 d2 l fd1 fd2",
-    "entrance_beveled_orifice": "d d_o l angle",
-}
+FUNCTIONS = dict(
+    spec.strip().split(":", 1)
+    for line in """
+cv_to_kv: cv; kv_to_cv: kv
+k_to_kv: k d; kv_to_k: kv d
+k_to_cv: k d; cv_to_k: cv d
+change_k_basis: k1 d1 d2; pressure_drop: k rho v
+k_from_pressure_drop: dp rho v; expansion_sudden: d1 d2
+entrance_sharp: ; exit_normal: 
+entrance_rounded: d rc; entrance_angled: angle
+entrance_beveled: d l angle; entrance_distance: d t
+contraction_sudden: d1 d2; contraction_rounded: d1 d2 rc
+contraction_conical: d1 d2 angle fd; diffuser_conical: d1 d2 angle fd
+bend_rounded: d rc angle fd; bend_miter: angle
+orifice_expansibility: d d_o p1 p2 kappa; orifice_pressure_loss: d d_o c dp
+orifice_loss_coefficient: d d_o c; isa_1932_nozzle_coefficient: d d_o re_d
+long_radius_nozzle_coefficient: d d_o re_d; venturi_nozzle_coefficient: d d_o
+nozzle_expansibility: d d_o p1 p2 kappa; orifice_coefficient: d d_o re_d taps
+mass_flow: meter d d_o dp rho mu epsilon; differential_pressure: meter d d_o qm rho mu epsilon
+contraction_beveled: d1 d2 l angle; diffuser_curved: d1 d2 l
+diffuser_pipe_reducer: d1 d2 l fd1 fd2; entrance_beveled_orifice: d d_o l angle
+""".splitlines()
+    for spec in line.split(";")
+    if spec.strip()
+)
 PROTOTYPES = []
 for _name, _args in FUNCTIONS.items():
     for _suffix, _scalar in (("", ct.c_double), ("_f32", ct.c_float)):
