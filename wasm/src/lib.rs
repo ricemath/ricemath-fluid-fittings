@@ -482,6 +482,21 @@ mod tests {
     }
 
     #[test]
+    fn oversized_args_cannot_reuse_a_previous_call() {
+        rm_fluidfittings_wasm_args(0);
+        assert_eq!(rm_fluidfittings_wasm_call(10), 0);
+        assert_eq!(rm_fluidfittings_wasm_result_len(), 1);
+        assert_eq!(rm_fluidfittings_wasm_args(16_777_217), 0);
+        assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
+        assert_eq!(rm_fluidfittings_wasm_call(10), 100);
+        assert_eq!(rm_fluidfittings_wasm_call_f32(11), 100);
+        with(|s| assert_eq!(s.detail.code, 100));
+        rm_fluidfittings_wasm_args(0);
+        assert_eq!(rm_fluidfittings_wasm_call(11), 0);
+        with(|s| assert_eq!(s.detail, ZERO_DETAIL));
+    }
+
+    #[test]
     fn function_names_count_the_c_exports_and_more() {
         assert_eq!(rm_fluidfittings_wasm_function_count(), 38);
         let c_lines = include_str!("../../capi/src/lib.rs")
