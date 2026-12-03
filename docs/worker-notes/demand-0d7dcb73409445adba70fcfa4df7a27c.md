@@ -19,3 +19,4 @@ Gate reached Go lint checks without errors; implementation and focused replay va
 The gate stopped at staticcheck because its default home cache is read-only in this sandbox.
 Rerunning the unchanged gate with XDG_CACHE_HOME and Go lint cache redirected to writable /tmp.
 - 2026-12-03T16:16:47Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-0d7dcb73409445adba70fcfa4df7a27c.md, perl/MANIFEST, perl/t/10-replay.t, perl/t/lib/Replay.pm.
+Writable cache rerun passed staticcheck and golangci-lint with zero issues; Go tests are running.
