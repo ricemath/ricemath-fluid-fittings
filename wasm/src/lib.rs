@@ -249,7 +249,15 @@ mod tests {
 
     fn run<T: Float>(f: u32, a: &[f64]) -> Result<Vec<f64>, Fault> {
         let mut out = Vec::new();
-        call::<T>(f, a, &mut out).map(|()| out)
+        call::<T>(f, a, &mut out)?;
+        rm_fluidfittings_wasm_args(u32::try_from(a.len()).unwrap());
+        with(|s| s.args.copy_from_slice(a));
+        let status = if T::EPSILON.to_f64() == f64::EPSILON {
+            rm_fluidfittings_wasm_call(f)
+        } else { rm_fluidfittings_wasm_call_f32(f) };
+        assert_eq!(status, 0);
+        with(|s| { assert_eq!(s.result, out); assert_eq!(s.detail, ZERO_DETAIL); });
+        Ok(out)
     }
 
     /// One valid call: the bits of `call` equal the bits of the core, as f64 and as f32.
@@ -302,48 +310,23 @@ mod tests {
     bits!(f37, 37, orifice::orifice_coefficient_from_loss, [0.1, 0.05, 0.6]);
 
     fn enum_and_constant_bits<T: Float>() {
-        for (f, want) in [
-            (10, entrance::entrance_sharp::<T>()),
-            (11, entrance::exit_normal::<T>()),
-        ] {
-            assert_eq!(
-                run::<T>(f, &[]).unwrap()[0].to_bits(),
-                want.to_f64().to_bits()
-            );
+        for (f, want) in [(10, entrance::entrance_sharp::<T>()), (11, entrance::exit_normal::<T>())] {
+            assert_eq!(run::<T>(f, &[]).unwrap()[0].to_bits(), want.to_f64().to_bits());
         }
         for t in 0..3 {
-            let want = orifice::orifice_coefficient::<T>(
-                T::from_f64(0.1),
-                T::from_f64(0.05),
-                T::from_f64(1e5),
-                capi::taps_of(t).unwrap(),
-            )
-            .unwrap();
-            assert_eq!(
-                run::<T>(29, &[0.1, 0.05, 1e5, f64::from(t)]).unwrap()[0].to_bits(),
-                want.to_f64().to_bits()
-            );
+            let [d, d_o, re] = [0.1, 0.05, 1e5].map(T::from_f64);
+            let want = orifice::orifice_coefficient(d, d_o, re, capi::taps_of(t).unwrap()).unwrap();
+            assert_eq!(run::<T>(29, &[0.1, 0.05, 1e5, f64::from(t)]).unwrap()[0].to_bits(), want.to_f64().to_bits());
         }
         for m in 0..6 {
             let me = capi::meter_of(m).unwrap();
-            let a = [0.1, 0.05, 100.0, 998.0, 1e-3, 1.0].map(T::from_f64);
-            let [d, d_o, dp, rho, mu, epsilon] = a;
+            let [d, d_o, dp, rho, mu, epsilon] = [0.1, 0.05, 100.0, 998.0, 1e-3, 1.0].map(T::from_f64);
             let want = flow::mass_flow(me, d, d_o, dp, rho, mu, epsilon).unwrap();
-            assert_eq!(
-                run::<T>(30, &[f64::from(m), 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0]).unwrap()[0]
-                    .to_bits(),
-                want.to_f64().to_bits()
-            );
-            let want = flow::differential_pressure(me, d, d_o, T::from_f64(0.8), rho, mu, epsilon)
-                .unwrap();
-            assert_eq!(
-                run::<T>(31, &[f64::from(m), 0.1, 0.05, 0.8, 998.0, 1e-3, 1.0]).unwrap()[0]
-                    .to_bits(),
-                want.to_f64().to_bits()
-            );
+            assert_eq!(run::<T>(30, &[f64::from(m), 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0]).unwrap()[0].to_bits(), want.to_f64().to_bits());
+            let want = flow::differential_pressure(me, d, d_o, T::from_f64(0.8), rho, mu, epsilon).unwrap();
+            assert_eq!(run::<T>(31, &[f64::from(m), 0.1, 0.05, 0.8, 998.0, 1e-3, 1.0]).unwrap()[0].to_bits(), want.to_f64().to_bits());
         }
     }
-
     #[test]
     fn enums_and_constants_give_core_bits_in_both_precisions() {
         enum_and_constant_bits::<f64>();
@@ -362,19 +345,11 @@ mod tests {
             (20, &[-1.0, 0.02, 30.0, 0.02], 257, "d"),
             (25, &[-1.0, 0.05, 1e5], 257, "d"),
             (29, &[0.1, 0.05, 1e5, 3.0], 1025, "taps"),
-            (
-                30,
-                &[0.0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.5],
-                1793,
-                "epsilon",
-            ),
+            (30, &[0.0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.5], 1793, "epsilon"),
             (30, &[9.0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0], 257, "meter"),
         ];
         for (f, a, code, field) in cases {
-            with(|s| {
-                s.args = a.to_vec();
-                s.rejected_args = false;
-            });
+            with(|s| { s.args = a.to_vec(); s.rejected_args = false; });
             assert_eq!(rm_fluidfittings_wasm_call(f), code);
             assert_eq!(rm_fluidfittings_wasm_call_f32(f), code);
             assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
@@ -394,13 +369,8 @@ mod tests {
         ];
         for (f, count) in counts.into_iter().enumerate() {
             for n in [count.saturating_sub(1), count + 1] {
-                if n == count {
-                    continue;
-                }
-                with(|s| {
-                    s.args = vec![1.0; n];
-                    s.result = vec![42.0];
-                });
+                if n == count { continue; }
+                with(|s| { s.args = vec![1.0; n]; s.result = vec![42.0]; });
                 let f = u32::try_from(f).unwrap();
                 assert_eq!(rm_fluidfittings_wasm_call(f), 100);
                 assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
@@ -409,10 +379,7 @@ mod tests {
             }
         }
         for f in [38, u32::MAX] {
-            with(|s| {
-                s.args.clear();
-                s.result = vec![42.0];
-            });
+            with(|s| { s.args.clear(); s.result = vec![42.0]; });
             assert_eq!(rm_fluidfittings_wasm_call(f), 100);
             assert_eq!(rm_fluidfittings_wasm_call_f32(f), 100);
             assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
@@ -442,31 +409,15 @@ mod tests {
     fn function_names_count_the_c_exports_and_more() {
         assert_eq!(rm_fluidfittings_wasm_function_count(), 38);
         // Only the original C exports constrain numbering; later C additions are outside this row.
-        let names: Vec<_> = include_str!("../../capi/src/lib.rs")
-            .lines()
-            .filter(|line| {
-                [
-                    "f0!(", "f1!(", "f2!(", "f3!(", "f4!(", "f5!(", "taps!(", "meter!(",
-                ]
-                .iter()
-                .any(|prefix| line.starts_with(prefix))
-            })
+        let names: Vec<_> = include_str!("../../capi/src/lib.rs").lines()
+            .filter(|line| ["f0!(", "f1!(", "f2!(", "f3!(", "f4!(", "f5!(", "taps!(", "meter!("].iter().any(|p| line.starts_with(p)))
             .filter_map(|line| line.split("\", ").nth(1))
-            .filter_map(|tail| tail.split(',').next())
-            .map(str::trim)
-            .filter(|name| {
-                FUNCTION_NAMES
-                    .iter()
-                    .take(32)
-                    .any(|n| *name == format!("rm_fluidfittings_{}", n.to_str().unwrap()))
-            })
+            .filter_map(|tail| tail.split(',').next()).map(str::trim)
+            .filter(|name| FUNCTION_NAMES.iter().take(32).any(|n| *name == format!("rm_fluidfittings_{}", n.to_str().unwrap())))
             .collect();
         assert_eq!(names.len() + 6, FUNCTION_NAMES.len());
         for (name, expected) in names.iter().zip(FUNCTION_NAMES) {
-            assert_eq!(
-                *name,
-                format!("rm_fluidfittings_{}", expected.to_str().unwrap())
-            );
+            assert_eq!(*name, format!("rm_fluidfittings_{}", expected.to_str().unwrap()));
         }
         assert_eq!(rm_fluidfittings_wasm_function_name(38), 0);
     }
