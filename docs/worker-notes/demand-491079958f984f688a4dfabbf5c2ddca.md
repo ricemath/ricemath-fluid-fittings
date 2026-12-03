@@ -7,3 +7,4 @@ Perl lint found dynamic-symbol and multi-package policies; added narrowly named,
 Focused tests and all changed-file Perl lint checks pass. Full gate is running. Added a failed-load retry regression and all error-kind checks.
 Native regression coverage now passes 291 checks. POD checker found empty headings; paired each f64/f32 signature with its correlation description.
 Full gate has passed Rust tests, no_std tests/builds, C smoke, and documentation checks; awaiting remaining language checks.
+The gate stopped because staticcheck tried to write its read-only home cache. Retrying with cache environment paths under /tmp; no gate edits.
