@@ -415,6 +415,10 @@ f3!("K of diffuser curved; dimensionless K.", rm_fluidfittings_diffuser_curved, 
 f5!("K of diffuser pipe reducer; dimensionless K.", rm_fluidfittings_diffuser_pipe_reducer, rm_fluidfittings_diffuser_pipe_reducer_f32, ricemath_fluid_fittings::diffuser::diffuser_pipe_reducer, d1, d2, l, fd1, fd2);
 #[rustfmt::skip]
 f4!("K of entrance beveled orifice; dimensionless K.", rm_fluidfittings_entrance_beveled_orifice, rm_fluidfittings_entrance_beveled_orifice_f32, ricemath_fluid_fittings::entrance::entrance_beveled_orifice, d, d_o, l, angle);
+#[rustfmt::skip]
+f2!("Discharge coefficient of a quarter-circle orifice; dimensionless C.", rm_fluidfittings_orifice_quarter_circle_coefficient, rm_fluidfittings_orifice_quarter_circle_coefficient_f32, ricemath_fluid_fittings::orifice::orifice_quarter_circle_coefficient, d, d_o);
+#[rustfmt::skip]
+f3!("Discharge coefficient of an orifice plate from its loss coefficient; dimensionless C.", rm_fluidfittings_orifice_coefficient_from_loss, rm_fluidfittings_orifice_coefficient_from_loss_f32, ricemath_fluid_fittings::orifice::orifice_coefficient_from_loss, d, d_o, k);
 
 /// The kind of a status code (`code & 255`).
 #[unsafe(no_mangle)]

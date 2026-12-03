@@ -88,6 +88,8 @@ density kg/m^3; viscosity Pa s; flow kg/s; Kv m^3/h; Cv US gal/min. Every functi
 | diffuser | `rm_fluidfittings_diffuser_curved` | d1, d2, l, out, detail | Dimensionless K. |
 | diffuser | `rm_fluidfittings_diffuser_pipe_reducer` | d1, d2, l, fd1, fd2, out, detail | Dimensionless K. |
 | entrance | `rm_fluidfittings_entrance_beveled_orifice` | d, d_o, l, angle, out, detail | Dimensionless K. |
+| orifice | `rm_fluidfittings_orifice_quarter_circle_coefficient` | d, d_o, out, detail | Discharge coefficient of a quarter-circle orifice; dimensionless C. |
+| orifice | `rm_fluidfittings_orifice_coefficient_from_loss` | d, d_o, k, out, detail | Discharge coefficient of an orifice plate from its loss coefficient; dimensionless C. |
 
 ## Codes
 
