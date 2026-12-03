@@ -130,43 +130,56 @@ def significant(text: str) -> list[str]:
     ]
 
 
+RUST_STRING = re.compile(r'r(#*)".*?"\1|"(?:\\.|[^"\\])*"', re.DOTALL)
+RUST_OPENER = re.compile(r"#\s*!?\s*\[")
+
+
+def skip_comment(text: str, position: int) -> int:
+    """Return the position after a line or nested block comment at `position`."""
+    if text.startswith("//", position):
+        end = text.find("\n", position)
+        return len(text) if end < 0 else end
+    depth = 0
+    while position < len(text):
+        if text.startswith("/*", position):
+            depth += 1
+            position += 2
+        elif text.startswith("*/", position):
+            depth -= 1
+            position += 2
+            if not depth:
+                break
+        else:
+            position += 1
+    return position
+
+
+def read_attribute(text: str, position: int) -> tuple[str, int]:
+    """Read an attribute body after its opener; string contents are emptied."""
+    depth = 1
+    out = []
+    while position < len(text) and depth:
+        if literal := RUST_STRING.match(text, position):
+            out.append('""')
+            position = literal.end()
+            continue
+        depth += (text[position] == "[") - (text[position] == "]")
+        out.append(text[position])
+        position += 1
+    return "".join(out[:-1]), position
+
+
 def rust_attributes(text: str) -> Iterator[str]:
-    """Extract attributes; comments are skipped and string contents are emptied."""
-    string = re.compile(r'r(#*)".*?"\1|"(?:\\.|[^"\\])*"', re.DOTALL)
-    opener = re.compile(r"#\s*!?\s*\[")
+    """Extract attributes, ignoring comments and string literals."""
     position = 0
     while position < len(text):
-        if text.startswith("//", position):
-            end = text.find("\n", position)
-            position = len(text) if end < 0 else end
-        elif text.startswith("/*", position):
-            depth = 0
-            while position < len(text):
-                if text.startswith("/*", position):
-                    depth += 1
-                    position += 2
-                elif text.startswith("*/", position):
-                    depth -= 1
-                    position += 2
-                    if not depth:
-                        break
-                else:
-                    position += 1
-        elif literal := string.match(text, position):
+        if text.startswith(("//", "/*"), position):
+            position = skip_comment(text, position)
+        elif literal := RUST_STRING.match(text, position):
             position = literal.end()
-        elif head := opener.match(text, position):
-            position = head.end()
-            depth = 1
-            out = []
-            while position < len(text) and depth:
-                if literal := string.match(text, position):
-                    out.append('""')
-                    position = literal.end()
-                    continue
-                depth += (text[position] == "[") - (text[position] == "]")
-                out.append(text[position])
-                position += 1
-            yield "".join(out[:-1])
+        elif head := RUST_OPENER.match(text, position):
+            body, position = read_attribute(text, head.end())
+            yield body
         else:
             position += 1
 
