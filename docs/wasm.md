@@ -7,7 +7,7 @@
 | Part | Content | State |
 |---|---|---|
 | 1 | The crate `wasm/`: the calls of 38 functions, this document | done |
-| 2 | The JavaScript wrapper | not written |
+| 2 | The JavaScript wrapper | done |
 | 3 | The gate step: types check and fixture replay | not written |
 | 4 | The document and the example | not written |
 
@@ -80,3 +80,53 @@ Numbers 0–31 follow C exports; 32–37 are core functions absent from the C AB
 | 35 | `entrance_beveled_orifice` | d, d_o, l, angle | K |
 | 36 | `orifice_quarter_circle_coefficient` | d, d_o | discharge coefficient |
 | 37 | `orifice_coefficient_from_loss` | d, d_o, k | discharge coefficient |
+
+## JavaScript wrapper
+
+`wasm/js/fluid-fittings.js` is an ES module (Node 22 and browsers; no import, no network). Types: `fluid-fittings.d.ts`. It computes nothing: every number comes from the module.
+
+| Export | Meaning |
+|---|---|
+| `STATUS` | Frozen object: the C kinds (`OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NO_CONVERGENCE` 3, `NULL_POINTER` 4, `PANIC` 5, `UNKNOWN_ERROR` 6) and `BAD_CALL` 100. |
+| `FluidFittingsError` | Error class with `status`, `code` (kind name), `input` (detail field) and `reason`. |
+| `load(source)` | Takes an `ArrayBuffer`, a typed array or a `WebAssembly.Module`; resolves to `{ version, exports, functionNames, f64, f32 }`. |
+
+A function number is found by its name in `functionNames`. Each of `f64` and `f32` has `call(name, args)` (an unknown name throws status 100 and calls nothing) and one camelCase member per function, made from one table. Arguments are positional, in the order of the table above. Every function gives one number.
+
+| Member | Function | | Member | Function |
+|---|---|---|---|---|
+| `cvToKv` | `cv_to_kv` | | `contractionConical` | `contraction_conical` |
+| `kvToCv` | `kv_to_cv` | | `diffuserConical` | `diffuser_conical` |
+| `kToKv` | `k_to_kv` | | `bendRounded` | `bend_rounded` |
+| `kvToK` | `kv_to_k` | | `bendMiter` | `bend_miter` |
+| `kToCv` | `k_to_cv` | | `orificeExpansibility` | `orifice_expansibility` |
+| `cvToK` | `cv_to_k` | | `orificePressureLoss` | `orifice_pressure_loss` |
+| `changeKBasis` | `change_k_basis` | | `orificeLossCoefficient` | `orifice_loss_coefficient` |
+| `pressureDrop` | `pressure_drop` | | `isa1932NozzleCoefficient` | `isa_1932_nozzle_coefficient` |
+| `kFromPressureDrop` | `k_from_pressure_drop` | | `longRadiusNozzleCoefficient` | `long_radius_nozzle_coefficient` |
+| `expansionSudden` | `expansion_sudden` | | `venturiNozzleCoefficient` | `venturi_nozzle_coefficient` |
+| `entranceSharp` | `entrance_sharp` | | `nozzleExpansibility` | `nozzle_expansibility` |
+| `exitNormal` | `exit_normal` | | `orificeCoefficient` | `orifice_coefficient` |
+| `entranceRounded` | `entrance_rounded` | | `massFlow` | `mass_flow` |
+| `entranceAngled` | `entrance_angled` | | `differentialPressure` | `differential_pressure` |
+| `entranceBeveled` | `entrance_beveled` | | `contractionBeveled` | `contraction_beveled` |
+| `entranceDistance` | `entrance_distance` | | `diffuserCurved` | `diffuser_curved` |
+| `contractionSudden` | `contraction_sudden` | | `diffuserPipeReducer` | `diffuser_pipe_reducer` |
+| `contractionRounded` | `contraction_rounded` | | `entranceBeveledOrifice` | `entrance_beveled_orifice` |
+| | | | `orificeQuarterCircleCoefficient` | `orifice_quarter_circle_coefficient` |
+| | | | `orificeCoefficientFromLoss` | `orifice_coefficient_from_loss` |
+
+A failed call throws `FluidFittingsError`: `status` is the C code (kind plus 256 times the argument position), `code` is the kind name, `input` is the detail field and `reason` the detail text. A wrong call has status 100 and code `bad_call`.
+
+```js
+import { readFile } from 'node:fs/promises';
+import { load, FluidFittingsError } from './wasm/js/fluid-fittings.js';
+
+const m = await load(await readFile('ricemath_fluid_fittings_wasm.wasm'));
+console.log(m.f64.cvToKv(10), m.f32.pressureDrop(0.5, 998, 2));
+try {
+  m.f64.kToKv(-1, 0.1);
+} catch (e) {
+  if (e instanceof FluidFittingsError) console.log(e.status, e.code, e.input);
+}
+```
