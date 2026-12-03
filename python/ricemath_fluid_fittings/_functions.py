@@ -8,26 +8,12 @@ from ._errors import check
 from ._native import FUNCTIONS, LIB, Detail
 
 PUBLIC = (
-    "change_k_basis",
-    "pressure_drop",
-    "k_from_pressure_drop",
-    "entrance_sharp",
-    "exit_normal",
-    "entrance_rounded",
-    "entrance_angled",
-    "entrance_beveled",
-    "entrance_distance",
-    "contraction_sudden",
-    "contraction_rounded",
-    "contraction_conical",
-    "diffuser_conical",
-    "bend_rounded",
-    "bend_miter",
-    "contraction_beveled",
-    "diffuser_curved",
-    "diffuser_pipe_reducer",
-    "entrance_beveled_orifice",
-)
+    "change_k_basis pressure_drop k_from_pressure_drop entrance_sharp exit_normal "
+    "entrance_rounded entrance_angled entrance_beveled entrance_distance "
+    "contraction_sudden contraction_rounded contraction_conical diffuser_conical "
+    "bend_rounded bend_miter contraction_beveled diffuser_curved "
+    "diffuser_pipe_reducer entrance_beveled_orifice "
+).split()
 
 
 def make(name: str, parameters: str) -> Callable[..., float]:
