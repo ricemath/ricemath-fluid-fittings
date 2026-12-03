@@ -140,6 +140,7 @@ The package is private and is not published; see [docs/wasm.md](docs/wasm.md) fo
 
 The package `python/ricemath_fluid_fittings` calls the C library through `ctypes`, with the bits of the Rust result.
 It is not published; see [docs/python.md](docs/python.md).
+The Perl binding `perl/` calls the C library through FFI::Platypus; see [docs/perl.md](docs/perl.md).
 
 ## Citations and licence
 
