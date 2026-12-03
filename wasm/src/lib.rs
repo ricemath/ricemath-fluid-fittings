@@ -1,7 +1,5 @@
-//! A WebAssembly module over `ricemath-fluid-fittings` with a plain C ABI and no import. The host
-//! writes the argument list (`f64`) into module memory, calls one numbered export and reads the
-//! result list (`f64`) and a status. The module has no formula of its own: `call` runs the core
-//! function with the argument order of its test closure. The state is one thread-local record.
+//! Import-free WebAssembly C ABI: the host writes f64 arguments, calls a numbered core
+//! function, then reads f64 results and C error details. See `docs/wasm.md`.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_fluid_fittings::{
@@ -38,13 +36,8 @@ fn one<T: Float, const N: usize>(
         return Err(Fault::BadCall("wrong argument count"));
     }
     let a: [T; N] = core::array::from_fn(|i| T::from_f64(args.get(i).copied().unwrap_or(0.0)));
-    match f(a) {
-        Ok(v) => {
-            out.push(v.to_f64());
-            Ok(())
-        }
-        Err(e) => Err(Fault::Core(capi::fault_of(&e, &names))),
-    }
+    f(a).map(|v| out.push(v.to_f64()))
+        .map_err(|e| Fault::Core(capi::fault_of(&e, &names)))
 }
 // One table fixes the ABI names and dispatch order together.
 macro_rules! functions {
@@ -110,16 +103,10 @@ functions! { T;
     37, c"orifice_coefficient_from_loss" => |args, out| one::<T, _>(args, ["d", "d_o", "k"], out, |[a, b, c]| orifice::orifice_coefficient_from_loss(a, b, c));
 }
 
+#[rustfmt::skip]
 const ZERO_DETAIL: Detail = Detail {
-    code: 0,
-    set: 0,
-    expected: 0,
-    found: 0,
-    index: 0,
-    expected_value: 0.0,
-    found_value: 0.0,
-    field: [0; 32],
-    reason: [0; 128],
+    code: 0, set: 0, expected: 0, found: 0, index: 0,
+    expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128],
 };
 struct State {
     args: Vec<f64>,
@@ -160,24 +147,21 @@ fn execute<T: Float>(function: u32) -> i32 {
         } else {
             call::<T>(function, &s.args, &mut s.result)
         };
-        match result {
-            Ok(()) => {
-                s.detail = ZERO_DETAIL;
-                0
-            }
-            Err(f) => {
-                s.result.clear();
-                s.detail = detail_of(&f);
-                s.detail.code
-            }
-        }
+        s.detail = result.err().as_ref().map_or(ZERO_DETAIL, detail_of);
+        s.detail.code
     })
 }
-/// Sets the argument list to `count` zeros and returns the address of its first value (0 if
-/// `count` is above 16777216). The host writes the `f64` arguments there.
-// SAFETY: this name is unique and the argument and result are C-compatible scalar types.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidfittings_wasm_args(count: u32) -> u32 {
+// SAFETY: these names are unique ABI exports and use only C-compatible scalar types.
+macro_rules! export {
+    ($($name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $doc:literal, $body:block);* $(;)?) => {$(
+        #[doc = $doc]
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name($($arg: $ty),*) -> $ret $body
+    )*};
+}
+#[rustfmt::skip]
+export! {
+rm_fluidfittings_wasm_args(count: u32) -> u32, "Clears results and allocates `count` f64 arguments; returns 0 above `MAX_VALUES`.", {
     let n = usize::try_from(count).unwrap_or(usize::MAX);
     with(|s| {
         s.args.clear();
@@ -191,17 +175,7 @@ pub extern "C" fn rm_fluidfittings_wasm_args(count: u32) -> u32 {
         s.args.resize(n, 0.0);
         addr(s.args.as_ptr())
     })
-}
-// SAFETY: these names are unique ABI exports and use only C-compatible scalar types.
-macro_rules! export {
-    ($($name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $doc:literal, $body:block);* $(;)?) => {$(
-        #[doc = $doc]
-        #[unsafe(no_mangle)]
-        pub extern "C" fn $name($($arg: $ty),*) -> $ret $body
-    )*};
-}
-#[rustfmt::skip]
-export! {
+};
 rm_fluidfittings_wasm_call(function: u32) -> i32, "Calls function number `function` with the argument list as `f64`; returns the status.", { execute::<f64>(function) };
 rm_fluidfittings_wasm_call_f32(function: u32) -> i32, "Like `rm_fluidfittings_wasm_call`, with each argument rounded to `f32` and the core in `f32`.", { execute::<f32>(function) };
 rm_fluidfittings_wasm_result_ptr() -> u32, "Address of the result list of the last call (`f64` values).", { with(|s| addr(s.result.as_ptr())) };
@@ -328,33 +302,27 @@ mod tests {
             assert_eq!(name.to_str().unwrap(), field);
         }
     }
+    fn bad_call(f: u32) {
+        for call in [rm_fluidfittings_wasm_call, rm_fluidfittings_wasm_call_f32] {
+            with(|s| s.result = vec![42.0]);
+            assert_eq!(call(f), 100);
+            assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
+            with(|s| assert_eq!(s.detail.code, 100));
+        }
+    }
     #[test]
     fn a_wrong_call_gives_100_and_an_empty_result() {
-        let counts: [usize; 38] = [
-            1, 1, 2, 2, 2, 2, 3, 3, 3, 2, 0, 0, 2, 1, 3, 2, 2, 3, 4, 4, 4, 1, 5, 4, 3, 3, 3, 2, 5,
-            4, 7, 7, 4, 3, 5, 4, 2, 3,
-        ];
+        let counts: [usize; 38] = [1, 1, 2, 2, 2, 2, 3, 3, 3, 2, 0, 0, 2, 1, 3, 2, 2, 3, 4, 4, 4, 1, 5, 4, 3, 3, 3, 2, 5, 4, 7, 7, 4, 3, 5, 4, 2, 3];
         for (f, count) in counts.into_iter().enumerate() {
             for n in [count.saturating_sub(1), count + 1] {
                 if n == count { continue; }
-                with(|s| { s.args = vec![1.0; n]; s.result = vec![42.0]; });
-                let f = u32::try_from(f).unwrap();
-                assert_eq!(rm_fluidfittings_wasm_call(f), 100);
-                assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
-                assert_eq!(rm_fluidfittings_wasm_call_f32(f), 100);
-                assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
+                with(|s| s.args = vec![1.0; n]);
+                bad_call(u32::try_from(f).unwrap());
             }
         }
-        for f in [38, u32::MAX] {
-            with(|s| { s.args.clear(); s.result = vec![42.0]; });
-            assert_eq!(rm_fluidfittings_wasm_call(f), 100);
-            assert_eq!(rm_fluidfittings_wasm_call_f32(f), 100);
-            assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
-        }
+        for f in [38, u32::MAX] { bad_call(f); }
         with(|s| s.args = vec![1.0; MAX_VALUES + 1]);
-        assert_eq!(rm_fluidfittings_wasm_call(10), 100);
-        assert_eq!(rm_fluidfittings_wasm_call_f32(10), 100);
-        assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
+        bad_call(10);
     }
     #[test]
     fn oversized_args_cannot_reuse_a_previous_call() {
