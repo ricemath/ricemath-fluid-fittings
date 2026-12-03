@@ -42,14 +42,9 @@ diffuser_pipe_reducer: d1 d2 l fd1 fd2; entrance_beveled_orifice: d d_o l angle
 PROTOTYPES = []
 for _name, _args in FUNCTIONS.items():
     for _suffix, _scalar in (("", ct.c_double), ("_f32", ct.c_float)):
-        PROTOTYPES.append(
-            (
-                "rm_fluidfittings_" + _name + _suffix,
-                ct.c_int32,
-                [ct.c_int32 if a in {"meter", "taps"} else _scalar for a in _args.split()]
-                + [ct.POINTER(_scalar), ct.POINTER(Detail)],
-            )
-        )
+        _types = [ct.c_int32 if a in {"meter", "taps"} else _scalar for a in _args.split()]
+        _types += [ct.POINTER(_scalar), ct.POINTER(Detail)]
+        PROTOTYPES.append(("rm_fluidfittings_" + _name + _suffix, ct.c_int32, _types))
 PROTOTYPES += [
     ("rm_fluidfittings_error_kind", ct.c_int32, [ct.c_int32]),
     ("rm_fluidfittings_error_kind_name", ct.c_char_p, [ct.c_int32]),
@@ -59,10 +54,9 @@ PROTOTYPES += [
 
 def load() -> ct.CDLL:
     """Load the explicit override or the platform's repository release library."""
-    filename = {
-        "darwin": "libricemath_fluid_fittings_capi.dylib",
-        "win32": "ricemath_fluid_fittings_capi.dll",
-    }.get(sys.platform, "libricemath_fluid_fittings_capi.so")
+    suffix = {"darwin": "dylib", "win32": "dll"}.get(sys.platform, "so")
+    prefix = "" if sys.platform == "win32" else "lib"
+    filename = f"{prefix}ricemath_fluid_fittings_capi.{suffix}"
     fallback = Path(__file__).resolve().parents[2] / "target/release" / filename
     override = os.environ.get("RICEMATH_FLUID_FITTINGS_LIB")
     try:
