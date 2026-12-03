@@ -24,7 +24,7 @@ my $text = do { local $/ = undef; <$pod> };
 close $pod or croak $!;
 
 for my $name (@Math::RiceMath::FluidFittings::EXPORT_OK) {
-    like( $text, qr/^=head2 \s \Q$name\E\b/xm, "$name has POD" );
+    like( $text, qr/^=head2 [^\n]* \b\Q$name\E\b/xm, "$name has POD" );
 }
 
 {
@@ -103,9 +103,9 @@ for my $i ( 0 .. $#classes ) {
     my $fault = dies { Math::RiceMath::FluidFittings::Error->throw( $i + 1, $detail ) };
     isa_ok( $fault, [ 'Math::RiceMath::FluidFittings::Error::' . $classes[$i] ] );
 }
-my $second = dies { Math::RiceMath::FluidFittings::pressure_drop( 1, 0, 2 ) };
-is( [ $second->status, $second->position, $second->field ],
-    [ 513,             1,                 'rho' ],
+my $argument_error = dies { Math::RiceMath::FluidFittings::pressure_drop( 1, 0, 2 ) };
+is( [ $argument_error->status, $argument_error->position, $argument_error->field ],
+    [ 513,                     1,                         'rho' ],
     'second argument position'
 );
 is( $error->expected, 7, 'later calls preserve prior error detail' );

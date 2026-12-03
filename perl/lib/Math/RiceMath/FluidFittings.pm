@@ -80,81 +80,81 @@ kg/m^3 and velocity m/s. Domain checks come from the Rust core.
 
 Each function returns dimensionless K, except C<pressure_drop>, which returns Pa.
 
-=head2 change_k_basis(k1, d1, d2)
+=head2 change_k_basis(k1, d1, d2) / change_k_basis_f32(k1, d1, d2)
 
-=head2 change_k_basis_f32(k1, d1, d2)
+Returns K on the new diameter basis d2.
 
-=head2 pressure_drop(k, rho, v)
+=head2 pressure_drop(k, rho, v) / pressure_drop_f32(k, rho, v)
 
-=head2 pressure_drop_f32(k, rho, v)
+Returns pressure drop in Pa from K, density and velocity.
 
-=head2 k_from_pressure_drop(dp, rho, v)
+=head2 k_from_pressure_drop(dp, rho, v) / k_from_pressure_drop_f32(dp, rho, v)
 
-=head2 k_from_pressure_drop_f32(dp, rho, v)
+Returns K from pressure drop, density and velocity.
 
-=head2 bend_rounded(d, rc, angle, fd)
+=head2 bend_rounded(d, rc, angle, fd) / bend_rounded_f32(d, rc, angle, fd)
 
-=head2 bend_rounded_f32(d, rc, angle, fd)
+Returns dimensionless K for the bend rounded correlation.
 
-=head2 bend_miter(angle)
+=head2 bend_miter(angle) / bend_miter_f32(angle)
 
-=head2 bend_miter_f32(angle)
+Returns dimensionless K for the bend miter correlation.
 
-=head2 contraction_sudden(d1, d2)
+=head2 contraction_sudden(d1, d2) / contraction_sudden_f32(d1, d2)
 
-=head2 contraction_sudden_f32(d1, d2)
+Returns dimensionless K for the contraction sudden correlation.
 
-=head2 contraction_rounded(d1, d2, rc)
+=head2 contraction_rounded(d1, d2, rc) / contraction_rounded_f32(d1, d2, rc)
 
-=head2 contraction_rounded_f32(d1, d2, rc)
+Returns dimensionless K for the contraction rounded correlation.
 
-=head2 contraction_conical(d1, d2, angle, fd)
+=head2 contraction_conical(d1, d2, angle, fd) / contraction_conical_f32(d1, d2, angle, fd)
 
-=head2 contraction_conical_f32(d1, d2, angle, fd)
+Returns dimensionless K for the contraction conical correlation.
 
-=head2 contraction_beveled(d1, d2, l, angle)
+=head2 contraction_beveled(d1, d2, l, angle) / contraction_beveled_f32(d1, d2, l, angle)
 
-=head2 contraction_beveled_f32(d1, d2, l, angle)
+Returns dimensionless K for the contraction beveled correlation.
 
-=head2 diffuser_conical(d1, d2, angle, fd)
+=head2 diffuser_conical(d1, d2, angle, fd) / diffuser_conical_f32(d1, d2, angle, fd)
 
-=head2 diffuser_conical_f32(d1, d2, angle, fd)
+Returns dimensionless K for the diffuser conical correlation.
 
-=head2 diffuser_curved(d1, d2, l)
+=head2 diffuser_curved(d1, d2, l) / diffuser_curved_f32(d1, d2, l)
 
-=head2 diffuser_curved_f32(d1, d2, l)
+Returns dimensionless K for the diffuser curved correlation.
 
-=head2 diffuser_pipe_reducer(d1, d2, l, fd1, fd2)
+=head2 diffuser_pipe_reducer(d1, d2, l, fd1, fd2) / diffuser_pipe_reducer_f32(d1, d2, l, fd1, fd2)
 
-=head2 diffuser_pipe_reducer_f32(d1, d2, l, fd1, fd2)
+Returns dimensionless K for the diffuser pipe reducer correlation.
 
-=head2 entrance_sharp()
+=head2 entrance_sharp() / entrance_sharp_f32()
 
-=head2 entrance_sharp_f32()
+Returns sharp entrance K.
 
-=head2 entrance_rounded(d, rc)
+=head2 entrance_rounded(d, rc) / entrance_rounded_f32(d, rc)
 
-=head2 entrance_rounded_f32(d, rc)
+Returns dimensionless K for the entrance rounded correlation.
 
-=head2 entrance_angled(angle)
+=head2 entrance_angled(angle) / entrance_angled_f32(angle)
 
-=head2 entrance_angled_f32(angle)
+Returns dimensionless K for the entrance angled correlation.
 
-=head2 entrance_beveled(d, l, angle)
+=head2 entrance_beveled(d, l, angle) / entrance_beveled_f32(d, l, angle)
 
-=head2 entrance_beveled_f32(d, l, angle)
+Returns dimensionless K for the entrance beveled correlation.
 
-=head2 entrance_beveled_orifice(d, d_o, l, angle)
+=head2 entrance_beveled_orifice(d, d_o, l, angle) / entrance_beveled_orifice_f32(d, d_o, l, angle)
 
-=head2 entrance_beveled_orifice_f32(d, d_o, l, angle)
+Returns dimensionless K for the entrance beveled orifice correlation.
 
-=head2 entrance_distance(d, t)
+=head2 entrance_distance(d, t) / entrance_distance_f32(d, t)
 
-=head2 entrance_distance_f32(d, t)
+Returns dimensionless K for the entrance distance correlation.
 
-=head2 exit_normal()
+=head2 exit_normal() / exit_normal_f32()
 
-=head2 exit_normal_f32()
+Returns normal exit K.
 
 =head1 ERRORS
 

@@ -5,3 +5,4 @@ Confirmed all required C exports and the POD gate fix already exist; no C or gat
 Tests first failed on the missing FFI module. Bindings now pass 283 checks; fixed NUL trimming in C strings. Next: Perl lint and the full gate.
 Perl lint found dynamic-symbol and multi-package policies; added narrowly named, justified exceptions. Enforcing two native cases for nonconstant functions.
 Focused tests and all changed-file Perl lint checks pass. Full gate is running. Added a failed-load retry regression and all error-kind checks.
+Native regression coverage now passes 291 checks. POD checker found empty headings; paired each f64/f32 signature with its correlation description.
