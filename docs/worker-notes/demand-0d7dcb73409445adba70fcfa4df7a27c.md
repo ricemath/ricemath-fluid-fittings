@@ -27,3 +27,6 @@ Perl podchecker required POD for the new helper; added its API documentation wit
 Rerunning the gate with warmed writable caches to complete Perl lint and prove checks.
 - 2026-12-03T16:20:48Z launcher: no commit for 60 s; 633 s elapsed. Files changed so far: docs/worker-notes/demand-0d7dcb73409445adba70fcfa4df7a27c.md, perl/MANIFEST, perl/t/10-replay.t, perl/t/lib/Replay.pm.
 Helper POD and Perl critic checks pass; final warmed-cache gate rerun has reached Perl validation.
+Final gate blocker: pre-existing perltidy differences in protected perl/t/03-part3.t; no authorized change can fix that file.
+Recorded NEEDS_OWNER.json with prerequisite correction options; the task plan and protected file remain unchanged.
+Implementation complete: 6176 replay rows, all 38 functions in both precisions, missing-variable failure, and comparison mutation checks.
