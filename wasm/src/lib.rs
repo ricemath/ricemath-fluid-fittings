@@ -105,50 +105,50 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         return Err(Fault::BadCall("the argument list is too long"));
     }
     match function {
-        0 => one(args, ["cv"], out, |[a]| valve::cv_to_kv(a)),
-        1 => one(args, ["kv"], out, |[a]| valve::kv_to_cv(a)),
-        2 => one(args, ["k", "d"], out, |[a, b]| valve::k_to_kv(a, b)),
-        3 => one(args, ["kv", "d"], out, |[a, b]| valve::kv_to_k(a, b)),
-        4 => one(args, ["k", "d"], out, |[a, b]| valve::k_to_cv(a, b)),
-        5 => one(args, ["cv", "d"], out, |[a, b]| valve::cv_to_k(a, b)),
-        6 => one(args, ["k1", "d1", "d2"], out, |[a, b, c]| basis::change_k_basis(a, b, c)),
-        7 => one(args, ["k", "rho", "v"], out, |[a, b, c]| basis::pressure_drop(a, b, c)),
-        8 => one(args, ["dp", "rho", "v"], out, |[a, b, c]| basis::k_from_pressure_drop(a, b, c)),
-        9 => one(args, ["d1", "d2"], out, |[a, b]| expansion::expansion_sudden(a, b)),
-        10 => one(args, [], out, |[]| Ok(entrance::entrance_sharp())),
-        11 => one(args, [], out, |[]| Ok(entrance::exit_normal())),
-        12 => one(args, ["d", "rc"], out, |[a, b]| entrance::entrance_rounded(a, b)),
-        13 => one(args, ["angle"], out, |[a]| entrance::entrance_angled(a)),
-        14 => one(args, ["d", "l", "angle"], out, |[a, b, c]| entrance::entrance_beveled(a, b, c)),
-        15 => one(args, ["d", "t"], out, |[a, b]| entrance::entrance_distance(a, b)),
-        16 => one(args, ["d1", "d2"], out, |[a, b]| contraction::contraction_sudden(a, b)),
-        17 => one(args, ["d1", "d2", "rc"], out, |[a, b, c]| contraction::contraction_rounded(a, b, c)),
-        18 => one(args, ["d1", "d2", "angle", "fd"], out, |[a, b, c, d]| contraction::contraction_conical(a, b, c, d)),
-        19 => one(args, ["d1", "d2", "angle", "fd"], out, |[a, b, c, d]| diffuser::diffuser_conical(a, b, c, d)),
-        20 => one(args, ["d", "rc", "angle", "fd"], out, |[a, b, c, d]| bend::bend_rounded(a, b, c, d)),
-        21 => one(args, ["angle"], out, |[a]| bend::bend_miter(a)),
-        22 => one(args, ["d", "d_o", "p1", "p2", "kappa"], out, |[a, b, c, d, e]| orifice::orifice_expansibility(a, b, c, d, e)),
-        23 => one(args, ["d", "d_o", "c", "dp"], out, |[a, b, c, d]| orifice::orifice_pressure_loss(a, b, c, d)),
-        24 => one(args, ["d", "d_o", "c"], out, |[a, b, c]| orifice::orifice_loss_coefficient(a, b, c)),
-        25 => one(args, ["d", "d_o", "re_d"], out, |[a, b, c]| nozzle::isa_1932_nozzle_coefficient(a, b, c)),
-        26 => one(args, ["d", "d_o", "re_d"], out, |[a, b, c]| nozzle::long_radius_nozzle_coefficient(a, b, c)),
-        27 => one(args, ["d", "d_o"], out, |[a, b]| nozzle::venturi_nozzle_coefficient(a, b)),
-        28 => one(args, ["d", "d_o", "p1", "p2", "kappa"], out, |[a, b, c, d, e]| nozzle::nozzle_expansibility(a, b, c, d, e)),
-        29 => one(args, ["d", "d_o", "re_d", "taps"], out, |[a, b, c, t]| {
+        0 => one::<T, _>(args, ["cv"], out, |[a]| valve::cv_to_kv(a)),
+        1 => one::<T, _>(args, ["kv"], out, |[a]| valve::kv_to_cv(a)),
+        2 => one::<T, _>(args, ["k", "d"], out, |[a, b]| valve::k_to_kv(a, b)),
+        3 => one::<T, _>(args, ["kv", "d"], out, |[a, b]| valve::kv_to_k(a, b)),
+        4 => one::<T, _>(args, ["k", "d"], out, |[a, b]| valve::k_to_cv(a, b)),
+        5 => one::<T, _>(args, ["cv", "d"], out, |[a, b]| valve::cv_to_k(a, b)),
+        6 => one::<T, _>(args, ["k1", "d1", "d2"], out, |[a, b, c]| basis::change_k_basis(a, b, c)),
+        7 => one::<T, _>(args, ["k", "rho", "v"], out, |[a, b, c]| basis::pressure_drop(a, b, c)),
+        8 => one::<T, _>(args, ["dp", "rho", "v"], out, |[a, b, c]| basis::k_from_pressure_drop(a, b, c)),
+        9 => one::<T, _>(args, ["d1", "d2"], out, |[a, b]| expansion::expansion_sudden(a, b)),
+        10 => one::<T, _>(args, [], out, |[]| Ok(entrance::entrance_sharp())),
+        11 => one::<T, _>(args, [], out, |[]| Ok(entrance::exit_normal())),
+        12 => one::<T, _>(args, ["d", "rc"], out, |[a, b]| entrance::entrance_rounded(a, b)),
+        13 => one::<T, _>(args, ["angle"], out, |[a]| entrance::entrance_angled(a)),
+        14 => one::<T, _>(args, ["d", "l", "angle"], out, |[a, b, c]| entrance::entrance_beveled(a, b, c)),
+        15 => one::<T, _>(args, ["d", "t"], out, |[a, b]| entrance::entrance_distance(a, b)),
+        16 => one::<T, _>(args, ["d1", "d2"], out, |[a, b]| contraction::contraction_sudden(a, b)),
+        17 => one::<T, _>(args, ["d1", "d2", "rc"], out, |[a, b, c]| contraction::contraction_rounded(a, b, c)),
+        18 => one::<T, _>(args, ["d1", "d2", "angle", "fd"], out, |[a, b, c, d]| contraction::contraction_conical(a, b, c, d)),
+        19 => one::<T, _>(args, ["d1", "d2", "angle", "fd"], out, |[a, b, c, d]| diffuser::diffuser_conical(a, b, c, d)),
+        20 => one::<T, _>(args, ["d", "rc", "angle", "fd"], out, |[a, b, c, d]| bend::bend_rounded(a, b, c, d)),
+        21 => one::<T, _>(args, ["angle"], out, |[a]| bend::bend_miter(a)),
+        22 => one::<T, _>(args, ["d", "d_o", "p1", "p2", "kappa"], out, |[a, b, c, d, e]| orifice::orifice_expansibility(a, b, c, d, e)),
+        23 => one::<T, _>(args, ["d", "d_o", "c", "dp"], out, |[a, b, c, d]| orifice::orifice_pressure_loss(a, b, c, d)),
+        24 => one::<T, _>(args, ["d", "d_o", "c"], out, |[a, b, c]| orifice::orifice_loss_coefficient(a, b, c)),
+        25 => one::<T, _>(args, ["d", "d_o", "re_d"], out, |[a, b, c]| nozzle::isa_1932_nozzle_coefficient(a, b, c)),
+        26 => one::<T, _>(args, ["d", "d_o", "re_d"], out, |[a, b, c]| nozzle::long_radius_nozzle_coefficient(a, b, c)),
+        27 => one::<T, _>(args, ["d", "d_o"], out, |[a, b]| nozzle::venturi_nozzle_coefficient(a, b)),
+        28 => one::<T, _>(args, ["d", "d_o", "p1", "p2", "kappa"], out, |[a, b, c, d, e]| nozzle::nozzle_expansibility(a, b, c, d, e)),
+        29 => one::<T, _>(args, ["d", "d_o", "re_d", "taps"], out, |[a, b, c, t]: [T; 4]| {
             capi::taps_of(code_of(t.to_f64())).and_then(|t| orifice::orifice_coefficient(a, b, c, t))
         }),
-        30 => one(args, ["meter", "d", "d_o", "dp", "rho", "mu", "epsilon"], out, |[m, a, b, c, d, e, f]| {
+        30 => one::<T, _>(args, ["meter", "d", "d_o", "dp", "rho", "mu", "epsilon"], out, |[m, a, b, c, d, e, f]: [T; 7]| {
             capi::meter_of(code_of(m.to_f64())).and_then(|m| flow::mass_flow(m, a, b, c, d, e, f))
         }),
-        31 => one(args, ["meter", "d", "d_o", "qm", "rho", "mu", "epsilon"], out, |[m, a, b, c, d, e, f]| {
+        31 => one::<T, _>(args, ["meter", "d", "d_o", "qm", "rho", "mu", "epsilon"], out, |[m, a, b, c, d, e, f]: [T; 7]| {
             capi::meter_of(code_of(m.to_f64())).and_then(|m| flow::differential_pressure(m, a, b, c, d, e, f))
         }),
-        32 => one(args, ["d1", "d2", "l", "angle"], out, |[a, b, c, d]| contraction::contraction_beveled(a, b, c, d)),
-        33 => one(args, ["d1", "d2", "l"], out, |[a, b, c]| diffuser::diffuser_curved(a, b, c)),
-        34 => one(args, ["d1", "d2", "l", "fd1", "fd2"], out, |[a, b, c, d, e]| diffuser::diffuser_pipe_reducer(a, b, c, d, e)),
-        35 => one(args, ["d", "d_o", "l", "angle"], out, |[a, b, c, d]| entrance::entrance_beveled_orifice(a, b, c, d)),
-        36 => one(args, ["d", "d_o"], out, |[a, b]| orifice::orifice_quarter_circle_coefficient(a, b)),
-        37 => one(args, ["d", "d_o", "k"], out, |[a, b, c]| orifice::orifice_coefficient_from_loss(a, b, c)),
+        32 => one::<T, _>(args, ["d1", "d2", "l", "angle"], out, |[a, b, c, d]| contraction::contraction_beveled(a, b, c, d)),
+        33 => one::<T, _>(args, ["d1", "d2", "l"], out, |[a, b, c]| diffuser::diffuser_curved(a, b, c)),
+        34 => one::<T, _>(args, ["d1", "d2", "l", "fd1", "fd2"], out, |[a, b, c, d, e]| diffuser::diffuser_pipe_reducer(a, b, c, d, e)),
+        35 => one::<T, _>(args, ["d", "d_o", "l", "angle"], out, |[a, b, c, d]| entrance::entrance_beveled_orifice(a, b, c, d)),
+        36 => one::<T, _>(args, ["d", "d_o"], out, |[a, b]| orifice::orifice_quarter_circle_coefficient(a, b)),
+        37 => one::<T, _>(args, ["d", "d_o", "k"], out, |[a, b, c]| orifice::orifice_coefficient_from_loss(a, b, c)),
         _ => Err(Fault::BadCall("unknown function number")),
     }
 }
@@ -308,12 +308,12 @@ mod tests {
 
     /// One valid call: the bits of `call` equal the bits of the core, as f64 and as f32.
     macro_rules! bits {
-        ($f:expr, $core:path, [$($x:expr),*]) => {{
+        ($f:expr, $($core:ident)::+, [$($x:expr),*]) => {{
             let got = run::<f64>($f, &[$($x),*]).unwrap();
             assert_eq!(got.len(), 1);
-            assert_eq!(got[0].to_bits(), $core::<f64>($($x),*).unwrap().to_bits());
+            assert_eq!(got[0].to_bits(), $($core)::+::<f64>($($x),*).unwrap().to_bits());
             let got = run::<f32>($f, &[$($x),*]).unwrap();
-            let want = $core::<f32>($(Float::from_f64($x)),*).unwrap();
+            let want = $($core)::+::<f32>($(Float::from_f64($x)),*).unwrap();
             assert_eq!(got[0].to_bits(), want.to_f64().to_bits());
         }};
     }
@@ -427,7 +427,8 @@ mod tests {
             let e = run::<f64>(f, a).unwrap_err();
             let d = detail_of(&e);
             assert_eq!(d.code, code);
-            let name = CStr::from_bytes_until_nul(&d.field.map(|c| c.to_ne_bytes()[0])).unwrap();
+            let bytes = d.field.map(|c| c.to_ne_bytes()[0]);
+            let name = CStr::from_bytes_until_nul(&bytes).unwrap();
             assert_eq!(name.to_str().unwrap(), field);
         }
     }
