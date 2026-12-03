@@ -66,7 +66,9 @@ static void check_result(int32_t status, int valid, const char *name) {
     CALL(S, isa_1932_nozzle_coefficient, L(0.1), L(0.05), L(1e5)); \
     CALL(S, long_radius_nozzle_coefficient, L(0.1), L(0.05), L(1e5)); \
     CALL(S, venturi_nozzle_coefficient, L(0.1), L(0.05)); \
-    CALL(S, nozzle_expansibility, L(0.1), L(0.05), L(2e5), L(1.9e5), L(1.4))
+    CALL(S, nozzle_expansibility, L(0.1), L(0.05), L(2e5), L(1.9e5), L(1.4)); \
+    CALL(S, orifice_quarter_circle_coefficient, L(0.1), L(0.05)); \
+    CALL(S, orifice_coefficient_from_loss, L(0.1), L(0.05), L(10.0))
 #define F64(x) (x)
 #define F32(x) (x##f)
 BOTH(double, , F64, 1e-13, 1e-10)
