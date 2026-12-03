@@ -1,0 +1,165 @@
+// JavaScript wrapper of the fluid fittings WebAssembly module (ES module, Node 22 and browsers).
+// The wrapper computes nothing: every number comes from the module. See docs/wasm.md.
+
+/** Status kinds of the C library, and the status of a wrong call. */
+export const STATUS = Object.freeze({
+  OK: 0,
+  INVALID_INPUT: 1,
+  NO_VALUE: 2,
+  NO_CONVERGENCE: 3,
+  NULL_POINTER: 4,
+  PANIC: 5,
+  UNKNOWN_ERROR: 6,
+  BAD_CALL: 100,
+});
+
+/**
+ * @typedef {object} ErrorDetail
+ * @property {number} code
+ * @property {string} input
+ * @property {string} reason
+ */
+
+/** An error of a call: the status, the kind name and the detail record of the module. */
+export class FluidFittingsError extends Error {
+  /**
+   * @param {number} status The status of the call.
+   * @param {string} code The kind name of the status.
+   * @param {string} input The name of the argument at fault (the detail field), or "".
+   * @param {string} reason The reason text of the detail record, or "".
+   */
+  constructor(status, code, input, reason) {
+    super(`${code}${input ? ` (${input})` : ''}${reason ? `: ${reason}` : ''}`);
+    this.name = 'FluidFittingsError';
+    this.status = status;
+    this.code = code;
+    this.input = input;
+    this.reason = reason;
+  }
+}
+
+/**
+ * One row for each function: member name, function name of the module, argument names.
+ * A function that gives a result struct would name its fields in a fourth item.
+ * @type {ReadonlyArray<readonly [string, string, readonly string[]]>}
+ */
+const TABLE = [
+  ['cvToKv', 'cv_to_kv', ['cv']],
+  ['kvToCv', 'kv_to_cv', ['kv']],
+  ['kToKv', 'k_to_kv', ['k', 'd']],
+  ['kvToK', 'kv_to_k', ['kv', 'd']],
+  ['kToCv', 'k_to_cv', ['k', 'd']],
+  ['cvToK', 'cv_to_k', ['cv', 'd']],
+  ['changeKBasis', 'change_k_basis', ['k1', 'd1', 'd2']],
+  ['pressureDrop', 'pressure_drop', ['k', 'rho', 'v']],
+  ['kFromPressureDrop', 'k_from_pressure_drop', ['dp', 'rho', 'v']],
+  ['expansionSudden', 'expansion_sudden', ['d1', 'd2']],
+  ['entranceSharp', 'entrance_sharp', []],
+  ['exitNormal', 'exit_normal', []],
+  ['entranceRounded', 'entrance_rounded', ['d', 'rc']],
+  ['entranceAngled', 'entrance_angled', ['angle']],
+  ['entranceBeveled', 'entrance_beveled', ['d', 'l', 'angle']],
+  ['entranceDistance', 'entrance_distance', ['d', 't']],
+  ['contractionSudden', 'contraction_sudden', ['d1', 'd2']],
+  ['contractionRounded', 'contraction_rounded', ['d1', 'd2', 'rc']],
+  ['contractionConical', 'contraction_conical', ['d1', 'd2', 'angle', 'fd']],
+  ['diffuserConical', 'diffuser_conical', ['d1', 'd2', 'angle', 'fd']],
+  ['bendRounded', 'bend_rounded', ['d', 'rc', 'angle', 'fd']],
+  ['bendMiter', 'bend_miter', ['angle']],
+  ['orificeExpansibility', 'orifice_expansibility', ['d', 'd_o', 'p1', 'p2', 'kappa']],
+  ['orificePressureLoss', 'orifice_pressure_loss', ['d', 'd_o', 'c', 'dp']],
+  ['orificeLossCoefficient', 'orifice_loss_coefficient', ['d', 'd_o', 'c']],
+  ['isa1932NozzleCoefficient', 'isa_1932_nozzle_coefficient', ['d', 'd_o', 're_d']],
+  ['longRadiusNozzleCoefficient', 'long_radius_nozzle_coefficient', ['d', 'd_o', 're_d']],
+  ['venturiNozzleCoefficient', 'venturi_nozzle_coefficient', ['d', 'd_o']],
+  ['nozzleExpansibility', 'nozzle_expansibility', ['d', 'd_o', 'p1', 'p2', 'kappa']],
+  ['orificeCoefficient', 'orifice_coefficient', ['d', 'd_o', 're_d', 'taps']],
+  ['massFlow', 'mass_flow', ['meter', 'd', 'd_o', 'dp', 'rho', 'mu', 'epsilon']],
+  ['differentialPressure', 'differential_pressure', ['meter', 'd', 'd_o', 'qm', 'rho', 'mu', 'epsilon']],
+  ['contractionBeveled', 'contraction_beveled', ['d1', 'd2', 'l', 'angle']],
+  ['diffuserCurved', 'diffuser_curved', ['d1', 'd2', 'l']],
+  ['diffuserPipeReducer', 'diffuser_pipe_reducer', ['d1', 'd2', 'l', 'fd1', 'fd2']],
+  ['entranceBeveledOrifice', 'entrance_beveled_orifice', ['d', 'd_o', 'l', 'angle']],
+  ['orificeQuarterCircleCoefficient', 'orifice_quarter_circle_coefficient', ['d', 'd_o']],
+  ['orificeCoefficientFromLoss', 'orifice_coefficient_from_loss', ['d', 'd_o', 'k']],
+];
+
+const DECODER = new TextDecoder();
+
+/**
+ * Reads a zero-ended UTF-8 text of at most `max` bytes.
+ * @param {WebAssembly.Memory} memory
+ * @param {number} address
+ * @param {number} max
+ * @returns {string}
+ */
+function text(memory, address, max) {
+  const bytes = new Uint8Array(memory.buffer, address, max);
+  const end = bytes.indexOf(0);
+  return DECODER.decode(end < 0 ? bytes : bytes.subarray(0, end));
+}
+
+/**
+ * Makes the precision object of one call export.
+ * @param {Record<string, any>} ex
+ * @param {string} callExport
+ * @param {readonly string[]} functionNames
+ */
+function precision(ex, callExport, functionNames) {
+  const memory = ex.memory;
+  const fail = (status) => {
+    const d = ex.rm_fluidfittings_wasm_error_ptr();
+    const view = new DataView(memory.buffer);
+    const code = view.getInt32(d, true);
+    const kind = text(memory, ex.rm_fluidfittings_wasm_status_name(status), 64);
+    return new FluidFittingsError(code, kind, text(memory, d + 48, 32), text(memory, d + 80, 128));
+  };
+  const call = (name, args) => {
+    const number = functionNames.indexOf(name);
+    if (number < 0) {
+      throw new FluidFittingsError(STATUS.BAD_CALL, 'bad_call', '', `unknown function name: ${name}`);
+    }
+    const list = Array.from(args);
+    const at = ex.rm_fluidfittings_wasm_args(list.length);
+    if (at === 0 && list.length > 0) throw fail(STATUS.BAD_CALL);
+    // The memory can grow during a call: make each view after the export call.
+    new Float64Array(memory.buffer, at, list.length).set(list);
+    const status = ex[callExport](number);
+    if (status !== 0) throw fail(status);
+    const n = ex.rm_fluidfittings_wasm_result_len();
+    const values = new Float64Array(memory.buffer, ex.rm_fluidfittings_wasm_result_ptr(), n);
+    return n === 1 ? values[0] : Object.freeze(Array.from(values));
+  };
+  const object = { call };
+  for (const [member, name] of TABLE) {
+    object[member] = (...args) => call(name, args);
+  }
+  return Object.freeze(object);
+}
+
+/**
+ * Instantiates the module.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ */
+export async function load(source) {
+  let instance;
+  if (source instanceof WebAssembly.Module) {
+    instance = await WebAssembly.instantiate(source, {});
+  } else {
+    instance = (await WebAssembly.instantiate(source, {})).instance;
+  }
+  const ex = instance.exports;
+  const memory = ex.memory;
+  const functionNames = [];
+  const count = ex.rm_fluidfittings_wasm_function_count();
+  for (let i = 0; i < count; i += 1) {
+    functionNames.push(text(memory, ex.rm_fluidfittings_wasm_function_name(i), 128));
+  }
+  return {
+    version: text(memory, ex.rm_fluidfittings_wasm_version(), 64),
+    exports: ex,
+    functionNames: Object.freeze(functionNames),
+    f64: precision(ex, 'rm_fluidfittings_wasm_call', functionNames),
+    f32: precision(ex, 'rm_fluidfittings_wasm_call_f32', functionNames),
+  };
+}
