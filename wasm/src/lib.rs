@@ -5,7 +5,8 @@
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_fluid_fittings::{
-    Error, Float, basis, bend, contraction, diffuser, entrance, expansion, flow, nozzle, orifice, valve,
+    Error, Float, basis, bend, contraction, diffuser, entrance, expansion, flow, nozzle, orifice,
+    valve,
 };
 use ricemath_fluid_fittings_capi::{self as capi, RmFluidfittingsErrorDetail as Detail};
 /// Status of a call with a wrong argument count, an unknown function number or a list that is too long.
