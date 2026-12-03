@@ -131,6 +131,11 @@ See [docs/c-api.md](docs/c-api.md).
 
 A pure Go port of every function is in `go/` (package `fluidfittings`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+## JavaScript and WebAssembly
+
+The WebAssembly module `wasm/` provides a JavaScript wrapper with f64 and f32 calls for Node and browsers.
+The package is private and is not published; see [docs/wasm.md](docs/wasm.md) for the build steps and a Node example checked by the gate.
+
 ## Citations and licence
 
 The [specs](spec/) record every citation as `read: none`. Book, standard and paper locators
