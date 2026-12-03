@@ -17,45 +17,18 @@ pub const MAX_VALUES: usize = 16_777_216;
 
 /// Names of the functions; the index is the function number. Numbers 0 to 31 follow the export
 /// lines of the C library; numbers 32 to 37 are the functions that the C library does not export.
+#[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 38] = [
-    c"cv_to_kv",
-    c"kv_to_cv",
-    c"k_to_kv",
-    c"kv_to_k",
-    c"k_to_cv",
-    c"cv_to_k",
-    c"change_k_basis",
-    c"pressure_drop",
-    c"k_from_pressure_drop",
-    c"expansion_sudden",
-    c"entrance_sharp",
-    c"exit_normal",
-    c"entrance_rounded",
-    c"entrance_angled",
-    c"entrance_beveled",
-    c"entrance_distance",
-    c"contraction_sudden",
-    c"contraction_rounded",
-    c"contraction_conical",
-    c"diffuser_conical",
-    c"bend_rounded",
-    c"bend_miter",
-    c"orifice_expansibility",
-    c"orifice_pressure_loss",
-    c"orifice_loss_coefficient",
-    c"isa_1932_nozzle_coefficient",
-    c"long_radius_nozzle_coefficient",
-    c"venturi_nozzle_coefficient",
-    c"nozzle_expansibility",
-    c"orifice_coefficient",
-    c"mass_flow",
-    c"differential_pressure",
-    c"contraction_beveled",
-    c"diffuser_curved",
-    c"diffuser_pipe_reducer",
-    c"entrance_beveled_orifice",
-    c"orifice_quarter_circle_coefficient",
-    c"orifice_coefficient_from_loss",
+    c"cv_to_kv", c"kv_to_cv", c"k_to_kv", c"kv_to_k",
+    c"k_to_cv", c"cv_to_k", c"change_k_basis", c"pressure_drop",
+    c"k_from_pressure_drop", c"expansion_sudden", c"entrance_sharp", c"exit_normal",
+    c"entrance_rounded", c"entrance_angled", c"entrance_beveled", c"entrance_distance",
+    c"contraction_sudden", c"contraction_rounded", c"contraction_conical", c"diffuser_conical",
+    c"bend_rounded", c"bend_miter", c"orifice_expansibility", c"orifice_pressure_loss",
+    c"orifice_loss_coefficient", c"isa_1932_nozzle_coefficient", c"long_radius_nozzle_coefficient", c"venturi_nozzle_coefficient",
+    c"nozzle_expansibility", c"orifice_coefficient", c"mass_flow", c"differential_pressure",
+    c"contraction_beveled", c"diffuser_curved", c"diffuser_pipe_reducer", c"entrance_beveled_orifice",
+    c"orifice_quarter_circle_coefficient", c"orifice_coefficient_from_loss",
 ];
 
 /// Why a call gave no value.
@@ -308,6 +281,7 @@ pub extern "C" fn rm_fluidfittings_wasm_version() -> u32 {
 }
 
 #[cfg(test)]
+#[rustfmt::skip]
 mod tests {
     use super::*;
 
@@ -347,78 +321,23 @@ mod tests {
     bits!(f15, 15, entrance::entrance_distance, [0.1, 0.001]);
     bits!(f16, 16, contraction::contraction_sudden, [0.1, 0.05]);
     bits!(f17, 17, contraction::contraction_rounded, [0.1, 0.05, 0.02]);
-    bits!(
-        f18,
-        18,
-        contraction::contraction_conical,
-        [0.1, 0.05, 30.0, 0.02]
-    );
+    bits!(f18, 18, contraction::contraction_conical, [0.1, 0.05, 30.0, 0.02]);
     bits!(f19, 19, diffuser::diffuser_conical, [0.05, 0.1, 30.0, 0.02]);
     bits!(f20, 20, bend::bend_rounded, [0.1, 0.02, 30.0, 0.02]);
     bits!(f21, 21, bend::bend_miter, [30.0]);
-    bits!(
-        f22,
-        22,
-        orifice::orifice_expansibility,
-        [0.1, 0.05, 2e5, 1.9e5, 1.4]
-    );
-    bits!(
-        f23,
-        23,
-        orifice::orifice_pressure_loss,
-        [0.1, 0.05, 0.6, 1000.0]
-    );
+    bits!(f22, 22, orifice::orifice_expansibility, [0.1, 0.05, 2e5, 1.9e5, 1.4]);
+    bits!(f23, 23, orifice::orifice_pressure_loss, [0.1, 0.05, 0.6, 1000.0]);
     bits!(f24, 24, orifice::orifice_loss_coefficient, [0.1, 0.05, 0.6]);
-    bits!(
-        f25,
-        25,
-        nozzle::isa_1932_nozzle_coefficient,
-        [0.1, 0.05, 1e5]
-    );
-    bits!(
-        f26,
-        26,
-        nozzle::long_radius_nozzle_coefficient,
-        [0.1, 0.05, 1e5]
-    );
+    bits!(f25, 25, nozzle::isa_1932_nozzle_coefficient, [0.1, 0.05, 1e5]);
+    bits!(f26, 26, nozzle::long_radius_nozzle_coefficient, [0.1, 0.05, 1e5]);
     bits!(f27, 27, nozzle::venturi_nozzle_coefficient, [0.1, 0.05]);
-    bits!(
-        f28,
-        28,
-        nozzle::nozzle_expansibility,
-        [0.1, 0.05, 2e5, 1.9e5, 1.4]
-    );
-    bits!(
-        f32,
-        32,
-        contraction::contraction_beveled,
-        [0.1, 0.05, 0.02, 30.0]
-    );
+    bits!(f28, 28, nozzle::nozzle_expansibility, [0.1, 0.05, 2e5, 1.9e5, 1.4]);
+    bits!(f32, 32, contraction::contraction_beveled, [0.1, 0.05, 0.02, 30.0]);
     bits!(f33, 33, diffuser::diffuser_curved, [0.05, 0.1, 0.1]);
-    bits!(
-        f34,
-        34,
-        diffuser::diffuser_pipe_reducer,
-        [0.05, 0.1, 0.1, 0.02, 0.02]
-    );
-    bits!(
-        f35,
-        35,
-        entrance::entrance_beveled_orifice,
-        [0.1, 0.05, 0.01, 30.0]
-    );
-    bits!(
-        f36,
-        36,
-        orifice::orifice_quarter_circle_coefficient,
-        [0.1, 0.05]
-    );
-    bits!(
-        f37,
-        37,
-        orifice::orifice_coefficient_from_loss,
-        [0.1, 0.05, 0.6]
-    );
+    bits!(f34, 34, diffuser::diffuser_pipe_reducer, [0.05, 0.1, 0.1, 0.02, 0.02]);
+    bits!(f35, 35, entrance::entrance_beveled_orifice, [0.1, 0.05, 0.01, 30.0]);
+    bits!(f36, 36, orifice::orifice_quarter_circle_coefficient, [0.1, 0.05]);
+    bits!(f37, 37, orifice::orifice_coefficient_from_loss, [0.1, 0.05, 0.6]);
 
     fn enum_and_constant_bits<T: Float>() {
         for (f, want) in [
