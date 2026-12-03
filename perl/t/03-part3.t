@@ -61,11 +61,11 @@ for my $name ( map { ( $_, "${_}_f32" ) } values %names ) {
 
 # One error case per module: expansion, nozzle, orifice, flow, valve.
 for my $case (
-    [ 'expansion_sudden',        [ 0, 1 ],                          'd1' ],
-    [ 'venturi_nozzle_coefficient', [ 0, 0.05 ],                    'd' ],
-    [ 'orifice_loss_coefficient', [ 0, 0.05, 0.6 ],                 'd' ],
-    [ 'mass_flow',               [ 0, 0, 0.05, 100, 998, 1e-3, 1 ], 'd' ],
-    [ 'cv_to_kv',                [-1],                              'cv' ],
+    [ 'expansion_sudden',           [ 0, 1 ],                          'd1' ],
+    [ 'venturi_nozzle_coefficient', [ 0, 0.05 ],                       'd' ],
+    [ 'orifice_loss_coefficient',   [ 0, 0.05, 0.6 ],                  'd' ],
+    [ 'mass_flow',                  [ 0, 0, 0.05, 100, 998, 1e-3, 1 ], 'd' ],
+    [ 'cv_to_kv',                   [-1],                              'cv' ],
     )
 {
     my ( $name, $args, $field ) = @{$case};
@@ -74,7 +74,7 @@ for my $case (
         my $error = dies { $fn->( @{$args} ) };
         isa_ok( $error, ['Math::RiceMath::FluidFittings::Error::InvalidInput'] );
         is( [ $error->status & 255, $error->kind_name, $error->field ],
-            [ 1, 'invalid_input', $field ],
+            [ 1,                    'invalid_input',   $field ],
             "$name$suffix detail fields"
         );
         like( "$error", qr/\Q$field\E/xms, 'message includes field' );
