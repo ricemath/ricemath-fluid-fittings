@@ -35,14 +35,15 @@ use warnings;
     for my $row ( [ field => 48, 32 ], [ reason => 80, 128 ] ) {
         my ( $name, $offset, $length ) = @{$row};
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the text readers.
-        *{$name} = sub { return unpack 'Z*', substr ${ $_[0] }, $offset, $length };
+        *{$name} = sub { my ($self) = @_; return unpack q{Z*}, substr ${$self}, $offset, $length };
     }
-    sub new              { my $buffer = "\0" x $size; return bless \$buffer, shift }
-    sub _ffi_record_size { return length ${ $_[0] } }
+    sub new { my ($class) = @_; my $buffer = "\0" x $size; return bless \$buffer, $class }
+    sub size { my ($self) = @_; return length ${$self} }
 
     sub pointer {
+        my ($self) = @_;
         require FFI::Platypus::Buffer;
-        return ( FFI::Platypus::Buffer::scalar_to_buffer( ${ $_[0] } ) )[0];
+        return ( FFI::Platypus::Buffer::scalar_to_buffer( ${$self} ) )[0];
     }
 
 }

@@ -83,7 +83,7 @@ for my $case (
     }
 }
 my $detail = Math::RiceMath::FluidFittings::FFI::Detail->new;
-is( $detail->_ffi_record_size, 208, 'C detail size' );
+is( $detail->size, 208, 'C detail size' );
 $detail->set(31);
 $detail->expected(7);
 $detail->found(9);
