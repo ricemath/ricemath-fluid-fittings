@@ -24,12 +24,12 @@ File::Find::find(
 );
 
 open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $!";
-my @lines = grep { length } map { s/\s+\z//xmsr } <$fh>;
+my @lines = grep {length} map {s/\s+\z//xmsr} <$fh>;
 close $fh or croak "MANIFEST: $!";
 my %listed = map { $_ => 1 } @lines;
 
 is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file of perl/ is in MANIFEST' );
-is( [ grep { !$on_disk{$_} } sort keys %listed ],  [], 'every MANIFEST line exists' );
+is( [ grep { !$on_disk{$_} } sort keys %listed ], [], 'every MANIFEST line exists' );
 
 my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
 open my $cfh, '<', $cargo or croak "Cargo.toml: $!";
