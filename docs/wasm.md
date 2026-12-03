@@ -9,7 +9,24 @@
 | 1 | The crate `wasm/`: the calls of 38 functions, this document | done |
 | 2 | The JavaScript wrapper | done |
 | 3 | The gate step: types check and fixture replay | done |
-| 4 | The document and the example | not written |
+| 4 | The document and the example | done |
+
+## Build
+
+The owner installs the Rust target once:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+From the repository root, build the module:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-fluid-fittings-wasm --target wasm32-unknown-unknown
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_fluid_fittings_wasm.wasm`.
+The gate also copies it to `target/wasm/ricemath_fluid_fittings_wasm.wasm`.
 
 ## Module ABI
 
@@ -118,17 +135,47 @@ A function number is found by its name in `functionNames`. Each of `f64` and `f3
 
 A failed call throws `FluidFittingsError`: `status` is the C code (kind plus 256 times the argument position), `code` is the kind name, `input` is the detail field and `reason` the detail text. A wrong call has status 100 and code `bad_call`.
 
+## Use from Node
+
+Use Node 22. From the repository root, run the example with the built module path:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_fluid_fittings_wasm.wasm
+```
+
+In an ES module saved at the repository root, load the bytes and call members directly:
+
 ```js
 import { readFile } from 'node:fs/promises';
 import { load, FluidFittingsError } from './wasm/js/fluid-fittings.js';
 
-const m = await load(await readFile('ricemath_fluid_fittings_wasm.wasm'));
+const m = await load(await readFile('target/wasm32-unknown-unknown/release/ricemath_fluid_fittings_wasm.wasm'));
 console.log(m.f64.cvToKv(10), m.f32.pressureDrop(0.5, 998, 2));
 try {
   m.f64.kToKv(-1, 0.1);
 } catch (e) {
-  if (e instanceof FluidFittingsError) console.log(e.status, e.code, e.input);
+  if (!(e instanceof FluidFittingsError)) throw e;
+  console.log(e.status, e.code, e.input, e.reason);
 }
+```
+
+## Rules
+
+- Use one module instance per thread. Its argument list, result list and error record are reused by each call.
+- The WebAssembly import list is empty (`WebAssembly.Module.imports(module)` is `[]`); no WASI or host functions are needed. The wrapper has no imports; the Node example imports the standard-library file reader and the wrapper.
+- JavaScript inputs and results are Numbers (f64). `f32` rounds inputs to f32, computes in f32 and returns each result as an f64 Number with the f32 value.
+- The argument list limit is 16777216 values. An oversized list gives status 100 (`bad_call`) and no result. Results must be finite in the chosen precision; a non-finite result gives `no_value`.
+- A panic traps as a `WebAssembly.RuntimeError`; it is not a `FluidFittingsError`.
+- The package `wasm/js/` is private (`private: true`), and neither the package nor the module is published. Load the local files.
+
+## Example
+
+`wasm/js/example.mjs` calls five members from different modules and prints one input error.
+Every computed value and error detail comes from the module. The gate runs the script and
+compares its output with the block below; it skips this step when Node or the Rust target is missing.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
 ```
 
 ## Tests and proof of equal bits
