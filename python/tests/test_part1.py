@@ -1,0 +1,81 @@
+"""Given native fixture results, prove the ctypes API preserves core bits and faults."""
+
+import ast
+import ctypes as ct
+import inspect
+import os
+import re
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import ricemath_fluid_fittings as ff
+from ricemath_fluid_fittings import _native
+
+ROOT = Path(__file__).resolve().parents[2]
+NAMES = re.findall(r'\d+, c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text())
+ROWS = [
+    line.split("\t")
+    for line in Path(os.environ["RICEMATH_FLUID_FITTINGS_RESULTS"]).read_text().splitlines()
+    if line.startswith("R\t")
+]
+CASES = [row for row in ROWS if hasattr(ff, NAMES[int(row[2])])]
+
+
+@pytest.mark.parametrize("row", CASES)
+def test_core_bits_and_faults(row: list[str]) -> None:
+    """Given Rust hex bits, when called through ctypes, then results and faults match."""
+    _, kind, number, _, args, result, status, field = row
+    name = NAMES[int(number)] + ("_f32" if kind == "f32" else "")
+    values = [] if args == "-" else [struct.unpack(">d", bytes.fromhex(v))[0] for v in args.split(",")]
+    function = getattr(ff, name)
+    if int(status):
+        with pytest.raises(ff.FluidFittingsError) as caught:
+            function(*values)
+        fault = caught.value
+        assert (fault.status, fault.name, fault.position) == (
+            int(status), "" if field == "-" else field,
+            (int(status) >> 8) - 1 if int(status) >= 256 else None,
+        )
+        native = getattr(_native.LIB, "rm_fluidfittings_" + name)
+        detail, out = _native.Detail(), native.argtypes[-2]._type_()
+        assert native(*values, ct.byref(out), ct.byref(detail)) == fault.status
+        assert fault.reason == detail.reason.decode()
+        assert isinstance(fault, ff.InvalidInputError if fault.kind == 1 else ff.NoValueError)
+    else:
+        # Bits are from one run of the Rust core, including f32 widened to f64.
+        expected = struct.unpack(">d", bytes.fromhex(result))[0]
+        fmt = "<f" if kind == "f32" else "<d"
+        assert struct.pack(fmt, function(*values)) == struct.pack(fmt, expected)
+
+
+def test_surface_and_version() -> None:
+    """Given the package, then every public name and signature has a matching stub."""
+    tree = ast.parse((ROOT / "python/ricemath_fluid_fittings/__init__.pyi").read_text())
+    definitions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    names = {node.name for node in tree.body if isinstance(node, ast.ClassDef)} | definitions.keys()
+    names |= {node.target.id for node in tree.body if isinstance(node, ast.AnnAssign)}
+    assert set(ff.__all__) <= names
+    for name, node in definitions.items():
+        assert list(inspect.signature(getattr(ff, name)).parameters) == [a.arg for a in node.args.args]
+    assert ff.__version__ == re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.M)[1]
+    assert len(definitions) == 38
+    for name in definitions:
+        assert sum(row[6] == "0" for row in CASES if NAMES[int(row[2])] == name.removesuffix("_f32")) >= 2
+
+
+def test_missing_library(tmp_path: Path) -> None:
+    """Given a missing override, when importing, then the loader names both search places."""
+    missing = str(tmp_path / "missing.so")
+    run = subprocess.run(
+        [sys.executable, "-c", "import ricemath_fluid_fittings"],
+        env={**os.environ, "RICEMATH_FLUID_FITTINGS_LIB": missing},
+        capture_output=True, text=True, check=False,
+    )
+    assert run.returncode != 0
+    assert "LibraryNotFoundError" in run.stderr
+    assert missing in run.stderr
+    assert str(ROOT / "target/release") in run.stderr
