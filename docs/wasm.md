@@ -8,7 +8,7 @@
 |---|---|---|
 | 1 | The crate `wasm/`: the calls of 38 functions, this document | done |
 | 2 | The JavaScript wrapper | done |
-| 3 | The gate step: types check and fixture replay | not written |
+| 3 | The gate step: types check and fixture replay | done |
 | 4 | The document and the example | not written |
 
 ## Module ABI
@@ -130,3 +130,15 @@ try {
   if (e instanceof FluidFittingsError) console.log(e.status, e.code, e.input);
 }
 ```
+
+## Tests and proof of equal bits
+
+One gate step builds the module for `wasm32-unknown-unknown`, copies it to `target/wasm/` and runs two Node scripts (standard library only). The step prints `SKIPPED:` when `node` or the target is missing.
+
+| File | Task |
+|---|---|
+| `wasm/tests/check-types.mjs` | The value exports of `fluid-fittings.js` equal `Object.keys` of the imported module (no `export {`, no `export default`), each has a declaration in `fluid-fittings.d.ts` and back; the members of `Functions` equal the keys of `f64` without `call`; `package.json` is private and has no dependencies. Prints `types check:`. |
+| `wasm/examples/fixture_results.rs` | Native build. Replays the 10 fixture files (`tests/fixtures/values*.tsv`, `tests/data/*.tsv`, read by `include_str!`) through `call`: a value row must give a value, an error row the error of its column, a bad call fails. Prints one `R` line per row (type, function number, case, arguments and results as 16 hex digits of `to_bits`, status, detail field or `-`) and `END <count>`. |
+| `wasm/tests/replay.mjs` | Checks that the module has no imports, calls each `R` line through `call` of `f64` or `f32`, and compares status, bits (NaN by bits) and detail field. At most 20 differences are printed. It fails when the count differs from `END` or a function number has no line. Then three named members are checked against `call`. Prints `wasm replay: <n> fixture rows with equal bits`. |
+
+If a result differs only in WebAssembly, change no fixture: correct `wasm/src/lib.rs` or `wasm/js/fluid-fittings.js`.
