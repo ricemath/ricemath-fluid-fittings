@@ -26,7 +26,7 @@ use warnings;
                     ${$self}, $offset,
                     length pack( $template, 0 ),
                     pack( $template, $value[0] )
-                ) = q{};
+                );
                 return $value[0];
             }
             return unpack $template, substr ${$self}, $offset;
