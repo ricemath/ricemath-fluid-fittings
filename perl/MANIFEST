@@ -4,3 +4,6 @@ MANIFEST
 Makefile.PL
 lib/Math/RiceMath/FluidFittings.pm
 t/00-dist.t
+lib/Math/RiceMath/FluidFittings/FFI.pm
+lib/Math/RiceMath/FluidFittings/Error.pm
+t/02-part2.t
