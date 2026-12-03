@@ -1,17 +1,33 @@
 """Scalar fitting functions built from one signature table."""
 
 import ctypes as ct
-import re
 from collections.abc import Callable
 from inspect import Parameter, Signature
 
 from ._errors import check
 from ._native import FUNCTIONS, LIB, Detail
 
-_FITTINGS = re.compile(
-    r"^(change_k_basis|pressure_drop|k_from_pressure_drop|entrance_|exit_|contraction_|diffuser_|bend_)"
-)
-PUBLIC = [name for name in FUNCTIONS if _FITTINGS.match(name)]
+PUBLIC = [
+    "change_k_basis",
+    "pressure_drop",
+    "k_from_pressure_drop",
+    "bend_rounded",
+    "bend_miter",
+    "contraction_sudden",
+    "contraction_rounded",
+    "contraction_conical",
+    "contraction_beveled",
+    "diffuser_conical",
+    "diffuser_curved",
+    "diffuser_pipe_reducer",
+    "entrance_sharp",
+    "entrance_rounded",
+    "entrance_angled",
+    "entrance_beveled",
+    "entrance_beveled_orifice",
+    "entrance_distance",
+    "exit_normal",
+]
 
 
 def make(name: str, parameters: str) -> Callable[..., float]:
