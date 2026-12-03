@@ -31,6 +31,7 @@ fn readme_sections_and_root_function_index() {
             "## Errors and input rules",
             "## Accuracy and validation",
             "## C library",
+            "## JavaScript and WebAssembly",
             "## Citations and licence",
         ]
     );
