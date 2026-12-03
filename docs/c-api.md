@@ -84,6 +84,10 @@ density kg/m^3; viscosity Pa s; flow kg/s; Kv m^3/h; Cv US gal/min. Every functi
 | orifice | `rm_fluidfittings_orifice_coefficient` | d, d_o, re_d, taps, out, detail | Discharge coefficient of an orifice plate; dimensionless C. `taps` is 0 (corner), 1 (flange) or 2 (D and D/2). |
 | flow | `rm_fluidfittings_mass_flow` | meter, d, d_o, dp, rho, mu, epsilon, out, detail | Mass flow of a meter from the pressure difference; kg/s. `meter` is 0 to 5 (`RM_FLUIDFITTINGS_METER_*`). |
 | flow | `rm_fluidfittings_differential_pressure` | meter, d, d_o, qm, rho, mu, epsilon, out, detail | Pressure difference of a meter from the mass flow; Pa. `meter` is 0 to 5 (`RM_FLUIDFITTINGS_METER_*`). |
+| contraction | `rm_fluidfittings_contraction_beveled` | d1, d2, l, angle, out, detail | Dimensionless K. |
+| diffuser | `rm_fluidfittings_diffuser_curved` | d1, d2, l, out, detail | Dimensionless K. |
+| diffuser | `rm_fluidfittings_diffuser_pipe_reducer` | d1, d2, l, fd1, fd2, out, detail | Dimensionless K. |
+| entrance | `rm_fluidfittings_entrance_beveled_orifice` | d, d_o, l, angle, out, detail | Dimensionless K. |
 
 ## Codes
 
