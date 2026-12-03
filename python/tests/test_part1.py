@@ -57,6 +57,13 @@ def test_core_bits_and_faults(row: list[str]) -> None:
 def test_surface_and_version() -> None:
     """Given the package, then every public name and signature has a matching stub."""
     tree = ast.parse((ROOT / "python/ricemath_fluid_fittings/__init__.pyi").read_text())
+    exports = next(
+        node.value
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and any(isinstance(target, ast.Name) and target.id == "__all__" for target in node.targets)
+    )
+    assert ast.literal_eval(exports) == ff.__all__
     definitions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     names = {node.name for node in tree.body if isinstance(node, ast.ClassDef)} | definitions.keys()
     names |= {
@@ -90,7 +97,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = str(tmp_path / "missing.so")
     run = subprocess.run(
         [sys.executable, "-c", "import ricemath_fluid_fittings"],
-        env={**os.environ, "RICEMATH_FLUID_FITTINGS_LIB": missing},
+        env=os.environ | {"RICEMATH_FLUID_FITTINGS_LIB": missing},
         capture_output=True,
         text=True,
         check=False,
