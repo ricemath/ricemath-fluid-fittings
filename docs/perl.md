@@ -150,8 +150,10 @@ setup. The script makes five typical calls across different modules and catches
 one invalid-input error.
 
 ```perl
+package main;
 use strict;
 use warnings;
+use Carp                          qw(croak);
 use Math::RiceMath::FluidFittings qw(cv_to_kv expansion_sudden pressure_drop_f32
     orifice_coefficient mass_flow k_to_kv);
 
@@ -164,11 +166,14 @@ printf "mass_flow = %.12g kg/s\n",                   mass_flow( 0, 0.1, 0.05, 10
 my $ok = eval { k_to_kv( -1, 0.1 ); 1 };
 if ( !$ok ) {
     my $error = $@;
-    die $error if !ref $error || !$error->isa('Math::RiceMath::FluidFittings::Error::InvalidInput');
+    croak $error
+        if !ref $error || !$error->isa('Math::RiceMath::FluidFittings::Error::InvalidInput');
     printf "k_to_kv(-1, 0.1): status=%d kind=%s position=%d field=%s\n",
         $error->status, $error->kind_name, $error->position, $error->field;
     printf "reason=%s\n", $error->reason;
 }
+
+1;
 ```
 
 <!-- expected output of perl/examples/example.pl -->

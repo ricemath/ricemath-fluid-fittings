@@ -36,11 +36,14 @@ chdir $temp or croak "chdir temporary dist: $!";
     alarm 50;
     for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist' ] ) {
         open my $pipe, '-|', @{$command} or croak "run $command->[0]: $!";
-        my $output = do { local $/; <$pipe> };
+        my $output  = do { local $/ = undef; <$pipe> };
         my $success = close $pipe;
         ok( $success, join q{ }, @{$command} ) or diag $output;
-        unlike( $output, qr/(?:Not\s+in\s+MANIFEST|No\s+such\s+file)/xms,
-            'distribution command reports no missing or unlisted files' );
+        unlike(
+            $output,
+            qr/(?:Not\s+in\s+MANIFEST|No\s+such\s+file)/xms,
+            'distribution command reports no missing or unlisted files'
+        );
     }
     alarm 0;
 }
@@ -49,7 +52,7 @@ is( scalar @archives, 1, 'make dist creates one tarball' );
 ok( @archives && -s $archives[0], 'distribution tarball is nonempty' );
 for my $path ( 'examples/example.pl', 't/20-docs.t', 't/21-dist.t' ) {
     open my $fh, '<', 'MANIFEST' or croak "MANIFEST: $!";
-    my $manifest = do { local $/; <$fh> };
+    my $manifest = do { local $/ = undef; <$fh> };
     close $fh or croak "MANIFEST: $!";
     like( $manifest, qr/^\Q$path\E$/xms, "$path is shipped" );
 }
