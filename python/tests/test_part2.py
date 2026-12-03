@@ -4,6 +4,7 @@ import ctypes as ct
 import os
 import re
 import struct
+from itertools import chain
 from pathlib import Path
 
 import pytest
@@ -31,7 +32,7 @@ MODULES = {
     "flow": ["mass_flow", "differential_pressure"],
     "valve": ["cv_to_kv", "kv_to_cv", "k_to_kv", "kv_to_k", "k_to_cv", "cv_to_k"],
 }
-FUNCTIONS = [name for names in MODULES.values() for name in names]
+FUNCTIONS = list(chain.from_iterable(MODULES.values()))
 # Each row is one run of the Rust core: hex f64 bits, f32 results widened to f64.
 ROWS = [
     line.split("\t")
