@@ -13,16 +13,8 @@ from ._functions import EXPORTS
 from ._native import LIB, LibraryNotFoundError
 
 __version__ = LIB.rm_fluidfittings_version().decode()
-__all__ = [
-    "FluidFittingsError",
-    "InvalidInputError",
-    "LibraryNotFoundError",
-    "NoConvergenceError",
-    "NoValueError",
-    "NullPointerError",
-    "PanicError",
-    "UnknownError",
-    "__version__",
-]
-__all__.extend(EXPORTS)
+__all__ = (
+    "FluidFittingsError InvalidInputError NoConvergenceError NoValueError "
+    "NullPointerError PanicError UnknownError LibraryNotFoundError __version__"
+).split() + list(EXPORTS)
 globals().update(EXPORTS)

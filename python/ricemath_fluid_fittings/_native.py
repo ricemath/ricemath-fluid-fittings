@@ -13,17 +13,10 @@ class LibraryNotFoundError(OSError):
 class Detail(ct.Structure):
     """Caller-owned error detail, matching the generated C header."""
 
-    _fields_ = [
-        ("code", ct.c_int32),
-        ("set", ct.c_uint32),
-        ("expected", ct.c_uint64),
-        ("found", ct.c_uint64),
-        ("index", ct.c_uint64),
-        ("expected_value", ct.c_double),
-        ("found_value", ct.c_double),
-        ("field", ct.c_char * 32),
-        ("reason", ct.c_char * 128),
-    ]
+    _fields_ = [("code", ct.c_int32), ("set", ct.c_uint32)]
+    _fields_ += [(name, ct.c_uint64) for name in ("expected", "found", "index")]
+    _fields_ += [(name, ct.c_double) for name in ("expected_value", "found_value")]
+    _fields_ += [("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
 
 
 FUNCTIONS = {
