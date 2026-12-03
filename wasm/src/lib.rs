@@ -26,12 +26,9 @@ fn code_of(v: f64) -> i32 {
         .unwrap_or(-1)
 }
 /// Converts the list to `T`, runs `f` and appends the result.
-fn one<T: Float, const N: usize>(
-    args: &[f64],
-    names: [&str; N],
-    out: &mut Vec<f64>,
-    f: impl FnOnce([T; N]) -> Result<T, Error>,
-) -> Result<(), Fault> {
+#[rustfmt::skip]
+fn one<T: Float, const N: usize>(args: &[f64], names: [&str; N], out: &mut Vec<f64>,
+    f: impl FnOnce([T; N]) -> Result<T, Error>) -> Result<(), Fault> {
     if args.len() != N {
         return Err(Fault::BadCall("wrong argument count"));
     }
@@ -66,7 +63,7 @@ macro_rules! functions {
                         if variants > 1 {
                             *args.get_mut(if $number == 29 { 3 } else { 0 }).unwrap() = f64::from(variant);
                         }
-                        let expected = ($body)(args.map($t::from_f64)).unwrap();
+                        let expected = tests::core_value::<$t, _>(args.map($t::from_f64), $body);
                         assert_eq!(tests::run::<$t>($number, &args).unwrap()[0].to_bits(), expected.to_f64().to_bits());
                     }
                 }
@@ -213,6 +210,7 @@ rm_fluidfittings_wasm_version() -> u32, "Address of the zero-ended core version 
 #[rustfmt::skip]
 mod tests {
     use super::*;
+    pub(super) fn core_value<T: Float, const N: usize>(a: [T; N], f: impl FnOnce([T; N]) -> Result<T, Error>) -> T { f(a).unwrap() }
     pub(super) fn run<T: Float>(f: u32, a: &[f64]) -> Result<Vec<f64>, Fault> {
         let mut out = Vec::new();
         call::<T>(f, a, &mut out)?;
@@ -298,10 +296,8 @@ mod tests {
             .filter_map(|tail| tail.split(',').next()).map(str::trim)
             .filter(|name| FUNCTION_NAMES.iter().take(32).any(|n| *name == format!("rm_fluidfittings_{}", n.to_str().unwrap())))
             .collect();
-        assert_eq!(names.len() + 6, FUNCTION_NAMES.len());
-        for (name, expected) in names.iter().zip(FUNCTION_NAMES) {
-            assert_eq!(*name, format!("rm_fluidfittings_{}", expected.to_str().unwrap()));
-        }
+        let expected: Vec<_> = FUNCTION_NAMES.iter().take(32).map(|n| format!("rm_fluidfittings_{}", n.to_str().unwrap())).collect();
+        assert_eq!(names, expected);
         assert_eq!(rm_fluidfittings_wasm_function_name(38), 0);
     }
 }

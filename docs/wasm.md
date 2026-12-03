@@ -1,7 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-`wasm/` builds an unpublished, import-free C ABI module without wasm-bindgen. Arguments and
-results are f64; `call_f32` rounds arguments and runs the core in f32. Error details come from `capi/`.
+`wasm/`: unpublished, import-free C ABI, no wasm-bindgen. Arguments/results are f64; `call_f32` rounds arguments and runs the core in f32.
 
 ## Status
 
@@ -29,10 +28,8 @@ All addresses are `u32` offsets into module memory; state is one record per thre
 | `rm_fluidfittings_wasm_status_name(status) -> u32` | Address of the C kind name (`status & 255`), or `bad_call` for kind 100. |
 | `rm_fluidfittings_wasm_version() -> u32` | Address of the zero-ended version text. |
 
-Call order: `args(count)`, write f64 arguments, `call(function)` or `call_f32(function)`,
-then read `result_len` f64 values at `result_ptr` on success, or the detail record at `error_ptr`.
-Recreate host memory views after calls that can grow memory. Pointers last until the next `args` or `call`.
-The detail record is `capi`'s 208-byte `RmFluidfittingsErrorDetail`; integers are little-endian:
+Call order: `args(count)`, write f64 arguments, `call(function)` or `call_f32(function)`, then read `result_len` values at `result_ptr` or error details at `error_ptr`.
+Recreate memory views after memory growth; pointers last until the next `args` or `call`. The `capi` detail record is 208 bytes; integers are little-endian:
 
 | Offset | Field | Type |
 |---|---|---|
@@ -43,14 +40,11 @@ The detail record is `capi`'s 208-byte `RmFluidfittingsErrorDetail`; integers ar
 | 48 | field | 32 UTF-8 bytes, zero-terminated |
 | 80 | reason | 128 UTF-8 bytes, zero-terminated |
 
-Success writes a zero record. Core errors set no numeric detail bits and return the C status:
-kind 1 (`invalid_input`), 2 (`no_value`) or 3 (`no_convergence`), plus 256 times the 1-based argument
-position when named. Status 100 (`RM_FLUIDFITTINGS_WASM_BAD_CALL`, `bad_call`) means a wrong count,
-unknown function number or more than 16777216 arguments; results are empty. Oversized `args`
-clears both lists and sets detail code 100; calls return 100 until a valid `args` replaces the list.
-Enum arguments use the integer codes in [C API docs](c-api.md#names-and-arguments); other values
-are `invalid_input`. Numbers 0–31 follow C exports; 32–37 are core functions absent from the C ABI.
-Every function returns one f64 value.
+Success: status 0, zero detail record. Core errors: kind 1 (`invalid_input`), 2 (`no_value`) or 3 (`no_convergence`), plus 256 times the 1-based argument position when named; no numeric detail bits.
+Status 100 (`RM_FLUIDFITTINGS_WASM_BAD_CALL`, `bad_call`): wrong count, unknown function or more than 16777216 arguments; results are empty.
+Oversized `args` clears both lists and sets detail code 100; calls return 100 until valid `args` replaces the list.
+Enum arguments use integer codes from [C API docs](c-api.md#names-and-arguments); other values are `invalid_input`.
+Numbers 0–31 follow C exports; 32–37 are core functions absent from the C ABI. Each returns one f64.
 
 | No | Function | Arguments | Result (one f64) |
 |---|---|---|---|
