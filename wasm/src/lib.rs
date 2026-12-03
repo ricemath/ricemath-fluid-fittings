@@ -570,7 +570,8 @@ mod tests {
                 .iter()
                 .any(|prefix| line.starts_with(prefix))
             })
-            .filter_map(|line| line.split(',').nth(1))
+            .filter_map(|line| line.split("\", ").nth(1))
+            .filter_map(|tail| tail.split(',').next())
             .map(str::trim)
             .filter(|name| {
                 FUNCTION_NAMES
