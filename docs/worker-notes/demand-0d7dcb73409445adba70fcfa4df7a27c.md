@@ -22,3 +22,6 @@ Rerunning the unchanged gate with XDG_CACHE_HOME and Go lint cache redirected to
 Writable cache rerun passed staticcheck and golangci-lint with zero issues; Go tests are running.
 Go race tests and benchmark smoke runs passed; the gate is checking Go cross builds next.
 Go cross builds continue without errors; waiting for the remaining gate steps and final GATE GREEN.
+The cache-adjusted gate passed Go cross builds, WebAssembly replay, and 6237 Python checks.
+Perl podchecker required POD for the new helper; added its API documentation without changing behavior.
+Rerunning the gate with warmed writable caches to complete Perl lint and prove checks.
