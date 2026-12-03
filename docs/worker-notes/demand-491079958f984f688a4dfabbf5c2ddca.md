@@ -9,3 +9,4 @@ Native regression coverage now passes 291 checks. POD checker found empty headin
 Full gate has passed Rust tests, no_std tests/builds, C smoke, and documentation checks; awaiting remaining language checks.
 The gate stopped because staticcheck tried to write its read-only home cache. Retrying with cache environment paths under /tmp; no gate edits.
 Cache overrides resolved staticcheck failure; Go lint reports zero issues. The gate is running Go race tests before the remaining bindings.
+- 2026-12-03T14:53:21Z launcher: no commit for 61 s; 544 s elapsed. Files changed so far: docs/worker-notes/demand-491079958f984f688a4dfabbf5c2ddca.md, perl/MANIFEST, perl/lib/Math/RiceMath/FluidFittings.pm, perl/lib/Math/RiceMath/FluidFittings/Error.pm, perl/lib/Math/RiceMath/FluidFittings/FFI.pm, perl/t/02-part2.t.
