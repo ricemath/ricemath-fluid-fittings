@@ -47,9 +47,8 @@ use warnings;
     }
 
 }
-use File::Basename qw(dirname);
-use File::Spec     ();
-use FFI::Platypus;
+use File::Basename                       qw(dirname);
+use File::Spec                           ();
 use Math::RiceMath::FluidFittings::Error ();
 
 my $root = File::Spec->rel2abs( dirname(__FILE__) );
@@ -74,6 +73,7 @@ sub library {
 sub function {
     my ( $class, $name, $type, $count ) = @_;
     if ( !$ffi ) {
+        require FFI::Platypus;
         my $loaded = FFI::Platypus->new( api => 2 );
         $loaded->lib( $class->library );
         $ffi = $loaded;
