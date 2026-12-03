@@ -1,7 +1,7 @@
 //! Regression tests for observable diffuser and entrance mutations.
 
 use ricemath_fluid_fittings::diffuser::diffuser_pipe_reducer;
-use ricemath_fluid_fittings::{Float, entrance_distance};
+use ricemath_fluid_fittings::{Float, Taps, entrance_distance, orifice_coefficient};
 
 fn reducer_scale<T: Float>(fd1: T, fd2: T) {
     // Given one geometry in two length units, changing units must preserve K.
@@ -34,4 +34,15 @@ fn entrance_at_gap_limit_retains_polynomial_rounding() {
     let after = entrance_distance(1.0, above).unwrap();
     assert_eq!(after.to_bits(), 0.57_f64.to_bits());
     assert_eq!(at.to_bits(), after.to_bits() + 1);
+}
+
+#[test]
+fn orifice_at_diameter_limit_skips_small_pipe_correction() {
+    // These binary32 inputs make the final tap subtraction cancel exactly.
+    // At the diameter limit, no small-pipe term may perturb that exact zero.
+    // The correlation's validity ranges are deliberately not domain checks.
+    let diameter = 0.07112_f32;
+    let coefficient =
+        orifice_coefficient(diameter, diameter * 0.999, 356.993_62, Taps::Flange).unwrap();
+    assert_eq!(coefficient.to_bits(), 0.0_f32.to_bits());
 }
