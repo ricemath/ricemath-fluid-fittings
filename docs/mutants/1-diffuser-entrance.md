@@ -33,6 +33,12 @@ new integration test completed with **4 caught, 2 missed, 0 timeouts**. Both
 missed mutations are the equivalent comparisons in the table above. All four
 new tests passed together in 0.02 seconds in the focused test run.
 
+The complete three-module sweep examined 534 mutations: **479 caught, 2 missed,
+53 unviable, 0 timeouts**. The only missed mutations were the two equivalents
+listed above. The initial full run was interrupted because of its build rate;
+the completed rerun disabled debug symbols through `CARGO_PROFILE_TEST_DEBUG=0`
+and `CARGO_PROFILE_DEV_DEBUG=0` without changing repository configuration.
+
 The project gate passed with final line `GATE GREEN`. Its invocation used
 `XDG_CACHE_HOME="$PWD/target/cache"` so Go staticcheck could write its cache
 inside the checkout; the default cache location was read-only. Both standard
