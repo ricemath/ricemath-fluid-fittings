@@ -149,4 +149,18 @@ if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-end
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
+if ! command -v node >/dev/null 2>&1; then
+  echo "SKIPPED: node is not installed; WebAssembly types check and fixture replay"
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: the target wasm32-unknown-unknown is not installed; WebAssembly types check and fixture replay"
+else
+  cargo build --offline --locked $J --release -p ricemath-fluid-fittings-wasm --target wasm32-unknown-unknown
+  mkdir -p target/wasm
+  cp target/wasm32-unknown-unknown/release/ricemath_fluid_fittings_wasm.wasm target/wasm/
+  node wasm/tests/check-types.mjs target/wasm/ricemath_fluid_fittings_wasm.wasm
+  cargo run --offline --locked $J --quiet -p ricemath-fluid-fittings-wasm --example fixture_results > target/wasm/fixture_results.tsv
+  node wasm/tests/replay.mjs target/wasm/ricemath_fluid_fittings_wasm.wasm target/wasm/fixture_results.tsv
+fi
+
 printf '\nGATE GREEN\n'
