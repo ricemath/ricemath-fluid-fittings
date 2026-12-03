@@ -1,0 +1,82 @@
+# WebAssembly module and JavaScript wrapper
+
+`wasm/`: unpublished, import-free C ABI, no wasm-bindgen. Arguments/results are f64; `call_f32` rounds arguments and runs the core in f32.
+
+## Status
+
+| Part | Content | State |
+|---|---|---|
+| 1 | The crate `wasm/`: the calls of 38 functions, this document | done |
+| 2 | The JavaScript wrapper | not written |
+| 3 | The gate step: types check and fixture replay | not written |
+| 4 | The document and the example | not written |
+
+## Module ABI
+
+All addresses are `u32` offsets into module memory; state is one record per thread.
+
+| Export | Meaning |
+|---|---|
+| `rm_fluidfittings_wasm_args(count) -> u32` | Clears results and sets the argument list to `count` zeros; returns its address (0 if `count` is above 16777216). |
+| `rm_fluidfittings_wasm_call(function) -> i32` | Calls the function with the `f64` arguments; returns the status. |
+| `rm_fluidfittings_wasm_call_f32(function) -> i32` | The same, in `f32`. |
+| `rm_fluidfittings_wasm_result_ptr() -> u32` | Address of the result list (`f64`). |
+| `rm_fluidfittings_wasm_result_len() -> u32` | Number of result values (0 after an error). |
+| `rm_fluidfittings_wasm_error_ptr() -> u32` | Address of the detail record. |
+| `rm_fluidfittings_wasm_function_count() -> u32` | 38. |
+| `rm_fluidfittings_wasm_function_name(function) -> u32` | Address of the zero-ended name; 0 if unknown. |
+| `rm_fluidfittings_wasm_status_name(status) -> u32` | Address of the C kind name (`status & 255`), or `bad_call` for kind 100. |
+| `rm_fluidfittings_wasm_version() -> u32` | Address of the zero-ended version text. |
+
+Call order: `args(count)`, write f64 arguments, `call(function)` or `call_f32(function)`, then read `result_len` values at `result_ptr` or error details at `error_ptr`.
+Recreate memory views after memory growth; pointers last until the next `args` or `call`. The `capi` detail record is 208 bytes; integers are little-endian:
+
+Detail offsets: code i32 at 0; set u32 at 4; expected/found/index u64 at 8/16/24;
+expected_value/found_value f64 at 32/40; field/reason zero-terminated UTF-8 arrays of 32/128 bytes at 48/80.
+
+Success: status 0, zero detail record. Core errors: kind 1 (`invalid_input`), 2 (`no_value`) or 3 (`no_convergence`), plus 256 times the 1-based argument position when named; no numeric detail bits.
+Status 100 (`RM_FLUIDFITTINGS_WASM_BAD_CALL`, `bad_call`): wrong count, unknown function or more than 16777216 arguments; results are empty.
+Oversized `args` clears both lists and sets detail code 100; calls return 100 until valid `args` replaces the list.
+Enum arguments use integer codes from [C API docs](c-api.md#names-and-arguments); other values are `invalid_input`.
+Numbers 0–31 follow C exports; 32–37 are core functions absent from the C ABI. Each returns one f64.
+
+| No | Function | Arguments | Result (one f64) |
+|---|---|---|---|
+| 0 | `cv_to_kv` | cv | Kv |
+| 1 | `kv_to_cv` | kv | Cv |
+| 2 | `k_to_kv` | k, d | Kv |
+| 3 | `kv_to_k` | kv, d | K |
+| 4 | `k_to_cv` | k, d | Cv |
+| 5 | `cv_to_k` | cv, d | K |
+| 6 | `change_k_basis` | k1, d1, d2 | K |
+| 7 | `pressure_drop` | k, rho, v | pressure drop |
+| 8 | `k_from_pressure_drop` | dp, rho, v | K |
+| 9 | `expansion_sudden` | d1, d2 | K |
+| 10 | `entrance_sharp` | none | K |
+| 11 | `exit_normal` | none | K |
+| 12 | `entrance_rounded` | d, rc | K |
+| 13 | `entrance_angled` | angle | K |
+| 14 | `entrance_beveled` | d, l, angle | K |
+| 15 | `entrance_distance` | d, t | K |
+| 16 | `contraction_sudden` | d1, d2 | K |
+| 17 | `contraction_rounded` | d1, d2, rc | K |
+| 18 | `contraction_conical` | d1, d2, angle, fd | K |
+| 19 | `diffuser_conical` | d1, d2, angle, fd | K |
+| 20 | `bend_rounded` | d, rc, angle, fd | K |
+| 21 | `bend_miter` | angle | K |
+| 22 | `orifice_expansibility` | d, d_o, p1, p2, kappa | expansibility |
+| 23 | `orifice_pressure_loss` | d, d_o, c, dp | pressure drop |
+| 24 | `orifice_loss_coefficient` | d, d_o, c | K |
+| 25 | `isa_1932_nozzle_coefficient` | d, d_o, re_d | discharge coefficient |
+| 26 | `long_radius_nozzle_coefficient` | d, d_o, re_d | discharge coefficient |
+| 27 | `venturi_nozzle_coefficient` | d, d_o | discharge coefficient |
+| 28 | `nozzle_expansibility` | d, d_o, p1, p2, kappa | expansibility |
+| 29 | `orifice_coefficient` | d, d_o, re_d, taps | discharge coefficient |
+| 30 | `mass_flow` | meter, d, d_o, dp, rho, mu, epsilon | mass flow |
+| 31 | `differential_pressure` | meter, d, d_o, qm, rho, mu, epsilon | pressure drop |
+| 32 | `contraction_beveled` | d1, d2, l, angle | K |
+| 33 | `diffuser_curved` | d1, d2, l | K |
+| 34 | `diffuser_pipe_reducer` | d1, d2, l, fd1, fd2 | K |
+| 35 | `entrance_beveled_orifice` | d, d_o, l, angle | K |
+| 36 | `orifice_quarter_circle_coefficient` | d, d_o | discharge coefficient |
+| 37 | `orifice_coefficient_from_loss` | d, d_o, k | discharge coefficient |

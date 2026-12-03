@@ -1,0 +1,290 @@
+//! Import-free WebAssembly C ABI: the host writes f64 arguments, calls a numbered core
+//! function, then reads f64 results and C error details. See `docs/wasm.md`.
+use core::cell::RefCell;
+use core::ffi::{CStr, c_char};
+use ricemath_fluid_fittings::{
+    Error, Float, basis, bend, contraction, diffuser, entrance, expansion, flow, nozzle, orifice,
+    valve,
+};
+use ricemath_fluid_fittings_capi::{self as capi, RmFluidfittingsErrorDetail as Detail};
+/// Status of a call with a wrong argument count, an unknown function number or a list that is too long.
+pub const RM_FLUIDFITTINGS_WASM_BAD_CALL: i32 = 100;
+/// The largest argument list, in values.
+pub const MAX_VALUES: usize = 16_777_216;
+/// Why a call gave no value.
+#[derive(Clone, Copy, Debug)]
+pub enum Fault {
+    /// The call itself is wrong (status 100); the text says why.
+    BadCall(&'static str),
+    /// A core error, with its C library fault.
+    Core(capi::Fault),
+}
+/// The code of an enum argument (meter or taps): the integer value, or -1 for any other value.
+fn code_of(v: f64) -> i32 {
+    (0..=5)
+        .find(|k| v.to_bits() == f64::from(*k).to_bits())
+        .unwrap_or(-1)
+}
+/// Converts the list to `T`, runs `f` and appends the result.
+#[rustfmt::skip]
+fn one<T: Float, const N: usize>(args: &[f64], names: [&str; N], out: &mut Vec<f64>,
+    f: impl FnOnce([T; N]) -> Result<T, Error>) -> Result<(), Fault> {
+    if args.len() != N {
+        return Err(Fault::BadCall("wrong argument count"));
+    }
+    let a: [T; N] = core::array::from_fn(|i| T::from_f64(args.get(i).copied().unwrap_or(0.0)));
+    f(a).map(|v| out.push(v.to_f64()))
+        .map_err(|e| Fault::Core(capi::fault_of(&e, &names)))
+}
+// One table fixes the ABI names and dispatch order together.
+macro_rules! functions {
+    ($t:ident; $($number:literal, $name:literal, $test:ident, [$($sample:expr),*] => $names:expr, $body:expr);* $(;)?) => {
+        /// Function names indexed by ABI number; the first 32 follow the C exports.
+        pub const FUNCTION_NAMES: [&CStr; 38] = [$($name),*];
+        /// Calls the core in `T`, appending its result to `out`.
+        ///
+        /// # Errors
+        /// Returns `BadCall` for an unknown number, wrong count or oversized list,
+        /// or `Core` for an error from the core function.
+        pub fn call<$t: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+            if args.len() > MAX_VALUES { return Err(Fault::BadCall("the argument list is too long")); }
+            match function { $($number => one::<$t, _>(args, $names, out, $body),)* _ => Err(Fault::BadCall("unknown function number")) }
+        }
+        #[cfg(test)]
+        mod core_bits {
+            use super::*;
+            $(#[test] fn $test() {
+                fn check<$t: Float>() {
+                    let base = [$($sample),*];
+                    let variants = match $number { 29 => 3, 30 | 31 => 6, _ => 1 };
+                    for variant in 0..variants {
+                        let mut args = base;
+                        if variants > 1 {
+                            *args.get_mut(if $number == 29 { 3 } else { 0 }).unwrap() = f64::from(variant);
+                        }
+                        let expected = tests::core_value::<$t, _>(args.map($t::from_f64), $body);
+                        assert_eq!(tests::run::<$t>($number, &args).unwrap()[0].to_bits(), expected.to_f64().to_bits());
+                    }
+                }
+                check::<f64>(); check::<f32>();
+            })*
+        }
+    };
+}
+#[rustfmt::skip]
+functions! { T;
+    0, c"cv_to_kv", f0, [10.0] => ["cv"], |[a]| valve::cv_to_kv(a);
+    1, c"kv_to_cv", f1, [8.0] => ["kv"], |[a]| valve::kv_to_cv(a);
+    2, c"k_to_kv", f2, [0.5, 0.1] => ["k", "d"], |[a, b]| valve::k_to_kv(a, b);
+    3, c"kv_to_k", f3, [8.0, 0.1] => ["kv", "d"], |[a, b]| valve::kv_to_k(a, b);
+    4, c"k_to_cv", f4, [0.5, 0.1] => ["k", "d"], |[a, b]| valve::k_to_cv(a, b);
+    5, c"cv_to_k", f5, [10.0, 0.1] => ["cv", "d"], |[a, b]| valve::cv_to_k(a, b);
+    6, c"change_k_basis", f6, [0.5, 0.1, 0.05] => ["k1", "d1", "d2"], |[a, b, c]| basis::change_k_basis(a, b, c);
+    7, c"pressure_drop", f7, [0.5, 998.0, 2.0] => ["k", "rho", "v"], |[a, b, c]| basis::pressure_drop(a, b, c);
+    8, c"k_from_pressure_drop", f8, [1000.0, 998.0, 2.0] => ["dp", "rho", "v"], |[a, b, c]| basis::k_from_pressure_drop(a, b, c);
+    9, c"expansion_sudden", f9, [0.05, 0.1] => ["d1", "d2"], |[a, b]| expansion::expansion_sudden(a, b);
+    10, c"entrance_sharp", f10, [] => [], |[]| Ok(entrance::entrance_sharp());
+    11, c"exit_normal", f11, [] => [], |[]| Ok(entrance::exit_normal());
+    12, c"entrance_rounded", f12, [0.1, 0.02] => ["d", "rc"], |[a, b]| entrance::entrance_rounded(a, b);
+    13, c"entrance_angled", f13, [30.0] => ["angle"], |[a]| entrance::entrance_angled(a);
+    14, c"entrance_beveled", f14, [0.1, 0.01, 30.0] => ["d", "l", "angle"], |[a, b, c]| entrance::entrance_beveled(a, b, c);
+    15, c"entrance_distance", f15, [0.1, 0.001] => ["d", "t"], |[a, b]| entrance::entrance_distance(a, b);
+    16, c"contraction_sudden", f16, [0.1, 0.05] => ["d1", "d2"], |[a, b]| contraction::contraction_sudden(a, b);
+    17, c"contraction_rounded", f17, [0.1, 0.05, 0.02] => ["d1", "d2", "rc"], |[a, b, c]| contraction::contraction_rounded(a, b, c);
+    18, c"contraction_conical", f18, [0.1, 0.05, 30.0, 0.02] => ["d1", "d2", "angle", "fd"], |[a, b, c, d]| contraction::contraction_conical(a, b, c, d);
+    19, c"diffuser_conical", f19, [0.05, 0.1, 30.0, 0.02] => ["d1", "d2", "angle", "fd"], |[a, b, c, d]| diffuser::diffuser_conical(a, b, c, d);
+    20, c"bend_rounded", f20, [0.1, 0.02, 30.0, 0.02] => ["d", "rc", "angle", "fd"], |[a, b, c, d]| bend::bend_rounded(a, b, c, d);
+    21, c"bend_miter", f21, [30.0] => ["angle"], |[a]| bend::bend_miter(a);
+    22, c"orifice_expansibility", f22, [0.1, 0.05, 2e5, 1.9e5, 1.4] => ["d", "d_o", "p1", "p2", "kappa"], |[a, b, c, d, e]| orifice::orifice_expansibility(a, b, c, d, e);
+    23, c"orifice_pressure_loss", f23, [0.1, 0.05, 0.6, 1000.0] => ["d", "d_o", "c", "dp"], |[a, b, c, d]| orifice::orifice_pressure_loss(a, b, c, d);
+    24, c"orifice_loss_coefficient", f24, [0.1, 0.05, 0.6] => ["d", "d_o", "c"], |[a, b, c]| orifice::orifice_loss_coefficient(a, b, c);
+    25, c"isa_1932_nozzle_coefficient", f25, [0.1, 0.05, 1e5] => ["d", "d_o", "re_d"], |[a, b, c]| nozzle::isa_1932_nozzle_coefficient(a, b, c);
+    26, c"long_radius_nozzle_coefficient", f26, [0.1, 0.05, 1e5] => ["d", "d_o", "re_d"], |[a, b, c]| nozzle::long_radius_nozzle_coefficient(a, b, c);
+    27, c"venturi_nozzle_coefficient", f27, [0.1, 0.05] => ["d", "d_o"], |[a, b]| nozzle::venturi_nozzle_coefficient(a, b);
+    28, c"nozzle_expansibility", f28, [0.1, 0.05, 2e5, 1.9e5, 1.4] => ["d", "d_o", "p1", "p2", "kappa"], |[a, b, c, d, e]| nozzle::nozzle_expansibility(a, b, c, d, e);
+    29, c"orifice_coefficient", f29, [0.1, 0.05, 1e5, 0.0] => ["d", "d_o", "re_d", "taps"], |[a, b, c, t]: [T; 4]| { capi::taps_of(code_of(t.to_f64())).and_then(|t| orifice::orifice_coefficient(a, b, c, t)) };
+    30, c"mass_flow", f30, [0.0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0] => ["meter", "d", "d_o", "dp", "rho", "mu", "epsilon"], |[m, a, b, c, d, e, f]: [T; 7]| { capi::meter_of(code_of(m.to_f64())).and_then(|m| flow::mass_flow(m, a, b, c, d, e, f)) };
+    31, c"differential_pressure", f31, [0.0, 0.1, 0.05, 0.8, 998.0, 1e-3, 1.0] => ["meter", "d", "d_o", "qm", "rho", "mu", "epsilon"], |[m, a, b, c, d, e, f]: [T; 7]| { capi::meter_of(code_of(m.to_f64())).and_then(|m| flow::differential_pressure(m, a, b, c, d, e, f)) };
+    32, c"contraction_beveled", f32, [0.1, 0.05, 0.02, 30.0] => ["d1", "d2", "l", "angle"], |[a, b, c, d]| contraction::contraction_beveled(a, b, c, d);
+    33, c"diffuser_curved", f33, [0.05, 0.1, 0.1] => ["d1", "d2", "l"], |[a, b, c]| diffuser::diffuser_curved(a, b, c);
+    34, c"diffuser_pipe_reducer", f34, [0.05, 0.1, 0.1, 0.02, 0.02] => ["d1", "d2", "l", "fd1", "fd2"], |[a, b, c, d, e]| diffuser::diffuser_pipe_reducer(a, b, c, d, e);
+    35, c"entrance_beveled_orifice", f35, [0.1, 0.05, 0.01, 30.0] => ["d", "d_o", "l", "angle"], |[a, b, c, d]| entrance::entrance_beveled_orifice(a, b, c, d);
+    36, c"orifice_quarter_circle_coefficient", f36, [0.1, 0.05] => ["d", "d_o"], |[a, b]| orifice::orifice_quarter_circle_coefficient(a, b);
+    37, c"orifice_coefficient_from_loss", f37, [0.1, 0.05, 0.6] => ["d", "d_o", "k"], |[a, b, c]| orifice::orifice_coefficient_from_loss(a, b, c);
+}
+
+#[rustfmt::skip]
+const ZERO_DETAIL: Detail = Detail {
+    code: 0, set: 0, expected: 0, found: 0, index: 0,
+    expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128],
+};
+struct State {
+    args: Vec<f64>,
+    result: Vec<f64>,
+    detail: Detail,
+    rejected_args: bool,
+}
+std::thread_local! {
+    static STATE: RefCell<State> = const {
+        RefCell::new(State { args: Vec::new(), result: Vec::new(), detail: ZERO_DETAIL, rejected_args: false })
+    };
+}
+fn with<R>(f: impl FnOnce(&mut State) -> R) -> R {
+    STATE.with(|s| f(&mut s.borrow_mut()))
+}
+/// An address in module memory, as `u32` (0 if it does not fit).
+fn addr<P>(p: *const P) -> u32 {
+    u32::try_from(p.addr()).unwrap_or(0)
+}
+fn detail_of(fault: &Fault) -> Detail {
+    match fault {
+        Fault::Core(f) => f.detail(),
+        Fault::BadCall(reason) => {
+            let mut d = ZERO_DETAIL;
+            d.code = RM_FLUIDFITTINGS_WASM_BAD_CALL;
+            for (dst, b) in d.reason.iter_mut().zip(reason.bytes().take(127)) {
+                *dst = c_char::from_ne_bytes([b]);
+            }
+            d
+        }
+    }
+}
+fn execute<T: Float>(function: u32) -> i32 {
+    with(|s| {
+        s.result.clear();
+        let result = if s.rejected_args {
+            Err(Fault::BadCall("the argument list is too long"))
+        } else {
+            call::<T>(function, &s.args, &mut s.result)
+        };
+        s.detail = result.err().as_ref().map_or(ZERO_DETAIL, detail_of);
+        s.detail.code
+    })
+}
+// SAFETY: these names are unique ABI exports and use only C-compatible scalar types.
+macro_rules! export {
+    ($($name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $doc:literal, $body:block);* $(;)?) => {$(
+        #[doc = $doc]
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name($($arg: $ty),*) -> $ret $body
+    )*};
+}
+#[rustfmt::skip]
+export! {
+rm_fluidfittings_wasm_args(count: u32) -> u32, "Clears results and allocates `count` f64 arguments; returns 0 above `MAX_VALUES`.", {
+    let n = usize::try_from(count).unwrap_or(usize::MAX);
+    with(|s| {
+        s.args.clear();
+        s.result.clear();
+        s.rejected_args = n > MAX_VALUES;
+        s.detail = ZERO_DETAIL;
+        if s.rejected_args {
+            s.detail = detail_of(&Fault::BadCall("the argument list is too long"));
+            return 0;
+        }
+        s.args.resize(n, 0.0);
+        addr(s.args.as_ptr())
+    })
+};
+rm_fluidfittings_wasm_call(function: u32) -> i32, "Calls function number `function` with the argument list as `f64`; returns the status.", { execute::<f64>(function) };
+rm_fluidfittings_wasm_call_f32(function: u32) -> i32, "Like `rm_fluidfittings_wasm_call`, with each argument rounded to `f32` and the core in `f32`.", { execute::<f32>(function) };
+rm_fluidfittings_wasm_result_ptr() -> u32, "Address of the result list of the last call (`f64` values).", { with(|s| addr(s.result.as_ptr())) };
+rm_fluidfittings_wasm_result_len() -> u32, "Number of values in the result list of the last call (0 after an error).", { with(|s| u32::try_from(s.result.len()).unwrap_or(0)) };
+rm_fluidfittings_wasm_error_ptr() -> u32, "Address of the detail record of the last call (the C library struct `RmFluidfittingsErrorDetail`).", { with(|s| addr(&raw const s.detail)) };
+rm_fluidfittings_wasm_function_count() -> u32, "Number of functions.", { u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0) };
+rm_fluidfittings_wasm_function_name(function: u32) -> u32, "Address of the zero-ended name of a function (0 for an unknown number).", { let i = usize::try_from(function).unwrap_or(usize::MAX); FUNCTION_NAMES.get(i).map_or(0, |n| addr(n.as_ptr())) };
+rm_fluidfittings_wasm_status_name(status: i32) -> u32, "Address of the C status kind name, or `bad_call` for status kind 100.", {
+    addr(if status & 255 == RM_FLUIDFITTINGS_WASM_BAD_CALL { c"bad_call".as_ptr() }
+         else { capi::rm_fluidfittings_error_kind_name(status) })
+};
+rm_fluidfittings_wasm_version() -> u32, "Address of the zero-ended core version text.", { addr(capi::rm_fluidfittings_version()) };
+}
+#[cfg(test)]
+#[rustfmt::skip]
+mod tests {
+    use super::*;
+    pub(super) fn core_value<T: Float, const N: usize>(a: [T; N], f: impl FnOnce([T; N]) -> Result<T, Error>) -> T { f(a).unwrap() }
+    pub(super) fn run<T: Float>(f: u32, a: &[f64]) -> Result<Vec<f64>, Fault> {
+        let mut out = Vec::new();
+        call::<T>(f, a, &mut out)?;
+        assert_eq!(out.len(), 1);
+        rm_fluidfittings_wasm_args(u32::try_from(a.len()).unwrap());
+        with(|s| s.args.copy_from_slice(a));
+        let invoke = if size_of::<T>() == 8 { rm_fluidfittings_wasm_call } else { rm_fluidfittings_wasm_call_f32 };
+        assert_eq!(invoke(f), 0);
+        with(|s| { assert_eq!(s.result, out); assert_eq!(s.detail, ZERO_DETAIL); });
+        Ok(out)
+    }
+    #[test]
+    fn core_errors_give_the_c_code_and_field() {
+        let cases: [(u32, &[f64], i32, &str); 11] = [
+            (2, &[-1.0, 0.1], 257, "k"),
+            (7, &[0.5, 998.0, f64::NAN], 769, "v"),
+            (9, &[-1.0, 0.1], 257, "d1"),
+            (12, &[-1.0, 0.02], 257, "d"),
+            (16, &[-1.0, 0.05], 257, "d1"),
+            (19, &[-1.0, 0.1, 30.0, 0.02], 257, "d1"),
+            (20, &[-1.0, 0.02, 30.0, 0.02], 257, "d"),
+            (25, &[-1.0, 0.05, 1e5], 257, "d"),
+            (29, &[0.1, 0.05, 1e5, 3.0], 1025, "taps"),
+            (30, &[0.0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.5], 1793, "epsilon"),
+            (30, &[9.0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0], 257, "meter"),
+        ];
+        for (f, a, code, field) in cases {
+            with(|s| { s.args = a.to_vec(); s.rejected_args = false; });
+            status(f, code, field);
+        }
+    }
+    fn status(f: u32, code: i32, field: &str) {
+        for invoke in [rm_fluidfittings_wasm_call, rm_fluidfittings_wasm_call_f32] {
+            with(|s| s.result = vec![42.0]);
+            assert_eq!(invoke(f), code);
+            assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
+            let d = with(|s| s.detail);
+            assert_eq!(d.code, code);
+            let bytes = d.field.map(|c| c.to_ne_bytes()[0]);
+            assert_eq!(CStr::from_bytes_until_nul(&bytes).unwrap().to_str().unwrap(), field);
+        }
+    }
+    #[test]
+    fn a_wrong_call_gives_100_and_an_empty_result() {
+        let counts: [usize; 38] = [1, 1, 2, 2, 2, 2, 3, 3, 3, 2, 0, 0, 2, 1, 3, 2, 2, 3, 4, 4, 4, 1, 5, 4, 3, 3, 3, 2, 5, 4, 7, 7, 4, 3, 5, 4, 2, 3];
+        for (f, count) in counts.into_iter().enumerate() {
+            for n in [count.saturating_sub(1), count + 1] {
+                if n == count { continue; }
+                with(|s| s.args = vec![1.0; n]);
+                status(u32::try_from(f).unwrap(), 100, "");
+            }
+        }
+        for f in [38, u32::MAX] { status(f, 100, ""); }
+        with(|s| s.args = vec![1.0; MAX_VALUES + 1]);
+        status(10, 100, "");
+    }
+    #[test]
+    fn oversized_args_cannot_reuse_a_previous_call() {
+        rm_fluidfittings_wasm_args(0);
+        assert_eq!(rm_fluidfittings_wasm_call(10), 0);
+        assert_eq!(rm_fluidfittings_wasm_result_len(), 1);
+        assert_eq!(rm_fluidfittings_wasm_args(16_777_217), 0);
+        assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
+        status(10, 100, "");
+        status(11, 100, "");
+        rm_fluidfittings_wasm_args(0);
+        assert_eq!(rm_fluidfittings_wasm_call(11), 0);
+        with(|s| assert_eq!(s.detail, ZERO_DETAIL));
+    }
+    #[test]
+    fn function_names_count_the_c_exports_and_more() {
+        assert_eq!(rm_fluidfittings_wasm_function_count(), 38);
+        // Only the original C exports constrain numbering; later C additions are outside this row.
+        let names: Vec<_> = include_str!("../../capi/src/lib.rs").lines()
+            .filter(|line| ["f0!(", "f1!(", "f2!(", "f3!(", "f4!(", "f5!(", "taps!(", "meter!("].iter().any(|p| line.starts_with(p)))
+            .filter_map(|line| line.split("\", ").nth(1))
+            .filter_map(|tail| tail.split(',').next()).map(str::trim)
+            .filter(|name| FUNCTION_NAMES.iter().take(32).any(|n| *name == format!("rm_fluidfittings_{}", n.to_str().unwrap())))
+            .collect();
+        let expected: Vec<_> = FUNCTION_NAMES.iter().take(32).map(|n| format!("rm_fluidfittings_{}", n.to_str().unwrap())).collect();
+        assert_eq!(names, expected);
+        assert_eq!(rm_fluidfittings_wasm_function_name(38), 0);
+    }
+}
