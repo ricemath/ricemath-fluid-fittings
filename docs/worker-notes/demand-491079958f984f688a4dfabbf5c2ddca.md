@@ -11,3 +11,4 @@ The gate stopped because staticcheck tried to write its read-only home cache. Re
 Cache overrides resolved staticcheck failure; Go lint reports zero issues. The gate is running Go race tests before the remaining bindings.
 - 2026-12-03T14:53:21Z launcher: no commit for 61 s; 544 s elapsed. Files changed so far: docs/worker-notes/demand-491079958f984f688a4dfabbf5c2ddca.md, perl/MANIFEST, perl/lib/Math/RiceMath/FluidFittings.pm, perl/lib/Math/RiceMath/FluidFittings/Error.pm, perl/lib/Math/RiceMath/FluidFittings/FFI.pm, perl/t/02-part2.t.
 Go race tests and benchmark checks passed. Cross-platform Go builds are still running; no code failure has appeared.
+Final: tools/gate.sh exited 0 with GATE GREEN using writable cache environment paths. All 291 Perl checks passed in 0.39 CPU seconds; changed-file lint, POD and formatting passed. Only the five assigned Perl files and the required worker notes changed.
