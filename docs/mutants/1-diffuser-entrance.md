@@ -25,3 +25,10 @@ The public regression tests are in `tests/mutants_1_diffuser_entrance.rs`:
 
 The tests use public results without duplicating the implementation formulas.
 No production-code defect was found, and production code is unchanged.
+
+## Validation
+
+With cargo-mutants 27.1.0, a run filtered to the six listed mutations and the
+new integration test completed with **4 caught, 2 missed, 0 timeouts**. Both
+missed mutations are the equivalent comparisons in the table above. All four
+new tests passed together in 0.02 seconds in the focused test run.
