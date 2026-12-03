@@ -47,7 +47,7 @@ for my $row (@functions) {
                 $type, scalar @{$args} );
             my $detail = Math::RiceMath::FluidFittings::FFI::Detail->new;
             my $out    = 0;
-            my $status = $call->call( @_, \$out, $detail );
+            my $status = $call->call( @_, \$out, $detail->pointer );
             Math::RiceMath::FluidFittings::Error->throw( $status, $detail ) if $status;
             return $out;
         };
