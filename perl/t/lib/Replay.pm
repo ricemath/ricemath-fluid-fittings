@@ -89,7 +89,7 @@ sub read_rows {
     close $fh or croak "RICEMATH_FLUID_FITTINGS_RESULTS ($path): $!";
     chomp @lines;
     my $end = pop @lines // q{};
-    if ( $end =~ /\AEND (\d+)\z/xms ) {
+    if ( $end =~ /\AEND[ ](\d+)\z/xms ) {
         my $declared = 0 + $1;
         return ( [ map { decode_line($_) } @lines ], $declared );
     }

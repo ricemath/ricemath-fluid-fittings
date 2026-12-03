@@ -6,3 +6,5 @@ Confirmed native replay protocol, all 38 public functions, selector positions, a
 Added the failing replay test before its helper; it failed because Replay.pm was absent.
 Implemented strict protocol parsing, 38-function dispatch, exact bit comparison, coverage, and mutation checks.
 Initial Perl lint found three style issues; fixing those before focused replay and gate execution.
+Perl critic now passes; built the C library and generated native replay input without fixture edits.
+Running the full Perl suite with the gate environment, then the project gate.
