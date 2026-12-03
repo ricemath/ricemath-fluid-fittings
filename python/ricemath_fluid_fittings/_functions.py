@@ -11,7 +11,7 @@ from ._native import FUNCTIONS, LIB, Detail
 _FITTINGS = re.compile(
     r"^(change_k_basis|pressure_drop|k_from_pressure_drop|entrance_|exit_|contraction_|diffuser_|bend_)"
 )
-PUBLIC = list(filter(_FITTINGS.match, FUNCTIONS))
+PUBLIC = [name for name in FUNCTIONS if _FITTINGS.match(name)]
 
 
 def make(name: str, parameters: str) -> Callable[..., float]:
