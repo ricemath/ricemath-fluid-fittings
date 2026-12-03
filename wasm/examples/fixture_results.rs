@@ -11,16 +11,46 @@ use std::io::Write as _;
 use std::process::ExitCode;
 
 const FILES: [(&str, &str); 10] = [
-    ("values.tsv", include_str!("../../tests/fixtures/values.tsv")),
-    ("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv")),
-    ("contraction_beveled.tsv", include_str!("../../tests/data/contraction_beveled.tsv")),
-    ("contraction_beveled_f32.tsv", include_str!("../../tests/data/contraction_beveled_f32.tsv")),
-    ("diffuser_more.tsv", include_str!("../../tests/data/diffuser_more.tsv")),
-    ("diffuser_more_f32.tsv", include_str!("../../tests/data/diffuser_more_f32.tsv")),
-    ("entrance_orifice.tsv", include_str!("../../tests/data/entrance_orifice.tsv")),
-    ("entrance_orifice_f32.tsv", include_str!("../../tests/data/entrance_orifice_f32.tsv")),
-    ("orifice_more.tsv", include_str!("../../tests/data/orifice_more.tsv")),
-    ("orifice_more_f32.tsv", include_str!("../../tests/data/orifice_more_f32.tsv")),
+    (
+        "values.tsv",
+        include_str!("../../tests/fixtures/values.tsv"),
+    ),
+    (
+        "values_f32.tsv",
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+    ),
+    (
+        "contraction_beveled.tsv",
+        include_str!("../../tests/data/contraction_beveled.tsv"),
+    ),
+    (
+        "contraction_beveled_f32.tsv",
+        include_str!("../../tests/data/contraction_beveled_f32.tsv"),
+    ),
+    (
+        "diffuser_more.tsv",
+        include_str!("../../tests/data/diffuser_more.tsv"),
+    ),
+    (
+        "diffuser_more_f32.tsv",
+        include_str!("../../tests/data/diffuser_more_f32.tsv"),
+    ),
+    (
+        "entrance_orifice.tsv",
+        include_str!("../../tests/data/entrance_orifice.tsv"),
+    ),
+    (
+        "entrance_orifice_f32.tsv",
+        include_str!("../../tests/data/entrance_orifice_f32.tsv"),
+    ),
+    (
+        "orifice_more.tsv",
+        include_str!("../../tests/data/orifice_more.tsv"),
+    ),
+    (
+        "orifice_more_f32.tsv",
+        include_str!("../../tests/data/orifice_more_f32.tsv"),
+    ),
 ];
 
 fn hex(values: &[f64]) -> String {
@@ -36,13 +66,47 @@ fn hex(values: &[f64]) -> String {
 
 /// The text of a C detail field.
 fn field_text(field: &[core::ffi::c_char]) -> String {
-    let bytes: Vec<u8> = field.iter().map(|c| c.to_ne_bytes()[0]).take_while(|b| *b != 0).collect();
+    let bytes: Vec<u8> = field
+        .iter()
+        .map(|c| c.to_ne_bytes()[0])
+        .take_while(|b| *b != 0)
+        .collect();
     String::from_utf8_lossy(&bytes).into_owned()
+}
+
+/// Splits a row into the function number, the arguments and the error column.
+fn parse_row<'a>(name: &str, line: &'a str, at: usize) -> Result<(u32, Vec<f64>, &'a str), String> {
+    let f: Vec<&str> = line.split('\t').collect();
+    let want = f
+        .get(at)
+        .copied()
+        .ok_or_else(|| format!("{name}: short row {line:?}"))?;
+    let function = f.first().copied().unwrap_or("");
+    let number = FUNCTION_NAMES
+        .iter()
+        .position(|n| n.to_str() == Ok(function))
+        .and_then(|p| u32::try_from(p).ok())
+        .ok_or_else(|| format!("{name}: unknown function {function}"))?;
+    let all = f
+        .get(1..at)
+        .unwrap_or(&[])
+        .iter()
+        .filter(|v| **v != "-")
+        .map(|v| {
+            v.parse::<f64>()
+                .map_err(|e| format!("{name}: bad number {v:?}: {e}"))
+        })
+        .collect::<Result<Vec<f64>, String>>()?;
+    Ok((number, all, want))
 }
 
 /// Replays one file; appends the lines to `out` and returns the row count.
 fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
-    let kind = if name.ends_with("_f32.tsv") { "f32" } else { "f64" };
+    let kind = if name.ends_with("_f32.tsv") {
+        "f32"
+    } else {
+        "f64"
+    };
     let mut error_at = None;
     let mut count = 0;
     for line in text.lines() {
@@ -55,27 +119,17 @@ fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
             continue;
         }
         let at = error_at.ok_or_else(|| format!("{name}: no column line before a row"))?;
-        let f: Vec<&str> = line.split('\t').collect();
-        let want = f.get(at).copied().ok_or_else(|| format!("{name}: short row {line:?}"))?;
-        let function = f.first().copied().unwrap_or("");
-        let number = FUNCTION_NAMES
-            .iter()
-            .position(|n| n.to_str() == Ok(function))
-            .and_then(|p| u32::try_from(p).ok())
-            .ok_or_else(|| format!("{name}: unknown function {function}"))?;
-        let all = f
-            .get(1..at)
-            .unwrap_or(&[])
-            .iter()
-            .filter(|v| **v != "-")
-            .map(|v| v.parse::<f64>().map_err(|e| format!("{name}: bad number {v:?}: {e}")))
-            .collect::<Result<Vec<f64>, String>>()?;
+        let (number, all, want) = parse_row(name, line, at)?;
         // A file shared by functions of different arity pads its columns: the function takes
         // the leading values, as many as its count (the one count that is not a bad call).
         let mut results = Vec::new();
         let mut run = |args: &[f64]| {
             results.clear();
-            if kind == "f32" { call::<f32>(number, args, &mut results) } else { call::<f64>(number, args, &mut results) }
+            if kind == "f32" {
+                call::<f32>(number, args, &mut results)
+            } else {
+                call::<f64>(number, args, &mut results)
+            }
         };
         let used = (0..=all.len())
             .rev()
@@ -87,7 +141,9 @@ fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
         let (status, detail) = match outcome {
             Ok(()) if want == "-" => (0, "-".to_string()),
             Ok(()) => return Err(format!("{name}: row {count} gave a value, wanted {want}")),
-            Err(Fault::BadCall(why)) => return Err(format!("{name}: row {count}: bad call: {why}")),
+            Err(Fault::BadCall(why)) => {
+                return Err(format!("{name}: row {count}: bad call: {why}"));
+            }
             Err(Fault::Core(fault)) => {
                 let d = fault.detail();
                 let field = field_text(&d.field);
@@ -98,9 +154,19 @@ fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
                     d.code & 255 == 1 && field == want.strip_prefix("InvalidInput:").unwrap_or(want)
                 };
                 if !ok {
-                    return Err(format!("{name}: row {count}: error {} {field}, wanted {want}", d.code));
+                    return Err(format!(
+                        "{name}: row {count}: error {} {field}, wanted {want}",
+                        d.code
+                    ));
                 }
-                (d.code, if field.is_empty() { "-".to_string() } else { field })
+                (
+                    d.code,
+                    if field.is_empty() {
+                        "-".to_string()
+                    } else {
+                        field
+                    },
+                )
             }
         };
         let _ = writeln!(
