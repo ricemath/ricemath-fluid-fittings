@@ -1,9 +1,7 @@
 # WebAssembly module and JavaScript wrapper
 
-The workspace member `wasm/` (crate `ricemath-fluid-fittings-wasm`, not published) builds a WebAssembly
-module with a plain C ABI. It has no import and no wasm-bindgen. It uses the code and detail functions
-of the C library `capi/`. Arguments and results are `f64`; the `f32` form rounds each argument to `f32`
-and runs the core in `f32`.
+`wasm/` builds an unpublished, import-free C ABI module without wasm-bindgen. Arguments and
+results are f64; `call_f32` rounds arguments and runs the core in f32. Error details come from `capi/`.
 
 ## Status
 
@@ -16,9 +14,7 @@ and runs the core in `f32`.
 
 ## Module ABI
 
-All addresses are `u32` offsets into the module memory. The state is one record per thread.
-
-Exports:
+All addresses are `u32` offsets into module memory; state is one record per thread.
 
 | Export | Meaning |
 |---|---|
@@ -33,13 +29,10 @@ Exports:
 | `rm_fluidfittings_wasm_status_name(status) -> u32` | Address of the C kind name (`status & 255`), or `bad_call` for kind 100. |
 | `rm_fluidfittings_wasm_version() -> u32` | Address of the zero-ended version text. |
 
-Call order: `args(count)`, write the `count` values at the address (read the address again after any
-other call that can grow memory), `call(function)` or `call_f32(function)`, then read the status, and
-`result_len` values at `result_ptr`, or the detail record at `error_ptr`. The pointers stay valid until
-the next `args` or `call`.
-
-Record layout: the detail record is the C library struct `RmFluidfittingsErrorDetail` (see
-`docs/c-api.md`), with this 208-byte layout (all integers little-endian):
+Call order: `args(count)`, write f64 arguments, `call(function)` or `call_f32(function)`,
+then read `result_len` f64 values at `result_ptr` on success, or the detail record at `error_ptr`.
+Recreate host memory views after calls that can grow memory. Pointers last until the next `args` or `call`.
+The detail record is `capi`'s 208-byte `RmFluidfittingsErrorDetail`; integers are little-endian:
 
 | Offset | Field | Type |
 |---|---|---|
@@ -50,18 +43,14 @@ Record layout: the detail record is the C library struct `RmFluidfittingsErrorDe
 | 48 | field | 32 UTF-8 bytes, zero-terminated |
 | 80 | reason | 128 UTF-8 bytes, zero-terminated |
 
-Success writes a zero record. Core errors in this version set no numeric detail bits.
-
-Status codes: 0 is success. A core error gives the C code `kind + 256 * (k + 1)`, with `k` the 0-based
-position of the named argument (kind 1 `invalid_input`, 2 `no_value`, 3 `no_convergence`). 100
-(`RM_FLUIDFITTINGS_WASM_BAD_CALL`, `bad_call`) is a wrong argument count, an unknown function number or
-a list above 16777216 values; the result list is then empty. An argument of an enum (`taps`, `meter`) is
-its integer code as `f64`; any other value is `invalid_input` for that argument.
-An oversized `args` request clears the arguments and results and sets status 100 in the detail
-record. Calls keep returning 100 until a valid `args` request replaces the rejected list.
-
-Function numbers 0 to 31 follow the export lines of the C library. Numbers 32 to 37 are core functions
-that the C library does not export. Each function gives one result value.
+Success writes a zero record. Core errors set no numeric detail bits and return the C status:
+kind 1 (`invalid_input`), 2 (`no_value`) or 3 (`no_convergence`), plus 256 times the 1-based argument
+position when named. Status 100 (`RM_FLUIDFITTINGS_WASM_BAD_CALL`, `bad_call`) means a wrong count,
+unknown function number or more than 16777216 arguments; results are empty. Oversized `args`
+clears both lists and sets detail code 100; calls return 100 until a valid `args` replaces the list.
+Enum arguments use the integer codes in [C API docs](c-api.md#names-and-arguments); other values
+are `invalid_input`. Numbers 0–31 follow C exports; 32–37 are core functions absent from the C ABI.
+Every function returns one f64 value.
 
 | No | Function | Arguments | Result (one f64) |
 |---|---|---|---|
