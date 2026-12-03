@@ -1,0 +1,5 @@
+FFIT-PYTHON-2: bind expansion, nozzle, orifice, flow and valve functions in Python
+
+Add two missing C exports (orifice quarter circle, coefficient from loss) with header, docs and smoke checks.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
