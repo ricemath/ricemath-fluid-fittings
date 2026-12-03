@@ -63,19 +63,26 @@ fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
             .position(|n| n.to_str() == Ok(function))
             .and_then(|p| u32::try_from(p).ok())
             .ok_or_else(|| format!("{name}: unknown function {function}"))?;
-        let args = f
+        let all = f
             .get(1..at)
             .unwrap_or(&[])
             .iter()
             .filter(|v| **v != "-")
             .map(|v| v.parse::<f64>().map_err(|e| format!("{name}: bad number {v:?}: {e}")))
             .collect::<Result<Vec<f64>, String>>()?;
+        // A file shared by functions of different arity pads its columns: the function takes
+        // the leading values, as many as its count (the one count that is not a bad call).
         let mut results = Vec::new();
-        let outcome = if kind == "f32" {
-            call::<f32>(number, &args, &mut results)
-        } else {
-            call::<f64>(number, &args, &mut results)
+        let mut run = |args: &[f64]| {
+            results.clear();
+            if kind == "f32" { call::<f32>(number, args, &mut results) } else { call::<f64>(number, args, &mut results) }
         };
+        let used = (0..=all.len())
+            .rev()
+            .find(|n| !matches!(run(all.get(..*n).unwrap_or(&[])), Err(Fault::BadCall(_))))
+            .unwrap_or(all.len());
+        let args = all.get(..used).unwrap_or(&[]).to_vec();
+        let outcome = run(&args);
         count += 1;
         let (status, detail) = match outcome {
             Ok(()) if want == "-" => (0, "-".to_string()),
@@ -84,9 +91,11 @@ fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
             Err(Fault::Core(fault)) => {
                 let d = fault.detail();
                 let field = field_text(&d.field);
-                let ok = match want.strip_prefix("InvalidInput:") {
-                    Some(input) => d.code & 255 == 1 && field == input,
-                    None => want == "NoValue" && d.code & 255 == 2,
+                // The column is `NoValue`, `InvalidInput:<name>` or (some files) the bare name.
+                let ok = if want == "NoValue" {
+                    d.code & 255 == 2
+                } else {
+                    d.code & 255 == 1 && field == want.strip_prefix("InvalidInput:").unwrap_or(want)
                 };
                 if !ok {
                     return Err(format!("{name}: row {count}: error {} {field}, wanted {want}", d.code));
