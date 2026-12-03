@@ -8,12 +8,10 @@ use ricemath_fluid_fittings::{
     Error, Float, basis, bend, contraction, diffuser, entrance, expansion, flow, nozzle, orifice, valve,
 };
 use ricemath_fluid_fittings_capi::{self as capi, RmFluidfittingsErrorDetail as Detail};
-
 /// Status of a call with a wrong argument count, an unknown function number or a list that is too long.
 pub const RM_FLUIDFITTINGS_WASM_BAD_CALL: i32 = 100;
 /// The largest argument list, in values.
 pub const MAX_VALUES: usize = 16_777_216;
-
 /// Names of the functions; the index is the function number. Numbers 0 to 31 follow the export
 /// lines of the C library; numbers 32 to 37 are the functions that the C library does not export.
 #[rustfmt::skip]
@@ -29,7 +27,6 @@ pub const FUNCTION_NAMES: [&CStr; 38] = [
     c"contraction_beveled", c"diffuser_curved", c"diffuser_pipe_reducer", c"entrance_beveled_orifice",
     c"orifice_quarter_circle_coefficient", c"orifice_coefficient_from_loss",
 ];
-
 /// Why a call gave no value.
 #[derive(Clone, Copy, Debug)]
 pub enum Fault {
@@ -38,14 +35,12 @@ pub enum Fault {
     /// A core error, with its C library fault.
     Core(capi::Fault),
 }
-
 /// The code of an enum argument (meter or taps): the integer value, or -1 for any other value.
 fn code_of(v: f64) -> i32 {
     (0..=5)
         .find(|k| v.to_bits() == f64::from(*k).to_bits())
         .unwrap_or(-1)
 }
-
 /// Converts the list to `T`, runs `f` and appends the result.
 fn one<T: Float, const N: usize>(
     args: &[f64],
@@ -65,7 +60,6 @@ fn one<T: Float, const N: usize>(
         Err(e) => Err(Fault::Core(capi::fault_of(&e, &names))),
     }
 }
-
 /// Runs function number `function` with `args` as type `T` and appends the result values to `out`.
 ///
 /// # Errors
@@ -124,7 +118,6 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         _ => Err(Fault::BadCall("unknown function number")),
     }
 }
-
 const ZERO_DETAIL: Detail = Detail {
     code: 0,
     set: 0,
@@ -136,29 +129,24 @@ const ZERO_DETAIL: Detail = Detail {
     field: [0; 32],
     reason: [0; 128],
 };
-
 struct State {
     args: Vec<f64>,
     result: Vec<f64>,
     detail: Detail,
     rejected_args: bool,
 }
-
 std::thread_local! {
     static STATE: RefCell<State> = const {
         RefCell::new(State { args: Vec::new(), result: Vec::new(), detail: ZERO_DETAIL, rejected_args: false })
     };
 }
-
 fn with<R>(f: impl FnOnce(&mut State) -> R) -> R {
     STATE.with(|s| f(&mut s.borrow_mut()))
 }
-
 /// An address in module memory, as `u32` (0 if it does not fit).
 fn addr<P>(p: *const P) -> u32 {
     u32::try_from(p.addr()).unwrap_or(0)
 }
-
 fn detail_of(fault: &Fault) -> Detail {
     match fault {
         Fault::Core(f) => f.detail(),
@@ -172,7 +160,6 @@ fn detail_of(fault: &Fault) -> Detail {
         }
     }
 }
-
 fn execute<T: Float>(function: u32) -> i32 {
     with(|s| {
         s.result.clear();
@@ -194,9 +181,9 @@ fn execute<T: Float>(function: u32) -> i32 {
         }
     })
 }
-
 /// Sets the argument list to `count` zeros and returns the address of its first value (0 if
 /// `count` is above 16777216). The host writes the `f64` arguments there.
+// SAFETY: this name is unique and the argument and result are C-compatible scalar types.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_fluidfittings_wasm_args(count: u32) -> u32 {
     let n = usize::try_from(count).unwrap_or(usize::MAX);
@@ -213,40 +200,33 @@ pub extern "C" fn rm_fluidfittings_wasm_args(count: u32) -> u32 {
         addr(s.args.as_ptr())
     })
 }
-
 // SAFETY: these names are unique ABI exports and use only C-compatible scalar types.
 macro_rules! export {
-    ($name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $doc:literal, $body:block) => {
+    ($($name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $doc:literal, $body:block);* $(;)?) => {$(
         #[doc = $doc]
         #[unsafe(no_mangle)]
         pub extern "C" fn $name($($arg: $ty),*) -> $ret $body
-    };
+    )*};
 }
-
 #[rustfmt::skip]
-export!(rm_fluidfittings_wasm_call(function: u32) -> i32, "Calls function number `function` with the argument list as `f64`; returns the status.", { execute::<f64>(function) });
-#[rustfmt::skip]
-export!(rm_fluidfittings_wasm_call_f32(function: u32) -> i32, "Like `rm_fluidfittings_wasm_call`, with each argument rounded to `f32` and the core in `f32`.", { execute::<f32>(function) });
-#[rustfmt::skip]
-export!(rm_fluidfittings_wasm_result_ptr() -> u32, "Address of the result list of the last call (`f64` values).", { with(|s| addr(s.result.as_ptr())) });
-#[rustfmt::skip]
-export!(rm_fluidfittings_wasm_result_len() -> u32, "Number of values in the result list of the last call (0 after an error).", { with(|s| u32::try_from(s.result.len()).unwrap_or(0)) });
-#[rustfmt::skip]
-export!(rm_fluidfittings_wasm_error_ptr() -> u32, "Address of the detail record of the last call (the C library struct `RmFluidfittingsErrorDetail`).", { with(|s| addr(&raw const s.detail)) });
-#[rustfmt::skip]
-export!(rm_fluidfittings_wasm_function_count() -> u32, "Number of functions.", { u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0) });
-#[rustfmt::skip]
-export!(rm_fluidfittings_wasm_function_name(function: u32) -> u32, "Address of the zero-ended name of a function (0 for an unknown number).", { let i = usize::try_from(function).unwrap_or(usize::MAX); FUNCTION_NAMES.get(i).map_or(0, |n| addr(n.as_ptr())) });
-#[rustfmt::skip]
-export!(rm_fluidfittings_wasm_status_name(status: i32) -> u32, "Address of the zero-ended name of the kind of a status (`status & 255`): `ok`, `invalid_input`, `no_value`, `no_convergence`, `bad_call` or `unknown_error`.", { let name = match status & 255 { 0 => c"ok", 1 => c"invalid_input", 2 => c"no_value", 3 => c"no_convergence", RM_FLUIDFITTINGS_WASM_BAD_CALL => c"bad_call", _ => c"unknown_error", }; addr(name.as_ptr()) });
-#[rustfmt::skip]
-export!(rm_fluidfittings_wasm_version() -> u32, "Address of the zero-ended version text.", { static VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), "\0"); addr(VERSION.as_ptr()) });
-
+export! {
+rm_fluidfittings_wasm_call(function: u32) -> i32, "Calls function number `function` with the argument list as `f64`; returns the status.", { execute::<f64>(function) };
+rm_fluidfittings_wasm_call_f32(function: u32) -> i32, "Like `rm_fluidfittings_wasm_call`, with each argument rounded to `f32` and the core in `f32`.", { execute::<f32>(function) };
+rm_fluidfittings_wasm_result_ptr() -> u32, "Address of the result list of the last call (`f64` values).", { with(|s| addr(s.result.as_ptr())) };
+rm_fluidfittings_wasm_result_len() -> u32, "Number of values in the result list of the last call (0 after an error).", { with(|s| u32::try_from(s.result.len()).unwrap_or(0)) };
+rm_fluidfittings_wasm_error_ptr() -> u32, "Address of the detail record of the last call (the C library struct `RmFluidfittingsErrorDetail`).", { with(|s| addr(&raw const s.detail)) };
+rm_fluidfittings_wasm_function_count() -> u32, "Number of functions.", { u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0) };
+rm_fluidfittings_wasm_function_name(function: u32) -> u32, "Address of the zero-ended name of a function (0 for an unknown number).", { let i = usize::try_from(function).unwrap_or(usize::MAX); FUNCTION_NAMES.get(i).map_or(0, |n| addr(n.as_ptr())) };
+rm_fluidfittings_wasm_status_name(status: i32) -> u32, "Address of the C status kind name, or `bad_call` for status kind 100.", {
+    addr(if status & 255 == RM_FLUIDFITTINGS_WASM_BAD_CALL { c"bad_call".as_ptr() }
+         else { capi::rm_fluidfittings_error_kind_name(status) })
+};
+rm_fluidfittings_wasm_version() -> u32, "Address of the zero-ended core version text.", { addr(capi::rm_fluidfittings_version()) };
+}
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
     use super::*;
-
     fn run<T: Float>(f: u32, a: &[f64]) -> Result<Vec<f64>, Fault> {
         let mut out = Vec::new();
         call::<T>(f, a, &mut out)?;
@@ -259,7 +239,6 @@ mod tests {
         with(|s| { assert_eq!(s.result, out); assert_eq!(s.detail, ZERO_DETAIL); });
         Ok(out)
     }
-
     /// One valid call: the bits of `call` equal the bits of the core, as f64 and as f32.
     macro_rules! bits {
         ($n:ident, $f:expr, $($core:ident)::+, [$($x:expr),*]) => {
@@ -274,7 +253,6 @@ mod tests {
             }
         };
     }
-
     bits!(f0, 0, valve::cv_to_kv, [10.0]);
     bits!(f1, 1, valve::kv_to_cv, [8.0]);
     bits!(f2, 2, valve::k_to_kv, [0.5, 0.1]);
@@ -308,7 +286,6 @@ mod tests {
     bits!(f35, 35, entrance::entrance_beveled_orifice, [0.1, 0.05, 0.01, 30.0]);
     bits!(f36, 36, orifice::orifice_quarter_circle_coefficient, [0.1, 0.05]);
     bits!(f37, 37, orifice::orifice_coefficient_from_loss, [0.1, 0.05, 0.6]);
-
     fn enum_and_constant_bits<T: Float>() {
         for (f, want) in [(10, entrance::entrance_sharp::<T>()), (11, entrance::exit_normal::<T>())] {
             assert_eq!(run::<T>(f, &[]).unwrap()[0].to_bits(), want.to_f64().to_bits());
@@ -332,7 +309,6 @@ mod tests {
         enum_and_constant_bits::<f64>();
         enum_and_constant_bits::<f32>();
     }
-
     #[test]
     fn core_errors_give_the_c_code_and_field() {
         let cases: [(u32, &[f64], i32, &str); 11] = [
@@ -360,7 +336,6 @@ mod tests {
             assert_eq!(name.to_str().unwrap(), field);
         }
     }
-
     #[test]
     fn a_wrong_call_gives_100_and_an_empty_result() {
         let counts: [usize; 38] = [
@@ -389,7 +364,6 @@ mod tests {
         assert_eq!(rm_fluidfittings_wasm_call_f32(10), 100);
         assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
     }
-
     #[test]
     fn oversized_args_cannot_reuse_a_previous_call() {
         rm_fluidfittings_wasm_args(0);
@@ -404,7 +378,6 @@ mod tests {
         assert_eq!(rm_fluidfittings_wasm_call(11), 0);
         with(|s| assert_eq!(s.detail, ZERO_DETAIL));
     }
-
     #[test]
     fn function_names_count_the_c_exports_and_more() {
         assert_eq!(rm_fluidfittings_wasm_function_count(), 38);
