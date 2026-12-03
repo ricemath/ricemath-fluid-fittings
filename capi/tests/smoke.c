@@ -38,6 +38,10 @@ static void check_result(int32_t status, int valid, const char *name) {
 }
 #define CALL(S, F, ...) status = rm_fluidfittings_##F##S(__VA_ARGS__, &out, NULL); check_result(status, isfinite(out), #F #S)
 #define OTHER(S, L) \
+    CALL(S, contraction_beveled, L(0.1), L(0.05), L(0.01), L(30.0)); \
+    CALL(S, diffuser_curved, L(0.05), L(0.1), L(0.2)); \
+    CALL(S, diffuser_pipe_reducer, L(0.05), L(0.1), L(0.2), L(0.02), L(0.03)); \
+    CALL(S, entrance_beveled_orifice, L(0.1), L(0.05), L(0.01), L(30.0)); \
     CALL(S, kv_to_cv, L(8.0)); \
     CALL(S, k_to_kv, L(0.5), L(0.1)); \
     CALL(S, kv_to_k, L(8.0), L(0.1)); \
