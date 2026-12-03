@@ -8,4 +8,6 @@ __version__ = LIB.rm_fluidfittings_version().decode()
 _public = {name: value for name, value in vars(_errors).items() if name.endswith("Error")}
 _public.update(EXPORTS)
 globals().update(_public)
-__all__ = ["LibraryNotFoundError", "__version__", *_public]
+__all__ = ["LibraryNotFoundError", "__version__"]
+for _name in _public:
+    __all__ += [_name]
