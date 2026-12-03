@@ -105,8 +105,14 @@ Rust core (f64 and f32) and compares the result bits, the status and the field n
 
 ## Example
 
+Run the example from the repository root after building the C library:
+
+```sh
+PYTHONPATH=python python3 python/examples/example.py
+```
+
 The example is `python/examples/example.py`. It prints the same lines as the C example in [docs/c-api.md](c-api.md).
-The test `python/tests/test_example.py` runs it and compares its output with the block below, and that block with the C block.
+The test `python/tests/test_example.py` runs it in a separate Python process and compares its output with the block below, and that block with the C block.
 
 <!-- expected output of python/examples/example.py -->
 ```text

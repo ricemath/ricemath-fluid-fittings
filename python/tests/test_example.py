@@ -1,9 +1,8 @@
 """The Python example prints the documented block, and that block is the C example block."""
 
-import contextlib
-import io
+import asyncio
 import re
-import runpy
+import sys
 from pathlib import Path
 
 import ricemath_fluid_fittings as ff
@@ -24,12 +23,26 @@ def test_example_output_matches_document() -> None:
     marker = "<!-- expected output of python/examples/example.py -->"
     expected = block(ROOT / "docs/python.md", marker)
     assert expected.strip()
-    # Lint standard v1 forbids a subprocess call here; run the script in this process
-    # and capture what it writes to sys.stdout (the example imports only the package and sys).
-    captured = io.StringIO()
-    with contextlib.redirect_stdout(captured):
-        runpy.run_path(str(ROOT / "python/examples/example.py"), run_name="__main__")
-    assert captured.getvalue() == expected
+
+    async def run_example() -> bytes:
+        process = await asyncio.create_subprocess_exec(
+            sys.executable,
+            str(ROOT / "python/examples/example.py"),
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            cwd=ROOT,
+        )
+        try:
+            stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=10.0)
+        finally:
+            if process.returncode is None:
+                process.kill()
+                await process.wait()
+        assert process.returncode == 0, stderr.decode("utf-8")
+        assert not stderr
+        return stdout
+
+    assert asyncio.run(run_example()).decode("utf-8") == expected
 
 
 def test_document_block_equals_c_block() -> None:
