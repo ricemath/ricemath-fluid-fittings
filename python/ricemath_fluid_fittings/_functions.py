@@ -75,7 +75,12 @@ def make(name: str, parameters: str) -> Callable[..., float]:
     def function(*args: float, **kwargs: float) -> float:
         bound = signature.bind(*args, **kwargs)
         out, detail = native.argtypes[-2]._type_(), Detail()
-        check(native(*bound.arguments.values(), ct.byref(out), ct.byref(detail)), detail)
+        # Selector arguments (meter, taps) are C ints; the signature accepts floats like the rest.
+        args = [
+            int(v) if kind is ct.c_int32 else v
+            for v, kind in zip(bound.arguments.values(), native.argtypes, strict=False)
+        ]
+        check(native(*args, ct.byref(out), ct.byref(detail)), detail)
         return out.value
 
     function.__name__ = function.__qualname__ = name
