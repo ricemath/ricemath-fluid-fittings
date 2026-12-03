@@ -189,4 +189,54 @@ else
   echo "SKIPPED: pytest is not installed"
 fi
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+step "Perl: perl -c and podchecker (perl/)"
+if have perl; then
+  find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort | while read -r f; do
+    perl -Iperl/lib -c "$f"
+  done
+  if have podchecker; then
+    find perl -type f -name '*.pm' | sort | while read -r f; do
+      rc=0
+      out=$(podchecker -warnings -warnings "$f" 2>&1) || rc=$?
+      if [ "$rc" -ne 0 ] || printf '%s\n' "$out" | grep -qE '^\*\*\* (ERROR|WARNING)'; then
+        printf '%s\n' "$out"
+        echo "podchecker failed on $f"
+        exit 1
+      fi
+    done
+  fi
+fi
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+if find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | xargs -0 grep -nE '##[[:space:]]*no critic' | grep -vE '## no critic \([A-Za-z]+::[A-Za-z:]+\) -- .+'; then
+  echo "a '## no critic' line needs a named policy and a ' -- ' reason"
+  exit 1
+fi
+if have perlcritic; then
+  find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort | while read -r f; do
+    perlcritic --profile perl/.perlcriticrc "$f"
+  done
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort | while read -r f; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: FFI::Platypus is not installed; Perl tests"
+elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: Test2::V0 is not installed; Perl tests"
+else
+  cargo build --offline --locked $J --release -p ricemath-fluid-fittings-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-fluid-fittings-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_FLUID_FITTINGS_LIB="$PWD/target/release/libricemath_fluid_fittings_capi.so" RICEMATH_FLUID_FITTINGS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
