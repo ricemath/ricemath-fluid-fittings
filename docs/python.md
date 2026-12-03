@@ -1,0 +1,114 @@
+# Python package
+
+## Status
+
+The package `python/ricemath_fluid_fittings` is not published. There is no wheel and no upload to PyPI.
+It needs Python 3.10 or later and the standard library only.
+
+## Why ctypes
+
+The package calls the C library of `capi/` through `ctypes`. It adds no compiled Python extension and no
+dependency, and every result has the bits of the Rust core (see [docs/c-api.md](c-api.md)).
+
+## Setup
+
+1. Build the C library: `cargo build --release -p ricemath-fluid-fittings-capi`.
+2. Put the package on the path: `PYTHONPATH=python`.
+3. Optional: set `RICEMATH_FLUID_FITTINGS_LIB` to the path of the shared library
+   (for example `target/release/libricemath_fluid_fittings_capi.so`). Without it the loader looks in the build folder.
+
+If the library is not found, the import raises `LibraryNotFoundError`.
+
+## API
+
+Each function takes floats and returns a float. Selector arguments (`meter`, `taps`) are the integer codes of the C header.
+Each function has an `_f32` form that calls the single-precision C function and returns the result as a float.
+A nonzero C status raises an exception; nothing is returned in that case.
+
+| Python name | f32 name | C function (f64 and f32) |
+|---|---|---|
+| `change_k_basis` | `change_k_basis_f32` | `rm_fluidfittings_change_k_basis` |
+| `pressure_drop` | `pressure_drop_f32` | `rm_fluidfittings_pressure_drop` |
+| `k_from_pressure_drop` | `k_from_pressure_drop_f32` | `rm_fluidfittings_k_from_pressure_drop` |
+| `bend_rounded` | `bend_rounded_f32` | `rm_fluidfittings_bend_rounded` |
+| `bend_miter` | `bend_miter_f32` | `rm_fluidfittings_bend_miter` |
+| `contraction_sudden` | `contraction_sudden_f32` | `rm_fluidfittings_contraction_sudden` |
+| `contraction_rounded` | `contraction_rounded_f32` | `rm_fluidfittings_contraction_rounded` |
+| `contraction_conical` | `contraction_conical_f32` | `rm_fluidfittings_contraction_conical` |
+| `contraction_beveled` | `contraction_beveled_f32` | `rm_fluidfittings_contraction_beveled` |
+| `diffuser_conical` | `diffuser_conical_f32` | `rm_fluidfittings_diffuser_conical` |
+| `diffuser_curved` | `diffuser_curved_f32` | `rm_fluidfittings_diffuser_curved` |
+| `diffuser_pipe_reducer` | `diffuser_pipe_reducer_f32` | `rm_fluidfittings_diffuser_pipe_reducer` |
+| `entrance_sharp` | `entrance_sharp_f32` | `rm_fluidfittings_entrance_sharp` |
+| `entrance_rounded` | `entrance_rounded_f32` | `rm_fluidfittings_entrance_rounded` |
+| `entrance_angled` | `entrance_angled_f32` | `rm_fluidfittings_entrance_angled` |
+| `entrance_beveled` | `entrance_beveled_f32` | `rm_fluidfittings_entrance_beveled` |
+| `entrance_beveled_orifice` | `entrance_beveled_orifice_f32` | `rm_fluidfittings_entrance_beveled_orifice` |
+| `entrance_distance` | `entrance_distance_f32` | `rm_fluidfittings_entrance_distance` |
+| `exit_normal` | `exit_normal_f32` | `rm_fluidfittings_exit_normal` |
+| `expansion_sudden` | `expansion_sudden_f32` | `rm_fluidfittings_expansion_sudden` |
+| `isa_1932_nozzle_coefficient` | `isa_1932_nozzle_coefficient_f32` | `rm_fluidfittings_isa_1932_nozzle_coefficient` |
+| `long_radius_nozzle_coefficient` | `long_radius_nozzle_coefficient_f32` | `rm_fluidfittings_long_radius_nozzle_coefficient` |
+| `venturi_nozzle_coefficient` | `venturi_nozzle_coefficient_f32` | `rm_fluidfittings_venturi_nozzle_coefficient` |
+| `nozzle_expansibility` | `nozzle_expansibility_f32` | `rm_fluidfittings_nozzle_expansibility` |
+| `orifice_coefficient` | `orifice_coefficient_f32` | `rm_fluidfittings_orifice_coefficient` |
+| `orifice_expansibility` | `orifice_expansibility_f32` | `rm_fluidfittings_orifice_expansibility` |
+| `orifice_pressure_loss` | `orifice_pressure_loss_f32` | `rm_fluidfittings_orifice_pressure_loss` |
+| `orifice_loss_coefficient` | `orifice_loss_coefficient_f32` | `rm_fluidfittings_orifice_loss_coefficient` |
+| `orifice_quarter_circle_coefficient` | `orifice_quarter_circle_coefficient_f32` | `rm_fluidfittings_orifice_quarter_circle_coefficient` |
+| `orifice_coefficient_from_loss` | `orifice_coefficient_from_loss_f32` | `rm_fluidfittings_orifice_coefficient_from_loss` |
+| `mass_flow` | `mass_flow_f32` | `rm_fluidfittings_mass_flow` |
+| `differential_pressure` | `differential_pressure_f32` | `rm_fluidfittings_differential_pressure` |
+| `cv_to_kv` | `cv_to_kv_f32` | `rm_fluidfittings_cv_to_kv` |
+| `kv_to_cv` | `kv_to_cv_f32` | `rm_fluidfittings_kv_to_cv` |
+| `k_to_kv` | `k_to_kv_f32` | `rm_fluidfittings_k_to_kv` |
+| `kv_to_k` | `kv_to_k_f32` | `rm_fluidfittings_kv_to_k` |
+| `k_to_cv` | `k_to_cv_f32` | `rm_fluidfittings_k_to_cv` |
+| `cv_to_k` | `cv_to_k_f32` | `rm_fluidfittings_cv_to_k` |
+
+Result types: every function returns a `float`. `__version__` is the version string of the core crate.
+
+Error classes (all but `LibraryNotFoundError` derive from `FluidFittingsError`):
+
+| Class | C kind | Also derives from |
+|---|---|---|
+| `FluidFittingsError` | any | `Exception` |
+| `InvalidInputError` | 1 | `ValueError` |
+| `NoValueError` | 2 | `ArithmeticError` |
+| `NoConvergenceError` | 3 | `ArithmeticError` |
+| `NullPointerError` | 4 | none |
+| `PanicError` | 5 | none |
+| `UnknownError` | other | none |
+| `LibraryNotFoundError` | none (import time) | `OSError` |
+
+Fields of an error: `status` (the C code), `kind`, `kind_name`, `name` (the argument), `reason`, `position`
+(0-based position of the argument, or `None`), and, when the C detail sets them, `expected`, `found`, `index`,
+`expected_value` and `found_value`.
+
+## Threads
+
+The C library has no state, so calls may run at the same time. Each Python call makes its own detail struct,
+and `ctypes` releases the interpreter lock during the native call. The test `python/tests/test_threads.py`
+runs every fixture call 4 times on 8 threads and compares each result with the serial run.
+
+## Equal bits
+
+A result has the bits of the Rust core. The test `python/tests/test_replay.py` replays every fixture row of the
+Rust core (f64 and f32) and compares the result bits, the status and the field name.
+
+## Example
+
+The example is `python/examples/example.py`. It prints the same lines as the C example in [docs/c-api.md](c-api.md).
+The test `python/tests/test_example.py` runs it and compares its output with the block below, and that block with the C block.
+
+<!-- expected output of python/examples/example.py -->
+```text
+cv_to_kv(10) = 8.64977655442302
+expansion_sudden(0.05, 0.1) = 0.5625
+orifice_coefficient = 0.606201014815612
+mass_flow = 0.885279479305701 kg/s
+differential_pressure = 100 Pa
+cv_to_kv_f32(10) = 8.64978
+k_to_kv(-1, 0.1): code=257 kind=1 name=invalid_input argument=0
+field=k reason=must be finite and greater than 0
+```
