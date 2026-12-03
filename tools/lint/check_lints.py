@@ -130,25 +130,58 @@ def significant(text: str) -> list[str]:
     ]
 
 
-def rust_attributes(text: str) -> Iterator[str]:
-    """Extract complete attributes, ignoring comments and ordinary string literals."""
-    token = re.compile(r'//[^\n]*|/\*.*?\*/|r(\#*)".*?"\1|"(?:\\.|[^"\\])*"|#\s*!?\s*\[', re.DOTALL)
-    position = 0
-    while match := token.search(text, position):
-        position = match.end()
-        if not match.group().startswith("#"):
-            continue
-        depth = 1
-        start = position
-        while position < len(text) and depth:
-            if text[position] == '"':
-                string = re.match(r'"(?:\\.|[^"\\])*"', text[position:], re.DOTALL)
-                if string:
-                    position += string.end()
-                    continue
-            depth += (text[position] == "[") - (text[position] == "]")
+RUST_STRING = re.compile(r'r(#*)".*?"\1|"(?:\\.|[^"\\])*"', re.DOTALL)
+RUST_OPENER = re.compile(r"#\s*!?\s*\[")
+
+
+def skip_comment(text: str, position: int) -> int:
+    """Return the position after a line or nested block comment at `position`."""
+    if text.startswith("//", position):
+        end = text.find("\n", position)
+        return len(text) if end < 0 else end
+    depth = 0
+    while position < len(text):
+        if text.startswith("/*", position):
+            depth += 1
+            position += 2
+        elif text.startswith("*/", position):
+            depth -= 1
+            position += 2
+            if not depth:
+                break
+        else:
             position += 1
-        yield text[start : position - 1]
+    return position
+
+
+def read_attribute(text: str, position: int) -> tuple[str, int]:
+    """Read an attribute body after its opener; string contents are emptied."""
+    depth = 1
+    out = []
+    while position < len(text) and depth:
+        if literal := RUST_STRING.match(text, position):
+            out.append('""')
+            position = literal.end()
+            continue
+        depth += (text[position] == "[") - (text[position] == "]")
+        out.append(text[position])
+        position += 1
+    return "".join(out[:-1]), position
+
+
+def rust_attributes(text: str) -> Iterator[str]:
+    """Extract attributes, ignoring comments and string literals."""
+    position = 0
+    while position < len(text):
+        if text.startswith(("//", "/*"), position):
+            position = skip_comment(text, position)
+        elif literal := RUST_STRING.match(text, position):
+            position = literal.end()
+        elif head := RUST_OPENER.match(text, position):
+            body, position = read_attribute(text, head.end())
+            yield body
+        else:
+            position += 1
 
 
 def ruff_pairs(root: Path) -> set[tuple[str, str]]:
