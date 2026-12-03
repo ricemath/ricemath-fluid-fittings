@@ -62,13 +62,10 @@ def test_surface_and_version() -> None:
     names |= {node.target.id for node in tree.body if isinstance(node, ast.AnnAssign)}
     assert set(ff.__all__) <= names
     for name, node in definitions.items():
-        assert list(inspect.signature(getattr(ff, name)).parameters) == [
-            a.arg for a in node.args.args
-        ]
-    assert (
-        ff.__version__
-        == re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)[1]
-    )
+        expected = [a.arg for a in node.args.args]
+        assert list(inspect.signature(getattr(ff, name)).parameters) == expected
+    version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
+    assert ff.__version__ == version[1]
     assert len(definitions) == 38
     for name in definitions:
         assert (
