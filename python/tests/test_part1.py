@@ -67,11 +67,10 @@ def test_surface_and_version() -> None:
     version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
     assert ff.__version__ == version[1]
     assert len(definitions) == 38
-    for name in definitions:
-        assert (
-            sum(row[6] == "0" for row in CASES if NAMES[int(row[2])] == name.removesuffix("_f32"))
-            >= 2
-        )
+    for name, node in definitions.items():
+        kind = "f32" if name.endswith("_f32") else "f64"
+        valid = [r for r in CASES if r[1] == kind and NAMES[int(r[2])] == name.removesuffix("_f32")]
+        assert sum(r[6] == "0" for r in valid) >= (2 if node.args.args else 1)
 
 
 def test_missing_library(tmp_path: Path) -> None:
