@@ -71,14 +71,16 @@ sub library {
 }
 
 sub function {
-    my ( $class, $name, $type, $count ) = @_;
+    my ( $class, $name, $type, $count, $ints ) = @_;
+    my %int = map { $_ => 1 } @{ $ints // [] };
     if ( !$ffi ) {
         require FFI::Platypus;
         my $loaded = FFI::Platypus->new( api => 2 );
         $loaded->lib( $class->library );
         $ffi = $loaded;
     }
-    return $ffi->function( $name, [ ( ($type) x $count ), "$type*", 'opaque' ], 'sint32' );
+    my @types = map { $int{$_} ? 'sint32' : $type } 0 .. $count - 1;
+    return $ffi->function( $name, [ @types, "$type*", 'opaque' ], 'sint32' );
 }
 1;
 __END__
