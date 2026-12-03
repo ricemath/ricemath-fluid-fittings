@@ -4,55 +4,56 @@ use strict;
 use warnings;
 
 use Exporter 'import';
-use Carp qw(croak);
-use Math::RiceMath::FluidFittings::FFI ();
+use Carp                                 qw(croak);
+use Math::RiceMath::FluidFittings::FFI   ();
 use Math::RiceMath::FluidFittings::Error ();
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
 
 my @functions = (
-    ['change_k_basis', 'rm_fluidfittings_change_k_basis', [qw(k1 d1 d2)]],
-    ['pressure_drop', 'rm_fluidfittings_pressure_drop', [qw(k rho v)]],
-    ['k_from_pressure_drop', 'rm_fluidfittings_k_from_pressure_drop', [qw(dp rho v)]],
-    ['bend_rounded', 'rm_fluidfittings_bend_rounded', [qw(d rc angle fd)]],
-    ['bend_miter', 'rm_fluidfittings_bend_miter', [qw(angle)]],
-    ['contraction_sudden', 'rm_fluidfittings_contraction_sudden', [qw(d1 d2)]],
-    ['contraction_rounded', 'rm_fluidfittings_contraction_rounded', [qw(d1 d2 rc)]],
-    ['contraction_conical', 'rm_fluidfittings_contraction_conical', [qw(d1 d2 angle fd)]],
-    ['contraction_beveled', 'rm_fluidfittings_contraction_beveled', [qw(d1 d2 l angle)]],
-    ['diffuser_conical', 'rm_fluidfittings_diffuser_conical', [qw(d1 d2 angle fd)]],
-    ['diffuser_curved', 'rm_fluidfittings_diffuser_curved', [qw(d1 d2 l)]],
-    ['diffuser_pipe_reducer', 'rm_fluidfittings_diffuser_pipe_reducer', [qw(d1 d2 l fd1 fd2)]],
-    ['entrance_sharp', 'rm_fluidfittings_entrance_sharp', [qw()]],
-    ['entrance_rounded', 'rm_fluidfittings_entrance_rounded', [qw(d rc)]],
-    ['entrance_angled', 'rm_fluidfittings_entrance_angled', [qw(angle)]],
-    ['entrance_beveled', 'rm_fluidfittings_entrance_beveled', [qw(d l angle)]],
-    ['entrance_beveled_orifice', 'rm_fluidfittings_entrance_beveled_orifice', [qw(d d_o l angle)]],
-    ['entrance_distance', 'rm_fluidfittings_entrance_distance', [qw(d t)]],
-    ['exit_normal', 'rm_fluidfittings_exit_normal', [qw()]],
+    [ 'change_k_basis',        'rm_fluidfittings_change_k_basis',        [qw(k1 d1 d2)] ],
+    [ 'pressure_drop',         'rm_fluidfittings_pressure_drop',         [qw(k rho v)] ],
+    [ 'k_from_pressure_drop',  'rm_fluidfittings_k_from_pressure_drop',  [qw(dp rho v)] ],
+    [ 'bend_rounded',          'rm_fluidfittings_bend_rounded',          [qw(d rc angle fd)] ],
+    [ 'bend_miter',            'rm_fluidfittings_bend_miter',            [qw(angle)] ],
+    [ 'contraction_sudden',    'rm_fluidfittings_contraction_sudden',    [qw(d1 d2)] ],
+    [ 'contraction_rounded',   'rm_fluidfittings_contraction_rounded',   [qw(d1 d2 rc)] ],
+    [ 'contraction_conical',   'rm_fluidfittings_contraction_conical',   [qw(d1 d2 angle fd)] ],
+    [ 'contraction_beveled',   'rm_fluidfittings_contraction_beveled',   [qw(d1 d2 l angle)] ],
+    [ 'diffuser_conical',      'rm_fluidfittings_diffuser_conical',      [qw(d1 d2 angle fd)] ],
+    [ 'diffuser_curved',       'rm_fluidfittings_diffuser_curved',       [qw(d1 d2 l)] ],
+    [ 'diffuser_pipe_reducer', 'rm_fluidfittings_diffuser_pipe_reducer', [qw(d1 d2 l fd1 fd2)] ],
+    [ 'entrance_sharp',        'rm_fluidfittings_entrance_sharp',        [qw()] ],
+    [ 'entrance_rounded',      'rm_fluidfittings_entrance_rounded',      [qw(d rc)] ],
+    [ 'entrance_angled',       'rm_fluidfittings_entrance_angled',       [qw(angle)] ],
+    [ 'entrance_beveled',      'rm_fluidfittings_entrance_beveled',      [qw(d l angle)] ],
+    [   'entrance_beveled_orifice', 'rm_fluidfittings_entrance_beveled_orifice', [qw(d d_o l angle)]
+    ],
+    [ 'entrance_distance', 'rm_fluidfittings_entrance_distance', [qw(d t)] ],
+    [ 'exit_normal',       'rm_fluidfittings_exit_normal',       [qw()] ],
 );
+
 for my $row (@functions) {
-    my ($base, $symbol, $args) = @{$row};
-    for my $suffix (q{}, '_f32') {
+    my ( $base, $symbol, $args ) = @{$row};
+    for my $suffix ( q{}, '_f32' ) {
         my $name = $base . $suffix;
         my $type = $suffix ? 'float' : 'double';
         my $call;
-        no strict 'refs';
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the table-generated public functions.
         *{$name} = sub {
-            croak "$name expects " . scalar(@{$args}) . ' arguments' if @_ != @{$args};
-            $call //= Math::RiceMath::FluidFittings::FFI->function(
-                $symbol . $suffix, $type, scalar @{$args});
+            croak "$name expects " . scalar( @{$args} ) . ' arguments' if @_ != @{$args};
+            $call //= Math::RiceMath::FluidFittings::FFI->function( $symbol . $suffix,
+                $type, scalar @{$args} );
             my $detail = Math::RiceMath::FluidFittings::FFI::Detail->new;
-            my $out = 0;
-            my $status = $call->call(@_, \$out, $detail);
-            Math::RiceMath::FluidFittings::Error->throw($status, $detail) if $status;
+            my $out    = 0;
+            my $status = $call->call( @_, \$out, $detail );
+            Math::RiceMath::FluidFittings::Error->throw( $status, $detail ) if $status;
             return $out;
         };
         push @EXPORT_OK, $name;
     }
 }
-
 
 1;
 
