@@ -49,7 +49,8 @@ for my $line (@rows) {
     $seen{$name}++;
 }
 for my $name (@Math::RiceMath::FluidFittings::EXPORT_OK) {
-    ok( ( $seen{$name} // 0 ) >= 1, "$name has native coverage" );
+    ok( ( $seen{$name} // 0 ) >= ( $name =~ /(?:entrance_sharp|exit_normal)/xms ? 1 : 2 ),
+        "$name has native coverage" );
 }
 for my $case (
     [ 'change_k_basis',     [ -1, 1, 2 ],       'k1' ],

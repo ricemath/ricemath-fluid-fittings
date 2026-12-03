@@ -1,4 +1,6 @@
 package Math::RiceMath::FluidFittings::FFI;
+use strict;
+use warnings;
 {
 
     package Math::RiceMath::FluidFittings::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep the private ABI record with its loader.
