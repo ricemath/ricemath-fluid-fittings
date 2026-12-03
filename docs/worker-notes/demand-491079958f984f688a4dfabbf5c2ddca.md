@@ -4,3 +4,4 @@ I will check focused tests and the declared gate, preserving the authorized scop
 Confirmed all required C exports and the POD gate fix already exist; no C or gate edits are needed.
 Tests first failed on the missing FFI module. Bindings now pass 283 checks; fixed NUL trimming in C strings. Next: Perl lint and the full gate.
 Perl lint found dynamic-symbol and multi-package policies; added narrowly named, justified exceptions. Enforcing two native cases for nonconstant functions.
+Focused tests and all changed-file Perl lint checks pass. Full gate is running. Added a failed-load retry regression and all error-kind checks.

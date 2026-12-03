@@ -27,6 +27,14 @@ for my $name (@Math::RiceMath::FluidFittings::EXPORT_OK) {
     like( $text, qr/^=head2 \s \Q$name\E\b/xm, "$name has POD" );
 }
 
+{
+    local $ENV{RICEMATH_FLUID_FITTINGS_LIB} = "$FindBin::Bin/no-such-library";
+    my $missing = dies { Math::RiceMath::FluidFittings::entrance_sharp() };
+    isa_ok( $missing, ['Math::RiceMath::FluidFittings::Error::LibraryNotFound'] );
+    like( "$missing", qr/no-such-library/xms, 'missing explicit path' );
+    like( "$missing", qr/target.*release/xms, 'missing message names fallback' );
+}
+
 # Rust bits come from one run of wasm/examples/fixture_results.rs by the gate.
 # Its native calls dispatch directly to the Rust core, independently of this binding.
 open my $rows, '<', $ENV{RICEMATH_FLUID_FITTINGS_RESULTS} or croak "native results: $!";
@@ -89,12 +97,17 @@ is( [ $error->expected, $error->found, $error->index, $error->expected_value, $e
     'set bits expose numbers'
 );
 is( $error->position, undef, 'no named argument' );
-{
-    local $ENV{RICEMATH_FLUID_FITTINGS_LIB} = "$FindBin::Bin/no-such-library";
-    my $missing = dies { Math::RiceMath::FluidFittings::FFI->library };
-    isa_ok( $missing, ['Math::RiceMath::FluidFittings::Error::LibraryNotFound'] );
-    like( "$missing", qr/no-such-library/xms, 'missing explicit path' );
-    like( "$missing", qr/target.*release/xms, 'missing message names fallback' );
+my @classes = qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
+
+for my $i ( 0 .. $#classes ) {
+    my $fault = dies { Math::RiceMath::FluidFittings::Error->throw( $i + 1, $detail ) };
+    isa_ok( $fault, [ 'Math::RiceMath::FluidFittings::Error::' . $classes[$i] ] );
 }
+my $second = dies { Math::RiceMath::FluidFittings::pressure_drop( 1, 0, 2 ) };
+is( [ $second->status, $second->position, $second->field ],
+    [ 513,             1,                 'rho' ],
+    'second argument position'
+);
+is( $error->expected, 7, 'later calls preserve prior error detail' );
 done_testing;
 1;
