@@ -7,8 +7,8 @@ use lib "$FindBin::Bin/lib";
 use Replay ();
 
 # Given native rows, when replayed, then status, result bits, and field match.
-my ( $rows, $declared ) = Replay::read_rows();
-my ( $differences, %seen ) = (0);
+my ( $rows,        $declared ) = Replay::read_rows();
+my ( $differences, %seen )     = (0);
 for my $row ( @{$rows} ) {
     $seen{ $row->{precision} }{ $row->{name} }++;
     my $difference = Replay::compare_call($row);
@@ -24,33 +24,41 @@ is( scalar @{$rows}, $declared, 'R count equals END' );
 ok( $declared > 0, 'the replay is not empty' );
 my @names = Replay::function_names();
 for my $precision (qw(f64 f32)) {
-    is( [ sort keys %{ $seen{$precision} // {} } ], [ sort @names ],
-        "$precision covers every function" );
+    is( [ sort keys %{ $seen{$precision} // {} } ],
+        [ sort @names ],
+        "$precision covers every function"
+    );
 }
 is( [ sort @Math::RiceMath::FluidFittings::EXPORT_OK ],
-    [ sort map { ( $_, "${_}_f32" ) } @names ], 'table covers every public function' );
+    [ sort map { ( $_, "${_}_f32" ) } @names ],
+    'table covers every public function'
+);
 
 # Given no variable, when loading, then the failure names the variable.
 {
-    local $ENV{RICEMATH_FLUID_FITTINGS_RESULTS};
-    like( dies { Replay::read_rows() }, qr/RICEMATH_FLUID_FITTINGS_RESULTS/xms,
-        'missing input fails with the variable name' );
+    local $ENV{RICEMATH_FLUID_FITTINGS_RESULTS} = undef;
+    like(
+        dies { Replay::read_rows() },
+        qr/RICEMATH_FLUID_FITTINGS_RESULTS/xms,
+        'missing input fails with the variable name'
+    );
 }
 
 # Mutate generated expectations to prove that each comparison can fail.
 for my $precision (qw(f64 f32)) {
     my ($success) = grep { $_->{precision} eq $precision && !$_->{status} } @{$rows};
-    my ($fault) = grep { $_->{precision} eq $precision && $_->{detail} ne '-' } @{$rows};
+    my ($fault)   = grep { $_->{precision} eq $precision && $_->{detail} ne '-' } @{$rows};
     ok( $success && $fault, "$precision has success and named error rows" ) or next;
     my %bits = %{$success};
     $bits{results} =~ s/([0-9a-f])\z/$1 eq '0' ? '1' : '0'/exms;
-    ok( defined Replay::compare_call(\%bits), "$precision detects changed bits" );
+    ok( defined Replay::compare_call( \%bits ), "$precision detects changed bits" );
     ok( defined Replay::compare_call( { %{$fault}, status => $fault->{status} + 1 } ),
         "$precision detects changed status" );
     ok( defined Replay::compare_call( { %{$fault}, detail => "$fault->{detail}_changed" } ),
         "$precision detects changed detail" );
     my $value = Replay::from_bits( $success->{results} );
     is( Replay::to_bits($value), $success->{results}, "$precision bit round trip" );
+
     if ( $precision eq 'f32' ) {
         is( Replay::to_bits( Replay::from_f32_bits( Replay::to_f32_bits($value) ) ),
             $success->{results}, 'f32 bits widen exactly as Rust' );
