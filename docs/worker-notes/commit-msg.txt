@@ -1,0 +1,6 @@
+FFIT-WASM-3: format fixture_results.rs and split replay for clippy
+
+tools/gate.sh now exits 0 (GATE GREEN): types check 3 value exports,
+38 members of Functions; wasm replay 6176 fixture rows with equal bits.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
