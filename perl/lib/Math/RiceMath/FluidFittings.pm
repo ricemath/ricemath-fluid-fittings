@@ -32,29 +32,37 @@ my @functions = (
     ],
     [ 'entrance_distance', 'rm_fluidfittings_entrance_distance', [qw(d t)] ],
     [ 'exit_normal',       'rm_fluidfittings_exit_normal',       [qw()] ],
-    [ 'expansion_sudden',  'rm_fluidfittings_expansion_sudden',  [qw(d1 d2)] ],
-    [ 'isa_1932_nozzle_coefficient',  'rm_fluidfittings_isa_1932_nozzle_coefficient',  [qw(d d_o re_d)] ],
-    [ 'long_radius_nozzle_coefficient', 'rm_fluidfittings_long_radius_nozzle_coefficient', [qw(d d_o re_d)] ],
-    [ 'venturi_nozzle_coefficient', 'rm_fluidfittings_venturi_nozzle_coefficient', [qw(d d_o)] ],
-    [ 'nozzle_expansibility', 'rm_fluidfittings_nozzle_expansibility', [qw(d d_o p1 p2 kappa)] ],
-    [ 'orifice_coefficient', 'rm_fluidfittings_orifice_coefficient', [qw(d d_o re_d taps)], [3] ],
-    [ 'orifice_expansibility', 'rm_fluidfittings_orifice_expansibility', [qw(d d_o p1 p2 kappa)] ],
-    [ 'orifice_pressure_loss', 'rm_fluidfittings_orifice_pressure_loss', [qw(d d_o c dp)] ],
-    [ 'orifice_loss_coefficient', 'rm_fluidfittings_orifice_loss_coefficient', [qw(d d_o c)] ],
-    [ 'orifice_quarter_circle_coefficient', 'rm_fluidfittings_orifice_quarter_circle_coefficient', [qw(d d_o)] ],
-    [ 'orifice_coefficient_from_loss', 'rm_fluidfittings_orifice_coefficient_from_loss', [qw(d d_o k)] ],
-    [ 'mass_flow', 'rm_fluidfittings_mass_flow', [qw(meter d d_o dp rho mu epsilon)], [0] ],
-    [ 'differential_pressure', 'rm_fluidfittings_differential_pressure', [qw(meter d d_o qm rho mu epsilon)], [0] ],
-    [ 'cv_to_kv', 'rm_fluidfittings_cv_to_kv', [qw(cv)] ],
-    [ 'kv_to_cv', 'rm_fluidfittings_kv_to_cv', [qw(kv)] ],
-    [ 'k_to_kv',  'rm_fluidfittings_k_to_kv',  [qw(k d)] ],
-    [ 'kv_to_k',  'rm_fluidfittings_kv_to_k',  [qw(kv d)] ],
-    [ 'k_to_cv',  'rm_fluidfittings_k_to_cv',  [qw(k d)] ],
-    [ 'cv_to_k',  'rm_fluidfittings_cv_to_k',  [qw(cv d)] ],
 );
 
+# The symbol of each function is its name with the prefix rm_fluidfittings_.
+my %part3 = (
+    expansion_sudden                   => [qw(d1 d2)],
+    isa_1932_nozzle_coefficient        => [qw(d d_o re_d)],
+    long_radius_nozzle_coefficient     => [qw(d d_o re_d)],
+    venturi_nozzle_coefficient         => [qw(d d_o)],
+    nozzle_expansibility               => [qw(d d_o p1 p2 kappa)],
+    orifice_coefficient                => [qw(d d_o re_d taps)],
+    orifice_expansibility              => [qw(d d_o p1 p2 kappa)],
+    orifice_pressure_loss              => [qw(d d_o c dp)],
+    orifice_loss_coefficient           => [qw(d d_o c)],
+    orifice_quarter_circle_coefficient => [qw(d d_o)],
+    orifice_coefficient_from_loss      => [qw(d d_o k)],
+    mass_flow                          => [qw(meter d d_o dp rho mu epsilon)],
+    differential_pressure              => [qw(meter d d_o qm rho mu epsilon)],
+    cv_to_kv                           => [qw(cv)],
+    kv_to_cv                           => [qw(kv)],
+    k_to_kv                            => [qw(k d)],
+    kv_to_k                            => [qw(kv d)],
+    k_to_cv                            => [qw(k d)],
+    cv_to_k                            => [qw(cv d)],
+);
+
+for my $base ( sort keys %part3 ) {
+    push @functions, [ $base, "rm_fluidfittings_$base", $part3{$base} ];
+}
+
 for my $row (@functions) {
-    my ( $base, $symbol, $args, $ints ) = @{$row};
+    my ( $base, $symbol, $args ) = @{$row};
     for my $suffix ( q{}, '_f32' ) {
         my $name = $base . $suffix;
         my $type = $suffix ? 'float' : 'double';
@@ -63,7 +71,7 @@ for my $row (@functions) {
         *{$name} = sub {
             croak "$name expects " . scalar( @{$args} ) . ' arguments' if @_ != @{$args};
             $call //= Math::RiceMath::FluidFittings::FFI->function( $symbol . $suffix,
-                $type, scalar @{$args}, $ints );
+                $type, scalar @{$args} );
             my $detail = Math::RiceMath::FluidFittings::FFI::Detail->new;
             my $out    = 0;
             my $status = $call->call( @_, \$out, $detail->pointer );
