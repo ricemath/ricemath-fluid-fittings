@@ -1,6 +1,7 @@
 """Scalar fitting functions built from one signature table."""
 
 import ctypes as ct
+import re
 from collections.abc import Callable
 from inspect import Parameter, Signature
 
@@ -10,17 +11,9 @@ from ._native import FUNCTIONS, LIB, Detail
 PUBLIC = [
     name
     for name in FUNCTIONS
-    if name.startswith(
-        (
-            "change_k_basis",
-            "pressure_drop",
-            "k_from_pressure_drop",
-            "entrance_",
-            "exit_",
-            "contraction_",
-            "diffuser_",
-            "bend_",
-        )
+    if re.match(
+        r"^(change_k_basis|pressure_drop|k_from_pressure_drop|entrance_|exit_|contraction_|diffuser_|bend_)",
+        name,
     )
 ]
 
