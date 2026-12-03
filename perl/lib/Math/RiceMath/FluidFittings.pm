@@ -4,9 +4,55 @@ use strict;
 use warnings;
 
 use Exporter 'import';
+use Carp qw(croak);
+use Math::RiceMath::FluidFittings::FFI ();
+use Math::RiceMath::FluidFittings::Error ();
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
+
+my @functions = (
+    ['change_k_basis', 'rm_fluidfittings_change_k_basis', [qw(k1 d1 d2)]],
+    ['pressure_drop', 'rm_fluidfittings_pressure_drop', [qw(k rho v)]],
+    ['k_from_pressure_drop', 'rm_fluidfittings_k_from_pressure_drop', [qw(dp rho v)]],
+    ['bend_rounded', 'rm_fluidfittings_bend_rounded', [qw(d rc angle fd)]],
+    ['bend_miter', 'rm_fluidfittings_bend_miter', [qw(angle)]],
+    ['contraction_sudden', 'rm_fluidfittings_contraction_sudden', [qw(d1 d2)]],
+    ['contraction_rounded', 'rm_fluidfittings_contraction_rounded', [qw(d1 d2 rc)]],
+    ['contraction_conical', 'rm_fluidfittings_contraction_conical', [qw(d1 d2 angle fd)]],
+    ['contraction_beveled', 'rm_fluidfittings_contraction_beveled', [qw(d1 d2 l angle)]],
+    ['diffuser_conical', 'rm_fluidfittings_diffuser_conical', [qw(d1 d2 angle fd)]],
+    ['diffuser_curved', 'rm_fluidfittings_diffuser_curved', [qw(d1 d2 l)]],
+    ['diffuser_pipe_reducer', 'rm_fluidfittings_diffuser_pipe_reducer', [qw(d1 d2 l fd1 fd2)]],
+    ['entrance_sharp', 'rm_fluidfittings_entrance_sharp', [qw()]],
+    ['entrance_rounded', 'rm_fluidfittings_entrance_rounded', [qw(d rc)]],
+    ['entrance_angled', 'rm_fluidfittings_entrance_angled', [qw(angle)]],
+    ['entrance_beveled', 'rm_fluidfittings_entrance_beveled', [qw(d l angle)]],
+    ['entrance_beveled_orifice', 'rm_fluidfittings_entrance_beveled_orifice', [qw(d d_o l angle)]],
+    ['entrance_distance', 'rm_fluidfittings_entrance_distance', [qw(d t)]],
+    ['exit_normal', 'rm_fluidfittings_exit_normal', [qw()]],
+);
+for my $row (@functions) {
+    my ($base, $symbol, $args) = @{$row};
+    for my $suffix (q{}, '_f32') {
+        my $name = $base . $suffix;
+        my $type = $suffix ? 'float' : 'double';
+        my $call;
+        no strict 'refs';
+        *{$name} = sub {
+            croak "$name expects " . scalar(@{$args}) . ' arguments' if @_ != @{$args};
+            $call //= Math::RiceMath::FluidFittings::FFI->function(
+                $symbol . $suffix, $type, scalar @{$args});
+            my $detail = Math::RiceMath::FluidFittings::FFI::Detail->new;
+            my $out = 0;
+            my $status = $call->call(@_, \$out, $detail);
+            Math::RiceMath::FluidFittings::Error->throw($status, $detail) if $status;
+            return $out;
+        };
+        push @EXPORT_OK, $name;
+    }
+}
+
 
 1;
 
@@ -24,8 +70,133 @@ Math::RiceMath::FluidFittings - fluid fittings loss functions over the C library
 =head1 DESCRIPTION
 
 This module binds the C library of the ricemath-fluid-fittings crate with
-L<FFI::Platypus>. This first part holds the dist only; later parts add the
-functions to C<@EXPORT_OK>.
+L<FFI::Platypus>. Import functions explicitly from C<@EXPORT_OK>. Unsuffixed
+functions compute in f64; C<_f32> twins compute in f32. Results are scalars.
+Lengths use one common unit; angles use degrees. Pressure uses Pa, density
+kg/m^3 and velocity m/s. Domain checks come from the Rust core.
+
+=head1 FUNCTIONS
+
+=head2 change_k_basis(k1, d1, d2)
+
+=head2 change_k_basis_f32(k1, d1, d2)
+
+Returns dimensionless K.
+
+=head2 pressure_drop(k, rho, v)
+
+=head2 pressure_drop_f32(k, rho, v)
+
+Returns pressure drop in Pa.
+
+=head2 k_from_pressure_drop(dp, rho, v)
+
+=head2 k_from_pressure_drop_f32(dp, rho, v)
+
+Returns dimensionless K.
+
+=head2 bend_rounded(d, rc, angle, fd)
+
+=head2 bend_rounded_f32(d, rc, angle, fd)
+
+Returns dimensionless K.
+
+=head2 bend_miter(angle)
+
+=head2 bend_miter_f32(angle)
+
+Returns dimensionless K.
+
+=head2 contraction_sudden(d1, d2)
+
+=head2 contraction_sudden_f32(d1, d2)
+
+Returns dimensionless K.
+
+=head2 contraction_rounded(d1, d2, rc)
+
+=head2 contraction_rounded_f32(d1, d2, rc)
+
+Returns dimensionless K.
+
+=head2 contraction_conical(d1, d2, angle, fd)
+
+=head2 contraction_conical_f32(d1, d2, angle, fd)
+
+Returns dimensionless K.
+
+=head2 contraction_beveled(d1, d2, l, angle)
+
+=head2 contraction_beveled_f32(d1, d2, l, angle)
+
+Returns dimensionless K.
+
+=head2 diffuser_conical(d1, d2, angle, fd)
+
+=head2 diffuser_conical_f32(d1, d2, angle, fd)
+
+Returns dimensionless K.
+
+=head2 diffuser_curved(d1, d2, l)
+
+=head2 diffuser_curved_f32(d1, d2, l)
+
+Returns dimensionless K.
+
+=head2 diffuser_pipe_reducer(d1, d2, l, fd1, fd2)
+
+=head2 diffuser_pipe_reducer_f32(d1, d2, l, fd1, fd2)
+
+Returns dimensionless K.
+
+=head2 entrance_sharp()
+
+=head2 entrance_sharp_f32()
+
+Returns dimensionless K.
+
+=head2 entrance_rounded(d, rc)
+
+=head2 entrance_rounded_f32(d, rc)
+
+Returns dimensionless K.
+
+=head2 entrance_angled(angle)
+
+=head2 entrance_angled_f32(angle)
+
+Returns dimensionless K.
+
+=head2 entrance_beveled(d, l, angle)
+
+=head2 entrance_beveled_f32(d, l, angle)
+
+Returns dimensionless K.
+
+=head2 entrance_beveled_orifice(d, d_o, l, angle)
+
+=head2 entrance_beveled_orifice_f32(d, d_o, l, angle)
+
+Returns dimensionless K.
+
+=head2 entrance_distance(d, t)
+
+=head2 entrance_distance_f32(d, t)
+
+Returns dimensionless K.
+
+=head2 exit_normal()
+
+=head2 exit_normal_f32()
+
+Returns dimensionless K.
+
+=head1 ERRORS
+
+Calls throw L<Math::RiceMath::FluidFittings::Error> subclasses with the C
+status, kind, argument position, field and reason. Missing libraries throw
+C<Math::RiceMath::FluidFittings::Error::LibraryNotFound>. Numeric detail
+accessors return undef unless the corresponding C bit is set.
 
 =head1 LICENSE
 
