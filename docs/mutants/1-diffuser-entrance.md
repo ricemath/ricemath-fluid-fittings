@@ -32,3 +32,8 @@ With cargo-mutants 27.1.0, a run filtered to the six listed mutations and the
 new integration test completed with **4 caught, 2 missed, 0 timeouts**. Both
 missed mutations are the equivalent comparisons in the table above. All four
 new tests passed together in 0.02 seconds in the focused test run.
+
+The project gate passed with final line `GATE GREEN`. Its invocation used
+`XDG_CACHE_HOME="$PWD/target/cache"` so Go staticcheck could write its cache
+inside the checkout; the default cache location was read-only. Both standard
+and no_std Rust tests, lint checks, C checks, and Go checks passed.
