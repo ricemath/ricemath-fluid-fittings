@@ -57,7 +57,11 @@ for _name, _args in EXTRA.items():
     for _suffix, _scalar in (("", ct.c_double), ("_f32", ct.c_float)):
         _native = getattr(LIB, "rm_fluidfittings_" + _name + _suffix)
         _native.restype = ct.c_int32
-        _native.argtypes = [*([_scalar] * len(_args.split())), ct.POINTER(_scalar), ct.POINTER(Detail)]
+        _native.argtypes = [
+            *([_scalar] * len(_args.split())),
+            ct.POINTER(_scalar),
+            ct.POINTER(Detail),
+        ]
 
 
 def make(name: str, parameters: str) -> Callable[..., float]:

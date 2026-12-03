@@ -42,11 +42,7 @@ ROWS = [
 
 def rows(name: str, kind: str, *, fault: bool) -> list[list[str]]:
     """Return the result rows of one function, kind and outcome."""
-    return [
-        r
-        for r in ROWS
-        if NAMES[int(r[2])] == name and r[1] == kind and (r[6] != "0") == fault
-    ]
+    return [r for r in ROWS if NAMES[int(r[2])] == name and r[1] == kind and (r[6] != "0") == fault]
 
 
 def values(text: str) -> list[float]:
