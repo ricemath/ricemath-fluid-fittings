@@ -176,6 +176,12 @@ compares its output with the block below; it skips this step when Node or the Ru
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
+cvToKv(10) = 8.649776554423017
+pressureDrop(0.5, 998, 2) [f32] = 998
+expansionSudden(0.05, 0.1) = 0.5625
+bendMiter(45) = 0.30419633092708653
+orificeCoefficient(0.1, 0.05, 100000, 0) = 0.6068731632649672
+kToKv(-1, 0.1): status=257 code=invalid_input input=k reason=must be finite and greater than 0
 ```
 
 ## Tests and proof of equal bits
