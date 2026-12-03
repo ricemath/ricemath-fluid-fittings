@@ -31,12 +31,8 @@ All addresses are `u32` offsets into module memory; state is one record per thre
 Call order: `args(count)`, write f64 arguments, `call(function)` or `call_f32(function)`, then read `result_len` values at `result_ptr` or error details at `error_ptr`.
 Recreate memory views after memory growth; pointers last until the next `args` or `call`. The `capi` detail record is 208 bytes; integers are little-endian:
 
-| Offset | Field | Type |
-|---|---|---|
-| 0, 4 | code, set | i32, u32 |
-| 8, 16, 24 | expected, found, index | u64 each |
-| 32, 40 | expected_value, found_value | f64 each |
-| 48, 80 | field, reason | 32, 128 UTF-8 bytes respectively, zero-terminated |
+Detail offsets: code i32 at 0; set u32 at 4; expected/found/index u64 at 8/16/24;
+expected_value/found_value f64 at 32/40; field/reason zero-terminated UTF-8 arrays of 32/128 bytes at 48/80.
 
 Success: status 0, zero detail record. Core errors: kind 1 (`invalid_input`), 2 (`no_value`) or 3 (`no_convergence`), plus 256 times the 1-based argument position when named; no numeric detail bits.
 Status 100 (`RM_FLUIDFITTINGS_WASM_BAD_CALL`, `bad_call`): wrong count, unknown function or more than 16777216 arguments; results are empty.

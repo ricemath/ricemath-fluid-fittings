@@ -232,22 +232,18 @@ mod tests {
         ];
         for (f, a, code, field) in cases {
             with(|s| { s.args = a.to_vec(); s.rejected_args = false; });
-            assert_eq!(rm_fluidfittings_wasm_call(f), code);
-            assert_eq!(rm_fluidfittings_wasm_call_f32(f), code);
+            status(f, code, field);
+        }
+    }
+    fn status(f: u32, code: i32, field: &str) {
+        for invoke in [rm_fluidfittings_wasm_call, rm_fluidfittings_wasm_call_f32] {
+            with(|s| s.result = vec![42.0]);
+            assert_eq!(invoke(f), code);
             assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
             let d = with(|s| s.detail);
             assert_eq!(d.code, code);
             let bytes = d.field.map(|c| c.to_ne_bytes()[0]);
-            let name = CStr::from_bytes_until_nul(&bytes).unwrap();
-            assert_eq!(name.to_str().unwrap(), field);
-        }
-    }
-    fn bad_call(f: u32) {
-        for call in [rm_fluidfittings_wasm_call, rm_fluidfittings_wasm_call_f32] {
-            with(|s| s.result = vec![42.0]);
-            assert_eq!(call(f), 100);
-            assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
-            with(|s| assert_eq!(s.detail.code, 100));
+            assert_eq!(CStr::from_bytes_until_nul(&bytes).unwrap().to_str().unwrap(), field);
         }
     }
     #[test]
@@ -257,12 +253,12 @@ mod tests {
             for n in [count.saturating_sub(1), count + 1] {
                 if n == count { continue; }
                 with(|s| s.args = vec![1.0; n]);
-                bad_call(u32::try_from(f).unwrap());
+                status(u32::try_from(f).unwrap(), 100, "");
             }
         }
-        for f in [38, u32::MAX] { bad_call(f); }
+        for f in [38, u32::MAX] { status(f, 100, ""); }
         with(|s| s.args = vec![1.0; MAX_VALUES + 1]);
-        bad_call(10);
+        status(10, 100, "");
     }
     #[test]
     fn oversized_args_cannot_reuse_a_previous_call() {
@@ -271,9 +267,8 @@ mod tests {
         assert_eq!(rm_fluidfittings_wasm_result_len(), 1);
         assert_eq!(rm_fluidfittings_wasm_args(16_777_217), 0);
         assert_eq!(rm_fluidfittings_wasm_result_len(), 0);
-        assert_eq!(rm_fluidfittings_wasm_call(10), 100);
-        assert_eq!(rm_fluidfittings_wasm_call_f32(11), 100);
-        with(|s| assert_eq!(s.detail.code, 100));
+        status(10, 100, "");
+        status(11, 100, "");
         rm_fluidfittings_wasm_args(0);
         assert_eq!(rm_fluidfittings_wasm_call(11), 0);
         with(|s| assert_eq!(s.detail, ZERO_DETAIL));
