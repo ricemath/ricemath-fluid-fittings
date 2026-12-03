@@ -79,6 +79,7 @@ def test_error_case_per_module(module: str) -> None:
     assert error.position == ((status >> 8) - 1 if status >= 256 else None)
     native = getattr(_native.LIB, "rm_fluidfittings_" + name)
     detail, out = _native.Detail(), ct.c_double()
-    raw = [int(v) if t is ct.c_int32 else v for v, t in zip(values(row[4]), native.argtypes)]
+    pairs = zip(values(row[4]), native.argtypes, strict=False)
+    raw = [int(v) if t is ct.c_int32 else v for v, t in pairs]
     assert native(*raw, ct.byref(out), ct.byref(detail)) == status
     assert error.reason == detail.reason.decode()

@@ -44,7 +44,9 @@ def test_core_bits_and_faults(row: list[str]) -> None:
         )
         native = getattr(_native.LIB, "rm_fluidfittings_" + name)
         detail, out = _native.Detail(), native.argtypes[-2]._type_()
-        raw = [int(v) if t is ct.c_int32 else v for v, t in zip(values, native.argtypes)]
+        raw = [
+            int(v) if t is ct.c_int32 else v for v, t in zip(values, native.argtypes, strict=False)
+        ]
         assert native(*raw, ct.byref(out), ct.byref(detail)) == fault.status
         assert fault.reason == detail.reason.decode()
         assert isinstance(fault, ff.InvalidInputError if fault.kind == 1 else ff.NoValueError)
