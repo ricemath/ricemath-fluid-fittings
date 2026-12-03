@@ -19,9 +19,7 @@ is( [ sort @Math::RiceMath::FluidFittings::EXPORT_OK ],
     [ sort map { ( $_, "${_}_f32" ) } @names ],
     'exact public function set'
 );
-open my $pod, '<', "$FindBin::Bin/../lib/Math/RiceMath/FluidFittings.pm" or croak $!;
-my $text = do { local $/ = undef; <$pod> };
-close $pod or croak $!;
+my $text = do { local ( @ARGV, $/ ) = "$FindBin::Bin/../lib/Math/RiceMath/FluidFittings.pm"; <> };
 
 for my $name (@Math::RiceMath::FluidFittings::EXPORT_OK) {
     like( $text, qr/^=head2 [^\n]* \b\Q$name\E\b/xm, "$name has POD" );
@@ -37,9 +35,7 @@ for my $name (@Math::RiceMath::FluidFittings::EXPORT_OK) {
 
 # Rust bits come from one run of wasm/examples/fixture_results.rs by the gate.
 # Its native calls dispatch directly to the Rust core, independently of this binding.
-open my $rows, '<', $ENV{RICEMATH_FLUID_FITTINGS_RESULTS} or croak "native results: $!";
-my @rows = <$rows>;
-close $rows or croak $!;
+my @rows = do { local @ARGV = $ENV{RICEMATH_FLUID_FITTINGS_RESULTS} // croak 'no results'; <> };
 my %seen;
 for my $line (@rows) {
     chomp $line;
