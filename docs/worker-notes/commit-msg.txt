@@ -1,0 +1,3 @@
+FFIT-PERL-2: load FFI::Platypus at first call so perl -c passes without it
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
