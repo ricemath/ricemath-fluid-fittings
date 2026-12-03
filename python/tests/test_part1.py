@@ -59,12 +59,18 @@ def test_surface_and_version() -> None:
     tree = ast.parse((ROOT / "python/ricemath_fluid_fittings/__init__.pyi").read_text())
     definitions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     names = {node.name for node in tree.body if isinstance(node, ast.ClassDef)} | definitions.keys()
-    names |= {node.target.id for node in tree.body if isinstance(node, ast.AnnAssign)}
+    names |= {node.target.id for node in tree.body if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)}
     assert set(ff.__all__) <= names
     for name, node in definitions.items():
         expected = [a.arg for a in node.args.args]
-        assert list(inspect.signature(getattr(ff, name)).parameters) == expected
+        function = getattr(ff, name)
+        assert list(inspect.signature(function).parameters) == expected
+        assert function.__name__ == function.__qualname__ == name
+        assert function.__doc__ == f"Call {name}({', '.join(expected)}); SI units, angles in degrees."
+        assert function.__signature__ == inspect.signature(function)
+        assert function.__annotations__ == {**dict.fromkeys(expected, float), "return": float}
     version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
+    assert version is not None
     assert ff.__version__ == version[1]
     assert len(definitions) == 38
     for name, node in definitions.items():
@@ -87,3 +93,11 @@ def test_missing_library(tmp_path: Path) -> None:
     assert "LibraryNotFoundError" in run.stderr
     assert missing in run.stderr
     assert str(ROOT / "target/release") in run.stderr
+
+
+def test_native_prototypes() -> None:
+    """Given the loaded library, then each export has its declared C ABI types."""
+    for name, result, args in _native.PROTOTYPES:
+        function = getattr(_native.LIB, name)
+        assert function.restype is result
+        assert function.argtypes == args
