@@ -161,6 +161,12 @@ int32_t rm_fluidfittings_diffuser_pipe_reducer_f32(float d1, float d2, float l, 
 /* entrance: K of entrance beveled orifice; dimensionless K. */
 int32_t rm_fluidfittings_entrance_beveled_orifice(double d, double d_o, double l, double angle, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_entrance_beveled_orifice_f32(float d, float d_o, float l, float angle, float *out, rm_fluidfittings_error_detail *detail);
+/* orifice: Discharge coefficient of a quarter-circle orifice; dimensionless C. */
+int32_t rm_fluidfittings_orifice_quarter_circle_coefficient(double d, double d_o, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_orifice_quarter_circle_coefficient_f32(float d, float d_o, float *out, rm_fluidfittings_error_detail *detail);
+/* orifice: Discharge coefficient of an orifice plate from its loss coefficient; dimensionless C. */
+int32_t rm_fluidfittings_orifice_coefficient_from_loss(double d, double d_o, double k, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_orifice_coefficient_from_loss_f32(float d, float d_o, float k, float *out, rm_fluidfittings_error_detail *detail);
 /* Fixed functions: The kind of a status code (`code & 255`). */
 int32_t rm_fluidfittings_error_kind(int32_t code);
 /* Fixed functions: The name of the kind of a status code, as a static C string. */

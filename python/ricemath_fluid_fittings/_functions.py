@@ -27,7 +27,37 @@ PUBLIC = [
     "entrance_beveled_orifice",
     "entrance_distance",
     "exit_normal",
+    "expansion_sudden",
+    "isa_1932_nozzle_coefficient",
+    "long_radius_nozzle_coefficient",
+    "venturi_nozzle_coefficient",
+    "nozzle_expansibility",
+    "orifice_coefficient",
+    "orifice_expansibility",
+    "orifice_pressure_loss",
+    "orifice_loss_coefficient",
+    "orifice_quarter_circle_coefficient",
+    "orifice_coefficient_from_loss",
+    "mass_flow",
+    "differential_pressure",
+    "cv_to_kv",
+    "kv_to_cv",
+    "k_to_kv",
+    "kv_to_k",
+    "k_to_cv",
+    "cv_to_k",
 ]
+
+# Exports that the loader table does not list: declared here with the same rules.
+EXTRA = {
+    "orifice_quarter_circle_coefficient": "d d_o",
+    "orifice_coefficient_from_loss": "d d_o k",
+}
+for _name, _args in EXTRA.items():
+    for _suffix, _scalar in (("", ct.c_double), ("_f32", ct.c_float)):
+        _native = getattr(LIB, "rm_fluidfittings_" + _name + _suffix)
+        _native.restype = ct.c_int32
+        _native.argtypes = [*([_scalar] * len(_args.split())), ct.POINTER(_scalar), ct.POINTER(Detail)]
 
 
 def make(name: str, parameters: str) -> Callable[..., float]:
@@ -52,7 +82,7 @@ def make(name: str, parameters: str) -> Callable[..., float]:
 
 
 EXPORTS = {
-    name + suffix: make(name + suffix, FUNCTIONS[name])
+    name + suffix: make(name + suffix, FUNCTIONS[name] if name in FUNCTIONS else EXTRA[name])
     for name in PUBLIC
     for suffix in ("", "_f32")
 }
