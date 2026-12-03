@@ -25,11 +25,10 @@ my %integer_positions = (
     differential_pressure => [0],
 );
 my %functions = map {
-    my $name = $_;
-    $name => {
-        f64      => Math::RiceMath::FluidFittings->can($name),
-        f32      => Math::RiceMath::FluidFittings->can("${name}_f32"),
-        integers => $integer_positions{$name} // [],
+    $_ => {
+        f64      => Math::RiceMath::FluidFittings->can($_),
+        f32      => Math::RiceMath::FluidFittings->can("${_}_f32"),
+        integers => $integer_positions{$_} // [],
     }
 } @names;
 
@@ -90,9 +89,11 @@ sub read_rows {
     close $fh or croak "RICEMATH_FLUID_FITTINGS_RESULTS ($path): $!";
     chomp @lines;
     my $end = pop @lines // q{};
-    croak "Missing END <count>: $end" if $end !~ /\AEND (\d+)\z/xms;
-    my $declared = 0 + $1;
-    return ( [ map { decode_line($_) } @lines ], $declared );
+    if ( $end =~ /\AEND (\d+)\z/xms ) {
+        my $declared = 0 + $1;
+        return ( [ map { decode_line($_) } @lines ], $declared );
+    }
+    croak "Missing END <count>: $end";
 }
 
 sub compare_call {
