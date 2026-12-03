@@ -5,8 +5,7 @@
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_fluid_fittings::{
-    Error, Float, basis, bend, contraction, diffuser, entrance, expansion, flow, nozzle, orifice,
-    valve,
+    Error, Float, basis, bend, contraction, diffuser, entrance, expansion, flow, nozzle, orifice, valve,
 };
 use ricemath_fluid_fittings_capi::{self as capi, RmFluidfittingsErrorDetail as Detail};
 
@@ -215,70 +214,33 @@ pub extern "C" fn rm_fluidfittings_wasm_args(count: u32) -> u32 {
     })
 }
 
-/// Calls function number `function` with the argument list as `f64`; returns the status.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidfittings_wasm_call(function: u32) -> i32 {
-    execute::<f64>(function)
-}
-
-/// Like `rm_fluidfittings_wasm_call`, with each argument rounded to `f32` and the core in `f32`.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidfittings_wasm_call_f32(function: u32) -> i32 {
-    execute::<f32>(function)
-}
-
-/// Address of the result list of the last call (`f64` values).
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidfittings_wasm_result_ptr() -> u32 {
-    with(|s| addr(s.result.as_ptr()))
-}
-
-/// Number of values in the result list of the last call (0 after an error).
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidfittings_wasm_result_len() -> u32 {
-    with(|s| u32::try_from(s.result.len()).unwrap_or(0))
-}
-
-/// Address of the detail record of the last call (the C library struct `RmFluidfittingsErrorDetail`).
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidfittings_wasm_error_ptr() -> u32 {
-    with(|s| addr(&raw const s.detail))
-}
-
-/// Number of functions.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidfittings_wasm_function_count() -> u32 {
-    u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0)
-}
-
-/// Address of the zero-ended name of a function (0 for an unknown number).
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidfittings_wasm_function_name(function: u32) -> u32 {
-    let i = usize::try_from(function).unwrap_or(usize::MAX);
-    FUNCTION_NAMES.get(i).map_or(0, |n| addr(n.as_ptr()))
-}
-
-/// Address of the zero-ended name of the kind of a status (`status & 255`): `ok`,
-/// `invalid_input`, `no_value`, `no_convergence`, `bad_call` or `unknown_error`.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidfittings_wasm_status_name(status: i32) -> u32 {
-    let name = match status & 255 {
-        0 => c"ok",
-        1 => c"invalid_input",
-        2 => c"no_value",
-        3 => c"no_convergence",
-        RM_FLUIDFITTINGS_WASM_BAD_CALL => c"bad_call",
-        _ => c"unknown_error",
+// SAFETY: these names are unique ABI exports and use only C-compatible scalar types.
+macro_rules! export {
+    ($name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $doc:literal, $body:block) => {
+        #[doc = $doc]
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name($($arg: $ty),*) -> $ret $body
     };
-    addr(name.as_ptr())
 }
 
-/// Address of the zero-ended version text.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidfittings_wasm_version() -> u32 {
-    static VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), "\0");
-    addr(VERSION.as_ptr())
-}
+#[rustfmt::skip]
+export!(rm_fluidfittings_wasm_call(function: u32) -> i32, "Calls function number `function` with the argument list as `f64`; returns the status.", { execute::<f64>(function) });
+#[rustfmt::skip]
+export!(rm_fluidfittings_wasm_call_f32(function: u32) -> i32, "Like `rm_fluidfittings_wasm_call`, with each argument rounded to `f32` and the core in `f32`.", { execute::<f32>(function) });
+#[rustfmt::skip]
+export!(rm_fluidfittings_wasm_result_ptr() -> u32, "Address of the result list of the last call (`f64` values).", { with(|s| addr(s.result.as_ptr())) });
+#[rustfmt::skip]
+export!(rm_fluidfittings_wasm_result_len() -> u32, "Number of values in the result list of the last call (0 after an error).", { with(|s| u32::try_from(s.result.len()).unwrap_or(0)) });
+#[rustfmt::skip]
+export!(rm_fluidfittings_wasm_error_ptr() -> u32, "Address of the detail record of the last call (the C library struct `RmFluidfittingsErrorDetail`).", { with(|s| addr(&raw const s.detail)) });
+#[rustfmt::skip]
+export!(rm_fluidfittings_wasm_function_count() -> u32, "Number of functions.", { u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0) });
+#[rustfmt::skip]
+export!(rm_fluidfittings_wasm_function_name(function: u32) -> u32, "Address of the zero-ended name of a function (0 for an unknown number).", { let i = usize::try_from(function).unwrap_or(usize::MAX); FUNCTION_NAMES.get(i).map_or(0, |n| addr(n.as_ptr())) });
+#[rustfmt::skip]
+export!(rm_fluidfittings_wasm_status_name(status: i32) -> u32, "Address of the zero-ended name of the kind of a status (`status & 255`): `ok`, `invalid_input`, `no_value`, `no_convergence`, `bad_call` or `unknown_error`.", { let name = match status & 255 { 0 => c"ok", 1 => c"invalid_input", 2 => c"no_value", 3 => c"no_convergence", RM_FLUIDFITTINGS_WASM_BAD_CALL => c"bad_call", _ => c"unknown_error", }; addr(name.as_ptr()) });
+#[rustfmt::skip]
+export!(rm_fluidfittings_wasm_version() -> u32, "Address of the zero-ended version text.", { static VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), "\0"); addr(VERSION.as_ptr()) });
 
 #[cfg(test)]
 #[rustfmt::skip]
