@@ -13,3 +13,5 @@ Confirmed an unset RICEMATH_FLUID_FITTINGS_RESULTS fails and names the variable.
 Corrected the END parser to preserve its literal space under extended regex mode; the gate is running.
 Replay-only prove passed all 22 checks in 0.79 seconds; 6176 rows had equal status, bits, and field.
 The full gate passed workspace Rust tests and is now checking no_std and remaining bindings.
+Scope check against the dependency head shows only the three authorized Perl files plus the required worker note.
+Rust workspace, no_std host, microcontroller build, and C smoke checks passed; the gate continues through other bindings.
