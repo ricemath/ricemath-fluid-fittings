@@ -121,3 +121,24 @@ sub compare_call {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Replay - native fixture replay helpers for the Perl tests
+
+=head1 DESCRIPTION
+
+C<read_rows> loads the file named by C<RICEMATH_FLUID_FITTINGS_RESULTS>,
+validates its R records and END trailer, and returns rows and the declared
+count. C<decode_line> validates one R record. C<function_names> returns the
+native function-number order.
+
+C<compare_call> invokes the public Perl function and returns a diagnostic
+when its status, result bits, or detail field differ from the native row.
+C<from_bits> and C<to_bits> convert f64 bit strings; C<from_f32_bits> and
+C<to_f32_bits> convert f32 bit strings. Native f32 results are widened to
+f64 before comparison, as in the Rust replay producer.
+
+=cut
