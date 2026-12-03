@@ -15,6 +15,7 @@ sub throw {
     my %error = (status => $status, kind => $kind, kind_name => $kinds[$kind] // 'unknown',
         position => $status >= 256 ? int($status / 256) - 1 : undef,
         field => $detail->field, reason => $detail->reason);
+    $error{$_} =~ s/\x00.*\z//xms for qw(field reason);
     for my $i (0 .. $#numbers) {
         my $name = $numbers[$i];
         $error{$name} = $detail->set & (1 << $i) ? $detail->$name : undef;

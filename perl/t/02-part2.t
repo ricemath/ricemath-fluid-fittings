@@ -57,7 +57,7 @@ for my $case (
         isa_ok($error, ['Math::RiceMath::FluidFittings::Error::InvalidInput']);
         is([$error->status, $error->kind, $error->kind_name, $error->position, $error->field],
             [257, 1, 'invalid_input', 0, $field], "$name detail fields");
-        like($error->reason, qr/must be finite/xms, 'C reason');
+        like($error->reason, qr/must \s be \s finite/xms, 'C reason');
         like("$error", qr/\Q$field\E/xms, 'message includes field');
         is($error->expected, undef, 'unset number is absent');
     }
