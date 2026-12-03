@@ -30,3 +30,4 @@ Helper POD and Perl critic checks pass; final warmed-cache gate rerun has reache
 Final gate blocker: pre-existing perltidy differences in protected perl/t/03-part3.t; no authorized change can fix that file.
 Recorded NEEDS_OWNER.json with prerequisite correction options; the task plan and protected file remain unchanged.
 Implementation complete: 6176 replay rows, all 38 functions in both precisions, missing-variable failure, and comparison mutation checks.
+Stopped with replay code complete and owner question recorded; full gate cannot reach GATE GREEN until protected part 3 formatting is corrected.
