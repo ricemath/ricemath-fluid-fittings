@@ -47,6 +47,14 @@ Meter codes: `RM_FLUIDFITTINGS_METER_ORIFICE_CORNER` 0, `_ORIFICE_FLANGE` 1, `_O
 
 ## Functions
 
+Additional fitting exports (each also has an `_f32` form):
+
+- `rm_fluidfittings_contraction_beveled(d1, d2, l, angle, out, detail)`: dimensionless K.
+- `rm_fluidfittings_diffuser_curved(d1, d2, l, out, detail)`: dimensionless K.
+- `rm_fluidfittings_diffuser_pipe_reducer(d1, d2, l, fd1, fd2, out, detail)`: dimensionless K.
+- `rm_fluidfittings_entrance_beveled_orifice(d, d_o, l, angle, out, detail)`: dimensionless K.
+
+
 Units: meter lengths m (loss-coefficient lengths: any one common unit); angles degrees; pressures Pa;
 density kg/m^3; viscosity Pa s; flow kg/s; Kv m^3/h; Cv US gal/min. Every function also has an `_f32` form.
 

@@ -149,6 +149,18 @@ int32_t rm_fluidfittings_mass_flow_f32(int32_t meter, float d, float d_o, float 
 /* flow: Pressure difference of a meter from the mass flow; Pa. `meter` is 0 to 5 (`RM_FLUIDFITTINGS_METER_*`). */
 int32_t rm_fluidfittings_differential_pressure(int32_t meter, double d, double d_o, double qm, double rho, double mu, double epsilon, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_differential_pressure_f32(int32_t meter, float d, float d_o, float qm, float rho, float mu, float epsilon, float *out, rm_fluidfittings_error_detail *detail);
+/* contraction: K of contraction beveled; dimensionless K. */
+int32_t rm_fluidfittings_contraction_beveled(double d1, double d2, double l, double angle, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_contraction_beveled_f32(float d1, float d2, float l, float angle, float *out, rm_fluidfittings_error_detail *detail);
+/* diffuser: K of diffuser curved; dimensionless K. */
+int32_t rm_fluidfittings_diffuser_curved(double d1, double d2, double l, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_diffuser_curved_f32(float d1, float d2, float l, float *out, rm_fluidfittings_error_detail *detail);
+/* diffuser: K of diffuser pipe reducer; dimensionless K. */
+int32_t rm_fluidfittings_diffuser_pipe_reducer(double d1, double d2, double l, double fd1, double fd2, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_diffuser_pipe_reducer_f32(float d1, float d2, float l, float fd1, float fd2, float *out, rm_fluidfittings_error_detail *detail);
+/* entrance: K of entrance beveled orifice; dimensionless K. */
+int32_t rm_fluidfittings_entrance_beveled_orifice(double d, double d_o, double l, double angle, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_entrance_beveled_orifice_f32(float d, float d_o, float l, float angle, float *out, rm_fluidfittings_error_detail *detail);
 /* Fixed functions: The kind of a status code (`code & 255`). */
 int32_t rm_fluidfittings_error_kind(int32_t code);
 /* Fixed functions: The name of the kind of a status code, as a static C string. */

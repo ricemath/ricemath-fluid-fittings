@@ -407,6 +407,15 @@ meter!("Mass flow of a meter from the pressure difference; kg/s. `meter` is 0 to
 #[rustfmt::skip]
 meter!("Pressure difference of a meter from the mass flow; Pa. `meter` is 0 to 5 (`RM_FLUIDFITTINGS_METER_*`).", rm_fluidfittings_differential_pressure, rm_fluidfittings_differential_pressure_f32, ricemath_fluid_fittings::flow::differential_pressure, meter, d, d_o, qm, rho, mu, epsilon);
 
+#[rustfmt::skip]
+f4!("K of contraction beveled; dimensionless K.", rm_fluidfittings_contraction_beveled, rm_fluidfittings_contraction_beveled_f32, ricemath_fluid_fittings::contraction::contraction_beveled, d1, d2, l, angle);
+#[rustfmt::skip]
+f3!("K of diffuser curved; dimensionless K.", rm_fluidfittings_diffuser_curved, rm_fluidfittings_diffuser_curved_f32, ricemath_fluid_fittings::diffuser::diffuser_curved, d1, d2, l);
+#[rustfmt::skip]
+f5!("K of diffuser pipe reducer; dimensionless K.", rm_fluidfittings_diffuser_pipe_reducer, rm_fluidfittings_diffuser_pipe_reducer_f32, ricemath_fluid_fittings::diffuser::diffuser_pipe_reducer, d1, d2, l, fd1, fd2);
+#[rustfmt::skip]
+f4!("K of entrance beveled orifice; dimensionless K.", rm_fluidfittings_entrance_beveled_orifice, rm_fluidfittings_entrance_beveled_orifice_f32, ricemath_fluid_fittings::entrance::entrance_beveled_orifice, d, d_o, l, angle);
+
 /// The kind of a status code (`code & 255`).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_fluidfittings_error_kind(code: i32) -> i32 {

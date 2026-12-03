@@ -11,7 +11,6 @@ import sys
 from pathlib import Path
 
 import pytest
-
 import ricemath_fluid_fittings as ff
 from ricemath_fluid_fittings import _native
 
@@ -30,14 +29,17 @@ def test_core_bits_and_faults(row: list[str]) -> None:
     """Given Rust hex bits, when called through ctypes, then results and faults match."""
     _, kind, number, _, args, result, status, field = row
     name = NAMES[int(number)] + ("_f32" if kind == "f32" else "")
-    values = [] if args == "-" else [struct.unpack(">d", bytes.fromhex(v))[0] for v in args.split(",")]
+    values = (
+        [] if args == "-" else [struct.unpack(">d", bytes.fromhex(v))[0] for v in args.split(",")]
+    )
     function = getattr(ff, name)
     if int(status):
         with pytest.raises(ff.FluidFittingsError) as caught:
             function(*values)
         fault = caught.value
         assert (fault.status, fault.name, fault.position) == (
-            int(status), "" if field == "-" else field,
+            int(status),
+            "" if field == "-" else field,
             (int(status) >> 8) - 1 if int(status) >= 256 else None,
         )
         native = getattr(_native.LIB, "rm_fluidfittings_" + name)
@@ -60,11 +62,19 @@ def test_surface_and_version() -> None:
     names |= {node.target.id for node in tree.body if isinstance(node, ast.AnnAssign)}
     assert set(ff.__all__) <= names
     for name, node in definitions.items():
-        assert list(inspect.signature(getattr(ff, name)).parameters) == [a.arg for a in node.args.args]
-    assert ff.__version__ == re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.M)[1]
+        assert list(inspect.signature(getattr(ff, name)).parameters) == [
+            a.arg for a in node.args.args
+        ]
+    assert (
+        ff.__version__
+        == re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)[1]
+    )
     assert len(definitions) == 38
     for name in definitions:
-        assert sum(row[6] == "0" for row in CASES if NAMES[int(row[2])] == name.removesuffix("_f32")) >= 2
+        assert (
+            sum(row[6] == "0" for row in CASES if NAMES[int(row[2])] == name.removesuffix("_f32"))
+            >= 2
+        )
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -73,7 +83,9 @@ def test_missing_library(tmp_path: Path) -> None:
     run = subprocess.run(
         [sys.executable, "-c", "import ricemath_fluid_fittings"],
         env={**os.environ, "RICEMATH_FLUID_FITTINGS_LIB": missing},
-        capture_output=True, text=True, check=False,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert run.returncode != 0
     assert "LibraryNotFoundError" in run.stderr
