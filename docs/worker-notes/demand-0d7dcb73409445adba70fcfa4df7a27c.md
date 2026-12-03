@@ -11,3 +11,5 @@ Running the full Perl suite with the gate environment, then the project gate.
 Focused prove passed: 6176 replayed rows, zero differences, 648 assertions across four files, 1.61 seconds.
 Confirmed an unset RICEMATH_FLUID_FITTINGS_RESULTS fails and names the variable.
 Corrected the END parser to preserve its literal space under extended regex mode; the gate is running.
+Replay-only prove passed all 22 checks in 0.79 seconds; 6176 rows had equal status, bits, and field.
+The full gate passed workspace Rust tests and is now checking no_std and remaining bindings.
