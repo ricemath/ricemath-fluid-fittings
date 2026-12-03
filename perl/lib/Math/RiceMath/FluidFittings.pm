@@ -34,6 +34,33 @@ my @functions = (
     [ 'exit_normal',       'rm_fluidfittings_exit_normal',       [qw()] ],
 );
 
+# The symbol of each function is its name with the prefix rm_fluidfittings_.
+my %part3 = (
+    expansion_sudden                   => [qw(d1 d2)],
+    isa_1932_nozzle_coefficient        => [qw(d d_o re_d)],
+    long_radius_nozzle_coefficient     => [qw(d d_o re_d)],
+    venturi_nozzle_coefficient         => [qw(d d_o)],
+    nozzle_expansibility               => [qw(d d_o p1 p2 kappa)],
+    orifice_coefficient                => [qw(d d_o re_d taps)],
+    orifice_expansibility              => [qw(d d_o p1 p2 kappa)],
+    orifice_pressure_loss              => [qw(d d_o c dp)],
+    orifice_loss_coefficient           => [qw(d d_o c)],
+    orifice_quarter_circle_coefficient => [qw(d d_o)],
+    orifice_coefficient_from_loss      => [qw(d d_o k)],
+    mass_flow                          => [qw(meter d d_o dp rho mu epsilon)],
+    differential_pressure              => [qw(meter d d_o qm rho mu epsilon)],
+    cv_to_kv                           => [qw(cv)],
+    kv_to_cv                           => [qw(kv)],
+    k_to_kv                            => [qw(k d)],
+    kv_to_k                            => [qw(kv d)],
+    k_to_cv                            => [qw(k d)],
+    cv_to_k                            => [qw(cv d)],
+);
+
+for my $base ( sort keys %part3 ) {
+    push @functions, [ $base, "rm_fluidfittings_$base", $part3{$base} ];
+}
+
 for my $row (@functions) {
     my ( $base, $symbol, $args ) = @{$row};
     for my $suffix ( q{}, '_f32' ) {
@@ -155,6 +182,84 @@ Returns dimensionless K for the entrance distance correlation.
 =head2 exit_normal() / exit_normal_f32()
 
 Returns normal exit K.
+
+=head2 expansion_sudden(d1, d2) / expansion_sudden_f32(d1, d2)
+
+Returns dimensionless K of a sudden expansion.
+
+=head2 isa_1932_nozzle_coefficient(d, d_o, re_d) / isa_1932_nozzle_coefficient_f32(d, d_o, re_d)
+
+Returns the discharge coefficient C of an ISA 1932 nozzle.
+
+=head2 long_radius_nozzle_coefficient(d, d_o, re_d) / long_radius_nozzle_coefficient_f32(d, d_o, re_d)
+
+Returns the discharge coefficient C of a long radius nozzle.
+
+=head2 venturi_nozzle_coefficient(d, d_o) / venturi_nozzle_coefficient_f32(d, d_o)
+
+Returns the discharge coefficient C of a venturi nozzle.
+
+=head2 nozzle_expansibility(d, d_o, p1, p2, kappa) / nozzle_expansibility_f32(d, d_o, p1, p2, kappa)
+
+Returns the expansibility epsilon of a nozzle.
+
+=head2 orifice_coefficient(d, d_o, re_d, taps) / orifice_coefficient_f32(d, d_o, re_d, taps)
+
+Returns the discharge coefficient C of an orifice plate. C<taps> is 0 (corner),
+1 (flange) or 2 (D and D/2).
+
+=head2 orifice_expansibility(d, d_o, p1, p2, kappa) / orifice_expansibility_f32(d, d_o, p1, p2, kappa)
+
+Returns the expansibility epsilon of an orifice plate.
+
+=head2 orifice_pressure_loss(d, d_o, c, dp) / orifice_pressure_loss_f32(d, d_o, c, dp)
+
+Returns the permanent pressure loss of an orifice plate in Pa.
+
+=head2 orifice_loss_coefficient(d, d_o, c) / orifice_loss_coefficient_f32(d, d_o, c)
+
+Returns the dimensionless loss coefficient K of an orifice plate.
+
+=head2 orifice_quarter_circle_coefficient(d, d_o) / orifice_quarter_circle_coefficient_f32(d, d_o)
+
+Returns the discharge coefficient C of a quarter-circle orifice.
+
+=head2 orifice_coefficient_from_loss(d, d_o, k) / orifice_coefficient_from_loss_f32(d, d_o, k)
+
+Returns the discharge coefficient C of an orifice plate from its loss coefficient K.
+
+=head2 mass_flow(meter, d, d_o, dp, rho, mu, epsilon) / mass_flow_f32(meter, d, d_o, dp, rho, mu, epsilon)
+
+Returns mass flow for a meter code: 0..2 orifice (corner, flange, D and D/2
+taps), 3 ISA 1932 nozzle, 4 long radius nozzle, 5 venturi nozzle.
+
+=head2 differential_pressure(meter, d, d_o, qm, rho, mu, epsilon) / differential_pressure_f32(meter, d, d_o, qm, rho, mu, epsilon)
+
+Returns the differential pressure in Pa for a mass flow and a meter code.
+
+=head2 cv_to_kv(cv) / cv_to_kv_f32(cv)
+
+Converts a Cv flow factor to Kv.
+
+=head2 kv_to_cv(kv) / kv_to_cv_f32(kv)
+
+Converts a Kv flow factor to Cv.
+
+=head2 k_to_kv(k, d) / k_to_kv_f32(k, d)
+
+Converts K on diameter d to Kv.
+
+=head2 kv_to_k(kv, d) / kv_to_k_f32(kv, d)
+
+Converts Kv to K on diameter d.
+
+=head2 k_to_cv(k, d) / k_to_cv_f32(k, d)
+
+Converts K on diameter d to Cv.
+
+=head2 cv_to_k(cv, d) / cv_to_k_f32(cv, d)
+
+Converts Cv to K on diameter d.
 
 =head1 ERRORS
 
