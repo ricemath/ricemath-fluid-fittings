@@ -105,8 +105,7 @@ static void test_udfs(HMODULE module) {
     }
 }
 /* Compile the replay implementation in the gate's harness translation unit. */
-#define REPLAY_IMPLEMENTATION "replay.c"
-#include REPLAY_IMPLEMENTATION
+#include <../tests/replay.c>
 
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
