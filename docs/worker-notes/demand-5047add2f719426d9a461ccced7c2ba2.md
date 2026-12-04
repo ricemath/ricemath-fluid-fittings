@@ -11,3 +11,4 @@ The no_std library build passed, but the direct test link script assumed the usu
 The gate passed formatting, lint checks and all workspace tests, including the strengthened version assertion and both new caller tests. It is proceeding through no_std and language binding checks; the new caller tests report 0.00 seconds.
 The gate also passed core no_std tests, documentation, microcontroller builds and the C smoke test (100 checks). Go lint checks are running next; no production change was required.
 The gate stopped on staticcheck's read-only external cache. I am rerunning the unchanged gate with XDG_CACHE_HOME under target; the corrected direct link checks use the actual Cargo artifact layout.
+The direct no_std caller tests both pass in 0.00 seconds. Redirecting the cache fixed the environment failure: staticcheck and golangci-lint now pass with zero issues, and the gate is running Go race tests.
