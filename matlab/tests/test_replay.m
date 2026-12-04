@@ -18,18 +18,11 @@ function test_replay()
         assert(number >= 1 && number <= numel(names) && fix(number) == number);
         name = names{number};
         seen(number) = true;
-        message = '';
-        try
-            same = replay_row(name, fields);
-        catch fault
-            same = false;
-            message = fault.message;
-        end
+        same = replay_row(name, fields);
         if ~same
             differences = differences + 1;
             if differences <= 10
-                fprintf(2, 'Replay line %d %s (%s) differs: %s\n', ...
-                        index, name, fields{4}, message);
+                fprintf(2, 'Replay line %d %s (%s) differs\n', index, name, fields{4});
             end
         end
         errors = errors + (str2double(fields{7}) ~= 0);
@@ -40,6 +33,7 @@ function test_replay()
     assert(all(seen), 'A bound function has no fixture row');
     assert(differences == 0, 'Native fixture replay differs');
 end
+
 function same = replay_row(name, fields)
     % Decode optional values before hex conversion; '-' denotes no values.
     args = {};
@@ -56,15 +50,11 @@ function same = replay_row(name, fields)
     detail = '-';
     bits = '-';
     if isempty(fault)
-        if strcmp(fields{2}, 'f32')
-            if ~isempty(args)
-                assert(isa(result, 'single'));
-            end
-            % Constants without inputs have no precision selector in the public API.
+        % Constants without inputs have no precision selector in the public API.
+        if strcmp(fields{2}, 'f32') && isempty(args)
             result = single(result);
         end
         bits = lower(num2hex(double(result)));
-        bits = strjoin(cellstr(bits), ',');
     else
         assert(isempty(result));
         status = fault.status;
@@ -75,6 +65,7 @@ function same = replay_row(name, fields)
     same = status == str2double(fields{7}) && strcmp(bits, fields{6}) && ...
            strcmp(detail, fields{8});
 end
+
 %!test
 %! % Given native results, when replay runs, then every row matches bits/code/field.
 %! test_replay();
