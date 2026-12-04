@@ -35,7 +35,7 @@ export function fixtures(): Map<string, string[]> {
       ).split("\n")) {
         if (!line || line.startsWith("#")) continue;
         index += 1;
-        rows.set(`${file.slice(file.lastIndexOf("/") + 1)}:${index}`, line.split("\t"));
+        rows.set(`${file.slice(file.lastIndexOf("/") + 1)}:${String(index)}`, line.split("\t"));
       }
     }
   }
@@ -47,7 +47,7 @@ export function results(): string[][] {
   assert.ok(path, "RICEMATH_FLUID_FITTINGS_RESULTS must name the native results file");
   const lines = readFileSync(path, "utf8").trim().split("\n");
   const end = lines.pop();
-  assert.equal(end, `END ${lines.length}`, "native replay must be complete");
+  assert.equal(end, `END ${String(lines.length)}`, "native replay must be complete");
   const rows = lines.map((line): string[] => line.split("\t"));
   for (const row of rows) {
     assert.equal(row.length, 8);
