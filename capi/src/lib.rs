@@ -496,7 +496,7 @@ mod tests {
         }
         let mut empty = [];
         copy_text(&mut empty, "é");
-        assert!(empty.is_empty());
+        assert_eq!(empty, []);
         let mut single = [0];
         copy_text(&mut single, "abc");
         assert_eq!(single, [0]);

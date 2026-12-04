@@ -1,4 +1,4 @@
-//! C caller checks for both the std and no_std call paths.
+//! C caller checks for both the std and `no_std` call paths.
 
 use core::ffi::{CStr, c_char};
 use ricemath_fluid_fittings::{Error, valve};
@@ -32,8 +32,7 @@ fn check_detail(detail: &Detail, code: i32, field: &str, reason: &str) {
 
 fn check_text(actual: &[c_char], expected: &str) {
     let bytes: Vec<u8> = actual.iter().map(|c| c.to_ne_bytes()[0]).collect();
-    let text = CStr::from_bytes_until_nul(&bytes).unwrap();
-    assert_eq!(text.to_bytes(), expected.as_bytes());
+    assert_eq!(bytes.get(..expected.len()), Some(expected.as_bytes()));
     assert!(bytes.iter().skip(expected.len()).all(|b| *b == 0));
 }
 
