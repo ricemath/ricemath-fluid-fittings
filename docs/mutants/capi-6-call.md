@@ -51,3 +51,15 @@ rlibs. This avoids host static/shared panic-handler requirements.
   Every MISSED result is classified in the table above. The initial scan
   overlapped correction of a test expectation and reported 43 caught,
   5 unviable and 1 timeout; the clean final scan is authoritative.
+- Full gate: all checks through XLL cross-build and lint pass, including
+  offline locked workspace tests and the embedded no_std static library.
+  The final XLL harness cannot start: Wine reports
+  `wineserver: mkdir /run/user/1000/wine/server-802-1520e59: Read-only file system`.
+  The gate exits 1 without `GATE GREEN`. Retrying with `XDG_RUNTIME_DIR`
+  under `target/`, and invoking the harness with that variable unset and
+  `TMPDIR` under `target/`, both produce the same failure. No gate or
+  production code was changed to bypass the unavailable runtime storage.
+- Gate command: `XDG_RUNTIME_DIR="$PWD/target/capi-6-runtime"
+  XDG_CACHE_HOME="$PWD/target/capi-6-cache" nice -n 10 tools/gate.sh`.
+  Excel add-in generation, manifest and build steps are skipped by the
+  configured gate because their files are absent; executed preceding checks pass.
