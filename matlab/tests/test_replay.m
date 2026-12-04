@@ -28,7 +28,8 @@ function test_replay()
         errors = errors + (str2double(fields{7}) ~= 0);
     end
     count = numel(lines) - 1;
-    fprintf('MATLAB replay: %d rows, %d errors, %d differences\n', count, errors, differences);
+    fprintf('MATLAB replay: %d rows, %d status-coded rows, %d differences\n', ...
+            count, errors, differences);
     assert(count == str2double(ending{1}), 'Replay count differs from END');
     assert(all(seen), 'A bound function has no fixture row');
     assert(differences == 0, 'Native fixture replay differs');
