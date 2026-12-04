@@ -104,8 +104,9 @@ static void test_udfs(HMODULE module) {
     }
 }
 /* Compile the replay implementation in the gate's harness translation unit. */
-// NOLINTNEXTLINE(bugprone-suspicious-include): The fixed gate builds only harness.c; include the replay tests here.
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds only harness.c; include the replay tests here.
+
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds only harness.c; include its document tests here.
 
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
@@ -121,7 +122,7 @@ int main(int argc, char **argv) {
     for (uint64_t i = 0; i < sizeof seen / sizeof seen[0]; ++i) { check(seen[i] == 1); }
     test_coverage(module); test_samples(module); test_replay_edges(module);
     replay(module, argc > 2 ? argv[2] : NULL);
-    test_udfs(module); test_edges(module);
+    test_udfs(module); test_edges(module); test_docs(module);
     reject_registration = 1;
     if (open.raw != NULL) { check(open.call() == 0); check(frees == 2); }
     if (close.raw != NULL) { check(close.call() == 1); }
