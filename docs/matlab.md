@@ -171,7 +171,8 @@ Missing optional tools are reported by the gate as SKIPPED.
 
 ## Example
 
-After adding the checkout paths above, run `matlab/examples/example.m`.
+After adding the checkout paths above, evaluate
+`eval(fileread('matlab/examples/example.m'))` from the checkout root.
 `matlab/tests/test_docs.m` checks the following script and its printed output.
 
 ```matlab
@@ -193,3 +194,11 @@ fprintf('reason=%s\n', fault.reason);
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
+cv_to_kv(10) = 8.64977655442
+expansion_sudden(0.05, 0.1) = 0.5625
+pressure_drop = 1125 Pa
+orifice_coefficient = 0.606873163265
+mass_flow = 0.564363239934 kg/s
+k_to_kv(-1, 0.1): status=257 kind=invalid_input field=k
+reason=must be finite and greater than 0
+```

@@ -1,7 +1,7 @@
 function test_pkg(root, mex_file)
     % Exercise installation in a separate Octave process with a private registry.
     % Copyright (c) 2026 Kevin J. Rice
-    addpath('matlab/pkg');
+    addpath(fullfile(pwd(), 'matlab/pkg'));
     archive = build_pkg(fullfile(root, 'build'), mex_file);
     pkg('prefix', fullfile(root, 'installed'), fullfile(root, 'arch'));
     pkg('local_list', fullfile(root, 'packages'));
@@ -20,7 +20,7 @@ end
 %! mkdir(root);
 %! cleanup = onCleanup(@() rmdir(root, 's'));
 %! mex_file = which('ricemath_fluidfittings_mex');
-%! expression = sprintf('addpath(''matlab/tests''); test_pkg(''%s'', ''%s'');', ...
+%! expression = sprintf('addpath(fullfile(pwd(), ''matlab/tests'')); test_pkg(''%s'', ''%s'');', ...
 %!                      strrep(root, '''', ''''''), strrep(mex_file, '''', ''''''));
 %! quoted = strrep(expression, '''', '''"''"''');
 %! [status, output] = system(['octave --no-gui --norc --quiet --eval ''', quoted, '''']);

@@ -33,7 +33,7 @@ end
 %! script = fileread('matlab/examples/example.m');
 %! document = fileread('docs/matlab.md');
 %! output = evalc(script);
-%! altered = strrep(document, 'cv_to_kv(10) = ', 'cv_to_kv(11) = ');
+%! altered = strrep(document, 'cv_to_kv(10) = 8.', 'cv_to_kv(10) = 9.');
 %! assert(~strcmp(document, altered));
 %! try
 %!     test_docs(altered, script, output);
