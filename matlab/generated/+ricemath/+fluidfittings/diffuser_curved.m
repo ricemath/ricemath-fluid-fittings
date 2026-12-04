@@ -1,0 +1,11 @@
+function result = diffuser_curved(d1, d2, l)
+% DIFFUSER_CURVED diffuser: K of diffuser curved; dimensionless K.
+% Usage: result = ricemath.fluidfittings.diffuser_curved(d1, d2, l)
+% Input d1: real double/single array; length; m for meters, common unit for K.
+% Input d2: real double/single array; length; m for meters, common unit for K.
+% Input l: real double/single array; length; m for meters, common unit for K.
+% Output: broadcast array; single if any input is single.
+% Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.
+% Copyright (c) 2026 Kevin J. Rice
+result = ricemath_fluidfittings_call('diffuser_curved', d1, d2, l);
+end

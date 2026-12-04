@@ -1,0 +1,11 @@
+function result = isa_1932_nozzle_coefficient(d, d_o, re_d)
+% ISA_1932_NOZZLE_COEFFICIENT nozzle: Discharge coefficient of an ISA 1932 nozzle; dimensionless C.
+% Usage: result = ricemath.fluidfittings.isa_1932_nozzle_coefficient(d, d_o, re_d)
+% Input d: real double/single array; length; m for meters, common unit for K.
+% Input d_o: real double/single array; length; m for meters, common unit for K.
+% Input re_d: real double/single array; dimensionless.
+% Output: broadcast array; single if any input is single.
+% Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.
+% Copyright (c) 2026 Kevin J. Rice
+result = ricemath_fluidfittings_call('isa_1932_nozzle_coefficient', d, d_o, re_d);
+end
