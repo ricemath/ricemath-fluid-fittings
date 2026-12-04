@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { FluidFittingsError, load, STATUS } from "../../wasm/js/fluid-fittings.js";
@@ -91,4 +93,63 @@ await test("Given wrapper failures, when mapped, then the factory receives the E
     call((): boolean => true),
     true,
   );
+});
+
+const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+const excelGate = gate.slice(gate.indexOf('JS_TOOLS="'));
+
+await test("Given missing tools, when Excel checks run, then they skip without changing files", (): void => {
+  const files = [
+    "package.json",
+    "tsconfig.json",
+    "eslint.config.mjs",
+    "src/engine.ts",
+    "src/functions.ts",
+    "tests/dispatch.test.ts",
+  ];
+  const snapshot = (): string[] =>
+    files.map((file): string => readFileSync(new URL(`../${file}`, import.meta.url), "utf8"));
+  const before = snapshot();
+  const output = execFileSync(
+    "bash",
+    [
+      "-c",
+      `
+    set -euo pipefail
+    step() { printf '\n== %s\n' "$*"; }
+    have() { echo "SKIPPED: $1 is not installed"; return 1; }
+    command() { return 1; }
+    ${excelGate}
+  `,
+    ],
+    { encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: "/nonexistent-excel-tools" } },
+  );
+  for (const tool of ["tsc", "typescript-eslint", "prettier", "node"]) {
+    assert.match(output, new RegExp(`SKIPPED: ${tool}`));
+  }
+  assert.ok(output.endsWith("GATE GREEN\n"));
+  assert.deepEqual(snapshot(), before);
+});
+
+await test("Given malformed lint exceptions, when checked, then the file and line are reported", (): void => {
+  const checker = /xargs -0 awk '([\s\S]*?)\n'/.exec(excelGate)?.[1];
+  assert.ok(checker, "the gate must always check lint exceptions");
+  const directive = "eslint" + "-disable";
+  for (const comment of [
+    `// ${directive}`,
+    `// ${directive}-next-line -- reason`,
+    `// ${directive}-next-line no-alert`,
+  ]) {
+    const result = spawnSync("awk", [checker, "/dev/stdin"], {
+      input: `${comment}\n`,
+      encoding: "utf8",
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stdout, /\/dev\/stdin:1:/);
+  }
+  const valid = spawnSync("awk", [checker, "/dev/stdin"], {
+    input: `// ${directive}-next-line no-alert -- explanation\n`,
+    encoding: "utf8",
+  });
+  assert.equal(valid.status, 0);
 });
