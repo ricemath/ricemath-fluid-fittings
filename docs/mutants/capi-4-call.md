@@ -47,3 +47,8 @@ Validation:
 - Final cargo-mutants 27.1.0 run: 49 tested, 42 caught, 5 unviable,
   1 MISSED (the configuration-equivalent `call`) and 1 TIMEOUT (`copy_text`),
   exit status 3. No additional MISSED mutant requires classification.
+- Full gate: `XDG_CACHE_HOME="$PWD/target/capi-4-cache" nice -n 10
+  tools/gate.sh` exits 0 and ends with `GATE GREEN`, including offline locked
+  workspace tests. The cache override keeps tool caches within the checkout.
+  Unavailable embedded, WebAssembly and Windows GNU targets and absent Excel
+  add-in tooling are skipped by the configured gate.
