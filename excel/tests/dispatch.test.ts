@@ -40,7 +40,10 @@ await test(
     }
     for (const angle of [0.001, 90, 180]) {
       assert.ok(
-        Object.is(bend_rounded(0.1, 0.2, angle, 0.02), module.f64.bendRounded(0.1, 0.2, angle, 0.02)),
+        Object.is(
+          bend_rounded(0.1, 0.2, angle, 0.02),
+          module.f64.bendRounded(0.1, 0.2, angle, 0.02),
+        ),
       );
     }
   },
