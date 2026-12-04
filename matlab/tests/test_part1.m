@@ -63,3 +63,17 @@ end
 %! clear cleanup;
 %! [status, ~] = system('python3 -I tools/matlab/gen_mex.py --check');
 %! assert(status, 0);
+
+%!test
+%! calls = {@() ricemath.fluidfittings.cv_to_kv(int32(1)), ...
+%!          @() ricemath.fluidfittings.orifice_coefficient(0.1, 0.05, 1e5, 0.5), ...
+%!          @() ricemath_fluidfittings_mex('unknown'), ...
+%!          @() ricemath_fluidfittings_mex('cv_to_kv')};
+%! for index = 1:numel(calls)
+%!     try
+%!         calls{index}();
+%!         error('test:missing_error', 'Expected an input error');
+%!     catch fault
+%!         assert(fault.identifier, 'ricemath:fluidfittings:invalid_input');
+%!     end
+%! end
