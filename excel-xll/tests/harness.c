@@ -95,6 +95,8 @@ static void test_udfs(HMODULE module) {
         value = bend.call(0, 0.2, 90, 0.02); check(value->xltype == xltypeErr && value->val.err == xlerrNum);
     }
 }
+#include "replay.c"
+
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     wchar_t path[1024];
@@ -107,6 +109,8 @@ int main(int argc, char **argv) {
     if (open.raw != NULL) { check(open.call() == 1); }
     check(registrations == sizeof rows / sizeof rows[0]); check(frees == 1);
     for (size_t i = 0; i < sizeof seen / sizeof seen[0]; ++i) { check(seen[i] == 1); }
+    test_coverage(module); test_samples(module);
+    replay(module, argc > 2 ? argv[2] : NULL);
     test_udfs(module); test_edges(module);
     reject_registration = 1;
     if (open.raw != NULL) { check(open.call() == 0); check(frees == 2); }
