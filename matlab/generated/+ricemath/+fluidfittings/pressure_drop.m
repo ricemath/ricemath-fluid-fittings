@@ -1,4 +1,4 @@
-function result = pressure_drop(k, rho, v)
+function [result, err] = pressure_drop(k, rho, v)
 % PRESSURE_DROP basis: Pressure drop from K, density and velocity; Pa.
 % Usage: result = ricemath.fluidfittings.pressure_drop(k, rho, v)
 % Input k: real double/single array; dimensionless.
@@ -7,5 +7,5 @@ function result = pressure_drop(k, rho, v)
 % Output: broadcast array; single if any input is single.
 % Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidfittings_call('pressure_drop', k, rho, v);
+[result, err] = ricemath_fluidfittings_call(nargout, 'pressure_drop', k, rho, v);
 end
