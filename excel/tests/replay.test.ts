@@ -19,7 +19,7 @@ function requireBindings(names: readonly string[], bindings: object): void {
 async function checkCoverage(module: Awaited<ReturnType<typeof load>>): Promise<void> {
   requireBindings(module.functionNames, functions);
   const docs = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
-  const ids = [...docs.matchAll(/@customfunction (\w+)/g)].map((match): string => match[1]!);
+  const ids = [...docs.matchAll(/@customfunction (\w+)/g)].map((match): string => match[1] ?? "");
   assert.equal(ids.length, module.functionNames.length);
   for (const name of module.functionNames) {
     assert.equal(ids.filter((id): boolean => id === name.toUpperCase()).length, 1, name);
