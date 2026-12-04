@@ -302,8 +302,9 @@ XLL_NATIVE_OUTPUT=$(cargo rustc --offline --locked $J --release --target "$XLL_T
 NATIVE=$(printf '%s\n' "$XLL_NATIVE_OUTPUT" | sed -n 's/.*native-static-libs: //p' | tail -1)
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 XLL_LIB="target/$XLL_TARGET/release/libricemath_fluid_fittings_capi.a"
-"$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_fluidfittings.xll
-"$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+# Keep the test artifacts independent of a GCC runtime DLL on the loader path.
+"$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_fluidfittings.xll
+"$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 step "XLL: clang-tidy and cppcheck"
 XLL_SYSTEM_INCLUDE=$("$XLL_CC" -print-sysroot)/mingw/include
 if [ ! -d "$XLL_SYSTEM_INCLUDE" ]; then XLL_SYSTEM_INCLUDE=/usr/x86_64-w64-mingw32/include; fi
