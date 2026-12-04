@@ -5,6 +5,7 @@
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$JS_TOOLS/node_modules/.bin:$PATH"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -176,8 +177,6 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-fluid-fittings-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FITTINGS_LIB="$PWD/target/release/libricemath_fluid_fittings_capi.so" RICEMATH_FLUID_FITTINGS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-
-export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 
 step "Perl: perl -c and podchecker (perl/)"
 find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort | while read -r f; do

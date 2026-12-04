@@ -23,7 +23,7 @@ function stub(bin, name, body) {
 
 // Runs the gate over a bin folder of stubs. `missing` is a tool left out,
 // `targets` the list rustup prints (null: rustup fails), `badModule` a Perl module that fails.
-function runGate({ missing = "", targets = TARGETS, badModule = "", noPytest = false } = {}) {
+function runGate({ missing = "", targets = TARGETS, badModule = "", noPytest = false, localPerl = false } = {}) {
   const home = mkdtempSync(join(tmpdir(), "gate-home-"));
   const bin = join(home, "bin");
   mkdirSync(bin);
@@ -34,7 +34,7 @@ function runGate({ missing = "", targets = TARGETS, badModule = "", noPytest = f
     } else if (tool === "rustup") {
       stub(bin, tool, targets === null ? "exit 9" : `printf '%s\\n' ${targets.join(" ")}`);
     } else if (tool === "perl") {
-      stub(bin, tool, badModule ? `case "$*" in *${badModule}*) exit 2;; esac\nexit 0` : "exit 0");
+      stub(bin, tool, localPerl ? '[ "$PERL5LIB" = "$HOME/perl5/lib/perl5" ]' : badModule ? `case "$*" in *${badModule}*) exit 2;; esac\nexit 0` : "exit 0");
     } else if (tool === "python3") {
       stub(bin, tool, noPytest ? 'case "$*" in *pytest*) exit 1;; esac\nexit 0' : "exit 0");
     } else {
@@ -77,6 +77,12 @@ for (const mod of ["FFI::Platypus", "Test2::V0"]) {
 }
 test("gate stops when pytest is missing", () => {
   assertRefused(runGate({ noPytest: true }), "required Python module pytest is missing");
+});
+test("gate includes local Perl modules before checking prerequisites", () => {
+  const result = runGate({ localPerl: true });
+  assert.equal(result.status, 73);
+  assert.match(result.out, /unexpected cargo invocation/);
+  assert.doesNotMatch(result.out, /required Perl module/);
 });
 
 function pins(line) {
