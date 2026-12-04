@@ -48,3 +48,6 @@ Validation:
 - Both direct no_std tests pass (0.00 seconds total); the exact enabled
   replacement fails with E0277 (`T: Default` is not satisfied).
 - Focused Clippy with warnings denied passes.
+- Initial cargo-mutants 27.1.0 run: 49 tested, 42 caught, 5 unviable,
+  1 MISSED (the excluded `call`) and 1 TIMEOUT (`copy_text`); exit status 3
+  reflects the documented classifications.
