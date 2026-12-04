@@ -16,3 +16,4 @@ Workspace tests, host no_std tests, doctests, and warning-denied documentation c
 C99 smoke passed all 100 checks; microcontroller core and C static library builds passed; static/shared C examples matched documentation. Gate is checking Go tooling with caches restricted to target/.
 Go static analysis reports zero issues. Gate continues with Go race tests and benchmarks; no changes or failures to resolve.
 Go race tests and one-shot benchmarks passed. Gate is performing Go cross builds; task files are complete pending the required final gate result.
+Go cross builds passed; WebAssembly replay matched 6176 fixture rows bit for bit; Python binding suite passed 6237 tests. Gate continues with remaining binding checks.
