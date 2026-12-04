@@ -1,4 +1,4 @@
-function result = diffuser_conical(d1, d2, angle, fd)
+function [result, err] = diffuser_conical(d1, d2, angle, fd)
 % DIFFUSER_CONICAL diffuser: K of a conical diffuser; dimensionless K. The angle is in degrees.
 % Usage: result = ricemath.fluidfittings.diffuser_conical(d1, d2, angle, fd)
 % Input d1: real double/single array; length; m for meters, common unit for K.
@@ -8,5 +8,5 @@ function result = diffuser_conical(d1, d2, angle, fd)
 % Output: broadcast array; single if any input is single.
 % Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidfittings_call('diffuser_conical', d1, d2, angle, fd);
+[result, err] = ricemath_fluidfittings_call(nargout, 'diffuser_conical', d1, d2, angle, fd);
 end

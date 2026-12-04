@@ -1,4 +1,4 @@
-function result = cv_to_k(cv, d)
+function [result, err] = cv_to_k(cv, d)
 % CV_TO_K valve: K from Cv and the pipe diameter; dimensionless K.
 % Usage: result = ricemath.fluidfittings.cv_to_k(cv, d)
 % Input cv: real double/single array; US gal/min.
@@ -6,5 +6,5 @@ function result = cv_to_k(cv, d)
 % Output: broadcast array; single if any input is single.
 % Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidfittings_call('cv_to_k', cv, d);
+[result, err] = ricemath_fluidfittings_call(nargout, 'cv_to_k', cv, d);
 end
