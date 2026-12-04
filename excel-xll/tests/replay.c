@@ -181,6 +181,27 @@ static int split_fields(char *line, char **fields) {
     }
     return count == 8 && next == NULL && strcmp(fields[0], "R") == 0;
 }
+/* Given invalid enum doubles or malformed bits, reject them without conversion overflow. */
+static void test_replay_edges(HMODULE module) {
+    double value = 0; char none[] = "-"; char malformed[] = "0000000000000000,";
+    check(parse_values(none, &value, 1) == 0);
+    check(parse_values(malformed, &value, 1) == -1);
+    check(!hex_value("-", &value)); check(!hex_value("000000000000000g", &value));
+    const char *invalid[] = {"7ff0000000000000", "fff0000000000000", "7ff8000000000000",
+        "bff0000000000000", "3fe0000000000000", "41e0000000000000"};
+    const unsigned functions[] = {29, 30, 31};
+    for (unsigned i = 0; i < 3; ++i) {
+        unsigned number = functions[i]; FARPROC proc = address_of(module, replay_rows[number].name);
+        if (proc == NULL) { continue; }
+        for (unsigned j = 0; j < sizeof invalid / sizeof invalid[0]; ++j) {
+            double args[7] = {0};
+            memcpy(args, replay_rows[number].sample, replay_rows[number].arity * sizeof(double));
+            check(hex_value(invalid[j], &args[number == 29 ? 3 : 0]));
+            const XLOPER12 *result_value = invoke(proc, replay_rows[number].arity, args);
+            check(result_value != NULL && result_value->xltype == xltypeErr && result_value->val.err == xlerrNum);
+        }
+    }
+}
 /* Given R/END results, replay every f64 row; reject missing or truncated input. */
 static void replay(HMODULE module, const char *path) {
     FILE *input = path == NULL ? NULL : fopen(path, "r");
