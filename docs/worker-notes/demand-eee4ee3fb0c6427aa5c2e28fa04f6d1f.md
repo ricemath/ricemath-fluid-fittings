@@ -12,3 +12,4 @@ Native-result replay passed: all 3,112 f64 lines across 38 functions, with no sk
 The cache override resolved Go staticcheck (0 issues). The gate is now running Go race tests and cross-language checks; no additional source edits are needed.
 Go race tests passed. The unchanged gate is still completing cross builds; the final diff contains only the three named Excel files and required worker notes.
 Wasm replay, Python tests and Perl tests passed in the full gate. Parity cases also cover both unequal/equal pressures and nonzero/zero permanent pressure loss.
+MATLAB replay passed all 6,176 rows with zero differences. The full gate reached Excel TypeScript, lint and runtime checks; final edge cases are in place.
