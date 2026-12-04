@@ -1,4 +1,3 @@
-#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_fluidfittings.h"
 #include <minwindef.h>
@@ -48,7 +47,6 @@ static int32_t enum_code(double value, int32_t maximum) {
 #define PARAMS5 double a, double b, double c, double d, double e
 #define VALUES5 a, b, c, d, e, &value, NULL
 #define PARAMS7 double a, double b, double c, double d, double e, double f, double g
-#define VALUES7 a, b, c, d, e, f, g, &value, NULL
 #define VALUESE4 a, b, c, enum_code(d, 2), &value, NULL
 #define VALUESE7 enum_code(a, 5), b, c, d, e, f, g, &value, NULL
 #define DEFINE_UDF(fn, n, values) \
