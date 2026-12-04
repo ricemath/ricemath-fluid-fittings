@@ -113,7 +113,7 @@ await test("Given missing tools, when Excel checks run, then they skip without c
     ],
     { encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: "/nonexistent-excel-tools" } },
   );
-  for (const tool of ["tsc", "typescript-eslint", "prettier", "node"]) {
+  for (const tool of ["tsc", "eslint", "prettier", "node"]) {
     assert.match(output, new RegExp(`SKIPPED: ${tool}`));
   }
   assert.ok(output.endsWith("GATE GREEN\n"));
