@@ -142,7 +142,7 @@ static int parse_values(char *text, double *values, unsigned capacity) {
     if (strcmp(text, "-") == 0) { return 0; }
     unsigned count = 0; char *next = text;
     while (next != NULL) {
-        char *part = next; next = strchr(part, ',');
+        const char *part = next; next = strchr(part, ',');
         if (next != NULL) { *next = '\0'; ++next; }
         if (count == capacity || !hex_value(part, &values[count])) { return -1; }
         ++count;
@@ -162,8 +162,8 @@ static int replay_line(HMODULE module, char **fields, unsigned *unregistered) {
     double args[7] = {0}; double expected = 0;
     int count = parse_values(fields[4], args, 7);
     if (count < 0 || (unsigned)count != replay_rows[number].arity) { return 0; }
-    long status = strtol(fields[6], &end, 10);
-    if (*fields[6] == '\0' || *end != '\0' || status < 0 || status > INT32_MAX) { return 0; }
+    errno = 0; long status = strtol(fields[6], &end, 10);
+    if (*fields[6] == '\0' || *end != '\0' || status < 0 || errno != 0) { return 0; }
     const XLOPER12 *value = invoke(proc, replay_rows[number].arity, args);
     if (value == NULL) { return 0; }
     if (status == 0) {
