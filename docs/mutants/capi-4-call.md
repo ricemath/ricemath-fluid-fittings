@@ -41,3 +41,6 @@ Validation:
   E0277 (`T: Default` is not satisfied); production source remains untouched.
 - Focused Clippy with warnings denied passes.
 - Mutation runs use `nice -n 10` and `-j 2` to obey the repository CPU limit.
+- Initial cargo-mutants 27.1.0 run: 49 tested, 42 caught, 5 unviable,
+  1 MISSED (`call`) and 1 TIMEOUT (`copy_text`); exit status 3 reflects the
+  documented classifications. The repeat run checks the final test file.
