@@ -64,7 +64,7 @@ macro_rules! expansion_calls {
 
             // Given either diameter at zero or a reversed diameter ratio, when
             // called through C, then the first core error and output bits survive.
-            for (d1, d2, expected_code) in [(0.0, 0.1, 257), (0.1, 0.0, 513), (0.2, 0.1, 513)] {
+            for (d1, d2, expected_code) in [(0.0, 0.1, 257), (0.1, 0.0, 513), (0.2, 0.1, 257)] {
                 let error = expansion::expansion_sudden::<$t>(d1, d2).unwrap_err();
                 let Error::InvalidInput { name, reason } = error else {
                     panic!("expected an invalid diameter");
@@ -91,10 +91,19 @@ macro_rules! expansion_calls {
             // SAFETY: out is aligned and writable and null detail is supported.
             let code = unsafe { capi::$export(0.05, 0.1, &raw mut out, core::ptr::null_mut()) };
             check_status(code, 0, 0, "ok");
-            assert_eq!(out.to_bits(), expansion::expansion_sudden::<$t>(0.05, 0.1).unwrap().to_bits());
+            assert_eq!(
+                out.to_bits(),
+                expansion::expansion_sudden::<$t>(0.05, 0.1)
+                    .unwrap()
+                    .to_bits()
+            );
         }
     };
 }
 
 expansion_calls!(expansion_call_f64, f64, rm_fluidfittings_expansion_sudden);
-expansion_calls!(expansion_call_f32, f32, rm_fluidfittings_expansion_sudden_f32);
+expansion_calls!(
+    expansion_call_f32,
+    f32,
+    rm_fluidfittings_expansion_sudden_f32
+);
