@@ -1,0 +1,198 @@
+/* Included by harness.c: the gate builds that translation unit. */
+#include <stdlib.h>
+#include <errno.h>
+#include <math.h>
+
+#define REPLAY_FUNCTIONS(T) \
+    T(cv_to_kv, 1, ((double[]){10.0})) \
+    T(kv_to_cv, 1, ((double[]){8.0})) \
+    T(k_to_kv, 2, ((double[]){0.5, 0.1})) \
+    T(kv_to_k, 2, ((double[]){8.0, 0.1})) \
+    T(k_to_cv, 2, ((double[]){0.5, 0.1})) \
+    T(cv_to_k, 2, ((double[]){10.0, 0.1})) \
+    T(change_k_basis, 3, ((double[]){0.5, 0.1, 0.05})) \
+    T(pressure_drop, 3, ((double[]){0.5, 998.0, 2.0})) \
+    T(k_from_pressure_drop, 3, ((double[]){1000.0, 998.0, 2.0})) \
+    T(expansion_sudden, 2, ((double[]){0.05, 0.1})) \
+    T(entrance_sharp, 0, ((double[]){0})) \
+    T(exit_normal, 0, ((double[]){0})) \
+    T(entrance_rounded, 2, ((double[]){0.1, 0.02})) \
+    T(entrance_angled, 1, ((double[]){30.0})) \
+    T(entrance_beveled, 3, ((double[]){0.1, 0.01, 30.0})) \
+    T(entrance_distance, 2, ((double[]){0.1, 0.001})) \
+    T(contraction_sudden, 2, ((double[]){0.1, 0.05})) \
+    T(contraction_rounded, 3, ((double[]){0.1, 0.05, 0.02})) \
+    T(contraction_conical, 4, ((double[]){0.1, 0.05, 30.0, 0.02})) \
+    T(diffuser_conical, 4, ((double[]){0.05, 0.1, 30.0, 0.02})) \
+    T(bend_rounded, 4, ((double[]){0.1, 0.02, 30.0, 0.02})) \
+    T(bend_miter, 1, ((double[]){30.0})) \
+    T(orifice_expansibility, 5, ((double[]){0.1, 0.05, 2e5, 1.9e5, 1.4})) \
+    T(orifice_pressure_loss, 4, ((double[]){0.1, 0.05, 0.6, 1000.0})) \
+    T(orifice_loss_coefficient, 3, ((double[]){0.1, 0.05, 0.6})) \
+    T(isa_1932_nozzle_coefficient, 3, ((double[]){0.1, 0.05, 1e5})) \
+    T(long_radius_nozzle_coefficient, 3, ((double[]){0.1, 0.05, 1e5})) \
+    T(venturi_nozzle_coefficient, 2, ((double[]){0.1, 0.05})) \
+    T(nozzle_expansibility, 5, ((double[]){0.1, 0.05, 2e5, 1.9e5, 1.4})) \
+    T(orifice_coefficient, T, ((double[]){0.1, 0.05, 1e5, 0.0})) \
+    T(mass_flow, M, ((double[]){0.0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0})) \
+    T(differential_pressure, M, ((double[]){0.0, 0.1, 0.05, 0.8, 998.0, 1e-3, 1.0})) \
+    T(contraction_beveled, 4, ((double[]){0.1, 0.05, 0.02, 30.0})) \
+    T(diffuser_curved, 3, ((double[]){0.05, 0.1, 0.1})) \
+    T(diffuser_pipe_reducer, 5, ((double[]){0.05, 0.1, 0.1, 0.02, 0.02})) \
+    T(entrance_beveled_orifice, 4, ((double[]){0.1, 0.05, 0.01, 30.0})) \
+    T(orifice_quarter_circle_coefficient, 2, ((double[]){0.1, 0.05})) \
+    T(orifice_coefficient_from_loss, 3, ((double[]){0.1, 0.05, 0.6}))
+
+#define C0(a) &out, NULL
+#define C1(a) (a)[0], C0(a)
+#define C2(a) (a)[0], (a)[1], C0(a)
+#define C3(a) (a)[0], (a)[1], (a)[2], C0(a)
+#define C4(a) (a)[0], (a)[1], (a)[2], (a)[3], C0(a)
+#define C5(a) (a)[0], (a)[1], (a)[2], (a)[3], (a)[4], C0(a)
+#define CT(a) (a)[0], (a)[1], (a)[2], (int32_t)(a)[3], C0(a)
+#define CM(a) (int32_t)(a)[0], (a)[1], (a)[2], (a)[3], (a)[4], (a)[5], (a)[6], C0(a)
+#define ARITY0 0
+#define ARITY1 1
+#define ARITY2 2
+#define ARITY3 3
+#define ARITY4 4
+#define ARITY5 5
+#define ARITYT 4
+#define ARITYM 7
+#define BASELINE(fn, shape, sample) \
+    static double baseline_ ## fn(void) { \
+        double out = 0; const double *args = sample; (void)args; \
+        check(rm_fluidfittings_ ## fn(C ## shape(args)) == 0); return out; }
+REPLAY_FUNCTIONS(BASELINE)
+#undef BASELINE
+static const struct { const char *name; unsigned arity; const double *sample; double (*baseline)(void); } replay_rows[] = {
+#define ENTRY(fn, shape, sample) {#fn, ARITY ## shape, sample, baseline_ ## fn},
+REPLAY_FUNCTIONS(ENTRY)
+#undef ENTRY
+};
+static const XLOPER12 *invoke(FARPROC raw, unsigned arity, const double *a) {
+    union { FARPROC raw;
+        XLOPER12 *(*s0)(void); XLOPER12 *(*s1)(double); XLOPER12 *(*s2)(double, double);
+        XLOPER12 *(*s3)(double, double, double); XLOPER12 *(*s4)(double, double, double, double);
+        XLOPER12 *(*s5)(double, double, double, double, double);
+        XLOPER12 *(*s7)(double, double, double, double, double, double, double);
+    } proc = {.raw = raw};
+    switch (arity) {
+    case 0: return proc.s0();
+    case 1: return proc.s1(a[0]);
+    case 2: return proc.s2(a[0], a[1]);
+    case 3: return proc.s3(a[0], a[1], a[2]);
+    case 4: return proc.s4(a[0], a[1], a[2], a[3]);
+    case 5: return proc.s5(a[0], a[1], a[2], a[3], a[4]);
+    case 7: return proc.s7(a[0], a[1], a[2], a[3], a[4], a[5], a[6]);
+    default: return NULL;
+    }
+}
+static FARPROC address_of(HMODULE module, const char *name) {
+    char symbol[128];
+    (void)snprintf(symbol, sizeof symbol, "xll_%s", name);
+    return GetProcAddress(module, symbol);
+}
+/* Given the public header, every f64 calculation must have an exported UDF. */
+static void test_coverage(HMODULE module) {
+    FILE *header = fopen("capi/include/ricemath_fluidfittings.h", "r");
+    check(header != NULL);
+    if (header == NULL) { return; }
+    char line[1024]; unsigned exports = 0;
+    while (fgets(line, sizeof line, header) != NULL) {
+        char name[128] = {0};
+        if (sscanf(line, "int32_t rm_fluidfittings_%127[^ (]", name) != 1 ||
+            strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+        ++exports;
+        unsigned matches = 0;
+        for (size_t i = 0; i < sizeof replay_rows / sizeof replay_rows[0]; ++i) {
+            if (strcmp(name, replay_rows[i].name) == 0) { ++matches; }
+        }
+        if (matches != 1 || address_of(module, name) == NULL) {
+            fprintf(stderr, "missing UDF for rm_fluidfittings_%s\n", name); check(0);
+        }
+    }
+    check(exports == sizeof replay_rows / sizeof replay_rows[0]);
+    check(ferror(header) == 0); check(fclose(header) == 0);
+}
+/* Given valid arguments, compare each UDF against the C library's exact bits. */
+static void test_samples(HMODULE module) {
+    for (size_t i = 0; i < sizeof replay_rows / sizeof replay_rows[0]; ++i) {
+        FARPROC proc = address_of(module, replay_rows[i].name);
+        if (proc == NULL) { continue; }
+        double expected = replay_rows[i].baseline();
+        const XLOPER12 *value = invoke(proc, replay_rows[i].arity, replay_rows[i].sample);
+        check(value != NULL && value->xltype == xltypeNum && same_bits(value->val.num, expected));
+    }
+}
+static int hex_value(const char *text, double *value) {
+    if (strlen(text) != 16 || strspn(text, "0123456789abcdefABCDEF") != 16) { return 0; }
+    char *end = NULL; errno = 0;
+    uint64_t bits = strtoull(text, &end, 16);
+    if (errno != 0 || end == text || *end != '\0') { return 0; }
+    memcpy(value, &bits, sizeof bits); return 1;
+}
+static int parse_values(char *text, double *values, unsigned capacity) {
+    if (strcmp(text, "-") == 0) { return 0; }
+    unsigned count = 0; char *next = text;
+    while (next != NULL) {
+        char *part = next; next = strchr(part, ',');
+        if (next != NULL) { *next = '\0'; ++next; }
+        if (count == capacity || !hex_value(part, &values[count])) { return -1; }
+        ++count;
+    }
+    return (int)count;
+}
+static void difference(unsigned *count, const char *label) {
+    ++*count;
+    if (*count <= 10) { fprintf(stderr, "XLL replay difference: %s\n", label); }
+}
+static int replay_line(HMODULE module, char **fields, unsigned *unregistered) {
+    char *end = NULL;
+    unsigned long number = strtoul(fields[2], &end, 10);
+    if (*fields[2] == '\0' || *end != '\0' || number >= sizeof replay_rows / sizeof replay_rows[0]) { return 0; }
+    FARPROC proc = address_of(module, replay_rows[number].name);
+    if (proc == NULL) { ++*unregistered; return 1; }
+    double args[7] = {0}; double expected = 0;
+    int count = parse_values(fields[4], args, 7);
+    if (count < 0 || (unsigned)count != replay_rows[number].arity) { return 0; }
+    long status = strtol(fields[6], &end, 10);
+    if (*fields[6] == '\0' || *end != '\0' || status < 0 || status > INT32_MAX) { return 0; }
+    const XLOPER12 *value = invoke(proc, replay_rows[number].arity, args);
+    if (value == NULL) { return 0; }
+    if (status == 0) {
+        return hex_value(fields[5], &expected) && value->xltype == xltypeNum && same_bits(value->val.num, expected);
+    }
+    long kind = status & 255;
+    int32_t error = kind == RM_FLUIDFITTINGS_INVALID_INPUT || kind == RM_FLUIDFITTINGS_NO_VALUE ? xlerrNum : xlerrValue;
+    return strcmp(fields[5], "-") == 0 && value->xltype == xltypeErr && value->val.err == error;
+}
+/* Given R/END results, replay every f64 row; reject missing or truncated input. */
+static void replay(HMODULE module, const char *path) {
+    FILE *input = path == NULL ? NULL : fopen(path, "r");
+    if (input == NULL) { fprintf(stderr, "XLL replay: missing results file\n"); check(0); return; }
+    char line[2048]; unsigned total = 0, replayed = 0, skipped = 0, unregistered = 0, differences = 0;
+    int ended = 0;
+    while (fgets(line, sizeof line, input) != NULL) {
+        if (strncmp(line, "END ", 4) == 0) {
+            unsigned declared = 0; char extra = 0;
+            ended = sscanf(line, "END %u %c", &declared, &extra) == 1 && declared == total;
+            break;
+        }
+        char *fields[8]; unsigned count = 0; char *next = line;
+        while (count < 8 && next != NULL) {
+            fields[count++] = next; next = strchr(next, '\t');
+            if (next != NULL) { *next = '\0'; ++next; }
+        }
+        ++total;
+        if (count != 8 || next != NULL || strcmp(fields[0], "R") != 0) { difference(&differences, "malformed row"); continue; }
+        if (strcmp(fields[1], "f32") == 0) { ++skipped; continue; }
+        if (strcmp(fields[1], "f64") != 0 || !replay_line(module, fields, &unregistered)) {
+            difference(&differences, fields[3]);
+        }
+        ++replayed;
+    }
+    check(ended && fgetc(input) == EOF && ferror(input) == 0); check(fclose(input) == 0);
+    printf("XLL replay: %u f64 rows, %u f32 skipped, %u unregistered, %u differences\n", replayed, skipped, unregistered, differences);
+    check(replayed > 0 && differences == 0);
+}
