@@ -59,8 +59,10 @@ macro_rules! call_checks {
 
             // Zero is exactly the excluded lower bound for cv.
             let error = valve::cv_to_kv::<$t>(0.0).unwrap_err();
-            let Error::InvalidInput { name, reason } = error else {
-                unreachable!("the core must reject the boundary input");
+            assert!(matches!(error, Error::InvalidInput { .. }));
+            let (name, reason) = match error {
+                Error::InvalidInput { name, reason } => (name, reason),
+                _ => ("", ""),
             };
             out = 12345.0;
             detail = dirty_detail();
@@ -71,8 +73,10 @@ macro_rules! call_checks {
             assert_eq!(out.to_bits(), <$t>::from(12345_u16).to_bits());
 
             let error = valve::kv_to_cv::<$t>(<$t>::MAX).unwrap_err();
-            let Error::NoValue { reason } = error else {
-                unreachable!("the core must report overflow");
+            assert!(matches!(error, Error::NoValue { .. }));
+            let reason = match error {
+                Error::NoValue { reason } => reason,
+                _ => "",
             };
             detail = dirty_detail();
             // SAFETY: out and detail are separate, aligned, writable values.
