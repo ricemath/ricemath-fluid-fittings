@@ -5,12 +5,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { FluidFittingsError, load, STATUS } from "../../wasm/js/fluid-fittings.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
-import {
-  bend_rounded,
-  change_k_basis,
-  k_from_pressure_drop,
-  pressure_drop,
-} from "../src/functions.ts";
+import { bend_rounded, change_k_basis, k_from_pressure_drop, pressure_drop } from "../src/functions.ts";
 
 await test("Given no engine, when accessed, then initialization fails", (): void => {
   assert.throws((): void => {
@@ -63,14 +58,8 @@ await test("Given invalid inputs or overflow, when called, then Excel receives N
 
 await test("Given wrapper failures, when mapped, then the factory receives the Excel code", (): void => {
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
-  for (const status of [
-    STATUS.INVALID_INPUT,
-    STATUS.NO_VALUE,
-    STATUS.NO_CONVERGENCE,
-    STATUS.BAD_CALL,
-  ]) {
-    const code =
-      status === STATUS.INVALID_INPUT || status === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
+  for (const status of [STATUS.INVALID_INPUT, STATUS.NO_VALUE, STATUS.NO_CONVERGENCE, STATUS.BAD_CALL]) {
+    const code = status === STATUS.INVALID_INPUT || status === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
     assert.throws(
       (): void => {
         call((): never => {
