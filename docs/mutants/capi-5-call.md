@@ -54,3 +54,7 @@ Validation:
 - Final cargo-mutants 27.1.0 run: 49 tested, 42 caught, 5 unviable,
   1 MISSED (the excluded `call`) and 1 TIMEOUT (`copy_text`); exit status 3.
   No additional MISSED mutant needs classification.
+- Full project gate: `XDG_CACHE_HOME="$PWD/target/capi-5-cache" nice -n 10
+  tools/gate.sh` exits 0 and ends with `GATE GREEN`, including offline locked
+  workspace tests. Missing Excel add-in files and the Windows GNU Rust target
+  are skipped by the configured gate. All executed checks pass.
