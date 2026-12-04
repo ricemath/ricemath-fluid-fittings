@@ -1,7 +1,13 @@
 /* Included by harness.c: the gate builds that translation unit. */
 #include <stdlib.h>
 #include <errno.h>
-#include <math.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <libloaderapi.h>
+#include "xll_abi.h"
+#include "ricemath_fluidfittings.h"
 
 #define REPLAY_FUNCTIONS(APPLY) \
     APPLY(cv_to_kv, 1, ((double[]){10.0})) \
@@ -167,25 +173,31 @@ static int replay_line(HMODULE module, char **fields, unsigned *unregistered) {
     int32_t error = kind == RM_FLUIDFITTINGS_INVALID_INPUT || kind == RM_FLUIDFITTINGS_NO_VALUE ? xlerrNum : xlerrValue;
     return strcmp(fields[5], "-") == 0 && value->xltype == xltypeErr && value->val.err == error;
 }
+static int split_fields(char *line, char **fields) {
+    unsigned count = 0; char *next = line;
+    while (count < 8 && next != NULL) {
+        fields[count++] = next; next = strchr(next, '\t');
+        if (next != NULL) { *next = '\0'; ++next; }
+    }
+    return count == 8 && next == NULL && strcmp(fields[0], "R") == 0;
+}
 /* Given R/END results, replay every f64 row; reject missing or truncated input. */
 static void replay(HMODULE module, const char *path) {
     FILE *input = path == NULL ? NULL : fopen(path, "r");
     if (input == NULL) { fprintf(stderr, "XLL replay: missing results file\n"); check(0); return; }
-    char line[2048]; unsigned total = 0, replayed = 0, skipped = 0, unregistered = 0, differences = 0;
+    char line[2048]; unsigned total = 0; unsigned replayed = 0; unsigned skipped = 0;
+    unsigned unregistered = 0; unsigned differences = 0;
     int ended = 0;
     while (fgets(line, sizeof line, input) != NULL) {
         if (strncmp(line, "END ", 4) == 0) {
-            unsigned declared = 0; char extra = 0;
-            ended = sscanf(line, "END %u %c", &declared, &extra) == 1 && declared == total;
+            char *end = NULL; errno = 0;
+            unsigned long declared = strtoul(line + 4, &end, 10);
+            ended = errno == 0 && end != line + 4 && strcmp(end, "\n") == 0 && declared == total;
             break;
         }
-        char *fields[8]; unsigned count = 0; char *next = line;
-        while (count < 8 && next != NULL) {
-            fields[count++] = next; next = strchr(next, '\t');
-            if (next != NULL) { *next = '\0'; ++next; }
-        }
+        char *fields[8]; int valid = split_fields(line, fields);
         ++total;
-        if (count != 8 || next != NULL || strcmp(fields[0], "R") != 0) { difference(&differences, "malformed row"); continue; }
+        if (!valid) { difference(&differences, "malformed row"); continue; }
         if (strcmp(fields[1], "f32") == 0) { ++skipped; continue; }
         if (strcmp(fields[1], "f64") != 0 || !replay_line(module, fields, &unregistered)) {
             difference(&differences, fields[3]);
