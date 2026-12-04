@@ -53,7 +53,10 @@ macro_rules! call_checks {
             // SAFETY: out and detail are separate, aligned, writable values.
             let code = unsafe { capi::$convert(10.0, &raw mut out, &raw mut detail) };
             check_status(code, 0, 0, "ok");
-            assert_eq!(out.to_bits(), valve::cv_to_kv::<$t>(10.0).unwrap().to_bits());
+            assert_eq!(
+                out.to_bits(),
+                valve::cv_to_kv::<$t>(10.0).unwrap().to_bits()
+            );
             check_detail(&detail, 0, "", "");
 
             // Zero is exactly the excluded lower bound for cv.
@@ -93,7 +96,10 @@ macro_rules! call_checks {
             // SAFETY: out is writable and null detail is supported.
             let code = unsafe { capi::$convert(10.0, &raw mut out, core::ptr::null_mut()) };
             check_status(code, 0, 0, "ok");
-            assert_eq!(out.to_bits(), valve::cv_to_kv::<$t>(10.0).unwrap().to_bits());
+            assert_eq!(
+                out.to_bits(),
+                valve::cv_to_kv::<$t>(10.0).unwrap().to_bits()
+            );
         }
     };
 }
