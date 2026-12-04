@@ -6,14 +6,14 @@ static const char *const doc_ids[] = {
 };
 static const struct {
     const char *function, *formula;
-    unsigned arity;
     double args[3];
+    unsigned arity;
     int error;
 } doc_examples[] = {
-    {"cv_to_kv", "FLUIDFITTINGS.CV_TO_KV(10)", 1, {10}, 0},
-    {"expansion_sudden", "FLUIDFITTINGS.EXPANSION_SUDDEN(0.05, 0.1)", 2, {0.05, 0.1}, 0},
-    {"pressure_drop", "FLUIDFITTINGS.PRESSURE_DROP(2, 1000, 3)", 3, {2, 1000, 3}, 0},
-    {"pressure_drop", "FLUIDFITTINGS.PRESSURE_DROP(-1, 1000, 3)", 3, {-1, 1000, 3}, 1}
+    {"cv_to_kv", "FLUIDFITTINGS.CV_TO_KV(10)", {10}, 1, 0},
+    {"expansion_sudden", "FLUIDFITTINGS.EXPANSION_SUDDEN(0.05, 0.1)", {0.05, 0.1}, 2, 0},
+    {"pressure_drop", "FLUIDFITTINGS.PRESSURE_DROP(2, 1000, 3)", {2, 1000, 3}, 3, 0},
+    {"pressure_drop", "FLUIDFITTINGS.PRESSURE_DROP(-1, 1000, 3)", {-1, 1000, 3}, 3, 1}
 };
 static int doc_line(FILE *file, char *line, int capacity) {
     if (fgets(line, capacity, file) == NULL) { return 0; }
@@ -44,9 +44,9 @@ static int doc_compare_example(FILE *file, char output[4][256]) {
     if (doc_line(file, line, sizeof line) == 0 || strcmp(line, "```text") != 0) {
         fprintf(stderr, "Document example: expected ```text, found: %s\n", line); return 0;
     }
-    for (size_t i = 0; i < 4; ++i) {
+    for (unsigned i = 0; i < 4; ++i) {
         if (doc_line(file, line, sizeof line) == 0 || strcmp(line, output[i]) != 0) {
-            fprintf(stderr, "Document example line %zu: expected: %s\nfound: %s\n", i + 1, output[i], line);
+            fprintf(stderr, "Document example line %u: expected: %s\nfound: %s\n", i + 1, output[i], line);
             return 0;
         }
     }
