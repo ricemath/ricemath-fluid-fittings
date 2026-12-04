@@ -29,7 +29,10 @@ export function fixtures(): Map<string, string[]> {
     for (const suffix of ["", "_f32"]) {
       const file = `${stem}${suffix}.tsv`;
       let index = 0;
-      for (const line of readFileSync(new URL(`../../../tests/${file}`, import.meta.url), "utf8").split("\n")) {
+      for (const line of readFileSync(
+        new URL(`../../../tests/${file}`, import.meta.url),
+        "utf8",
+      ).split("\n")) {
         if (!line || line.startsWith("#")) continue;
         index += 1;
         rows.set(`${file.slice(file.lastIndexOf("/") + 1)}:${index}`, line.split("\t"));
