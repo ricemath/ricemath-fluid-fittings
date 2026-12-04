@@ -17,3 +17,4 @@ C99 smoke passed all 100 checks; microcontroller core and C static library build
 Go static analysis reports zero issues. Gate continues with Go race tests and benchmarks; no changes or failures to resolve.
 Go race tests and one-shot benchmarks passed. Gate is performing Go cross builds; task files are complete pending the required final gate result.
 Go cross builds passed; WebAssembly replay matched 6176 fixture rows bit for bit; Python binding suite passed 6237 tests. Gate continues with remaining binding checks.
+Perl passed 746 tests; MATLAB generated-file and lint checks passed. Gate reached MATLAB/Octave execution checks; waiting for its final exit status.
