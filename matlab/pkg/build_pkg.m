@@ -5,11 +5,11 @@ function archive = build_pkg(out_dir, mex_file)
     if ~exist(mex_file, 'file')
         error('ricemath:package:mex', 'MEX file does not exist');
     end
+    out_dir = make_absolute_filename(out_dir);
+    reject_checkout(out_dir, root);
     mkdir(out_dir);
     out_dir = canonicalize_file_name(out_dir);
-    if strcmp(out_dir, root) || strncmp(out_dir, [root, filesep], numel(root) + 1)
-        error('ricemath:package:location', 'Output must be outside the checkout');
-    end
+    reject_checkout(out_dir, root);
     description = fileread(fullfile(root, 'matlab/pkg/DESCRIPTION'));
     version = regexp(description, 'Version: ([^\n]+)', 'tokens', 'once');
     name = ['ricemath-fluidfittings-', version{1}];
@@ -41,4 +41,11 @@ function archive = build_pkg(out_dir, mex_file)
     clear close_index;
     archive = fullfile(out_dir, [name, '.tar.gz']);
     tar(archive, {name}, stage);
+end
+
+function reject_checkout(out_dir, root)
+    % Reject staging or output paths within the source checkout.
+    if strcmp(out_dir, root) || strncmp(out_dir, [root, filesep], numel(root) + 1)
+        error('ricemath:package:location', 'Output must be outside the checkout');
+    end
 end
