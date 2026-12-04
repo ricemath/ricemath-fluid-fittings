@@ -1,4 +1,4 @@
-function result = contraction_rounded(d1, d2, rc)
+function [result, err] = contraction_rounded(d1, d2, rc)
 % CONTRACTION_ROUNDED contraction: K of a rounded contraction; dimensionless K.
 % Usage: result = ricemath.fluidfittings.contraction_rounded(d1, d2, rc)
 % Input d1: real double/single array; length; m for meters, common unit for K.
@@ -7,5 +7,5 @@ function result = contraction_rounded(d1, d2, rc)
 % Output: broadcast array; single if any input is single.
 % Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidfittings_call('contraction_rounded', d1, d2, rc);
+[result, err] = ricemath_fluidfittings_call(nargout, 'contraction_rounded', d1, d2, rc);
 end
