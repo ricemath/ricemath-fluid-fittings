@@ -25,4 +25,17 @@ The real loop terminates after at most the initial `end` decrements because zero
 is a character boundary. The unbounded loop is introduced by the mutation;
 production code is unchanged. No defect in the real implementation was found.
 
-Validation results will be recorded after the mutation runs and project gate.
+Validation:
+
+- cargo-mutants 27.1.0 initial run: 49 mutants, 42 caught, 5 unviable,
+  1 MISSED (the excluded `call`) and 1 TIMEOUT (`copy_text`).
+- Both new tests pass under default features in 0.01 seconds and when linked
+  against the real no_std rlib in 0.00 seconds.
+- An isolated source copy with the exact enabled `call` replacement fails
+  compilation with E0277 (`T: Default` is not satisfied).
+- The no_std check builds with `cargo rustc --offline --locked -j 2
+  -p ricemath-fluid-fittings-capi --no-default-features --lib --crate-type rlib`,
+  then links `rustc --edition=2024 --test capi/tests/mutants_3_call.rs` using
+  `--extern` for the C API and core rlibs and `-L dependency=...` for their
+  artifact directories. Production source is never edited.
+
