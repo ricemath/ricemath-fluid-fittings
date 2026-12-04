@@ -1,0 +1,81 @@
+#include "xll_abi.h"
+#include "ricemath_fluidfittings.h"
+#include <stdio.h>
+#include <string.h>
+#include <windows.h>
+
+static unsigned failures, registrations, frees;
+static unsigned seen[4];
+static const struct { const wchar_t *procedure, *name, *type; } rows[] = {
+#define UDF(fn, id, shape, help) {L"xll_" L ## #fn, L"FLUIDFITTINGS." L ## #id, L"Q" L ## #shape L"$"},
+/* Shape text is checked separately below, to keep this table independent. */
+#undef UDF
+    {L"xll_change_k_basis", L"FLUIDFITTINGS.CHANGE_K_BASIS", L"QBBB$"},
+    {L"xll_pressure_drop", L"FLUIDFITTINGS.PRESSURE_DROP", L"QBBB$"},
+    {L"xll_k_from_pressure_drop", L"FLUIDFITTINGS.K_FROM_PRESSURE_DROP", L"QBBB$"},
+    {L"xll_bend_rounded", L"FLUIDFITTINGS.BEND_ROUNDED", L"QBBBB$"}
+};
+static void check(int ok) { if (!ok) { ++failures; fprintf(stderr, "check failed\n"); } }
+static int equal(const XLOPER12 *value, const wchar_t *text) {
+    return value != NULL && value->xltype == xltypeStr && value->val.str != NULL &&
+        (size_t)value->val.str[0] == wcslen(text) &&
+        wmemcmp(value->val.str + 1, text, wcslen(text)) == 0;
+}
+__declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result);
+int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
+    static XCHAR name[] = L"\013harness.xll";
+    if (fn == xlGetName) { result->xltype = xltypeStr; result->val.str = name; return xlretSuccess; }
+    if (fn == xlFree) { ++frees; return xlretSuccess; }
+    if (fn == xlCoerce && count == 2) { *result = *args[0]; return xlretSuccess; }
+    if (fn != xlfRegister || count < 10 || args == NULL) { ++failures; return 1; }
+    ++registrations;
+    unsigned matches = 0;
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+        if (equal(args[1], rows[i].procedure)) {
+            ++matches; ++seen[i]; check(equal(args[2], rows[i].type));
+            check(equal(args[3], rows[i].name));
+        }
+    }
+    check(matches == 1); check(equal(args[6], L"ricemath fluidfittings"));
+    check(args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0);
+    result->xltype = xltypeNum; result->val.num = (double)registrations;
+    return xlretSuccess;
+}
+#define TEST3(fn, a, b, c) do { \
+    union { FARPROC raw; XLOPER12 *(*call)(double, double, double); } proc; \
+    proc.raw = GetProcAddress(module, "xll_" #fn); check(proc.raw != NULL); \
+    if (proc.raw != NULL) { double expected = 0; \
+        check(rm_fluidfittings_ ## fn(a, b, c, &expected, NULL) == 0); \
+        XLOPER12 *value = proc.call(a, b, c); check(value->xltype == xltypeNum); \
+        check(memcmp(&value->val.num, &expected, sizeof expected) == 0); \
+        value = proc.call(-1, b, c); check(value->xltype == xltypeErr && value->val.err == xlerrNum); \
+    } } while (0)
+int main(int argc, char **argv) {
+    if (argc < 2) { return 2; }
+    wchar_t path[1024];
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 2; }
+    HMODULE module = LoadLibraryW(path);
+    if (module == NULL) { fprintf(stderr, "LoadLibraryW failed: %lu\n", GetLastError()); return 1; }
+    union { FARPROC raw; int (WINAPI *call)(void); } open, close;
+    open.raw = GetProcAddress(module, "xlAutoOpen"); close.raw = GetProcAddress(module, "xlAutoClose");
+    check(open.raw != NULL && close.raw != NULL);
+    if (open.raw != NULL) { check(open.call() == 1); }
+    check(registrations == sizeof rows / sizeof rows[0]); check(frees == 1);
+    for (size_t i = 0; i < sizeof seen / sizeof seen[0]; ++i) { check(seen[i] == 1); }
+    TEST3(change_k_basis, 2, 0.1, 0.2);
+    TEST3(pressure_drop, 2, 1000, 3);
+    TEST3(k_from_pressure_drop, 9000, 1000, 3);
+    union { FARPROC raw; XLOPER12 *(*call)(double, double, double, double); } bend;
+    bend.raw = GetProcAddress(module, "xll_bend_rounded"); check(bend.raw != NULL);
+    if (bend.raw != NULL) {
+        double expected = 0;
+        check(rm_fluidfittings_bend_rounded(0.1, 0.2, 90, 0.02, &expected, NULL) == 0);
+        XLOPER12 *value = bend.call(0.1, 0.2, 90, 0.02);
+        check(value->xltype == xltypeNum && memcmp(&value->val.num, &expected, sizeof expected) == 0);
+        value = bend.call(0, 0.2, 90, 0.02); check(value->xltype == xltypeErr && value->val.err == xlerrNum);
+    }
+    if (close.raw != NULL) { check(close.call() == 1); }
+    check(FreeLibrary(module) != 0);
+    printf("XLL: %u registrations, %u failures\n", registrations, failures);
+    return failures == 0 ? 0 : 1;
+}
