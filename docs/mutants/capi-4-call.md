@@ -44,3 +44,6 @@ Validation:
 - Initial cargo-mutants 27.1.0 run: 49 tested, 42 caught, 5 unviable,
   1 MISSED (`call`) and 1 TIMEOUT (`copy_text`); exit status 3 reflects the
   documented classifications. The repeat run checks the final test file.
+- Final cargo-mutants 27.1.0 run: 49 tested, 42 caught, 5 unviable,
+  1 MISSED (the configuration-equivalent `call`) and 1 TIMEOUT (`copy_text`),
+  exit status 3. No additional MISSED mutant requires classification.
