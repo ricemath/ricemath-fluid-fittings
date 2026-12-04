@@ -8,8 +8,27 @@ import { bitFields, fixtures, fromBits, results, toBits } from "./lib/fixtures.t
 
 function requireBindings(names: readonly string[], bindings: object): void {
   for (const name of names) {
-    assert.equal(typeof Reflect.get(bindings, name), "function", `missing custom function: ${name}`);
+    assert.equal(
+      typeof Reflect.get(bindings, name),
+      "function",
+      `missing custom function: ${name}`,
+    );
   }
+}
+
+async function checkCoverage(module: Awaited<ReturnType<typeof load>>): Promise<void> {
+  requireBindings(module.functionNames, functions);
+  const docs = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  const ids = [...docs.matchAll(/@customfunction (\w+)/g)].map((match): string => match[1]!);
+  assert.equal(ids.length, module.functionNames.length);
+  for (const name of module.functionNames) {
+    assert.equal(ids.filter((id): boolean => id === name.toUpperCase()).length, 1, name);
+    const member = Object.keys(module.f64).find(
+      (key): boolean => key.toLowerCase() === name.replaceAll("_", ""),
+    );
+    assert.ok(member, `missing f64 member: ${name}`);
+  }
+  assert.equal(Object.keys(module.f64).length - 1, module.functionNames.length);
 }
 
 await test("Given a missing custom function, when coverage runs, then it fails with the member name", (): void => {
@@ -44,18 +63,7 @@ await test("Given native fixture results, when bound functions run, then bits an
   setEngine(module);
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
   let replayed = 0;
-  requireBindings(module.functionNames, functions);
-  const docs = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
-  const ids = [...docs.matchAll(/@customfunction (\w+)/g)].map((match): string => match[1]!);
-  assert.equal(ids.length, module.functionNames.length);
-  for (const name of module.functionNames) {
-    assert.equal(ids.filter((id): boolean => id === name.toUpperCase()).length, 1, name);
-    const member = Object.keys(module.f64).find(
-      (key): boolean => key.toLowerCase() === name.replaceAll("_", ""),
-    );
-    assert.ok(member, `missing f64 member: ${name}`);
-  }
-  assert.equal(Object.keys(module.f64).length - 1, module.functionNames.length);
+  await checkCoverage(module);
   const seen = new Set<string>();
   const covered = new Set<string>();
   for (const row of rows) {
@@ -70,7 +78,12 @@ await test("Given native fixture results, when bound functions run, then bits an
     assert.ok(name);
     const binding: unknown = Reflect.get(functions, name);
     assert.equal(typeof binding, "function", `missing custom function: ${name}`);
-    const invoke = (): unknown => Reflect.apply(binding as (...args: number[]) => number, undefined, bitFields(args).map(fromBits));
+    const invoke = (): unknown =>
+      Reflect.apply(
+        binding as (...args: number[]) => number,
+        undefined,
+        bitFields(args).map(fromBits),
+      );
     if (Number(status) === 0) {
       assert.equal(bitFields(expected).length, 1, id);
       const value = invoke();
@@ -99,5 +112,7 @@ await test("Given native fixture results, when bound functions run, then bits an
   assert.equal(covered.size, Object.keys(functions).length);
   assert.equal(replayed, rows.length);
   assert.ok(replayed > 0);
-  t.diagnostic(`Replayed all ${String(replayed)} f64 lines across ${String(covered.size)} functions`);
+  t.diagnostic(
+    `Replayed all ${String(replayed)} f64 lines across ${String(covered.size)} functions`,
+  );
 });

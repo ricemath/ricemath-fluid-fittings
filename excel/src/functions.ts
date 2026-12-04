@@ -250,3 +250,239 @@ export function expansion_sudden(d1: number, d2: number): number {
 export function isa_1932_nozzle_coefficient(d: number, d_o: number, re_d: number): number {
   return call(() => engine().f64.isa1932NozzleCoefficient(d, d_o, re_d));
 }
+
+/**
+ * Compute the long radius nozzle discharge coefficient.
+ * @customfunction LONG_RADIUS_NOZZLE_COEFFICIENT
+ * @param d Pipe diameter, finite and positive, in the same length unit as d_o.
+ * @param d_o Throat diameter, finite and positive, less than d, in the same unit.
+ * @param re_d Dimensionless pipe Reynolds number, finite and positive.
+ * @returns Dimensionless discharge coefficient.
+ */
+export function long_radius_nozzle_coefficient(d: number, d_o: number, re_d: number): number {
+  return call(() => engine().f64.longRadiusNozzleCoefficient(d, d_o, re_d));
+}
+
+/**
+ * Compute the venturi nozzle discharge coefficient.
+ * @customfunction VENTURI_NOZZLE_COEFFICIENT
+ * @param d Pipe diameter, finite and positive, in the same length unit as d_o.
+ * @param d_o Throat diameter, finite and positive, less than d, in the same unit.
+ * @returns Dimensionless discharge coefficient.
+ */
+export function venturi_nozzle_coefficient(d: number, d_o: number): number {
+  return call(() => engine().f64.venturiNozzleCoefficient(d, d_o));
+}
+
+/**
+ * Compute the nozzle gas expansibility factor.
+ * @customfunction NOZZLE_EXPANSIBILITY
+ * @param d Pipe diameter, finite and positive, in the same length unit as d_o.
+ * @param d_o Throat diameter, finite and positive, less than d, in the same unit.
+ * @param p1 Upstream absolute pressure, finite and positive, in the same pressure unit as p2.
+ * @param p2 Downstream absolute pressure, finite and positive, at most p1, in the same unit.
+ * @param kappa Dimensionless isentropic exponent, finite and greater than 1.
+ * @returns Dimensionless expansibility factor.
+ */
+export function nozzle_expansibility(
+  d: number,
+  d_o: number,
+  p1: number,
+  p2: number,
+  kappa: number,
+): number {
+  return call(() => engine().f64.nozzleExpansibility(d, d_o, p1, p2, kappa));
+}
+
+/**
+ * Compute the sharp-edged orifice discharge coefficient.
+ * @customfunction ORIFICE_COEFFICIENT
+ * @param d Pipe diameter in m, finite and positive.
+ * @param d_o Bore diameter in m, finite and positive, less than d.
+ * @param re_d Dimensionless pipe Reynolds number, finite and positive.
+ * @param taps Integer tap code: 0 Corner, 1 Flange, 2 DAndHalfD.
+ * @returns Dimensionless discharge coefficient.
+ */
+export function orifice_coefficient(d: number, d_o: number, re_d: number, taps: number): number {
+  return call(() => engine().f64.orificeCoefficient(d, d_o, re_d, taps));
+}
+
+/**
+ * Compute the orifice gas expansibility factor.
+ * @customfunction ORIFICE_EXPANSIBILITY
+ * @param d Pipe diameter in m, finite and positive.
+ * @param d_o Bore diameter in m, finite and positive, at most d.
+ * @param p1 Upstream absolute pressure in Pa, finite and positive.
+ * @param p2 Downstream absolute pressure in Pa, finite and positive, at most p1.
+ * @param kappa Dimensionless isentropic exponent, finite and positive.
+ * @returns Dimensionless expansibility factor.
+ */
+export function orifice_expansibility(
+  d: number,
+  d_o: number,
+  p1: number,
+  p2: number,
+  kappa: number,
+): number {
+  return call(() => engine().f64.orificeExpansibility(d, d_o, p1, p2, kappa));
+}
+
+/**
+ * Compute the permanent orifice pressure loss.
+ * @customfunction ORIFICE_PRESSURE_LOSS
+ * @param d Pipe diameter in m, finite and positive.
+ * @param d_o Bore diameter in m, finite and positive, at most d.
+ * @param c Dimensionless discharge coefficient, finite and positive.
+ * @param dp Measured differential pressure in Pa, finite and nonnegative.
+ * @returns Permanent pressure loss in Pa.
+ */
+export function orifice_pressure_loss(d: number, d_o: number, c: number, dp: number): number {
+  return call(() => engine().f64.orificePressureLoss(d, d_o, c, dp));
+}
+
+/**
+ * Compute the permanent orifice loss coefficient on pipe velocity.
+ * @customfunction ORIFICE_LOSS_COEFFICIENT
+ * @param d Pipe diameter in m, finite and positive.
+ * @param d_o Bore diameter in m, finite and positive, at most d.
+ * @param c Dimensionless discharge coefficient, finite and positive.
+ * @returns Dimensionless loss coefficient.
+ */
+export function orifice_loss_coefficient(d: number, d_o: number, c: number): number {
+  return call(() => engine().f64.orificeLossCoefficient(d, d_o, c));
+}
+
+/**
+ * Compute the quarter-circle orifice discharge coefficient.
+ * @customfunction ORIFICE_QUARTER_CIRCLE_COEFFICIENT
+ * @param d Pipe diameter in m, finite and positive.
+ * @param d_o Bore diameter in m, finite and positive, less than d.
+ * @returns Dimensionless discharge coefficient.
+ */
+export function orifice_quarter_circle_coefficient(d: number, d_o: number): number {
+  return call(() => engine().f64.orificeQuarterCircleCoefficient(d, d_o));
+}
+
+/**
+ * Recover the orifice discharge coefficient from permanent loss.
+ * @customfunction ORIFICE_COEFFICIENT_FROM_LOSS
+ * @param d Pipe diameter in m, finite and positive.
+ * @param d_o Bore diameter in m, finite and positive, less than d.
+ * @param k Dimensionless loss coefficient on pipe velocity, finite and positive.
+ * @returns Dimensionless discharge coefficient.
+ */
+export function orifice_coefficient_from_loss(d: number, d_o: number, k: number): number {
+  return call(() => engine().f64.orificeCoefficientFromLoss(d, d_o, k));
+}
+
+/**
+ * Compute mass flow from measured differential pressure.
+ * @customfunction MASS_FLOW
+ * @param meter Integer meter code: 0 OrificeCorner, 1 OrificeFlange, 2 OrificeDAndHalfD; 3 Isa1932Nozzle, 4 LongRadiusNozzle, 5 VenturiNozzle.
+ * @param d Pipe diameter in m, finite and positive.
+ * @param d_o Bore diameter in m, finite and positive, less than d.
+ * @param dp Measured differential pressure in Pa, finite and positive.
+ * @param rho Upstream density in kg/m^3, finite and positive.
+ * @param mu Dynamic viscosity in Pa s, finite and positive.
+ * @param epsilon Dimensionless expansibility, finite, greater than 0 and at most 1; 1 for liquids.
+ * @returns Mass flow in kg/s.
+ */
+export function mass_flow(
+  meter: number,
+  d: number,
+  d_o: number,
+  dp: number,
+  rho: number,
+  mu: number,
+  epsilon: number,
+): number {
+  return call(() => engine().f64.massFlow(meter, d, d_o, dp, rho, mu, epsilon));
+}
+
+/**
+ * Compute differential pressure from mass flow.
+ * @customfunction DIFFERENTIAL_PRESSURE
+ * @param meter Integer meter code: 0 OrificeCorner, 1 OrificeFlange, 2 OrificeDAndHalfD; 3 Isa1932Nozzle, 4 LongRadiusNozzle, 5 VenturiNozzle.
+ * @param d Pipe diameter in m, finite and positive.
+ * @param d_o Bore diameter in m, finite and positive, less than d.
+ * @param qm Mass flow in kg/s, finite and positive.
+ * @param rho Upstream density in kg/m^3, finite and positive.
+ * @param mu Dynamic viscosity in Pa s, finite and positive.
+ * @param epsilon Dimensionless expansibility, finite, greater than 0 and at most 1; 1 for liquids.
+ * @returns Differential pressure in Pa.
+ */
+export function differential_pressure(
+  meter: number,
+  d: number,
+  d_o: number,
+  qm: number,
+  rho: number,
+  mu: number,
+  epsilon: number,
+): number {
+  return call(() => engine().f64.differentialPressure(meter, d, d_o, qm, rho, mu, epsilon));
+}
+
+/**
+ * Convert a US valve flow coefficient to metric.
+ * @customfunction CV_TO_KV
+ * @param cv US flow coefficient in US gal/min at 1 psi, finite and positive.
+ * @returns Metric flow coefficient in m^3/h at 1 bar.
+ */
+export function cv_to_kv(cv: number): number {
+  return call(() => engine().f64.cvToKv(cv));
+}
+
+/**
+ * Convert a metric valve flow coefficient to US units.
+ * @customfunction KV_TO_CV
+ * @param kv Metric flow coefficient in m^3/h at 1 bar, finite and positive.
+ * @returns US flow coefficient in US gal/min at 1 psi.
+ */
+export function kv_to_cv(kv: number): number {
+  return call(() => engine().f64.kvToCv(kv));
+}
+
+/**
+ * Convert a pipe loss coefficient to a metric flow coefficient.
+ * @customfunction K_TO_KV
+ * @param k Dimensionless loss coefficient on pipe velocity, finite and positive.
+ * @param d Pipe diameter in m, finite and positive.
+ * @returns Metric flow coefficient in m^3/h at 1 bar.
+ */
+export function k_to_kv(k: number, d: number): number {
+  return call(() => engine().f64.kToKv(k, d));
+}
+
+/**
+ * Convert a metric flow coefficient to a pipe loss coefficient.
+ * @customfunction KV_TO_K
+ * @param kv Metric flow coefficient in m^3/h at 1 bar, finite and positive.
+ * @param d Pipe diameter in m, finite and positive.
+ * @returns Dimensionless loss coefficient on pipe velocity.
+ */
+export function kv_to_k(kv: number, d: number): number {
+  return call(() => engine().f64.kvToK(kv, d));
+}
+
+/**
+ * Convert a pipe loss coefficient to a US flow coefficient.
+ * @customfunction K_TO_CV
+ * @param k Dimensionless loss coefficient on pipe velocity, finite and positive.
+ * @param d Pipe diameter in m, finite and positive.
+ * @returns US flow coefficient in US gal/min at 1 psi.
+ */
+export function k_to_cv(k: number, d: number): number {
+  return call(() => engine().f64.kToCv(k, d));
+}
+
+/**
+ * Convert a US flow coefficient to a pipe loss coefficient.
+ * @customfunction CV_TO_K
+ * @param cv US flow coefficient in US gal/min at 1 psi, finite and positive.
+ * @param d Pipe diameter in m, finite and positive.
+ * @returns Dimensionless loss coefficient on pipe velocity.
+ */
+export function cv_to_k(cv: number, d: number): number {
+  return call(() => engine().f64.cvToK(cv, d));
+}
