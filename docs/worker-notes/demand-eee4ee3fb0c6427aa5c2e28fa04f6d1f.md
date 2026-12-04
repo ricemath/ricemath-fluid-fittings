@@ -10,3 +10,4 @@ Strengthened coverage to inspect every actual f64 wrapper member, excluding call
 The first gate stopped at Go staticcheck because its default cache is read-only. Rerunning unchanged gate with XDG_CACHE_HOME under target/.
 Native-result replay passed: all 3,112 f64 lines across 38 functions, with no skips. Missing-wrapper-member regression passed; TypeScript, ESLint and Prettier checks are clean.
 The cache override resolved Go staticcheck (0 issues). The gate is now running Go race tests and cross-language checks; no additional source edits are needed.
+Go race tests passed. The unchanged gate is still completing cross builds; the final diff contains only the three named Excel files and required worker notes.
