@@ -75,7 +75,7 @@ macro_rules! expansion_calls {
             let mut detail = dirty_detail();
             // SAFETY: out and detail are separate, aligned, writable values.
             let code = unsafe { capi::$export(2.0, 1.0, &raw mut out, &raw mut detail) };
-            check_status(code, 513, 1, "invalid_input");
+            check_status(code, 257, 1, "invalid_input");
             check_detail(&detail, code, field, reason);
             assert_eq!(out.to_bits(), sentinel.to_bits());
 
@@ -89,11 +89,17 @@ macro_rules! expansion_calls {
             check_status(code, 0, 0, "ok");
             assert_eq!(
                 out.to_bits(),
-                expansion::expansion_sudden::<$t>(1.0, 2.0).unwrap().to_bits()
+                expansion::expansion_sudden::<$t>(1.0, 2.0)
+                    .unwrap()
+                    .to_bits()
             );
         }
     };
 }
 
 expansion_calls!(expansion_call_f64, f64, rm_fluidfittings_expansion_sudden);
-expansion_calls!(expansion_call_f32, f32, rm_fluidfittings_expansion_sudden_f32);
+expansion_calls!(
+    expansion_call_f32,
+    f32,
+    rm_fluidfittings_expansion_sudden_f32
+);
