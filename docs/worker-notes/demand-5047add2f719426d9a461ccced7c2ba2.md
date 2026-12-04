@@ -9,3 +9,5 @@ The mutation run reproduced the excluded no_std call survivor and copy_text time
 The full rerun ended with 1 MISSED, 41 caught, 5 unviable and 2 TIMEOUTs. The report now records both timeouts and the safe exported-version check. I am verifying the real no_std rlib before the full gate.
 The no_std library build passed, but the direct test link script assumed the usual Cargo dependency directory; this checkout uses a different artifact layout. The gate is running; I will resolve the artifact paths and rerun the no_std caller tests afterward.
 The gate passed formatting, lint checks and all workspace tests, including the strengthened version assertion and both new caller tests. It is proceeding through no_std and language binding checks; the new caller tests report 0.00 seconds.
+The gate also passed core no_std tests, documentation, microcontroller builds and the C smoke test (100 checks). Go lint checks are running next; no production change was required.
+The gate stopped on staticcheck's read-only external cache. I am rerunning the unchanged gate with XDG_CACHE_HOME under target; the corrected direct link checks use the actual Cargo artifact layout.
