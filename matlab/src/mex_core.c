@@ -5,12 +5,12 @@
 #include <stdio.h>
 #include <string.h>
 
-typedef void (*adapter)(mxArray *, const mxArray *const *, mwIndex);
+typedef void (*adapter)(mxArray *, const mxArray *const *, size_t);
 typedef struct { const char *name; int count; adapter f64; adapter f32; } binding;
 static void bad_call(const char *reason) {
     mexErrMsgIdAndTxt("ricemath:fluidfittings:invalid_input", "%s", reason);
 }
-static double read_value(const mxArray *input, mwIndex index) {
+static double read_value(const mxArray *input, size_t index) {
     if (mxIsSingle(input)) { return (double)((const float *)mxGetData(input))[index]; }
     return ((const double *)mxGetData(input))[index];
 }
@@ -63,7 +63,7 @@ static mxArray *evaluate(const binding *entry, int nrhs, const mxArray *prhs[]) 
     }
     mxArray *result = mxCreateNumericArray(dimensions, shape, precision, mxREAL);
     const adapter invoke = precision == mxSINGLE_CLASS ? entry->f32 : entry->f64;
-    for (mwIndex index = 0; index < mxGetNumberOfElements(result); ++index) {
+    for (size_t index = 0; index < mxGetNumberOfElements(result); ++index) {
         invoke(result, prhs + 1, index);
     }
     return result;

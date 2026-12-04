@@ -6,7 +6,8 @@ function result = ricemath_fluidfittings_call(name, varargin)
     for index = 1:numel(varargin)
         value = varargin{index};
         if ~(isa(value, 'double') || isa(value, 'single')) || ~isreal(value) || issparse(value)
-            error('ricemath:fluidfittings:invalid_input', 'Inputs must be full real floating arrays');
+            error('ricemath:fluidfittings:invalid_input', ...
+                  'Inputs must be full real floating arrays');
         end
         shape = bsxfun(@plus, shape, zeros(size(value)));
         if isa(value, 'single')
