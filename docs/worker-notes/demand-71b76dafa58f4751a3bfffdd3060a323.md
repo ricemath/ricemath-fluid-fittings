@@ -7,3 +7,4 @@ Default-feature focused tests pass. A host no_std cargo test cannot build the st
 Initial mutation run: 49 total, 2 missed, 41 caught, 5 unviable, 1 timeout. The copy_text mutant has no iteration limit at end=0. Corrected focused lint findings.
 The no_std real rlib passes both caller tests. The exact call mutant cannot compile when active (T lacks Default); under std its cfg removes it, making it configuration-equivalent. The version mutant fails the new storage assertion.
 Documented one killed version mutant, the configuration-equivalent/unviable call mutant, and the unbounded timeout mutation. The final full mutation run and repository gate are running.
+The gate passed formatting and Clippy; the final default-feature mutation run still reports only the cfg-excluded call body so far. Waiting for the remaining mutation and gate checks.
