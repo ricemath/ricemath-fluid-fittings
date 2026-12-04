@@ -13,3 +13,4 @@ Final mutation sweep finished; running the complete declared project gate with X
 Final mutation sweep matches the initial sweep exactly: 42 caught, 5 unviable, one configuration-equivalent MISSED and one copy_text TIMEOUT. Gate passed formatting and workspace Clippy; remaining gate steps are running.
 Gate progressed through C, JavaScript, Python, and shell lint checks and reached workspace tests. No production changes were needed; both new test cases remain well below the five-second limit.
 Workspace tests, host no_std tests, doctests, and warning-denied documentation checks passed. Gate is now checking microcontroller builds and downstream bindings.
+C99 smoke passed all 100 checks; microcontroller core and C static library builds passed; static/shared C examples matched documentation. Gate is checking Go tooling with caches restricted to target/.
