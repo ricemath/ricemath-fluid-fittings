@@ -1,4 +1,4 @@
-//! Caller-visible checks for the std and directly linked no_std call paths.
+//! Caller-visible checks for the std and directly linked `no_std` call paths.
 
 use core::ffi::{CStr, c_char};
 use ricemath_fluid_fittings::{Error, basis};
@@ -79,15 +79,19 @@ macro_rules! pressure_calls {
 
             // Given null output, when called, then the pointer error takes priority.
             // SAFETY: null out is supported and detail is aligned and writable.
-            let code =
-                unsafe { capi::$export(2.0, 0.0, 3.0, core::ptr::null_mut(), &raw mut detail) };
+            let code = unsafe {
+                // SAFETY: null out is supported and detail is aligned and writable.
+                capi::$export(2.0, 0.0, 3.0, core::ptr::null_mut(), &raw mut detail)
+            };
             check_status(code, 1028, 4, "null_pointer");
             check_detail(&detail, code, "out", "the pointer is null");
 
             // Given optional null detail, when called, then computation still runs.
             // SAFETY: out is aligned and writable; null detail is supported.
-            let code =
-                unsafe { capi::$export(2.0, 1000.0, 3.0, &raw mut out, core::ptr::null_mut()) };
+            let code = unsafe {
+                // SAFETY: out is aligned and writable; null detail is supported.
+                capi::$export(2.0, 1000.0, 3.0, &raw mut out, core::ptr::null_mut())
+            };
             check_status(code, 0, 0, "ok");
             assert_eq!(
                 out.to_bits(),
