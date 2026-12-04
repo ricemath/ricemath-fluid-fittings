@@ -129,12 +129,12 @@ await test(
       [
         "-c",
         `
-      set -euo pipefail
-      step() { printf '\n== %s\n' "$*"; }
-      have() { echo "SKIPPED: $1 is not installed"; return 1; }
-      command() { return 1; }
-      ${excelGate}
-    `,
+    set -euo pipefail
+    step() { printf '\n== %s\n' "$*"; }
+    have() { echo "SKIPPED: $1 is not installed"; return 1; }
+    command() { return 1; }
+    ${excelGate}
+  `,
       ],
       { encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: "/nonexistent-excel-tools" } },
     );
