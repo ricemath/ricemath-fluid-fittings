@@ -57,6 +57,13 @@ function same = replay_row(name, fields)
     detail = '-';
     bits = '-';
     if isempty(fault)
+        if strcmp(fields{2}, 'f32')
+            if ~isempty(args)
+                assert(isa(result, 'single'));
+            end
+            % Constants without inputs have no precision selector in the public API.
+            result = single(result);
+        end
         bits = lower(num2hex(double(result)));
         bits = strjoin(cellstr(bits), ',');
     else
@@ -66,8 +73,8 @@ function same = replay_row(name, fields)
             detail = fault.field;
         end
     end
-    same = status == str2double(fields{7}) && strcmp(bits, fields{6}) ...
-           && strcmp(detail, fields{8});
+    same = status == str2double(fields{7}) && strcmp(bits, fields{6}) && ...
+           strcmp(detail, fields{8});
 end
 
 %!test
