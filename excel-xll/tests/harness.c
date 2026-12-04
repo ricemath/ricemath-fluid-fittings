@@ -105,7 +105,7 @@ static void test_udfs(HMODULE module) {
     }
 }
 /* Compile the replay implementation in the gate's harness translation unit. */
-#include <../tests/replay.c>
+#include "replay.c"
 
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
@@ -119,7 +119,7 @@ int main(int argc, char **argv) {
     if (open.raw != NULL) { check(open.call() == 1); }
     check(registrations == sizeof rows / sizeof rows[0]); check(frees == 1);
     for (uint64_t i = 0; i < sizeof seen / sizeof seen[0]; ++i) { check(seen[i] == 1); }
-    test_coverage(module); test_samples(module);
+    test_coverage(module); test_samples(module); test_replay_edges(module);
     replay(module, argc > 2 ? argv[2] : NULL);
     test_udfs(module); test_edges(module);
     reject_registration = 1;
