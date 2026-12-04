@@ -3,7 +3,7 @@ static void call_cv_to_kv(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_cv_to_kv((double)read_value(inputs[0], index), &result, &detail);
+    int32_t status = rm_fluidfittings_cv_to_kv(read_value(inputs[0], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -19,7 +19,7 @@ static void call_kv_to_cv(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_kv_to_cv((double)read_value(inputs[0], index), &result, &detail);
+    int32_t status = rm_fluidfittings_kv_to_cv(read_value(inputs[0], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -35,7 +35,7 @@ static void call_k_to_kv(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_k_to_kv((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), &result, &detail);
+    int32_t status = rm_fluidfittings_k_to_kv(read_value(inputs[0], index), read_value(inputs[1], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -51,7 +51,7 @@ static void call_kv_to_k(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_kv_to_k((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), &result, &detail);
+    int32_t status = rm_fluidfittings_kv_to_k(read_value(inputs[0], index), read_value(inputs[1], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -67,7 +67,7 @@ static void call_k_to_cv(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_k_to_cv((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), &result, &detail);
+    int32_t status = rm_fluidfittings_k_to_cv(read_value(inputs[0], index), read_value(inputs[1], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -83,7 +83,7 @@ static void call_cv_to_k(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_cv_to_k((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), &result, &detail);
+    int32_t status = rm_fluidfittings_cv_to_k(read_value(inputs[0], index), read_value(inputs[1], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -99,7 +99,7 @@ static void call_change_k_basis(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_change_k_basis((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), &result, &detail);
+    int32_t status = rm_fluidfittings_change_k_basis(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -115,7 +115,7 @@ static void call_pressure_drop(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_pressure_drop((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), &result, &detail);
+    int32_t status = rm_fluidfittings_pressure_drop(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -131,7 +131,7 @@ static void call_k_from_pressure_drop(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_k_from_pressure_drop((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), &result, &detail);
+    int32_t status = rm_fluidfittings_k_from_pressure_drop(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -147,7 +147,7 @@ static void call_expansion_sudden(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_expansion_sudden((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), &result, &detail);
+    int32_t status = rm_fluidfittings_expansion_sudden(read_value(inputs[0], index), read_value(inputs[1], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -199,7 +199,7 @@ static void call_entrance_rounded(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_entrance_rounded((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), &result, &detail);
+    int32_t status = rm_fluidfittings_entrance_rounded(read_value(inputs[0], index), read_value(inputs[1], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -215,7 +215,7 @@ static void call_entrance_angled(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_entrance_angled((double)read_value(inputs[0], index), &result, &detail);
+    int32_t status = rm_fluidfittings_entrance_angled(read_value(inputs[0], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -231,7 +231,7 @@ static void call_entrance_beveled(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_entrance_beveled((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), &result, &detail);
+    int32_t status = rm_fluidfittings_entrance_beveled(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -247,7 +247,7 @@ static void call_entrance_distance(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_entrance_distance((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), &result, &detail);
+    int32_t status = rm_fluidfittings_entrance_distance(read_value(inputs[0], index), read_value(inputs[1], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -263,7 +263,7 @@ static void call_contraction_sudden(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_contraction_sudden((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), &result, &detail);
+    int32_t status = rm_fluidfittings_contraction_sudden(read_value(inputs[0], index), read_value(inputs[1], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -279,7 +279,7 @@ static void call_contraction_rounded(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_contraction_rounded((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), &result, &detail);
+    int32_t status = rm_fluidfittings_contraction_rounded(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -295,7 +295,7 @@ static void call_contraction_conical(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_contraction_conical((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), (double)read_value(inputs[3], index), &result, &detail);
+    int32_t status = rm_fluidfittings_contraction_conical(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), read_value(inputs[3], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -311,7 +311,7 @@ static void call_diffuser_conical(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_diffuser_conical((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), (double)read_value(inputs[3], index), &result, &detail);
+    int32_t status = rm_fluidfittings_diffuser_conical(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), read_value(inputs[3], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -327,7 +327,7 @@ static void call_bend_rounded(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_bend_rounded((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), (double)read_value(inputs[3], index), &result, &detail);
+    int32_t status = rm_fluidfittings_bend_rounded(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), read_value(inputs[3], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -343,7 +343,7 @@ static void call_bend_miter(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_bend_miter((double)read_value(inputs[0], index), &result, &detail);
+    int32_t status = rm_fluidfittings_bend_miter(read_value(inputs[0], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -359,7 +359,7 @@ static void call_orifice_expansibility(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_orifice_expansibility((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), (double)read_value(inputs[3], index), (double)read_value(inputs[4], index), &result, &detail);
+    int32_t status = rm_fluidfittings_orifice_expansibility(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), read_value(inputs[3], index), read_value(inputs[4], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -375,7 +375,7 @@ static void call_orifice_pressure_loss(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_orifice_pressure_loss((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), (double)read_value(inputs[3], index), &result, &detail);
+    int32_t status = rm_fluidfittings_orifice_pressure_loss(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), read_value(inputs[3], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -391,7 +391,7 @@ static void call_orifice_loss_coefficient(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_orifice_loss_coefficient((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), &result, &detail);
+    int32_t status = rm_fluidfittings_orifice_loss_coefficient(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -407,7 +407,7 @@ static void call_isa_1932_nozzle_coefficient(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_isa_1932_nozzle_coefficient((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), &result, &detail);
+    int32_t status = rm_fluidfittings_isa_1932_nozzle_coefficient(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -423,7 +423,7 @@ static void call_long_radius_nozzle_coefficient(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_long_radius_nozzle_coefficient((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), &result, &detail);
+    int32_t status = rm_fluidfittings_long_radius_nozzle_coefficient(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -439,7 +439,7 @@ static void call_venturi_nozzle_coefficient(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_venturi_nozzle_coefficient((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), &result, &detail);
+    int32_t status = rm_fluidfittings_venturi_nozzle_coefficient(read_value(inputs[0], index), read_value(inputs[1], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -455,7 +455,7 @@ static void call_nozzle_expansibility(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_nozzle_expansibility((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), (double)read_value(inputs[3], index), (double)read_value(inputs[4], index), &result, &detail);
+    int32_t status = rm_fluidfittings_nozzle_expansibility(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), read_value(inputs[3], index), read_value(inputs[4], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -471,7 +471,7 @@ static void call_orifice_coefficient(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_orifice_coefficient((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), selector(read_value(inputs[3], index)), &result, &detail);
+    int32_t status = rm_fluidfittings_orifice_coefficient(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), selector(read_value(inputs[3], index)), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -487,7 +487,7 @@ static void call_mass_flow(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_mass_flow(selector(read_value(inputs[0], index)), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), (double)read_value(inputs[3], index), (double)read_value(inputs[4], index), (double)read_value(inputs[5], index), (double)read_value(inputs[6], index), &result, &detail);
+    int32_t status = rm_fluidfittings_mass_flow(selector(read_value(inputs[0], index)), read_value(inputs[1], index), read_value(inputs[2], index), read_value(inputs[3], index), read_value(inputs[4], index), read_value(inputs[5], index), read_value(inputs[6], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -503,7 +503,7 @@ static void call_differential_pressure(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_differential_pressure(selector(read_value(inputs[0], index)), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), (double)read_value(inputs[3], index), (double)read_value(inputs[4], index), (double)read_value(inputs[5], index), (double)read_value(inputs[6], index), &result, &detail);
+    int32_t status = rm_fluidfittings_differential_pressure(selector(read_value(inputs[0], index)), read_value(inputs[1], index), read_value(inputs[2], index), read_value(inputs[3], index), read_value(inputs[4], index), read_value(inputs[5], index), read_value(inputs[6], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -519,7 +519,7 @@ static void call_contraction_beveled(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_contraction_beveled((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), (double)read_value(inputs[3], index), &result, &detail);
+    int32_t status = rm_fluidfittings_contraction_beveled(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), read_value(inputs[3], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -535,7 +535,7 @@ static void call_diffuser_curved(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_diffuser_curved((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), &result, &detail);
+    int32_t status = rm_fluidfittings_diffuser_curved(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -551,7 +551,7 @@ static void call_diffuser_pipe_reducer(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_diffuser_pipe_reducer((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), (double)read_value(inputs[3], index), (double)read_value(inputs[4], index), &result, &detail);
+    int32_t status = rm_fluidfittings_diffuser_pipe_reducer(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), read_value(inputs[3], index), read_value(inputs[4], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -567,7 +567,7 @@ static void call_entrance_beveled_orifice(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_entrance_beveled_orifice((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), (double)read_value(inputs[3], index), &result, &detail);
+    int32_t status = rm_fluidfittings_entrance_beveled_orifice(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), read_value(inputs[3], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -583,7 +583,7 @@ static void call_orifice_quarter_circle_coefficient(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_orifice_quarter_circle_coefficient((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), &result, &detail);
+    int32_t status = rm_fluidfittings_orifice_quarter_circle_coefficient(read_value(inputs[0], index), read_value(inputs[1], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
@@ -599,7 +599,7 @@ static void call_orifice_coefficient_from_loss(mxArray *out,
     const mxArray *const *inputs, size_t index) {
     double result = 0;
     rm_fluidfittings_error_detail detail;
-    int32_t status = rm_fluidfittings_orifice_coefficient_from_loss((double)read_value(inputs[0], index), (double)read_value(inputs[1], index), (double)read_value(inputs[2], index), &result, &detail);
+    int32_t status = rm_fluidfittings_orifice_coefficient_from_loss(read_value(inputs[0], index), read_value(inputs[1], index), read_value(inputs[2], index), &result, &detail);
     check_status(status, &detail);
     ((double *)mxGetData(out))[index] = result;
 }
