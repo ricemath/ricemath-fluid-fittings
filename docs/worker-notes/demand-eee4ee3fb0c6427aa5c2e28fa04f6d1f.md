@@ -3,3 +3,4 @@ I will write focused tests first and verify exact wrapper parity and complete re
 I will keep changes within the named Excel files, apart from this required session record.
 I will run the declared gate and record replay counts and any environment limits.
 The CodeGraph index is empty; direct reads provide the existing wrapper and test contracts. Replay currently skips missing bindings.
+Wrote part 3 tests before implementation, including two inputs per function, module errors and invalid enums. Building wasm for the failing-base check.
