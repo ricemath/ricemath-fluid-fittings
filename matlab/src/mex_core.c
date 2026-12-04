@@ -33,13 +33,9 @@ static mxArray *error_detail(int32_t status, const rm_fluidfittings_error_detail
     const double values[] = {detail->expected_value, detail->found_value};
     for (unsigned int index = 0; index < 5; ++index) {
         if ((detail->set & (1u << index)) != 0) {
-            mxArray *value = NULL;
-            if (index < 3) {
-                value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
-                *(uint64_t *)mxGetData(value) = integers[index];
-            } else {
-                value = mxCreateDoubleScalar(values[index - 3]);
-            }
+            mxArray *value = index < 3 ? mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL)
+                                       : mxCreateDoubleScalar(values[index - 3]);
+            if (index < 3) { *(uint64_t *)mxGetData(value) = integers[index]; }
             (void)mxAddField(fault, optional[index]);
             mxSetField(fault, 0, optional[index], value);
         }

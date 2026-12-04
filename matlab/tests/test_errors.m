@@ -1,48 +1,36 @@
 function test_errors()
-    % Verify the public two-output form preserves the C error detail.
+    % Verify both public error forms for each kind present in the fixtures.
     % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test
-%! % Given invalid K, when two outputs are requested, then return the C fault.
-%! [result, fault] = ricemath.fluidfittings.k_to_kv(-1, 0.1);
-%! assert(isempty(result));
-%! assert(fault.status, 257);
-%! assert(fault.kind_name, 'invalid_input');
-%! assert(fault.field, 'k');
-%! assert(fault.reason, 'must be finite and greater than 0');
-%! assert(fault.message, 'invalid input k: must be finite and greater than 0');
-%! assert(~isfield(fault, 'expected'));
-%! assert(~isfield(fault, 'found'));
-%! assert(~isfield(fault, 'index'));
-%! assert(~isfield(fault, 'expected_value'));
-%! assert(~isfield(fault, 'found_value'));
-
-%!test
-%! % Given overflow, when either output form runs, then preserve NoValue text.
-%! [result, fault] = ricemath.fluidfittings.pressure_drop(realmax, realmax, 2);
-%! assert(isempty(result));
-%! assert(fault.status, 2);
-%! assert(fault.field, '');
-%! assert(fault.reason, 'the result is not a finite value of the type');
-%! assert(fault.message, ['no value: ', fault.reason]);
-%! try
-%!     ricemath.fluidfittings.pressure_drop(realmax, realmax, 2);
-%!     error('test:missing_error', 'Expected NoValue');
-%! catch thrown
-%!     assert(thrown.identifier, 'ricemath:fluidfittings:no_value');
-%!     assert(thrown.message, fault.message);
+%! % Given invalid input or overflow, when either form runs, then keep C details.
+%! calls = {@() ricemath.fluidfittings.k_to_kv(-1, 0.1), ...
+%!          @() ricemath.fluidfittings.pressure_drop(realmax, realmax, 2)};
+%! kinds = {'invalid_input', 'no_value'};
+%! fields = {'k', ''};
+%! reasons = {'must be finite and greater than 0', ...
+%!            'the result is not a finite value of the type'};
+%! messages = {['invalid input k: ', reasons{1}], ['no value: ', reasons{2}]};
+%! statuses = [257, 2];
+%! for index = 1:2
+%!     [result, fault] = calls{index}();
+%!     assert(isempty(result));
+%!     assert(fault.status, statuses(index));
+%!     assert(fault.kind_name, kinds{index});
+%!     assert(fault.field, fields{index});
+%!     assert(fault.reason, reasons{index});
+%!     assert(fault.message, messages{index});
+%!     assert(sort(fieldnames(fault)), sort({'status'; 'kind_name'; 'field'; 'reason'; 'message'}));
+%!     try
+%!         calls{index}();
+%!         error('test:missing_error', 'Expected a C status error');
+%!     catch thrown
+%!         assert(thrown.identifier, ['ricemath:fluidfittings:', kinds{index}]);
+%!         assert(thrown.message, messages{index});
+%!     end
 %! end
-
-%!test
-%! % Given invalid input, when one output runs, then throw Rust Display text.
-%! try
-%!     ricemath.fluidfittings.k_to_kv(-1, 0.1);
-%!     error('test:missing_error', 'Expected InvalidInput');
-%! catch thrown
-%!     assert(thrown.identifier, 'ricemath:fluidfittings:invalid_input');
-%!     assert(thrown.message, 'invalid input k: must be finite and greater than 0');
-%! end
+%! % Given successful, empty or partly invalid arrays, when called, then return atomically.
 %! [result, fault] = ricemath.fluidfittings.cv_to_kv(1);
 %! assert(~isempty(result) && isempty(fault));
 %! [result, fault] = ricemath.fluidfittings.cv_to_kv([1, -1, 2]);
