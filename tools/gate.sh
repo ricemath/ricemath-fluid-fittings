@@ -308,10 +308,12 @@ find excel -type f \( -name '*.ts' -o -name '*.mjs' \) -print0 | xargs -0 awk '
   }
   END { exit bad }
 '
-if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
-  if have eslint; then eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests; fi
-else
-  echo "SKIPPED: typescript-eslint is not installed; Excel eslint"
+if have eslint; then
+  if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+    eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+  else
+    echo "SKIPPED: typescript-eslint is not installed; Excel eslint"
+  fi
 fi
 if have prettier; then prettier --config excel/package.json --check excel; fi
 step "Excel: manifest check"
