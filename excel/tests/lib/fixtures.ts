@@ -33,7 +33,7 @@ export function fixtures(): Map<string, string[]> {
         new URL(`../../../tests/${file}`, import.meta.url),
         "utf8",
       ).split("\n")) {
-        if (!line || line.startsWith("#")) continue;
+        if (!line || line.startsWith("#") || line.startsWith("function\t")) continue;
         index += 1;
         rows.set(`${file.slice(file.lastIndexOf("/") + 1)}:${String(index)}`, line.split("\t"));
       }
