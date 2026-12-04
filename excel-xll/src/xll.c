@@ -38,9 +38,9 @@ static const struct { const XCHAR *procedure, *name, *type, *help; } rows[] = {
 #undef UDF
 };
 static int string(XLOPER12 *value, XCHAR buffer[256], const XCHAR *text) {
-    size_t length = 0;
-    while (length < 255 && text[length] != 0) { buffer[length + 1] = text[length]; ++length; }
-    if (text[length] != 0) { return 0; }
+    size_t length = wcslen(text);
+    if (length > 255) { return 0; }
+    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = text[i]; }
     buffer[0] = (XCHAR)length; value->xltype = xltypeStr; value->val.str = buffer;
     return 1;
 }
@@ -63,7 +63,7 @@ int WINAPI xlAutoOpen(void) {
             if (string(&values[i], buffers[i], texts[i]) == 0) { ok = 0; }
             args[i] = &values[i];
         }
-        values[0] = module; values[5].xltype = xltypeNum; values[5].val.num = 1;
+        values[0] = module; values[5] = (XLOPER12){.val.num = 1, .xltype = xltypeNum};
         if (ok != 0 && (callback(xlfRegister, 10, args, &registered) != xlretSuccess ||
             registered.xltype != xltypeNum)) { ok = 0; }
     }
