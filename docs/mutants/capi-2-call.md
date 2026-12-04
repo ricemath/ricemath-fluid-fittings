@@ -24,6 +24,8 @@ Validation:
 
 - Initial cargo-mutants 27.1.0 run: 49 mutants, 2 MISSED, 41 caught,
   5 unviable, 1 TIMEOUT.
+- Final cargo-mutants run: 49 mutants, 1 MISSED (the excluded `call`),
+  42 caught, 5 unviable, 1 TIMEOUT (`copy_text`).
 - The version mutation was also compiled in an isolated test copy: the new
   storage assertion failed with actual length 5 versus required length 6.
 - Both new exported caller tests pass against the real default build and a

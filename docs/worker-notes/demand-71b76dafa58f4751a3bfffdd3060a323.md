@@ -10,3 +10,4 @@ Documented one killed version mutant, the configuration-equivalent/unviable call
 The gate passed formatting and Clippy; the final default-feature mutation run still reports only the cfg-excluded call body so far. Waiting for the remaining mutation and gate checks.
 The gate reached language lint checks after the C build; the final mutation run reproduced the known copy_text timeout. No production changes are present.
 - 2026-12-04T05:51:47Z launcher: no commit for 60 s; 410 s elapsed. Files changed so far: capi/src/lib.rs, capi/tests/mutants_2_call.rs, docs/mutants/capi-2-call.md, docs/worker-notes/demand-71b76dafa58f4751a3bfffdd3060a323.md.
+Final mutation run completed: 49 total, 42 caught, 1 cfg-excluded call MISSED, 5 unviable, 1 known copy_text TIMEOUT. Recorded the result; waiting for the full gate.
