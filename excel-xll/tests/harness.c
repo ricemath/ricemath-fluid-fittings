@@ -107,8 +107,9 @@ static void test_udfs(HMODULE module) {
 // NOLINTNEXTLINE(bugprone-suspicious-include): The fixed gate builds only harness.c; include the replay tests here.
 #include "replay.c"
 
-// NOLINT(bugprone-suspicious-include): The fixed gate builds harness.c; include its document tests here.
-#include "docs.c"
+/* The gate compiles a single translation unit containing both test suites. */
+#define XLL_DOCUMENT_TESTS "docs.c"
+#include XLL_DOCUMENT_TESTS
 
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
