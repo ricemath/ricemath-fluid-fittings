@@ -1,4 +1,4 @@
-function result = change_k_basis(k1, d1, d2)
+function [result, err] = change_k_basis(k1, d1, d2)
 % CHANGE_K_BASIS basis: K on a new diameter basis; dimensionless K.
 % Usage: result = ricemath.fluidfittings.change_k_basis(k1, d1, d2)
 % Input k1: real double/single array; dimensionless.
@@ -7,5 +7,5 @@ function result = change_k_basis(k1, d1, d2)
 % Output: broadcast array; single if any input is single.
 % Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidfittings_call('change_k_basis', k1, d1, d2);
+[result, err] = ricemath_fluidfittings_call(nargout, 'change_k_basis', k1, d1, d2);
 end

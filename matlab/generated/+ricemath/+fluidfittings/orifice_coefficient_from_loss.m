@@ -1,4 +1,4 @@
-function result = orifice_coefficient_from_loss(d, d_o, k)
+function [result, err] = orifice_coefficient_from_loss(d, d_o, k)
 % ORIFICE_COEFFICIENT_FROM_LOSS orifice: Discharge coefficient of an orifice plate from its loss coefficient; dimensionless C.
 % Usage: result = ricemath.fluidfittings.orifice_coefficient_from_loss(d, d_o, k)
 % Input d: real double/single array; length; m for meters, common unit for K.
@@ -7,5 +7,5 @@ function result = orifice_coefficient_from_loss(d, d_o, k)
 % Output: broadcast array; single if any input is single.
 % Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidfittings_call('orifice_coefficient_from_loss', d, d_o, k);
+[result, err] = ricemath_fluidfittings_call(nargout, 'orifice_coefficient_from_loss', d, d_o, k);
 end

@@ -1,4 +1,4 @@
-function result = ricemath_fluidfittings_call(name, varargin)
+function [result, err] = ricemath_fluidfittings_call(outputs, name, varargin)
     % Call the MEX gateway after expanding compatible input arrays.
     % Copyright (c) 2026 Kevin J. Rice
     shape = zeros(1, 1);
@@ -17,5 +17,16 @@ function result = ricemath_fluidfittings_call(name, varargin)
     for index = 1:numel(varargin)
         varargin{index} = cast(bsxfun(@plus, varargin{index}, shape), precision);
     end
-    result = ricemath_fluidfittings_mex(name, varargin{:});
+    [result, err] = ricemath_fluidfittings_mex(name, varargin{:});
+    if ~isempty(err)
+        words = strrep(err.kind_name, '_', ' ');
+        if isempty(err.field)
+            err.message = sprintf('%s: %s', words, err.reason);
+        else
+            err.message = sprintf('%s %s: %s', words, err.field, err.reason);
+        end
+        if outputs < 2
+            error(['ricemath:fluidfittings:', err.kind_name], '%s', err.message);
+        end
+    end
 end

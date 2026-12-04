@@ -1,4 +1,4 @@
-function result = diffuser_pipe_reducer(d1, d2, l, fd1, fd2)
+function [result, err] = diffuser_pipe_reducer(d1, d2, l, fd1, fd2)
 % DIFFUSER_PIPE_REDUCER diffuser: K of diffuser pipe reducer; dimensionless K.
 % Usage: result = ricemath.fluidfittings.diffuser_pipe_reducer(d1, d2, l, fd1, fd2)
 % Input d1: real double/single array; length; m for meters, common unit for K.
@@ -9,5 +9,5 @@ function result = diffuser_pipe_reducer(d1, d2, l, fd1, fd2)
 % Output: broadcast array; single if any input is single.
 % Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidfittings_call('diffuser_pipe_reducer', d1, d2, l, fd1, fd2);
+[result, err] = ricemath_fluidfittings_call(nargout, 'diffuser_pipe_reducer', d1, d2, l, fd1, fd2);
 end
