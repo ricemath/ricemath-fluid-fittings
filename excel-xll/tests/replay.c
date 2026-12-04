@@ -3,45 +3,45 @@
 #include <errno.h>
 #include <math.h>
 
-#define REPLAY_FUNCTIONS(T) \
-    T(cv_to_kv, 1, ((double[]){10.0})) \
-    T(kv_to_cv, 1, ((double[]){8.0})) \
-    T(k_to_kv, 2, ((double[]){0.5, 0.1})) \
-    T(kv_to_k, 2, ((double[]){8.0, 0.1})) \
-    T(k_to_cv, 2, ((double[]){0.5, 0.1})) \
-    T(cv_to_k, 2, ((double[]){10.0, 0.1})) \
-    T(change_k_basis, 3, ((double[]){0.5, 0.1, 0.05})) \
-    T(pressure_drop, 3, ((double[]){0.5, 998.0, 2.0})) \
-    T(k_from_pressure_drop, 3, ((double[]){1000.0, 998.0, 2.0})) \
-    T(expansion_sudden, 2, ((double[]){0.05, 0.1})) \
-    T(entrance_sharp, 0, ((double[]){0})) \
-    T(exit_normal, 0, ((double[]){0})) \
-    T(entrance_rounded, 2, ((double[]){0.1, 0.02})) \
-    T(entrance_angled, 1, ((double[]){30.0})) \
-    T(entrance_beveled, 3, ((double[]){0.1, 0.01, 30.0})) \
-    T(entrance_distance, 2, ((double[]){0.1, 0.001})) \
-    T(contraction_sudden, 2, ((double[]){0.1, 0.05})) \
-    T(contraction_rounded, 3, ((double[]){0.1, 0.05, 0.02})) \
-    T(contraction_conical, 4, ((double[]){0.1, 0.05, 30.0, 0.02})) \
-    T(diffuser_conical, 4, ((double[]){0.05, 0.1, 30.0, 0.02})) \
-    T(bend_rounded, 4, ((double[]){0.1, 0.02, 30.0, 0.02})) \
-    T(bend_miter, 1, ((double[]){30.0})) \
-    T(orifice_expansibility, 5, ((double[]){0.1, 0.05, 2e5, 1.9e5, 1.4})) \
-    T(orifice_pressure_loss, 4, ((double[]){0.1, 0.05, 0.6, 1000.0})) \
-    T(orifice_loss_coefficient, 3, ((double[]){0.1, 0.05, 0.6})) \
-    T(isa_1932_nozzle_coefficient, 3, ((double[]){0.1, 0.05, 1e5})) \
-    T(long_radius_nozzle_coefficient, 3, ((double[]){0.1, 0.05, 1e5})) \
-    T(venturi_nozzle_coefficient, 2, ((double[]){0.1, 0.05})) \
-    T(nozzle_expansibility, 5, ((double[]){0.1, 0.05, 2e5, 1.9e5, 1.4})) \
-    T(orifice_coefficient, T, ((double[]){0.1, 0.05, 1e5, 0.0})) \
-    T(mass_flow, M, ((double[]){0.0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0})) \
-    T(differential_pressure, M, ((double[]){0.0, 0.1, 0.05, 0.8, 998.0, 1e-3, 1.0})) \
-    T(contraction_beveled, 4, ((double[]){0.1, 0.05, 0.02, 30.0})) \
-    T(diffuser_curved, 3, ((double[]){0.05, 0.1, 0.1})) \
-    T(diffuser_pipe_reducer, 5, ((double[]){0.05, 0.1, 0.1, 0.02, 0.02})) \
-    T(entrance_beveled_orifice, 4, ((double[]){0.1, 0.05, 0.01, 30.0})) \
-    T(orifice_quarter_circle_coefficient, 2, ((double[]){0.1, 0.05})) \
-    T(orifice_coefficient_from_loss, 3, ((double[]){0.1, 0.05, 0.6}))
+#define REPLAY_FUNCTIONS(APPLY) \
+    APPLY(cv_to_kv, 1, ((double[]){10.0})) \
+    APPLY(kv_to_cv, 1, ((double[]){8.0})) \
+    APPLY(k_to_kv, 2, ((double[]){0.5, 0.1})) \
+    APPLY(kv_to_k, 2, ((double[]){8.0, 0.1})) \
+    APPLY(k_to_cv, 2, ((double[]){0.5, 0.1})) \
+    APPLY(cv_to_k, 2, ((double[]){10.0, 0.1})) \
+    APPLY(change_k_basis, 3, ((double[]){0.5, 0.1, 0.05})) \
+    APPLY(pressure_drop, 3, ((double[]){0.5, 998.0, 2.0})) \
+    APPLY(k_from_pressure_drop, 3, ((double[]){1000.0, 998.0, 2.0})) \
+    APPLY(expansion_sudden, 2, ((double[]){0.05, 0.1})) \
+    APPLY(entrance_sharp, 0, ((double[]){0})) \
+    APPLY(exit_normal, 0, ((double[]){0})) \
+    APPLY(entrance_rounded, 2, ((double[]){0.1, 0.02})) \
+    APPLY(entrance_angled, 1, ((double[]){30.0})) \
+    APPLY(entrance_beveled, 3, ((double[]){0.1, 0.01, 30.0})) \
+    APPLY(entrance_distance, 2, ((double[]){0.1, 0.001})) \
+    APPLY(contraction_sudden, 2, ((double[]){0.1, 0.05})) \
+    APPLY(contraction_rounded, 3, ((double[]){0.1, 0.05, 0.02})) \
+    APPLY(contraction_conical, 4, ((double[]){0.1, 0.05, 30.0, 0.02})) \
+    APPLY(diffuser_conical, 4, ((double[]){0.05, 0.1, 30.0, 0.02})) \
+    APPLY(bend_rounded, 4, ((double[]){0.1, 0.02, 30.0, 0.02})) \
+    APPLY(bend_miter, 1, ((double[]){30.0})) \
+    APPLY(orifice_expansibility, 5, ((double[]){0.1, 0.05, 2e5, 1.9e5, 1.4})) \
+    APPLY(orifice_pressure_loss, 4, ((double[]){0.1, 0.05, 0.6, 1000.0})) \
+    APPLY(orifice_loss_coefficient, 3, ((double[]){0.1, 0.05, 0.6})) \
+    APPLY(isa_1932_nozzle_coefficient, 3, ((double[]){0.1, 0.05, 1e5})) \
+    APPLY(long_radius_nozzle_coefficient, 3, ((double[]){0.1, 0.05, 1e5})) \
+    APPLY(venturi_nozzle_coefficient, 2, ((double[]){0.1, 0.05})) \
+    APPLY(nozzle_expansibility, 5, ((double[]){0.1, 0.05, 2e5, 1.9e5, 1.4})) \
+    APPLY(orifice_coefficient, T, ((double[]){0.1, 0.05, 1e5, 0.0})) \
+    APPLY(mass_flow, M, ((double[]){0.0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0})) \
+    APPLY(differential_pressure, M, ((double[]){0.0, 0.1, 0.05, 0.8, 998.0, 1e-3, 1.0})) \
+    APPLY(contraction_beveled, 4, ((double[]){0.1, 0.05, 0.02, 30.0})) \
+    APPLY(diffuser_curved, 3, ((double[]){0.05, 0.1, 0.1})) \
+    APPLY(diffuser_pipe_reducer, 5, ((double[]){0.05, 0.1, 0.1, 0.02, 0.02})) \
+    APPLY(entrance_beveled_orifice, 4, ((double[]){0.1, 0.05, 0.01, 30.0})) \
+    APPLY(orifice_quarter_circle_coefficient, 2, ((double[]){0.1, 0.05})) \
+    APPLY(orifice_coefficient_from_loss, 3, ((double[]){0.1, 0.05, 0.6}))
 
 #define C0(a) &out, NULL
 #define C1(a) (a)[0], C0(a)
