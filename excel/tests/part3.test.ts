@@ -9,10 +9,10 @@ import { toBits } from "./lib/fixtures.ts";
 const cases: [string, string, number[]][] = [
   ["long_radius_nozzle_coefficient", "longRadiusNozzleCoefficient", [0.1, 0.05, 1000000.0]],
   ["venturi_nozzle_coefficient", "venturiNozzleCoefficient", [0.1, 0.05]],
-  ["nozzle_expansibility", "nozzleExpansibility", [0.1, 0.05, 100000.0, 100000.0, 1.4]],
+  ["nozzle_expansibility", "nozzleExpansibility", [0.1, 0.05, 1e5, 9e4, 1.4]],
   ["orifice_coefficient", "orificeCoefficient", [0.1, 0.05, 1000000.0, 2]],
-  ["orifice_expansibility", "orificeExpansibility", [0.1, 0.05, 100000.0, 100000.0, 1.4]],
-  ["orifice_pressure_loss", "orificePressureLoss", [0.1, 0.05, 0.6, 0]],
+  ["orifice_expansibility", "orificeExpansibility", [0.1, 0.05, 1e5, 9e4, 1.4]],
+  ["orifice_pressure_loss", "orificePressureLoss", [0.1, 0.05, 0.6, 1000]],
   ["orifice_loss_coefficient", "orificeLossCoefficient", [0.1, 0.05, 0.6]],
   ["orifice_quarter_circle_coefficient", "orificeQuarterCircleCoefficient", [0.1, 0.05]],
   ["orifice_coefficient_from_loss", "orificeCoefficientFromLoss", [0.1, 0.05, 10]],
@@ -44,6 +44,8 @@ for (const [name, member, input] of cases) {
     const second = [...input];
     const index = name === "mass_flow" || name === "differential_pressure" ? 1 : 0;
     second[index] = (second[index] ?? 0) * 1.1;
+    if (name.endsWith("expansibility")) second[3] = second[2] ?? 0;
+    if (name === "orifice_pressure_loss") second[3] = 0;
     for (const args of [input, second]) {
       const actual: unknown = Reflect.apply(
         binding as (...args: number[]) => number,
