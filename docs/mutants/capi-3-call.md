@@ -43,3 +43,8 @@ Validation:
   1 MISSED (the excluded `call`) and 1 TIMEOUT (`copy_text`); exit status 3
   reflects these documented classifications, not a failing real-code test.
 - Focused Clippy with warnings denied and workspace formatting checks pass.
+- Full project gate: `XDG_CACHE_HOME="$PWD/target/capi-3-cache" nice -n 10
+  tools/gate.sh` exits 0 and ends with `GATE GREEN`; this includes the
+  offline locked workspace tests. XLL checks are skipped by the gate because
+  the Windows GNU Rust target is not installed; optional absent Excel tooling
+  is also skipped. The cache override only keeps tool caches in the checkout.
