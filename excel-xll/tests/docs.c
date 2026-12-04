@@ -39,7 +39,7 @@ static int doc_example_lines(HMODULE module, char output[4][256]) {
     }
     return 1;
 }
-static int doc_compare_example(FILE *file, char output[4][256]) {
+static int doc_compare_example(FILE *file, const char *const output[4]) {
     char line[1024] = "";
     if (doc_line(file, line, sizeof line) == 0 || strcmp(line, "```text") != 0) {
         fprintf(stderr, "Document example: expected ```text, found: %s\n", line); return 0;
@@ -60,6 +60,7 @@ static void test_docs(HMODULE module) {
     if (doc_example_lines(module, output) == 0) {
         fprintf(stderr, "Document example: unexpected UDF result\n"); check(0); return;
     }
+    const char *expected[] = {output[0], output[1], output[2], output[3]};
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { fprintf(stderr, "Cannot open docs/excel-xll.md\n"); check(0); return; }
     unsigned listed[sizeof doc_ids / sizeof doc_ids[0]] = {0};
@@ -70,7 +71,7 @@ static void test_docs(HMODULE module) {
             if (strncmp(line, doc_ids[i], strlen(doc_ids[i])) == 0) { ++listed[i]; }
         }
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
-            ++examples; check(doc_compare_example(file, output));
+            ++examples; check(doc_compare_example(file, expected));
         }
     }
     check(ferror(file) == 0); check(fclose(file) == 0);
