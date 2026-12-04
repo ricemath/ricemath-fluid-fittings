@@ -104,5 +104,7 @@ await test("Given native fixture results, when bound functions run, then bits an
   );
   assert.equal(covered.size, Object.keys(functions).length);
   assert.ok(replayed > 0);
-  t.diagnostic(`Replayed ${replayed} f64 lines; ${unbound} unbound f64 lines counted for part 3`);
+  t.diagnostic(
+    `Replayed ${String(replayed)} f64 lines; ${String(unbound)} unbound f64 lines counted for part 3`,
+  );
 });
