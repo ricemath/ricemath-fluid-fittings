@@ -27,5 +27,17 @@ The real loop stops after at most the initial `end` decrements because zero is
 a character boundary. Production code is unchanged. No real-code defect was
 identified.
 
-Validation results will be recorded after the runs finish. Mutation runs use
-`nice -n 10` and `-j 2` to obey the repository CPU limit.
+Validation:
+
+- Three focused tests pass under default features (0.05 seconds total) and
+  against the directly linked real `no_std` rlib (0.00 seconds total).
+- Build the latter with `cargo rustc --offline --locked -j 2
+  -p ricemath-fluid-fittings-capi --no-default-features --lib --crate-type rlib
+  --target-dir target/capi-4-nostd`, then compile the test with `rustc --test`,
+  passing the C API and core rlibs via `--extern` and their artifact directories
+  via `-L dependency=...`. This avoids host static/shared library panic-handler
+  requirements without changing the crate.
+- An isolated copy with the exact enabled replacement fails compilation with
+  E0277 (`T: Default` is not satisfied); production source remains untouched.
+- Focused Clippy with warnings denied passes.
+- Mutation runs use `nice -n 10` and `-j 2` to obey the repository CPU limit.
