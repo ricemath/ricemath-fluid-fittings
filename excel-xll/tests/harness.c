@@ -2,7 +2,6 @@
 #include "ricemath_fluidfittings.h"
 #include <stdio.h>
 #include <string.h>
-#include <windows.h> // NOLINT(misc-include-cleaner): Windows umbrella supplies API prerequisites.
 #include <minwindef.h>
 #include <stringapiset.h>
 #include <winnls.h>
