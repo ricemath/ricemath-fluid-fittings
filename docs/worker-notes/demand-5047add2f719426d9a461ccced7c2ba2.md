@@ -13,3 +13,4 @@ The gate also passed core no_std tests, documentation, microcontroller builds an
 The gate stopped on staticcheck's read-only external cache. I am rerunning the unchanged gate with XDG_CACHE_HOME under target; the corrected direct link checks use the actual Cargo artifact layout.
 The direct no_std caller tests both pass in 0.00 seconds. Redirecting the cache fixed the environment failure: staticcheck and golangci-lint now pass with zero issues, and the gate is running Go race tests.
 Go race tests and benchmarks passed; cross-build checks are underway. The C API production source matches the merged work byte for byte before cfg(test), and git diff --check passes.
+Correction: comparing the entire pre-test prefix with the named merged commit failed, so the earlier byte-for-byte claim was premature. I am inspecting that diff to distinguish inherited changes from this continuation; WebAssembly replay passed and Python binding checks are running.
