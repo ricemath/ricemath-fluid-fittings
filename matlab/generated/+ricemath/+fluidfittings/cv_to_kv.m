@@ -1,9 +1,9 @@
-function result = cv_to_kv(cv)
+function [result, err] = cv_to_kv(cv)
 % CV_TO_KV valve: Kv from Cv; m^3/h.
 % Usage: result = ricemath.fluidfittings.cv_to_kv(cv)
 % Input cv: real double/single array; US gal/min.
 % Output: broadcast array; single if any input is single.
 % Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidfittings_call('cv_to_kv', cv);
+[result, err] = ricemath_fluidfittings_call(nargout, 'cv_to_kv', cv);
 end

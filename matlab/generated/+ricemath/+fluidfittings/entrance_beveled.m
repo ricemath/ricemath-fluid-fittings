@@ -1,4 +1,4 @@
-function result = entrance_beveled(d, l, angle)
+function [result, err] = entrance_beveled(d, l, angle)
 % ENTRANCE_BEVELED entrance: K of a beveled entrance; dimensionless K. The angle is in degrees.
 % Usage: result = ricemath.fluidfittings.entrance_beveled(d, l, angle)
 % Input d: real double/single array; length; m for meters, common unit for K.
@@ -7,5 +7,5 @@ function result = entrance_beveled(d, l, angle)
 % Output: broadcast array; single if any input is single.
 % Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidfittings_call('entrance_beveled', d, l, angle);
+[result, err] = ricemath_fluidfittings_call(nargout, 'entrance_beveled', d, l, angle);
 end

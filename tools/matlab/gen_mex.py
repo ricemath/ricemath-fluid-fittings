@@ -40,12 +40,12 @@ def generate() -> tuple[dict[str, str], list[str]]:
             table.extend(
                 [
                     f"static void call_{name}{suffix}(mxArray *out,",
-                    "    const mxArray *const *inputs, size_t index) {",
+                    "    const mxArray *const *inputs, size_t index, mxArray **fault) {",
                     f"    {scalar} result = 0;",
                     "    rm_fluidfittings_error_detail detail;",
                     *([] if args else ["    (void)inputs;"]),
                     f"    int32_t status = rm_fluidfittings_{name}{suffix}({call});",
-                    "    check_status(status, &detail);",
+                    "    if (status != 0) { *fault = error_detail(status, &detail); return; }",
                     f"    (({scalar} *)mxGetData(out))[index] = result;",
                     "}",
                 ]
@@ -64,23 +64,23 @@ def generate() -> tuple[dict[str, str], list[str]]:
             "% Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.",
         ]
         files[f"+ricemath/+fluidfittings/{name}.m"] = (
-            f"function result = {name}({', '.join(names)})\n"
+            f"function [result, err] = {name}({', '.join(names)})\n"
             + "\n".join(help_lines)
             + "\n"
             + COPYRIGHT
-            + f"result = ricemath_fluidfittings_call('{name}'"
+            + f"[result, err] = ricemath_fluidfittings_call(nargout, '{name}'"
             + f"{', ' if names else ''}{', '.join(names)});\nend\n"
         )
     table += ["static const binding bindings[] = {", ",\n".join(entries), "};"]
     files["ricemath_fluidfittings_mex_table.h"] = "\n".join(table) + "\n"
     for name in ("version", "functions"):
         files[f"+ricemath/+fluidfittings/{name}.m"] = (
-            f"function result = {name}()\n% {name.upper()} Query the C library {name}.\n"
+            f"function [result, err] = {name}()\n% {name.upper()} Query the C library {name}.\n"
             f"% Usage: result = ricemath.fluidfittings.{name}()\n"
             "% Output: text or cell array of names.\n"
             "% Errors: ricemath:fluidfittings:invalid_input for invalid calls.\n"
             + COPYRIGHT
-            + f"result = ricemath_fluidfittings_call('{name}');\nend\n"
+            + f"[result, err] = ricemath_fluidfittings_call(nargout, '{name}');\nend\n"
         )
     return files, [*[name for _, name, _ in functions], "version", "functions"]
 

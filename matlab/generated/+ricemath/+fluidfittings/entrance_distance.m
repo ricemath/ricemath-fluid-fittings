@@ -1,4 +1,4 @@
-function result = entrance_distance(d, t)
+function [result, err] = entrance_distance(d, t)
 % ENTRANCE_DISTANCE entrance: K of an entrance with a protruding pipe; dimensionless K.
 % Usage: result = ricemath.fluidfittings.entrance_distance(d, t)
 % Input d: real double/single array; length; m for meters, common unit for K.
@@ -6,5 +6,5 @@ function result = entrance_distance(d, t)
 % Output: broadcast array; single if any input is single.
 % Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidfittings_call('entrance_distance', d, t);
+[result, err] = ricemath_fluidfittings_call(nargout, 'entrance_distance', d, t);
 end
