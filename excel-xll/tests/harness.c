@@ -7,9 +7,6 @@
 static unsigned failures, registrations, frees;
 static unsigned seen[4];
 static const struct { const wchar_t *procedure, *name, *type; } rows[] = {
-#define UDF(fn, id, shape, help) {L"xll_" L ## #fn, L"FLUIDFITTINGS." L ## #id, L"Q" L ## #shape L"$"},
-/* Shape text is checked separately below, to keep this table independent. */
-#undef UDF
     {L"xll_change_k_basis", L"FLUIDFITTINGS.CHANGE_K_BASIS", L"QBBB$"},
     {L"xll_pressure_drop", L"FLUIDFITTINGS.PRESSURE_DROP", L"QBBB$"},
     {L"xll_k_from_pressure_drop", L"FLUIDFITTINGS.K_FROM_PRESSURE_DROP", L"QBBB$"},
