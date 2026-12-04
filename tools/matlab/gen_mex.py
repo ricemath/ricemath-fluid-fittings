@@ -123,8 +123,8 @@ def main() -> int:
                 print(
                     "".join(
                         difflib.unified_diff(
-                            actual.get(name, "").splitlines(True),
-                            files.get(name, "").splitlines(True),
+                            actual.get(name, "").splitlines(keepends=True),
+                            files.get(name, "").splitlines(keepends=True),
                             fromfile=name,
                             tofile=name + " (generated)",
                         )
