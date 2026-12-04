@@ -1,0 +1,13 @@
+function result = nozzle_expansibility(d, d_o, p1, p2, kappa)
+% NOZZLE_EXPANSIBILITY nozzle: Expansibility of a nozzle; dimensionless epsilon.
+% Usage: result = ricemath.fluidfittings.nozzle_expansibility(d, d_o, p1, p2, kappa)
+% Input d: real double/single array; length; m for meters, common unit for K.
+% Input d_o: real double/single array; length; m for meters, common unit for K.
+% Input p1: real double/single array; Pa.
+% Input p2: real double/single array; Pa.
+% Input kappa: real double/single array; dimensionless.
+% Output: broadcast array; single if any input is single.
+% Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.
+% Copyright (c) 2026 Kevin J. Rice
+result = ricemath_fluidfittings_call('nozzle_expansibility', d, d_o, p1, p2, kappa);
+end
