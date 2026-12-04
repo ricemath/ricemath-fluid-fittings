@@ -1,8 +1,8 @@
+#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_fluidfittings.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
-#include <stddef.h>
 #include <stdint.h>
 #include <wchar.h>
 

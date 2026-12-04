@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_fluidfittings.h"
 #include <stdio.h>
@@ -7,7 +8,6 @@
 #include <winnls.h>
 #include <errhandlingapi.h>
 #include <libloaderapi.h>
-#include <stddef.h>
 #include <stdint.h>
 #include <wchar.h>
 
