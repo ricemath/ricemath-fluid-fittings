@@ -4,3 +4,4 @@ I will keep changes within the named Excel files, apart from this required sessi
 I will run the declared gate and record replay counts and any environment limits.
 The CodeGraph index is empty; direct reads provide the existing wrapper and test contracts. Replay currently skips missing bindings.
 Wrote part 3 tests before implementation, including two inputs per function, module errors and invalid enums. Building wasm for the failing-base check.
+Confirmed the new existence test fails on the base. All 20 focused tests now pass in 169 ms; all 17 implementations and full replay coverage checks are written.
