@@ -6,18 +6,21 @@ import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bitFields, fixtures, fromBits, results, toBits } from "./lib/fixtures.ts";
 
-function requireBindings(names: readonly string[], bindings: object): void {
-  for (const name of names) {
-    assert.equal(
-      typeof Reflect.get(bindings, name),
-      "function",
-      `missing custom function: ${name}`,
+function requireBindings(members: readonly string[], bindings: object): void {
+  for (const member of members) {
+    const name = Object.keys(bindings).find(
+      (key): boolean => key.replaceAll("_", "") === member.toLowerCase(),
     );
+    assert.ok(name, `missing custom function for f64 member: ${member}`);
+    assert.equal(typeof Reflect.get(bindings, name), "function", member);
   }
 }
 
 async function checkCoverage(module: Awaited<ReturnType<typeof load>>): Promise<void> {
-  requireBindings(module.functionNames, functions);
+  requireBindings(
+    Object.keys(module.f64).filter((member): boolean => member !== "call"),
+    functions,
+  );
   const docs = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   const ids = [...docs.matchAll(/@customfunction (\w+)/g)].map((match): string => match[1] ?? "");
   assert.equal(ids.length, module.functionNames.length);
@@ -33,8 +36,8 @@ async function checkCoverage(module: Awaited<ReturnType<typeof load>>): Promise<
 
 await test("Given a missing custom function, when coverage runs, then it fails with the member name", (): void => {
   assert.throws((): void => {
-    requireBindings(["mass_flow"], {});
-  }, /missing custom function: mass_flow/);
+    requireBindings(["massFlow"], {});
+  }, /missing custom function for f64 member: massFlow/);
 });
 
 await test("Given no results path, when results are read, then replay fails", (): void => {

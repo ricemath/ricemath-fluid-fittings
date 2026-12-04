@@ -6,3 +6,5 @@ The CodeGraph index is empty; direct reads provide the existing wrapper and test
 Wrote part 3 tests before implementation, including two inputs per function, module errors and invalid enums. Building wasm for the failing-base check.
 Confirmed the new existence test fails on the base. All 20 focused tests now pass in 169 ms; all 17 implementations and full replay coverage checks are written.
 Focused parity tests passed; removed the lint violation and compacted test inputs to respect the 400-line row limit. The full gate is progressing through native tests.
+Strengthened coverage to inspect every actual f64 wrapper member, excluding call, and name missing members directly. ESLint and Prettier now pass.
+The first gate stopped at Go staticcheck because its default cache is read-only. Rerunning unchanged gate with XDG_CACHE_HOME under target/.
