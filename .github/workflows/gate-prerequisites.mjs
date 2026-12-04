@@ -149,3 +149,41 @@ test("CI runs the gate on push and pull request with pinned actions", () => {
   const result = spawnSync("/bin/bash", [gate, "--check-pins", resolve(".github/workflows")], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
 });
+
+// Given malformed or changed metadata, when checked, then each release invariant is enforced.
+for (const [name, mutate] of [
+  ["title mismatch", (data) => { data.title = "other"; }],
+  ["license mismatch", (data) => { data.license = "MIT"; }],
+  ["publication date", (data) => { data.publication_date = "filled"; }],
+  ["creator ORCID", (data) => { data.creators[0].orcid = "filled"; }],
+  ["missing creator ORCID", (data) => { delete data.creators[0].orcid; }],
+  ["second creator ORCID", (data) => { data.creators.push({ name: "Other", orcid: "filled" }); }],
+  ["missing creators", (data) => { delete data.creators; }],
+  ["empty creators", (data) => { data.creators = []; }],
+]) {
+  test(`release step rejects Zenodo ${name}`, () => {
+    const data = JSON.parse(readFileSync(".zenodo.json", "utf8"));
+    mutate(data);
+    assert.equal(releaseFiles({ zenodo: JSON.stringify(data) }).status, 1);
+  });
+}
+for (const field of ["orcid", "doi", "date-released"]) {
+  test(`release step rejects filled CFF ${field} and accepts an empty string`, () => {
+    const citation = readFileSync("CITATION.cff", "utf8");
+    assert.equal(releaseFiles({ citation: `${citation}  ${field}: "filled"\n` }).status, 1);
+    assert.equal(releaseFiles({ citation: `${citation}  ${field}: ""\n` }).status, 0);
+  });
+}
+for (const [name, before, after] of [
+  ["version", "cff-version: 1.2.0", "cff-version: 1.1.0"],
+  ["title", 'title: "ricemath-fluid-fittings"', 'title: ""'],
+  ["license", 'license: "MIT OR Apache-2.0"', 'license: "MIT"'],
+]) {
+  test(`release step rejects invalid CFF ${name}`, () => {
+    const citation = readFileSync("CITATION.cff", "utf8").replace(before, after);
+    assert.equal(releaseFiles({ citation }).status, 1);
+  });
+}
+test("release step rejects malformed JSON", () => {
+  assert.equal(releaseFiles({ zenodo: "{" }).status, 1);
+});

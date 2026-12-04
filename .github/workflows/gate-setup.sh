@@ -8,6 +8,10 @@ sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64
   octave perltidy wine wine64
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
+js_tools="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+npm install --prefix "$js_tools" --no-package-lock --no-save \
+  typescript@5.9.3 @types/node@22.20.7 eslint@9.39.5 \
+  typescript-eslint@8.74.0 prettier@3.10.2
 python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44
 export PATH="$HOME/go/bin:$PATH"
 export GOMAXPROCS=2 GOFLAGS=-p=2
