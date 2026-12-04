@@ -2,7 +2,15 @@
 #include "ricemath_fluidfittings.h"
 #include <stdio.h>
 #include <string.h>
-#include <windows.h>
+#include <windows.h> // NOLINT(misc-include-cleaner): Windows umbrella supplies API prerequisites.
+#include <minwindef.h>
+#include <stringapiset.h>
+#include <winnls.h>
+#include <errhandlingapi.h>
+#include <libloaderapi.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <wchar.h>
 
 static unsigned failures, registrations, frees;
 static unsigned seen[4];
@@ -38,15 +46,34 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     result->xltype = xltypeNum; result->val.num = (double)registrations;
     return xlretSuccess;
 }
+static int same_bits(double a, double b) {
+    uint64_t left = 0; uint64_t right = 0;
+    memcpy(&left, &a, sizeof left); memcpy(&right, &b, sizeof right);
+    return left == right;
+}
 #define TEST3(fn, a, b, c) do { \
     union { FARPROC raw; XLOPER12 *(*call)(double, double, double); } proc; \
     proc.raw = GetProcAddress(module, "xll_" #fn); check(proc.raw != NULL); \
     if (proc.raw != NULL) { double expected = 0; \
         check(rm_fluidfittings_ ## fn(a, b, c, &expected, NULL) == 0); \
-        XLOPER12 *value = proc.call(a, b, c); check(value->xltype == xltypeNum); \
-        check(memcmp(&value->val.num, &expected, sizeof expected) == 0); \
+        const XLOPER12 *value = proc.call(a, b, c); check(value->xltype == xltypeNum); \
+        check(same_bits(value->val.num, expected)); \
         value = proc.call(-1, b, c); check(value->xltype == xltypeErr && value->val.err == xlerrNum); \
     } } while (0)
+static void test_udfs(HMODULE module) {
+    TEST3(change_k_basis, 2, 0.1, 0.2);
+    TEST3(pressure_drop, 2, 1000, 3);
+    TEST3(k_from_pressure_drop, 9000, 1000, 3);
+    union { FARPROC raw; XLOPER12 *(*call)(double, double, double, double); } bend;
+    bend.raw = GetProcAddress(module, "xll_bend_rounded"); check(bend.raw != NULL);
+    if (bend.raw != NULL) {
+        double expected = 0;
+        check(rm_fluidfittings_bend_rounded(0.1, 0.2, 90, 0.02, &expected, NULL) == 0);
+        const XLOPER12 *value = bend.call(0.1, 0.2, 90, 0.02);
+        check(value->xltype == xltypeNum && same_bits(value->val.num, expected));
+        value = bend.call(0, 0.2, 90, 0.02); check(value->xltype == xltypeErr && value->val.err == xlerrNum);
+    }
+}
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     wchar_t path[1024];
@@ -59,18 +86,7 @@ int main(int argc, char **argv) {
     if (open.raw != NULL) { check(open.call() == 1); }
     check(registrations == sizeof rows / sizeof rows[0]); check(frees == 1);
     for (size_t i = 0; i < sizeof seen / sizeof seen[0]; ++i) { check(seen[i] == 1); }
-    TEST3(change_k_basis, 2, 0.1, 0.2);
-    TEST3(pressure_drop, 2, 1000, 3);
-    TEST3(k_from_pressure_drop, 9000, 1000, 3);
-    union { FARPROC raw; XLOPER12 *(*call)(double, double, double, double); } bend;
-    bend.raw = GetProcAddress(module, "xll_bend_rounded"); check(bend.raw != NULL);
-    if (bend.raw != NULL) {
-        double expected = 0;
-        check(rm_fluidfittings_bend_rounded(0.1, 0.2, 90, 0.02, &expected, NULL) == 0);
-        XLOPER12 *value = bend.call(0.1, 0.2, 90, 0.02);
-        check(value->xltype == xltypeNum && memcmp(&value->val.num, &expected, sizeof expected) == 0);
-        value = bend.call(0, 0.2, 90, 0.02); check(value->xltype == xltypeErr && value->val.err == xlerrNum);
-    }
+    test_udfs(module);
     if (close.raw != NULL) { check(close.call() == 1); }
     check(FreeLibrary(module) != 0);
     printf("XLL: %u registrations, %u failures\n", registrations, failures);

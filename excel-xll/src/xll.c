@@ -1,6 +1,11 @@
 #include "xll_abi.h"
 #include "ricemath_fluidfittings.h"
-#include <windows.h>
+#include <windows.h> // NOLINT(misc-include-cleaner): Windows umbrella supplies API prerequisites.
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <wchar.h>
 
 #define WIDE_INNER(text) L ## text
 #define WIDE(text) WIDE_INNER(text)
@@ -52,18 +57,18 @@ int WINAPI xlAutoOpen(void) {
     address.raw = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     callback = address.call;
     if (callback == NULL) { return 0; }
-    XLOPER12 module = {0}, registered = {0};
+    XLOPER12 module = {0}; XLOPER12 registered = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int ok = 1;
     for (size_t row = 0; row < sizeof rows / sizeof rows[0] && ok != 0; ++row) {
-        XLOPER12 values[10] = {0}, *args[10]; XCHAR buffers[10][256];
+        XLOPER12 values[10] = {0}; XLOPER12 *args[10]; XCHAR buffers[10][256];
         const XCHAR *texts[10] = {L"", rows[row].procedure, rows[row].type, rows[row].name,
             L"", L"", L"ricemath fluidfittings", L"", L"", rows[row].help};
         for (size_t i = 0; i < 10; ++i) {
             if (string(&values[i], buffers[i], texts[i]) == 0) { ok = 0; }
             args[i] = &values[i];
         }
-        values[0] = module; values[5] = (XLOPER12){.val.num = 1, .xltype = xltypeNum};
+        *args[0] = module; *args[5] = (XLOPER12){.val.num = 1, .xltype = xltypeNum};
         if (ok != 0 && (callback(xlfRegister, 10, args, &registered) != xlretSuccess ||
             registered.xltype != xltypeNum)) { ok = 0; }
     }
