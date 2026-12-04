@@ -57,7 +57,7 @@ await test("Given invalid inputs or overflow, when called, then Excel receives N
 });
 
 await test("Given wrapper failures, when mapped, then the factory receives the Excel code", (): void => {
-  setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
+  setErrorFactory((code, message): Error => new Error(`Excel factory ${code}: ${message}`));
   for (const status of [STATUS.INVALID_INPUT, STATUS.NO_VALUE, STATUS.NO_CONVERGENCE, STATUS.BAD_CALL]) {
     const code = status === STATUS.INVALID_INPUT || status === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
     assert.throws(
@@ -66,7 +66,7 @@ await test("Given wrapper failures, when mapped, then the factory receives the E
           throw new FluidFittingsError(status, "failure", "rho", "reason");
         });
       },
-      new RegExp(`${code}.*rho.*reason`),
+      new RegExp(`^Error: Excel factory ${code}.*rho.*reason`),
     );
   }
   const other = new TypeError("unrelated failure");
