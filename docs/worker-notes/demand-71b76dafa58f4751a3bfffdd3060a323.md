@@ -8,3 +8,4 @@ Initial mutation run: 49 total, 2 missed, 41 caught, 5 unviable, 1 timeout. The 
 The no_std real rlib passes both caller tests. The exact call mutant cannot compile when active (T lacks Default); under std its cfg removes it, making it configuration-equivalent. The version mutant fails the new storage assertion.
 Documented one killed version mutant, the configuration-equivalent/unviable call mutant, and the unbounded timeout mutation. The final full mutation run and repository gate are running.
 The gate passed formatting and Clippy; the final default-feature mutation run still reports only the cfg-excluded call body so far. Waiting for the remaining mutation and gate checks.
+The gate reached language lint checks after the C build; the final mutation run reproduced the known copy_text timeout. No production changes are present.
