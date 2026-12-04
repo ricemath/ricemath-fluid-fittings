@@ -467,6 +467,41 @@ mod tests {
     use core::ffi::CStr;
     use ricemath_fluid_fittings as core_crate;
 
+    #[test]
+    fn version_storage_includes_the_final_nul() {
+        // Check the storage bound before reading: a C string scan alone can read
+        // past an unterminated array and happen to find zero in adjacent memory.
+        assert_eq!(VERSION_C.len(), core_crate::VERSION.len() + 1);
+        assert_eq!(VERSION_C.last(), Some(&0));
+        assert_eq!(
+            VERSION_C.get(..core_crate::VERSION.len()),
+            Some(core_crate::VERSION.as_bytes())
+        );
+    }
+
+    #[test]
+    fn text_copy_zero_short_and_exact_buffers() {
+        for (input, expected) in [
+            ("", ""),
+            ("abc", "abc"),
+            ("abcd", "abc"),
+            ("abcde", "abc"),
+            ("aéz", "aé"),
+            ("abé", "ab"),
+        ] {
+            let mut dst = [0; 4];
+            copy_text(&mut dst, input);
+            assert_eq!(text(&dst), expected);
+            assert_eq!(dst.last(), Some(&0));
+        }
+        let mut empty = [];
+        copy_text(&mut empty, "é");
+        assert!(empty.is_empty());
+        let mut single = [0];
+        copy_text(&mut single, "abc");
+        assert_eq!(single, [0]);
+    }
+
     macro_rules! both {
         ($f:ident, $f32:ident, $($core:ident)::+, ($($x:expr),+)) => {
             mod $f {
