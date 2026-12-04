@@ -38,6 +38,53 @@ check_workflow_pins() {
 }
 if [ "${1:-}" = "--check-pins" ]; then check_workflow_pins "${2:?directory}"; exit; fi
 
+# Read only the scalar CFF fields used by this seed; no YAML dependency.
+check_release_files() {
+  python3 -I - "$1" <<'PYRELEASE'
+import json
+import re
+import sys
+from pathlib import Path
+
+
+def check(directory):
+    root = Path(directory)
+    zenodo = json.loads((root / ".zenodo.json").read_text(encoding="utf-8"))
+    fields = {}
+    for line in (root / "CITATION.cff").read_text(encoding="utf-8").splitlines():
+        match = re.fullmatch(r"(\s*(?:- )?)([a-z-]+):\s*(.*?)\s*", line)
+        if not match:
+            continue
+        indent, key, raw = match.groups()
+        if key in {"orcid", "doi", "date-released"} and raw != '""':
+            raise ValueError(f"CITATION.cff: {key} must be absent or an empty string")
+        if not indent and key in {"cff-version", "title", "license"}:
+            if key in fields:
+                raise ValueError(f"CITATION.cff: duplicate {key}")
+            fields[key] = json.loads(raw) if raw.startswith('"') else raw
+    if fields.get("cff-version") != "1.2.0":
+        raise ValueError("CITATION.cff: cff-version must be 1.2.0")
+    if not fields.get("title") or zenodo.get("title") != fields["title"]:
+        raise ValueError("release titles must be nonempty and equal")
+    if any(data.get("license") != "MIT OR Apache-2.0" for data in (fields, zenodo)):
+        raise ValueError("release licenses must be MIT OR Apache-2.0")
+    if any(zenodo.get(key) != "" for key in ("doi", "publication_date")):
+        raise ValueError(".zenodo.json: doi and publication_date must be empty strings")
+    creators = zenodo.get("creators")
+    if not isinstance(creators, list) or not creators:
+        raise ValueError(".zenodo.json: creators must be a nonempty list")
+    if any(creator.get("orcid") != "" for creator in creators):
+        raise ValueError(".zenodo.json: each creator orcid must be an empty string")
+
+
+try:
+    check(sys.argv[1])
+except (OSError, ValueError, AttributeError, TypeError) as error:
+    sys.exit(f"release files: {error}")
+PYRELEASE
+}
+if [ "${1:-}" = "--check-release-files" ]; then check_release_files "${2:?directory}"; exit; fi
+
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -54,6 +101,9 @@ step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
+
+step "release files: CITATION.cff and .zenodo.json"
+check_release_files .
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
