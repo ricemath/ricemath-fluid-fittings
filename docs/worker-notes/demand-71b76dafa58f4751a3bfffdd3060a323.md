@@ -15,3 +15,4 @@ Workspace tests passed, including all four new tests (0.00 seconds reported). Th
 The workspace tests and validation-report comparison are green. The no_std gate test build is still running; no further code edits are needed.
 The gate no_std tests are passing after compilation. Reviewed the final tests and report: production code is untouched, and the known survivor is explicitly limited to the default-feature configuration.
 The gate passed no_std host tests, docs, microcontroller builds, the C smoke test and C examples; it has reached the Go checks.
+The gate stopped at Go Staticcheck because its external cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME under target/ so generated cache files stay writable.
