@@ -23,7 +23,7 @@ end
 %!     assert(fault.message, messages{index});
 %!     assert(sort(fieldnames(fault)), sort({'status'; 'kind_name'; 'field'; 'reason'; 'message'}));
 %!     try
-%!         calls{index}();
+%!         assert(~isempty(calls{index}()));
 %!         error('test:missing_error', 'Expected a C status error');
 %!     catch thrown
 %!         assert(thrown.identifier, ['ricemath:fluidfittings:', kinds{index}]);
