@@ -1,4 +1,4 @@
-function result = orifice_expansibility(d, d_o, p1, p2, kappa)
+function [result, err] = orifice_expansibility(d, d_o, p1, p2, kappa)
 % ORIFICE_EXPANSIBILITY orifice: Expansibility of an orifice plate; dimensionless epsilon.
 % Usage: result = ricemath.fluidfittings.orifice_expansibility(d, d_o, p1, p2, kappa)
 % Input d: real double/single array; length; m for meters, common unit for K.
@@ -9,5 +9,5 @@ function result = orifice_expansibility(d, d_o, p1, p2, kappa)
 % Output: broadcast array; single if any input is single.
 % Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidfittings_call('orifice_expansibility', d, d_o, p1, p2, kappa);
+[result, err] = ricemath_fluidfittings_call(nargout, 'orifice_expansibility', d, d_o, p1, p2, kappa);
 end
