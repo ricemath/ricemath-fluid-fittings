@@ -16,3 +16,4 @@ The workspace tests and validation-report comparison are green. The no_std gate 
 The gate no_std tests are passing after compilation. Reviewed the final tests and report: production code is untouched, and the known survivor is explicitly limited to the default-feature configuration.
 The gate passed no_std host tests, docs, microcontroller builds, the C smoke test and C examples; it has reached the Go checks.
 The gate stopped at Go Staticcheck because its external cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME under target/ so generated cache files stay writable.
+The cache-adjusted gate rerun passed Rust, no_std, docs and C checks again and has returned to Go Staticcheck with a writable cache.
