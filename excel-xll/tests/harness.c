@@ -12,14 +12,23 @@
 #include <wchar.h>
 
 static unsigned failures, registrations, frees;
-static unsigned seen[4];
+#define WIDE_INNER(text) L ## text
+#define WIDE(text) WIDE_INNER(text)
+#define TYPE_S0 L"Q$"
+#define TYPE_S1 L"QB$"
+#define TYPE_S2 L"QBB$"
+#define TYPE_S3 L"QBBB$"
+#define TYPE_S4 L"QBBBB$"
+#define TYPE_S5 L"QBBBBB$"
+#define TYPE_E4 L"QBBBB$"
+#define TYPE_E7 L"QBBBBBBB$"
 static int reject_registration;
 static const struct { const wchar_t *procedure, *name, *type; } rows[] = {
-    {L"xll_change_k_basis", L"FLUIDFITTINGS.CHANGE_K_BASIS", L"QBBB$"},
-    {L"xll_pressure_drop", L"FLUIDFITTINGS.PRESSURE_DROP", L"QBBB$"},
-    {L"xll_k_from_pressure_drop", L"FLUIDFITTINGS.K_FROM_PRESSURE_DROP", L"QBBB$"},
-    {L"xll_bend_rounded", L"FLUIDFITTINGS.BEND_ROUNDED", L"QBBBB$"}
+#define UDF(fn, id, shape, help) {L"xll_" WIDE(#fn), L"FLUIDFITTINGS." WIDE(#id), TYPE_ ## shape},
+#include "udf_list.h"
+#undef UDF
 };
+static unsigned seen[sizeof rows / sizeof rows[0]];
 static void check(int ok) { if (!ok) { ++failures; fprintf(stderr, "check failed\n"); } }
 static int equal(const XLOPER12 *value, const wchar_t *text) {
     return value != NULL && value->xltype == xltypeStr && value->val.str != NULL &&
@@ -95,6 +104,7 @@ static void test_udfs(HMODULE module) {
         value = bend.call(0, 0.2, 90, 0.02); check(value->xltype == xltypeErr && value->val.err == xlerrNum);
     }
 }
+// NOLINTNEXTLINE(bugprone-suspicious-include): The fixed gate compiles only harness.c.
 #include "replay.c"
 
 int main(int argc, char **argv) {
