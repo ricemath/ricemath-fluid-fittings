@@ -1,0 +1,5 @@
+I will inspect the Excel wrapper and existing tests, then add the 17 requested functions.
+I will write focused tests first and verify exact wrapper parity and complete replay coverage.
+I will keep changes within the named Excel files, apart from this required session record.
+I will run the declared gate and record replay counts and any environment limits.
+The CodeGraph index is empty; direct reads provide the existing wrapper and test contracts. Replay currently skips missing bindings.
