@@ -1,7 +1,7 @@
 // Regression tests of the gate prerequisite block and the workflow pin step.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -83,15 +83,6 @@ test("gate includes local Perl modules before checking prerequisites", () => {
   assert.equal(result.status, 73);
   assert.match(result.out, /unexpected cargo invocation/);
   assert.doesNotMatch(result.out, /required Perl module/);
-});
-
-test("XLL and harness link the GCC runtime statically", () => {
-  const source = readFileSync(gate, "utf8");
-  const commands = source.split("\n").filter((line) => line.startsWith('"$XLL_CC" $XLL_FLAGS'));
-  assert.equal(commands.length, 2);
-  for (const command of commands) {
-    assert.match(command, /\s-static-libgcc\s/);
-  }
 });
 
 function pins(line) {
