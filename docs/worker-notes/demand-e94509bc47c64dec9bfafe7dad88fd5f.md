@@ -9,3 +9,5 @@ Both new tests pass in 0.01 seconds under default features and 0.00 seconds when
 Initial mutation sweep finished: 49 total, 42 caught, 5 unviable, one cfg-excluded MISSED, one copy_text TIMEOUT. Final sweep started. Focused clippy found only missing backticks around no_std in the test module documentation; corrected it before the gate.
 Focused clippy and formatting now pass; production capi/src/lib.rs has no changes. Final mutation sweep baseline passed; waiting for its classification before running tools/gate.sh with its cache inside target/.
 - 2026-12-04T12:24:02Z launcher: no commit for 60 s; 336 s elapsed. Files changed so far: capi/tests/mutants_3_call.rs, docs/mutants/capi-3-call.md, docs/worker-notes/demand-e94509bc47c64dec9bfafe7dad88fd5f.md.
+Final mutation sweep finished; running the complete declared project gate with XDG_CACHE_HOME inside target/ so tool caches stay in the checkout.
+Final mutation sweep matches the initial sweep exactly: 42 caught, 5 unviable, one configuration-equivalent MISSED and one copy_text TIMEOUT. Gate passed formatting and workspace Clippy; remaining gate steps are running.
