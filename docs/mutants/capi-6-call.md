@@ -46,3 +46,8 @@ rlibs. This avoids host static/shared panic-handler requirements.
 - Compiling an isolated source copy with the exact enabled replacement
   fails with E0277 (`T: Default` is not satisfied).
 - Focused Clippy with warnings denied and rustfmt checks pass.
+- Final cargo-mutants 27.1.0 scan: 49 tested, 42 caught, 5 unviable,
+  1 MISSED (the excluded `call`) and 1 TIMEOUT (`copy_text`); exit status 3.
+  Every MISSED result is classified in the table above. The initial scan
+  overlapped correction of a test expectation and reported 43 caught,
+  5 unviable and 1 timeout; the clean final scan is authoritative.
