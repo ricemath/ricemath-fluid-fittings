@@ -59,7 +59,7 @@ end
 %! test_part1(path, [original, '% drift']);
 %! [status, difference] = system('python3 -I tools/matlab/gen_mex.py --check');
 %! assert(status, 1);
-%! assert(~isempty(strfind(difference, '+% drift')));
+%! assert(~isempty(strfind(difference, '-% drift')));
 %! clear cleanup;
 %! [status, ~] = system('python3 -I tools/matlab/gen_mex.py --check');
 %! assert(status, 0);

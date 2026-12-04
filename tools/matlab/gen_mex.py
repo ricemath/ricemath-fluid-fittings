@@ -24,20 +24,9 @@ def generate() -> tuple[dict[str, str], list[str]]:
     units = dict.fromkeys(
         ["d", "d1", "d2", "d_o", "rc", "l", "t"], "length; m for meters, common unit for K"
     )
-    units.update(
-        cv="US gal/min",
-        kv="m^3/h",
-        angle="degrees",
-        rho="kg/m^3",
-        mu="Pa s",
-        dp="Pa",
-        p1="Pa",
-        p2="Pa",
-        qm="kg/s",
-        v="m/s",
-        taps="integer code 0..2",
-        meter="integer code 0..5",
-    )
+    units.update(cv="US gal/min", kv="m^3/h", angle="degrees", rho="kg/m^3", mu="Pa s",
+                 dp="Pa", p1="Pa", p2="Pa", qm="kg/s", v="m/s", taps="integer code 0..2",
+                 meter="integer code 0..5")
     for doc, name, signature in functions:
         args = [arg.strip().split() for arg in signature.split(", ")[:-2]]
         names = [arg[-1] for arg in args]
@@ -46,12 +35,10 @@ def generate() -> tuple[dict[str, str], list[str]]:
                 (
                     f"selector(read_value(inputs[{i}], index))"
                     if kind == "int32_t"
-                    else f"({kind})read_value(inputs[{i}], index)"
+                    else f"{'(float)' if suffix else ''}read_value(inputs[{i}], index)"
                 )
                 for i, (kind, _) in enumerate(args)
             ]
-            if suffix:
-                reads = [value.replace("(double)", "(float)") for value in reads]
             call = ", ".join([*reads, "&result", "&detail"])
             table.extend(
                 [
@@ -121,16 +108,10 @@ def main() -> int:
     for name in sorted(files.keys() | actual.keys()):
         if options.check:
             if files.get(name) != actual.get(name):
-                print(
-                    "".join(
-                        difflib.unified_diff(
-                            actual.get(name, "").splitlines(keepends=True),
-                            files.get(name, "").splitlines(keepends=True),
-                            fromfile=name,
-                            tofile=name + " (generated)",
-                        )
-                    )
-                )
+                print("".join(difflib.unified_diff(
+                    actual.get(name, "").splitlines(keepends=True),
+                    files.get(name, "").splitlines(keepends=True),
+                    fromfile=name, tofile=name + " (generated)")))
                 print(f"Generated file differs: {name}")
         elif name in files:
             path = directory / name
