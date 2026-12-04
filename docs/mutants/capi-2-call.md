@@ -44,6 +44,10 @@ Validation:
 - Continuation verification with cargo-mutants 27.1.0: 49 mutants, 1 MISSED
   (the excluded `call`), 41 caught, 5 unviable and 2 TIMEOUTs (`copy_text`
   and `finish`); the automatically selected test timeout was 20 seconds.
+- The continuation's default and directly linked `no_std` caller tests both
+  pass in 0.00 seconds. The full gate exits 0 and ends with `GATE GREEN` when
+  run as `XDG_CACHE_HOME="$PWD/target/capi-2-cache" nice -n 10 tools/gate.sh`;
+  the cache override keeps staticcheck writes inside the writable checkout.
 
 Timeout review:
 
