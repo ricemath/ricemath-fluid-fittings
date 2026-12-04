@@ -39,3 +39,7 @@ Validation:
   `--extern` for the C API and core rlibs and `-L dependency=...` for their
   artifact directories. Production source is never edited.
 
+- Final requested mutation run: 49 mutants, 42 caught, 5 unviable,
+  1 MISSED (the excluded `call`) and 1 TIMEOUT (`copy_text`); exit status 3
+  reflects these documented classifications, not a failing real-code test.
+- Focused Clippy with warnings denied and workspace formatting checks pass.
