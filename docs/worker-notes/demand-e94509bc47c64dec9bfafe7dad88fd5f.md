@@ -18,3 +18,4 @@ Go static analysis reports zero issues. Gate continues with Go race tests and be
 Go race tests and one-shot benchmarks passed. Gate is performing Go cross builds; task files are complete pending the required final gate result.
 Go cross builds passed; WebAssembly replay matched 6176 fixture rows bit for bit; Python binding suite passed 6237 tests. Gate continues with remaining binding checks.
 Perl passed 746 tests; MATLAB generated-file and lint checks passed. Gate reached MATLAB/Octave execution checks; waiting for its final exit status.
+Completed: tools/gate.sh exited 0 and ended GATE GREEN. Added two fast exported-call tests and the mutant report; no production source changed. The one survivor is configuration-equivalent (enabled replacement is unviable E0277); copy_text:139 mutation introduces an unbounded loop. Optional absent Excel tooling and Windows XLL target were skipped by the gate.
