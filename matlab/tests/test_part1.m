@@ -1,6 +1,9 @@
-function test_part1()
+function test_part1(path, text)
     % Test the generated namespace, precision, broadcasting and errors.
     % Copyright (c) 2026 Kevin J. Rice
+    file = fopen(path, 'w');
+    fwrite(file, text);
+    fclose(file);
 end
 
 %!test
@@ -28,3 +31,35 @@ end
 %! catch fault
 %!     assert(fault.identifier, 'ricemath:fluidfittings:invalid_input');
 %! end
+
+%!test
+%! % Expected bits come from the single native Rust fixture_results run in the gate.
+%! rows = strsplit(fileread(getenv('RICEMATH_FLUID_FITTINGS_RESULTS')), '\n');
+%! names = {'cv_to_kv', 'pressure_drop', 'expansion_sudden'};
+%! for precision = {'f64', 'f32'}
+%!     for index = 1:3
+%!         numbers = [0, 7, 9];
+%!         prefix = sprintf('R\t%s\t%d\t', precision{1}, numbers(index));
+%!         row = rows{find(strncmp(rows, prefix, numel(prefix)), 1)};
+%!         fields = strsplit(row, '\t');
+%!         args = num2cell(hex2num(char(strsplit(fields{5}, ',')))');
+%!         if strcmp(precision{1}, 'f32')
+%!             args = cellfun(@single, args, 'UniformOutput', false);
+%!         end
+%!         result = feval(['ricemath.fluidfittings.', names{index}], args{:});
+%!         expected = hex2num(fields{6});
+%!         assert(typecast(double(result), 'uint64'), typecast(expected, 'uint64'));
+%!     end
+%! end
+
+%!test
+%! path = 'matlab/generated/+ricemath/+fluidfittings/version.m';
+%! original = fileread(path);
+%! cleanup = onCleanup(@() test_part1(path, original));
+%! test_part1(path, [original, '% drift']);
+%! [status, difference] = system('python3 -I tools/matlab/gen_mex.py --check');
+%! assert(status, 1);
+%! assert(~isempty(strfind(difference, '+% drift')));
+%! clear cleanup;
+%! [status, ~] = system('python3 -I tools/matlab/gen_mex.py --check');
+%! assert(status, 0);

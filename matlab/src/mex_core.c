@@ -57,7 +57,7 @@ static mxArray *evaluate(const binding *entry, int nrhs, const mxArray *prhs[]) 
         if ((precision != mxDOUBLE_CLASS && precision != mxSINGLE_CLASS) ||
             mxGetClassID(prhs[arg]) != precision || mxIsComplex(prhs[arg]) ||
             mxIsSparse(prhs[arg]) || mxGetNumberOfDimensions(prhs[arg]) != dimensions ||
-            memcmp(shape, mxGetDimensions(prhs[arg]), dimensions * sizeof(*shape)) != 0) {
+            memcmp(shape, mxGetDimensions(prhs[arg]), (size_t)dimensions * sizeof(*shape)) != 0) {
             bad_call("Gateway inputs must have equal shape and floating precision"); return NULL;
         }
     }
