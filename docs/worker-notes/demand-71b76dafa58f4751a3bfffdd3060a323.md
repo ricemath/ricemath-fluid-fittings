@@ -12,3 +12,4 @@ The gate reached language lint checks after the C build; the final mutation run 
 - 2026-12-04T05:51:47Z launcher: no commit for 60 s; 410 s elapsed. Files changed so far: capi/src/lib.rs, capi/tests/mutants_2_call.rs, docs/mutants/capi-2-call.md, docs/worker-notes/demand-71b76dafa58f4751a3bfffdd3060a323.md.
 Final mutation run completed: 49 total, 42 caught, 1 cfg-excluded call MISSED, 5 unviable, 1 known copy_text TIMEOUT. Recorded the result; waiting for the full gate.
 Workspace tests passed, including all four new tests (0.00 seconds reported). The gate is continuing with validation-report and no_std checks.
+The workspace tests and validation-report comparison are green. The no_std gate test build is still running; no further code edits are needed.
