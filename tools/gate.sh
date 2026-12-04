@@ -239,4 +239,47 @@ else
   RICEMATH_FLUID_FITTINGS_LIB="$PWD/target/release/libricemath_fluid_fittings_capi.so" RICEMATH_FLUID_FITTINGS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+step "MATLAB: generated files match the C header"
+matlab_start=$SECONDS
+python3 -I tools/matlab/gen_mex.py --check
+printf 'MATLAB generation: %s seconds\n' "$((SECONDS - matlab_start))"
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+matlab_start=$SECONDS
+python3 -I - <<'PYTHON'
+from pathlib import Path
+import re
+for path in Path("matlab").rglob("*.m"):
+    for line in path.read_text().splitlines():
+        if "mh:ignore_style" in line and not re.search(r"mh:ignore_style -- \S", line):
+            raise SystemExit(f"{path}: style exception requires a reason")
+        if "pragma Justify" in line and not re.search(r'Justify\(mh_metric, "[^"\n]+", "[^"\n]*\S[^"\n]*"\);', line):
+            raise SystemExit(f"{path}: metric exception requires a reason")
+PYTHON
+for tool in mh_style mh_lint mh_metric; do
+  if have "$tool"; then
+    if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab; else "$tool" matlab; fi
+  fi
+done
+printf 'MATLAB lint: %s seconds\n' "$((SECONDS - matlab_start))"
+step "MATLAB: MEX gateway C lint"
+matlab_start=$SECONDS
+if have mkoctfile; then
+  MATLAB_INC="$(mkoctfile -p OCTINCLUDEDIR)"
+  MATLAB_W="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
+  if have gcc; then gcc -std=c99 $MATLAB_W -Icapi/include -Imatlab/src -Imatlab/generated -isystem "$MATLAB_INC" -c matlab/src/mex_core.c -o /dev/null; fi
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 -Icapi/include -Imatlab/src -Imatlab/generated -isystem "$MATLAB_INC"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c; fi
+fi
+printf 'MATLAB C lint: %s seconds\n' "$((SECONDS - matlab_start))"
+step "MATLAB: mkoctfile --mex build and Octave tests"
+matlab_start=$SECONDS
+if have octave && have mkoctfile; then
+  cargo build --offline --locked $J --release -p ricemath-fluid-fittings-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_fluid_fittings_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_fluidfittings_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-fluid-fittings-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_FLUID_FITTINGS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+printf 'MATLAB build and tests: %s seconds\n' "$((SECONDS - matlab_start))"
+
 printf '\nGATE GREEN\n'

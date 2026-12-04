@@ -1,0 +1,12 @@
+function result = orifice_pressure_loss(d, d_o, c, dp)
+% ORIFICE_PRESSURE_LOSS orifice: Permanent pressure loss of an orifice plate; Pa.
+% Usage: result = ricemath.fluidfittings.orifice_pressure_loss(d, d_o, c, dp)
+% Input d: real double/single array; length; m for meters, common unit for K.
+% Input d_o: real double/single array; length; m for meters, common unit for K.
+% Input c: real double/single array; dimensionless.
+% Input dp: real double/single array; Pa.
+% Output: broadcast array; single if any input is single.
+% Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.
+% Copyright (c) 2026 Kevin J. Rice
+result = ricemath_fluidfittings_call('orifice_pressure_loss', d, d_o, c, dp);
+end
