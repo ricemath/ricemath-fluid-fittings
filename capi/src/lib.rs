@@ -477,6 +477,11 @@ mod tests {
             VERSION_C.get(..core_crate::VERSION.len()),
             Some(core_crate::VERSION.as_bytes())
         );
+        let exported = rm_fluidfittings_version();
+        assert_eq!(exported, VERSION_C.as_ptr().cast());
+        // SAFETY: the checked storage has the version bytes followed by a nul.
+        let version = unsafe { CStr::from_ptr(exported) };
+        assert_eq!(version.to_bytes(), core_crate::VERSION.as_bytes());
     }
 
     #[test]
