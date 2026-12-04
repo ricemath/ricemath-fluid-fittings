@@ -1,4 +1,4 @@
-function result = orifice_coefficient(d, d_o, re_d, taps)
+function [result, err] = orifice_coefficient(d, d_o, re_d, taps)
 % ORIFICE_COEFFICIENT orifice: Discharge coefficient of an orifice plate; dimensionless C. `taps` is 0 (corner), 1 (flange) or 2 (D and D/2).
 % Usage: result = ricemath.fluidfittings.orifice_coefficient(d, d_o, re_d, taps)
 % Input d: real double/single array; length; m for meters, common unit for K.
@@ -8,5 +8,5 @@ function result = orifice_coefficient(d, d_o, re_d, taps)
 % Output: broadcast array; single if any input is single.
 % Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidfittings_call('orifice_coefficient', d, d_o, re_d, taps);
+[result, err] = ricemath_fluidfittings_call(nargout, 'orifice_coefficient', d, d_o, re_d, taps);
 end
