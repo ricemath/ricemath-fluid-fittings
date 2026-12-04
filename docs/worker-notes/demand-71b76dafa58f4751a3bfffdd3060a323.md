@@ -13,3 +13,4 @@ The gate reached language lint checks after the C build; the final mutation run 
 Final mutation run completed: 49 total, 42 caught, 1 cfg-excluded call MISSED, 5 unviable, 1 known copy_text TIMEOUT. Recorded the result; waiting for the full gate.
 Workspace tests passed, including all four new tests (0.00 seconds reported). The gate is continuing with validation-report and no_std checks.
 The workspace tests and validation-report comparison are green. The no_std gate test build is still running; no further code edits are needed.
+The gate no_std tests are passing after compilation. Reviewed the final tests and report: production code is untouched, and the known survivor is explicitly limited to the default-feature configuration.
