@@ -40,3 +40,9 @@ The no_std path is tested by building its rlib with `cargo rustc --offline
 --crate-type rlib --target-dir target/capi-6-nostd`, then linking the new
 integration test with `rustc --test` against the resulting C API and core
 rlibs. This avoids host static/shared panic-handler requirements.
+
+- Both new tests pass with default features and with the directly linked
+  real no_std rlib (0.00 seconds total in each configuration).
+- Compiling an isolated source copy with the exact enabled replacement
+  fails with E0277 (`T: Default` is not satisfied).
+- Focused Clippy with warnings denied and rustfmt checks pass.
