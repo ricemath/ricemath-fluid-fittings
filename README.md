@@ -143,7 +143,6 @@ It is not published; see [docs/python.md](docs/python.md).
 The Perl binding `perl/` calls the C library through FFI::Platypus; see [docs/perl.md](docs/perl.md).
 
 - MATLAB/Octave functions call the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
-
 ## Citations and licence
 
 The [specs](spec/) record every citation as `read: none`. Book, standard and paper locators
