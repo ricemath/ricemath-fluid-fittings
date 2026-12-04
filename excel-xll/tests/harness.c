@@ -32,7 +32,7 @@ static unsigned seen[sizeof rows / sizeof rows[0]];
 static void check(int ok) { if (!ok) { ++failures; fprintf(stderr, "check failed\n"); } }
 static int equal(const XLOPER12 *value, const wchar_t *text) {
     return value != NULL && value->xltype == xltypeStr && value->val.str != NULL &&
-        (size_t)value->val.str[0] == wcslen(text) &&
+        (uint64_t)value->val.str[0] == wcslen(text) &&
         wmemcmp(value->val.str + 1, text, wcslen(text)) == 0;
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result);
@@ -45,7 +45,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     if (reject_registration != 0) { return 1; }
     ++registrations;
     unsigned matches = 0;
-    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+    for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         if (equal(args[1], rows[i].procedure)) {
             ++matches; ++seen[i]; check(equal(args[2], rows[i].type));
             check(equal(args[3], rows[i].name));
@@ -104,8 +104,9 @@ static void test_udfs(HMODULE module) {
         value = bend.call(0, 0.2, 90, 0.02); check(value->xltype == xltypeErr && value->val.err == xlerrNum);
     }
 }
-// NOLINTNEXTLINE(bugprone-suspicious-include): The fixed gate compiles only harness.c.
-#include "replay.c"
+/* Compile the replay implementation in the gate's harness translation unit. */
+#define REPLAY_IMPLEMENTATION "replay.c"
+#include REPLAY_IMPLEMENTATION
 
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
@@ -118,7 +119,7 @@ int main(int argc, char **argv) {
     check(open.raw != NULL && close.raw != NULL);
     if (open.raw != NULL) { check(open.call() == 1); }
     check(registrations == sizeof rows / sizeof rows[0]); check(frees == 1);
-    for (size_t i = 0; i < sizeof seen / sizeof seen[0]; ++i) { check(seen[i] == 1); }
+    for (uint64_t i = 0; i < sizeof seen / sizeof seen[0]; ++i) { check(seen[i] == 1); }
     test_coverage(module); test_samples(module);
     replay(module, argc > 2 ? argv[2] : NULL);
     test_udfs(module); test_edges(module);

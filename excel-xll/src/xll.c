@@ -73,9 +73,9 @@ static const struct { const XCHAR *procedure, *name, *type, *help; } rows[] = {
 #undef UDF
 };
 static int string(XLOPER12 *value, XCHAR buffer[256], const XCHAR *text) {
-    size_t length = wcslen(text);
+    uint64_t length = wcslen(text);
     if (length > 255) { return 0; }
-    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = text[i]; }
+    for (uint64_t i = 0; i < length; ++i) { buffer[i + 1] = text[i]; }
     buffer[0] = (XCHAR)length; value->xltype = xltypeStr; value->val.str = buffer;
     return 1;
 }
@@ -90,11 +90,11 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0}; XLOPER12 registered = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int ok = 1;
-    for (size_t row = 0; row < sizeof rows / sizeof rows[0] && ok != 0; ++row) {
+    for (uint64_t row = 0; row < sizeof rows / sizeof rows[0] && ok != 0; ++row) {
         XLOPER12 values[10] = {0}; XLOPER12 *args[10]; XCHAR buffers[10][256];
         const XCHAR *texts[10] = {L"", rows[row].procedure, rows[row].type, rows[row].name,
             L"", L"", L"ricemath fluidfittings", L"", L"", rows[row].help};
-        for (size_t i = 0; i < 10; ++i) {
+        for (uint64_t i = 0; i < 10; ++i) {
             if (string(&values[i], buffers[i], texts[i]) == 0) { ok = 0; }
             args[i] = &values[i];
         }
