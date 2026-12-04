@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
@@ -98,7 +98,7 @@ await test("Given wrapper failures, when mapped, then the factory receives the E
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const excelGate = gate.slice(gate.indexOf('JS_TOOLS="'));
 
-await test("Given missing tools, when Excel checks run, then they skip without changing files", (): void => {
+await test("Given missing tools, when the gate runs, then it fails without changing files", (): void => {
   const files = [
     "package.json",
     "tsconfig.json",
@@ -110,24 +110,28 @@ await test("Given missing tools, when Excel checks run, then they skip without c
   const snapshot = (): string[] =>
     files.map((file): string => readFileSync(new URL(`../${file}`, import.meta.url), "utf8"));
   const before = snapshot();
-  const output = execFileSync(
-    "bash",
-    [
-      "-c",
-      `
-    set -euo pipefail
-    step() { printf '\n== %s\n' "$*"; }
-    have() { echo "SKIPPED: $1 is not installed"; return 1; }
-    command() { return 1; }
-    ${excelGate}
-  `,
-    ],
-    { encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: "/nonexistent-excel-tools" } },
-  );
-  for (const tool of ["tsc", "eslint", "prettier", "node"]) {
-    assert.match(output, new RegExp(`SKIPPED: ${tool}`));
+  for (const tool of ["tsc", "node"]) {
+    const result = spawnSync(
+      "/bin/bash",
+      [
+        "-c",
+        `
+      command() {
+        if [ "$1" = -v ] && [ "$2" = "${tool}" ]; then return 1; fi
+        builtin command "$@"
+      }
+      source "$2"
+    `,
+        "gate-test",
+        tool,
+        new URL("../../tools/gate.sh", import.meta.url).pathname,
+      ],
+      { encoding: "utf8" },
+    );
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, new RegExp(`gate: ERROR: required tool ${tool} is not installed`));
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
   }
-  assert.ok(output.endsWith("GATE GREEN\n"));
   assert.deepEqual(snapshot(), before);
 });
 
