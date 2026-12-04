@@ -56,7 +56,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
             table.extend(
                 [
                     f"static void call_{name}{suffix}(mxArray *out,",
-                    "    const mxArray *const *inputs, mwIndex index) {",
+                    "    const mxArray *const *inputs, size_t index) {",
                     f"    {scalar} result = 0;",
                     "    rm_fluidfittings_error_detail detail;",
                     *([] if args else ["    (void)inputs;"]),
@@ -92,7 +92,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
     for name in ("version", "functions"):
         files[f"+ricemath/+fluidfittings/{name}.m"] = (
             f"function result = {name}()\n% {name.upper()} Query the C library {name}.\n"
-            f"% Usage: result = ricemath.fluidfittings.{name}()\n% Output: text or cell array of names.\n"
+            f"% Usage: result = ricemath.fluidfittings.{name}()\n"
+            "% Output: text or cell array of names.\n"
             "% Errors: ricemath:fluidfittings:invalid_input for invalid calls.\n"
             + COPYRIGHT
             + f"result = ricemath_fluidfittings_call('{name}');\nend\n"
