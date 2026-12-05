@@ -47,3 +47,11 @@ Both full mutation runs use cargo-mutants 27.1.0, offline, with `--no-shuffle` a
 `target/mutants-capi-7`. They use `-j 2` to obey the repository CPU limit. The initial run reports
 49 mutants: 42 caught, 5 unviable, 1 missed (the inactive definition above), and 1 timeout
 (the loop above). The final run reports the same counts. The automatic test timeout is 20 seconds.
+
+`tools/gate.sh` passes workspace tests (including all four new tests), Clippy, formatting,
+core no_std tests, C builds and smoke tests, Go checks, WebAssembly replay, Python and Perl
+tests, MATLAB replay, Excel tests, and XLL cross compilation and lint. It then stops at the
+Wine harness because wineserver cannot create its socket directory under `/run/user/1001/wine`
+on the read-only filesystem. Redirecting cache directories fixes the earlier staticcheck cache
+failure; redirecting `XDG_RUNTIME_DIR` does not change Wine's socket path. The full gate does
+not reach `GATE GREEN` in this environment. No gate configuration was changed or check skipped.
