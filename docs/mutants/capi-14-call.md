@@ -50,4 +50,8 @@ CARGO_NET_OFFLINE=true cargo mutants -p ricemath-fluid-fittings-capi \
   -C=--lib -o target/mutants-capi-14-nostd -- mutants_14_call
 ```
 
-Validation results will be recorded after the runs finish.
+The initial sweep tested 49 mutants: 42 caught, 5 unviable, 1 MISSED (the
+cfg-excluded call replacement) and 1 TIMEOUT (the inverted text loop). The
+focused no-default-feature sweep classified the single call replacement as
+unviable. All five new tests passed in 0.00 seconds per focused run, and
+Clippy passed for all C API targets. The final sweep and gate are pending.
