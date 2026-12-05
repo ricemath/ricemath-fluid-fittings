@@ -63,3 +63,7 @@ The new tests pass in 0.00 seconds per focused run.
 An additional host no-default-feature Clippy check cannot pass: existing C
 artifact panic-handler requirements and `call`'s `unnecessary_wraps` lint are
 outside this test-only row; the project gate uses default-feature Clippy.
+
+The repeated full sweep gives the same totals: 49 tested, 42 caught, 5 unviable,
+1 MISSED and 1 TIMEOUT. The final gate uses `XDG_CACHE_HOME` under `target/`
+because the default Staticcheck cache is read-only in this environment.
