@@ -59,7 +59,7 @@ macro_rules! pressure_calls {
                 let (expected_code, field, reason) = match expected {
                     Ok(value) => {
                         assert_eq!(out.to_bits(), value.to_bits());
-                        (0, "", "")
+                        Some((0, "", ""))
                     }
                     Err(core_crate::Error::InvalidInput { name, reason }) => {
                         assert_eq!(out.to_bits(), before);
@@ -69,14 +69,15 @@ macro_rules! pressure_calls {
                             _ => None,
                         }
                         .unwrap();
-                        (expected_code, name, reason)
+                        Some((expected_code, name, reason))
                     }
                     Err(core_crate::Error::NoValue { reason }) => {
                         assert_eq!(out.to_bits(), before);
-                        (2, "", reason)
+                        Some((2, "", reason))
                     }
-                    Err(error) => unreachable!("unexpected core error: {error:?}"),
-                };
+                    Err(_) => None,
+                }
+                .unwrap();
                 assert_eq!(code, expected_code);
                 assert_eq!(ffi::rm_fluidfittings_error_kind(code), expected_code & 255);
                 check_detail(&detail, expected_code, field, reason);
@@ -84,22 +85,21 @@ macro_rules! pressure_calls {
             // Given null output and invalid density, when called, then the null
             // pointer at C argument position three takes priority over the core.
             // SAFETY: null output is supported; detail is aligned and writable.
-            let code = unsafe {
-                ffi::$export(1.0, 0.0, 2.0, core::ptr::null_mut(), &raw mut detail)
-            };
+            let code =
+                unsafe { ffi::$export(1.0, 0.0, 2.0, core::ptr::null_mut(), &raw mut detail) };
             assert_eq!(code, 1028);
             assert_eq!(ffi::rm_fluidfittings_error_kind(code), 4);
             check_detail(&detail, code, "out", "the pointer is null");
             // Given null detail, when a valid call runs, then the output still
             // receives the exact core result.
             // SAFETY: output is aligned and writable; null detail is supported.
-            let code = unsafe {
-                ffi::$export(1.0, 1.0, 2.0, &raw mut out, core::ptr::null_mut())
-            };
+            let code = unsafe { ffi::$export(1.0, 1.0, 2.0, &raw mut out, core::ptr::null_mut()) };
             assert_eq!(code, 0);
             assert_eq!(
                 out.to_bits(),
-                core_crate::basis::pressure_drop(1.0 as $t, 1.0, 2.0).unwrap().to_bits()
+                core_crate::basis::pressure_drop::<$t>(1.0, 1.0, 2.0)
+                    .unwrap()
+                    .to_bits()
             );
         }
     };
