@@ -4,3 +4,4 @@ Production code will stay unchanged; temporary mutations will be restored after 
 I will run focused tests, workspace tests, and tools/gate.sh, recording results here.
 The survivor is cfg-excluded under default features and lacks a Default bound under no_std; added exported valve checks and a helper test, and started the full mutation sweep after creating its missing output parent.
 The no_std helper test passed; the first integration compile found a redundant numeric cast, now replaced by a typed sentinel. Focused tests and a no_std mutation proof are running; the full gate uses writable cache/runtime directories for its tools.
+All four new tests pass in 0.00 seconds, including the helper in std and no_std modes. Mutation sweeps and the complete project gate are still running; production code remains unchanged.
