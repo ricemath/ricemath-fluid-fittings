@@ -510,7 +510,7 @@ mod tests {
     #[test]
     fn given_utf8_at_buffer_bound_when_copied_then_only_complete_characters_fit() {
         // These sizes exercise a split character and an exact fit before the nul.
-        for (input, expected) in [("abé", "ab"), ("aé", "aé"), ("éé", "é")] {
+        for (input, expected) in [("a\u{1f980}", "a"), ("€", "€"), ("€z", "€")] {
             let mut dst = [0; 4];
             copy_text(&mut dst, input);
             assert_eq!(text(&dst), expected);
