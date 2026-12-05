@@ -45,4 +45,14 @@ Tests are in `capi/tests/mutants_12_call.rs`:
 ## Validation
 
 Mutation scans use cargo-mutants 27.1.0 and two jobs to obey the repository's
-CPU limit. Validation results will be recorded after the runs finish.
+CPU limit. The first full scan tested 49 mutants: 42 caught, 5 unviable,
+1 missed and 1 timeout, matching the two tables above. A second scan is running.
+
+A supplemental scan with `--no-default-features`,
+`--features ricemath-fluid-fittings/std`, `--re :64:5:` and
+`--cargo-arg=--test=mutants_12_call` passed its baseline and classified the
+exact replacement as unviable.
+
+All three new tests pass in both feature configurations, taking under 0.04
+seconds total. Formatting, workspace Clippy with warnings denied, lint checks
+and workspace tests pass. The complete gate is still running.
