@@ -52,4 +52,11 @@ the host runtime while leaving the C API's `std` feature disabled.
 
 All four new integration tests pass in both C API feature modes in 0.00 seconds;
 the new UTF-8 unit test also passes. Formatting and C API Clippy checks pass.
-The full project gate is being validated.
+The full project gate passed every stage before the final XLL Wine harness.
+The initial run stopped because staticcheck's default cache was read-only;
+rerunning with `XDG_CACHE_HOME` and `XDG_RUNTIME_DIR` under `target/` passed Go
+analysis and all subsequent checks through XLL cross compilation and linting.
+Wine then failed to create its server directory under read-only
+`/run/user/1000/wine`, despite the writable runtime setting. The gate exited 1
+and did not print `GATE GREEN`; the final Wine harness needs an environment with
+a writable Wine server directory. No gate checks or production files were changed.
