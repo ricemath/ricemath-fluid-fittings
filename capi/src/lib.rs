@@ -463,6 +463,9 @@ pub extern "C" fn rm_fluidfittings_version() -> *const c_char {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(not(feature = "std"))]
+    extern crate std;
+
     use super::*;
     use core::ffi::CStr;
     use ricemath_fluid_fittings as core_crate;
