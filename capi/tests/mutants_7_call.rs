@@ -54,7 +54,8 @@ fn given_core_values_when_called_then_output_bits_and_success_details_match() {
         let mut out = -1.0_f32;
         let mut detail = dirty_detail();
         // SAFETY: output and detail are separate, aligned writable values.
-        let code = unsafe { ffi::rm_fluidfittings_cv_to_kv_f32(input, &raw mut out, &raw mut detail) };
+        let code =
+            unsafe { ffi::rm_fluidfittings_cv_to_kv_f32(input, &raw mut out, &raw mut detail) };
         assert_eq!(code, 0);
         assert_eq!(
             out.to_bits(),
@@ -68,13 +69,16 @@ fn given_core_values_when_called_then_output_bits_and_success_details_match() {
 fn given_invalid_boundary_when_called_then_core_error_and_output_are_preserved() {
     for input in [0.0, -1.0, f64::NAN] {
         let error = core_crate::valve::k_to_kv(input, 0.1).unwrap_err();
-        let core_crate::Error::InvalidInput { name, reason } = error else {
-            unreachable!("these inputs must be rejected by the core");
-        };
+        let (name, reason) = match error {
+            core_crate::Error::InvalidInput { name, reason } => Some((name, reason)),
+            _ => None,
+        }
+        .unwrap();
         let mut out = -7.0_f64;
         let mut detail = dirty_detail();
         // SAFETY: output and detail are separate, aligned writable values.
-        let code = unsafe { ffi::rm_fluidfittings_k_to_kv(input, 0.1, &raw mut out, &raw mut detail) };
+        let code =
+            unsafe { ffi::rm_fluidfittings_k_to_kv(input, 0.1, &raw mut out, &raw mut detail) };
         assert_eq!(code, 257);
         assert_eq!(ffi::rm_fluidfittings_error_kind(code), 1);
         assert_eq!(out.to_bits(), (-7.0_f64).to_bits());
@@ -86,7 +90,8 @@ fn given_invalid_boundary_when_called_then_core_error_and_output_are_preserved()
 fn given_null_output_when_called_then_error_identifies_the_output_argument() {
     let mut detail = dirty_detail();
     // SAFETY: null output is supported; detail is aligned and writable.
-    let code = unsafe { ffi::rm_fluidfittings_cv_to_kv(10.0, core::ptr::null_mut(), &raw mut detail) };
+    let code =
+        unsafe { ffi::rm_fluidfittings_cv_to_kv(10.0, core::ptr::null_mut(), &raw mut detail) };
     assert_eq!(code, 516);
     assert_eq!(ffi::rm_fluidfittings_error_kind(code), 4);
     check_detail(&detail, code, "out", "the pointer is null");
