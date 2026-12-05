@@ -18,3 +18,4 @@ C embedded builds and static/shared examples passed; the gate is validating Go a
 The gate stopped at Go staticcheck because its home cache is read-only. Rerunning the unchanged gate with XDG cache/runtime directories inside target; no source or gate check changes are needed.
 The gate rerun uses only writable cache/runtime paths under target. All requested test code and mutation documentation remain complete, with production sources unchanged.
 Redirecting XDG_CACHE_HOME resolved the Go staticcheck cache failure; Go lint now reports zero issues. The unchanged gate continues through race tests and binding checks.
+Go race tests and one-shot benchmarks passed; cross builds are still running. No additional changes are needed in the completed C API regression tests or report.
