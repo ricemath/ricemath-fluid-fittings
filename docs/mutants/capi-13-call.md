@@ -35,6 +35,7 @@ Production code is unchanged; the unbounded mutated loop is reported for review.
 
 Commands use `nice -n 10` and two jobs, as required by `AGENTS.md`.
 The full mutation command is the packet command with `-j 2` instead of `-j 4`.
+The initial run tested 49 mutants: 42 caught, 5 unviable, 1 MISSED and 1 TIMEOUT.
 It reports the cfg-excluded `call` replacement as MISSED and the inverted
 `copy_text` loop as TIMEOUT (automatic test timeout: 20 seconds).
 
@@ -58,3 +59,7 @@ cargo test --offline --locked -j 2 -p ricemath-fluid-fittings-capi \
 ```
 
 The new tests pass in 0.00 seconds per focused run.
+
+An additional host no-default-feature Clippy check cannot pass: existing C
+artifact panic-handler requirements and `call`'s `unnecessary_wraps` lint are
+outside this test-only row; the project gate uses default-feature Clippy.
