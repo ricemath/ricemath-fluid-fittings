@@ -27,4 +27,22 @@ production code was changed for this potentially unbounded mutated loop.
 
 ## Validation
 
-Validation results will be recorded after the checks finish.
+All four new tests pass in 0.00 seconds per focused run. The helper test also
+passes without default features:
+
+```sh
+cargo test --offline --locked -j 2 -p ricemath-fluid-fittings-capi \
+  --test mutants_15_call
+cargo test --offline --locked -j 2 -p ricemath-fluid-fittings-capi \
+  --no-default-features --lib mutants_15_call
+```
+
+The focused mutation check with cargo-mutants 27.1.0 reports one unviable mutant:
+
+```sh
+CARGO_NET_OFFLINE=true cargo mutants -p ricemath-fluid-fittings-capi \
+  -f capi/src/lib.rs -F ':64:' --no-default-features --no-shuffle -j 2 \
+  -C=--lib -o target/mutants-capi-15-nostd -- mutants_15_call
+```
+
+Full mutation sweeps and gate results are pending.
