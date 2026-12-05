@@ -40,4 +40,16 @@ boundary, and zero is always a boundary. No production change is needed or made.
 
 ## Validation
 
-Validation results will be recorded after the mutation runs and project gate.
+Two full runs with cargo-mutants 27.1.0 each tested 49 mutations: 42 caught,
+5 unviable, 1 missed and 1 timeout. Both reported exactly the two entries above.
+The command used two jobs instead of four to respect the repository CPU limit.
+
+The supplemental run with `--no-default-features`,
+`--features ricemath-fluid-fittings/std`, `--re ':64:5:'` and
+`--cargo-arg=--test=mutants_9_call` passed its baseline and classified the exact
+replacement as unviable. Enabling the core dependency's `std` feature supplies
+the host runtime while leaving the C API's `std` feature disabled.
+
+All four new integration tests pass in both C API feature modes in 0.00 seconds;
+the new UTF-8 unit test also passes. Formatting and C API Clippy checks pass.
+The full project gate is being validated.
