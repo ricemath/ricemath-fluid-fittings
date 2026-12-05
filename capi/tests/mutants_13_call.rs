@@ -1,4 +1,4 @@
-//! Exported-call regression tests for both std and no_std feature configurations.
+//! Exported-call regression tests for both std and `no_std` feature configurations.
 
 use core::ffi::{CStr, c_char};
 use ricemath_fluid_fittings as core_crate;
