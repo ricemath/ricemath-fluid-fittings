@@ -1282,3 +1282,34 @@ mod mutants_14_call {
         }
     }
 }
+
+#[cfg(test)]
+mod mutants_15_call {
+    use super::{Error, call};
+    use core::cell::Cell;
+
+    #[test]
+    fn given_effectful_closure_when_called_then_result_and_effect_are_preserved() {
+        // Given an observable closure, when call runs with either feature mode,
+        // then it invokes the closure once and preserves a non-default result.
+        let calls = Cell::new(0);
+        let result = call(|| {
+            calls.set(calls.get() + 1);
+            Ok(23_u32)
+        });
+        assert_eq!(calls.get(), 1);
+        assert_eq!(result, Ok(Ok(23)));
+
+        // Given an error closure, when call runs, then the error also survives.
+        let error = Error::InvalidInput {
+            name: "cv",
+            reason: "test error",
+        };
+        let result = call::<u32>(|| {
+            calls.set(calls.get() + 1);
+            Err(error)
+        });
+        assert_eq!(calls.get(), 2);
+        assert_eq!(result, Ok(Err(error)));
+    }
+}
