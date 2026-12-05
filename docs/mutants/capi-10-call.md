@@ -42,4 +42,16 @@ Adding another such test cannot make the mutated loop terminate.
 ## Validation
 
 Validation uses cargo-mutants 27.1.0 and two jobs rather than four to obey the
-repository CPU limit. Results are recorded below after the checks complete.
+repository CPU limit. The initial full run tested 49 mutations: 42 caught,
+5 unviable, 1 missed, and 1 timeout. The missed and timeout entries are exactly
+the two entries documented above.
+
+A supplemental run with `--no-default-features`,
+`--features ricemath-fluid-fittings/std`, `--re :64:5:`, and
+`--cargo-arg=--test=mutants_10_call` passed its baseline and classified the
+exact replacement as unviable. The dependency feature supplies the host runtime
+without enabling the C API's `std` feature.
+
+All four new tests pass in both feature configurations (0.00 seconds with
+defaults, 0.07 seconds for the complete test binary without C API `std`).
+C API Clippy with warnings denied, formatting, and whitespace checks pass.
