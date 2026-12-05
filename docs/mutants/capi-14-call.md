@@ -54,4 +54,7 @@ The initial sweep tested 49 mutants: 42 caught, 5 unviable, 1 MISSED (the
 cfg-excluded call replacement) and 1 TIMEOUT (the inverted text loop). The
 focused no-default-feature sweep classified the single call replacement as
 unviable. All five new tests passed in 0.00 seconds per focused run, and
-Clippy passed for all C API targets. The final sweep and gate are pending.
+Clippy passed for all C API targets. The repeated full sweep returned the same
+totals: 42 caught, 5 unviable, 1 MISSED and 1 TIMEOUT out of 49 mutants.
+Workspace Rust tests, host no_std checks, documentation checks and C smoke
+tests passed in the gate; the remaining gate steps are pending.
