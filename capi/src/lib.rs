@@ -1237,3 +1237,48 @@ mod mutants_13_call {
         assert_eq!(result, Ok(Err(error)));
     }
 }
+
+#[cfg(test)]
+mod mutants_14_call {
+    use super::{Error, call, copy_text};
+    use core::{cell::Cell, ffi::c_char};
+
+    #[test]
+    fn given_closure_when_called_then_runs_once_and_forwards_nondefault_value() {
+        // Given a non-Default result, when call runs, then it executes the
+        // closure exactly once and forwards its result without a Default bound.
+        struct Value(u32);
+        let count = Cell::new(0);
+        let result = call(|| {
+            count.set(count.get() + 1);
+            Ok(Value(17))
+        });
+        assert_eq!(count.get(), 1);
+        assert_eq!(result.unwrap().ok().unwrap().0, 17);
+
+        // Given a core error, when call runs, then it preserves that error.
+        let error = Error::InvalidInput {
+            name: "d1",
+            reason: "test error",
+        };
+        assert_eq!(call::<Value>(|| Err(error)).unwrap().err(), Some(error));
+    }
+
+    #[test]
+    fn given_short_buffers_when_text_copied_then_utf8_and_final_nul_survive() {
+        // Given zeroed detail buffers, when text is truncated, then copying
+        // retains whole UTF-8 characters and reserves the last byte for nul.
+        for (length, expected) in [(0, ""), (1, ""), (2, ""), (3, "é"), (4, "éx")] {
+            let mut storage = [0; 4];
+            let dst: &mut [c_char] = storage.get_mut(..length).unwrap();
+            copy_text(dst, "éx");
+            let bytes = storage.map(|c| c.to_ne_bytes()[0]);
+            let bytes = bytes.get(..length).unwrap();
+            assert_eq!(bytes.get(..expected.len()), Some(expected.as_bytes()));
+            assert!(bytes.iter().skip(expected.len()).all(|b| *b == 0));
+            if length > 0 {
+                assert_eq!(bytes.last(), Some(&0));
+            }
+        }
+    }
+}
