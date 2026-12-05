@@ -56,5 +56,13 @@ focused no-default-feature sweep classified the single call replacement as
 unviable. All five new tests passed in 0.00 seconds per focused run, and
 Clippy passed for all C API targets. The repeated full sweep returned the same
 totals: 42 caught, 5 unviable, 1 MISSED and 1 TIMEOUT out of 49 mutants.
-Workspace Rust tests, host no_std checks, documentation checks and C smoke
-tests passed in the gate; the remaining gate steps are pending.
+The gate was run with `XDG_CACHE_HOME="$PWD/target/cache"` to keep tool caches
+inside the writable checkout. Workspace Rust tests, host and embedded no_std
+checks, documentation checks, C smoke tests, Go checks, WebAssembly replay,
+Python tests, Perl tests, MATLAB replay, Excel tests, and the XLL cross-build
+and lint checks passed.
+
+The gate exited 1 at the XLL UDF harness: `wineserver` could not create its
+server directory under read-only `/run/user/1000/wine`. It did not reach
+`GATE GREEN`. The Wine harness remains unverified in this environment; no
+checks, gate code or production code were changed to bypass the failure.
