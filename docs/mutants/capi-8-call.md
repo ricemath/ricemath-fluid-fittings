@@ -31,3 +31,10 @@ Two runs with cargo-mutants 27.1.0 and two jobs (the repository CPU limit) each
 tested 49 mutations: 42 caught, 5 unviable, 1 missed and 1 timeout. The missed mutation and
 the timeout are the two entries above. The exported kind-name regression covers all
 six documented error kinds.
+
+The focused regression tests and workspace tests pass, including formatting and
+Clippy. The gate passes all stages before the XLL Wine harness, where Wine cannot
+create its server directory under read-only `/run/user/1000/wine`. Supplying a
+writable `XDG_RUNTIME_DIR` does not change that Wine path. The full gate therefore
+requires a writable Wine runtime directory to finish; it has not reported
+`GATE GREEN` in this validation environment.
