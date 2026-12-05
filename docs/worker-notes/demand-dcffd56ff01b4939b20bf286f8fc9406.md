@@ -8,3 +8,5 @@ All four new tests pass in 0.00 seconds, including the helper in std and no_std 
 The focused no_std mutation check reports one unviable mutant, confirming the configuration analysis. The complete gate has passed prerequisites and fixture/spec checks and is checking Clippy; the full mutation sweep continues.
 Clippy, formatting and lint-standard checks passed. The gate is now building the release C library; the full mutation sweep is still active, with no additional finding emitted yet.
 The full sweep emitted the expected MISSED no_std call replacement and TIMEOUT inverted copy_text loop; both are documented. The gate passed the lint stages and reached workspace Rust tests.
+The mutation sweep and workspace test build remain active; no new failures have appeared. Next I will repeat the full sweep and record the gate outcome.
+The initial sweep finished: 49 tested, 42 caught, 5 unviable, 1 MISSED, 1 TIMEOUT. Started the required repeated sweep; workspace tests passed, and the gate is checking host no_std mode.

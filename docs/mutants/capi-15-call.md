@@ -45,4 +45,14 @@ CARGO_NET_OFFLINE=true cargo mutants -p ricemath-fluid-fittings-capi \
   -C=--lib -o target/mutants-capi-15-nostd -- mutants_15_call
 ```
 
-Full mutation sweeps and gate results are pending.
+The initial full sweep tested 49 mutants: 42 caught, 5 unviable, 1 MISSED
+(the cfg-excluded call replacement) and 1 TIMEOUT (the inverted text loop).
+Both findings are listed above. Its exit status is 3 because of these findings.
+The requested full command is:
+
+```sh
+CARGO_NET_OFFLINE=true cargo mutants -p ricemath-fluid-fittings-capi \
+  -f capi/src/lib.rs --no-shuffle -j 4 -o target/mutants-capi-15
+```
+
+The repeated sweep and final gate results are pending.
