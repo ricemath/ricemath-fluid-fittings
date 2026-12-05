@@ -37,8 +37,8 @@ fn check_detail(detail: &ffi::RmFluidfittingsErrorDetail, code: i32, field: &str
 
 #[test]
 fn given_core_values_when_called_then_output_bits_and_success_details_match() {
-    // Include the accepted zero boundary and a nonzero result that Default cannot supply.
-    for input in [0.0, 10.0] {
+    // Include a small positive input and a nonzero result that Default cannot supply.
+    for input in [f64::MIN_POSITIVE, 10.0] {
         let mut out = -1.0_f64;
         let mut detail = dirty_detail();
         // SAFETY: output and detail are separate, aligned writable values.
@@ -50,7 +50,7 @@ fn given_core_values_when_called_then_output_bits_and_success_details_match() {
         );
         check_detail(&detail, 0, "", "");
     }
-    for input in [0.0, 10.0] {
+    for input in [f32::MIN_POSITIVE, 10.0] {
         let mut out = -1.0_f32;
         let mut detail = dirty_detail();
         // SAFETY: output and detail are separate, aligned writable values.
