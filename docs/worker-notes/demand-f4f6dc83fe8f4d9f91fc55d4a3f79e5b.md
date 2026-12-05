@@ -3,3 +3,4 @@ I will add focused tests for the surviving call mutation without changing produc
 I will document the survivor and timeout analysis, then run the required checks.
 The launcher-required notes file records progress alongside the task files.
 The listed survivor is excluded by default-feature builds; the copy_text mutation can loop forever at zero. Added pressure-drop boundary and error regression tests; the first mutation run is active with two CPU-limited jobs.
+The first default test compile rejected a redundant numeric cast; replaced it with an explicit generic type. The mutation run confirms the cfg-excluded survivor; the report now distinguishes build-specific equivalence from implementation correctness.
