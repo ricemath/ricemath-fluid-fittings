@@ -58,4 +58,20 @@ CARGO_NET_OFFLINE=true cargo mutants -p ricemath-fluid-fittings-capi \
 The repeated full sweep returned the same totals: 49 tested, 42 caught,
 5 unviable, 1 MISSED and 1 TIMEOUT. No other MISSED mutant was reported.
 
-The final gate result is pending.
+The full gate was run with writable cache and runtime directories:
+
+```sh
+XDG_CACHE_HOME="$PWD/target/cache" XDG_RUNTIME_DIR="$PWD/target/runtime" \
+  nice -n 10 tools/gate.sh
+```
+
+Workspace tests, Clippy, formatting, fixture/spec checks, host and embedded
+no_std checks, documentation, C smoke tests, Go checks, WebAssembly replay,
+Python binding tests, Perl tests, MATLAB/Octave replay, Excel tests and XLL
+build/lint checks passed.
+
+The gate exited 1 at the XLL UDF harness: `wineserver` tried to create
+`/run/user/1000/wine` on a read-only filesystem despite the
+writable runtime directory supplied to the process. It did not reach
+`GATE GREEN`. The XLL Wine harness remains unverified in this environment.
+No gate check or production implementation was changed to bypass the failure.
