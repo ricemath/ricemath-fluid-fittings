@@ -19,3 +19,4 @@ The gate stopped at Go staticcheck because its home cache is read-only. Rerunnin
 The gate rerun uses only writable cache/runtime paths under target. All requested test code and mutation documentation remain complete, with production sources unchanged.
 Redirecting XDG_CACHE_HOME resolved the Go staticcheck cache failure; Go lint now reports zero issues. The unchanged gate continues through race tests and binding checks.
 Go race tests and one-shot benchmarks passed; cross builds are still running. No additional changes are needed in the completed C API regression tests or report.
+Go cross builds passed, WebAssembly replay matched all 6176 fixture rows, and all 6237 Python binding tests passed. The gate is progressing through Perl and the remaining bindings.
