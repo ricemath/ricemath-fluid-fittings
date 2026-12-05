@@ -1190,7 +1190,27 @@ mod tests {
 
 #[cfg(test)]
 mod mutants_13_call {
-    use super::call;
+    use super::{call, copy_text};
+
+    #[test]
+    fn given_short_zeroed_buffers_when_text_is_copied_then_utf8_and_nul_fit() {
+        // Given zeroed destination storage, when text reaches or exceeds its
+        // capacity, then only complete UTF-8 characters precede the final nul.
+        let mut empty = [];
+        copy_text(&mut empty, "abc");
+        let mut one = [0; 1];
+        copy_text(&mut one, "abc");
+        assert_eq!(one, [0]);
+        let mut exact = [0; 4];
+        copy_text(&mut exact, "abc");
+        assert_eq!(exact.map(|c| c.to_ne_bytes()[0]), *b"abc\0");
+        let mut short = [0; 4];
+        copy_text(&mut short, "abcde");
+        assert_eq!(short.map(|c| c.to_ne_bytes()[0]), *b"abc\0");
+        let mut unicode = [0; 3];
+        copy_text(&mut unicode, "aé");
+        assert_eq!(unicode.map(|c| c.to_ne_bytes()[0]), *b"a\0\0");
+    }
     use ricemath_fluid_fittings::Error;
 
     #[test]
