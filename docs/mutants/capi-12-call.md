@@ -55,4 +55,13 @@ exact replacement as unviable.
 
 All three new tests pass in both feature configurations, taking under 0.04
 seconds total. Formatting, workspace Clippy with warnings denied, lint checks
-and workspace tests pass. The complete gate is still running.
+and workspace tests pass.
+
+The unchanged gate was run with writable `XDG_CACHE_HOME` and
+`XDG_RUNTIME_DIR` under `target/`. It passed all preceding checks, including
+Go race tests and cross builds, WebAssembly replay, 6237 Python tests, 746 Perl
+tests, MATLAB replay with zero differences, Excel tests, and XLL cross build
+and lint. It exited 1 at the final XLL UDF harness because Wine could not
+create its server directory under the read-only `/run/user/1000/wine`.
+The gate did not print `GATE GREEN`; that harness requires an environment
+with a writable Wine server directory. No check was bypassed.
