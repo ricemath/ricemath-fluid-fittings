@@ -24,3 +24,10 @@ unchanged) and packed error kinds with their exact names.
 The original loop ends because it lowers `end` to a UTF-8 boundary, and zero is always a boundary.
 Existing tests already reach the mutated loop, so the mutant is detected as a timeout. Production
 code is unchanged; the location is reported here for the owner.
+
+## Validation
+
+A repeat run with cargo-mutants 27.1.0 and two jobs (the repository CPU limit) tested
+49 mutations: 42 caught, 5 unviable, 1 missed and 1 timeout. The missed mutation and
+the timeout are the two entries above. The exported kind-name regression covers all
+six documented error kinds.
