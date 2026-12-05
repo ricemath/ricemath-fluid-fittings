@@ -278,7 +278,7 @@ mod tests {
                 }
                 let lower = f64::from(f32::from_bits(lower_bits));
                 let upper = f64::from(f32::from_bits(lower_bits + 1));
-                let midpoint = (lower + upper) * 0.5;
+                let midpoint = f64::midpoint(lower, upper);
                 let even = lower_bits + (lower_bits & 1);
                 for (value, expected) in [
                     (f64::from_bits(midpoint.to_bits() - 1), lower_bits),
@@ -297,7 +297,7 @@ mod tests {
 
     #[test]
     fn given_extreme_values_when_narrowed_then_signs_and_special_values_survive() {
-        let overflow_midpoint = f64::from(f32::MAX) + libm::scalbn(1.0, 103);
+        let overflow_midpoint = f64::from(f32::MAX) + f64::from_bits(1126 << 52);
         for sign in [0, 1_u64 << 63] {
             for (value, expected) in [
                 (0.0, 0),
