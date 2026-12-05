@@ -7,3 +7,4 @@ The no_std helper test passed; the first integration compile found a redundant n
 All four new tests pass in 0.00 seconds, including the helper in std and no_std modes. Mutation sweeps and the complete project gate are still running; production code remains unchanged.
 The focused no_std mutation check reports one unviable mutant, confirming the configuration analysis. The complete gate has passed prerequisites and fixture/spec checks and is checking Clippy; the full mutation sweep continues.
 Clippy, formatting and lint-standard checks passed. The gate is now building the release C library; the full mutation sweep is still active, with no additional finding emitted yet.
+The full sweep emitted the expected MISSED no_std call replacement and TIMEOUT inverted copy_text loop; both are documented. The gate passed the lint stages and reached workspace Rust tests.
