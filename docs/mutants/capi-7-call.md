@@ -24,6 +24,13 @@ The integration tests can also link against a no-default-features rlib. Ordinary
 static/shared artifacts without a panic handler; the existing unit tests also refer to `std`.
 No production configuration or existing test was changed to work around these limitations.
 
+All four new tests pass in both the default build and an independently linked no-default-features
+rlib build, each suite finishing in 0.00 seconds. The latter library is built with
+`cargo rustc --offline --locked -j 2 -p ricemath-fluid-fittings-capi --no-default-features --lib --crate-type rlib`;
+the integration test is compiled with `rustc --test` against that rlib and its core dependency.
+Compiling the exact mutated source as a no-default-features rlib separately confirms error E0277
+(`T: Default` is not satisfied), without changing the checked-out production source.
+
 ## Timeout
 
 | Location | Mutation | Loop limit |
