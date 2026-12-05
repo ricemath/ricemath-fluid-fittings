@@ -67,3 +67,5 @@ outside this test-only row; the project gate uses default-feature Clippy.
 The repeated full sweep gives the same totals: 49 tested, 42 caught, 5 unviable,
 1 MISSED and 1 TIMEOUT. The final gate uses `XDG_CACHE_HOME` under `target/`
 because the default Staticcheck cache is read-only in this environment.
+The XLL harness also needs a writable `XDG_RUNTIME_DIR` for Wine; the final
+invocation redirects that directory under `target/` with mode 700.
