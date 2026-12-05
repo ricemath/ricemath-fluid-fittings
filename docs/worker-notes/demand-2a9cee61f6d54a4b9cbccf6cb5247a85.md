@@ -4,3 +4,4 @@ I will keep production code unchanged and validate focused tests, mutation probe
 The survivor is excluded by the default std feature; the exact replacement lacks T: Default when enabled. Added exported conversion boundary regressions and started the full mutation scan with two jobs per repository CPU limit.
 All three new tests pass with default features and with the C API std feature disabled; formatting passes. The default mutation scan reproduces the excluded call survivor; a supplemental no_std mutation probe and the full gate are running.
 The no_std exact mutation is unviable as expected. The full scan reproduced the copy_text timeout; the gate passed formatting, Clippy and lint checks and is running workspace tests.
+The first full mutation scan finished: 49 tested, 42 caught, 5 unviable, 1 excluded survivor, 1 timeout. A repeat scan is running; workspace tests and embedded C builds passed and the gate has reached Go checks.
