@@ -41,8 +41,7 @@ fn given_zero_input_when_called_then_code_is_257_and_output_is_unchanged() {
     let mut out = -7.0_f64;
     let mut detail = clean_detail();
     // SAFETY: output and detail are separate, aligned writable values.
-    let code =
-        unsafe { ffi::rm_fluidfittings_k_to_kv(0.0, 0.1, &raw mut out, &raw mut detail) };
+    let code = unsafe { ffi::rm_fluidfittings_k_to_kv(0.0, 0.1, &raw mut out, &raw mut detail) };
     assert_eq!(code, 257);
     assert_eq!(ffi::rm_fluidfittings_error_kind(code), 1);
     assert_eq!(out.to_bits(), (-7.0_f64).to_bits());
@@ -51,7 +50,14 @@ fn given_zero_input_when_called_then_code_is_257_and_output_is_unchanged() {
 
 #[test]
 fn given_packed_codes_when_decoded_then_kind_names_are_exact() {
-    for (kind, name) in [(1, "invalid_input"), (4, "null_pointer"), (6, "unknown_error")] {
+    for (kind, name) in [
+        (1, "invalid_input"),
+        (2, "no_value"),
+        (3, "no_convergence"),
+        (4, "null_pointer"),
+        (5, "panic"),
+        (6, "unknown_error"),
+    ] {
         let code = 512 + kind;
         assert_eq!(ffi::rm_fluidfittings_error_kind(code), kind);
         // SAFETY: the exported helper returns a static nul-terminated string.
