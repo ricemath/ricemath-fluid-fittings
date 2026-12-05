@@ -463,6 +463,9 @@ pub extern "C" fn rm_fluidfittings_version() -> *const c_char {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(not(feature = "std"))]
+    extern crate std;
+
     use super::*;
     use core::ffi::CStr;
     use ricemath_fluid_fittings as core_crate;
@@ -1182,5 +1185,55 @@ mod tests {
                 });
             }
         });
+    }
+}
+
+#[cfg(test)]
+mod mutants_13_call {
+    use super::{call, copy_text};
+    use ricemath_fluid_fittings::Error;
+
+    #[test]
+    fn given_short_zeroed_buffers_when_text_is_copied_then_utf8_and_nul_fit() {
+        // Given zeroed destination storage, when text reaches or exceeds its
+        // capacity, then only complete UTF-8 characters precede the final nul.
+        let mut empty = [];
+        copy_text(&mut empty, "abc");
+        let mut one = [0; 1];
+        copy_text(&mut one, "abc");
+        assert_eq!(one, [0]);
+        let mut exact = [0; 4];
+        copy_text(&mut exact, "abc");
+        assert_eq!(exact.map(|c| c.to_ne_bytes()[0]), *b"abc\0");
+        let mut short = [0; 4];
+        copy_text(&mut short, "abcde");
+        assert_eq!(short.map(|c| c.to_ne_bytes()[0]), *b"abc\0");
+        let mut unicode = [0; 3];
+        copy_text(&mut unicode, "aé");
+        assert_eq!(unicode.map(|c| c.to_ne_bytes()[0]), *b"a\0\0");
+    }
+
+    #[test]
+    fn given_closure_when_called_then_it_runs_once_and_preserves_its_result() {
+        // Given a closure with an observable effect, when call runs in either
+        // feature mode, then it executes once and forwards the nested result.
+        let mut calls = 0;
+        let result = call(|| {
+            calls += 1;
+            Ok(7_u32)
+        });
+        assert_eq!(calls, 1);
+        assert_eq!(result, Ok(Ok(7)));
+
+        let error = Error::InvalidInput {
+            name: "cv",
+            reason: "test error",
+        };
+        let result = call::<u32>(|| {
+            calls += 1;
+            Err(error)
+        });
+        assert_eq!(calls, 2);
+        assert_eq!(result, Ok(Err(error)));
     }
 }
