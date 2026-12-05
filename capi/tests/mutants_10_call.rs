@@ -66,10 +66,13 @@ macro_rules! call_sequence {
                     }
                     Err(error) => {
                         let (kind, field, reason) = match error {
-                            core_crate::Error::InvalidInput { name, reason } => (1, name, reason),
-                            core_crate::Error::NoValue { reason } => (2, "", reason),
-                            _ => unreachable!("unexpected core error"),
-                        };
+                            core_crate::Error::InvalidInput { name, reason } => {
+                                Some((1, name, reason))
+                            }
+                            core_crate::Error::NoValue { reason } => Some((2, "", reason)),
+                            _ => None,
+                        }
+                        .unwrap();
                         assert_eq!(code, if kind == 1 { 257 } else { 2 });
                         assert_eq!(code, ffi::error_code(&error, &["kv"]));
                         assert_eq!(ffi::rm_fluidfittings_error_kind(code), kind);
@@ -97,9 +100,8 @@ call_sequence!(
 fn given_null_output_and_invalid_input_when_called_then_null_error_takes_priority() {
     let mut detail = dirty_detail();
     // SAFETY: null output is supported; detail is aligned and writable.
-    let code = unsafe {
-        ffi::rm_fluidfittings_kv_to_cv(f64::NAN, core::ptr::null_mut(), &raw mut detail)
-    };
+    let code =
+        unsafe { ffi::rm_fluidfittings_kv_to_cv(f64::NAN, core::ptr::null_mut(), &raw mut detail) };
     assert_eq!(code, 516);
     assert_eq!(ffi::rm_fluidfittings_error_kind(code), 4);
     check_detail(&detail, code, "out", "the pointer is null");
