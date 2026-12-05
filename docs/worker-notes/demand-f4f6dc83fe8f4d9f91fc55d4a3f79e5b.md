@@ -20,3 +20,5 @@ The gate rerun uses only writable cache/runtime paths under target. All requeste
 Redirecting XDG_CACHE_HOME resolved the Go staticcheck cache failure; Go lint now reports zero issues. The unchanged gate continues through race tests and binding checks.
 Go race tests and one-shot benchmarks passed; cross builds are still running. No additional changes are needed in the completed C API regression tests or report.
 Go cross builds passed, WebAssembly replay matched all 6176 fixture rows, and all 6237 Python binding tests passed. The gate is progressing through Perl and the remaining bindings.
+Perl passed all 746 tests; MATLAB replay reports 6176 rows and zero differences. The gate is now checking Excel TypeScript and formatting before the XLL stage.
+Final: tests and report are complete; both mutation runs agree, all new tests and workspace tests pass. The gate passed through XLL compile/lint but cannot run its final Wine harness because /run/user/1000/wine is read-only; no GATE GREEN was printed. Production code is unchanged, including the documented unbounded copy_text mutant at line 139.
