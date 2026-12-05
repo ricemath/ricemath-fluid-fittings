@@ -62,4 +62,16 @@ All three new tests pass in both feature configurations in 0.00 seconds.
 with warnings denied, formatting and whitespace checks pass. A supplemental
 no_std Clippy check fails on the existing `clippy::unnecessary_wraps` lint
 at `capi/src/lib.rs:63`; that production helper is outside this row's scope.
-The project gate result will be recorded below.
+The first `tools/gate.sh` run stopped at Go staticcheck because its default
+cache directory is read-only. Rerunning the unchanged gate with
+`XDG_CACHE_HOME="$PWD/target/cache"` and
+`XDG_RUNTIME_DIR="$PWD/target/runtime"` resolved that failure.
+
+The rerun passed Rust tests, lint, documentation, embedded builds, C smoke
+tests and examples, Go checks, WebAssembly replay, all 6237 Python tests,
+all 746 Perl tests, MATLAB replay with zero differences, Excel checks, and
+XLL cross compilation and lint. It then exited 1 at the final XLL UDF harness:
+Wine could not create its server directory under `/run/user/1000/wine`
+because the filesystem is read-only. The gate did not print `GATE GREEN`.
+The XLL harness needs a writable Wine runtime directory to finish; no checks
+were bypassed and no production code was changed.
