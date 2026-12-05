@@ -1,0 +1,48 @@
+Previously uncaught: 1; killed by this row: 0; equivalent in the default-feature run: 1.
+
+## Survivor
+
+| Location | Mutation | Reason |
+| --- | --- | --- |
+| `capi/src/lib.rs:64:5`, `call` | Replace body with `Ok(Ok(Default::default()))` | The default-feature build enables `std`, so `#[cfg(not(feature = "std"))]` excludes this definition and its replacement from compilation. |
+
+This is equivalence within the requested default-feature run only. When the
+helper is enabled, the exact replacement requires `T: Default`, which its
+signature does not require, and thus cannot compile. A compilable replacement
+that returns a default would discard the actual core value and any error.
+Production code and feature configuration are unchanged.
+
+## Timeout
+
+| Location | Mutation | Loop limit |
+| --- | --- | --- |
+| `capi/src/lib.rs:139:11`, `copy_text` | Delete `!` in `while !text.is_char_boundary(end)` | The mutated loop has no iteration bound: for ASCII input it reaches zero, where `saturating_sub(1)` remains zero and `is_char_boundary(0)` remains true forever. |
+
+The original loop terminates within the initial offset's number of decrements
+because zero is a UTF-8 boundary. Existing private-helper tests check empty,
+one-byte and exact buffers, truncation, complete UTF-8 characters and final nul
+in the zero-initialized destination. The production loop is unchanged.
+
+## Observable regression scenarios
+
+Tests are in `capi/tests/mutants_12_call.rs`:
+
+- Given boundary conversion inputs and dirty detail, when the f64 or f32
+  `kv_to_k` export runs, then output bits equal the core result; failures
+  preserve output and return exact codes and low-byte kinds, core field and
+  reason, zero numeric fields and zero set bits. Scenarios:
+  `given_f64_boundaries_when_called_then_conversion_matches_core` and
+  `given_f32_boundaries_when_called_then_conversion_matches_core`.
+- Given invalid inputs and null output, when those scenarios run, then null
+  output takes priority with code 772 and kind 4; given null detail and valid
+  input, the output still equals the core bits. Both scenarios also verify
+  zero padding and final nul in the detail text buffers.
+- Given packed codes for success, all six error kinds and an unknown kind,
+  when exported decoders run, then each kind and nul-terminated name matches
+  the C contract. Scenario:
+  `given_packed_codes_when_decoded_then_every_kind_has_its_exact_name`.
+
+## Validation
+
+Mutation scans use cargo-mutants 27.1.0 and two jobs to obey the repository's
+CPU limit. Validation results will be recorded after the runs finish.
