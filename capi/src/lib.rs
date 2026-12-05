@@ -1191,6 +1191,7 @@ mod tests {
 #[cfg(test)]
 mod mutants_13_call {
     use super::{call, copy_text};
+    use ricemath_fluid_fittings::Error;
 
     #[test]
     fn given_short_zeroed_buffers_when_text_is_copied_then_utf8_and_nul_fit() {
@@ -1211,7 +1212,6 @@ mod mutants_13_call {
         copy_text(&mut unicode, "aé");
         assert_eq!(unicode.map(|c| c.to_ne_bytes()[0]), *b"a\0\0");
     }
-    use ricemath_fluid_fittings::Error;
 
     #[test]
     fn given_closure_when_called_then_it_runs_once_and_preserves_its_result() {
