@@ -6,3 +6,4 @@ The survivor is cfg-excluded under default features and lacks a Default bound un
 The no_std helper test passed; the first integration compile found a redundant numeric cast, now replaced by a typed sentinel. Focused tests and a no_std mutation proof are running; the full gate uses writable cache/runtime directories for its tools.
 All four new tests pass in 0.00 seconds, including the helper in std and no_std modes. Mutation sweeps and the complete project gate are still running; production code remains unchanged.
 The focused no_std mutation check reports one unviable mutant, confirming the configuration analysis. The complete gate has passed prerequisites and fixture/spec checks and is checking Clippy; the full mutation sweep continues.
+Clippy, formatting and lint-standard checks passed. The gate is now building the release C library; the full mutation sweep is still active, with no additional finding emitted yet.
