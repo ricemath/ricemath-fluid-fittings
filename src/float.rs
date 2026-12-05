@@ -255,6 +255,81 @@ mod tests {
     }
 
     #[test]
+    fn given_f32_values_when_narrowed_after_widening_then_bits_are_unchanged() {
+        for exponent in 0..255_u32 {
+            for fraction in [0, 1, 2, 0x003f_ffff, 0x0040_0000, 0x007f_fffe, 0x007f_ffff] {
+                for sign in [0, 0x8000_0000] {
+                    let bits = sign | (exponent << 23) | fraction;
+                    let wide = f64::from(f32::from_bits(bits));
+                    assert_eq!(super::f32_from_f64(wide).to_bits(), bits);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn given_rounding_boundaries_when_narrowed_then_ties_are_even() {
+        // Include zero, subnormal/normal transitions and significand carries.
+        for exponent in 0..255_u32 {
+            for fraction in [0, 1, 0x003f_ffff, 0x007f_fffe, 0x007f_ffff] {
+                let lower_bits = (exponent << 23) | fraction;
+                if lower_bits == f32::MAX.to_bits() {
+                    continue;
+                }
+                let lower = f64::from(f32::from_bits(lower_bits));
+                let upper = f64::from(f32::from_bits(lower_bits + 1));
+                let midpoint = (lower + upper) * 0.5;
+                let even = lower_bits + (lower_bits & 1);
+                for (value, expected) in [
+                    (f64::from_bits(midpoint.to_bits() - 1), lower_bits),
+                    (midpoint, even),
+                    (f64::from_bits(midpoint.to_bits() + 1), lower_bits + 1),
+                ] {
+                    assert_eq!(super::f32_from_f64(value).to_bits(), expected);
+                    assert_eq!(
+                        super::f32_from_f64(-value).to_bits(),
+                        expected | 0x8000_0000
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn given_extreme_values_when_narrowed_then_signs_and_special_values_survive() {
+        let overflow_midpoint = f64::from(f32::MAX) + libm::scalbn(1.0, 103);
+        for sign in [0, 1_u64 << 63] {
+            for (value, expected) in [
+                (0.0, 0),
+                (f64::from_bits(1), 0),
+                (f64::MIN_POSITIVE, 0),
+                (f64::MAX, f32::INFINITY.to_bits()),
+                (f64::INFINITY, f32::INFINITY.to_bits()),
+                (overflow_midpoint, f32::INFINITY.to_bits()),
+                (
+                    f64::from_bits(overflow_midpoint.to_bits() - 1),
+                    f32::MAX.to_bits(),
+                ),
+            ] {
+                let input = f64::from_bits(value.to_bits() | sign);
+                let signed_expected = if sign == 0 {
+                    expected
+                } else {
+                    expected | 0x8000_0000
+                };
+                assert_eq!(super::f32_from_f64(input).to_bits(), signed_expected);
+            }
+            for payload in [1, 1 << 29, 1 << 51, 0x000f_ffff_ffff_ffff] {
+                let input = f64::from_bits(sign | 0x7ff0_0000_0000_0000 | payload);
+                let narrowed = super::f32_from_f64(input);
+                assert!(narrowed.is_nan());
+                assert_eq!(narrowed.is_sign_negative(), sign != 0);
+                assert_ne!(narrowed.to_bits() & 0x0040_0000, 0);
+            }
+        }
+    }
+
+    #[test]
     fn conversions_constants_and_flags() {
         assert!(same(<f32 as Float>::from_f64(0.1), 0.1_f32));
         assert!(same(<f64 as Float>::from_f64(0.1), 0.1_f64));
