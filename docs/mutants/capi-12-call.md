@@ -45,8 +45,8 @@ Tests are in `capi/tests/mutants_12_call.rs`:
 ## Validation
 
 Mutation scans use cargo-mutants 27.1.0 and two jobs to obey the repository's
-CPU limit. The first full scan tested 49 mutants: 42 caught, 5 unviable,
-1 missed and 1 timeout, matching the two tables above. A second scan is running.
+CPU limit. Both full scans tested 49 mutants each: 42 caught, 5 unviable,
+1 missed and 1 timeout, matching the two tables above.
 
 A supplemental scan with `--no-default-features`,
 `--features ricemath-fluid-fittings/std`, `--re :64:5:` and

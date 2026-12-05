@@ -6,3 +6,4 @@ All three new tests pass with default features and with the C API std feature di
 The no_std exact mutation is unviable as expected. The full scan reproduced the copy_text timeout; the gate passed formatting, Clippy and lint checks and is running workspace tests.
 The first full mutation scan finished: 49 tested, 42 caught, 5 unviable, 1 excluded survivor, 1 timeout. A repeat scan is running; workspace tests and embedded C builds passed and the gate has reached Go checks.
 The repeat scan again reports the feature-excluded call mutation. The gate is still progressing through Go lint checks; no test or lint failure has appeared.
+Go staticcheck and golangci-lint passed. The repeat scan reproduced the nonterminating copy_text mutation; waiting for its final summary and for race tests in the gate.
