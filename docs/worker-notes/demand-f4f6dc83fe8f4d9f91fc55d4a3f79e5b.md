@@ -12,3 +12,5 @@ Workspace tests passed. Optional no_std Clippy exposes the existing unnecessary_
 The second mutation run again reports only the cfg-excluded call replacement as MISSED. The regression tests and report are complete; remaining work is mutation-run completion and the project gate.
 The second run reproduces the same MISSED call and TIMEOUT copy_text entries. The gate is running, with prerequisite regression checks passing so far.
 Gate prerequisite tests, fixture integrity, specs, formatting, workspace Clippy and lint checks passed. C-library validation is in progress; the final mutation-run totals are being awaited.
+The gate passed C, JavaScript, Python and shell lint and is progressing through Rust tests. Both supplied mutation findings remain documented; no new failure has required a code change.
+Second full mutation run completed with the same totals: 42 caught, 5 unviable, 1 missed, 1 timeout. The gate has passed Rust tests, documentation, embedded core build and C smoke checks, and is continuing through bindings.
