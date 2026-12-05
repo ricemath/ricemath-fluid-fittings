@@ -55,4 +55,7 @@ CARGO_NET_OFFLINE=true cargo mutants -p ricemath-fluid-fittings-capi \
   -f capi/src/lib.rs --no-shuffle -j 4 -o target/mutants-capi-15
 ```
 
-The repeated sweep and final gate results are pending.
+The repeated full sweep returned the same totals: 49 tested, 42 caught,
+5 unviable, 1 MISSED and 1 TIMEOUT. No other MISSED mutant was reported.
+
+The final gate result is pending.
