@@ -55,3 +55,13 @@ without enabling the C API's `std` feature.
 All four new tests pass in both feature configurations (0.00 seconds with
 defaults, 0.07 seconds for the complete test binary without C API `std`).
 C API Clippy with warnings denied, formatting, and whitespace checks pass.
+
+The full `tools/gate.sh` run passes workspace tests, no-default-feature tests,
+lint, documentation, embedded builds, C smoke tests and examples, Go checks,
+WebAssembly replay, Python tests, Perl tests, MATLAB replay, Excel checks,
+and XLL cross compilation and lint. It then exits 1 at the final XLL Wine
+harness: Wine cannot create its server directory under `/run/user/1001/wine`
+because the filesystem is read-only. Writable cache and runtime directories
+under `target/` do not redirect that Wine server path. The gate does not print
+`GATE GREEN`; the final harness still needs an environment with a writable
+Wine runtime directory. No gate checks or production code were changed.
