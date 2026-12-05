@@ -1184,3 +1184,33 @@ mod tests {
         });
     }
 }
+
+#[cfg(test)]
+mod mutants_13_call {
+    use super::call;
+    use ricemath_fluid_fittings::Error;
+
+    #[test]
+    fn given_closure_when_called_then_it_runs_once_and_preserves_its_result() {
+        // Given a closure with an observable effect, when call runs in either
+        // feature mode, then it executes once and forwards the nested result.
+        let mut calls = 0;
+        let result = call(|| {
+            calls += 1;
+            Ok(7_u32)
+        });
+        assert_eq!(calls, 1);
+        assert_eq!(result, Ok(Ok(7)));
+
+        let error = Error::InvalidInput {
+            name: "cv",
+            reason: "test error",
+        };
+        let result = call::<u32>(|| {
+            calls += 1;
+            Err(error)
+        });
+        assert_eq!(calls, 2);
+        assert_eq!(result, Ok(Err(error)));
+    }
+}

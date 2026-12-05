@@ -39,7 +39,7 @@ macro_rules! conversion_calls {
     ($test:ident, $t:ty, $export:ident) => {
         #[test]
         fn $test() {
-            // Given valid, boundary and overflow inputs, when C calls the core,
+            // Given valid, boundary and nonfinite inputs, when C calls the core,
             // then it returns the core result bits or preserves output on error.
             let mut out: $t = -7.0;
             let mut detail = dirty_detail();
