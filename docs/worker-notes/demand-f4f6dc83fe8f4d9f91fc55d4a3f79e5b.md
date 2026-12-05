@@ -16,3 +16,4 @@ The gate passed C, JavaScript, Python and shell lint and is progressing through 
 Second full mutation run completed with the same totals: 42 caught, 5 unviable, 1 missed, 1 timeout. The gate has passed Rust tests, documentation, embedded core build and C smoke checks, and is continuing through bindings.
 C embedded builds and static/shared examples passed; the gate is validating Go and subsequent bindings. The mutation report records both completed runs and the optional pre-existing no_std Clippy failure.
 The gate stopped at Go staticcheck because its home cache is read-only. Rerunning the unchanged gate with XDG cache/runtime directories inside target; no source or gate check changes are needed.
+The gate rerun uses only writable cache/runtime paths under target. All requested test code and mutation documentation remain complete, with production sources unchanged.
