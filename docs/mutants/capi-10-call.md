@@ -42,7 +42,7 @@ Adding another such test cannot make the mutated loop terminate.
 ## Validation
 
 Validation uses cargo-mutants 27.1.0 and two jobs rather than four to obey the
-repository CPU limit. The initial full run tested 49 mutations: 42 caught,
+repository CPU limit. Both full runs tested 49 mutations each: 42 caught,
 5 unviable, 1 missed, and 1 timeout. The missed and timeout entries are exactly
 the two entries documented above.
 
