@@ -67,5 +67,11 @@ outside this test-only row; the project gate uses default-feature Clippy.
 The repeated full sweep gives the same totals: 49 tested, 42 caught, 5 unviable,
 1 MISSED and 1 TIMEOUT. The final gate uses `XDG_CACHE_HOME` under `target/`
 because the default Staticcheck cache is read-only in this environment.
-The XLL harness also needs a writable `XDG_RUNTIME_DIR` for Wine; the final
-invocation redirects that directory under `target/` with mode 700.
+
+The final gate passes every step before the XLL Wine harness, including workspace
+Rust tests, Clippy, C smoke tests, the embedded no_std build, and binding tests.
+It exits 1 at the Wine harness because `wineserver` cannot create its directory
+under read-only `/run/user/1000/wine`. An attempted `XDG_RUNTIME_DIR` override to
+a mode-700 directory under `target/` does not change Wine's selected path.
+The gate therefore has **not** reached `GATE GREEN`; the XLL Wine harness remains
+unverified in this environment. No checks or production code were changed.
