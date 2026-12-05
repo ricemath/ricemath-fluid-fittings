@@ -46,4 +46,4 @@ mutated infinite loop. Production code is unchanged; this timeout is not an equi
 Both full mutation runs use cargo-mutants 27.1.0, offline, with `--no-shuffle` and output under
 `target/mutants-capi-7`. They use `-j 2` to obey the repository CPU limit. The initial run reports
 49 mutants: 42 caught, 5 unviable, 1 missed (the inactive definition above), and 1 timeout
-(the loop above). The automatic test timeout is 20 seconds.
+(the loop above). The final run reports the same counts. The automatic test timeout is 20 seconds.
