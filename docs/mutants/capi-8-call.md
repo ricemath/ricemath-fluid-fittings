@@ -27,7 +27,7 @@ code is unchanged; the location is reported here for the owner.
 
 ## Validation
 
-A repeat run with cargo-mutants 27.1.0 and two jobs (the repository CPU limit) tested
-49 mutations: 42 caught, 5 unviable, 1 missed and 1 timeout. The missed mutation and
+Two runs with cargo-mutants 27.1.0 and two jobs (the repository CPU limit) each
+tested 49 mutations: 42 caught, 5 unviable, 1 missed and 1 timeout. The missed mutation and
 the timeout are the two entries above. The exported kind-name regression covers all
 six documented error kinds.
