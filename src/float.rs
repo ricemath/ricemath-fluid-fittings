@@ -157,7 +157,40 @@ macro_rules! impl_float {
 
 /// The `f32` nearest to `v` (IEEE 754 round to nearest, even on a tie).
 fn f32_from_f64(v: f64) -> f32 {
-    v as f32
+    let bits = v.to_bits();
+    let sign = (bits >> 32) & 0x8000_0000;
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & 0x000f_ffff_ffff_ffff;
+    let magnitude = if exponent == 0x7ff {
+        // Preserve the high payload bits and quiet a NaN, as a narrowing cast does.
+        0x7f80_0000
+            | if fraction == 0 {
+                0
+            } else {
+                (fraction >> 29) | 0x0040_0000
+            }
+    } else if exponent > 1150 {
+        0x7f80_0000
+    } else if exponent >= 897 {
+        // Rebase the exponent (1023 to 127); rounding can carry into it.
+        ((exponent - 896) << 23) + round_shift_even(fraction, 29)
+    } else if exponent >= 873 {
+        // Subnormals retain the hidden bit and need an exponent-dependent shift.
+        round_shift_even(fraction | (1 << 52), 926 - exponent)
+    } else {
+        0
+    };
+    // The assembled representation fits in 32 bits; extract it without a cast.
+    let [a, b, c, d, ..] = (sign | magnitude).to_le_bytes();
+    f32::from_le_bytes([a, b, c, d])
+}
+
+/// Discard low bits, rounding to nearest with ties to even (29 <= shift <= 53).
+fn round_shift_even(value: u64, shift: u64) -> u64 {
+    let retained = value >> shift;
+    let discarded = value & ((1 << shift) - 1);
+    let halfway = 1 << (shift - 1);
+    retained + u64::from(discarded > halfway || (discarded == halfway && retained & 1 != 0))
 }
 
 /// The identity: the `f64` value itself.
