@@ -1,0 +1,45 @@
+Previously uncaught: 1; killed by this row: 0; equivalent in the default-feature run: 1.
+
+## Survivor
+
+| Location | Mutation | Reason |
+| --- | --- | --- |
+| `capi/src/lib.rs:64:5`, `call` | Replace the body with `Ok(Ok(Default::default()))` | The default-feature build enables `std`, so `#[cfg(not(feature = "std"))]` excludes this definition and its replacement from the compiled library. |
+
+This equivalence applies only to the requested default-feature run. It does not
+mean returning a default value implements `call` correctly. In a build that
+includes this definition, the exact replacement requires `T: Default`, which
+the generic signature does not provide; it is therefore unviable.
+
+## Timeout
+
+| Location | Mutation | Loop limit |
+| --- | --- | --- |
+| `capi/src/lib.rs:139:11`, `copy_text` | Delete `!` in `while !text.is_char_boundary(end)` | The mutated loop has no iteration limit: for ASCII input it reaches offset zero, where `saturating_sub(1)` remains zero and `is_char_boundary(0)` remains true forever. |
+
+The original loop stops at a UTF-8 boundary, including zero. Production code
+is unchanged. Existing unit tests already cover empty and one-byte buffers,
+exact fits, ASCII truncation, and truncation inside multibyte characters.
+Adding another such test cannot make the mutated loop terminate.
+
+## Regression tests
+
+`capi/tests/mutants_10_call.rs` proves these observable outcomes:
+
+- Given a reused output and dirty detail, when f64 or f32 calls alternate between
+  valid values, overflow, signed zero, NaN, and infinity, then success matches
+  the core result bits and clears every detail field; errors return exact codes
+  and kinds, preserve output bits, and report the core field and reason.
+  Tests: `given_f64_sequence_when_called_then_results_match_core` and
+  `given_f32_sequence_when_called_then_results_match_core`.
+- Given an invalid input and null output, when the exported function runs, then
+  null-output code 516 and kind 4 take priority and all detail fields are checked.
+  Test: `given_null_output_and_invalid_input_when_called_then_null_error_takes_priority`.
+- Given packed codes, when the exported decoders run, then every documented kind,
+  success, and an unknown kind have the exact numeric kind and C string name.
+  Test: `given_packed_codes_when_named_then_all_kinds_have_exact_c_strings`.
+
+## Validation
+
+Validation uses cargo-mutants 27.1.0 and two jobs rather than four to obey the
+repository CPU limit. Results are recorded below after the checks complete.
