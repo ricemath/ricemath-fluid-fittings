@@ -8,3 +8,4 @@ All three new tests pass in 0.00 seconds in default and C API no_std configurati
 The targeted no_std mutation is unviable, consistent with its missing generic Default bound. Clippy flagged a safety comment separated from a wrapped unsafe block; moved the comment into the block and reran Clippy.
 First full mutation run completed: 49 tested, 42 caught, 5 unviable, 1 missed and 1 timeout, exactly the supplied entries. Clippy and formatting now pass; workspace tests and the required second mutation run precede the gate.
 The second full mutation run passed its baseline. Workspace tests are passing through the suite; no_std Clippy is also checked before the full project gate. No production source file has changed.
+Workspace tests passed. Optional no_std Clippy exposes the existing unnecessary_wraps lint in capi/src/lib.rs:63; production code stays untouched. Default Clippy passes, and the second mutation run is still active.

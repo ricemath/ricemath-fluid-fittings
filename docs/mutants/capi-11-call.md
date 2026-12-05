@@ -48,5 +48,18 @@ crate's `std` feature to supply the host runtime.
 
 ## Validation
 
-Validation results will be recorded after the mutation runs and project gate.
-Mutation runs use two jobs to respect the repository CPU limit.
+cargo-mutants 27.1.0 runs use two jobs to respect the repository CPU limit.
+The first full run tested 49 mutations: 42 caught, 5 unviable, 1 missed and
+1 timeout. The missed and timeout entries match the two tables above.
+
+A supplemental run with `--no-default-features`,
+`--features ricemath-fluid-fittings/std`, `--re :64:5:` and
+`--cargo-arg=--test=mutants_11_call` passed its baseline and classified the
+exact replacement as unviable.
+
+All three new tests pass in both feature configurations in 0.00 seconds.
+`cargo test --offline --locked --workspace -j 2`, default-feature C API Clippy
+with warnings denied, formatting and whitespace checks pass. A supplemental
+no_std Clippy check fails on the existing `clippy::unnecessary_wraps` lint
+at `capi/src/lib.rs:63`; that production helper is outside this row's scope.
+The second full mutation run and project gate results will be recorded below.
