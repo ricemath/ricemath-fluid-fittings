@@ -85,8 +85,10 @@ macro_rules! pressure_calls {
             // Given null output and invalid density, when called, then the null
             // pointer at C argument position three takes priority over the core.
             // SAFETY: null output is supported; detail is aligned and writable.
-            let code =
-                unsafe { ffi::$export(1.0, 0.0, 2.0, core::ptr::null_mut(), &raw mut detail) };
+            let code = unsafe {
+                // SAFETY: null output is supported; detail is aligned and writable.
+                ffi::$export(1.0, 0.0, 2.0, core::ptr::null_mut(), &raw mut detail)
+            };
             assert_eq!(code, 1028);
             assert_eq!(ffi::rm_fluidfittings_error_kind(code), 4);
             check_detail(&detail, code, "out", "the pointer is null");
