@@ -1,0 +1,30 @@
+Not caught before this row: 1; killed by this row: 0; listed as equivalent: 1.
+
+These counts classify the supplied MISSED mutant under the requested default
+features, separately from the timeout.
+
+| Location | Mutation | Reason |
+| --- | --- | --- |
+| `capi/src/lib.rs:64`, no_std `call<T>` | Replace `Ok(f())` with `Ok(Ok(Default::default()))` | Configuration-equivalent under default features because `#[cfg(not(feature = "std"))]` excludes this definition; enabling it makes the literal replacement unviable because `T` has no `Default` bound. |
+
+The replacement is not semantically equivalent when executed: it discards the
+closure and its result. No production signature or feature configuration was
+changed to make the mutant compile. The helper regression test runs in both
+feature modes and checks one invocation, a nonzero result and an error result.
+The integration tests compare exported f32 and f64 valve results with the core,
+including zero, invalid inputs, null output and null detail, checking output bits,
+exact codes, all kind names, cleared numeric fields and nul-terminated text.
+
+## Timeout
+
+| Location | Mutation | Loop limit |
+| --- | --- | --- |
+| `capi/src/lib.rs:139`, `copy_text` | Delete `!` in `while !text.is_char_boundary(end)` | The mutant has no terminating limit for ASCII or empty text: `end.saturating_sub(1)` stays at zero, and zero is always a character boundary. |
+
+The original loop stops at a UTF-8 boundary, at the latest at zero. The mutant
+can also return prematurely when its initial offset splits a character. No
+production code was changed for this potentially unbounded mutated loop.
+
+## Validation
+
+Validation results will be recorded after the checks finish.
