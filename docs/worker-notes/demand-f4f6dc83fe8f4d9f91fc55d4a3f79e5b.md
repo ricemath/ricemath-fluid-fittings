@@ -14,3 +14,4 @@ The second run reproduces the same MISSED call and TIMEOUT copy_text entries. Th
 Gate prerequisite tests, fixture integrity, specs, formatting, workspace Clippy and lint checks passed. C-library validation is in progress; the final mutation-run totals are being awaited.
 The gate passed C, JavaScript, Python and shell lint and is progressing through Rust tests. Both supplied mutation findings remain documented; no new failure has required a code change.
 Second full mutation run completed with the same totals: 42 caught, 5 unviable, 1 missed, 1 timeout. The gate has passed Rust tests, documentation, embedded core build and C smoke checks, and is continuing through bindings.
+C embedded builds and static/shared examples passed; the gate is validating Go and subsequent bindings. The mutation report records both completed runs and the optional pre-existing no_std Clippy failure.
