@@ -1272,7 +1272,8 @@ mod mutants_14_call {
             let mut storage = [0; 4];
             let dst: &mut [c_char] = storage.get_mut(..length).unwrap();
             copy_text(dst, "éx");
-            let bytes: std::vec::Vec<_> = dst.iter().map(|c| c.to_ne_bytes()[0]).collect();
+            let bytes = storage.map(|c| c.to_ne_bytes()[0]);
+            let bytes = bytes.get(..length).unwrap();
             assert_eq!(bytes.get(..expected.len()), Some(expected.as_bytes()));
             assert!(bytes.iter().skip(expected.len()).all(|b| *b == 0));
             if length > 0 {
