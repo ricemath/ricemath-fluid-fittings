@@ -159,82 +159,82 @@ func KvToCvF32(kv float32) (float32, error) {
 }
 
 // KToKv calls the Rust k_to_kv calculation in float64.
-func KToKv(k float64, d float64) (float64, error) {
+func KToKv(k, d float64) (float64, error) {
 	return calculate[float64](C.op_k_to_kv, 0, k, d)
 }
 
 // KToKvF32 calls the Rust k_to_kv calculation in float32.
-func KToKvF32(k float32, d float32) (float32, error) {
+func KToKvF32(k, d float32) (float32, error) {
 	return calculate[float32](C.op_k_to_kv, 0, k, d)
 }
 
 // KvToK calls the Rust kv_to_k calculation in float64.
-func KvToK(kv float64, d float64) (float64, error) {
+func KvToK(kv, d float64) (float64, error) {
 	return calculate[float64](C.op_kv_to_k, 0, kv, d)
 }
 
 // KvToKF32 calls the Rust kv_to_k calculation in float32.
-func KvToKF32(kv float32, d float32) (float32, error) {
+func KvToKF32(kv, d float32) (float32, error) {
 	return calculate[float32](C.op_kv_to_k, 0, kv, d)
 }
 
 // KToCv calls the Rust k_to_cv calculation in float64.
-func KToCv(k float64, d float64) (float64, error) {
+func KToCv(k, d float64) (float64, error) {
 	return calculate[float64](C.op_k_to_cv, 0, k, d)
 }
 
 // KToCvF32 calls the Rust k_to_cv calculation in float32.
-func KToCvF32(k float32, d float32) (float32, error) {
+func KToCvF32(k, d float32) (float32, error) {
 	return calculate[float32](C.op_k_to_cv, 0, k, d)
 }
 
 // CvToK calls the Rust cv_to_k calculation in float64.
-func CvToK(cv float64, d float64) (float64, error) {
+func CvToK(cv, d float64) (float64, error) {
 	return calculate[float64](C.op_cv_to_k, 0, cv, d)
 }
 
 // CvToKF32 calls the Rust cv_to_k calculation in float32.
-func CvToKF32(cv float32, d float32) (float32, error) {
+func CvToKF32(cv, d float32) (float32, error) {
 	return calculate[float32](C.op_cv_to_k, 0, cv, d)
 }
 
 // ChangeKBasis calls the Rust change_k_basis calculation in float64.
-func ChangeKBasis(k1 float64, d1 float64, d2 float64) (float64, error) {
+func ChangeKBasis(k1, d1, d2 float64) (float64, error) {
 	return calculate[float64](C.op_change_k_basis, 0, k1, d1, d2)
 }
 
 // ChangeKBasisF32 calls the Rust change_k_basis calculation in float32.
-func ChangeKBasisF32(k1 float32, d1 float32, d2 float32) (float32, error) {
+func ChangeKBasisF32(k1, d1, d2 float32) (float32, error) {
 	return calculate[float32](C.op_change_k_basis, 0, k1, d1, d2)
 }
 
 // PressureDrop calls the Rust pressure_drop calculation in float64.
-func PressureDrop(k float64, rho float64, v float64) (float64, error) {
+func PressureDrop(k, rho, v float64) (float64, error) {
 	return calculate[float64](C.op_pressure_drop, 0, k, rho, v)
 }
 
 // PressureDropF32 calls the Rust pressure_drop calculation in float32.
-func PressureDropF32(k float32, rho float32, v float32) (float32, error) {
+func PressureDropF32(k, rho, v float32) (float32, error) {
 	return calculate[float32](C.op_pressure_drop, 0, k, rho, v)
 }
 
 // KFromPressureDrop calls the Rust k_from_pressure_drop calculation in float64.
-func KFromPressureDrop(dp float64, rho float64, v float64) (float64, error) {
+func KFromPressureDrop(dp, rho, v float64) (float64, error) {
 	return calculate[float64](C.op_k_from_pressure_drop, 0, dp, rho, v)
 }
 
 // KFromPressureDropF32 calls the Rust k_from_pressure_drop calculation in float32.
-func KFromPressureDropF32(dp float32, rho float32, v float32) (float32, error) {
+func KFromPressureDropF32(dp, rho, v float32) (float32, error) {
 	return calculate[float32](C.op_k_from_pressure_drop, 0, dp, rho, v)
 }
 
 // ExpansionSudden calls the Rust expansion_sudden calculation in float64.
-func ExpansionSudden(d1 float64, d2 float64) (float64, error) {
+func ExpansionSudden(d1, d2 float64) (float64, error) {
 	return calculate[float64](C.op_expansion_sudden, 0, d1, d2)
 }
 
 // ExpansionSuddenF32 calls the Rust expansion_sudden calculation in float32.
-func ExpansionSuddenF32(d1 float32, d2 float32) (float32, error) {
+func ExpansionSuddenF32(d1, d2 float32) (float32, error) {
 	return calculate[float32](C.op_expansion_sudden, 0, d1, d2)
 }
 
@@ -259,12 +259,12 @@ func ExitNormalF32() float32 {
 }
 
 // EntranceRounded calls the Rust entrance_rounded calculation in float64.
-func EntranceRounded(d float64, rc float64) (float64, error) {
+func EntranceRounded(d, rc float64) (float64, error) {
 	return calculate[float64](C.op_entrance_rounded, 0, d, rc)
 }
 
 // EntranceRoundedF32 calls the Rust entrance_rounded calculation in float32.
-func EntranceRoundedF32(d float32, rc float32) (float32, error) {
+func EntranceRoundedF32(d, rc float32) (float32, error) {
 	return calculate[float32](C.op_entrance_rounded, 0, d, rc)
 }
 
@@ -279,72 +279,72 @@ func EntranceAngledF32(angle float32) (float32, error) {
 }
 
 // EntranceBeveled calls the Rust entrance_beveled calculation in float64.
-func EntranceBeveled(d float64, l float64, angle float64) (float64, error) {
+func EntranceBeveled(d, l, angle float64) (float64, error) {
 	return calculate[float64](C.op_entrance_beveled, 0, d, l, angle)
 }
 
 // EntranceBeveledF32 calls the Rust entrance_beveled calculation in float32.
-func EntranceBeveledF32(d float32, l float32, angle float32) (float32, error) {
+func EntranceBeveledF32(d, l, angle float32) (float32, error) {
 	return calculate[float32](C.op_entrance_beveled, 0, d, l, angle)
 }
 
 // EntranceDistance calls the Rust entrance_distance calculation in float64.
-func EntranceDistance(d float64, t float64) (float64, error) {
+func EntranceDistance(d, t float64) (float64, error) {
 	return calculate[float64](C.op_entrance_distance, 0, d, t)
 }
 
 // EntranceDistanceF32 calls the Rust entrance_distance calculation in float32.
-func EntranceDistanceF32(d float32, t float32) (float32, error) {
+func EntranceDistanceF32(d, t float32) (float32, error) {
 	return calculate[float32](C.op_entrance_distance, 0, d, t)
 }
 
 // ContractionSudden calls the Rust contraction_sudden calculation in float64.
-func ContractionSudden(d1 float64, d2 float64) (float64, error) {
+func ContractionSudden(d1, d2 float64) (float64, error) {
 	return calculate[float64](C.op_contraction_sudden, 0, d1, d2)
 }
 
 // ContractionSuddenF32 calls the Rust contraction_sudden calculation in float32.
-func ContractionSuddenF32(d1 float32, d2 float32) (float32, error) {
+func ContractionSuddenF32(d1, d2 float32) (float32, error) {
 	return calculate[float32](C.op_contraction_sudden, 0, d1, d2)
 }
 
 // ContractionRounded calls the Rust contraction_rounded calculation in float64.
-func ContractionRounded(d1 float64, d2 float64, rc float64) (float64, error) {
+func ContractionRounded(d1, d2, rc float64) (float64, error) {
 	return calculate[float64](C.op_contraction_rounded, 0, d1, d2, rc)
 }
 
 // ContractionRoundedF32 calls the Rust contraction_rounded calculation in float32.
-func ContractionRoundedF32(d1 float32, d2 float32, rc float32) (float32, error) {
+func ContractionRoundedF32(d1, d2, rc float32) (float32, error) {
 	return calculate[float32](C.op_contraction_rounded, 0, d1, d2, rc)
 }
 
 // ContractionConical calls the Rust contraction_conical calculation in float64.
-func ContractionConical(d1 float64, d2 float64, angle float64, fd float64) (float64, error) {
+func ContractionConical(d1, d2, angle, fd float64) (float64, error) {
 	return calculate[float64](C.op_contraction_conical, 0, d1, d2, angle, fd)
 }
 
 // ContractionConicalF32 calls the Rust contraction_conical calculation in float32.
-func ContractionConicalF32(d1 float32, d2 float32, angle float32, fd float32) (float32, error) {
+func ContractionConicalF32(d1, d2, angle, fd float32) (float32, error) {
 	return calculate[float32](C.op_contraction_conical, 0, d1, d2, angle, fd)
 }
 
 // DiffuserConical calls the Rust diffuser_conical calculation in float64.
-func DiffuserConical(d1 float64, d2 float64, angle float64, fd float64) (float64, error) {
+func DiffuserConical(d1, d2, angle, fd float64) (float64, error) {
 	return calculate[float64](C.op_diffuser_conical, 0, d1, d2, angle, fd)
 }
 
 // DiffuserConicalF32 calls the Rust diffuser_conical calculation in float32.
-func DiffuserConicalF32(d1 float32, d2 float32, angle float32, fd float32) (float32, error) {
+func DiffuserConicalF32(d1, d2, angle, fd float32) (float32, error) {
 	return calculate[float32](C.op_diffuser_conical, 0, d1, d2, angle, fd)
 }
 
 // BendRounded calls the Rust bend_rounded calculation in float64.
-func BendRounded(d float64, rc float64, angle float64, fd float64) (float64, error) {
+func BendRounded(d, rc, angle, fd float64) (float64, error) {
 	return calculate[float64](C.op_bend_rounded, 0, d, rc, angle, fd)
 }
 
 // BendRoundedF32 calls the Rust bend_rounded calculation in float32.
-func BendRoundedF32(d float32, rc float32, angle float32, fd float32) (float32, error) {
+func BendRoundedF32(d, rc, angle, fd float32) (float32, error) {
 	return calculate[float32](C.op_bend_rounded, 0, d, rc, angle, fd)
 }
 
@@ -359,101 +359,101 @@ func BendMiterF32(angle float32) (float32, error) {
 }
 
 // OrificeExpansibility calls the Rust orifice_expansibility calculation in float64.
-func OrificeExpansibility(d float64, do float64, p1 float64, p2 float64, kappa float64) (float64, error) {
+func OrificeExpansibility(d, do, p1, p2, kappa float64) (float64, error) {
 	return calculate[float64](C.op_orifice_expansibility, 0, d, do, p1, p2, kappa)
 }
 
 // OrificeExpansibilityF32 calls the Rust orifice_expansibility calculation in float32.
-func OrificeExpansibilityF32(d float32, do float32, p1 float32, p2 float32, kappa float32) (float32, error) {
+func OrificeExpansibilityF32(d, do, p1, p2, kappa float32) (float32, error) {
 	return calculate[float32](C.op_orifice_expansibility, 0, d, do, p1, p2, kappa)
 }
 
 // OrificePressureLoss calls the Rust orifice_pressure_loss calculation in float64.
-func OrificePressureLoss(d float64, do float64, c float64, dp float64) (float64, error) {
+func OrificePressureLoss(d, do, c, dp float64) (float64, error) {
 	return calculate[float64](C.op_orifice_pressure_loss, 0, d, do, c, dp)
 }
 
 // OrificePressureLossF32 calls the Rust orifice_pressure_loss calculation in float32.
-func OrificePressureLossF32(d float32, do float32, c float32, dp float32) (float32, error) {
+func OrificePressureLossF32(d, do, c, dp float32) (float32, error) {
 	return calculate[float32](C.op_orifice_pressure_loss, 0, d, do, c, dp)
 }
 
 // OrificeLossCoefficient calls the Rust orifice_loss_coefficient calculation in float64.
-func OrificeLossCoefficient(d float64, do float64, c float64) (float64, error) {
+func OrificeLossCoefficient(d, do, c float64) (float64, error) {
 	return calculate[float64](C.op_orifice_loss_coefficient, 0, d, do, c)
 }
 
 // OrificeLossCoefficientF32 calls the Rust orifice_loss_coefficient calculation in float32.
-func OrificeLossCoefficientF32(d float32, do float32, c float32) (float32, error) {
+func OrificeLossCoefficientF32(d, do, c float32) (float32, error) {
 	return calculate[float32](C.op_orifice_loss_coefficient, 0, d, do, c)
 }
 
 // Isa1932NozzleCoefficient calls the Rust isa_1932_nozzle_coefficient calculation in float64.
-func Isa1932NozzleCoefficient(d float64, do float64, reD float64) (float64, error) {
+func Isa1932NozzleCoefficient(d, do, reD float64) (float64, error) {
 	return calculate[float64](C.op_isa_1932_nozzle_coefficient, 0, d, do, reD)
 }
 
 // Isa1932NozzleCoefficientF32 calls the Rust isa_1932_nozzle_coefficient calculation in float32.
-func Isa1932NozzleCoefficientF32(d float32, do float32, reD float32) (float32, error) {
+func Isa1932NozzleCoefficientF32(d, do, reD float32) (float32, error) {
 	return calculate[float32](C.op_isa_1932_nozzle_coefficient, 0, d, do, reD)
 }
 
 // LongRadiusNozzleCoefficient calls the Rust long_radius_nozzle_coefficient calculation in float64.
-func LongRadiusNozzleCoefficient(d float64, do float64, reD float64) (float64, error) {
+func LongRadiusNozzleCoefficient(d, do, reD float64) (float64, error) {
 	return calculate[float64](C.op_long_radius_nozzle_coefficient, 0, d, do, reD)
 }
 
 // LongRadiusNozzleCoefficientF32 calls the Rust long_radius_nozzle_coefficient calculation in float32.
-func LongRadiusNozzleCoefficientF32(d float32, do float32, reD float32) (float32, error) {
+func LongRadiusNozzleCoefficientF32(d, do, reD float32) (float32, error) {
 	return calculate[float32](C.op_long_radius_nozzle_coefficient, 0, d, do, reD)
 }
 
 // VenturiNozzleCoefficient calls the Rust venturi_nozzle_coefficient calculation in float64.
-func VenturiNozzleCoefficient(d float64, do float64) (float64, error) {
+func VenturiNozzleCoefficient(d, do float64) (float64, error) {
 	return calculate[float64](C.op_venturi_nozzle_coefficient, 0, d, do)
 }
 
 // VenturiNozzleCoefficientF32 calls the Rust venturi_nozzle_coefficient calculation in float32.
-func VenturiNozzleCoefficientF32(d float32, do float32) (float32, error) {
+func VenturiNozzleCoefficientF32(d, do float32) (float32, error) {
 	return calculate[float32](C.op_venturi_nozzle_coefficient, 0, d, do)
 }
 
 // NozzleExpansibility calls the Rust nozzle_expansibility calculation in float64.
-func NozzleExpansibility(d float64, do float64, p1 float64, p2 float64, kappa float64) (float64, error) {
+func NozzleExpansibility(d, do, p1, p2, kappa float64) (float64, error) {
 	return calculate[float64](C.op_nozzle_expansibility, 0, d, do, p1, p2, kappa)
 }
 
 // NozzleExpansibilityF32 calls the Rust nozzle_expansibility calculation in float32.
-func NozzleExpansibilityF32(d float32, do float32, p1 float32, p2 float32, kappa float32) (float32, error) {
+func NozzleExpansibilityF32(d, do, p1, p2, kappa float32) (float32, error) {
 	return calculate[float32](C.op_nozzle_expansibility, 0, d, do, p1, p2, kappa)
 }
 
 // OrificeCoefficient calls the Rust orifice_coefficient calculation in float64.
-func OrificeCoefficient(d float64, do float64, reD float64, taps pure.Taps) (float64, error) {
+func OrificeCoefficient(d, do, reD float64, taps pure.Taps) (float64, error) {
 	return calculate[float64](C.op_orifice_coefficient, tapCode(taps), d, do, reD)
 }
 
 // OrificeCoefficientF32 calls the Rust orifice_coefficient calculation in float32.
-func OrificeCoefficientF32(d float32, do float32, reD float32, taps pure.Taps) (float32, error) {
+func OrificeCoefficientF32(d, do, reD float32, taps pure.Taps) (float32, error) {
 	return calculate[float32](C.op_orifice_coefficient, tapCode(taps), d, do, reD)
 }
 
 // MassFlow calls the Rust mass_flow calculation in float64.
-func MassFlow(meter pure.Meter, d float64, do float64, dp float64, rho float64, mu float64, epsilon float64) (float64, error) {
+func MassFlow(meter pure.Meter, d, do, dp, rho, mu, epsilon float64) (float64, error) {
 	return calculate[float64](C.op_mass_flow, meterCode(meter), d, do, dp, rho, mu, epsilon)
 }
 
 // MassFlowF32 calls the Rust mass_flow calculation in float32.
-func MassFlowF32(meter pure.Meter, d float32, do float32, dp float32, rho float32, mu float32, epsilon float32) (float32, error) {
+func MassFlowF32(meter pure.Meter, d, do, dp, rho, mu, epsilon float32) (float32, error) {
 	return calculate[float32](C.op_mass_flow, meterCode(meter), d, do, dp, rho, mu, epsilon)
 }
 
 // DifferentialPressure calls the Rust differential_pressure calculation in float64.
-func DifferentialPressure(meter pure.Meter, d float64, do float64, qm float64, rho float64, mu float64, epsilon float64) (float64, error) {
+func DifferentialPressure(meter pure.Meter, d, do, qm, rho, mu, epsilon float64) (float64, error) {
 	return calculate[float64](C.op_differential_pressure, meterCode(meter), d, do, qm, rho, mu, epsilon)
 }
 
 // DifferentialPressureF32 calls the Rust differential_pressure calculation in float32.
-func DifferentialPressureF32(meter pure.Meter, d float32, do float32, qm float32, rho float32, mu float32, epsilon float32) (float32, error) {
+func DifferentialPressureF32(meter pure.Meter, d, do, qm, rho, mu, epsilon float32) (float32, error) {
 	return calculate[float32](C.op_differential_pressure, meterCode(meter), d, do, qm, rho, mu, epsilon)
 }
