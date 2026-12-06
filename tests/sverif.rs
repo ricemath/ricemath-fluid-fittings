@@ -91,6 +91,19 @@ fn tolerances<T: Float>() -> HashMap<String, f64> {
         let e = k.entry(r.function.clone()).or_insert(0.0);
         *e = e.max(r.k);
     }
+    // The six functions beyond the scope table have their rows in tests/data/*.tsv: the
+    // largest `k` of those files (f64, f32).
+    let wide = T::MANTISSA_DIGITS == 53;
+    for (name, k64, k32) in [
+        ("contraction_beveled", 1024.0, 512.0),
+        ("diffuser_curved", 16.0, 32.0),
+        ("diffuser_pipe_reducer", 16.0, 16.0),
+        ("entrance_beveled_orifice", 16.0, 16.0),
+        ("orifice_quarter_circle_coefficient", 16.0, 16.0),
+        ("orifice_coefficient_from_loss", 16.0, 16.0),
+    ] {
+        k.insert(name.to_string(), if wide { k64 } else { k32 });
+    }
     k
 }
 
