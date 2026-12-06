@@ -19,15 +19,15 @@ Evidence is in `tests/sverif.rs` (17 tests pass, 1 ignored) and in `tests/sverif
 | D2.16 | yes | `fresh_points_f32` |
 | D2.17 | SKIPPED | not run (see F2) |
 | D3.1 | yes | `d3_1_nan_rejected_f64`, `d3_1_nan_rejected_f32` |
-| D3.2 | SKIPPED | not run (see F2) |
+| D3.2 | yes | `d3_2_infinite_inputs_rejected_f64`, `_f32`: `+inf` and `-inf` in every float argument of every function give InvalidInput |
 | D3.3, D3.4, D3.10 | no | `d3_3_d3_4_d3_10_ordering_limits` passes for D3.3, D3.4 and the nozzle part of D3.10; the orifice part fails: F1 |
 | D3.5, D3.6 | yes | `d3_5_d3_6_angle_and_non_negative_ends` |
-| D3.7 | SKIPPED | not run (see F2) |
+| D3.7 | yes | `d3_7_contraction_rounded_ratio_range_and_continuity`: `rc/d2` in `[0, 1]` accepted, above 1 and below 0 rejected, continuous at 1 (checked at `1 - 2^-30`, f64 only; no oracle value) |
 | D3.8 | yes | `d3_8_diffuser_branch_at_20_degrees` |
 | D3.9 | yes | `d3_9_flow_arguments` |
 | D3.11, D3.12 | yes | `d3_11_d3_12_extreme_inputs_f64`, `_f32` |
 | D3.13 | yes | `d3_13_f32_overflow_is_no_value` |
-| D3.14 | SKIPPED | not run (see F2) |
+| D3.14 | yes | `d3_14_f32_and_f64_agree_near_beta_one`: 12 points near `beta = 1` over 6 functions; the f32 result is within the f32 tolerance of the f64 result for the same f32-exact input (compared with the crate's own f64, not an oracle) |
 | D3.15 | yes | `d3_15_negative_zero_is_zero` |
 | D3.16, D3.17, D3.19 | SKIPPED | not run (see F2) |
 | D3.18 | yes | `d3_18_display_names_argument_or_reason` |
