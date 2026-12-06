@@ -69,8 +69,14 @@ func TestMassFlowDifferentialPressureRoundTrips(t *testing.T) {
 
 func TestMassFlowVenturiSquareRootScaling(t *testing.T) {
 	for _, dp := range []float64{1e2, 1e4, 1e5} {
-		qm, _ := MassFlow(NewVenturiNozzleMeter(), 0.1, 0.05, dp, 998.0, 1e-3, 1.0)
-		dbl, _ := MassFlow(NewVenturiNozzleMeter(), 0.1, 0.05, 4*dp, 998.0, 1e-3, 1.0)
+		qm, err := MassFlow(NewVenturiNozzleMeter(), 0.1, 0.05, dp, 998.0, 1e-3, 1.0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		dbl, err := MassFlow(NewVenturiNozzleMeter(), 0.1, 0.05, 4*dp, 998.0, 1e-3, 1.0)
+		if err != nil {
+			t.Fatal(err)
+		}
 		if math.Abs(dbl-2*qm) > 1e-14*2*qm {
 			t.Errorf("dp %v: %v %v", dp, dbl, qm)
 		}
