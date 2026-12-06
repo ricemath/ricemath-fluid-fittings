@@ -1,0 +1,24 @@
+# Draft spec (proposed, not implemented); not checked by tools/check_specs.py.
+name: pressure_drop_from_flow
+module: basis
+status: proposed
+row: proposed
+functions: [pressure_drop_from_flow]
+signatures: |
+  pub fn pressure_drop_from_flow<T: Float>(k: T, rho: T, q: T, d: T) -> Result<T, Error>
+summary: "the pressure drop of a loss coefficient from a volume flow and the bore, so the user does not compute the velocity"
+fixture: none yet; generate with a new tools/oracle script when a row accepts this draft
+formula: "v = 4 q / (pi d^2); dp = K rho v^2 / 2"
+range_note: "k >= 0; rho, d finite and > 0; q finite; NoValue when the result is not finite"
+citations:
+  - source: "The definition of the loss coefficient and the continuity equation; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the formula; fixture rows and the f32 twin; error rows"
+    test: tests/basis.rs
+  - route: P
+    what: "equals pressure_drop at v = 4 q / (pi d^2); sign of q does not change dp"
+    test: tests/basis.rs
+types: [f32, f64]
