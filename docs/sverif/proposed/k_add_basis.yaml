@@ -1,0 +1,24 @@
+# Draft spec (proposed, not implemented); not checked by tools/check_specs.py.
+name: k_add_basis
+module: basis
+status: proposed
+row: proposed
+functions: [k_add_basis]
+signatures: |
+  pub fn k_add_basis<T: Float>(k1: T, d1: T, k2: T, d2: T, d_ref: T) -> Result<T, Error>
+summary: "the sum of two loss coefficients of different bores on one reference bore (series fittings)"
+fixture: none yet; generate with a new tools/oracle script when a row accepts this draft
+formula: "K = K1 (d_ref / d1)^4 + K2 (d_ref / d2)^4"
+range_note: "k1, k2 >= 0; d1, d2, d_ref finite and > 0; NoValue when the result is not finite"
+citations:
+  - source: "The definition of the loss coefficient and the continuity equation; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the formula; fixture rows and the f32 twin; error rows"
+    test: tests/basis.rs
+  - route: P
+    what: "the sum of pressure_drop of both parts at their own velocities equals pressure_drop of the sum at the reference velocity"
+    test: tests/basis.rs
+types: [f32, f64]
