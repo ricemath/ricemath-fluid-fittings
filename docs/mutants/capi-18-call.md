@@ -50,3 +50,6 @@ CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 cargo mutants \
   --no-default-features --no-shuffle -j 2 -C=--lib \
   -o target/mutants-capi-18-nostd -- mutants_18_call
 ```
+
+The repeated full sweep tested the same 49 mutants in six minutes and returned
+the same totals and exit status. There were no additional MISSED entries.
