@@ -12,14 +12,17 @@ fn half_ratio_boundaries<T: Float>() {
     // Replay supplies independent oracle and fluids values, including beta = 0.5.
     let report = common::replay::<T, _>("diffuser_conical", |args| {
         let result = diffuser_conical(args[0], args[1], args[2], args[3]);
+        let Ok(expected) = result else {
+            return result;
+        };
         let half_ratio = (args[0] / args[1]).to_f64().to_bits() == 0.5_f64.to_bits();
-        if result.is_ok() && half_ratio && args[2] > T::from_f64(20.0) {
+        if half_ratio && args[2] > T::from_f64(20.0) {
             if args[2] <= T::from_f64(60.0) {
                 middle.set(middle.get() + 1);
             } else {
                 wide.set(wide.get() + 1);
             }
-            let expected = result.unwrap().to_f64().to_bits();
+            let expected = expected.to_f64().to_bits();
             // Given the exact half ratio, when length units change even to
             // subnormal or very large diameters, then K keeps the same bits.
             // This follows from dimensionless K, without repeating its formula.
