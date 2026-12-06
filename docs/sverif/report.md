@@ -37,7 +37,7 @@ Evidence is in `tests/sverif.rs` (17 tests pass, 1 ignored) and in `tests/sverif
 | D4.5 | yes | `d4_5_pressure_drop_even_in_v_linear_in_rho_and_k` |
 | D4.6 | yes | `d4_6_sudden_expansion_and_contraction_in_beta` (0.57 at `beta = 1e-6` within 1e-5) |
 | D4.7 | yes | `d4_7_bends`: rises with angle; `bend_miter(90)` only checked between the 45 and 180 values (the stated value was not compared); `fd = 0` only checked positive and rising with `fd` |
-| D4.8 | no | `d4_8_entrances`: monotone parts hold; `entrance_rounded` at `rc = 0` is 0.5699935264, not 0.57 (the doc of the function says 0.5700 to four digits) |
+| D4.8 | no | `d4_8_entrances`: `entrance_rounded` and `entrance_beveled` fall as stated; `entrance_rounded` at `rc = 0` is 0.5699935264, not 0.57 (documented as 0.5700 to four digits); `entrance_distance` falls with `t/d` (1.12 at 0, 0.57 above 0.05) while dod.md says it rises: F3 |
 | D4.9 | no | `d4_9_contraction_monotone`: falling parts hold; `contraction_rounded` at `rc/d2 = 1` is 0.0145300875 at `beta = 0.5`, not 0: F3 |
 | D4.10 | no | `d4_10_contraction_equal_diameters_give_zero`: rounded and conical give 0; `contraction_beveled` with `d2 = d1` returns InvalidInput d2: F3 |
 | D4.11 | yes | `d4_11_orifice_coefficient_falls_with_reynolds` (3 beta, 3 taps, 6 `Re_D`) |
@@ -71,7 +71,9 @@ expected InvalidInput kappa, got Ok(0.96293671875)
 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 17 filtered out
 ```
 
-### F3 (grade C): D4.9 and D4.10 differ from the code
+### F3 (grade C): D4.8, D4.9 and D4.10 differ from the code
+
+`entrance_distance` falls as `t/d` rises (doc: 1.12 at `t = 0`, 0.57 above `t/d = 0.05`); dod.md D4.8 says it rises.
 
 `contraction_rounded` at `rc/d2 = 1` gives 0.0145300875 (`beta = 0.5`), but dod.md D4.9 says 0; its doc
 formula gives a non-zero value. `contraction_beveled(1, 1, 0.1, 30)` returns InvalidInput d2 (its doc and code
