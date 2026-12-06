@@ -87,7 +87,8 @@ func calculate[T float32 | float64](op C.int, enum C.int32_t, args ...T) (T, err
 	if status == C.RM_FLUIDFITTINGS_OK {
 		return result, nil
 	}
-	if err := statusError(int32(status), C.GoString(&detail.field[0]), C.GoString(&detail.reason[0])); err != nil {
+	err := statusError(int32(status), C.GoString(&detail.field[0]), C.GoString(&detail.reason[0]))
+	if err != nil {
 		return 0, err
 	}
 	return result, nil
