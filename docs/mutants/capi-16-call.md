@@ -67,3 +67,11 @@ The project gate is running with writable cache/runtime directories:
 XDG_CACHE_HOME="$PWD/target/cache" XDG_RUNTIME_DIR="$PWD/target/runtime" \
   nice -n 10 tools/gate.sh
 ```
+
+The gate exited 1 at its final XLL UDF harness: `wineserver` could not create
+`/run/user/1000/wine/server-fc02-138d0c0f` because that filesystem is read-only.
+It did not reach `GATE GREEN`. Workspace tests, no_std checks, formatting, Clippy,
+fixture/spec checks, C smoke/examples, Go race and cross-platform checks,
+WebAssembly replay, Python tests, Perl tests, Octave replay, Excel checks and
+XLL build/lint checks all passed before this environmental failure.
+The XLL Wine runtime harness remains unverified; no gate check was bypassed.
