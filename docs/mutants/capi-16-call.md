@@ -27,4 +27,34 @@ The original loop terminates at a UTF-8 boundary, at the latest at zero. The
 mutant can also stop prematurely if the initial offset splits a character.
 This unbounded mutated loop was left unchanged as required.
 
-Validation results will be recorded after the running checks finish.
+Validation with cargo-mutants 27.1.0:
+
+```sh
+CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 cargo mutants \
+  -p ricemath-fluid-fittings-capi -f capi/src/lib.rs \
+  --no-shuffle -j 2 -o target/mutants-capi-16
+CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 cargo mutants \
+  -p ricemath-fluid-fittings-capi -f capi/src/lib.rs -F ':64:' \
+  --no-default-features --no-shuffle -j 2 -C=--lib \
+  -o target/mutants-capi-16-nostd -- mutants_16_call
+```
+
+Two workers respect the repository CPU limit. The first full sweep tested 49
+mutants in four minutes: 42 caught, 5 unviable, 1 MISSED and 1 TIMEOUT, with
+exit status 3. Its only MISSED and TIMEOUT entries are in the tables above.
+The focused no_std sweep reports the supplied replacement as unviable.
+
+The three new integration tests passed in 0.04 seconds total; focused Clippy
+passed. All 79 existing C library unit tests passed without default features in
+0.02 seconds. A host no_std integration-test attempt failed to build the static
+library because that configuration lacks a panic handler; the supported no_std
+library unit-test command succeeds:
+
+```sh
+cargo test --offline --locked -j 2 -p ricemath-fluid-fittings-capi \
+  --test mutants_16_call
+cargo test --offline --locked -j 2 -p ricemath-fluid-fittings-capi \
+  --no-default-features --lib
+```
+
+The repeated full sweep and project gate are running.
