@@ -5,3 +5,4 @@ Reproduced cargo fmt failure in tests/sverif.rs and formatted only that file; fo
 Focused tests passed (36 passed, 1 pre-existing ignored); gate then exposed three Clippy errors. Replaced the narrowing cast with Float::from_f64, expressed the boundary offset directly, and compared exact inequality via bits; rerunning verification.
 The corrected focused suite passed in 0.24 seconds (36 passed, 1 existing ignored). Full gate now passes formatting, Clippy, fixture checks and lint stages and has reached workspace tests; corrected the report test count.
 - 2026-12-06T23:57:57Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: README.md, docs/excel.md, docs/sverif/report.md, docs/worker-notes/demand-4042fea2b3994fe1b73e66d6caa1ff25.md, excel/examples/example.ts, excel/tests/docs.test.ts, tests/sverif.rs.
+Workspace and no_std host tests, documentation tests, microcontroller build and C smoke checks passed; the gate is continuing through language bindings.
