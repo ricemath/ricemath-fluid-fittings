@@ -10,7 +10,9 @@ use std::fs;
 use ricemath_fluid_fittings::contraction::contraction_beveled;
 use ricemath_fluid_fittings::diffuser::{diffuser_curved, diffuser_pipe_reducer};
 use ricemath_fluid_fittings::entrance::entrance_beveled_orifice;
-use ricemath_fluid_fittings::orifice::{orifice_coefficient_from_loss, orifice_quarter_circle_coefficient};
+use ricemath_fluid_fittings::orifice::{
+    orifice_coefficient_from_loss, orifice_quarter_circle_coefficient,
+};
 use ricemath_fluid_fittings::*;
 
 struct Fresh {
@@ -20,7 +22,10 @@ struct Fresh {
 }
 
 fn fresh() -> Vec<Fresh> {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = fs::read_to_string(path).expect("fresh_points.tsv");
     text.lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
@@ -28,7 +33,11 @@ fn fresh() -> Vec<Fresh> {
             let f: Vec<&str> = l.split('\t').collect();
             Fresh {
                 function: f[0].to_string(),
-                args: f[1..8].iter().filter(|v| **v != "-").map(|v| v.parse().unwrap()).collect(),
+                args: f[1..8]
+                    .iter()
+                    .filter(|v| **v != "-")
+                    .map(|v| v.parse().unwrap())
+                    .collect(),
                 o: f[8].parse().unwrap(),
             }
         })
@@ -81,7 +90,10 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
 
 /// The argument positions that hold a float (not a meter or taps code).
 fn is_code(name: &str, i: usize) -> bool {
-    matches!((name, i), ("mass_flow" | "differential_pressure", 0) | ("orifice_coefficient", 3))
+    matches!(
+        (name, i),
+        ("mass_flow" | "differential_pressure", 0) | ("orifice_coefficient", 3)
+    )
 }
 
 /// The largest `k` of the value rows of each function in the fixture of the type.
@@ -119,10 +131,20 @@ fn fresh_points<T: Float>() {
                 let err = (y.to_f64() - p.o).abs();
                 worst = worst.max(err / (kf * eps * p.o.abs()));
                 if !(err <= kf * eps * p.o.abs()) {
-                    bad.push(format!("{}{:?}: got {:e}, oracle {:e}, bound {:e}", p.function, p.args, y.to_f64(), p.o, kf * eps * p.o.abs()));
+                    bad.push(format!(
+                        "{}{:?}: got {:e}, oracle {:e}, bound {:e}",
+                        p.function,
+                        p.args,
+                        y.to_f64(),
+                        p.o,
+                        kf * eps * p.o.abs()
+                    ));
                 }
             }
-            Err(e) => bad.push(format!("{}{:?}: oracle {:e}, got {e:?}", p.function, p.args, p.o)),
+            Err(e) => bad.push(format!(
+                "{}{:?}: oracle {:e}, got {e:?}",
+                p.function, p.args, p.o
+            )),
         }
     }
     assert!(bad.is_empty(), "worst {worst}\n{}", bad.join("\n"));
@@ -140,7 +162,10 @@ fn fresh_points_f32() {
 
 fn first_rows() -> Vec<Fresh> {
     let mut seen = std::collections::HashSet::new();
-    fresh().into_iter().filter(|p| seen.insert(p.function.clone())).collect()
+    fresh()
+        .into_iter()
+        .filter(|p| seen.insert(p.function.clone()))
+        .collect()
 }
 
 /// Replaces each float argument in turn by `v` and calls `check(name, i, result)`.
@@ -156,7 +181,11 @@ fn each_argument<T: Float>(v: f64, check: impl Fn(&str, usize, Result<T, Error>)
 
 fn nan_rejected<T: Float>() {
     each_argument::<T>(f64::NAN, |n, i, r| {
-        assert!(matches!(r, Err(Error::InvalidInput { .. })), "{n} argument {i}: NaN gave {:?}", r.map(Float::to_f64));
+        assert!(
+            matches!(r, Err(Error::InvalidInput { .. })),
+            "{n} argument {i}: NaN gave {:?}",
+            r.map(Float::to_f64)
+        );
     });
 }
 
@@ -174,14 +203,20 @@ fn never_panics_and_finite<T: Float>() {
     for v in [f64::MAX, 5e-324, f64::MIN_POSITIVE, -5e-324] {
         each_argument::<T>(v, |n, i, r| {
             if let Ok(y) = r {
-                assert!(y.to_f64().is_finite(), "{n} argument {i}: {v:e} gave a non-finite Ok");
+                assert!(
+                    y.to_f64().is_finite(),
+                    "{n} argument {i}: {v:e} gave a non-finite Ok"
+                );
             }
         });
     }
     for v in [f32::MAX as f64, 1e-45] {
         each_argument::<T>(v, |n, i, r| {
             if let Ok(y) = r {
-                assert!(y.to_f64().is_finite(), "{n} argument {i}: {v:e} gave a non-finite Ok");
+                assert!(
+                    y.to_f64().is_finite(),
+                    "{n} argument {i}: {v:e} gave a non-finite Ok"
+                );
             }
         });
     }
@@ -211,7 +246,11 @@ fn d3_15_negative_zero_is_zero() {
                 (Err(u), Err(w)) => u == w,
                 _ => false,
             };
-            assert!(same, "{} argument {i}: 0.0 gave {x:?}, -0.0 gave {y:?}", p.function);
+            assert!(
+                same,
+                "{} argument {i}: 0.0 gave {x:?}, -0.0 gave {y:?}",
+                p.function
+            );
         }
     }
 }
@@ -222,7 +261,12 @@ fn d4_19_pure_functions_repeat_bits() {
         let a = p.args.clone();
         let first = call(&p.function, &a).map(f64::to_bits);
         for _ in 0..20 {
-            assert_eq!(call(&p.function, &a).map(f64::to_bits), first, "{}", p.function);
+            assert_eq!(
+                call(&p.function, &a).map(f64::to_bits),
+                first,
+                "{}",
+                p.function
+            );
         }
     }
 }
@@ -230,12 +274,18 @@ fn d4_19_pure_functions_repeat_bits() {
 #[test]
 fn d3_13_f32_overflow_is_no_value() {
     assert!(pressure_drop(1e20_f64, 1e3, 1e10).is_ok());
-    assert!(matches!(pressure_drop(1e20_f32, 1e3, 1e10), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        pressure_drop(1e20_f32, 1e3, 1e10),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
 fn d3_18_display_names_argument_or_reason() {
-    let e = Error::InvalidInput { name: "d1", reason: "must be positive" };
+    let e = Error::InvalidInput {
+        name: "d1",
+        reason: "must be positive",
+    };
     assert!(format!("{e}").contains("d1") && format!("{e}").contains("must be positive"));
     assert!(format!("{}", Error::NoValue { reason: "why" }).contains("why"));
     assert!(format!("{}", Error::NoConvergence { reason: "how" }).contains("how"));
@@ -263,7 +313,10 @@ fn d3_3_d3_4_d3_10_ordering_limits() {
     assert_eq!(name(contraction_sudden(1.0, 1.0 + f64::EPSILON)), "d2");
     assert!(orifice_expansibility(1.0_f64, 0.5, 1e5, 1e5, 1.4) == Ok(1.0));
     assert_eq!(name(orifice_expansibility(1.0, 0.5, 1e5, 1.1e5, 1.4)), "p2");
-    assert_eq!(name(orifice_expansibility(1.0, 0.5, 1e5, 9e4, 1.0)), "kappa");
+    assert_eq!(
+        name(orifice_expansibility(1.0, 0.5, 1e5, 9e4, 1.0)),
+        "kappa"
+    );
     assert_eq!(name(nozzle_expansibility(1.0, 0.5, 1e5, 1.1e5, 1.4)), "p2");
     assert_eq!(name(nozzle_expansibility(1.0, 0.5, 1e5, 9e4, 1.0)), "kappa");
 }
@@ -273,14 +326,25 @@ fn d3_5_d3_6_angle_and_non_negative_ends() {
     let up = |x: f64| f64::from_bits(x.to_bits() + 1);
     assert!(entrance_angled(90.0_f64).is_ok() && entrance_angled(up(90.0)).is_err());
     assert!(entrance_angled(0.0_f64).is_err() && entrance_angled(up(0.0)).is_ok());
-    assert!(entrance_beveled(1.0_f64, 0.1, 0.0).is_ok() && entrance_beveled(1.0, 0.1, up(90.0)).is_err());
-    assert!(bend_miter(180.0_f64).is_ok() && bend_miter(up(180.0)).is_err() && bend_miter(0.0).is_err());
-    assert!(diffuser_conical(0.5_f64, 1.0, 180.0, 0.0).is_ok() && diffuser_conical(0.5, 1.0, up(180.0), 0.0).is_err());
+    assert!(
+        entrance_beveled(1.0_f64, 0.1, 0.0).is_ok()
+            && entrance_beveled(1.0, 0.1, up(90.0)).is_err()
+    );
+    assert!(
+        bend_miter(180.0_f64).is_ok() && bend_miter(up(180.0)).is_err() && bend_miter(0.0).is_err()
+    );
+    assert!(
+        diffuser_conical(0.5_f64, 1.0, 180.0, 0.0).is_ok()
+            && diffuser_conical(0.5, 1.0, up(180.0), 0.0).is_err()
+    );
     assert!(contraction_conical(1.0_f64, 0.5, 180.0, 0.0).is_ok());
     assert!(contraction_conical(1.0_f64, 0.5, up(180.0), 0.0).is_err());
     assert!(entrance_rounded(1.0_f64, 0.0).is_ok() && entrance_rounded(1.0, -5e-324).is_err());
     assert!(entrance_distance(1.0_f64, 0.0).is_ok() && entrance_distance(1.0, -5e-324).is_err());
-    assert!(bend_rounded(1.0_f64, 1.0, 90.0, 0.0).is_ok() && bend_rounded(1.0, 1.0, 90.0, -5e-324).is_err());
+    assert!(
+        bend_rounded(1.0_f64, 1.0, 90.0, 0.0).is_ok()
+            && bend_rounded(1.0, 1.0, 90.0, -5e-324).is_err()
+    );
     assert!(diffuser_pipe_reducer(0.5_f64, 1.0, 0.0, 0.0, 0.0).is_err());
 }
 
@@ -296,8 +360,21 @@ fn d3_8_diffuser_branch_at_20_degrees() {
 #[test]
 fn d3_9_flow_arguments() {
     let m = Meter::VenturiNozzle;
-    for (dp, rho, mu, eps) in [(0.0, 1e3, 1e-3, 1.0), (-1.0, 1e3, 1e-3, 1.0), (1e4, 0.0, 1e-3, 1.0), (1e4, 1e3, 0.0, 1.0), (1e4, 1e3, 1e-3, 0.0), (1e4, 1e3, 1e-3, 1.0 + f64::EPSILON)] {
-        assert!(matches!(mass_flow(m, 0.2, 0.1, dp, rho, mu, eps), Err(Error::InvalidInput { .. })), "{dp} {rho} {mu} {eps}");
+    for (dp, rho, mu, eps) in [
+        (0.0, 1e3, 1e-3, 1.0),
+        (-1.0, 1e3, 1e-3, 1.0),
+        (1e4, 0.0, 1e-3, 1.0),
+        (1e4, 1e3, 0.0, 1.0),
+        (1e4, 1e3, 1e-3, 0.0),
+        (1e4, 1e3, 1e-3, 1.0 + f64::EPSILON),
+    ] {
+        assert!(
+            matches!(
+                mass_flow(m, 0.2, 0.1, dp, rho, mu, eps),
+                Err(Error::InvalidInput { .. })
+            ),
+            "{dp} {rho} {mu} {eps}"
+        );
     }
     assert!(mass_flow(m, 0.2, 0.1, 1e4, 1e3, 1e-3, 1.0).is_ok());
 }
