@@ -2,7 +2,7 @@
 
 Base commit: c437e7f738e727b9ad695c25cc513323d8626753. Grade: C (finding F1).
 
-Evidence is in `tests/sverif.rs` (17 tests pass, 1 ignored) and in `tests/sverif/generated/fresh_points.tsv`
+Evidence is in `tests/sverif.rs` (36 tests pass, 1 ignored) and in `tests/sverif/generated/fresh_points.tsv`
 (made by `tools/sverif/fresh_points.py`, mpmath 1.3.0, upstream none: route X was not run).
 `grep -rnE 'todo!|unimplemented!|panic!|#\[allow' src/` prints nothing.
 
