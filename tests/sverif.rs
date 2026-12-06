@@ -130,7 +130,7 @@ fn fresh_points<T: Float>() {
             Ok(y) => {
                 let err = (y.to_f64() - p.o).abs();
                 worst = worst.max(err / (kf * eps * p.o.abs()));
-                if !(err <= kf * eps * p.o.abs()) {
+                if err.is_nan() || err > kf * eps * p.o.abs() {
                     bad.push(format!(
                         "{}{:?}: got {:e}, oracle {:e}, bound {:e}",
                         p.function,
@@ -210,7 +210,7 @@ fn never_panics_and_finite<T: Float>() {
             }
         });
     }
-    for v in [f32::MAX as f64, 1e-45] {
+    for v in [f64::from(f32::MAX), 1e-45] {
         each_argument::<T>(v, |n, i, r| {
             if let Ok(y) = r {
                 assert!(
@@ -242,7 +242,7 @@ fn d3_15_negative_zero_is_zero() {
             b[i] = -0.0;
             let (x, y) = (call(&p.function, &a), call(&p.function, &b));
             let same = match (&x, &y) {
-                (Ok(u), Ok(w)) => u == w,
+                (Ok(u), Ok(w)) => u.partial_cmp(w) == Some(core::cmp::Ordering::Equal),
                 (Err(u), Err(w)) => u == w,
                 _ => false,
             };
@@ -311,7 +311,7 @@ fn d3_3_d3_4_d3_10_ordering_limits() {
     assert_eq!(name(diffuser_conical(1.0, 0.5, 10.0, 0.0)), "d1");
     assert!(contraction_sudden(1.0_f64, 1.0).is_ok());
     assert_eq!(name(contraction_sudden(1.0, 1.0 + f64::EPSILON)), "d2");
-    assert!(orifice_expansibility(1.0_f64, 0.5, 1e5, 1e5, 1.4) == Ok(1.0));
+    assert_eq!(orifice_expansibility(1.0_f64, 0.5, 1e5, 1e5, 1.4), Ok(1.0));
     assert_eq!(name(orifice_expansibility(1.0, 0.5, 1e5, 1.1e5, 1.4)), "p2");
     assert_eq!(
         name(orifice_expansibility(1.0, 0.5, 1e5, 9e4, 1.0)),
