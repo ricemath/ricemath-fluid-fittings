@@ -53,3 +53,8 @@ CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 cargo mutants \
 
 The repeated full sweep tested the same 49 mutants in six minutes and returned
 the same totals and exit status. There were no additional MISSED entries.
+
+The first gate run passed all checks before the final XLL UDF harness, where
+Wine could not create its server directory under read-only
+`/run/user/1000/wine` (exit 1). It did not reach `GATE GREEN`. This is an
+environment limitation; no gate or production code was changed.
