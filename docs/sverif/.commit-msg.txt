@@ -1,0 +1,6 @@
+FFIT-SVERIF-1-DOD: definitions of done of release 0.1 (docs/sverif/dod.md)
+
+112 statements in classes D1 to D7, written from PLAN.md, spec/, PROVENANCE.md
+and public signatures only. Gate not run: the sandbox refused the command.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
