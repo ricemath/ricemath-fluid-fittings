@@ -3,3 +3,4 @@ I will preserve public signatures and the order of every arithmetic operation.
 I will clear applicable suppressions and update their baseline counts only where required.
 I will run focused Go tests, lint checks, and tools/gate.sh, recording outcomes here.
 The base already has no Go suppressions or Go entries in the Rust suppression baseline; I will leave the baseline unchanged and fix direct Go diagnostics. The initial gate and focused Go lint are running.
+Added explicit fatal error checks to the 17 valve and 2 flow calls that discarded errors. The initial golangci-lint run reported zero issues; focused Go tests will verify these checks, and I will verify lint output against a fresh cache.
