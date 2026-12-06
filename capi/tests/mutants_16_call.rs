@@ -83,17 +83,19 @@ macro_rules! pressure_calls {
 
             // Given invalid inputs and null output, when called, then null wins.
             let mut detail = dirty_detail();
-            // SAFETY: null output is supported and detail is writable.
-            let code =
-                unsafe { ffi::$export(-1.0, 0.0, 0.0, core::ptr::null_mut(), &raw mut detail) };
+            let code = unsafe {
+                // SAFETY: null output is supported and detail is writable.
+                ffi::$export(-1.0, 0.0, 0.0, core::ptr::null_mut(), &raw mut detail)
+            };
             assert_eq!(code, 1028);
             check_detail(&detail, code, "out", "the pointer is null");
 
             // Given null detail, when called successfully, then output is written.
             let mut out: $t = -7.0;
-            // SAFETY: out is writable and null detail is supported.
-            let code =
-                unsafe { ffi::$export(0.5, 998.0, 2.0, &raw mut out, core::ptr::null_mut()) };
+            let code = unsafe {
+                // SAFETY: out is writable and null detail is supported.
+                ffi::$export(0.5, 998.0, 2.0, &raw mut out, core::ptr::null_mut())
+            };
             assert_eq!(code, 0);
             assert_eq!(
                 out.to_bits(),

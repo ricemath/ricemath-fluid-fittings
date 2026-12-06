@@ -11,8 +11,8 @@ If executed for a defaultable type, the replacement would skip the closure and
 return a fabricated value. It is not semantically equivalent in that context.
 Production signatures and feature selection were not changed to make it compile.
 
-`capi/tests/mutants_16_call.rs` checks what C callers observe in both feature
-modes: f64 and f32 pressure-drop result bits against the core, zero boundaries,
+`capi/tests/mutants_16_call.rs` checks what C callers observe with default
+features: f64 and f32 pressure-drop result bits against the core, zero boundaries,
 invalid density and velocity, overflow, null output precedence, optional detail,
 exact status and kind, all kind names, cleared numeric detail and set bits, and
 zero-terminated field and reason text. Existing private helper tests already
