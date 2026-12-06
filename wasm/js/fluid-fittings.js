@@ -159,14 +159,14 @@ export async function load(source) {
     instance = (await WebAssembly.instantiate(/** @type {BufferSource} */ (source), {})).instance;
   }
   /**
-   * @type {WebAssembly.Exports & {
+   * @typedef {WebAssembly.Exports & {
    *   memory: WebAssembly.Memory,
    *   rm_fluidfittings_wasm_function_count: () => number,
    *   rm_fluidfittings_wasm_function_name: (index: number) => number,
    *   rm_fluidfittings_wasm_version: () => number
-   * }}
+   * }} ModuleExports
    */
-  const ex = /** @type {typeof ex} */ (instance.exports);
+  const ex = /** @type {ModuleExports} */ (instance.exports);
   const memory = ex.memory;
   const functionNames = [];
   const count = ex.rm_fluidfittings_wasm_function_count();
