@@ -14,3 +14,4 @@ Go benchmarks passed. The gate is checking the configured cross-build targets an
 Cross-builds passed; WebAssembly replay matched 6176 rows bit for bit. Python passed 6237 tests and Perl passed 746 checks. MATLAB and Excel gate stages are the remaining validation.
 MATLAB replay passed with zero differences and all Excel Node tests passed. The final XLL harness hit a read-only Wine runtime directory under /run/user/1000; I will rerun the gate with XDG_RUNTIME_DIR pointing to a private temporary directory.
 The final gate rerun uses writable cache and runtime directories. Earlier runs verified every stage through XLL cross-build and lint; the remaining issue was sandbox runtime storage for Wine.
+The final rerun again passed Go lint and race tests, WebAssembly bit-equal replay, and Python tests; binding validation is finishing with the Wine runtime workaround configured.
