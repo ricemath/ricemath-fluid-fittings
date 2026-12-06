@@ -13,7 +13,7 @@ fn half_ratio_boundaries<T: Float>() {
     let report = common::replay::<T, _>("diffuser_conical", |args| {
         let result = diffuser_conical(args[0], args[1], args[2], args[3]);
         let half_ratio = (args[0] / args[1]).to_f64().to_bits() == 0.5_f64.to_bits();
-        if half_ratio && args[2] > T::from_f64(20.0) {
+        if result.is_ok() && half_ratio && args[2] > T::from_f64(20.0) {
             if args[2] <= T::from_f64(60.0) {
                 middle.set(middle.get() + 1);
             } else {
