@@ -1,6 +1,13 @@
 // Add-in tool: functions.json from the JSDoc, manifest check, and the add-in build.
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -24,7 +31,9 @@ function fail(message) {
 function parseFunctions(root) {
   const dir = path.join(root, "src");
   const found = [];
-  for (const file of readdirSync(dir).filter((f) => f.endsWith(".ts")).sort()) {
+  for (const file of readdirSync(dir)
+    .filter((f) => f.endsWith(".ts"))
+    .sort()) {
     const text = readFileSync(path.join(dir, file), "utf8");
     for (const [, body] of text.matchAll(/\/\*\*([\s\S]*?)\*\//g)) {
       if (!body.includes("@customfunction")) continue;
@@ -73,17 +82,22 @@ function functionsJson(root, check) {
 function checkManifest(root, file) {
   const xml = readFileSync(file, "utf8");
   const stack = [];
-  for (const [, close, tag, rest] of xml.replace(/<!--[\s\S]*?-->/g, "").matchAll(/<(\/?)([\w:]+)([^>]*)>/g)) {
+  for (const [, close, tag, rest] of xml
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .matchAll(/<(\/?)([\w:]+)([^>]*)>/g)) {
     if (close) {
       if (stack.pop() !== tag) fail(`manifest is not well formed at </${tag}>`);
     } else if (!rest.endsWith("/")) stack.push(tag);
   }
   if (stack.length > 0) fail("manifest is not well formed: unclosed tags");
   const id = /<Id>([^<]*)<\/Id>/.exec(xml)?.[1] ?? "";
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) fail("Id is not a GUID");
-  if (!/id="Functions\.Namespace"\s+DefaultValue="FLUIDFITTINGS"/.test(xml)) fail("namespace is not FLUIDFITTINGS");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))
+    fail("Id is not a GUID");
+  if (!/id="Functions\.Namespace"\s+DefaultValue="FLUIDFITTINGS"/.test(xml))
+    fail("namespace is not FLUIDFITTINGS");
   const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
-  if (/<Version>([^<]*)<\/Version>/.exec(xml)?.[1] !== `${pkg.version}.0`) fail("Version is not package.json version plus .0");
+  if (/<Version>([^<]*)<\/Version>/.exec(xml)?.[1] !== `${pkg.version}.0`)
+    fail("Version is not package.json version plus .0");
   for (const [, url] of xml.matchAll(/(?:DefaultValue|Url)="(https:\/\/localhost:3000\/[^"]*)"/g)) {
     if (!BUILT.has(url.slice(BASE.length))) fail(`resource ${url} is not a file the build writes`);
   }
@@ -120,6 +134,7 @@ const [command, ...rest] = process.argv.slice(2);
 const at = rest.indexOf("--root");
 const root = at >= 0 ? path.resolve(rest.splice(at, 2)[1] ?? "") : path.dirname(here);
 if (command === "functions-json") functionsJson(root, rest.includes("--check"));
-else if (command === "check-manifest") checkManifest(root, rest[0] ?? path.join(root, "manifest.xml"));
+else if (command === "check-manifest")
+  checkManifest(root, rest[0] ?? path.join(root, "manifest.xml"));
 else if (command === "build" && rest[0]) build(root, path.resolve(rest[0]));
 else fail("usage: functions-json [--check] | check-manifest [file] | build <out> [--root <excel>]");
