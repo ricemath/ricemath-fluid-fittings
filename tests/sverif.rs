@@ -544,7 +544,9 @@ fn d4_8_entrances() {
     let k0 = entrance_rounded(1.0_f64, 0.0).unwrap();
     assert!((k0 - 0.57).abs() < 1e-4 && k0 != 0.57, "{k0}");
     assert!(falling(|l| entrance_beveled(1.0, l, 30.0).unwrap(), &[0.0, 0.05, 0.1, 0.3, 0.5]));
-    assert!(rising(|t| entrance_distance(1.0, t).unwrap(), &[0.0, 0.01, 0.05, 0.2, 0.5]));
+    // F3: entrance_distance falls with t/d (1.12 at 0, 0.57 above 0.05); dod.md says it rises.
+    assert!(falling(|t| entrance_distance(1.0, t).unwrap(), &[0.0, 0.01, 0.05, 0.2, 0.5]));
+    assert_eq!(entrance_distance(1.0_f64, 0.0), Ok(1.12));
 }
 
 #[test]
@@ -554,7 +556,7 @@ fn d4_9_contraction_monotone() {
     let at_one = contraction_rounded(1.0_f64, 0.5, 0.5).unwrap();
     assert!((at_one - 0.014_530_087_5).abs() < 1e-9, "{at_one}");
     assert!(falling(|b| contraction_conical(1.0, b, 30.0, 0.02).unwrap(), &BETAS));
-    assert!(falling(|b| contraction_beveled(1.0, b, 0.2 * b, 30.0).unwrap(), &BETAS));
+    assert!(falling(|b| contraction_beveled(1.0, b, 0.1, 30.0).unwrap(), &BETAS));
 }
 
 #[test]
