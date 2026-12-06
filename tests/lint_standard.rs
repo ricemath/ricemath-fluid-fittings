@@ -82,3 +82,9 @@ fn given_repository_when_standard_and_mutation_checks_run_then_both_pass() {
         assert!(message.starts_with("lint standard v1: ok, "), "{message}");
     }
 }
+
+#[test]
+fn given_validation_report_when_checked_then_no_lint_exceptions_remain() {
+    let output = inspect(include_str!("../examples/validation_report.rs"));
+    assert_eq!(output.trim(), "0");
+}
