@@ -1,0 +1,24 @@
+# Draft spec (proposed, not implemented); not checked by tools/check_specs.py.
+name: valve_flow_kv
+module: valve
+status: proposed
+row: proposed
+functions: [valve_flow_kv]
+signatures: |
+  pub fn valve_flow_kv<T: Float>(kv: T, dp: T, rho: T) -> Result<T, Error>
+summary: "the volume flow in m^3/h through a valve of known Kv at a differential pressure and density"
+fixture: none yet; generate with a new tools/oracle script when a row accepts this draft
+formula: "Q = Kv sqrt((dp / 1 bar) (1000 / rho))"
+range_note: "kv, dp >= 0; rho finite and > 0; NoValue when the result is not finite"
+citations:
+  - source: "The definition of Kv (water, 1000 kg/m^3, 1 bar); no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the formula; fixture rows and the f32 twin; error rows"
+    test: tests/valve.rs
+  - route: P
+    what: "valve_flow_kv with kv_to_k and pressure_drop gives the same dp for the same flow; Q scales with sqrt(dp)"
+    test: tests/valve.rs
+types: [f32, f64]

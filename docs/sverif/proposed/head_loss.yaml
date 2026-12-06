@@ -1,0 +1,24 @@
+# Draft spec (proposed, not implemented); not checked by tools/check_specs.py.
+name: head_loss
+module: basis
+status: proposed
+row: proposed
+functions: [head_loss]
+signatures: |
+  pub fn head_loss<T: Float>(k: T, v: T, g: T) -> Result<T, Error>
+summary: "the head loss of a loss coefficient in metres of fluid column"
+fixture: none yet; generate with a new tools/oracle script when a row accepts this draft
+formula: "h = K v^2 / (2 g)"
+range_note: "k >= 0; g finite and > 0; v finite; NoValue when the result is not finite"
+citations:
+  - source: "The definition of the loss coefficient; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the formula; fixture rows and the f32 twin; error rows"
+    test: tests/basis.rs
+  - route: P
+    what: "head_loss * rho * g equals pressure_drop"
+    test: tests/basis.rs
+types: [f32, f64]
