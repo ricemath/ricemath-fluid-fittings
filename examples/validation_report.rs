@@ -4,7 +4,7 @@
 //!
 //! One line for each function and type, in the order of the modules in `src/lib.rs`, f64
 //! before f32. `worst` is the largest route O error in units of `eps * scale`. The replay
-//! panics on a failed row, so a written report means that every row passed.
+//! returns an error on a failed row, so a written report means that every row passed.
 
 use std::{collections::HashMap, env, fs, io, path::PathBuf};
 
@@ -160,7 +160,7 @@ struct Row {
     group: String,
 }
 
-fn invalid(message: impl Into<Box<dyn std::error::Error + Send + Sync>>) -> io::Error {
+fn invalid(message: impl Into<Box<dyn core::error::Error + Send + Sync>>) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
 }
 
@@ -374,4 +374,61 @@ fn replay<T: Float, const N: usize, F: Fn([T; N]) -> Result<T, Error>>(
         )));
     }
     Ok(report)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn given_fixture_replays_when_reported_then_json_is_byte_identical() {
+        let mut out = Vec::new();
+        fittings(&mut out).expect("fittings replay");
+        meters_and_valves(&mut out).expect("meters and valves replay");
+        assert_eq!(
+            format!("[\n{}\n]\n", out.join(",\n")),
+            include_str!("../docs/validation-report.json")
+        );
+    }
+
+    #[test]
+    fn given_wrong_argument_count_when_replayed_then_report_invalid_data() {
+        let error = replay::<f64, 1, _>("entrance_sharp", |_| Ok(entrance_sharp()))
+            .expect_err("zero-argument fixture must reject one argument");
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+        assert!(error.to_string().contains("expected 1 arguments"));
+    }
+
+    #[test]
+    fn given_wrong_or_nan_results_when_replayed_then_report_failed_rows() {
+        for wrong in [0.0, f64::NAN] {
+            let error = replay::<f64, 0, _>("entrance_sharp", |_| Ok(wrong))
+                .expect_err("bad result must fail validation");
+            assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+            assert!(error.to_string().contains("failed rows"));
+        }
+    }
+
+    #[test]
+    fn given_unknown_function_when_replayed_then_report_no_rows() {
+        let error = replay::<f64, 0, _>("unknown_function", |_| Ok(0.0))
+            .expect_err("absent fixture rows must fail validation");
+        assert!(error.to_string().contains("no rows"));
+    }
+
+    #[test]
+    fn given_invalid_numbers_and_codes_when_decoded_then_return_errors() {
+        assert!(num("invalid").is_err());
+        assert!(opt("invalid").is_err());
+        assert_eq!(opt("-").expect("absent value"), None);
+        assert_eq!(meter(5.0).expect("venturi code"), Meter::VenturiNozzle);
+        assert_eq!(
+            meter(1.0).expect("flange code"),
+            Meter::Orifice(Taps::Flange)
+        );
+        for code in [-1.0, 6.0, f64::NAN] {
+            assert!(meter(code).is_err());
+            assert!(taps(code).is_err());
+        }
+    }
 }
