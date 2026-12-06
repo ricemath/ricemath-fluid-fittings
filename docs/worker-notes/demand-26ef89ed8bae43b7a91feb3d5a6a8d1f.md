@@ -8,3 +8,4 @@ Focused go test -p 2 ./... passed for the Go and cgo packages. Rust clippy, fixt
 Fresh-cache golangci-lint reports zero issues, and gofumpt/goimports report no formatting changes. The gate has passed all Rust tests in standard and no_std modes; validation continues for downstream bindings.
 The gate stopped at staticcheck because its default cache is read-only in this sandbox. I will rerun the unchanged gate with writable temporary caches; all preceding checks passed.
 Review against the original base confirms only the two assigned Go test files and this required notes file changed; public interfaces, production formulas, fixtures, and baseline counts are identical to the base.
+The gate rerun passed staticcheck and golangci-lint with the temporary caches and is running Go race tests, benchmarks, and binding checks. No additional code changes are needed.
