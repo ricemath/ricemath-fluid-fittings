@@ -1,0 +1,181 @@
+"""SVERIF fresh points: oracle values at inputs that are not in tests/fixtures/.
+
+Imports the oracle modules of tools/oracle/ (read only) and writes
+tests/sverif/generated/fresh_points.tsv. Every input is exact in float32, so one oracle
+value serves both types. With `--upstream-src PATH` the upstream package of PROVENANCE.md is
+imported from PATH (route X); without it the column x holds `-`. Never imports the crate.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import math
+import random
+import struct
+import sys
+import types
+from pathlib import Path
+
+import mpmath
+
+ROOT = Path(__file__).resolve().parents[2]
+ORACLE = ROOT / "tools" / "oracle"
+FIX = ROOT / "tests" / "fixtures"
+OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+EDGE = 2.0**-30
+
+
+def load(name: str, stub: bool = False) -> types.ModuleType:
+    """Load a module of tools/oracle/; `stub` puts a placeholder for the missing upstream."""
+    if stub and "fluids" not in sys.modules:
+        fake = types.ModuleType("fluids")
+        fake.__version__ = "none"
+        fake.fittings = types.ModuleType("fluids.fittings")
+        sys.modules["fluids"] = fake
+        sys.modules["fluids.fittings"] = fake.fittings
+    spec = importlib.util.spec_from_file_location(name, ORACLE / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def f32(v: float) -> float:
+    """Round to float32 and return the exact value as a Python float."""
+    return struct.unpack("f", struct.pack("f", v))[0]
+
+
+def logu(r: random.Random, lo: float, hi: float) -> float:
+    return math.exp(r.uniform(math.log(lo), math.log(hi)))
+
+
+def draws(r: random.Random) -> dict[str, list[tuple[float, ...]]]:
+    """Candidate inputs per function: main range, near range ends, each side of a switch."""
+    u = r.uniform
+    one = 1.0 - EDGE
+    betas = [u(0.15, 0.9) for _ in range(3)] + [0.05, one]
+    out: dict[str, list[tuple[float, ...]]] = {}
+    out["cv_to_kv"] = out["kv_to_cv"] = [(logu(r, 1e-3, 1e4),) for _ in range(5)]
+    for n in ("k_to_kv", "kv_to_k", "k_to_cv", "cv_to_k"):
+        out[n] = [(logu(r, 1e-2, 1e3), logu(r, 0.01, 1.0)) for _ in range(5)]
+    out["change_k_basis"] = [(logu(r, 0.01, 10), logu(r, 0.02, 1), logu(r, 0.02, 1)) for _ in range(5)]
+    out["pressure_drop"] = [(logu(r, 0.01, 50), logu(r, 1, 1500), s * logu(r, 0.01, 50)) for s in (1, -1, 1, -1, 1)]
+    out["k_from_pressure_drop"] = [(logu(r, 1, 1e5), logu(r, 1, 1500), s * logu(r, 0.1, 50)) for s in (1, -1, 1, 1)]
+    out["expansion_sudden"] = [(b, 1.0) for b in betas + [1e-3]]
+    out["entrance_rounded"] = [(1.0, x) for x in (0.003, 0.037, 0.13, 0.6, 1.0 - EDGE, 1.0 + EDGE)]
+    out["entrance_angled"] = [(a,) for a in (0.5, 7.3, 33.3, 71.0, 90.0 - 2.0**-20, 90.0)]
+    out["entrance_beveled"] = [(1.0, x, a) for x, a in ((0.03, 5.0), (0.3, 27.0), (0.7, 66.0), (1.4, 89.0), (0.0, 45.0), (0.07, 90.0))]
+    out["entrance_distance"] = [(1.0, t) for t in (0.004, 0.015, 0.0499, 0.0501, 0.3, 2.0)]
+    out["contraction_sudden"] = [(1.0, b) for b in betas + [1e-3]]
+    out["contraction_rounded"] = [(1.0, b, b * x) for b, x in ((0.3, 0.02), (0.6, 0.5), (0.8, 1.0 - EDGE), (0.9, 1.0), (one, 0.4))]
+    out["contraction_conical"] = [(1.0, b, a, fd) for b, a, fd in ((0.25, 5.0, 0.0), (0.6, 45.0, 0.02), (0.75, 100.0, 0.01), (0.4, 180.0, 0.0), (one, 3.0, 0.0))]
+    out["contraction_beveled"] = [(1.0, b, l * b, a) for b, l, a in ((0.3, 0.03, 20.0), (0.6, 0.0, 75.0), (0.85, 0.1, 150.0), (0.5, 0.02, 179.0))]
+    out["diffuser_conical"] = [(b, 1.0, a, 0.015) for b, a in ((0.35, 3.0), (0.6, 19.0), (0.6, 19.9999), (0.6, 20.0001), (0.6, 21.0), (0.8, 90.0), (0.5, 179.0))]
+    out["diffuser_curved"] = [(b, 1.0, b * t) for b, t in ((0.4, 0.2), (0.7, 0.9), (0.85, 1.9), (one, 0.5))]
+    out["diffuser_pipe_reducer"] = [(b, 1.0, l, f1, f2) for b, l, f1, f2 in ((0.4, 0.3, 0.02, 0.015), (0.7, 1.5, 0.01, 0.01), (0.9, 0.05, 0.03, 0.0))]
+    out["bend_rounded"] = [(1.0, rc, a, fd) for rc, a, fd in ((0.7, 20.0, 0.02), (1.3, 50.0, 0.0), (3.0, 100.0, 0.015), (7.0, 170.0, 0.03), (0.5, 180.0, 0.01))]
+    out["bend_miter"] = [(a,) for a in (3.0, 17.0, 40.0, 73.0, 130.0, 179.0)]
+    out["entrance_beveled_orifice"] = [(1.0, b, l * b, a) for b, l, a in ((0.4, 0.04, 20.0), (0.7, 0.3, 50.0), (0.9, 0.1, 80.0), (0.6, 0.0, 30.0))]
+    for t in (0, 1, 2):
+        out.setdefault("orifice_coefficient", []).extend((1.0, b, re, float(t)) for b, re in ((0.23, 7.3e3), (0.47, 8.1e4), (0.66, 2.2e6), (0.74, 9.7e6)))
+    out["orifice_expansibility"] = [(1.0, b, 1e5, 1e5 * t, k) for b, t, k in ((0.3, 0.8, 1.4), (0.6, 0.93, 1.3), (0.7, 0.67, 1.67), (0.5, 1.0, 1.4))]
+    out["orifice_pressure_loss"] = [(1.0, b, c, dp) for b, c, dp in ((0.3, 0.6, 1e4), (0.5, 0.61, 3.3e4), (0.7, 0.62, 5e3))]
+    out["orifice_loss_coefficient"] = [(1.0, b, c) for b, c in ((0.3, 0.6), (0.5, 0.61), (0.7, 0.62), (one, 1.0))]
+    out["orifice_quarter_circle_coefficient"] = [(1.0, b) for b in (0.12, 0.33, 0.51, 0.77)]
+    out["orifice_coefficient_from_loss"] = [(1.0, b, k) for b, k in ((0.3, 0.7), (0.55, 12.0), (0.8, 3.1), (0.4, 4e5))]
+    out["isa_1932_nozzle_coefficient"] = [(1.0, b, re) for b, re in ((0.31, 3e4), (0.5, 4.4e5), (0.67, 5e6), (0.79, 9.5e6))]
+    out["long_radius_nozzle_coefficient"] = [(1.0, b, re) for b, re in ((0.21, 1.2e4), (0.4, 2.2e5), (0.6, 3.3e6), (0.79, 9e6))]
+    out["venturi_nozzle_coefficient"] = [(1.0, b) for b in (0.3, 0.5, 0.65, 0.78)]
+    out["nozzle_expansibility"] = [(1.0, b, 2e5, 2e5 * t, k) for b, t, k in ((0.3, 0.9, 1.4), (0.5, 0.7, 1.3), (0.7, 0.95, 1.67), (0.4, 1.0, 1.4))]
+    flows = {0: (0.31, 3.3e4, 998.0, 1.1e-3), 1: (0.52, 2.2e3, 1.2, 1.8e-5), 2: (0.63, 9e4, 850.0, 4e-3),
+             3: (0.44, 7e3, 998.0, 1e-3), 4: (0.58, 1.4e4, 60.0, 1.2e-5), 5: (0.67, 2.5e4, 1000.0, 1e-3)}
+    out["mass_flow"] = [(float(m), 0.2 + 0.1 * m, (0.2 + 0.1 * m) * b, dp, rho, mu, 1.0) for m, (b, dp, rho, mu) in flows.items()]
+    out["differential_pressure"] = [(float(m), 0.2 + 0.1 * m, (0.2 + 0.1 * m) * b, 0.2 + 0.3 * m, rho, mu, 1.0) for m, (b, dp, rho, mu) in flows.items()]
+    return out
+
+
+def fixture_keys() -> dict[str, set[tuple[float, ...]]]:
+    """Inputs of tests/fixtures/ per function, rounded to float32 (and so to both types)."""
+    keys: dict[str, set[tuple[float, ...]]] = {}
+    for name in ("values.tsv", "values_f32.tsv"):
+        for line in (FIX / name).read_text().splitlines():
+            if line.startswith("#") or line.startswith("function"):
+                continue
+            f = line.split("\t")
+            args = tuple(f32(float(v)) for v in f[1:8] if v != "-")
+            keys.setdefault(f[0], set()).add(args)
+    return keys
+
+
+def extras(name: str, a: tuple[float, ...], mods: dict[str, types.ModuleType]) -> mpmath.mpf | None:
+    """Oracle of the six functions beyond the scope table, from their generator modules."""
+    mp = mpmath.mp
+    if name == "contraction_beveled":
+        return mods["cb"].oracle(a)
+    if name in ("diffuser_curved", "diffuser_pipe_reducer"):
+        with mp.workdps(60):
+            return mods["dm"].formula(name, [mpmath.mpf(v) for v in a] + [0.0] * (5 - len(a)), mpmath.mpf, mpmath.sqrt)
+    if name in ("orifice_quarter_circle_coefficient", "orifice_coefficient_from_loss"):
+        with mp.workdps(60):
+            return mods["om"].formula(name, [mpmath.mpf(v) for v in a] + [mpmath.mpf(0)] * (3 - len(a)), mpmath.mpf, mpmath.sqrt)
+    if name == "entrance_beveled_orifice":
+        # No importable oracle: the formula of gen_entrance_orifice.rows, at 60 digits.
+        with mp.workdps(60):
+            d, do, length, theta = map(mpmath.mpf, a)
+            beta, t, g = do / d, length / do, theta / 90
+            cb = (1 - g) * g ** (1 / (1 + t))
+            lam = 1 + mpmath.mpf("0.622") * (1 - cb * t ** ((1 - t ** mpmath.mpf("0.25")) / 2))
+            return mpmath.mpf("0.0696") * (1 - cb * t) * lam**2 + (lam - beta**2) ** 2
+    return None
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--date", default="2026-12-06")
+    ap.add_argument("--upstream-src", default=None)
+    opt = ap.parse_args()
+    upstream = "none"
+    ff = None
+    if opt.upstream_src:
+        sys.path.insert(0, opt.upstream_src)
+        import fluids  # noqa: F401
+        import fluids.fittings as ff
+
+        upstream = fluids.__version__
+    mpmath.mp.dps = 60
+    F = load("formulas")
+    mods = {"cb": load("gen_contraction_beveled", True), "dm": load("gen_diffuser_more", True),
+            "om": load("gen_orifice_more", True)}
+    known = fixture_keys()
+    r = random.Random(20261206)
+    lines = []
+    for name, cands in draws(r).items():
+        kept = 0
+        for a in cands:
+            a = tuple(f32(v) for v in a)
+            if a in known.get(name, set()):
+                continue
+            o = extras(name, a, mods)
+            if o is None:
+                if F.check(name, a) is not None:
+                    continue
+                o = F.route_o(name, a)
+            x = "-"
+            if ff is not None and hasattr(ff, name):
+                x = repr(float(getattr(ff, name)(*a)))
+            cols = [repr(v) for v in a] + ["-"] * (7 - len(a))
+            lines.append("\t".join([name, *cols, mpmath.nstr(o, 17, min_fixed=-30, max_fixed=30), x]))
+            kept += 1
+        if kept < 3:
+            sys.exit(f"{name}: only {kept} fresh points")
+    head = (f"# generator: tools/sverif/fresh_points.py {opt.date} mpmath {mpmath.__version__} upstream {upstream}\n"
+            "# inputs are exact in float32 and float64; o has 17 significant digits; x is the upstream value or -\n"
+            "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\to\tx\n")
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(head + "\n".join(lines) + "\n", encoding="utf-8")
+    print(f"{len(lines)} rows")
+
+
+if __name__ == "__main__":
+    main()
