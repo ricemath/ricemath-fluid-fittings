@@ -463,6 +463,9 @@ pub extern "C" fn rm_fluidfittings_version() -> *const c_char {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(not(feature = "std"))]
+    extern crate std;
+
     use super::*;
     use core::ffi::CStr;
     use ricemath_fluid_fittings as core_crate;
@@ -505,6 +508,17 @@ mod tests {
         let mut single = [0];
         copy_text(&mut single, "abc");
         assert_eq!(single, [0]);
+    }
+
+    #[test]
+    fn given_utf8_at_buffer_bound_when_copied_then_only_complete_characters_fit() {
+        // These sizes exercise a split character and an exact fit before the nul.
+        for (input, expected) in [("a\u{1f980}", "a"), ("€", "€"), ("€z", "€")] {
+            let mut dst = [0; 4];
+            copy_text(&mut dst, input);
+            assert_eq!(text(&dst), expected);
+            assert_eq!(dst.last(), Some(&0));
+        }
     }
 
     macro_rules! both {
@@ -1171,5 +1185,131 @@ mod tests {
                 });
             }
         });
+    }
+}
+
+#[cfg(test)]
+mod mutants_13_call {
+    use super::{call, copy_text};
+    use ricemath_fluid_fittings::Error;
+
+    #[test]
+    fn given_short_zeroed_buffers_when_text_is_copied_then_utf8_and_nul_fit() {
+        // Given zeroed destination storage, when text reaches or exceeds its
+        // capacity, then only complete UTF-8 characters precede the final nul.
+        let mut empty = [];
+        copy_text(&mut empty, "abc");
+        let mut one = [0; 1];
+        copy_text(&mut one, "abc");
+        assert_eq!(one, [0]);
+        let mut exact = [0; 4];
+        copy_text(&mut exact, "abc");
+        assert_eq!(exact.map(|c| c.to_ne_bytes()[0]), *b"abc\0");
+        let mut short = [0; 4];
+        copy_text(&mut short, "abcde");
+        assert_eq!(short.map(|c| c.to_ne_bytes()[0]), *b"abc\0");
+        let mut unicode = [0; 3];
+        copy_text(&mut unicode, "aé");
+        assert_eq!(unicode.map(|c| c.to_ne_bytes()[0]), *b"a\0\0");
+    }
+
+    #[test]
+    fn given_closure_when_called_then_it_runs_once_and_preserves_its_result() {
+        // Given a closure with an observable effect, when call runs in either
+        // feature mode, then it executes once and forwards the nested result.
+        let mut calls = 0;
+        let result = call(|| {
+            calls += 1;
+            Ok(7_u32)
+        });
+        assert_eq!(calls, 1);
+        assert_eq!(result, Ok(Ok(7)));
+
+        let error = Error::InvalidInput {
+            name: "cv",
+            reason: "test error",
+        };
+        let result = call::<u32>(|| {
+            calls += 1;
+            Err(error)
+        });
+        assert_eq!(calls, 2);
+        assert_eq!(result, Ok(Err(error)));
+    }
+}
+
+#[cfg(test)]
+mod mutants_14_call {
+    use super::{Error, call, copy_text};
+    use core::{cell::Cell, ffi::c_char};
+
+    #[test]
+    fn given_closure_when_called_then_runs_once_and_forwards_nondefault_value() {
+        // Given a non-Default result, when call runs, then it executes the
+        // closure exactly once and forwards its result without a Default bound.
+        struct Value(u32);
+        let count = Cell::new(0);
+        let result = call(|| {
+            count.set(count.get() + 1);
+            Ok(Value(17))
+        });
+        assert_eq!(count.get(), 1);
+        assert_eq!(result.unwrap().ok().unwrap().0, 17);
+
+        // Given a core error, when call runs, then it preserves that error.
+        let error = Error::InvalidInput {
+            name: "d1",
+            reason: "test error",
+        };
+        assert_eq!(call::<Value>(|| Err(error)).unwrap().err(), Some(error));
+    }
+
+    #[test]
+    fn given_short_buffers_when_text_copied_then_utf8_and_final_nul_survive() {
+        // Given zeroed detail buffers, when text is truncated, then copying
+        // retains whole UTF-8 characters and reserves the last byte for nul.
+        for (length, expected) in [(0, ""), (1, ""), (2, ""), (3, "é"), (4, "éx")] {
+            let mut storage = [0; 4];
+            let dst: &mut [c_char] = storage.get_mut(..length).unwrap();
+            copy_text(dst, "éx");
+            let bytes = storage.map(|c| c.to_ne_bytes()[0]);
+            let bytes = bytes.get(..length).unwrap();
+            assert_eq!(bytes.get(..expected.len()), Some(expected.as_bytes()));
+            assert!(bytes.iter().skip(expected.len()).all(|b| *b == 0));
+            if length > 0 {
+                assert_eq!(bytes.last(), Some(&0));
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod mutants_15_call {
+    use super::{Error, call};
+    use core::cell::Cell;
+
+    #[test]
+    fn given_effectful_closure_when_called_then_result_and_effect_are_preserved() {
+        // Given an observable closure, when call runs with either feature mode,
+        // then it invokes the closure once and preserves a non-default result.
+        let calls = Cell::new(0);
+        let result = call(|| {
+            calls.set(calls.get() + 1);
+            Ok(23_u32)
+        });
+        assert_eq!(calls.get(), 1);
+        assert_eq!(result, Ok(Ok(23)));
+
+        // Given an error closure, when call runs, then the error also survives.
+        let error = Error::InvalidInput {
+            name: "cv",
+            reason: "test error",
+        };
+        let result = call::<u32>(|| {
+            calls.set(calls.get() + 1);
+            Err(error)
+        });
+        assert_eq!(calls.get(), 2);
+        assert_eq!(result, Ok(Err(error)));
     }
 }

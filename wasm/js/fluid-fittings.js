@@ -107,6 +107,7 @@ function text(memory, address, max) {
  */
 function precision(ex, callExport, functionNames) {
   const memory = ex.memory;
+  /** @param {number} status */
   const fail = (status) => {
     const d = ex.rm_fluidfittings_wasm_error_ptr();
     const view = new DataView(memory.buffer);
@@ -114,6 +115,10 @@ function precision(ex, callExport, functionNames) {
     const kind = text(memory, ex.rm_fluidfittings_wasm_status_name(status), 64);
     return new FluidFittingsError(code, kind, text(memory, d + 48, 32), text(memory, d + 80, 128));
   };
+  /**
+   * @param {string} name
+   * @param {ArrayLike<number>} args
+   */
   const call = (name, args) => {
     const number = functionNames.indexOf(name);
     if (number < 0) {
@@ -130,8 +135,13 @@ function precision(ex, callExport, functionNames) {
     const values = new Float64Array(memory.buffer, ex.rm_fluidfittings_wasm_result_ptr(), n);
     return n === 1 ? values[0] : Object.freeze(Array.from(values));
   };
+  /**
+   * @type {{call: typeof call} & Record<string,
+   *   ((...args: number[]) => number | readonly number[]) | typeof call>}
+   */
   const object = { call };
   for (const [member, name] of TABLE) {
+    /** @param {...number} args */
     object[member] = (...args) => call(name, args);
   }
   return Object.freeze(object);
@@ -146,9 +156,17 @@ export async function load(source) {
   if (source instanceof WebAssembly.Module) {
     instance = await WebAssembly.instantiate(source, {});
   } else {
-    instance = (await WebAssembly.instantiate(source, {})).instance;
+    instance = (await WebAssembly.instantiate(/** @type {BufferSource} */ (source), {})).instance;
   }
-  const ex = instance.exports;
+  /**
+   * @typedef {WebAssembly.Exports & {
+   *   memory: WebAssembly.Memory,
+   *   rm_fluidfittings_wasm_function_count: () => number,
+   *   rm_fluidfittings_wasm_function_name: (index: number) => number,
+   *   rm_fluidfittings_wasm_version: () => number
+   * }} ModuleExports
+   */
+  const ex = /** @type {ModuleExports} */ (instance.exports);
   const memory = ex.memory;
   const functionNames = [];
   const count = ex.rm_fluidfittings_wasm_function_count();
