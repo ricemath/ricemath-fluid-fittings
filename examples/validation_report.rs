@@ -6,7 +6,7 @@
 //! before f32. `worst` is the largest route O error in units of `eps * scale`. The replay
 //! panics on a failed row, so a written report means that every row passed.
 
-use std::{collections::HashMap, env, fs, io};
+use std::{collections::HashMap, env, fs, io, path::PathBuf};
 
 use ricemath_fluid_fittings::{
     Error, Float, Meter, Taps, bend_miter, bend_rounded, change_k_basis, contraction_conical,
@@ -30,16 +30,16 @@ fn line(name: &str, kind: &str, report: &Report) -> String {
 
 /// Replays one function in f64 and then in f32, with the closure of its test file.
 macro_rules! entry {
-    ($out:ident, $name:literal, $n:literal, $f:expr) => {
+    ($out:ident, $name:literal, $n:literal, |$a:ident| $body:expr) => {
         $out.push(line(
             $name,
             "f64",
-            &replay::<f64, $n, _>($name, |a| Ok(($f)(a)))?,
+            &replay::<f64, $n, _>($name, |$a: [f64; $n]| $body)?,
         ));
         $out.push(line(
             $name,
             "f32",
-            &replay::<f32, $n, _>($name, |a| Ok(($f)(a)))?,
+            &replay::<f32, $n, _>($name, |$a: [f32; $n]| $body)?,
         ));
     };
 }
@@ -70,7 +70,7 @@ fn fittings(out: &mut Vec<String>) -> io::Result<()> {
     entry!(out, "diffuser_conical", 4, |a| diffuser_conical(
         a[0], a[1], a[2], a[3]
     ));
-    entry!(out, "entrance_sharp", 0, |_| Ok(entrance_sharp()));
+    entry!(out, "entrance_sharp", 0, |_a| Ok(entrance_sharp()));
     entry!(out, "entrance_rounded", 2, |a| entrance_rounded(a[0], a[1]));
     entry!(out, "entrance_angled", 1, |a| entrance_angled(a[0]));
     entry!(out, "entrance_beveled", 3, |a| entrance_beveled(
@@ -79,7 +79,7 @@ fn fittings(out: &mut Vec<String>) -> io::Result<()> {
     entry!(out, "entrance_distance", 2, |a| entrance_distance(
         a[0], a[1]
     ));
-    entry!(out, "exit_normal", 0, |_| Ok(exit_normal()));
+    entry!(out, "exit_normal", 0, |_a| Ok(exit_normal()));
     entry!(out, "expansion_sudden", 2, |a| expansion_sudden(a[0], a[1]));
     Ok(())
 }
@@ -304,7 +304,7 @@ fn error_matches(want: &str, got: Result<f64, Error>) -> bool {
 /// - Route P, column `mono` (`up` or `down`): over the rows of one `group` in the order of
 ///   the file, no step against the direction larger than `2 * k * eps * scale` (the larger
 ///   bound of the two rows).
-fn replay<T: Float, const N: usize, F: Fn([T; N]) -> io::Result<Result<T, Error>>>(
+fn replay<T: Float, const N: usize, F: Fn([T; N]) -> Result<T, Error>>(
     function: &str,
     f: F,
 ) -> io::Result<Report> {
@@ -320,7 +320,7 @@ fn replay<T: Float, const N: usize, F: Fn([T; N]) -> io::Result<Result<T, Error>
         let args = a
             .try_into()
             .map_err(|_: Vec<T>| invalid(format!("{at}: expected {N} arguments")))?;
-        let got = f(args)?.map(Float::to_f64);
+        let got = f(args).map(Float::to_f64);
         if let Some(want) = &r.error {
             report.error_rows += 1;
             if !error_matches(want, got) {
