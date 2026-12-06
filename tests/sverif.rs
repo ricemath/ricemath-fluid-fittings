@@ -39,20 +39,20 @@ fn fresh() -> Vec<Fresh> {
 fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     let c = |i: usize| common::meter(a[i].to_f64());
     match name {
-        "cv_to_kv" => valve::cv_to_kv(a[0]),
-        "kv_to_cv" => valve::kv_to_cv(a[0]),
-        "k_to_kv" => valve::k_to_kv(a[0], a[1]),
-        "kv_to_k" => valve::kv_to_k(a[0], a[1]),
-        "k_to_cv" => valve::k_to_cv(a[0], a[1]),
-        "cv_to_k" => valve::cv_to_k(a[0], a[1]),
+        "cv_to_kv" => cv_to_kv(a[0]),
+        "kv_to_cv" => kv_to_cv(a[0]),
+        "k_to_kv" => k_to_kv(a[0], a[1]),
+        "kv_to_k" => kv_to_k(a[0], a[1]),
+        "k_to_cv" => k_to_cv(a[0], a[1]),
+        "cv_to_k" => cv_to_k(a[0], a[1]),
         "change_k_basis" => change_k_basis(a[0], a[1], a[2]),
         "pressure_drop" => pressure_drop(a[0], a[1], a[2]),
         "k_from_pressure_drop" => k_from_pressure_drop(a[0], a[1], a[2]),
         "expansion_sudden" => expansion_sudden(a[0], a[1]),
-        "entrance_rounded" => entrance::entrance_rounded(a[0], a[1]),
-        "entrance_angled" => entrance::entrance_angled(a[0]),
-        "entrance_beveled" => entrance::entrance_beveled(a[0], a[1], a[2]),
-        "entrance_distance" => entrance::entrance_distance(a[0], a[1]),
+        "entrance_rounded" => entrance_rounded(a[0], a[1]),
+        "entrance_angled" => entrance_angled(a[0]),
+        "entrance_beveled" => entrance_beveled(a[0], a[1], a[2]),
+        "entrance_distance" => entrance_distance(a[0], a[1]),
         "entrance_beveled_orifice" => entrance_beveled_orifice(a[0], a[1], a[2], a[3]),
         "contraction_sudden" => contraction_sudden(a[0], a[1]),
         "contraction_rounded" => contraction_rounded(a[0], a[1], a[2]),
@@ -239,7 +239,7 @@ fn d2_5_d4_3_exact_special_values() {
 
 #[test]
 fn d3_3_d3_4_d3_10_ordering_limits() {
-    let name = |r: Result<f64, Error>| match r {
+    let name = |r: Result<f64, Error>| match { eprintln!("{r:?}"); r } {
         Err(Error::InvalidInput { name, .. }) => name,
         other => panic!("expected InvalidInput, got {other:?}"),
     };
@@ -300,5 +300,5 @@ fn d4_round_trips() {
 
 #[test]
 fn replay_helper_is_used() {
-    common::replay::<f64, _>("cv_to_kv", |a| valve::cv_to_kv(a[0]));
+    common::replay::<f64, _>("cv_to_kv", |a| cv_to_kv(a[0])).counts();
 }
