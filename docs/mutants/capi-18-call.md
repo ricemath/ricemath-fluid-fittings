@@ -15,7 +15,7 @@ core crate for ordinary, smallest-normal, zero, negative, nonfinite and
 overflowing inputs. It checks output bits, unchanged output on error, exact
 status codes and kinds, all detail fields and set bits, null output precedence,
 and null detail. Separate tests check every kind name and exact-capacity and
-UTF-8 truncation of detail text. These tests run with either feature mode and
+UTF-8 truncation of detail text. The integration tests run with default features and
 do not claim to kill code excluded by the supplied default-feature command.
 Existing private tests also check closure invocation and non-Default results.
 
@@ -29,3 +29,9 @@ production change is made for this timeout.
 
 Validation uses `nice -n 10`, two mutation workers and two Cargo build jobs to
 obey the repository CPU limit, replacing the packet's four-worker setting.
+
+The four new integration tests passed in 0.00 seconds total. A direct host
+integration run with `--no-default-features` cannot build the configured
+staticlib/cdylib without a panic handler; no configuration was changed to
+bypass this. The focused no_std mutation command uses `-C=--lib` to test the
+library harness: its baseline passed and the replacement was unviable.
