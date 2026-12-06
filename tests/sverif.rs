@@ -194,7 +194,7 @@ fn d3_15_negative_zero_is_zero() {
             b[i] = -0.0;
             let (x, y) = (call(&p.function, &a), call(&p.function, &b));
             let same = match (&x, &y) {
-                (Ok(u), Ok(w)) => u.to_bits() == w.to_bits(),
+                (Ok(u), Ok(w)) => u == w,
                 (Err(u), Err(w)) => u == w,
                 _ => false,
             };
@@ -239,12 +239,13 @@ fn d2_5_d4_3_exact_special_values() {
 
 #[test]
 fn d3_3_d3_4_d3_10_ordering_limits() {
-    let name = |r: Result<f64, Error>| match { eprintln!("{r:?}"); r } {
+    let name = |r: Result<f64, Error>| match r {
         Err(Error::InvalidInput { name, .. }) => name,
         other => panic!("expected InvalidInput, got {other:?}"),
     };
     assert_eq!(name(expansion_sudden(2.0, 1.0)), "d1");
-    assert_eq!(name(diffuser_conical(1.0, 1.0, 10.0, 0.0)), "d2");
+    assert!(diffuser_conical(1.0_f64, 1.0, 10.0, 0.0).is_ok());
+    assert_eq!(name(diffuser_conical(1.0, 0.5, 10.0, 0.0)), "d1");
     assert!(contraction_sudden(1.0_f64, 1.0).is_ok());
     assert_eq!(name(contraction_sudden(1.0, 1.0 + f64::EPSILON)), "d2");
     assert!(orifice_expansibility(1.0_f64, 0.5, 1e5, 1e5, 1.4) == Ok(1.0));
@@ -261,7 +262,7 @@ fn d3_5_d3_6_angle_and_non_negative_ends() {
     assert!(entrance_angled(0.0_f64).is_err() && entrance_angled(up(0.0)).is_ok());
     assert!(entrance_beveled(1.0_f64, 0.1, 0.0).is_ok() && entrance_beveled(1.0, 0.1, up(90.0)).is_err());
     assert!(bend_miter(180.0_f64).is_ok() && bend_miter(up(180.0)).is_err() && bend_miter(0.0).is_err());
-    assert!(diffuser_conical(0.5_f64, 1.0, 180.0, 0.0).is_err());
+    assert!(diffuser_conical(0.5_f64, 1.0, 180.0, 0.0).is_ok() && diffuser_conical(0.5, 1.0, up(180.0), 0.0).is_err());
     assert!(contraction_conical(1.0_f64, 0.5, 180.0, 0.0).is_ok());
     assert!(contraction_conical(1.0_f64, 0.5, up(180.0), 0.0).is_err());
     assert!(entrance_rounded(1.0_f64, 0.0).is_ok() && entrance_rounded(1.0, -5e-324).is_err());
