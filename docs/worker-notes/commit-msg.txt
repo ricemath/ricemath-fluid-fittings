@@ -1,5 +1,0 @@
-FFIT-SVERIF-FIX-2: check the statements skipped in SVERIF 2
-
-Tests for D3.2, D3.7, D3.14, D3.16 and D4.5 to D4.18 in tests/sverif.rs; report.md rows now yes or no with evidence; new finding F3.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
