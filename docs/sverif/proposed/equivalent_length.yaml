@@ -1,0 +1,24 @@
+# Draft spec (proposed, not implemented); not checked by tools/check_specs.py.
+name: equivalent_length
+module: basis
+status: proposed
+row: proposed
+functions: [equivalent_length]
+signatures: |
+  pub fn equivalent_length<T: Float>(k: T, d: T, fd: T) -> Result<T, Error>
+summary: "the length of straight pipe with the same loss as a fitting (the L/D form)"
+fixture: none yet; generate with a new tools/oracle script when a row accepts this draft
+formula: "L = K d / fd"
+range_note: "k >= 0; d, fd finite and > 0; NoValue when the result is not finite"
+citations:
+  - source: "The Darcy-Weisbach definition of the friction loss; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the formula; fixture rows and the f32 twin; error rows"
+    test: tests/basis.rs
+  - route: P
+    what: "pipe loss fd L / d at L equals k"
+    test: tests/basis.rs
+types: [f32, f64]
