@@ -20,7 +20,7 @@ function block(language: string, from: number): string {
 }
 
 function exampleOutput(): string {
-  const module = process.env["RICEMATH_FLUID_FITTINGS_WASM"];
+  const module = process.env.RICEMATH_FLUID_FITTINGS_WASM;
   assert.ok(module, "RICEMATH_FLUID_FITTINGS_WASM is not set");
   const result = spawnSync(
     "node",
