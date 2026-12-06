@@ -57,4 +57,13 @@ cargo test --offline --locked -j 2 -p ricemath-fluid-fittings-capi \
   --no-default-features --lib
 ```
 
-The repeated full sweep and project gate are running.
+The repeated full sweep tested the same 49 mutants in six minutes and returned
+the same totals and exit status: 42 caught, 5 unviable, 1 MISSED and 1 TIMEOUT.
+No additional MISSED mutant was reported.
+
+The project gate is running with writable cache/runtime directories:
+
+```sh
+XDG_CACHE_HOME="$PWD/target/cache" XDG_RUNTIME_DIR="$PWD/target/runtime" \
+  nice -n 10 tools/gate.sh
+```
