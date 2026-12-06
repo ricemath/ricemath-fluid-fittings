@@ -22,7 +22,7 @@ function copyExcel(): string {
   return dir;
 }
 
-test("functions.json matches the JSDoc and holds 38 functions", () => {
+await test("functions.json matches the JSDoc and holds 38 functions", () => {
   assert.equal(run("functions-json", "--check").status, 0);
   const json = JSON.parse(readFileSync(path.join(excel, "generated/functions.json"), "utf8")) as {
     functions: unknown[];
@@ -30,7 +30,7 @@ test("functions.json matches the JSDoc and holds 38 functions", () => {
   assert.equal(json.functions.length, 38);
 });
 
-test("one changed @param makes --check fail and name the function", () => {
+await test("one changed @param makes --check fail and name the function", () => {
   const dir = copyExcel();
   const file = path.join(dir, "src/functions.ts");
   const text = readFileSync(file, "utf8").replace(
@@ -43,7 +43,7 @@ test("one changed @param makes --check fail and name the function", () => {
   assert.match(result.stderr, /CHANGE_K_BASIS/);
 });
 
-test("a @param without text fails and names the function", () => {
+await test("a @param without text fails and names the function", () => {
   const dir = copyExcel();
   const file = path.join(dir, "src/functions.ts");
   writeFileSync(
@@ -55,7 +55,7 @@ test("a @param without text fails and names the function", () => {
   assert.match(result.stderr, /CHANGE_K_BASIS/);
 });
 
-test("the manifest passes; a wrong namespace or a missing resource fails", () => {
+await test("the manifest passes; a wrong namespace or a missing resource fails", () => {
   assert.equal(run("check-manifest").status, 0);
   const dir = copyExcel();
   const file = path.join(dir, "manifest.xml");
@@ -66,11 +66,11 @@ test("the manifest passes; a wrong namespace or a missing resource fails", () =>
   assert.match(run("check-manifest", file, "--root", dir).stderr, /missing\.js/);
 });
 
-test("the map of register.ts holds every id of functions.json and no other", () => {
+await test("the map of register.ts holds every id of functions.json and no other", () => {
   const json = JSON.parse(readFileSync(path.join(excel, "generated/functions.json"), "utf8")) as {
     functions: { id: string }[];
   };
   const source = readFileSync(path.join(excel, "src/register.ts"), "utf8");
-  const mapped = [...source.matchAll(/^ {2}\["([A-Z0-9_]+)", fn\./gm)].map((m) => m[1]);
+  const mapped = [...source.matchAll(/\["([A-Z0-9_]+)",\s*fn\./g)].map((m) => m[1]);
   assert.deepEqual([...mapped].sort(), json.functions.map((f) => f.id).sort());
 });
