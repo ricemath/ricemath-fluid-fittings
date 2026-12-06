@@ -50,3 +50,7 @@ The baseline compiled successfully. All 79 existing no_std library unit tests
 also passed with `cargo test --offline --locked -j 2
 -p ricemath-fluid-fittings-capi --no-default-features --lib`.
 The three new integration tests passed in 0.00 seconds total.
+
+The repeated full sweep tested the same 49 mutants in two minutes and returned
+the same totals and exit status: 42 caught, 5 unviable, 1 MISSED and 1 TIMEOUT.
+No additional MISSED mutant was reported. Workspace tests passed in the gate.
