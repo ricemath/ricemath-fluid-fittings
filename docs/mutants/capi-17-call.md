@@ -30,3 +30,23 @@ No production change was made. Existing private tests cover zero and short
 buffers, exact capacity, truncation and the final nul.
 
 Validation uses two mutation workers to obey the repository CPU limit.
+
+The first full sweep with cargo-mutants 27.1.0 tested 49 mutants in 81 seconds:
+42 caught, 5 unviable, 1 MISSED and 1 TIMEOUT (exit status 3). Its only MISSED
+and TIMEOUT entries are the two table entries above.
+
+```sh
+CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 cargo mutants \
+  -p ricemath-fluid-fittings-capi -f capi/src/lib.rs \
+  --no-shuffle -j 2 -o target/mutants-capi-17
+CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 cargo mutants \
+  -p ricemath-fluid-fittings-capi -f capi/src/lib.rs -F ':64:' \
+  --no-default-features --no-shuffle -j 2 -C=--lib \
+  -o target/mutants-capi-17-nostd -- mutants_17_call
+```
+
+The focused no_std sweep classified the supplied replacement as unviable.
+The baseline compiled successfully. All 79 existing no_std library unit tests
+also passed with `cargo test --offline --locked -j 2
+-p ricemath-fluid-fittings-capi --no-default-features --lib`.
+The three new integration tests passed in 0.00 seconds total.
