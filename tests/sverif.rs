@@ -434,7 +434,7 @@ fn d3_7_contraction_rounded_ratio_range_and_continuity() {
     assert!(is_input_error(&contraction_rounded(
         1.0_f64,
         0.5,
-        0.5 * (1.0 + f64::EPSILON)
+        0.5 + 0.5 * f64::EPSILON
     )));
     assert!(is_input_error(&contraction_rounded(1.0_f64, 0.5, -5e-324)));
     let below = contraction_rounded(1.0_f64, 0.5, 0.5 * (1.0 - 2f64.powi(-30))).unwrap();
@@ -448,7 +448,7 @@ fn d3_7_contraction_rounded_ratio_range_and_continuity() {
 /// The relative difference of the f32 and the f64 result is within the f32 tolerance.
 fn same_in_both(name: &str, a: &[f64]) {
     let k = tolerances::<f32>()[name];
-    let a32: Vec<f32> = a.iter().map(|&v| v as f32).collect();
+    let a32: Vec<f32> = a.iter().map(|&v| f32::from_f64(v)).collect();
     let a64: Vec<f64> = a32.iter().map(|&v| f64::from(v)).collect();
     let wide = call::<f64>(name, &a64).unwrap();
     let narrow = f64::from(call::<f32>(name, &a32).unwrap());
@@ -564,7 +564,10 @@ fn d4_8_entrances() {
     ));
     // The doc says rc = 0 gives 0.5700 to four digits, not exactly 0.57.
     let k0 = entrance_rounded(1.0_f64, 0.0).unwrap();
-    assert!((k0 - 0.57).abs() < 1e-4 && k0 != 0.57, "{k0}");
+    assert!(
+        (k0 - 0.57).abs() < 1e-4 && k0.to_bits() != 0.57_f64.to_bits(),
+        "{k0}"
+    );
     assert!(falling(
         |l| entrance_beveled(1.0, l, 30.0).unwrap(),
         &[0.0, 0.05, 0.1, 0.3, 0.5]
