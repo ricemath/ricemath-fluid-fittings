@@ -10,3 +10,4 @@ The gate stopped at staticcheck because its default cache is read-only in this s
 Review against the original base confirms only the two assigned Go test files and this required notes file changed; public interfaces, production formulas, fixtures, and baseline counts are identical to the base.
 The gate rerun passed staticcheck and golangci-lint with the temporary caches and is running Go race tests, benchmarks, and binding checks. No additional code changes are needed.
 Go race tests passed for both native and cgo packages; the full gate continues through cross-platform and binding validation.
+Go benchmarks passed. The gate is checking the configured cross-build targets and remaining language bindings; the source change remains limited to explicit test error handling.
