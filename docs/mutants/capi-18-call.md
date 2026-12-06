@@ -58,3 +58,19 @@ The first gate run passed all checks before the final XLL UDF harness, where
 Wine could not create its server directory under read-only
 `/run/user/1000/wine` (exit 1). It did not reach `GATE GREEN`. This is an
 environment limitation; no gate or production code was changed.
+
+The final gate run, started after the repeated mutation sweep, returned the
+same exit 1 at the same Wine server-directory error. All earlier checks passed,
+including workspace tests, both no_std targets, C smoke/examples, Go race and
+cross builds, WebAssembly replay, Python and Perl tests, MATLAB/Octave replay,
+Excel tests, and XLL compilation and lint. The XLL runtime harness remains
+unverified; `GATE GREEN` could not be obtained in this filesystem sandbox.
+
+```sh
+XDG_CACHE_HOME="$PWD/target/cache" XDG_RUNTIME_DIR="$PWD/target/runtime" \
+  nice -n 10 tools/gate.sh
+```
+
+Only the new integration test, this report and the required worker note were
+authored. Production source, existing tests, dependencies and fixtures were
+not changed.
