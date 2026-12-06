@@ -1,1 +1,2 @@
 Gate fails on formatting diff (likely tests/sverif.rs). Plan: run cargo fmt, rerun gate.
+- 2026-12-06T21:45:17Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/sverif/expansion.md, docs/sverif/proposed/equivalent_length.yaml, docs/sverif/proposed/head_loss.yaml, docs/sverif/proposed/k_add_basis.yaml, docs/sverif/proposed/pressure_drop_from_flow.yaml, docs/sverif/proposed/valve_flow_kv.yaml, docs/worker-notes/demand-4b8be70d8bea4fd386b4799ce78de389.md, tests/sverif.rs, tools/sverif/fresh_points.py.
