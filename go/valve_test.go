@@ -40,12 +40,30 @@ func valveClose(a, b, k float64) bool { return math.Abs(a-b) <= k*0x1p-52*math.A
 func TestKToKvKvToKCvToKRoundTrips(t *testing.T) {
 	for _, d := range []float64{0.005, 0.05, 0.1, 1} {
 		for _, k := range []float64{0.01, 0.5, 3, 400} {
-			kv, _ := KToKv(k, d)
-			cv, _ := KToCv(k, d)
-			k1, _ := KvToK(kv, d)
-			k2, _ := CvToK(cv, d)
-			kv2, _ := CvToKv(cv)
-			cv2, _ := KvToCv(kv)
+			kv, err := KToKv(k, d)
+			if err != nil {
+				t.Fatal(err)
+			}
+			cv, err := KToCv(k, d)
+			if err != nil {
+				t.Fatal(err)
+			}
+			k1, err := KvToK(kv, d)
+			if err != nil {
+				t.Fatal(err)
+			}
+			k2, err := CvToK(cv, d)
+			if err != nil {
+				t.Fatal(err)
+			}
+			kv2, err := CvToKv(cv)
+			if err != nil {
+				t.Fatal(err)
+			}
+			cv2, err := KvToCv(kv)
+			if err != nil {
+				t.Fatal(err)
+			}
 			if !valveClose(k1, k, 16) || !valveClose(k2, k, 16) || !valveClose(kv2, kv, 8) || !valveClose(cv2, cv, 8) {
 				t.Errorf("k=%v d=%v: %v %v %v %v", k, d, k1, k2, kv2, cv2)
 			}
@@ -54,11 +72,26 @@ func TestKToKvKvToKCvToKRoundTrips(t *testing.T) {
 }
 
 func TestKToKvKvToKScaling(t *testing.T) {
-	base, _ := KToKv(2.0, 0.1)
-	a, _ := KToKv(2.0, 0.2)
-	b, _ := KToKv(8.0, 0.1)
-	k, _ := KvToK(50.0, 0.1)
-	c, _ := KvToK(25.0, 0.1)
+	base, err := KToKv(2.0, 0.1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := KToKv(2.0, 0.2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := KToKv(8.0, 0.1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	k, err := KvToK(50.0, 0.1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := KvToK(25.0, 0.1)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if !valveClose(a, 4*base, 8) || !valveClose(b, 0.5*base, 8) || !valveClose(c, 4*k, 8) {
 		t.Errorf("scaling: %v %v %v", a, b, c)
 	}
@@ -67,12 +100,30 @@ func TestKToKvKvToKScaling(t *testing.T) {
 func TestKToKvKvToKCvToKF32AgreesWithF64(t *testing.T) {
 	for _, p := range [][2]float32{{0.25, 0.05}, {1.5, 0.1}, {30, 0.3}} {
 		k, d := p[0], p[1]
-		a1, _ := KToKv(k, d)
-		a2, _ := KvToK(k, d)
-		a3, _ := CvToK(k, d)
-		b1, _ := KToKv(float64(k), float64(d))
-		b2, _ := KvToK(float64(k), float64(d))
-		b3, _ := CvToK(float64(k), float64(d))
+		a1, err := KToKv(k, d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		a2, err := KvToK(k, d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		a3, err := CvToK(k, d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b1, err := KToKv(float64(k), float64(d))
+		if err != nil {
+			t.Fatal(err)
+		}
+		b2, err := KvToK(float64(k), float64(d))
+		if err != nil {
+			t.Fatal(err)
+		}
+		b3, err := CvToK(float64(k), float64(d))
+		if err != nil {
+			t.Fatal(err)
+		}
 		for i, pair := range [][2]float64{{float64(a1), b1}, {float64(a2), b2}, {float64(a3), b3}} {
 			if math.Abs(pair[0]-pair[1])/math.Abs(pair[1]) >= 16*0x1p-23 {
 				t.Errorf("k=%v d=%v #%d: %v", k, d, i, pair)
