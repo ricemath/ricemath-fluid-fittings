@@ -54,3 +54,19 @@ The three new integration tests passed in 0.00 seconds total.
 The repeated full sweep tested the same 49 mutants in two minutes and returned
 the same totals and exit status: 42 caught, 5 unviable, 1 MISSED and 1 TIMEOUT.
 No additional MISSED mutant was reported. Workspace tests passed in the gate.
+
+The gate was invoked as:
+
+```sh
+XDG_CACHE_HOME="$PWD/target/cache" XDG_RUNTIME_DIR="$PWD/target/runtime" \
+  nice -n 10 tools/gate.sh
+```
+
+It exited 1 at the final XLL UDF harness under Wine: `wineserver` could not
+create its server directory under `/run/user/1000/wine` because that filesystem
+is read-only. It did not reach `GATE GREEN`. All preceding checks passed,
+including formatting, Clippy, workspace tests, no_std checks, C smoke/examples,
+Go race and cross builds, WebAssembly replay, Python and Perl tests,
+MATLAB/Octave replay, Excel tests, and XLL compilation and lint checks.
+The XLL runtime harness remains unverified because of this environment limit;
+no gate check was bypassed and no production file was changed.
