@@ -12,3 +12,4 @@ The gate rerun passed staticcheck and golangci-lint with the temporary caches an
 Go race tests passed for both native and cgo packages; the full gate continues through cross-platform and binding validation.
 Go benchmarks passed. The gate is checking the configured cross-build targets and remaining language bindings; the source change remains limited to explicit test error handling.
 Cross-builds passed; WebAssembly replay matched 6176 rows bit for bit. Python passed 6237 tests and Perl passed 746 checks. MATLAB and Excel gate stages are the remaining validation.
+MATLAB replay passed with zero differences and all Excel Node tests passed. The final XLL harness hit a read-only Wine runtime directory under /run/user/1000; I will rerun the gate with XDG_RUNTIME_DIR pointing to a private temporary directory.
