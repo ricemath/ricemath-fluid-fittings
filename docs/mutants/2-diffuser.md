@@ -21,3 +21,12 @@ and binary64 cover the middle-angle and wide-angle branches, with diameters
 ranging from subnormal values to the largest finite value. These regressions
 exercise the boundary but cannot distinguish the equivalent mutants.
 No production-code defect was found; production code is unchanged.
+
+Validation with cargo-mutants 27.1.0 examined all 175 mutants in
+`src/diffuser.rs`. The first full sweep produced 159 caught, 13 unviable and
+3 timeouts (both comparisons above and the reducer multiplication at line
+245). A full rerun with `CARGO_PROFILE_TEST_DEBUG=0`,
+`CARGO_PROFILE_DEV_DEBUG=0` and `CARGO_MUTANTS_MINIMUM_TEST_TIMEOUT=120`
+completed with **160 caught, 13 unviable, 2 missed and no timeouts**. The only
+missed mutants were the two equivalents in the table. The boundary tests
+passed together in 0.10 seconds, including in the gate's Rust test runs.
