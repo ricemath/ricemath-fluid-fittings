@@ -30,3 +30,12 @@ Validation with cargo-mutants 27.1.0 examined all 175 mutants in
 completed with **160 caught, 13 unviable, 2 missed and no timeouts**. The only
 missed mutants were the two equivalents in the table. The boundary tests
 passed together in 0.10 seconds, including in the gate's Rust test runs.
+
+The project gate passed all checks through XLL compilation and static
+analysis, including the standard and no_std Rust suites. It could not finish
+the Windows UDF harness: Wine attempts to create its server directory under
+read-only `/run/user/1000/wine`. Retrying with writable `XDG_CACHE_HOME`,
+`XDG_RUNTIME_DIR` and `TMPDIR` paths inside `target/` did not redirect that
+server directory. The harness therefore remains unverified in this
+environment, and the gate did not reach `GATE GREEN`. No gate or production
+files were changed to bypass the failure.
