@@ -1,0 +1,1086 @@
+{
+  "functions": [
+    {
+      "id": "CHANGE_K_BASIS",
+      "name": "CHANGE_K_BASIS",
+      "description": "Refer a loss coefficient to a new diameter at the same flow and pressure loss.",
+      "parameters": [
+        {
+          "name": "k1",
+          "description": "Dimensionless loss coefficient, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1",
+          "description": "Original diameter, finite and positive, in the same length unit as d2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "New diameter, finite and positive, in the same length unit as d1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRESSURE_DROP",
+      "name": "PRESSURE_DROP",
+      "description": "Compute pressure loss from a coefficient, density and reference velocity.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Dimensionless loss coefficient, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density in kg/m^3, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Reference velocity in m/s, finite; zero and negative values are allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "K_FROM_PRESSURE_DROP",
+      "name": "K_FROM_PRESSURE_DROP",
+      "description": "Infer a loss coefficient from pressure loss, density and reference velocity.",
+      "parameters": [
+        {
+          "name": "dp",
+          "description": "Pressure drop in Pa, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density in kg/m^3, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Reference velocity in m/s, finite and nonzero; either sign is allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BEND_ROUNDED",
+      "name": "BEND_ROUNDED",
+      "description": "Compute a smooth bend loss coefficient referred to the pipe velocity.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as rc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rc",
+          "description": "Bend radius, finite and positive, in the same length unit as d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Bend angle in degrees, finite and greater than 0 and at most 180.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd",
+          "description": "Dimensionless Darcy friction factor, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BEND_MITER",
+      "name": "BEND_MITER",
+      "description": "Compute a miter bend loss coefficient referred to the pipe velocity.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "Bend angle in degrees, finite and greater than 0 and at most 180.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONTRACTION_SUDDEN",
+      "name": "CONTRACTION_SUDDEN",
+      "description": "Compute a sudden contraction loss coefficient referred to velocity in d2.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Upstream diameter, finite and positive, in the same length unit as d2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Downstream diameter, finite and positive, at most d1, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONTRACTION_ROUNDED",
+      "name": "CONTRACTION_ROUNDED",
+      "description": "Compute a rounded contraction loss coefficient referred to velocity in d2.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Upstream diameter, finite and positive, in the same length unit as d2 and rc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Downstream diameter, finite and positive, at most d1, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rc",
+          "description": "Inlet radius, finite and nonnegative, at most d2, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONTRACTION_CONICAL",
+      "name": "CONTRACTION_CONICAL",
+      "description": "Compute a conical contraction loss coefficient referred to velocity in d2.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Upstream diameter, finite and positive, in the same length unit as d2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Downstream diameter, finite and positive, at most d1, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Full cone angle in degrees, finite and greater than 0 and at most 180.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd",
+          "description": "Dimensionless Darcy friction factor, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONTRACTION_BEVELED",
+      "name": "CONTRACTION_BEVELED",
+      "description": "Compute a beveled contraction loss coefficient referred to velocity in d2.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Upstream diameter, finite and positive, in the same length unit as d2 and l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Downstream diameter, finite and positive, less than d1, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Bevel length, finite and nonnegative, in the same unit as the diameters.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Full bevel angle in degrees, finite and greater than 0 and less than 180.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIFFUSER_CONICAL",
+      "name": "DIFFUSER_CONICAL",
+      "description": "Compute a conical diffuser loss coefficient referred to velocity in d1.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Upstream diameter, finite and positive, at most d2, in the same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Downstream diameter, finite and positive, in the same length unit as d1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Full cone angle in degrees, finite and greater than 0 and at most 180.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd",
+          "description": "Dimensionless Darcy friction factor, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIFFUSER_CURVED",
+      "name": "DIFFUSER_CURVED",
+      "description": "Compute a curved diffuser loss coefficient referred to velocity in d1.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Upstream diameter, finite and positive, at most d2, in the same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Downstream diameter, finite and positive, in the same length unit as d1 and l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Diffuser length, finite and nonnegative, in the same unit as the diameters.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIFFUSER_PIPE_REDUCER",
+      "name": "DIFFUSER_PIPE_REDUCER",
+      "description": "Compute an expanding pipe reducer loss coefficient referred to velocity in d1.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Upstream diameter, finite and positive, less than d2, in the same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Downstream diameter, finite and positive, in the same length unit as d1 and l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Reducer length, finite and positive, in the same unit as the diameters.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd1",
+          "description": "Upstream dimensionless Darcy friction factor, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd2",
+          "description": "Downstream dimensionless Darcy friction factor, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENTRANCE_SHARP",
+      "name": "ENTRANCE_SHARP",
+      "description": "Compute a sharp entrance loss coefficient referred to the pipe velocity.",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENTRANCE_ROUNDED",
+      "name": "ENTRANCE_ROUNDED",
+      "description": "Compute a rounded entrance loss coefficient referred to the pipe velocity.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as rc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rc",
+          "description": "Inlet radius, finite and nonnegative, in the same length unit as d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENTRANCE_ANGLED",
+      "name": "ENTRANCE_ANGLED",
+      "description": "Compute an angled entrance loss coefficient referred to the pipe velocity.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "Entrance angle in degrees, finite and greater than 0 and at most 90.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENTRANCE_BEVELED",
+      "name": "ENTRANCE_BEVELED",
+      "description": "Compute a beveled entrance loss coefficient referred to the pipe velocity.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Bevel length, finite and nonnegative, in the same length unit as d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Bevel angle in degrees, finite and between 0 and 90 inclusive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENTRANCE_BEVELED_ORIFICE",
+      "name": "ENTRANCE_BEVELED_ORIFICE",
+      "description": "Compute a beveled orifice entrance loss coefficient referred to the pipe velocity.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as d_o and l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Orifice diameter, finite and positive, at most d, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Bevel length, finite and nonnegative, in the same unit as the diameters.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Bevel angle in degrees, finite and between 0 and 90 inclusive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENTRANCE_DISTANCE",
+      "name": "ENTRANCE_DISTANCE",
+      "description": "Compute a projecting entrance loss coefficient referred to the pipe velocity.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Wall thickness or distance, finite and nonnegative, in the same length unit as d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXIT_NORMAL",
+      "name": "EXIT_NORMAL",
+      "description": "Compute a normal exit loss coefficient referred to the pipe velocity.",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPANSION_SUDDEN",
+      "name": "EXPANSION_SUDDEN",
+      "description": "Compute a sudden expansion loss coefficient referred to velocity in d1.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Upstream diameter, finite and positive, at most d2, in the same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Downstream diameter, finite and positive, in the same length unit as d1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISA_1932_NOZZLE_COEFFICIENT",
+      "name": "ISA_1932_NOZZLE_COEFFICIENT",
+      "description": "Compute the ISA 1932 nozzle discharge coefficient.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as d_o.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Throat diameter, finite and positive, less than d, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_d",
+          "description": "Dimensionless pipe Reynolds number, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LONG_RADIUS_NOZZLE_COEFFICIENT",
+      "name": "LONG_RADIUS_NOZZLE_COEFFICIENT",
+      "description": "Compute the long radius nozzle discharge coefficient.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as d_o.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Throat diameter, finite and positive, less than d, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_d",
+          "description": "Dimensionless pipe Reynolds number, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VENTURI_NOZZLE_COEFFICIENT",
+      "name": "VENTURI_NOZZLE_COEFFICIENT",
+      "description": "Compute the venturi nozzle discharge coefficient.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as d_o.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Throat diameter, finite and positive, less than d, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NOZZLE_EXPANSIBILITY",
+      "name": "NOZZLE_EXPANSIBILITY",
+      "description": "Compute the nozzle gas expansibility factor.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as d_o.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Throat diameter, finite and positive, less than d, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1",
+          "description": "Upstream absolute pressure, finite and positive, in the same pressure unit as p2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "Downstream absolute pressure, finite and positive, at most p1, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kappa",
+          "description": "Dimensionless isentropic exponent, finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ORIFICE_COEFFICIENT",
+      "name": "ORIFICE_COEFFICIENT",
+      "description": "Compute the sharp-edged orifice discharge coefficient.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Bore diameter in m, finite and positive, less than d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_d",
+          "description": "Dimensionless pipe Reynolds number, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "taps",
+          "description": "Integer tap code: 0 Corner, 1 Flange, 2 DAndHalfD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ORIFICE_EXPANSIBILITY",
+      "name": "ORIFICE_EXPANSIBILITY",
+      "description": "Compute the orifice gas expansibility factor.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Bore diameter in m, finite and positive, at most d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1",
+          "description": "Upstream absolute pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "Downstream absolute pressure in Pa, finite and positive, at most p1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kappa",
+          "description": "Dimensionless isentropic exponent, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ORIFICE_PRESSURE_LOSS",
+      "name": "ORIFICE_PRESSURE_LOSS",
+      "description": "Compute the permanent orifice pressure loss.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Bore diameter in m, finite and positive, at most d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Dimensionless discharge coefficient, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp",
+          "description": "Measured differential pressure in Pa, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ORIFICE_LOSS_COEFFICIENT",
+      "name": "ORIFICE_LOSS_COEFFICIENT",
+      "description": "Compute the permanent orifice loss coefficient on pipe velocity.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Bore diameter in m, finite and positive, at most d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Dimensionless discharge coefficient, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ORIFICE_QUARTER_CIRCLE_COEFFICIENT",
+      "name": "ORIFICE_QUARTER_CIRCLE_COEFFICIENT",
+      "description": "Compute the quarter-circle orifice discharge coefficient.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Bore diameter in m, finite and positive, less than d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ORIFICE_COEFFICIENT_FROM_LOSS",
+      "name": "ORIFICE_COEFFICIENT_FROM_LOSS",
+      "description": "Recover the orifice discharge coefficient from permanent loss.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Bore diameter in m, finite and positive, less than d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless loss coefficient on pipe velocity, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MASS_FLOW",
+      "name": "MASS_FLOW",
+      "description": "Compute mass flow from measured differential pressure.",
+      "parameters": [
+        {
+          "name": "meter",
+          "description": "Integer meter code: 0 OrificeCorner, 1 OrificeFlange, 2 OrificeDAndHalfD; 3 Isa1932Nozzle, 4 LongRadiusNozzle, 5 VenturiNozzle.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Bore diameter in m, finite and positive, less than d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp",
+          "description": "Measured differential pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Upstream density in kg/m^3, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity in Pa s, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "epsilon",
+          "description": "Dimensionless expansibility, finite, greater than 0 and at most 1; 1 for liquids.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIFFERENTIAL_PRESSURE",
+      "name": "DIFFERENTIAL_PRESSURE",
+      "description": "Compute differential pressure from mass flow.",
+      "parameters": [
+        {
+          "name": "meter",
+          "description": "Integer meter code: 0 OrificeCorner, 1 OrificeFlange, 2 OrificeDAndHalfD; 3 Isa1932Nozzle, 4 LongRadiusNozzle, 5 VenturiNozzle.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Bore diameter in m, finite and positive, less than d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qm",
+          "description": "Mass flow in kg/s, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Upstream density in kg/m^3, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity in Pa s, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "epsilon",
+          "description": "Dimensionless expansibility, finite, greater than 0 and at most 1; 1 for liquids.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CV_TO_KV",
+      "name": "CV_TO_KV",
+      "description": "Convert a US valve flow coefficient to metric.",
+      "parameters": [
+        {
+          "name": "cv",
+          "description": "US flow coefficient in US gal/min at 1 psi, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KV_TO_CV",
+      "name": "KV_TO_CV",
+      "description": "Convert a metric valve flow coefficient to US units.",
+      "parameters": [
+        {
+          "name": "kv",
+          "description": "Metric flow coefficient in m^3/h at 1 bar, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "K_TO_KV",
+      "name": "K_TO_KV",
+      "description": "Convert a pipe loss coefficient to a metric flow coefficient.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Dimensionless loss coefficient on pipe velocity, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KV_TO_K",
+      "name": "KV_TO_K",
+      "description": "Convert a metric flow coefficient to a pipe loss coefficient.",
+      "parameters": [
+        {
+          "name": "kv",
+          "description": "Metric flow coefficient in m^3/h at 1 bar, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "K_TO_CV",
+      "name": "K_TO_CV",
+      "description": "Convert a pipe loss coefficient to a US flow coefficient.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Dimensionless loss coefficient on pipe velocity, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CV_TO_K",
+      "name": "CV_TO_K",
+      "description": "Convert a US flow coefficient to a pipe loss coefficient.",
+      "parameters": [
+        {
+          "name": "cv",
+          "description": "US flow coefficient in US gal/min at 1 psi, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
