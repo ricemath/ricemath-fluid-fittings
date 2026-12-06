@@ -35,3 +35,18 @@ integration run with `--no-default-features` cannot build the configured
 staticlib/cdylib without a panic handler; no configuration was changed to
 bypass this. The focused no_std mutation command uses `-C=--lib` to test the
 library harness: its baseline passed and the replacement was unviable.
+
+The first full cargo-mutants 27.1.0 sweep tested 49 mutants in five minutes:
+42 caught, 5 unviable, 1 MISSED and 1 TIMEOUT (exit 3). Its MISSED and TIMEOUT
+entries are exactly the two entries documented above. All 79 existing no_std
+library tests passed in 0.10 seconds.
+
+```sh
+CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 cargo mutants \
+  -p ricemath-fluid-fittings-capi -f capi/src/lib.rs \
+  --no-shuffle -j 2 -o target/mutants-capi-18
+CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 cargo mutants \
+  -p ricemath-fluid-fittings-capi -f capi/src/lib.rs -F ':64:' \
+  --no-default-features --no-shuffle -j 2 -C=--lib \
+  -o target/mutants-capi-18-nostd -- mutants_18_call
+```
