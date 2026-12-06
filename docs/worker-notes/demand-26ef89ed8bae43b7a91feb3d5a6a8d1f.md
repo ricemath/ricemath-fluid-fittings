@@ -11,3 +11,4 @@ Review against the original base confirms only the two assigned Go test files an
 The gate rerun passed staticcheck and golangci-lint with the temporary caches and is running Go race tests, benchmarks, and binding checks. No additional code changes are needed.
 Go race tests passed for both native and cgo packages; the full gate continues through cross-platform and binding validation.
 Go benchmarks passed. The gate is checking the configured cross-build targets and remaining language bindings; the source change remains limited to explicit test error handling.
+Cross-builds passed; WebAssembly replay matched 6176 rows bit for bit. Python passed 6237 tests and Perl passed 746 checks. MATLAB and Excel gate stages are the remaining validation.
