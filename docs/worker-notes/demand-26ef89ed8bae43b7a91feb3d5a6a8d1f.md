@@ -6,3 +6,5 @@ The base already has no Go suppressions or Go entries in the Rust suppression ba
 Added explicit fatal error checks to the 17 valve and 2 flow calls that discarded errors. The initial golangci-lint run reported zero issues; focused Go tests will verify these checks, and I will verify lint output against a fresh cache.
 Focused go test -p 2 ./... passed for the Go and cgo packages. Rust clippy, fixture manifest, lint accounting, and initial Rust fixture replays have passed in the gate; no production arithmetic or API has changed.
 Fresh-cache golangci-lint reports zero issues, and gofumpt/goimports report no formatting changes. The gate has passed all Rust tests in standard and no_std modes; validation continues for downstream bindings.
+The gate stopped at staticcheck because its default cache is read-only in this sandbox. I will rerun the unchanged gate with writable temporary caches; all preceding checks passed.
+Review against the original base confirms only the two assigned Go test files and this required notes file changed; public interfaces, production formulas, fixtures, and baseline counts are identical to the base.
