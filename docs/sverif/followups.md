@@ -23,3 +23,5 @@ CRITERIA:
 1. Given a venturi point where one and two updates differ in public output, when tests/sverif.rs runs it, then the result matches exactly one update.
 2. Given the NoConvergence search, when tests/sverif.rs runs it, then it records the observable bound on steps or states that none exists.
 3. Given the result, when the report is read, then D3.16 and D3.19 are yes or carry a named limit.
+
+RESULT (SVERIF-FIX-R3-2-ITERATION-COUNT): no public observable tells one update from repeated ones. Recorded as limit L-ITER-COUNT in report.md D3.16 and D3.19; test d3_16_d3_19_iteration_count_has_no_public_observable. Owner agreement pending.
