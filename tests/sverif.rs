@@ -1041,7 +1041,10 @@ fn excel_lint_reason_scan_checks_real_input() {
 
     for (directive, valid) in [
         ("const value = 1;\n", true),
-        ("// eslint-disable-next-line no-console -- example needs output\n", true),
+        (
+            "// eslint-disable-next-line no-console -- example needs output\n",
+            true,
+        ),
         ("// eslint-disable-next-line no-console\n", false),
         ("// eslint-disable\n", false),
     ] {
@@ -1050,8 +1053,14 @@ fn excel_lint_reason_scan_checks_real_input() {
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
-            .spawn().unwrap();
-        child.stdin.take().unwrap().write_all(directive.as_bytes()).unwrap();
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(directive.as_bytes())
+            .unwrap();
         assert_eq!(child.wait().unwrap().success(), valid, "{directive}");
     }
 }
