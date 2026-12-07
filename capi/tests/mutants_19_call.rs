@@ -43,12 +43,11 @@ fn expected_fault<T>(
     match result {
         Ok(_) => (0, "", ""),
         Err(Error::InvalidInput { name, reason }) => {
-            let position = names.iter().position(|n| n == name).unwrap();
-            (
-                1 + 256 * (i32::try_from(position).unwrap() + 1),
-                name,
-                reason,
-            )
+            let position: i32 = (1..)
+                .zip(names)
+                .find_map(|(i, n)| (n == name).then_some(i))
+                .unwrap_or(0);
+            (1 + 256 * position, name, reason)
         }
         Err(Error::NoValue { reason }) => (2, "", reason),
         Err(Error::NoConvergence { reason }) => (3, "", reason),
@@ -132,15 +131,12 @@ fn given_taps_codes_when_orifice_coefficient_called_then_core_result_survives() 
             )
         };
         let (expected_code, field, reason) = expected_fault(&expected, &names);
-        match expected {
-            Ok(value) => {
-                assert!(value > 0.0);
-                assert_eq!(out.to_bits(), value.to_bits());
-            }
-            Err(_) => {
-                assert_eq!(expected_code, 1 + 256 * 4);
-                assert_eq!(out.to_bits(), (-7.0_f64).to_bits());
-            }
+        if let Ok(value) = expected {
+            assert!(value > 0.0);
+            assert_eq!(out.to_bits(), value.to_bits());
+        } else {
+            assert_eq!(expected_code, 1 + 256 * 4);
+            assert_eq!(out.to_bits(), (-7.0_f64).to_bits());
         }
         assert_eq!(code, expected_code);
         check_detail(&detail, code, field, reason);
