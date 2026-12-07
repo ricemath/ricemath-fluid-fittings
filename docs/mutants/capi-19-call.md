@@ -45,3 +45,7 @@ CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 cargo mutants \
 ```
 
 The focused no_std command tested 1 mutant in 15 seconds: 1 unviable.
+
+The first full sweep tested 49 mutants in four minutes: 42 caught, 5
+unviable, 1 MISSED and 1 TIMEOUT (exit 3). Its MISSED and TIMEOUT entries are
+exactly the two entries above.
