@@ -142,7 +142,7 @@ The final focused SVERIF suite passes 39 tests with five finding-linked ignores 
 | D5.11 | no: F4 | check_cgo_findings pins six missing functions in each precision; all 32 available wrappers compile and compare core bits/errors |
 | D5.12 | no: F4 | MassFlow, DifferentialPressure and OrificeCoefficient exercised; missing: ContractionBeveled, DiffuserCurved, DiffuserPipeReducer, EntranceBeveledOrifice, OrificeCoefficientFromLoss, OrificeQuarterCircleCoefficient (and F32 forms) |
 | D5.13 | yes | C/Python matrix asserts exact runtime __all__, uniqueness, 76 calculations, all eight error classes and __version__ |
-| D5.14 | yes, qualified | C/Python matrix asserts exact 76 stub def names; class/variable stub parity is not asserted |
+| D5.14 | yes | C/Python matrix asserts exact 76 stub def names and AST parity of all public functions, imported error classes and version with runtime __all__ |
 | D5.15 | yes | d5_d6_binding_evidence_is_reproducible checks generated fixture coverage for all 38 functions in both types; existing gate replays compare surface results |
 | D5.16 | qualified: F4 | all 174 fresh rows plus constants compare C/wasm/Python bits and pure Go fixture-derived k*eps*abs(core) tolerances; 32 cgo functions compare exact numeric results, six absent APIs are explicit F4 findings, never fabricated wrappers |
 | D5.17 | yes | matrix searches a reachable NoConvergence separately in each precision; InvalidInput/NoValue/NoConvergence mapped in C, wasm, Python, pure Go and cgo |
