@@ -17,3 +17,4 @@ Plan: read capi/src/lib.rs call() and copy_text(), write capi/tests/mutants_19_c
 - gate: GATE GREEN (exit 0); running repeat sweep
 - 2026-12-07T14:00:56Z launcher: no commit for 60 s; 787 s elapsed. Files changed so far: capi/tests/mutants_19_call.rs, docs/mutants/capi-19-call.md, docs/worker-notes/demand-300b7fae35264eafb787fa27f08d2adb.md.
 - 2026-12-07T14:01:57Z launcher: no commit for 61 s; 849 s elapsed. Files changed so far: capi/tests/mutants_19_call.rs, docs/mutants/capi-19-call.md, docs/worker-notes/demand-300b7fae35264eafb787fa27f08d2adb.md.
+- 2026-12-07T14:02:58Z launcher: no commit for 60 s; 909 s elapsed. Files changed so far: capi/tests/mutants_19_call.rs, docs/mutants/capi-19-call.md, docs/worker-notes/demand-300b7fae35264eafb787fa27f08d2adb.md.
