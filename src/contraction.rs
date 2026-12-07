@@ -140,6 +140,9 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
 /// - [`contraction_rounded`]: radiused inlet.
 /// - [`contraction_conical`]: taper with friction.
 /// - [`expansion_sudden`](crate::expansion_sudden): abrupt increase in diameter.
+///
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/contraction.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
     let (m, one_minus_fifth) = poly_m(ratios);
@@ -195,6 +198,9 @@ pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
 /// - [`contraction_sudden`]: zero-radius case.
 /// - [`contraction_conical`]: tapered contraction.
 /// - [`change_k_basis`](crate::change_k_basis): change the velocity reference.
+///
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/contraction.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn contraction_rounded<T: Float>(d1: T, d2: T, rc: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
     check_rc(rc, d2)?;
@@ -265,6 +271,9 @@ pub fn contraction_rounded<T: Float>(d1: T, d2: T, rc: T) -> Result<T, Error> {
 /// - [`contraction_sudden`]: abrupt step.
 /// - [`contraction_rounded`]: radiused inlet.
 /// - [`diffuser_conical`](crate::diffuser_conical): tapered expansion.
+///
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/contraction.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
     check_angle(angle)?;
@@ -319,6 +328,9 @@ pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T,
 /// # See also
 ///
 /// - [`contraction_sudden`]: no bevel.
+///
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/contraction_beveled.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn contraction_beveled<T: Float>(d1: T, d2: T, l: T, angle: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
     check_non_negative("l", l)?;

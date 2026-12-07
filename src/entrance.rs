@@ -81,6 +81,9 @@ use crate::float::Float;
 /// - [`entrance_beveled`]: beveled inlet.
 /// - [`exit_normal`]: flow leaving the pipe.
 #[must_use]
+///
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/entrance.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn entrance_sharp<T: Float>() -> T {
     T::from_f64(0.57)
 }
@@ -130,6 +133,9 @@ pub fn entrance_sharp<T: Float>() -> T {
 ///
 /// - [`entrance_sharp`]: sharp-edged entrance.
 /// - [`entrance_beveled`]: beveled edge.
+///
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/entrance.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error> {
     check_positive("d", d)?;
     check_non_negative("rc", rc)?;
@@ -183,6 +189,9 @@ pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error> {
 ///
 /// - [`entrance_sharp`]: normal sharp entrance.
 /// - [`entrance_beveled`]: bevel geometry.
+///
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/entrance.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error> {
     if !(angle.is_finite() && angle > T::ZERO && angle <= T::from_f64(90.0)) {
         return Err(Error::InvalidInput {
@@ -243,6 +252,9 @@ pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error> {
 /// - [`entrance_rounded`]: curved edge.
 /// - [`entrance_sharp`]: sharp edge.
 /// - [`entrance_angled`]: angled entrance.
+///
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/entrance.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
     check_positive("d", d)?;
     check_non_negative("l", l)?;
@@ -290,6 +302,9 @@ pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
 ///
 /// - [`entrance_beveled`]: bevel without an orifice.
 /// - [`entrance_sharp`]: sharp edge.
+///
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow, Wiley; fluids 1.3.1 (Caleb Bell), MIT. All locator: missing; read: none. See `spec/entrance_orifice.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn entrance_beveled_orifice<T: Float>(d: T, d_o: T, l: T, angle: T) -> Result<T, Error> {
     let b = crate::error::ratio("d_o", d_o, "d", d)?.beta;
     check_non_negative("l", l)?;
@@ -347,6 +362,9 @@ pub fn entrance_beveled_orifice<T: Float>(d: T, d_o: T, l: T, angle: T) -> Resul
 ///
 /// - [`entrance_sharp`]: sharp-edged entrance.
 /// - [`entrance_rounded`]: rounding radius instead of wall distance.
+///
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/entrance.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error> {
     check_positive("d", d)?;
     check_non_negative("t", t)?;
@@ -390,6 +408,9 @@ pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error> {
 /// - [`pressure_drop`](crate::pressure_drop): convert K to pressure loss.
 /// - [`change_k_basis`](crate::change_k_basis): change the velocity reference.
 #[must_use]
+///
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/entrance.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn exit_normal<T: Float>() -> T {
     T::from_f64(1.0)
 }

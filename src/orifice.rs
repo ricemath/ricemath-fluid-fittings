@@ -173,6 +173,9 @@ fn root_terms<T: Float>(c: T, plate: Ratio<T>) -> (T, T, T) {
 /// - [`orifice_pressure_loss`]: the permanent loss, from this coefficient.
 /// - [`isa_1932_nozzle_coefficient`](crate::isa_1932_nozzle_coefficient): a nozzle instead.
 /// - [`mass_flow`](crate::mass_flow): the flow from a differential pressure.
+///
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: ISO 5167-2:2003, Measurement of fluid flow by means of pressure differential devices, Part 2: Orifice plates; Reader-Harris, M. J. and Gallagher, J. E., the orifice plate discharge coefficient equation (paper); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/orifice.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn orifice_coefficient<T: Float>(d: T, d_o: T, re_d: T, taps: Taps) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
     if d_o >= d {
@@ -227,6 +230,9 @@ pub fn orifice_coefficient<T: Float>(d: T, d_o: T, re_d: T, taps: Taps) -> Resul
 /// - [`nozzle_expansibility`](crate::nozzle_expansibility): the nozzle form.
 /// - [`orifice_coefficient`]: the discharge coefficient of the same plate.
 /// - [`mass_flow`](crate::mass_flow): takes this factor as `epsilon`.
+///
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: ISO 5167-2:2003, Measurement of fluid flow by means of pressure differential devices, Part 2: Orifice plates; Reader-Harris, M. J. and Gallagher, J. E., the orifice plate discharge coefficient equation (paper); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/orifice.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn orifice_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
     check_positive("p1", p1)?;
@@ -291,6 +297,9 @@ pub fn orifice_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> 
 /// - [`orifice_loss_coefficient`]: the same loss as a coefficient `K`.
 /// - [`orifice_coefficient`]: gives the `c` argument.
 /// - [`differential_pressure`](crate::differential_pressure): the `dp` of a mass flow.
+///
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: ISO 5167-2:2003, Measurement of fluid flow by means of pressure differential devices, Part 2: Orifice plates; Reader-Harris, M. J. and Gallagher, J. E., the orifice plate discharge coefficient equation (paper); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/orifice.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn orifice_pressure_loss<T: Float>(d: T, d_o: T, c: T, dp: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
     check_positive("c", c)?;
@@ -343,6 +352,9 @@ pub fn orifice_pressure_loss<T: Float>(d: T, d_o: T, c: T, dp: T) -> Result<T, E
 /// - [`pressure_drop`](crate::pressure_drop): the loss in Pa of this `K`.
 /// - [`change_k_basis`](crate::change_k_basis): `K` referred to another diameter.
 /// - [`k_to_kv`](crate::k_to_kv): this `K` as a flow coefficient.
+///
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: ISO 5167-2:2003, Measurement of fluid flow by means of pressure differential devices, Part 2: Orifice plates; Reader-Harris, M. J. and Gallagher, J. E., the orifice plate discharge coefficient equation (paper); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/orifice.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
     check_positive("c", c)?;
@@ -380,6 +392,9 @@ pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error
 ///
 /// - [`orifice_coefficient`]: sharp-edged orifice discharge coefficient.
 /// - [`orifice_loss_coefficient`]: convert a discharge coefficient to permanent loss.
+///
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: ISO 15377, Measurement of fluid flow by means of pressure-differential devices, orifice plates and nozzles; fluids 1.3.1 (MIT), public function values only. All locator: missing; read: none. See `spec/orifice_more.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
     if d_o >= d {
@@ -426,6 +441,9 @@ pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, E
 ///
 /// - [`orifice_loss_coefficient`]: the forward conversion from discharge to loss coefficient.
 /// - [`orifice_pressure_loss`]: permanent pressure loss for an orifice.
+///
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: ISO 15377, Measurement of fluid flow by means of pressure-differential devices, orifice plates and nozzles; fluids 1.3.1 (MIT), public function values only. All locator: missing; read: none. See `spec/orifice_more.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn orifice_coefficient_from_loss<T: Float>(d: T, d_o: T, k: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
     if d_o >= d {
