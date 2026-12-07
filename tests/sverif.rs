@@ -1032,3 +1032,26 @@ fn documentation_spec_test_and_dataset_inventory() {
     }
     assert_eq!(count, 38);
 }
+
+// Given Excel lint directives, when scanned, then only named rules with reasons pass.
+#[test]
+fn excel_lint_reason_scan_checks_real_input() {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
+    for (directive, valid) in [
+        ("const value = 1;\n", true),
+        ("// eslint-disable-next-line no-console -- example needs output\n", true),
+        ("// eslint-disable-next-line no-console\n", false),
+        ("// eslint-disable\n", false),
+    ] {
+        let mut child = Command::new("bash")
+            .args(["tools/gate.sh", "--check-excel-lint-reasons"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn().unwrap();
+        child.stdin.take().unwrap().write_all(directive.as_bytes()).unwrap();
+        assert_eq!(child.wait().unwrap().success(), valid, "{directive}");
+    }
+}
