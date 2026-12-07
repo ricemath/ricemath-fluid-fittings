@@ -1,15 +1,15 @@
 [build-system]
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmfluidfittings"
 version = "0.1.0"
-description = "Pipe fitting loss coefficients, Cv and Kv conversions and ISO 5167 flow meters over the Rust C library."
+description = "Pipe fitting loss coefficients, Cv and Kv conversions and ISO 5167 flow meters with a pyo3 module over the Rust core and a ctypes layer."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -27,9 +27,10 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-fluid-fittings-rust"
 
-[tool.setuptools]
-packages = ["pyrmfluidfittings"]
-include-package-data = false
-
-[tool.setuptools.package-data]
-pyrmfluidfittings = ["py.typed", "__init__.pyi", "_lib/*"]
+[tool.maturin]
+bindings = "pyo3"
+manifest-path = "pyo3/Cargo.toml"
+module-name = "pyrmfluidfittings._native_pyo3"
+python-source = "."
+python-packages = ["pyrmfluidfittings"]
+features = ["pyo3/abi3-py311"]
