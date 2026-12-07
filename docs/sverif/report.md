@@ -3,14 +3,11 @@
 Base commit: 4092578824ce472742cbbda98140413eb0df9c8a. Grade: C (open F3).
 Rechecked 2026-12-06 after both fix rows. Production code and the DOD are unchanged.
 
-`nice -n 10 cargo test --offline --locked -j 2 --test sverif`: **38 passed, 5 ignored**, 0.42 seconds.
+`nice -n 10 cargo test --offline --locked -j 2 --test sverif`: **39 passed, 5 ignored**, 0.41 seconds.
 `-- --ignored`: **0 passed, 5 failed**, 0.00 seconds; each ignore names an open finding below.
 The original 37 enabled tests passed before this recheck. F1's test was already enabled.
 
-The existing 174 fresh oracle rows were regenerated into temporary output using isolated Python,
-mpmath 1.4.1 and the unchanged `tools/sverif/fresh_points.py`: every numeric row matches exactly.
-The committed header still accurately records its original mpmath 1.3.0 generation.
-No generated value was edited. System Python cannot import mpmath; the oracle environment can import
+The existing 174 fresh oracle rows were regenerated into temporary output using isolated Python, mpmath 1.4.1 and the unchanged `tools/sverif/fresh_points.py`: every numeric row matches exactly. The committed header still accurately records its original mpmath 1.3.0 generation. No generated value was edited. System Python cannot import mpmath; the oracle environment can import
 mpmath 1.4.1 and numpy 2.5.5, but cannot import fluids. Route X remains SKIPPED, not a numerical pass.
 
 ## Statements
@@ -26,7 +23,7 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D1.8 | yes | `check_specs.py`: 14 specs, 38 functions, 38 implemented; extra-module Rust replays pass in gate |
 | D1.9 | no | six root exports missing, F4; `f4_d1_9_all_functions_are_reexported` fails on contraction_beveled |
 | D1.10 to D1.12 | yes | READ lib.rs/meter.rs, version unit test, generic declarations and fresh_points in both types; exact constants in d2_5_d4_3_exact_special_values |
-| D1.13 | yes (READ) | Float requires private::Sealed; only f32/f64 implement it. Compile-fail retry could not locate an rlib in the conventional target directory; this is structural evidence only |
+| D1.13 | yes (READ) | Float requires private::Sealed; only f32/f64 implement it. Compile-fail retry did not produce the expected sealed-bound diagnostic; this is structural evidence only |
 | D1.14 | yes | CMD no todo!, unimplemented!, panic! or lint allow in src; unsafe token is only forbid(unsafe_code) |
 | D1.15 | yes | all 14 spec files have status implemented; check_specs passes |
 | D1.16 | yes | cargo tree shows libm 0.2.16 only; gate no-default-features tests and embedded build pass; no allocation API in production source (String token is in error unit tests) |
@@ -68,11 +65,12 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D5.1, D5.2 | yes | CMD header: 79 names; every one of 38 functions has both precisions |
 | D5.3, D5.4 | yes, qualified | gate C unit, input, replay, thread and smoke tests exercise details; complete every-argument detail matrix not independently inventoried, F2 |
 | D5.5 | yes | CMD capi/src has no thread_local, static mut, Mutex or RwLock |
-| D5.6 to D5.9 | SKIPPED (complete inventory) | gate exercises wrapper types/errors and Go replay; those passes do not prove all 38 declarations and every boundary mapping, F2 |
+| D5.6 | yes | gate type checker: 38 members of Functions equal the wasm module |
+| D5.7 to D5.9 | SKIPPED (complete mapping) | gate exercises wrapper errors and Go replay; those passes do not prove every boundary mapping, F2 |
 | D5.10 | yes | go/go.mod has no require; go/go.sum absent; gate standard-library check passes |
 | D5.11, D5.12 | no | CMD all three go/cgo Go files: six extras lack both precision wrappers; core meter wrappers exist, F4 |
 | D5.13, D5.14 | yes, qualified | all 76 typed numeric declarations found; exact runtime __all__/stub parity still needs enumeration, F2 |
-| D5.15 | yes, qualified | gate Rust/C/Go fixture replays passed; final binding outcomes recorded below; extra functions use tests/data rather than tests/fixtures |
+| D5.15 | yes, qualified | gate Rust/C/Go, wasm (6176 equal-bit rows) and Python (6237 passing tests) replays passed; extra functions use tests/data rather than tests/fixtures |
 | D5.16 | SKIPPED | inspected replays use existing fixtures; no fresh three-point cross-surface 38-function bit comparison exists, F2 |
 | D5.17 to D5.19 | SKIPPED (complete matrix) | existing gate boundary/version tests are partial evidence; no independently checked all-surface three-error/version matrix, F2 |
 | D5.20 | yes, qualified | core forbids unsafe; READ C/wasm boundary SAFETY comments; no exhaustive association audit, F2 |
@@ -107,20 +105,11 @@ zero/negative kappa. The old failure is historical evidence, not an open defect.
 
 ### F3 (grade C): OPEN — entrance and contraction contract conflicts
 
-All three discrepancies reproduce. Distance entrance falls, rounded contraction at rc/d2=1 returns
-0.014530087500000002, and equal-diameter beveled contraction returns InvalidInput d2. The passing
-D4.8–D4.10 tests pin these actual behaviors. Three new ignored f3 tests express the disputed criteria
-and fail explicitly. Rounded entrance at rc=0 remains approximately 0.5699935264, consistent with its
-four-digit doc but not exact 0.57. Resolve the contract with the owner before changing formulas.
+All three discrepancies reproduce. Distance entrance falls, rounded contraction at rc/d2=1 returns 0.014530087500000002, and equal-diameter beveled contraction returns InvalidInput d2. The passing D4.8–D4.10 tests pin these actual behaviors. Three new ignored f3 tests express the disputed criteria and fail explicitly. Rounded entrance at rc=0 remains approximately 0.5699935264, consistent with its four-digit doc but not exact 0.57. Resolve the contract with the owner before changing formulas.
 
 ### F2 (grade B): OPEN — incomplete independent verification
 
-Fix 2 and this recheck close several unchecked statements (see table), but partial tests are not full
-proof. Remaining gaps include fresh point quotas/near-unity sweep, iteration/first-step evidence,
-argument-name ordering, exact tap isolation, all-surface fresh bits/error matrices and documentation
-inventories. No ignored numerical test is invented for an absent verification route. Route X needs
-fluids; public-api is not installed. llvm-cov 0.9.1 exists but llvm-tools-preview is missing; its attempted
-component setup failed on the read-only toolchain cache, so no coverage percentage is claimed.
+Fix 2 and this recheck close several unchecked statements (see table), but partial tests are not full proof. Remaining gaps include fresh point quotas/near-unity sweep, iteration/first-step evidence, argument-name ordering, exact tap isolation, all-surface fresh bits/error matrices and documentation inventories. No ignored numerical test is invented for an absent verification route. Route X needs fluids; public-api is not installed. llvm-cov 0.9.1 exists but llvm-tools-preview is missing; its attempted component setup failed on the read-only toolchain cache, so no coverage percentage is claimed.
 
 ### F4 (grade B): OPEN — incomplete public surfaces
 
@@ -130,11 +119,7 @@ These are inventory findings, not numerical failures. Production files remain un
 
 ### F5 (grade B): OPEN — verification statements and documentation disagree
 
-D6.2 lacks the per-function precision rule; D6.4 has non-missing locators for unread route-X sources
-(the ignored f5 test reproduces this). D7.3 incorrectly assigns all 38 functions to tests/fixtures;
-extras use tests/data. D7.4's universal tolerance claim includes coarse property tests. D6.10's literal
-scan matches its own generic example. D3.3/D3.4 claim strict diffuser equality while the enabled test
-accepts equality. These need precise statement/doc corrections or an owner-approved contract change.
+D6.2 lacks the per-function precision rule; D6.4 has non-missing locators for unread route-X sources (the ignored f5 test reproduces this). D7.3 incorrectly assigns all 38 functions to tests/fixtures; extras use tests/data. D7.4's universal tolerance claim includes coarse property tests. D6.10's literal scan matches its own generic example. D3.3/D3.4 claim strict diffuser equality while the enabled test accepts equality. These need precise statement/doc corrections or an owner-approved contract change.
 
 ## Gate evidence
 
