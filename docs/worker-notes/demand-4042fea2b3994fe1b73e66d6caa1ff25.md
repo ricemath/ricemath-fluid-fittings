@@ -12,3 +12,4 @@ Writable temporary cache resolved the staticcheck failure; Go staticcheck and go
 Go race tests and benchmark smoke runs passed; cross-platform Go builds are running. No additional code changes needed so far.
 Go cross builds, WebAssembly replay (6176 rows) and Python binding tests (6237 passed) succeeded; gate is checking Perl bindings next.
 Perl (746 tests) and MATLAB replay passed. Excel gate failed because the environment find shim corrupts null-delimited output; reproduced directly and verified /usr/bin/find works. Rerunning unchanged gate with system tools first on PATH and writable cache.
+The system-find gate rerun has repeated Rust, Go, wasm and Python checks successfully and reached Perl without the prior file-list corruption.
