@@ -77,7 +77,8 @@ fn wheels_workflow_builds_with_maturin_action_without_publish() -> Result<(), St
         )
     );
     assert!(text.contains("os: [ubuntu-24.04, macos-14, windows-2022]"));
-    let lower = text.to_lowercase();
+    // `--release` is the optimised-build flag of maturin, not a GitHub release.
+    let lower = text.to_lowercase().replace("--release", "");
     for word in ["publish", "secrets", "token", "pypi", "twine", "release"] {
         assert!(!lower.contains(word), "wheels.yml names {word}");
     }
