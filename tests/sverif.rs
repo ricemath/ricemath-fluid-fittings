@@ -807,6 +807,9 @@ fn f5_d6_4_unread_citations_have_missing_locators() {
             let text = fs::read_to_string(&path).unwrap();
             let mut locator = "";
             for line in text.lines().map(str::trim) {
+                if line.starts_with("- source:") {
+                    locator = "";
+                }
                 if let Some(value) = line.strip_prefix("locator:") {
                     locator = value.trim().trim_matches('"');
                 }
@@ -892,6 +895,16 @@ fn documentation_precision_and_sources_cover_all_functions() {
             assert!(doc.contains("`f32` arithmetic for `f32`"), "{name}");
             assert!(doc.contains("# Sources"), "{name}");
             assert!(doc.contains("locator: missing; read: none"), "{name}");
+            assert!(doc.contains("# Usage"), "{name}");
+            for cited in spec
+                .lines()
+                .filter_map(|line| line.strip_prefix("  - source: "))
+            {
+                assert!(
+                    doc.replace('`', "").contains(cited.trim_matches('"')),
+                    "{name}: {cited}"
+                );
+            }
             count += 1;
         }
     }
@@ -980,7 +993,7 @@ fn documentation_spec_test_and_dataset_inventory() {
         };
         let fixture = field("fixture: ").split_whitespace().next().unwrap();
         let file = std::path::Path::new("tests/fixtures").join(fixture);
-        let text = fs::read_to_string(&file).unwrap();
+        let dataset = fs::read_to_string(&file).unwrap();
         let narrow = fs::read_to_string(file.with_file_name(format!(
             "{}_f32.tsv",
             file.file_stem().unwrap().to_str().unwrap()
@@ -1010,7 +1023,7 @@ fn documentation_spec_test_and_dataset_inventory() {
             let row = format!(
                 "| `{name}` | `{}` | `{test}` | `{fixture}` | {} | {} |",
                 path.file_name().unwrap().to_str().unwrap(),
-                dataset_inventory(&text, name),
+                dataset_inventory(&dataset, name),
                 dataset_inventory(&narrow, name)
             );
             assert!(report.contains(&row), "missing inventory: {row}");

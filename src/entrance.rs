@@ -91,7 +91,7 @@ use crate::float::Float;
 /// # Sources
 ///
 /// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
-/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (`entrance_angled`); locator: missing; read: none.
 /// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
 ///
 /// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
@@ -154,7 +154,7 @@ pub fn entrance_sharp<T: Float>() -> T {
 /// # Sources
 ///
 /// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
-/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (`entrance_angled`); locator: missing; read: none.
 /// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
 ///
 /// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
@@ -221,7 +221,7 @@ pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error> {
 /// # Sources
 ///
 /// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
-/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (`entrance_angled`); locator: missing; read: none.
 /// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
 ///
 /// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
@@ -295,7 +295,7 @@ pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error> {
 /// # Sources
 ///
 /// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
-/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (`entrance_angled`); locator: missing; read: none.
 /// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
 ///
 /// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
@@ -426,7 +426,7 @@ pub fn entrance_beveled_orifice<T: Float>(d: T, d_o: T, l: T, angle: T) -> Resul
 /// # Sources
 ///
 /// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
-/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (`entrance_angled`); locator: missing; read: none.
 /// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
 ///
 /// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
@@ -483,7 +483,7 @@ pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error> {
 /// # Sources
 ///
 /// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
-/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (`entrance_angled`); locator: missing; read: none.
 /// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
 ///
 /// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
