@@ -16,3 +16,5 @@ The system-find gate rerun has repeated Rust, Go, wasm and Python checks success
 System find fixed Excel lint, but /usr/bin/node lacks TypeScript support. Verified existing /usr/local/bin/node supports stripping; rerunning with /usr/local/bin before /usr/bin while retaining writable cache.
 Latest gate run passed Rust, Go, wasm and Python again with both environment workarounds; waiting for remaining binding checks and final gate result.
 - 2026-12-07T00:07:32Z launcher: no commit for 60 s; 726 s elapsed. Files changed so far: README.md, docs/excel.md, docs/sverif/report.md, docs/worker-notes/demand-4042fea2b3994fe1b73e66d6caa1ff25.md, excel/examples/example.ts, excel/tests/docs.test.ts, tests/sverif.rs.
+Excel tests passed (39 tests), with lint and add-in build green. Gate reached final XLL cross-build, static analysis and Wine harness checks.
+Final XLL harness hit read-only /run/user/1000 in Wine. Created a private temporary runtime directory and am verifying the harness with XDG_RUNTIME_DIR redirected before the final full gate rerun.
