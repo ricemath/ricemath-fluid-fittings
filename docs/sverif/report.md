@@ -1,6 +1,6 @@
 # SVERIF: release 0.1 against docs/sverif/dod.md
 
-The Binding verification R2-5 section below supersedes the earlier binding evidence. Earlier recheck results and findings are retained as history.
+The Binding verification R2-5 section below supersedes the earlier binding and gate evidence. Earlier recheck results and findings are retained as history.
 
 Base commit: 4092578824ce472742cbbda98140413eb0df9c8a. Grade: C (open F3).
 Rechecked 2026-12-06 after both fix rows. Production code and the DOD are unchanged.
@@ -164,6 +164,10 @@ Document inventory counts calculation base names (snake_case, Go PascalCase or w
 | docs/excel.md | 38 |  |
 | docs/excel-xll.md | 38 |  |
 
-Binding focused run: both precisions passed, 1160 rows each, 1.65 seconds in the full gate, including expected cgo compile failures. Gate rerun pending below.
+Binding focused run: both precisions passed, 1160 rows each, 1.65 seconds in the full gate, including expected cgo compile failures. Final gate result is recorded below.
+
+Final R2-5 gate command: `XDG_CACHE_HOME="$PWD/target/sverif-cache" TMPDIR="$PWD/target/sverif-tmp" nice -n 10 tools/gate.sh`. The Excel filename-dispatch failure is fixed by emitting Bash glob results as NUL-delimited paths to the unchanged xargs/awk checker; `d5_gate_excel_lint_reads_each_filename_and_rejects_bad_suppressions` reproduces the old failure and verifies valid comments, malformed comments and filenames with spaces. All 39 existing Excel tests pass.
+
+The final gate exits **1** only at **XLL: UDF harness under wine**: `wineserver: mkdir /run/user/1000/wine/server-fc02-141206a4: Read-only file system`. Checkout-local runtime/temp overrides and the installed direct Wine entry point give the same error. No protected runtime directory was changed. All earlier stages pass, including workspace/no_std tests, Clippy, unchanged lint baselines, 6176 wasm rows, both new 1160-row matrices, 6237 Python tests, 746 Perl tests, 6176 MATLAB rows, Excel checks/build and XLL cross build/static analysis. **GATE GREEN was not reached.** The pending machine-dependent check is the existing Wine XLL harness, not unwritten verification code.
 
 SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a
