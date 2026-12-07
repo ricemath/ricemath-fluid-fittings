@@ -318,7 +318,7 @@ step "Excel: eslint (typescript-eslint strict) and prettier --check"
 # Expand filenames in the shell so no external listing can shorten or quote them.
 (
   shopt -s globstar nullglob dotglob
-  printf '%s ' excel/**/*.ts excel/**/*.mjs
+  printf '%s\0' excel/**/*.ts excel/**/*.mjs
 ) | xargs -0 awk '
   /eslint-disable/ && $0 !~ /\/\/ eslint-disable-next-line [@a-zA-Z0-9_\/-]+(, *[@a-zA-Z0-9_\/-]+)* -- [^[:space:]]/ {
     print FILENAME ":" FNR ": eslint-disable requires a named rule and a -- reason"
