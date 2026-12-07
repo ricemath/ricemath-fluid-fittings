@@ -93,7 +93,7 @@ Check key: CMD = a command whose output answers yes or no; ORA = a fresh oracle 
 | D4.5 | `pressure_drop` is even in `v`, linear in `rho` and in `K`. | PLAN.md:61 | PROP |
 | D4.6 | `expansion_sudden` and `contraction_sudden` fall to 0 as `beta` goes to 1; `expansion_sudden` rises as `beta` falls; `contraction_sudden` at `beta` near 0 equals the sharp-entrance limit 0.57 as the spec says. | spec/expansion.yaml, contraction.yaml | PROP; ORA at `beta = 1e-6` |
 | D4.7 | `bend_rounded` and `bend_miter` rise with the angle; `bend_miter(90)` is the stated 90 degree value; `bend_rounded` with `fd = 0` is the frictionless bend. | spec/bend.yaml | PROP |
-| D4.8 | `entrance_rounded` falls as `rc/d` rises, from 0.57 at `rc = 0`; `entrance_beveled` falls as `l/d` rises; `entrance_distance` rises with `t/d`. | spec/entrance.yaml | PROP monotone group |
+| D4.8 | `entrance_rounded` falls as `rc/d` rises, from 0.57 at `rc = 0`; `entrance_beveled` falls as `l/d` rises; `entrance_distance` follows the published correlation (it decreases between `t/d` = 0.01 and 0.05). | spec/entrance.yaml | PROP monotone group |
 | D4.9 | `contraction_rounded` falls as `rc/d2` rises and is 0 at `rc/d2 = 1`; `contraction_conical` and `contraction_beveled` fall as `beta` rises. | spec/contraction.yaml, contraction_beveled.yaml | PROP |
 | D4.10 | `contraction_*` with `d2 = d1` gives 0 for the rounded, conical and beveled forms where the spec says so. | spec/contraction.yaml | CMD |
 | D4.11 | The orifice coefficient `C` falls with `Re_D` at fixed `beta` (the `mono` column). | spec/orifice.yaml route P | PROP at new `beta` |

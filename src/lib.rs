@@ -65,11 +65,13 @@ pub use meter::{Meter, Taps};
 // Root-level re-exports of every public function of the function modules.
 pub use basis::{change_k_basis, k_from_pressure_drop, pressure_drop};
 pub use bend::{bend_miter, bend_rounded};
-pub use contraction::{contraction_conical, contraction_rounded, contraction_sudden};
-pub use diffuser::diffuser_conical;
+pub use contraction::{
+    contraction_beveled, contraction_conical, contraction_rounded, contraction_sudden,
+};
+pub use diffuser::{diffuser_conical, diffuser_curved, diffuser_pipe_reducer};
 pub use entrance::{
-    entrance_angled, entrance_beveled, entrance_distance, entrance_rounded, entrance_sharp,
-    exit_normal,
+    entrance_angled, entrance_beveled, entrance_beveled_orifice, entrance_distance,
+    entrance_rounded, entrance_sharp, exit_normal,
 };
 pub use expansion::expansion_sudden;
 pub use flow::{differential_pressure, mass_flow};
@@ -78,7 +80,8 @@ pub use nozzle::{
     venturi_nozzle_coefficient,
 };
 pub use orifice::{
-    orifice_coefficient, orifice_expansibility, orifice_loss_coefficient, orifice_pressure_loss,
+    orifice_coefficient, orifice_coefficient_from_loss, orifice_expansibility,
+    orifice_loss_coefficient, orifice_pressure_loss, orifice_quarter_circle_coefficient,
 };
 pub use valve::{cv_to_k, cv_to_kv, k_to_cv, k_to_kv, kv_to_cv, kv_to_k};
 
