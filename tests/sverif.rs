@@ -1048,8 +1048,16 @@ fn excel_lint_reason_scan_checks_real_input() {
         ("// eslint-disable-next-line no-console\n", false),
         ("// eslint-disable\n", false),
     ] {
-        let mut child = Command::new("bash")
-            .args(["tools/gate.sh", "--check-excel-lint-reasons"])
+        let gate = include_str!("../tools/gate.sh");
+        let checker = gate
+            .split("xargs -0 awk '")
+            .nth(1)
+            .unwrap()
+            .split("\n'")
+            .next()
+            .unwrap();
+        let mut child = Command::new("awk")
+            .args([checker, "/dev/stdin"])
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
