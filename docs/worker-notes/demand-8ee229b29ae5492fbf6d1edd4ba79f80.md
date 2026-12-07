@@ -1,0 +1,3 @@
+# Worker notes demand-8ee229b29ae5492fbf6d1edd4ba79f80
+
+Plan: recheck open SVERIF findings after fix rows R3-1/R3-2; un-ignore tests in tests/sverif.rs, run cargo test --test sverif, update docs/sverif/report.md grade line and rewrite docs/sverif/followups.md. No src changes.
