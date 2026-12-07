@@ -208,7 +208,7 @@ def supplement(out: dict[str, list[tuple[float, ...]]]) -> None:
         elif name == "diffuser_conical":
             rows.extend([(0.45, 1.0, 8.0, 0.015), (0.65, 1.0, 130.0, 0.015)])
         else:
-            original = list(rows)
+            original = rows.copy()
             attempt = 0
             while len(rows) < target:
                 a = list(original[attempt % len(original) if target == 24 else 0])
@@ -299,9 +299,7 @@ def upstream_value(
         else:
             calls = {
                 "k_from_pressure_drop": lambda: g.fluids.core.K_from_dP(*a),
-                "contraction_beveled": lambda: ff.contraction_beveled(
-                    a[0], a[1], l=a[2], angle=a[3]
-                ),
+                "contraction_beveled": lambda: ff.contraction_beveled(a[0], a[1], l=a[2], angle=a[3]),
                 "orifice_quarter_circle_coefficient": lambda: (
                     g.fm.C_quarter_circle_orifice_ISO_15377_1998(*a)
                 ),
@@ -358,10 +356,7 @@ def main() -> None:
                 if F.check(name, a) is not None:
                     continue
                 o = F.route_o(name, a)
-            x = "-"
-            if ff is not None:
-                x = upstream_value(name, a, float(o), ff, mods)
-
+            x = "-" if ff is None else upstream_value(name, a, float(o), ff, mods)
             cols = [repr(v) for v in a] + ["-"] * (7 - len(a))
             fields = [name, *cols, mpmath.nstr(o, 17, min_fixed=-30, max_fixed=30), x]
             if precision == "f64":
