@@ -590,9 +590,7 @@ fn d4_9_contraction_monotone() {
         |r| contraction_rounded(1.0, 0.5, r).unwrap(),
         &[0.0, 0.05, 0.1, 0.25, 0.5]
     ));
-    // F3: at rc/d2 = 1 the rounded form is 0.0145 at beta 0.5 (module doc formula), not 0.
-    let at_one = contraction_rounded(1.0_f64, 0.5, 0.5).unwrap();
-    assert!((at_one - 0.014_530_087_5).abs() < 1e-9, "{at_one}");
+    f3_d4_9_rounded_endpoint_keeps_formula();
     assert!(falling(
         |b| contraction_conical(1.0, b, 30.0, 0.02).unwrap(),
         &BETAS
@@ -607,11 +605,7 @@ fn d4_9_contraction_monotone() {
 fn d4_10_contraction_equal_diameters_give_zero() {
     assert_eq!(contraction_rounded(1.0_f64, 1.0, 0.1), Ok(0.0));
     assert_eq!(contraction_conical(1.0_f64, 1.0, 30.0, 0.02), Ok(0.0));
-    // F3: the beveled form rejects d2 = d1 (InvalidInput d2) and does not give 0.
-    assert!(matches!(
-        contraction_beveled(1.0_f64, 1.0, 0.1, 30.0),
-        Err(Error::InvalidInput { name: "d2", .. })
-    ));
+    f3_d4_10_beveled_equal_diameters_are_zero();
 }
 
 #[test]
@@ -749,15 +743,63 @@ fn f3_d4_8_distance_rises() {
 }
 
 #[test]
-#[ignore = "F3: D4.9 says rounded contraction is zero at rc/d2 = 1"]
-fn f3_d4_9_rounded_endpoint_is_zero() {
-    assert_eq!(contraction_rounded(1.0_f64, 0.5, 0.5), Ok(0.0));
+fn f3_d4_9_rounded_endpoint_keeps_formula() {
+    // Given r = 1 and beta = 1/2, lambda = 1 and the formula reduces exactly to
+    // (696/10000)(431/1000)(1/2)(31/32) = 9299256/640000000.
+    // This rational calculation is independent of the production evaluation and fixtures.
+    let expected = f64::from(9_299_256) / f64::from(640_000_000);
+    assert!(expected > 0.0);
+    for scale in [0.125, 1.0, 8.0] {
+        let actual = contraction_rounded(scale, 0.5 * scale, 0.5 * scale).unwrap();
+        assert!((actual - expected).abs() <= 16.0 * f64::EPSILON * expected);
+    }
+    let actual = contraction_rounded(1.0_f32, 0.5, 0.5).unwrap();
+    assert!((f64::from(actual) - expected).abs() <= 16.0 * f64::from(f32::EPSILON) * expected);
 }
 
 #[test]
-#[ignore = "F3: D4.10 says equal-diameter beveled contraction gives zero"]
 fn f3_d4_10_beveled_equal_diameters_are_zero() {
-    assert_eq!(contraction_beveled(1.0_f64, 1.0, 0.1, 30.0), Ok(0.0));
+    // Given no area change, valid bevel geometry has exactly zero contraction loss.
+    for diameter in [f64::MIN_POSITIVE, 1.0, f64::MAX] {
+        for length in [0.0, 0.1, f64::MAX] {
+            for angle in [0.001, 30.0, 179.999] {
+                assert_eq!(contraction_beveled(diameter, diameter, length, angle), Ok(0.0));
+            }
+        }
+    }
+    for diameter in [f32::MIN_POSITIVE, 1.0, f32::MAX] {
+        assert_eq!(contraction_beveled(diameter, diameter, 0.1, 30.0), Ok(0.0));
+    }
+    // Equality must still validate l, then angle; larger downstream diameters stay invalid.
+    for length in [-1.0, f64::NAN, f64::INFINITY] {
+        assert!(matches!(contraction_beveled(1.0, 1.0, length, f64::NAN),
+            Err(Error::InvalidInput { name: "l", .. })));
+    }
+    for angle in [0.0, 180.0, f64::NAN, f64::INFINITY] {
+        assert!(matches!(contraction_beveled(1.0, 1.0, 0.1, angle),
+            Err(Error::InvalidInput { name: "angle", .. })));
+    }
+    assert!(matches!(contraction_beveled(1.0, 2.0, 0.1, 30.0),
+        Err(Error::InvalidInput { name: "d2", .. })));
+}
+
+#[test]
+fn f3_contraction_contract_evidence_agrees() {
+    let dod = include_str!("../docs/sverif/dod.md");
+    let report = include_str!("../docs/sverif/report.md");
+    for (id, name, contract) in [
+        ("D4.9", "f3_d4_9_rounded_endpoint_keeps_formula", "0.0145300875"),
+        ("D4.10", "f3_d4_10_beveled_equal_diameters_are_zero", "validates all arguments"),
+    ] {
+        let row = dod.lines().find(|line| line.starts_with(&format!("| {id} |"))).unwrap();
+        assert!(row.contains(name) && row.contains(contract), "{row}");
+        let row = report.lines().find(|line| line.starts_with(&format!("| {id} |"))).unwrap();
+        assert!(row.contains("| yes |") && row.contains(name), "{row}");
+    }
+    let finding = report.split("### F3 ").nth(1).unwrap().split("### ").next().unwrap();
+    assert!(finding.contains("Contraction portion CLOSED"));
+    assert!(finding.contains("9299256/640000000"));
+    assert!(finding.contains("Owner decision: Option 3"));
 }
 
 #[test]
