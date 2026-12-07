@@ -1,4 +1,4 @@
-# generator: tools/sverif/fresh_points.py 2026-12-06 mpmath 1.4.1 upstream none
+# generator: tools/sverif/fresh_points.py v2 2026-12-06 Python 3.14.4 numpy 2.3.5 mpmath 1.4.1 upstream none
 # both: exact float32 inputs; f64: exact float64 inputs; o: 17 significant digits; x: raw public upstream value or SKIPPED reason; reject at 1e-9 relative
 function	a1	a2	a3	a4	a5	a6	a7	o	x	precision
 cv_to_kv	38.08506774902344	-	-	-	-	-	-	32.942732608911514	SKIPPED:fluids-unavailable	both
@@ -370,7 +370,8 @@ contraction_rounded	1.0	0.9999999990686774	0.125	-	-	-	-	0.000000000194611864293
 contraction_rounded	1.0	0.9999999999990905	0.125	-	-	-	-	0.00000000000019005064752681998	SKIPPED:fluids-unavailable	f64
 contraction_rounded	1.0	0.9999999999999716	0.125	-	-	-	-	0.000000000000005939082735177702	SKIPPED:fluids-unavailable	f64
 contraction_rounded	1.0	0.9999999999999991	0.125	-	-	-	-	0.00000000000000018559633547426859	SKIPPED:fluids-unavailable	f64
-contraction_rounded	1.0	0.5	0.4999999995343387	-	-	-	-	0.014530087524631113	SKIPPED:fluids-unavailable	f64
+contraction_rounded	1.25	0.625	0.6249999994179234	-	-	-	-	0.014530087524631113	SKIPPED:fluids-unavailable	f64
+contraction_rounded	1.25	0.625	0.625	-	-	-	-	0.0145300875	SKIPPED:fluids-unavailable	f64
 contraction_conical	1.0	0.9999999990686774	30.0	0.02	-	-	-	0.00000000011986686012016805	SKIPPED:fluids-unavailable	f64
 contraction_conical	1.0	0.9999999999990905	30.0	0.02	-	-	-	0.00000000000011705748033592394	SKIPPED:fluids-unavailable	f64
 contraction_conical	1.0	0.9999999999999716	30.0	0.02	-	-	-	0.0000000000000036580462604902198	SKIPPED:fluids-unavailable	f64

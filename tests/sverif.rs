@@ -912,7 +912,11 @@ fn d2_fresh_point_quotas_and_f64_gaps() {
         for code in 0..codes {
             let count = points
                 .iter()
-                .filter(|p| p.function == name && !p.wide_only && p.args[index] == f64::from(code))
+                .filter(|p| {
+                    p.function == name
+                        && !p.wide_only
+                        && p.args[index].to_bits() == f64::from(code).to_bits()
+                })
                 .count();
             assert!(count >= quota, "{name} code {code}: {count} < {quota}");
         }
@@ -949,11 +953,11 @@ fn d2_fresh_point_quotas_and_f64_gaps() {
             );
         }
     }
-    for rc in [0.5 * (1.0 - 2f64.powi(-30)), 0.5] {
+    for rc in [0.625 * (1.0 - 2f64.powi(-30)), 0.625] {
         assert!(
             points
                 .iter()
-                .any(|p| p.function == "contraction_rounded" && p.args == [1.0, 0.5, rc])
+                .any(|p| p.function == "contraction_rounded" && p.args == [1.25, 0.625, rc])
         );
     }
 }
@@ -969,13 +973,12 @@ fn argument_names(name: &str) -> Vec<&'static str> {
         "change_k_basis" => vec!["k1", "d1", "d2"],
         "pressure_drop" => vec!["k", "rho", "v"],
         "k_from_pressure_drop" => vec!["dp", "rho", "v"],
-        "expansion_sudden" => vec!["d1", "d2"],
+        "expansion_sudden" | "contraction_sudden" => vec!["d1", "d2"],
         "entrance_rounded" => vec!["d", "rc"],
         "entrance_angled" | "bend_miter" => vec!["angle"],
         "entrance_beveled" => vec!["d", "l", "angle"],
         "entrance_distance" => vec!["d", "t"],
         "entrance_beveled_orifice" => vec!["d", "d_o", "l", "angle"],
-        "contraction_sudden" => vec!["d1", "d2"],
         "contraction_rounded" => vec!["d1", "d2", "rc"],
         "contraction_conical" | "diffuser_conical" => vec!["d1", "d2", "angle", "fd"],
         "contraction_beveled" => vec!["d1", "d2", "l", "angle"],
@@ -1036,7 +1039,7 @@ fn d3_1_first_error_names_both_types() {
 fn d3_19_venturi_equals_independent_first_step() {
     for p in fresh()
         .iter()
-        .filter(|p| p.function == "mass_flow" && p.args[0] == 5.0)
+        .filter(|p| p.function == "mass_flow" && p.args[0].to_bits() == 5.0_f64.to_bits())
     {
         let a = &p.args;
         let b = a[2] / a[1];
