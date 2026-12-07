@@ -792,12 +792,29 @@ fn d3_17_all_error_variants_are_reachable() {
         pressure_drop(f64::MAX, f64::MAX, f64::MAX),
         Err(Error::NoValue { .. })
     ));
-    assert!(first_rows().iter().any(|p| {
-        p.function == "mass_flow"
-            && [1e-300, 1e300].iter().any(|&mu| {
-                let mut args = p.args.clone();
-                args[5] = mu;
-                matches!(call(&p.function, &args), Err(Error::NoConvergence { .. }))
-            })
-    }));
+    d3_16_no_convergence_search();
+}
+
+#[test]
+#[ignore = "F5: D6.4 route-X citations with read:none have a non-missing locator"]
+fn f5_d6_4_unread_citations_have_missing_locators() {
+    let directory = concat!(env!("CARGO_MANIFEST_DIR"), "/spec");
+    for entry in fs::read_dir(directory).unwrap() {
+        let path = entry.unwrap().path();
+        if path
+            .extension()
+            .is_some_and(|extension| extension == "yaml")
+        {
+            let text = fs::read_to_string(&path).unwrap();
+            let mut locator = "";
+            for line in text.lines().map(str::trim) {
+                if let Some(value) = line.strip_prefix("locator:") {
+                    locator = value.trim().trim_matches('"');
+                }
+                if line == "read: none" {
+                    assert_eq!(locator, "missing", "{}", path.display());
+                }
+            }
+        }
+    }
 }
