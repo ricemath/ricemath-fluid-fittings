@@ -1,11 +1,9 @@
-# SVERIF recheck 1: release 0.1 against docs/sverif/dod.md
+# SVERIF documentation reconciliation: release 0.1 against docs/sverif/dod.md
 
 Base commit: 4092578824ce472742cbbda98140413eb0df9c8a. Grade: C (open F3).
-Rechecked 2026-12-06 after both fix rows. Production code and the DOD are unchanged.
+Reconciled 2026-12-06. Arithmetic, public contracts and generated datasets are unchanged; rustdoc, unread citation metadata and verification statements are corrected.
 
-`nice -n 10 cargo test --offline --locked -j 2 --test sverif`: **39 passed, 5 ignored**, 0.41 seconds.
-`-- --ignored`: **0 passed, 5 failed**, 0.00 seconds; each ignore names an open finding below.
-The original 37 enabled tests passed before this recheck. F1's test was already enabled.
+Previous recheck: 39 passed, 5 ignored. This row enables the unread-citation regression and adds documentation/inventory audits; current results are recorded under Gate evidence. The four remaining ignores name the separate open F3/F4 findings.
 
 The existing 174 fresh oracle rows were regenerated into temporary output using isolated Python, mpmath 1.4.1 and the unchanged `tools/sverif/fresh_points.py`: every numeric row matches exactly. The committed header still accurately records its original mpmath 1.3.0 generation. No generated value was edited. System Python cannot import mpmath; the oracle environment can import mpmath 1.4.1 and numpy 2.5.5, but cannot import fluids. Route X remains SKIPPED, not a numerical pass.
 
@@ -34,7 +32,7 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D2.17 | SKIPPED (full fresh sweep) | generator's 2^-30 candidate rounds to 1 in f32 and is often dropped; no independent fresh 2^-45/2^-50 sweep. Existing fixture replay passes; F2 |
 | D3.1 | yes, qualified | d3_1_nan_rejected_f64/f32 check variant for every float argument; first-invalid argument name coverage remains incomplete: F2 |
 | D3.2 | yes | d3_2_infinite_inputs_rejected_f64/f32 |
-| D3.3, D3.4, D3.10 | yes, qualified | d3_3_d3_4_d3_10_ordering_limits; F1 closed. DOD diffuser strict-equality claim conflicts with accepted equality in that test: F5 |
+| D3.3, D3.4, D3.10 | yes, qualified | d3_3_d3_4_d3_10_ordering_limits; F1 closed. Diffuser accepts equality with zero loss; reverse ordering reports d1. DOD now agrees with spec/diffuser.yaml and tests/diffuser.rs equal_diameters; F5 closed. |
 | D3.5, D3.6 | yes | d3_5_d3_6_angle_and_non_negative_ends |
 | D3.7 | yes, qualified | d3_7_contraction_rounded_ratio_range_and_continuity: f64 continuity near 1; independent endpoint oracle not added, F2 |
 | D3.8 | yes | d3_8_diffuser_branch_at_20_degrees |
@@ -72,25 +70,25 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D5.16 | SKIPPED | inspected replays use existing fixtures; no fresh three-point cross-surface 38-function bit comparison exists, F2 |
 | D5.17 to D5.19 | SKIPPED (complete matrix) | existing gate boundary/version tests are partial evidence; no independently checked all-surface three-error/version matrix, F2 |
 | D5.20 | yes, qualified | core forbids unsafe; READ C/wasm boundary SAFETY comments; no exhaustive association audit, F2 |
-| D6.1 | yes, qualified | rustdoc-section checker and warning-free cargo doc pass; every citation/unit/range not independently compared, F2 |
-| D6.2 | no | CMD several entire modules (including valve/basis/orifice) contain no f32 documentation; F5 |
+| D6.1 | yes, qualified | All 38 rustdocs retain Usage/domain/unit notes and now name their spec sources with locator missing/read none. documentation_precision_and_sources_cover_all_functions audits precision/source sections; recalled validity limits remain unverified source claims, not enforced ranges. |
+| D6.2 | yes | All 38 rustdocs state caller-type computation, coefficient conversion and type-specific libm; no f64-evaluate-and-round-once promise. Tests audit the implemented rule; arithmetic is unchanged. |
 | D6.3 | yes | cargo test gate: 40 doctests pass, including examples for all 38 functions |
-| D6.4 | no | f5_d6_4_unread_citations_have_missing_locators fails: route-X locator is prose despite read:none, F5 |
+| D6.4 | yes | Enabled f5_d6_4_unread_citations_have_missing_locators checks all 14 specs; unread route-X citations now have locator missing and retain read:none. |
 | D6.5 | yes | all 14 specs have every named field; check_specs passes |
 | D6.6 | yes | READ PLAN: C/wasm/Python are listed as completed release rows; tees/book tables are deferred |
 | D6.7 | yes | CMD all 64 accuracy table cells equal validation-report.json to displayed precision; gate regenerated JSON matches |
 | D6.8 | SKIPPED (all names) | gate runs document examples; name-by-name completeness of every binding document remains unproved, F2 |
 | D6.9 | yes | release checklist states nothing published and publish=false; Cargo.toml agrees |
-| D6.10 | no (literal scan) | CMD tracked-file scan for absolute home paths finds dod.md's own example scan pattern; no machine-specific path added by this row, F5 |
+| D6.10 | yes (generic example corrected) | documentation_contract_and_validation_limits_are_explicit constructs the home prefix from components and checks the DOD/report; this is not an exhaustive scan for every possible machine or branch name. |
 | D7.1 | yes | three fixture files only; check_fixtures: 5 files match MANIFEST; generated headers retained |
 | D7.2 | yes | READ oracle linkage-token hits are package-name docstrings only; imports do not call the crate |
-| D7.3 | no (literal directory claim) | CMD fixtures contain 32 functions per type; six extras are in tests/data and their replays pass, F5 |
-| D7.4 | no (universal tolerance claim) | READ tests/bend.rs miter_at_90 permits 1e-7 relative; properties also use separate tolerances. Fixture replay itself uses its row bounds, F5 |
-| D7.5 | yes | five ignore attributes all have reason strings naming open findings |
-| D7.6 | yes, qualified | each core module test contains replay and input checks; complete spec-to-error-name matrix not independently inventoried, F2 |
+| D7.3 | yes | documentation_spec_test_and_dataset_inventory checks the 38-function/two-precision inventory below: 32 core functions under tests/fixtures and six under tests/data. |
+| D7.4 | yes (reconciled) | Row-bound numerical replay is unchanged. Properties have separate bounds: tests/bend.rs miter_at_90 uses 1e-7 relative for a rounded reference; entrance_orifice limits_and_scale uses 1e-3 relative for the sharp-entrance approximation. Neither weakens replay. |
+| D7.5 | yes | Four ignore attributes retain reason strings naming open F3/F4 findings; the F5 citation test is enabled. |
+| D7.6 | yes, qualified | D7.6 inventory below audits every spec, both replay test names, dataset location, row counts and error-name sets; not a complete argument-name ordering matrix. |
 | D7.7 | yes | gate replay_guard: broken results are rejected |
-| D7.8 | yes (existing reports) | READ docs/mutants reports enumerate survivors/equivalents and timeout limitations; this recheck did not rerun mutations |
-| D7.9 | no (tool invocation blocked) | both gate runs exit 123 at Excel lint; GATE GREEN was not reached; see gate evidence |
+| D7.8 | qualified | Existing docs/mutants reports record scoped sweeps and equivalent survivors; this row does not establish whole-crate mutation coverage. SKIPPED: mutation rerun; SKIPPED: coverage measurement (no coverage tool run). |
+| D7.9 | BLOCKED pending rerun | The previous gate stopped at Excel lint with exit 123; retain blocked status until a full run exits zero with last line GATE GREEN. |
 | D7.10 | SKIPPED X | fresh generator has no X rows without fluids; no upstream rejection counts can be measured, F2 |
 
 ## Findings
@@ -111,9 +109,56 @@ Fix 2 and this recheck close several unchecked statements (see table), but parti
 
 The six extra functions lack root re-exports. `f4_d1_9_all_functions_are_reexported` fails on the first. The same six functions lack their f64/F32 wrappers in go/cgo/fluidfittingscgo.go; pure Go has them. These are inventory findings, not numerical failures. Production files remain unchanged.
 
-### F5 (grade B): OPEN — verification statements and documentation disagree
+### F5 (grade B): CLOSED — verification documentation reconciled
 
-D6.2 lacks the per-function precision rule; D6.4 has non-missing locators for unread route-X sources (the ignored f5 test reproduces this). D7.3 incorrectly assigns all 38 functions to tests/fixtures; extras use tests/data. D7.4's universal tolerance claim includes coarse property tests. D6.10's literal scan matches its own generic example. D3.3/D3.4 claim strict diffuser equality while the enabled test accepts equality. These need precise statement/doc corrections or an owner-approved contract change.
+The enabled citation regression rejects unread non-missing locators. All 38 rustdocs now state the actual caller-type precision rule and spec sources without claiming any book or standard was read. D3.4/D3.5 match the approved diffuser equality and angle contract. The D6.10 example no longer matches its own prefix. D7.3 identifies both generated dataset directories; D7.4 distinguishes property bounds from strict per-row numerical replay. The new Rust documentation audits and the inventory below provide regression evidence. F2 remains open for the independent verification gaps listed above.
+
+## D7.6 inventory
+
+The Rust test `documentation_spec_test_and_dataset_inventory` checks this table against all 14 specs and the generated data, and confirms both `replay_f64` and `replay_f32` exist in each named test file. Dataset paths are relative to `tests/fixtures/`; `../data/` resolves to `tests/data/`. The f32 dataset has the same stem with `_f32`. Counts are value/error rows followed by the sorted error field names (including NoValue when present). Named-error replays check those fields against `Error::InvalidInput`; NoValue checks its variant. Constants have no error rows. This inventory is not a complete argument-name ordering matrix: it does not prove every bad argument combination or first-invalid ordering. Numerical results remain checked by the actual replay tests, not by counting rows.
+
+| Function | Spec | Rust replay test file | Dataset (f64) | f64 values/errors: fields | f32 values/errors: fields |
+|---|---|---|---|---|---|
+| `change_k_basis` | `basis.yaml` | `tests/basis.rs` | `values.tsv` | 48/14: d1, d2, k1 | 48/14: d1, d2, k1 |
+| `pressure_drop` | `basis.yaml` | `tests/basis.rs` | `values.tsv` | 24/12: k, rho, v | 24/12: k, rho, v |
+| `k_from_pressure_drop` | `basis.yaml` | `tests/basis.rs` | `values.tsv` | 18/14: dp, rho, v | 18/14: dp, rho, v |
+| `bend_rounded` | `bend.yaml` | `tests/bend.rs` | `values.tsv` | 192/21: angle, d, fd, rc | 192/21: angle, d, fd, rc |
+| `bend_miter` | `bend.yaml` | `tests/bend.rs` | `values.tsv` | 10/6: angle | 10/6: angle |
+| `contraction_sudden` | `contraction.yaml` | `tests/contraction.rs` | `values.tsv` | 22/11: d1, d2 | 20/11: d1, d2 |
+| `contraction_rounded` | `contraction.yaml` | `tests/contraction.rs` | `values.tsv` | 49/16: d1, d2, rc | 49/16: d1, d2, rc |
+| `contraction_conical` | `contraction.yaml` | `tests/contraction.rs` | `values.tsv` | 96/21: angle, d1, d2, fd | 96/21: angle, d1, d2, fd |
+| `contraction_beveled` | `contraction_beveled.yaml` | `tests/contraction_beveled.rs` | `../data/contraction_beveled.tsv` | 48/6: angle, d1, d2, l | 48/6: angle, d1, d2, l |
+| `diffuser_conical` | `diffuser.yaml` | `tests/diffuser.rs` | `values.tsv` | 198/21: angle, d1, d2, fd | 176/21: angle, d1, d2, fd |
+| `diffuser_curved` | `diffuser_more.yaml` | `tests/diffuser_more.rs` | `../data/diffuser_more.tsv` | 24/4: d1, d2, l | 24/4: d1, d2, l |
+| `diffuser_pipe_reducer` | `diffuser_more.yaml` | `tests/diffuser_more.rs` | `../data/diffuser_more.tsv` | 12/4: d1, fd1, fd2, l | 12/4: d1, fd1, fd2, l |
+| `entrance_sharp` | `entrance.yaml` | `tests/entrance.rs` | `values.tsv` | 1/0:  | 1/0:  |
+| `entrance_rounded` | `entrance.yaml` | `tests/entrance.rs` | `values.tsv` | 26/9: d, rc | 26/9: d, rc |
+| `entrance_angled` | `entrance.yaml` | `tests/entrance.rs` | `values.tsv` | 8/6: angle | 8/6: angle |
+| `entrance_beveled` | `entrance.yaml` | `tests/entrance.rs` | `values.tsv` | 112/15: angle, d, l | 112/15: angle, d, l |
+| `entrance_distance` | `entrance.yaml` | `tests/entrance.rs` | `values.tsv` | 20/9: d, t | 20/9: d, t |
+| `exit_normal` | `entrance.yaml` | `tests/entrance.rs` | `values.tsv` | 1/0:  | 1/0:  |
+| `entrance_beveled_orifice` | `entrance_orifice.yaml` | `tests/entrance_orifice.rs` | `../data/entrance_orifice.tsv` | 60/6: angle, d, d_o, l | 60/6: angle, d, d_o, l |
+| `expansion_sudden` | `expansion.yaml` | `tests/expansion.rs` | `values.tsv` | 33/11: d1, d2 | 30/11: d1, d2 |
+| `mass_flow` | `flow.yaml` | `tests/flow.rs` | `values.tsv` | 324/32: d, d_o, dp, epsilon, mu, rho | 324/32: d, d_o, dp, epsilon, mu, rho |
+| `differential_pressure` | `flow.yaml` | `tests/flow.rs` | `values.tsv` | 144/31: d, d_o, epsilon, mu, qm, rho | 144/31: d, d_o, epsilon, mu, qm, rho |
+| `isa_1932_nozzle_coefficient` | `nozzle.yaml` | `tests/nozzle.rs` | `values.tsv` | 48/16: d, d_o, re_d | 48/16: d, d_o, re_d |
+| `long_radius_nozzle_coefficient` | `nozzle.yaml` | `tests/nozzle.rs` | `values.tsv` | 48/15: d, d_o, re_d | 48/15: d, d_o, re_d |
+| `venturi_nozzle_coefficient` | `nozzle.yaml` | `tests/nozzle.rs` | `values.tsv` | 15/11: d, d_o | 15/11: d, d_o |
+| `nozzle_expansibility` | `nozzle.yaml` | `tests/nozzle.rs` | `values.tsv` | 63/27: d, d_o, kappa, p1, p2 | 54/27: d, d_o, kappa, p1, p2 |
+| `orifice_coefficient` | `orifice.yaml` | `tests/orifice.rs` | `values.tsv` | 540/17: d, d_o, re_d | 540/17: d, d_o, re_d |
+| `orifice_expansibility` | `orifice.yaml` | `tests/orifice.rs` | `values.tsv` | 84/26: d, d_o, kappa, p1, p2 | 72/26: d, d_o, kappa, p1, p2 |
+| `orifice_pressure_loss` | `orifice.yaml` | `tests/orifice.rs` | `values.tsv` | 60/19: c, d, d_o, dp | 60/19: c, d, d_o, dp |
+| `orifice_loss_coefficient` | `orifice.yaml` | `tests/orifice.rs` | `values.tsv` | 20/15: c, d, d_o | 20/15: c, d, d_o |
+| `orifice_quarter_circle_coefficient` | `orifice_more.yaml` | `tests/orifice_more.rs` | `../data/orifice_more.tsv` | 17/3: d, d_o | 17/3: d, d_o |
+| `orifice_coefficient_from_loss` | `orifice_more.yaml` | `tests/orifice_more.rs` | `../data/orifice_more.tsv` | 20/3: d_o, k | 20/3: d_o, k |
+| `cv_to_kv` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 9/5: cv | 9/5: cv |
+| `kv_to_cv` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 9/5: kv | 9/5: kv |
+| `k_to_kv` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 56/10: d, k | 56/10: d, k |
+| `kv_to_k` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 63/10: d, kv | 63/10: d, kv |
+| `k_to_cv` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 56/10: d, k | 56/10: d, k |
+| `cv_to_k` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 63/10: cv, d | 63/10: cv, d |
+
+SKIPPED: coverage measurement; no llvm-cov or other coverage report was produced by this row. SKIPPED: mutation rerun; existing scoped reports are historical evidence only. `docs/mutants/1-diffuser-entrance.md` records 534 mutations (479 caught, two equivalent misses, 53 unviable); `2-diffuser.md` explains the two diffuser equivalents and initial timeouts. These reports do not establish exhaustive branch or input coverage across all 38 functions.
 
 ## Gate evidence
 

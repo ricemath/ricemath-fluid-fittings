@@ -874,9 +874,15 @@ fn documentation_precision_and_sources_cover_all_functions() {
             continue;
         }
         let spec = fs::read_to_string(path).unwrap();
-        let module = spec.lines().find_map(|l| l.strip_prefix("module: ")).unwrap();
+        let module = spec
+            .lines()
+            .find_map(|l| l.strip_prefix("module: "))
+            .unwrap();
         let source = fs::read_to_string(format!("src/{module}.rs")).unwrap();
-        let functions = spec.lines().find_map(|l| l.strip_prefix("functions: [")).unwrap();
+        let functions = spec
+            .lines()
+            .find_map(|l| l.strip_prefix("functions: ["))
+            .unwrap();
         for name in functions.trim_end_matches(']').split(", ") {
             let before = source.split(&format!("pub fn {name}<")).next().unwrap();
             assert!(before.len() < source.len(), "{name}");
@@ -925,14 +931,22 @@ fn documentation_contract_and_validation_limits_are_explicit() {
 }
 
 fn dataset_inventory(text: &str, name: &str) -> String {
-    let header = text.lines().find(|line| {
-        line.trim_start_matches("# ").starts_with("function\t")
-    }).unwrap().trim_start_matches("# ");
-    let error_column = header.split('\t').position(|column| column == "error").unwrap();
+    let header = text
+        .lines()
+        .find(|line| line.trim_start_matches("# ").starts_with("function\t"))
+        .unwrap()
+        .trim_start_matches("# ");
+    let error_column = header
+        .split('\t')
+        .position(|column| column == "error")
+        .unwrap();
     let mut values = 0;
     let mut errors = 0;
     let mut names = std::collections::BTreeSet::new();
-    for line in text.lines().filter(|line| line.starts_with(&format!("{name}\t"))) {
+    for line in text
+        .lines()
+        .filter(|line| line.starts_with(&format!("{name}\t")))
+    {
         let error = line.split('\t').nth(error_column).unwrap();
         if error == "-" {
             values += 1;
@@ -942,7 +956,10 @@ fn dataset_inventory(text: &str, name: &str) -> String {
         }
     }
     assert!(values > 0, "{name}");
-    format!("{values}/{errors}: {}", names.into_iter().collect::<Vec<_>>().join(", "))
+    format!(
+        "{values}/{errors}: {}",
+        names.into_iter().collect::<Vec<_>>().join(", ")
+    )
 }
 
 // Given all specs and generated rows, when inventoried, then report counts and replay paths match.
@@ -956,23 +973,36 @@ fn documentation_spec_test_and_dataset_inventory() {
             continue;
         }
         let spec = fs::read_to_string(&path).unwrap();
-        let field = |prefix| spec.lines().find_map(|line| line.strip_prefix(prefix)).unwrap();
+        let field = |prefix| {
+            spec.lines()
+                .find_map(|line| line.strip_prefix(prefix))
+                .unwrap()
+        };
         let fixture = field("fixture: ").split_whitespace().next().unwrap();
         let file = std::path::Path::new("tests/fixtures").join(fixture);
         let text = fs::read_to_string(&file).unwrap();
-        let narrow = fs::read_to_string(file.with_file_name(
-            format!("{}_f32.tsv", file.file_stem().unwrap().to_str().unwrap())
-        )).unwrap();
+        let narrow = fs::read_to_string(file.with_file_name(format!(
+            "{}_f32.tsv",
+            file.file_stem().unwrap().to_str().unwrap()
+        )))
+        .unwrap();
         let test = field("    test: ");
-        assert!(spec.lines().filter_map(|line| line.strip_prefix("    test: ")).all(|p| p == test));
+        assert!(
+            spec.lines()
+                .filter_map(|line| line.strip_prefix("    test: "))
+                .all(|p| p == test)
+        );
         let test_source = fs::read_to_string(test).unwrap();
         for replay in ["fn replay_f64()", "fn replay_f32()"] {
             assert!(test_source.contains(replay), "{test}: {replay}");
         }
         for name in field("functions: [").trim_end_matches(']').split(", ") {
-            let row = format!("| `{name}` | `{}` | `{test}` | `{fixture}` | {} | {} |",
+            let row = format!(
+                "| `{name}` | `{}` | `{test}` | `{fixture}` | {} | {} |",
                 path.file_name().unwrap().to_str().unwrap(),
-                dataset_inventory(&text, name), dataset_inventory(&narrow, name));
+                dataset_inventory(&text, name),
+                dataset_inventory(&narrow, name)
+            );
             assert!(report.contains(&row), "missing inventory: {row}");
             count += 1;
         }
