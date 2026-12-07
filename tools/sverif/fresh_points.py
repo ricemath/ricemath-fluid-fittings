@@ -1,7 +1,8 @@
 """SVERIF fresh points: oracle values at inputs that are not in tests/fixtures/.
 
 Imports the oracle modules of tools/oracle/ (read only) and writes
-tests/sverif/generated/fresh_points.tsv. Rows tagged both have exact float32 inputs; f64 rows preserve smaller gaps. With `--upstream-src PATH` the upstream package of PROVENANCE.md is
+tests/sverif/generated/fresh_points.tsv. Rows tagged both have exact float32 inputs;
+f64 rows preserve smaller gaps. With `--upstream-src PATH` the upstream package is
 imported from PATH (route X); without it the column x holds `-`. Never imports the crate.
 """
 
@@ -10,6 +11,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import math
+import platform
 import struct
 import sys
 import types
@@ -17,6 +19,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import mpmath
+import numpy as np
 
 if TYPE_CHECKING:
     import random
@@ -187,12 +190,20 @@ def draws(r: random.Random) -> dict[str, list[tuple[float, ...]]]:
         (float(m), 0.2 + 0.1 * m, (0.2 + 0.1 * m) * b, 0.2 + 0.3 * m, rho, mu, 1.0)
         for m, (b, dp, rho, mu) in flows.items()
     ]
-    # Fill quotas with distinct, valid geometry scalings, keeping the requested branches.
+    supplement(out)
+    return out
+
+
+def supplement(out: dict[str, list[tuple[float, ...]]]) -> None:
+    """Fill quotas with distinct, valid scalings, retaining both diffuser branches."""
     for name, rows in out.items():
         target = 24 if name in {"mass_flow", "differential_pressure"} else 9
         if name == "orifice_coefficient":
-            rows.extend((1.0, b, re, float(t)) for t in (0, 1, 2)
-                        for b, re in ((0.37, 3.7e4), (0.57, 7.7e5)))
+            rows.extend(
+                (1.0, b, re, float(t))
+                for t in (0, 1, 2)
+                for b, re in ((0.37, 3.7e4), (0.57, 7.7e5))
+            )
         elif name == "diffuser_conical":
             rows.extend([(0.45, 1.0, 8.0, 0.015), (0.65, 1.0, 130.0, 0.015)])
         else:
@@ -205,7 +216,6 @@ def draws(r: random.Random) -> dict[str, list[tuple[float, ...]]]:
                 a[i] *= 1.0 + 0.0001 * attempt
                 if tuple(a) not in rows:
                     rows.append(tuple(a))
-    return out
 
 
 def edge_draws() -> dict[str, list[tuple[float, ...]]]:
@@ -225,8 +235,7 @@ def edge_draws() -> dict[str, list[tuple[float, ...]]]:
             "orifice_loss_coefficient": (1.0, b, 0.61),
         }.items():
             out.setdefault(name, []).append(a)
-    out["contraction_rounded"].extend([(1.0, 0.5, 0.5 * (1 - 2.0**-30)),
-                                       (1.0, 0.5, 0.5)])
+    out["contraction_rounded"].extend([(1.25, 0.625, 0.625 * (1 - 2.0**-30)), (1.25, 0.625, 0.625)])
     return out
 
 
@@ -273,27 +282,47 @@ def extras(name: str, a: tuple[float, ...], mods: dict[str, types.ModuleType]) -
 
 
 def upstream_value(
-    name: str, a: tuple[float, ...], o: float,
-    ff: types.ModuleType, mods: dict[str, types.ModuleType],
+    name: str,
+    a: tuple[float, ...],
+    o: float,
+    ff: types.ModuleType,
+    mods: dict[str, types.ModuleType],
 ) -> str:
     """Call public APIs only; keep raw values so Rust counts upstream rejections."""
     g = mods["x"]
     try:
         if name in {"mass_flow", "differential_pressure"}:
-            return repr(float(g.x_flow(name, a, o)))
-        if name in g.XF:
-            return repr(float(g.XF[name](a)))
-        if name == "k_from_pressure_drop":
-            return repr(float(importlib.import_module("fluids.core").K_from_dP(*a)))
-        if name == "contraction_beveled":
-            return repr(float(ff.contraction_beveled(a[0], a[1], l=a[2], angle=a[3])))
-        if name == "orifice_quarter_circle_coefficient":
-            return repr(float(g.fm.C_quarter_circle_orifice_ISO_15377_1998(*a)))
-        if name == "orifice_coefficient_from_loss":
-            return repr(float(g.fm.K_to_discharge_coefficient(*a)))
-        return repr(float(getattr(ff, name)(*a)))
+            value = g.x_flow(name, a, o)
+        elif name in g.XF:
+            value = g.XF[name](a)
+        else:
+            calls = {
+                "k_from_pressure_drop": lambda: g.fluids.core.K_from_dP(*a),
+                "contraction_beveled": lambda: ff.contraction_beveled(
+                    a[0], a[1], l=a[2], angle=a[3]
+                ),
+                "orifice_quarter_circle_coefficient": lambda: (
+                    g.fm.C_quarter_circle_orifice_ISO_15377_1998(*a)
+                ),
+                "orifice_coefficient_from_loss": lambda: g.fm.K_to_discharge_coefficient(*a),
+            }
+            value = calls[name]() if name in calls else getattr(ff, name)(*a)
     except (ArithmeticError, ValueError, TypeError, AttributeError):
         return "SKIPPED:public-call-unavailable-or-domain-error"
+    return repr(float(value))
+
+
+def upstream_modules(path: str | None) -> tuple[str, types.ModuleType | None]:
+    """Import the approved package if available, without reading source or docstrings."""
+    if path:
+        sys.path.insert(0, path)
+    try:
+        fl = importlib.import_module("fluids")
+        ff = importlib.import_module("fluids.fittings")
+    except ModuleNotFoundError:
+        print("SKIPPED X: fluids package unavailable")
+        return "none", None
+    return fl.__version__, ff
 
 
 def main() -> None:
@@ -302,16 +331,7 @@ def main() -> None:
     ap.add_argument("--date", default="2026-12-06")
     ap.add_argument("--upstream-src", default=None)
     opt = ap.parse_args()
-    upstream = "none"
-    ff = None
-    if opt.upstream_src:
-        sys.path.insert(0, opt.upstream_src)
-    try:
-        fl = importlib.import_module("fluids")
-        ff = importlib.import_module("fluids.fittings")
-        upstream = fl.__version__
-    except ModuleNotFoundError:
-        print("SKIPPED X: fluids package unavailable")
+    upstream, ff = upstream_modules(opt.upstream_src)
     mpmath.mp.dps = 60
     F = load("formulas")
     mods = {
@@ -343,13 +363,16 @@ def main() -> None:
 
             cols = [repr(v) for v in a] + ["-"] * (7 - len(a))
             lines.append(
-                "\t".join([name, *cols, mpmath.nstr(o, 17, min_fixed=-30, max_fixed=30), x, precision])
+                "\t".join(
+                    [name, *cols, mpmath.nstr(o, 17, min_fixed=-30, max_fixed=30), x, precision]
+                )
             )
             kept += 1
         if precision == "both" and kept < 6:
             sys.exit(f"{name}: only {kept} fresh points")
     head = (
-        f"# generator: tools/sverif/fresh_points.py {opt.date} "
+        f"# generator: tools/sverif/fresh_points.py v2 {opt.date} "
+        f"Python {platform.python_version()} numpy {np.__version__} "
         f"mpmath {mpmath.__version__} upstream {upstream}\n"
         "# both: exact float32 inputs; f64: exact float64 inputs; o: 17 significant digits; "
         "x: raw public upstream value or SKIPPED reason; reject at 1e-9 relative\n"
