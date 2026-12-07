@@ -829,6 +829,8 @@ fn f3_contraction_contract_evidence_agrees() {
     assert!(finding.contains("Contraction portion CLOSED"));
     assert!(finding.contains("9299256/640000000"));
     assert!(finding.contains("Owner decision: Option 3"));
+    assert!(finding.contains("replay tests now assert zero"));
+    assert!(!finding.contains("blocked by the protected replay test"));
 }
 
 #[test]
