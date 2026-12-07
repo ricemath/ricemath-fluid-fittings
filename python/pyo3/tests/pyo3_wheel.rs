@@ -9,7 +9,9 @@ use std::process::Command;
 /// The root of the repository. This file does not use `mod common`: it needs no develop-mode
 /// install, and the unused helpers of that module would fail the dead-code lint.
 fn repo_root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
 }
 
 /// Reads a file below the repository root.
