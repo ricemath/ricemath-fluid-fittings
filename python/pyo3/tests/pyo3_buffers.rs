@@ -2,11 +2,11 @@
 
 mod common;
 
-const PRELUDE: &str = r#"
+const PRELUDE: &str = r"
 import array, inspect, sys
 sys.path.insert(0, sys.argv[1])
 from pyrmfluidfittings import _functions, _native_pyo3 as n
-"#;
+";
 
 /// The ctypes package has no slice function: every parameter is a scalar `float`. So the
 /// buffer protocol has no subject, and both layers reject a buffer where a scalar is due.
