@@ -90,6 +90,8 @@ Fix 2 checked D3.2, D3.7, D3.14, D3.16 and D4.5 to D4.18 (this fix). Still SKIPP
 
 ## Tools missing
 
+Fix 2 verification: `cargo test --offline --locked -j 2 --test sverif` passed (36 passed, 1 existing ignored; 0.24 seconds). The full gate passed through the Excel tests (39 passed), then could not run the final XLL Wine harness: `wineserver` could not create its runtime directory under `/run/user/1000/wine` (read-only filesystem). No gate checks were disabled.
+
 Upstream fluids source (route X): not available, no network used. `cargo public-api`: not tried.
 
 SVERIF: C 2026-12-06 c437e7f738e727b9ad695c25cc513323d8626753
