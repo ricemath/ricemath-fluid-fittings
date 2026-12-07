@@ -2,3 +2,4 @@
 
 Plan: read capi/src/lib.rs call() and copy_text(), write capi/tests/mutants_19_call.rs that kills the call mutant (Ok(Ok(Default)) skip of closure) and document the copy_text timeout in docs/mutants/capi-19-call.md. Then run gate.
 - cargo not on PATH; using ~/.cargo/bin. Starting full mutants sweep.
+- wrote capi/tests/mutants_19_call.rs; running it
