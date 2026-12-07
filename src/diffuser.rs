@@ -10,19 +10,7 @@
 //! `fd` is the Darcy friction factor that the caller gives.
 //!
 //! ```text
-//! ///
-/// # Precision
-///
-/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
-///
-/// # Sources
-///
-/// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
-/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
-/// See `spec/diffuser.yaml` for validation routes and the checked domain versus recalled validity ranges.
-pub fn diffuser_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Error>
+//! pub fn diffuser_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Error>
 //! ```
 //!
 //! | Spec | Functions | Fixture |
