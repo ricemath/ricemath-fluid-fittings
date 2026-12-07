@@ -178,27 +178,20 @@ with `--nocapture`. This run has no numeric X values to validate the available-p
 
 ## Gate evidence
 
-The final full `nice -n 10 tools/gate.sh` run exits **1** at **XLL: UDF harness under wine**.
-Wine cannot create its server directory beneath read-only `/run/user/1000/wine`.
-A private writable `XDG_RUNTIME_DIR`, `XDG_CACHE_HOME` and `TMPDIR` were supplied; Wine still
-attempts the protected runtime directory. A direct harness retry has the same failure.
-The XLL Wine harness must be rerun on a runner with a writable Wine runtime directory.
-**GATE GREEN was not reached.** This is a machine validation limitation, not a passing gate.
+The previous full `nice -n 10 tools/gate.sh` run exited **1** at the XLL Wine harness:
+Wine could not create its server directory beneath read-only `/run/user/1000/wine`, even with
+private runtime/cache/temp directories. **GATE GREEN was not reached.** The harness needs
+rerunning with a writable Wine runtime directory.
 
-The gate passed default/no_std Rust tests, Clippy, fixture/spec checks, documentation, embedded
-builds, C, Go/race/cross builds, wasm (6176 equal-bit rows), Python (6237 tests), Perl (746 tests),
-MATLAB (6176 replay rows, 942 status rows), all 39 Excel tests, the add-in build, and XLL cross
-build/static analysis. The existing Perl lint-exception scan emits a nonfatal truncated-filename
-diagnostic from the PATH find wrapper; perlcritic and Perl tests still execute. Its complete
-exception scan is not independently proved here.
+Earlier steps passed Rust default/no_std, Clippy, fixture/spec/doc checks, embedded builds,
+C, Go/race/cross builds, wasm (6176 rows), Python (6237 tests), Perl (746 tests), MATLAB
+(6176 replay rows, 942 status rows), Excel (39 tests), and XLL cross build/static analysis.
+The Perl exception scan emitted a nonfatal truncated-filename diagnostic; its completeness
+remains unproved. The Excel scan uses `/usr/bin/find` to avoid the PATH wrapper truncation;
+no checks were removed. A writable `XDG_CACHE_HOME` resolved the staticcheck cache failure.
 
-The blocking Excel filename failure was traced to the PATH find wrapper truncating its output.
-`tools/gate.sh` now uses `/usr/bin/find` for that single invocation, preserving the original
-xargs/awk checker and its malformed-exception regression. No checks were removed or skipped.
-The default staticcheck cache was also read-only; a task-local `XDG_CACHE_HOME` resolved that failure.
-
-Final focused core suite: **44 passed, five existing finding-linked ignores**. Route X remains
-explicitly SKIPPED because fluids is unavailable. Actual flow iteration counts remain unobservable
-through the public API; first-update result identity and NoConvergence reachability are proved.
+Post-check revision: quota assertions share one per-code loop; serial and threaded calls share
+bit conversion. All quota, near-unity, error, and oracle checks remain. Route X is explicitly
+SKIPPED without fluids; actual iteration counts remain unobservable through the public API.
 
 SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a

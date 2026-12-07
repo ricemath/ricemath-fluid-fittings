@@ -75,7 +75,7 @@ def draws(r: random.Random) -> dict[str, list[tuple[float, ...]]]:
     out["k_from_pressure_drop"] = [
         (logu(r, 1, 1e5), logu(r, 1, 1500), s * logu(r, 0.1, 50)) for s in (1, -1, 1, 1)
     ]
-    out["expansion_sudden"] = [(b, 1.0) for b in [*betas, 1e-3]]
+    out["expansion_sudden"] = [(b, 1.0) for b in (*betas, 1e-3)]
     out["entrance_rounded"] = [(1.0, x) for x in (0.003, 0.037, 0.13, 0.6, 1.0 - EDGE, 1.0 + EDGE)]
     out["entrance_angled"] = [(a,) for a in (0.5, 7.3, 33.3, 71.0, 90.0 - 2.0**-20, 90.0)]
     out["entrance_beveled"] = [
@@ -83,7 +83,7 @@ def draws(r: random.Random) -> dict[str, list[tuple[float, ...]]]:
         for x, a in ((0.03, 5.0), (0.3, 27.0), (0.7, 66.0), (1.4, 89.0), (0.0, 45.0), (0.07, 90.0))
     ]
     out["entrance_distance"] = [(1.0, t) for t in (0.004, 0.015, 0.0499, 0.0501, 0.3, 2.0)]
-    out["contraction_sudden"] = [(1.0, b) for b in [*betas, 1e-3]]
+    out["contraction_sudden"] = [(1.0, b) for b in (*betas, 1e-3)]
     out["contraction_rounded"] = [
         (1.0, b, b * x)
         for b, x in ((0.3, 0.02), (0.6, 0.5), (0.8, 1.0 - EDGE), (0.9, 1.0), (one, 0.4))
@@ -299,7 +299,9 @@ def upstream_value(
         else:
             calls = {
                 "k_from_pressure_drop": lambda: g.fluids.core.K_from_dP(*a),
-                "contraction_beveled": lambda: ff.contraction_beveled(a[0], a[1], l=a[2], angle=a[3]),
+                "contraction_beveled": lambda: ff.contraction_beveled(
+                    *a[:2], l=a[2], angle=a[3]
+                ),
                 "orifice_quarter_circle_coefficient": lambda: (
                     g.fm.C_quarter_circle_orifice_ISO_15377_1998(*a)
                 ),
