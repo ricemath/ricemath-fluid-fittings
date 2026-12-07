@@ -958,7 +958,14 @@ fn binding_input<T: Float>() -> String {
     }
     points.push(Fresh {
         function: "pressure_drop".into(),
-        args: vec![f64::MAX, f64::MAX, f64::MAX],
+        args: vec![
+            if T::MANTISSA_DIGITS == 53 {
+                f64::MAX
+            } else {
+                f64::from(f32::MAX)
+            };
+            3
+        ],
         o: 0.0,
     });
     // Search separately for each precision; no assumed convergence behavior.
@@ -1218,7 +1225,7 @@ fn go_bindings(precision: &str) {
             writeln!(source, "check(float64(y),{want:?},{tolerance:?},e,{kind})").unwrap();
         }
     }
-    check_cgo_findings(missing);
+    check_cgo_findings(&missing);
     source.push_str("}\n");
     run_go(precision, &source);
 }
@@ -1240,9 +1247,9 @@ fn run_go(precision: &str, source: &str) {
     assert!(status.success(), "Go binding matrix failed");
 }
 
-fn check_cgo_findings(missing: std::collections::BTreeSet<String>) {
+fn check_cgo_findings(missing: &std::collections::BTreeSet<String>) {
     assert_eq!(
-        missing,
+        *missing,
         [
             "ContractionBeveled",
             "DiffuserCurved",
@@ -1256,4 +1263,67 @@ fn check_cgo_findings(missing: std::collections::BTreeSet<String>) {
         .collect(),
         "F4 missing cgo API inventory changed"
     );
+}
+
+#[test]
+fn d5_d6_binding_evidence_is_reproducible() {
+    let report = fs::read_to_string("docs/sverif/report.md").unwrap();
+    for id in (1..=20).map(|n| format!("D5.{n}")).chain(["D6.8".into()]) {
+        assert!(
+            report.lines().any(|l| l.starts_with(&format!("| {id} |"))),
+            "missing individual evidence: {id}"
+        );
+    }
+    for doc in [
+        "c-api",
+        "wasm",
+        "go",
+        "python",
+        "perl",
+        "matlab",
+        "excel",
+        "excel-xll",
+    ] {
+        let path = format!("docs/{doc}.md");
+        let text = fs::read_to_string(&path).unwrap();
+        let missing: Vec<_> = BINDINGS
+            .iter()
+            .filter_map(|&(name, _)| {
+                let upper = go_name(name);
+                let camel = format!("{}{}", upper[..1].to_lowercase(), &upper[1..]);
+                (!text.contains(name) && !text.contains(&upper) && !text.contains(&camel))
+                    .then_some(name)
+            })
+            .collect();
+        let evidence = format!(
+            "| {path} | {} | {} |",
+            38 - missing.len(),
+            missing.join(", ")
+        );
+        assert!(
+            report.lines().any(|l| l == evidence),
+            "D6.8 inventory drift: {evidence}"
+        );
+    }
+    // Every calculation must have generated value rows in both precisions.
+    for &(name, _) in BINDINGS {
+        for suffix in ["", "_f32"] {
+            let fixtures =
+                fs::read_to_string(format!("tests/fixtures/values{suffix}.tsv")).unwrap();
+            let mut data = fixtures;
+            for entry in fs::read_dir("tests/data").unwrap() {
+                let path = entry.unwrap().path();
+                let filename = path.file_name().unwrap().to_str().unwrap();
+                if filename.ends_with(".tsv")
+                    && filename.ends_with("_f32.tsv") == !suffix.is_empty()
+                {
+                    data.push_str(&fs::read_to_string(path).unwrap());
+                }
+            }
+            assert!(
+                data.lines().any(|l| l.starts_with(&format!("{name}\t"))),
+                "no {name}{suffix} fixture coverage"
+            );
+        }
+    }
 }
