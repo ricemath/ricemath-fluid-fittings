@@ -59,7 +59,9 @@ def draws(r: random.Random) -> dict[str, list[tuple[float, ...]]]:
     u = r.uniform
     one = 1.0 - EDGE
     betas = [u(0.15, 0.9) for _ in range(3)] + [0.05, one]
-    out: dict[str, list[tuple[float, ...]]] = {}
+    out: dict[str, list[tuple[float, ...]]] = {
+        "entrance_sharp": [(), (), ()], "exit_normal": [(), (), ()]
+    }
     out["cv_to_kv"] = out["kv_to_cv"] = [(logu(r, 1e-3, 1e4),) for _ in range(5)]
     for n in ("k_to_kv", "kv_to_k", "k_to_cv", "cv_to_k"):
         out[n] = [(logu(r, 1e-2, 1e3), logu(r, 0.01, 1.0)) for _ in range(5)]
@@ -260,7 +262,7 @@ def main() -> None:
         kept = 0
         for cand in cands:
             a = tuple(f32(v) for v in cand)
-            if a in known.get(name, set()):
+            if a and a in known.get(name, set()):
                 continue
             o = extras(name, a, mods)
             if o is None:
