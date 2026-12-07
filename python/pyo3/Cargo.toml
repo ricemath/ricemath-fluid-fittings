@@ -1,0 +1,9 @@
+[package]
+name = "probe"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+pyo3 = { version = "*", features = ["abi3-py311", "extension-module"] }
+
+[workspace]
