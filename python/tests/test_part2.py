@@ -8,8 +8,8 @@ from itertools import chain
 from pathlib import Path
 
 import pytest
-import ricemath_fluid_fittings as ff
-from ricemath_fluid_fittings import _native
+import pyrmfluidfittings as ff
+from pyrmfluidfittings import _native
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = re.findall(r'\d+, c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text())
