@@ -1,97 +1,124 @@
-# SVERIF 2 report: release 0.1 against docs/sverif/dod.md
+# SVERIF recheck 1: release 0.1 against docs/sverif/dod.md
 
-Base commit: c437e7f738e727b9ad695c25cc513323d8626753. Grade: C (finding F1).
+Base commit: 4092578824ce472742cbbda98140413eb0df9c8a. Grade: C (open F3).
+Rechecked 2026-12-06 after both fix rows. Production code and the DOD are unchanged.
 
-Evidence is in `tests/sverif.rs` (36 tests pass, 1 ignored) and in `tests/sverif/generated/fresh_points.tsv`
-(made by `tools/sverif/fresh_points.py`, mpmath 1.3.0, upstream none: route X was not run).
-`grep -rnE 'todo!|unimplemented!|panic!|#\[allow' src/` prints nothing.
+`nice -n 10 cargo test --offline --locked -j 2 --test sverif`: **39 passed, 5 ignored**, 0.41 seconds.
+`-- --ignored`: **0 passed, 5 failed**, 0.00 seconds; each ignore names an open finding below.
+The original 37 enabled tests passed before this recheck. F1's test was already enabled.
+
+The existing 174 fresh oracle rows were regenerated into temporary output using isolated Python, mpmath 1.4.1 and the unchanged `tools/sverif/fresh_points.py`: every numeric row matches exactly. The committed header still accurately records its original mpmath 1.3.0 generation. No generated value was edited. System Python cannot import mpmath; the oracle environment can import mpmath 1.4.1 and numpy 2.5.5, but cannot import fluids. Route X remains SKIPPED, not a numerical pass.
 
 ## Statements
 
+A qualified result identifies partial evidence, rather than claiming the entire statement is proved.
+CMD audits below used Python standard-library parsing of the named repository files; READ means direct inspection.
+
 | Id | Result | Evidence |
 |---|---|---|
-| D1.1 to D1.13 | SKIPPED | API list, signature and re-export checks were not run in this session (see F2) |
-| D1.14 | yes | the grep above prints nothing for src/ |
-| D1.15 to D1.17 | SKIPPED | not run in this session (see F2) |
-| D2.1, D2.2 | SKIPPED | not run (see F2) |
-| D2.3 to D2.15 | yes | `fresh_points_f64`, `fresh_points_f32` compare each function of the tsv with the route tolerances of tests/common/mod.rs; route X is SKIPPED (no upstream source) |
-| D2.5 | yes | `d2_5_d4_3_exact_special_values` |
-| D2.16 | yes | `fresh_points_f32` |
-| D2.17 | SKIPPED | not run (see F2) |
-| D3.1 | yes | `d3_1_nan_rejected_f64`, `d3_1_nan_rejected_f32` |
-| D3.2 | yes | `d3_2_infinite_inputs_rejected_f64`, `_f32`: `+inf` and `-inf` in every float argument of every function give InvalidInput |
-| D3.3, D3.4, D3.10 | yes | `d3_3_d3_4_d3_10_ordering_limits` passes; F1 closed, D3.10 corrected |
-| D3.5, D3.6 | yes | `d3_5_d3_6_angle_and_non_negative_ends` |
-| D3.7 | yes | `d3_7_contraction_rounded_ratio_range_and_continuity`: `rc/d2` in `[0, 1]` accepted, above 1 and below 0 rejected, continuous at 1 (checked at `1 - 2^-30`, f64 only; no oracle value) |
-| D3.8 | yes | `d3_8_diffuser_branch_at_20_degrees` |
-| D3.9 | yes | `d3_9_flow_arguments` |
-| D3.11, D3.12 | yes | `d3_11_d3_12_extreme_inputs_f64`, `_f32` |
-| D3.13 | yes | `d3_13_f32_overflow_is_no_value` |
-| D3.14 | yes | `d3_14_f32_and_f64_agree_near_beta_one`: 12 points near `beta = 1` over 6 functions; the f32 result is within the f32 tolerance of the f64 result for the same f32-exact input (compared with the crate's own f64, not an oracle) |
-| D3.15 | yes | `d3_15_negative_zero_is_zero` |
-| D3.16 | yes | `d3_16_no_convergence_search`: 164 of 720 grid cases (6 meters, extreme `mu`, `dp`, `d_o`) give NoConvergence from `mass_flow`; the number of steps (100) was not checked |
-| D3.17, D3.19 | SKIPPED | not run (see F2) |
-| D3.18 | yes | `d3_18_display_names_argument_or_reason` |
-| D4.1, D4.2, D4.4 | yes | `d4_round_trips` |
-| D4.3 | yes | `d2_5_d4_3_exact_special_values` |
-| D4.5 | yes | `d4_5_pressure_drop_even_in_v_linear_in_rho_and_k` |
-| D4.6 | yes | `d4_6_sudden_expansion_and_contraction_in_beta` (0.57 at `beta = 1e-6` within 1e-5) |
-| D4.7 | yes | `d4_7_bends`: rises with angle; `bend_miter(90)` only checked between the 45 and 180 values (the stated value was not compared); `fd = 0` only checked positive and rising with `fd` |
-| D4.8 | no | `d4_8_entrances`: `entrance_rounded` and `entrance_beveled` fall as stated; `entrance_rounded` at `rc = 0` is 0.5699935264, not 0.57 (documented as 0.5700 to four digits); `entrance_distance` falls with `t/d` (1.12 at 0, 0.57 above 0.05) while dod.md says it rises: F3 |
-| D4.9 | no | `d4_9_contraction_monotone`: falling parts hold; `contraction_rounded` at `rc/d2 = 1` is 0.0145300875 at `beta = 0.5`, not 0: F3 |
-| D4.10 | no | `d4_10_contraction_equal_diameters_give_zero`: rounded and conical give 0; `contraction_beveled` with `d2 = d1` returns InvalidInput d2: F3 |
-| D4.11 | yes | `d4_11_orifice_coefficient_falls_with_reynolds` (3 beta, 3 taps, 6 `Re_D`) |
-| D4.12 | yes | `d4_12_expansibility` |
-| D4.13 | yes | `d4_13_pressure_loss_and_loss_coefficient` |
-| D4.14 | yes | `d4_14_meter_round_trip` (6 meters, 4 points each, 1024 eps) |
-| D4.15 | yes | `d4_15_flow_monotone` (venturi nozzle only) |
-| D4.16 | yes | `d4_16_series_expansion_contraction_basis_change` (sudden expansion and contraction, each with `change_k_basis`) |
-| D4.17 | yes | `d4_17_orifice_coefficient_from_loss_inverts_loss_coefficient` |
-| D4.18 | yes | `d4_18_orifice_taps_differ_only_by_tap_term`: the three taps differ by less than 0.02; the spec statement of the tap term was not compared |
-| D4.19 | yes | `d4_19_pure_functions_repeat_bits` |
-| D5.1 to D5.20 | SKIPPED | binding checks not run in this session (see F2) |
-| D6.1 to D6.10 | SKIPPED | doc checks not run in this session (see F2) |
-| D7.1 to D7.4, D7.6 to D7.10 | SKIPPED | not run in this session (see F2) |
-| D7.5 | SKIPPED | the one ignored test has a reason string; the rest of the grep was not run |
+| D1.1 to D1.5 | yes | CMD public declaration/spec comparison: 38 generic functions, including all 32 planned functions; multiline trailing commas are formatting only |
+| D1.6 | SKIPPED | isolated import of fluids fails with ModuleNotFoundError; upstream inventory cannot be enumerated |
+| D1.7 | yes | CMD public-function inventory contains no tee function |
+| D1.8 | yes | `check_specs.py`: 14 specs, 38 functions, 38 implemented; extra-module Rust replays pass in gate |
+| D1.9 | no | six root exports missing, F4; `f4_d1_9_all_functions_are_reexported` fails on contraction_beveled |
+| D1.10 to D1.12 | yes | READ lib.rs/meter.rs, version unit test, generic declarations and fresh_points in both types; exact constants in d2_5_d4_3_exact_special_values |
+| D1.13 | yes (READ) | Float requires private::Sealed; only f32/f64 implement it. Compile-fail retry did not produce the expected sealed-bound diagnostic; this is structural evidence only |
+| D1.14 | yes | CMD no todo!, unimplemented!, panic! or lint allow in src; unsafe token is only forbid(unsafe_code) |
+| D1.15 | yes | all 14 spec files have status implemented; check_specs passes |
+| D1.16 | yes | cargo tree shows libm 0.2.16 only; gate no-default-features tests and embedded build pass; no allocation API in production source (String token is in error unit tests) |
+| D1.17 | yes | READ Error: non_exhaustive, InvalidInput {name, reason}, NoValue {reason}, NoConvergence {reason} |
+| D2.1 | yes O; SKIPPED X | fresh_points_f64/f32 include both unit conversions; fluids unavailable |
+| D2.2 | yes O | fresh_points_f64/f32 include all four exact-definition conversions; their documented upstream difference was not independently recomputed without fluids |
+| D2.3 to D2.15 | yes O, qualified | fresh_points_f64/f32 pass all 174 rows; X unavailable. Point counts remain those of the generator, not all requested six/eight-point quotas: F2 |
+| D2.16 | yes | fresh_points_f32 passes the same f32-exact input values |
+| D2.17 | SKIPPED (full fresh sweep) | generator's 2^-30 candidate rounds to 1 in f32 and is often dropped; no independent fresh 2^-45/2^-50 sweep. Existing fixture replay passes; F2 |
+| D3.1 | yes, qualified | d3_1_nan_rejected_f64/f32 check variant for every float argument; first-invalid argument name coverage remains incomplete: F2 |
+| D3.2 | yes | d3_2_infinite_inputs_rejected_f64/f32 |
+| D3.3, D3.4, D3.10 | yes, qualified | d3_3_d3_4_d3_10_ordering_limits; F1 closed. DOD diffuser strict-equality claim conflicts with accepted equality in that test: F5 |
+| D3.5, D3.6 | yes | d3_5_d3_6_angle_and_non_negative_ends |
+| D3.7 | yes, qualified | d3_7_contraction_rounded_ratio_range_and_continuity: f64 continuity near 1; independent endpoint oracle not added, F2 |
+| D3.8 | yes | d3_8_diffuser_branch_at_20_degrees |
+| D3.9 | yes | d3_9_flow_arguments |
+| D3.11, D3.12 | yes | d3_11_d3_12_extreme_inputs_f64/f32 |
+| D3.13 | yes | d3_13_f32_overflow_is_no_value |
+| D3.14 | yes, qualified | 12 points over six functions compare f32 with crate f64, not an independent oracle |
+| D3.15 | yes | d3_15_negative_zero_is_zero |
+| D3.16 | yes reachability; SKIPPED step count | d3_16_no_convergence_search finds NoConvergence; public API exposes no iteration count, F2 |
+| D3.17 | yes | d3_17_all_error_variants_are_reachable exercises InvalidInput, NoValue and the existing NoConvergence grid |
+| D3.18 | yes | d3_18_display_names_argument_or_reason |
+| D3.19 | SKIPPED | fresh venturi results pass, but public API exposes no iteration count; no independent first-step comparison exists, F2 |
+| D4.1, D4.2, D4.4 | yes | d4_round_trips |
+| D4.3 | yes | d2_5_d4_3_exact_special_values |
+| D4.5 | yes | d4_5_pressure_drop_even_in_v_linear_in_rho_and_k |
+| D4.6 | yes | d4_6_sudden_expansion_and_contraction_in_beta |
+| D4.7 | yes | d4_7_bends plus gate tests/bend.rs miter_at_90 and rounded_frictionless (the missing value checks from fix 2) |
+| D4.8 | no | d4_8_entrances pins actual behavior; f3_d4_8_distance_rises fails; F3 |
+| D4.9 | no | d4_9_contraction_monotone pins nonzero endpoint; f3_d4_9_rounded_endpoint_is_zero fails; F3 |
+| D4.10 | no | d4_10_contraction_equal_diameters_give_zero pins rejected beveled equality; f3_d4_10_beveled_equal_diameters_are_zero fails; F3 |
+| D4.11 to D4.14 | yes | corresponding d4_11 through d4_14 tests pass |
+| D4.15 | yes, qualified | d4_15_flow_monotone covers venturi only |
+| D4.16, D4.17 | yes | d4_16_series_expansion_contraction_basis_change; d4_17_orifice_coefficient_from_loss_inverts_loss_coefficient |
+| D4.18 | SKIPPED (exact tap comparison) | d4_18 only bounds tap differences by 0.02; fresh O points cover taps but do not isolate the tap term, F2 |
+| D4.19 | yes, qualified | d4_19_pure_functions_repeat_bits uses 20 repeats; C thread tests pass; full 100-repeat/thread sweep is absent, F2 |
+| D5.1, D5.2 | yes | CMD header: 79 names; every one of 38 functions has both precisions |
+| D5.3, D5.4 | yes, qualified | gate C unit, input, replay, thread and smoke tests exercise details; complete every-argument detail matrix not independently inventoried, F2 |
+| D5.5 | yes | CMD capi/src has no thread_local, static mut, Mutex or RwLock |
+| D5.6 | yes | gate type checker: 38 members of Functions equal the wasm module |
+| D5.7 to D5.9 | SKIPPED (complete mapping) | gate exercises wrapper errors and Go replay; those passes do not prove every boundary mapping, F2 |
+| D5.10 | yes | go/go.mod has no require; go/go.sum absent; gate standard-library check passes |
+| D5.11, D5.12 | no | CMD all three go/cgo Go files: six extras lack both precision wrappers; core meter wrappers exist, F4 |
+| D5.13, D5.14 | yes, qualified | all 76 typed numeric declarations found; exact runtime __all__/stub parity still needs enumeration, F2 |
+| D5.15 | yes, qualified | gate Rust/C/Go, wasm (6176 equal-bit rows) and Python (6237 passing tests) replays passed; extra functions use tests/data rather than tests/fixtures |
+| D5.16 | SKIPPED | inspected replays use existing fixtures; no fresh three-point cross-surface 38-function bit comparison exists, F2 |
+| D5.17 to D5.19 | SKIPPED (complete matrix) | existing gate boundary/version tests are partial evidence; no independently checked all-surface three-error/version matrix, F2 |
+| D5.20 | yes, qualified | core forbids unsafe; READ C/wasm boundary SAFETY comments; no exhaustive association audit, F2 |
+| D6.1 | yes, qualified | rustdoc-section checker and warning-free cargo doc pass; every citation/unit/range not independently compared, F2 |
+| D6.2 | no | CMD several entire modules (including valve/basis/orifice) contain no f32 documentation; F5 |
+| D6.3 | yes | cargo test gate: 40 doctests pass, including examples for all 38 functions |
+| D6.4 | no | f5_d6_4_unread_citations_have_missing_locators fails: route-X locator is prose despite read:none, F5 |
+| D6.5 | yes | all 14 specs have every named field; check_specs passes |
+| D6.6 | yes | READ PLAN: C/wasm/Python are listed as completed release rows; tees/book tables are deferred |
+| D6.7 | yes | CMD all 64 accuracy table cells equal validation-report.json to displayed precision; gate regenerated JSON matches |
+| D6.8 | SKIPPED (all names) | gate runs document examples; name-by-name completeness of every binding document remains unproved, F2 |
+| D6.9 | yes | release checklist states nothing published and publish=false; Cargo.toml agrees |
+| D6.10 | no (literal scan) | CMD tracked-file scan for absolute home paths finds dod.md's own example scan pattern; no machine-specific path added by this row, F5 |
+| D7.1 | yes | three fixture files only; check_fixtures: 5 files match MANIFEST; generated headers retained |
+| D7.2 | yes | READ oracle linkage-token hits are package-name docstrings only; imports do not call the crate |
+| D7.3 | no (literal directory claim) | CMD fixtures contain 32 functions per type; six extras are in tests/data and their replays pass, F5 |
+| D7.4 | no (universal tolerance claim) | READ tests/bend.rs miter_at_90 permits 1e-7 relative; properties also use separate tolerances. Fixture replay itself uses its row bounds, F5 |
+| D7.5 | yes | five ignore attributes all have reason strings naming open findings |
+| D7.6 | yes, qualified | each core module test contains replay and input checks; complete spec-to-error-name matrix not independently inventoried, F2 |
+| D7.7 | yes | gate replay_guard: broken results are rejected |
+| D7.8 | yes (existing reports) | READ docs/mutants reports enumerate survivors/equivalents and timeout limitations; this recheck did not rerun mutations |
+| D7.9 | no (tool invocation blocked) | both gate runs exit 123 at Excel lint; GATE GREEN was not reached; see gate evidence |
+| D7.10 | SKIPPED X | fresh generator has no X rows without fluids; no upstream rejection counts can be measured, F2 |
 
 ## Findings
 
-### F1 (grade C): orifice_expansibility accepts kappa = 1
+### F1 (grade C): CLOSED
 
-Statement D3.10. Input `orifice_expansibility(1.0, 0.5, 1e5, 9e4, 1.0)`. Expected `Err(InvalidInput kappa)`
-(dod.md D3.10; `nozzle_expansibility` does reject it). Actual `Ok(0.96293671875)`. The doc of
-`src/orifice.rs` says `kappa > 0`, so the code and its doc agree and dod.md differs: the owner must decide which is right.
-**Closed 2026-12-06 by owner decision:** the code is right. The ISO 5167-2 orifice expansibility has no kappa/(kappa-1) term, so kappa > 0 is valid; the kappa > 1 bound is for the nozzle only. dod.md D3.10 is corrected. Test `d3_10_orifice_kappa_one_is_rejected` now passes and checks kappa = 1 accepted and kappa <= 0 rejected.
+The owner corrected D3.10: orifice kappa > 0, nozzle kappa > 1. No production correction was needed. Renamed the enabled misleading test to `d3_10_orifice_kappa_one_is_accepted`; it passes and still rejects zero/negative kappa. The old failure is historical evidence, not an open defect.
 
-`cargo test --offline --test sverif -- --ignored` output:
+### F3 (grade C): OPEN — entrance and contraction contract conflicts
 
-```
-thread 'd3_10_orifice_kappa_one_is_rejected' panicked at tests/sverif.rs:325:18:
-expected InvalidInput kappa, got Ok(0.96293671875)
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 17 filtered out
-```
+All three discrepancies reproduce. Distance entrance falls, rounded contraction at rc/d2=1 returns 0.014530087500000002, and equal-diameter beveled contraction returns InvalidInput d2. The passing D4.8–D4.10 tests pin these actual behaviors. Three new ignored f3 tests express the disputed criteria and fail explicitly. Rounded entrance at rc=0 remains approximately 0.5699935264, consistent with its four-digit doc but not exact 0.57. Resolve the contract with the owner before changing formulas.
 
-### F3 (grade C): D4.8, D4.9 and D4.10 differ from the code
+### F2 (grade B): OPEN — incomplete independent verification
 
-`entrance_distance` falls as `t/d` rises (doc: 1.12 at `t = 0`, 0.57 above `t/d = 0.05`); dod.md D4.8 says it rises.
+Fix 2 and this recheck close several unchecked statements (see table), but partial tests are not full proof. Remaining gaps include fresh point quotas/near-unity sweep, iteration/first-step evidence, argument-name ordering, exact tap isolation, all-surface fresh bits/error matrices and documentation inventories. No ignored numerical test is invented for an absent verification route. Route X needs fluids; public-api is not installed. llvm-cov 0.9.1 exists but llvm-tools-preview is missing; its attempted component setup failed on the read-only toolchain cache, so no coverage percentage is claimed.
 
-`contraction_rounded` at `rc/d2 = 1` gives 0.0145300875 (`beta = 0.5`), but dod.md D4.9 says 0; its doc
-formula gives a non-zero value. `contraction_beveled(1, 1, 0.1, 30)` returns InvalidInput d2 (its doc and code
-require `d2 < d1`), but dod.md D4.10 says 0. The owner must decide whether dod.md or the code is right.
-D4.8 (`rc = 0` gives 0.5699935264, documented as 0.5700 to four digits) is marked no for the same reason.
-Tests: `d4_8_entrances`, `d4_9_contraction_monotone`, `d4_10_contraction_equal_diameters_give_zero` pin the
-actual values.
+### F4 (grade B): OPEN — incomplete public surfaces
 
-### F2 (grade B): statements not checked
+The six extra functions lack root re-exports. `f4_d1_9_all_functions_are_reexported` fails on the first. The same six functions lack their f64/F32 wrappers in go/cgo/fluidfittingscgo.go; pure Go has them. These are inventory findings, not numerical failures. Production files remain unchanged.
 
-Fix 2 checked D3.2, D3.7, D3.14, D3.16 and D4.5 to D4.18 (this fix). Still SKIPPED: Reason: the 40-minute session ended before the checks were written
-(an earlier attempt spent the time on fresh points and the first tests). Route X (upstream) was not run: no upstream source.
-`cargo public-api` and the coverage run were not tried.
+### F5 (grade B): OPEN — verification statements and documentation disagree
 
-## Tools missing
+D6.2 lacks the per-function precision rule; D6.4 has non-missing locators for unread route-X sources (the ignored f5 test reproduces this). D7.3 incorrectly assigns all 38 functions to tests/fixtures; extras use tests/data. D7.4's universal tolerance claim includes coarse property tests. D6.10's literal scan matches its own generic example. D3.3/D3.4 claim strict diffuser equality while the enabled test accepts equality. These need precise statement/doc corrections or an owner-approved contract change.
 
-Fix 2 verification: `cargo test --offline --locked -j 2 --test sverif` passed (36 passed, 1 existing ignored; 0.24 seconds). The full gate passed through the Excel tests (39 passed), then could not run the final XLL Wine harness: `wineserver` could not create its runtime directory under `/run/user/1000/wine` (read-only filesystem). No gate checks were disabled.
+## Gate evidence
 
-Upstream fluids source (route X): not available, no network used. `cargo public-api`: not tried.
+Both required run-local TMPDIR/XDG_CACHE_HOME gate runs exit **123** at `Excel: eslint (typescript-eslint strict) and prettier --check`: awk reports that it cannot open a quoted Excel filename (No such file or directory). Neither run prints GATE GREEN. No lint/gate check was bypassed and no protected tool file was changed.
+Before that failure both runs pass Rust/default and no_std tests, Clippy, documentation, embedded builds, C checks, Go checks, wasm types/replay (6176 equal-bit rows), Python (6237 tests), Perl (746 tests), and MATLAB replay (6176 rows, 942 status-coded rows, zero differences). Excel metadata/types pass; Excel lint/tests and the later XLL steps are not fully verified. The earlier report's Wine limitation was not reached in these runs.
+The final focused SVERIF suite passes 39 tests with five finding-linked ignores (0.30 seconds); focused Clippy with warnings denied also passes. The gate must be rerun with working Excel lint tooling before a green gate can be claimed.
 
-SVERIF: C 2026-12-06 c437e7f738e727b9ad695c25cc513323d8626753
+SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a
