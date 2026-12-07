@@ -1421,9 +1421,17 @@ fn d5_gate_excel_lint_reads_each_filename_and_rejects_bad_suppressions() {
         .split("require_tool eslint")
         .next()
         .unwrap();
+    let actual = std::process::Command::new("bash")
+        .args(["-euo", "pipefail", "-c", block])
+        .output()
+        .unwrap();
+    assert!(
+        actual.status.success(),
+        "actual Excel filename dispatch failed"
+    );
     let directory = "target/sverif-gate";
     fs::create_dir_all(directory).unwrap();
-    let script = block.replace("find excel -type", &format!("find {directory} -type"));
+    let script = block.replace("excel/", &format!("{directory}/"));
     for (comment, success) in [
         (
             "// eslint-disable-next-line no-console -- checked diagnostic\n",
