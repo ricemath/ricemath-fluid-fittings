@@ -886,21 +886,43 @@ fn binding_input<T: Float>() -> String {
     let mut points = fresh();
     for p in first_rows() {
         for i in (0..p.args.len()).filter(|&i| !is_code(&p.function, i)) {
-            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, 0.0, 2.0, 90.0, 180.0, 181.0] {
+            for bad in [
+                f64::NAN,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+                -1.0,
+                0.0,
+                2.0,
+                90.0,
+                180.0,
+                181.0,
+            ] {
                 let mut args = p.args.clone();
                 args[i] = bad;
-                points.push(Fresh { function: p.function.clone(), args, o: 0.0 });
+                points.push(Fresh {
+                    function: p.function.clone(),
+                    args,
+                    o: 0.0,
+                });
             }
         }
     }
-    points.push(Fresh { function: "pressure_drop".into(), args: vec![T::MAX.to_f64(); 3], o: 0.0 });
+    points.push(Fresh {
+        function: "pressure_drop".into(),
+        args: vec![T::MAX.to_f64(); 3],
+        o: 0.0,
+    });
     let mut convergence = None;
     for mu in [1e-12, 1e-6, 1e-3, 1.0, 1e3, 1e8] {
         for dp in [1e-9, 1e-3, 1.0, 1e5, 1e12] {
             let args = vec![0.0, 0.2, 0.05, dp, 998.0, mu, 1.0];
             let typed: Vec<T> = args.iter().copied().map(T::from_f64).collect();
             if matches!(call("mass_flow", &typed), Err(Error::NoConvergence { .. })) {
-                convergence = Some(Fresh { function: "mass_flow".into(), args, o: 0.0 });
+                convergence = Some(Fresh {
+                    function: "mass_flow".into(),
+                    args,
+                    o: 0.0,
+                });
             }
         }
     }
@@ -909,15 +931,31 @@ fn binding_input<T: Float>() -> String {
     for p in points {
         let a: Vec<T> = p.args.iter().copied().map(T::from_f64).collect();
         let (code, field, reason, bits, bound) = match call(&p.function, &a) {
-            Ok(v) => (0, "", "", format!("{:016x}", v.to_f64().to_bits()), k[&p.function] * T::EPSILON.to_f64() * v.to_f64().abs()),
+            Ok(v) => (
+                0,
+                "",
+                "",
+                format!("{:016x}", v.to_f64().to_bits()),
+                k[&p.function] * T::EPSILON.to_f64() * v.to_f64().abs(),
+            ),
             Err(Error::InvalidInput { name, reason }) => (1, name, reason, "-".into(), 0.0),
             Err(Error::NoValue { reason }) => (2, "", reason, "-".into(), 0.0),
             Err(Error::NoConvergence { reason }) => (3, "", reason, "-".into(), 0.0),
             other => panic!("unexpected core result {other:?}"),
         };
         *counts.entry(p.function.clone()).or_insert(0) += usize::from(code == 0);
-        let args = p.args.iter().map(ToString::to_string).collect::<Vec<_>>().join(",");
-        writeln!(text, "ROW\t{}\t{args}\t{code}\t{field}\t{reason}\t{bits}\t{bound}", p.function).unwrap();
+        let args = p
+            .args
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join(",");
+        writeln!(
+            text,
+            "ROW\t{}\t{args}\t{code}\t{field}\t{reason}\t{bits}\t{bound}",
+            p.function
+        )
+        .unwrap();
     }
     assert_eq!(counts.len(), 38);
     assert!(counts.values().all(|&n| n >= 3));
@@ -930,8 +968,16 @@ fn binding_process(input: &str, precision: Option<&str>) {
     let mut command = Command::new("python3");
     command.args(["-c", PYTHON_BINDINGS]).args(precision);
     let mut child = command.stdin(Stdio::piped()).spawn().unwrap();
-    child.stdin.take().unwrap().write_all(input.as_bytes()).unwrap();
-    assert!(child.wait().unwrap().success(), "binding verification failed");
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(input.as_bytes())
+        .unwrap();
+    assert!(
+        child.wait().unwrap().success(),
+        "binding verification failed"
+    );
 }
 
 #[test]
@@ -947,13 +993,11 @@ fn d5_d6_binding_evidence_is_reproducible() {
     binding_process("", None);
 }
 
-const PYTHON_BINDINGS: &str = r"
+const PYTHON_BINDINGS: &str = r#"
 import ast, ctypes as c, importlib, os, pathlib, re, struct, subprocess, sys
 sys.path.insert(0, str(pathlib.Path("tools").resolve()))
 import check_fixtures, check_specs, gen_capi
 sys.path.insert(0, str(pathlib.Path('python').resolve()))
-p = importlib.import_module('ricemath_fluid_fittings')
-n = importlib.import_module('ricemath_fluid_fittings._native')
 read = lambda path: pathlib.Path(path).read_text()
 assert check_fixtures.main() == check_specs.main() == 0
 api = {}
@@ -964,7 +1008,7 @@ assert len(api) == 38
 header = read('capi/include/ricemath_fluidfittings.h')
 assert header == gen_capi.generate(read('capi/src/lib.rs'))
 order = re.findall(r'int32_t rm_fluidfittings_(\w+)\(', header)
-api = {name: api[name] for name in order if not name.endswith('_f32')}
+api = {name: api[name] for name in order if name in api}
 assert len(api) == 38
 camel = lambda name: ''.join(p[:1].upper() + p[1:] for p in name.split('_'))
 report = read('docs/sverif/report.md')
@@ -988,6 +1032,8 @@ for row in lines[1:]:
         row[3] = str(1 + 256 * (api[row[1]].index(row[4]) + 1))
 payload = '\n'.join('\t'.join(r[:7]) for r in [lines[0], *[['API', n, ' '.join(a)] for n, a in api.items()], *lines[1:]]) + '\n'
 subprocess.run(['node', 'wasm/tests/sverif.mjs', sys.argv[1]], input=payload, text=True, check=True)
+p = importlib.import_module('ricemath_fluid_fittings')
+n = importlib.import_module('ricemath_fluid_fittings._native')
 precision = sys.argv[1]
 suffix = '_f32' if precision == 'f32' else ''
 scalar = c.c_float if suffix else c.c_double
@@ -1110,4 +1156,4 @@ result = run_go(source + '}\n')
 assert result.returncode == 0, result.stdout + result.stderr
 print('SVERIF Go', precision, 'bits, tolerances, errors; six explicit F4 compile failures')
 
-";
+"#;
