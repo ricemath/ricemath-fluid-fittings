@@ -271,13 +271,13 @@ macro_rules! constants {
             #[pyfunction]
             #[pyo3(signature = ())]
             fn $name(py: Python<'_>) -> f64 {
-                py.detach($path::<f64>)
+                py.detach(|| -> f64 { $path() })
             }
             #[doc = concat!("Call ", stringify!($name32), "(); SI units, angles in degrees.")]
             #[pyfunction]
             #[pyo3(signature = ())]
             fn $name32(py: Python<'_>) -> f32 {
-                py.detach($path::<f32>)
+                py.detach(|| -> f32 { $path() })
             }
         )*
         /// Adds the functions without arguments and returns their names.
