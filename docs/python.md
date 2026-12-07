@@ -33,8 +33,8 @@ the library in `_lib/` of the package, and `target/release/` of a repository che
 Both layers return the same bits; they differ only in the cost of one call. Measured with `timeit` on
 `expansion_sudden(0.5, 1.0)`, x86_64 Linux, CPython 3.14, release builds:
 
-- pyo3 module: OVERHEAD_PYO3 per call.
-- ctypes layer: OVERHEAD_CTYPES per call.
+- pyo3 module: about 0.27 µs per call (268 ns, best of 5 × 1 000 000 calls).
+- ctypes layer: about 7.2 µs per call (7161 ns), about 27 times the pyo3 cost.
 
 The ctypes layer converts each argument and checks the status in Python; the pyo3 module does it in Rust.
 
