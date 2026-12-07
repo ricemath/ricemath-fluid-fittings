@@ -864,3 +864,13 @@ fn recheck_report_and_followups_are_consistent() {
         }
     }
 }
+
+#[test]
+fn d5_fresh_inventory_has_three_evaluations_per_function() {
+    let mut counts = std::collections::BTreeMap::new();
+    for row in fresh() {
+        *counts.entry(row.function).or_insert(0) += 1;
+    }
+    assert_eq!(counts.len(), 38, "fresh binding matrix must include constants");
+    assert!(counts.values().all(|&n| n >= 3));
+}
