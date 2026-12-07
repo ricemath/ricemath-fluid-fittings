@@ -9,12 +9,90 @@
 //! Angles are in degrees; lengths in any one unit.
 //!
 //! ```text
-//! #[must_use] pub fn entrance_sharp<T: Float>() -> T
-//! pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error>
-//! pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error>
-//! pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error>
-//! pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error>
-//! #[must_use] pub fn exit_normal<T: Float>() -> T
+//! #[must_use] ///
+/// # Precision
+///
+/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
+/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
+/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+///
+/// # Sources
+///
+/// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+/// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
+pub fn entrance_sharp<T: Float>() -> T
+//! ///
+/// # Precision
+///
+/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
+/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
+/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+///
+/// # Sources
+///
+/// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+/// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
+pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error>
+//! ///
+/// # Precision
+///
+/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
+/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
+/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+///
+/// # Sources
+///
+/// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+/// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
+pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error>
+//! ///
+/// # Precision
+///
+/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
+/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
+/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+///
+/// # Sources
+///
+/// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+/// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
+pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error>
+//! ///
+/// # Precision
+///
+/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
+/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
+/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+///
+/// # Sources
+///
+/// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+/// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
+pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error>
+//! #[must_use] ///
+/// # Precision
+///
+/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
+/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
+/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+///
+/// # Sources
+///
+/// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+/// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
+pub fn exit_normal<T: Float>() -> T
 //! ```
 //!
 //! | Spec | Functions | Fixture |
@@ -81,6 +159,19 @@ use crate::float::Float;
 /// - [`entrance_beveled`]: beveled inlet.
 /// - [`exit_normal`]: flow leaving the pipe.
 #[must_use]
+///
+/// # Precision
+///
+/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
+/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
+/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+///
+/// # Sources
+///
+/// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+/// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn entrance_sharp<T: Float>() -> T {
     T::from_f64(0.57)
 }
@@ -130,6 +221,19 @@ pub fn entrance_sharp<T: Float>() -> T {
 ///
 /// - [`entrance_sharp`]: sharp-edged entrance.
 /// - [`entrance_beveled`]: beveled edge.
+///
+/// # Precision
+///
+/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
+/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
+/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+///
+/// # Sources
+///
+/// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+/// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error> {
     check_positive("d", d)?;
     check_non_negative("rc", rc)?;
@@ -183,6 +287,19 @@ pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error> {
 ///
 /// - [`entrance_sharp`]: normal sharp entrance.
 /// - [`entrance_beveled`]: bevel geometry.
+///
+/// # Precision
+///
+/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
+/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
+/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+///
+/// # Sources
+///
+/// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+/// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error> {
     if !(angle.is_finite() && angle > T::ZERO && angle <= T::from_f64(90.0)) {
         return Err(Error::InvalidInput {
@@ -243,6 +360,19 @@ pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error> {
 /// - [`entrance_rounded`]: curved edge.
 /// - [`entrance_sharp`]: sharp edge.
 /// - [`entrance_angled`]: angled entrance.
+///
+/// # Precision
+///
+/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
+/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
+/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+///
+/// # Sources
+///
+/// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+/// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
     check_positive("d", d)?;
     check_non_negative("l", l)?;
@@ -290,6 +420,18 @@ pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
 ///
 /// - [`entrance_beveled`]: bevel without an orifice.
 /// - [`entrance_sharp`]: sharp edge.
+///
+/// # Precision
+///
+/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
+/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
+/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+///
+/// # Sources
+///
+/// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow, Wiley; correlation recalled, book not read; locator: missing; read: none.
+/// - fluids 1.3.1 (Caleb Bell), MIT; public function calls for reference values only; locator: missing; read: none.
+/// See `spec/entrance_orifice.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn entrance_beveled_orifice<T: Float>(d: T, d_o: T, l: T, angle: T) -> Result<T, Error> {
     let b = crate::error::ratio("d_o", d_o, "d", d)?.beta;
     check_non_negative("l", l)?;
@@ -347,6 +489,19 @@ pub fn entrance_beveled_orifice<T: Float>(d: T, d_o: T, l: T, angle: T) -> Resul
 ///
 /// - [`entrance_sharp`]: sharp-edged entrance.
 /// - [`entrance_rounded`]: rounding radius instead of wall distance.
+///
+/// # Precision
+///
+/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
+/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
+/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+///
+/// # Sources
+///
+/// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+/// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error> {
     check_positive("d", d)?;
     check_non_negative("t", t)?;
@@ -390,6 +545,19 @@ pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error> {
 /// - [`pressure_drop`](crate::pressure_drop): convert K to pressure loss.
 /// - [`change_k_basis`](crate::change_k_basis): change the velocity reference.
 #[must_use]
+///
+/// # Precision
+///
+/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
+/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
+/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+///
+/// # Sources
+///
+/// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
+/// - Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled); locator: missing; read: none.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+/// See `spec/entrance.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn exit_normal<T: Float>() -> T {
     T::from_f64(1.0)
 }

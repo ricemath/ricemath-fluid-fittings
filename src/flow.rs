@@ -13,8 +13,32 @@
 //! `orifice_expansibility` or `nozzle_expansibility`).
 //!
 //! ```text
-//! pub fn mass_flow<T: Float>(meter: Meter, d: T, d_o: T, dp: T, rho: T, mu: T, epsilon: T) -> Result<T, Error>
-//! pub fn differential_pressure<T: Float>(meter: Meter, d: T, d_o: T, qm: T, rho: T, mu: T, epsilon: T) -> Result<T, Error>
+//! ///
+/// # Precision
+///
+/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
+/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
+/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+///
+/// # Sources
+///
+/// - ISO 5167-1:2003, Part 1: General principles and requirements; standard not read; locator: missing; read: none.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+/// See `spec/flow.yaml` for validation routes and the checked domain versus recalled validity ranges.
+pub fn mass_flow<T: Float>(meter: Meter, d: T, d_o: T, dp: T, rho: T, mu: T, epsilon: T) -> Result<T, Error>
+//! ///
+/// # Precision
+///
+/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
+/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
+/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+///
+/// # Sources
+///
+/// - ISO 5167-1:2003, Part 1: General principles and requirements; standard not read; locator: missing; read: none.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+/// See `spec/flow.yaml` for validation routes and the checked domain versus recalled validity ranges.
+pub fn differential_pressure<T: Float>(meter: Meter, d: T, d_o: T, qm: T, rho: T, mu: T, epsilon: T) -> Result<T, Error>
 //! ```
 //!
 //! `Meter` is `crate::meter::Meter`.
@@ -101,6 +125,18 @@ use crate::orifice::orifice_coefficient;
 /// - [`differential_pressure`]: direct inverse.
 /// - [`orifice_expansibility`](crate::orifice_expansibility): gas correction for an orifice.
 /// - [`nozzle_expansibility`](crate::nozzle_expansibility): gas correction for a nozzle.
+///
+/// # Precision
+///
+/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
+/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
+/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+///
+/// # Sources
+///
+/// - ISO 5167-1:2003, Part 1: General principles and requirements; standard not read; locator: missing; read: none.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+/// See `spec/flow.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn mass_flow<T: Float>(
     meter: Meter,
     d: T,
@@ -170,6 +206,18 @@ pub fn mass_flow<T: Float>(
 /// - [`mass_flow`]: iterative inverse.
 /// - [`orifice_pressure_loss`](crate::orifice_pressure_loss): permanent loss for an orifice.
 /// - [`nozzle_expansibility`](crate::nozzle_expansibility): gas correction for a nozzle.
+///
+/// # Precision
+///
+/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
+/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
+/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+///
+/// # Sources
+///
+/// - ISO 5167-1:2003, Part 1: General principles and requirements; standard not read; locator: missing; read: none.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+/// See `spec/flow.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn differential_pressure<T: Float>(
     meter: Meter,
     d: T,
