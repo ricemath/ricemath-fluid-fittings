@@ -96,15 +96,8 @@ import tarfile
 import tempfile
 from pathlib import Path
 
-# Paths outside src/, tests/ and examples/ that a test reads (Cargo.toml `include`).
-EXTRA = (
-    "PLAN.md", "docs/metadata.toml", "docs/validation-report.json", "docs/guide/*.md",
-    "docs/c-api.md", "docs/excel.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md",
-    "docs/perl.md", "docs/python.md", "docs/wasm.md", "docs/sverif/dod.md",
-    "docs/sverif/report.md", "docs/sverif/followups.md", "spec/*.yaml",
-    "go/cgo/fluidfittingscgo.go", "tools/gate.sh", "tools/lint/check_lints.py",
-    "tools/lint/check_fn_docs.py",
-)
+# Paths outside src/, tests/ and examples/ that a test reads (Cargo.toml `include`): none.
+EXTRA = ()
 FIXED = {
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
