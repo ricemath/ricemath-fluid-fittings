@@ -88,7 +88,7 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D7.6 | yes, qualified | D7.6 inventory below audits every spec, both replay test names, dataset location, row counts and error-name sets; not a complete argument-name ordering matrix. |
 | D7.7 | yes | gate replay_guard: broken results are rejected |
 | D7.8 | qualified | Existing docs/mutants reports record scoped sweeps and equivalent survivors; this row does not establish whole-crate mutation coverage. SKIPPED: mutation rerun; SKIPPED: coverage measurement (no coverage tool run). |
-| D7.9 | BLOCKED pending rerun | The previous gate stopped at Excel lint with exit 123; retain blocked status until a full run exits zero with last line GATE GREEN. |
+| D7.9 | BLOCKED (Wine runtime) | Excel lint and all later Excel checks now pass. Full gate exits 1 at the XLL Wine harness because its server directory is read-only; no GATE GREEN was observed. |
 | D7.10 | SKIPPED X | fresh generator has no X rows without fluids; no upstream rejection counts can be measured, F2 |
 
 ## Findings
@@ -166,6 +166,14 @@ SKIPPED: coverage measurement; no llvm-cov or other coverage report was produced
 
 Historical recheck: two runs stopped with exit 123 at the Excel lint invocation (awk could not open a quoted filename); Excel manifest, custom-function/build and XLL steps were not reached. Those runs never produced GATE GREEN. This row reproduced exit 123, then replaced the find/xargs filename serialization with shell printf of glob-expanded filenames into the existing xargs/awk checks. `excel_lint_reason_scan_checks_real_input` rejects unnamed directives and missing reasons and accepts a named rule with a reason. No lint was disabled.
 
-Current reconciliation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes **44 tests with four F3/F4 ignores**, 0.28 seconds. The enabled citation test and all three new documentation/inventory audits and the Excel directive-scan regression pass. Focused Clippy with warnings denied and `cargo fmt --all --check` pass. The full gate uses `TMPDIR="$PWD/target/tmp" XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 bash tools/gate.sh`; status remains **BLOCKED pending completion**, until exit zero and last line GATE GREEN are observed. Lint standard v1 reports two counted baseline exceptions; no lint exception was added by this row.
+Current reconciliation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes **44 tests with four F3/F4 ignores**, 0.28 seconds. The enabled citation test and all three new documentation/inventory audits and the Excel directive-scan regression pass. Focused Clippy with warnings denied and `cargo fmt --all --check` pass. The full gate uses `TMPDIR="$PWD/target/tmp" XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 bash tools/gate.sh`; the latest full run exits **1**, status **BLOCKED (Wine runtime)**, and does not print GATE GREEN. A writable run-local XDG_RUNTIME_DIR did not redirect the Wine server away from its read-only runtime directory. No green gate is claimed. Lint standard v1 reports two counted baseline exceptions; no lint exception was added by this row.
+
+Later outcomes from the latest full run:
+
+- Excel metadata, strict TypeScript, eslint/typescript-eslint and Prettier, manifest, all **39 Node tests**, **3112 f64 replay rows across 38 functions**, and add-in build pass; Excel steps took 10 seconds. The existing Node malformed-directive test continues to extract and exercise the unchanged awk checks.
+- XLL Windows static library, DLL/harness cross-build with warnings denied, clang-tidy and cppcheck complete successfully. The UDF harness cannot start under Wine: wineserver cannot create its server directory in read-only runtime storage. A direct retry with a writable run-local runtime directory produces the same failure. XLL runtime replay is **BLOCKED**, not passed or numerically failed.
+- Rust/default and host no_std tests, all 40 doctests, embedded builds, C checks, Go lint/race/cross-builds, wasm (6176 equal-bit rows), Python (6237 tests), Perl (746 tests), and MATLAB replay (6176 rows, 942 status-coded rows, zero differences) pass their gate steps. Perl lint emits a filename-list diagnostic despite a successful step; this run does not independently prove exhaustive Perl lint coverage. MATLAB emits its output-location rejection diagnostic before its successful replay.
+
+The full gate must be rerun where Wine can create its runtime server directory before D7.9 can close. Coverage and mutation limitations remain as stated above.
 
 SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a
