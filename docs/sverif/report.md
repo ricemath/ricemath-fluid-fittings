@@ -123,7 +123,7 @@ D6.2 lacks the per-function precision rule; D6.4 has non-missing locators for un
 
 ## Gate evidence
 
-Current contraction reconciliation: the initial focused run reproduced both replay failures for the historical `(1, 1, 0, 30)` error row. The replay now checks the approved exact-zero result for that row only, with 49 value assertions and five error assertions per type. Gate and focused validation results are recorded below when complete.
+Current contraction reconciliation: the initial focused run reproduced both replay failures for the historical `(1, 1, 0, 30)` error row. The replay now checks the approved exact-zero result for that row only, with 49 value assertions and five error assertions per type. Focused default-mode validation passes: `tests/contraction.rs` 11 tests, `tests/contraction_beveled.rs` five tests, and `tests/sverif.rs` 42 tests with three unrelated finding-linked ignores. Each suite completes in under one second. The full project gate is being checked.
 
 Historical gate evidence before contraction reconciliation follows.
 
