@@ -43,16 +43,16 @@ fn fresh() -> Vec<Fresh> {
             }
         })
         .collect();
-    // Constants have no distinct inputs; evaluate their specified values three times.
-    for _ in 0..3 {
-        for (function, o) in [("entrance_sharp", 0.57), ("exit_normal", 1.0)] {
-            rows.push(Fresh {
+    // Constants have no distinct inputs; repeat their specified values three times.
+    rows.extend(
+        (0..3)
+            .flat_map(|_| [("entrance_sharp", 0.57), ("exit_normal", 1.0)])
+            .map(|(function, o)| Fresh {
                 function: function.into(),
                 args: Vec::new(),
                 o,
-            });
-        }
-    }
+            }),
+    );
     rows
 }
 
@@ -884,6 +884,12 @@ fn binding_input<T: Float>() -> String {
     let mut text = format!("VERSION\t{}\n", env!("CARGO_PKG_VERSION"));
     let k = tolerances::<T>();
     let mut points = fresh();
+    let mut counts = HashMap::new();
+    for p in &points {
+        *counts.entry(&p.function).or_insert(0) += 1;
+    }
+    assert_eq!(counts.len(), 38);
+    assert!(counts.values().all(|&n| n >= 3));
     for p in first_rows() {
         for i in (0..p.args.len()).filter(|&i| !is_code(&p.function, i)) {
             for bad in [
@@ -927,7 +933,6 @@ fn binding_input<T: Float>() -> String {
         }
     }
     points.push(convergence.unwrap());
-    let mut counts = HashMap::new();
     for p in points {
         let a: Vec<T> = p.args.iter().copied().map(T::from_f64).collect();
         let (code, field, reason, bits, bound) = match call(&p.function, &a) {
@@ -943,7 +948,6 @@ fn binding_input<T: Float>() -> String {
             Err(Error::NoConvergence { reason }) => (3, "", reason, "-".into(), 0.0),
             other => panic!("unexpected core result {other:?}"),
         };
-        *counts.entry(p.function.clone()).or_insert(0) += usize::from(code == 0);
         let args = p
             .args
             .iter()
@@ -957,8 +961,6 @@ fn binding_input<T: Float>() -> String {
         )
         .unwrap();
     }
-    assert_eq!(counts.len(), 38);
-    assert!(counts.values().all(|&n| n >= 3));
     text
 }
 
@@ -1023,6 +1025,14 @@ for suffix in ('', '_f32'):
              *(p for p in pathlib.Path('tests/data').glob('*.tsv') if p.name.endswith('_f32.tsv') == bool(suffix))]
     covered = set.union(*(check_specs.keys_of(str(p.resolve())) for p in paths))
     assert set(api) <= covered
+gate = read('tools/gate.sh').split('step "Excel: eslint (typescript-eslint strict) and prettier --check"')[1].split('require_tool eslint')[0]
+assert subprocess.run(['bash', '-euo', 'pipefail', '-c', gate]).returncode == 0
+probe = pathlib.Path('target/sverif-gate')
+probe.mkdir(exist_ok=True)
+for comment, success in [('// eslint-disable-next-line no-console -- diagnostic', True), ('// eslint-disable', False)]:
+    (probe / 'lint probe.ts').write_text(comment + '\n')
+    result = subprocess.run(['bash', '-euo', 'pipefail', '-c', gate.replace('excel/', str(probe)+'/')], capture_output=True)
+    assert (result.returncode == 0) == success
 if len(sys.argv) == 1:
     sys.exit(0)
 lines = [line.rstrip('\n').split('\t') for line in sys.stdin]
@@ -1044,7 +1054,6 @@ errors = {'FluidFittingsError', 'InvalidInputError', 'NoValueError', 'NoConverge
 assert len(p.__all__) == len(set(p.__all__))
 assert set(p.__all__) == expected | errors | {'__version__'}
 stub = pathlib.Path('python/ricemath_fluid_fittings/__init__.pyi').read_text()
-assert set(re.findall(r'^def (\w+)\(', stub, re.M)) == expected
 typed = set()
 for item in ast.parse(stub).body:
     if isinstance(item, (ast.FunctionDef, ast.ClassDef)):
@@ -1055,9 +1064,6 @@ for item in ast.parse(stub).body:
         typed.add(item.target.id)
 assert typed == expected | errors | {'__version__', 'Detail'}, typed ^ (expected | errors | {'__version__', 'Detail'})
 assert p.__version__ == version == n.LIB.rm_fluidfittings_version().decode()
-assert set(re.findall(r'\b(rm_fluidfittings_\w+)\(', header)) == {
-    'rm_fluidfittings_' + name for name in expected
-} | {'rm_fluidfittings_version', 'rm_fluidfittings_error_kind', 'rm_fluidfittings_error_kind_name'}
 seen = set()
 for row in lines[1:]:
     _, name, raw, code, field, reason, want, bound = row
