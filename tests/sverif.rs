@@ -48,6 +48,8 @@ fn fresh() -> Vec<Fresh> {
 fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     let c = |i: usize| common::meter(a[i].to_f64());
     match name {
+        "entrance_sharp" => Ok(entrance_sharp()),
+        "exit_normal" => Ok(exit_normal()),
         "cv_to_kv" => cv_to_kv(a[0]),
         "kv_to_cv" => kv_to_cv(a[0]),
         "k_to_kv" => k_to_kv(a[0], a[1]),
