@@ -164,8 +164,8 @@ SKIPPED: coverage measurement; no llvm-cov or other coverage report was produced
 
 ## Gate evidence
 
-Both required run-local TMPDIR/XDG_CACHE_HOME gate runs exit **123** at `Excel: eslint (typescript-eslint strict) and prettier --check`: awk reports that it cannot open a quoted Excel filename (No such file or directory). Neither run prints GATE GREEN. No lint/gate check was bypassed and no protected tool file was changed.
-Before that failure both runs pass Rust/default and no_std tests, Clippy, documentation, embedded builds, C checks, Go checks, wasm types/replay (6176 equal-bit rows), Python (6237 tests), Perl (746 tests), and MATLAB replay (6176 rows, 942 status-coded rows, zero differences). Excel metadata/types pass; Excel lint/tests and the later XLL steps are not fully verified. The earlier report's Wine limitation was not reached in these runs.
-The final focused SVERIF suite passes 39 tests with five finding-linked ignores (0.30 seconds); focused Clippy with warnings denied also passes. The gate must be rerun with working Excel lint tooling before a green gate can be claimed.
+Historical recheck: two runs stopped with exit 123 at the Excel lint invocation (awk could not open a quoted filename); Excel manifest, custom-function/build and XLL steps were not reached. Those runs never produced GATE GREEN.
+
+Current reconciliation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes **43 tests with four F3/F4 ignores**, 0.46 seconds. The enabled citation test and all three new documentation/inventory audits pass. Focused Clippy with warnings denied and `cargo fmt --all --check` pass. The full gate uses `TMPDIR="$PWD/target/tmp" XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 bash tools/gate.sh`; status remains **BLOCKED pending completion**, until exit zero and last line GATE GREEN are observed. Lint standard v1 reports two counted baseline exceptions; no lint exception was added by this row.
 
 SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a
