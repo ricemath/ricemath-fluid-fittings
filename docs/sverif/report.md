@@ -56,7 +56,7 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D4.5 | yes | d4_5_pressure_drop_even_in_v_linear_in_rho_and_k |
 | D4.6 | yes | d4_6_sudden_expansion_and_contraction_in_beta |
 | D4.7 | yes | d4_7_bends plus gate tests/bend.rs miter_at_90 and rounded_frictionless (the missing value checks from fix 2) |
-| D4.8 | no | d4_8_entrances pins actual behavior; f3_d4_8_distance_rises fails; F3 |
+| D4.8 | yes | d4_8_entrances, f3_d4_8_distance_follows_published_correlation, f3_d4_8_rounded_zero_radius_is_the_correlation_endpoint; owner decision, F3 entrance part resolved |
 | D4.9 | no | d4_9_contraction_monotone pins nonzero endpoint; f3_d4_9_rounded_endpoint_is_zero fails; F3 |
 | D4.10 | no | d4_10_contraction_equal_diameters_give_zero pins rejected beveled equality; f3_d4_10_beveled_equal_diameters_are_zero fails; F3 |
 | D4.11 to D4.14 | yes | corresponding d4_11 through d4_14 tests pass |
@@ -105,7 +105,7 @@ The owner corrected D3.10: orifice kappa > 0, nozzle kappa > 1. No production co
 
 ### F3 (grade C): OPEN — entrance and contraction contract conflicts
 
-All three discrepancies reproduce. Distance entrance falls, rounded contraction at rc/d2=1 returns 0.014530087500000002, and equal-diameter beveled contraction returns InvalidInput d2. The passing D4.8–D4.10 tests pin these actual behaviors. Three new ignored f3 tests express the disputed criteria and fail explicitly. Rounded entrance at rc=0 remains approximately 0.5699935264, consistent with its four-digit doc but not exact 0.57. Resolve the contract with the owner before changing formulas.
+All three discrepancies reproduce. Distance entrance falls, rounded contraction at rc/d2=1 returns 0.014530087500000002, and equal-diameter beveled contraction returns InvalidInput d2. The passing D4.8–D4.10 tests pin these actual behaviors. Three new ignored f3 tests express the disputed criteria and fail explicitly. Entrance part resolved by the owner (option 1): the distance entrance follows the published correlation and falls between t/d=0.01 and 0.05; rounded entrance at rc=0 keeps 0.5699935264 (no rounding to 0.57). Enabled tests f3_d4_8_distance_follows_published_correlation and f3_d4_8_rounded_zero_radius_is_the_correlation_endpoint check both against hand-written oracle values. The contraction items (D4.9, D4.10) stay open.
 
 ### F2 (grade B): OPEN — incomplete independent verification
 
