@@ -49,3 +49,8 @@ The focused no_std command tested 1 mutant in 15 seconds: 1 unviable.
 The first full sweep tested 49 mutants in four minutes: 42 caught, 5
 unviable, 1 MISSED and 1 TIMEOUT (exit 3). Its MISSED and TIMEOUT entries are
 exactly the two entries above.
+
+The repeated full sweep, run with the new tests in place, gave the same
+totals. It found no other MISSED entry. `tools/gate.sh` ended with
+`GATE GREEN` (exit 0). The five new integration tests ran in 0.00 seconds in
+total.
