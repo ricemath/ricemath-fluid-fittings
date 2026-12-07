@@ -10,3 +10,4 @@ Plan: recheck open SVERIF findings after fix rows R3-1/R3-2; un-ignore tests in 
 - 2026-12-07T05:33:44Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-8ee229b29ae5492fbf6d1edd4ba79f80.md, tests/sverif.rs.
 - 2026-12-07T05:34:44Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-8ee229b29ae5492fbf6d1edd4ba79f80.md, tests/sverif.rs.
 - 2026-12-07T05:35:45Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-8ee229b29ae5492fbf6d1edd4ba79f80.md, tests/sverif.rs.
+- gate exit 0, last line GATE GREEN; done (grade B, F2 open, R4-1 and R4-2 follow-ups)
