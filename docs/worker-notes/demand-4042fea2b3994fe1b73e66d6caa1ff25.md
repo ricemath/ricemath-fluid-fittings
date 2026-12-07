@@ -10,3 +10,4 @@ Gate stopped at Go staticcheck because its default cache is read-only in this sa
 - 2026-12-06T23:59:58Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: README.md, docs/excel.md, docs/sverif/report.md, docs/worker-notes/demand-4042fea2b3994fe1b73e66d6caa1ff25.md, excel/examples/example.ts, excel/tests/docs.test.ts, tests/sverif.rs.
 Writable temporary cache resolved the staticcheck failure; Go staticcheck and golangci-lint report zero issues. Gate is running Go race tests and remaining bindings.
 Go race tests and benchmark smoke runs passed; cross-platform Go builds are running. No additional code changes needed so far.
+Go cross builds, WebAssembly replay (6176 rows) and Python binding tests (6237 passed) succeeded; gate is checking Perl bindings next.
