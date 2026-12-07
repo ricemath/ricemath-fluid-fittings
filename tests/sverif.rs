@@ -318,7 +318,7 @@ fn d3_3_d3_4_d3_10_ordering_limits() {
 }
 
 #[test]
-fn d3_10_orifice_kappa_one_is_rejected() {
+fn d3_10_orifice_kappa_one_is_accepted() {
     // Owner decision 2026-12-06: ISO 5167-2 orifice formula has no kappa/(kappa-1) term,
     // so kappa = 1 is valid and only kappa <= 0 is rejected (the kappa > 1 bound is nozzle only).
     assert!(orifice_expansibility(1.0_f64, 0.5, 1e5, 9e4, 1.0).is_ok());
@@ -739,4 +739,24 @@ fn d4_18_orifice_taps_differ_only_by_tap_term() {
             );
         }
     }
+}
+
+// These tests express the unmet DOD statements; the passing tests above pin current behavior.
+#[test]
+#[ignore = "F3: D4.8 says entrance_distance rises, but its documented formula falls"]
+fn f3_d4_8_distance_rises() {
+    assert!(entrance_distance(1.0_f64, 0.01).unwrap()
+        < entrance_distance(1.0_f64, 0.05).unwrap());
+}
+
+#[test]
+#[ignore = "F3: D4.9 says rounded contraction is zero at rc/d2 = 1"]
+fn f3_d4_9_rounded_endpoint_is_zero() {
+    assert_eq!(contraction_rounded(1.0_f64, 0.5, 0.5), Ok(0.0));
+}
+
+#[test]
+#[ignore = "F3: D4.10 says equal-diameter beveled contraction gives zero"]
+fn f3_d4_10_beveled_equal_diameters_are_zero() {
+    assert_eq!(contraction_beveled(1.0_f64, 1.0, 0.1, 30.0), Ok(0.0));
 }
