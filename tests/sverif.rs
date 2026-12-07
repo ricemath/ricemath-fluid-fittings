@@ -818,3 +818,42 @@ fn f5_d6_4_unread_citations_have_missing_locators() {
         }
     }
 }
+
+#[test]
+fn recheck_report_and_followups_are_consistent() {
+    let report = include_str!("../docs/sverif/report.md");
+    for id in ["F1", "F2", "F3", "F4", "F5"] {
+        let finding = report.split(&format!("### {id} ")).nth(1).unwrap();
+        let heading = finding.lines().next().unwrap();
+        assert!(
+            heading.contains("OPEN") || heading.contains("CLOSED"),
+            "{id}"
+        );
+    }
+    let last = report
+        .lines()
+        .last()
+        .unwrap()
+        .split_whitespace()
+        .collect::<Vec<_>>();
+    assert_eq!(last.len(), 4);
+    assert_eq!(last[0], "SVERIF:");
+    assert!(["A", "B", "C", "D", "F"].contains(&last[1]));
+    assert_eq!(last[2].len(), 10);
+    assert_eq!(last[3].len(), 40);
+    let followups = include_str!("../docs/sverif/followups.md");
+    if last[1] == "A" {
+        assert_eq!(followups, "No follow-up rows: grade A.\n");
+    } else {
+        let blocks = followups.split("KEY_TAIL: ").skip(1).collect::<Vec<_>>();
+        assert!((1..=6).contains(&blocks.len()));
+        for block in blocks {
+            assert!(block.starts_with("SVERIF-FIX-R2-"));
+            assert!(block.contains("SIZE: m\nDEPENDS_ON: none"));
+            assert!(block.contains("Files it may change:"));
+            assert!(
+                block.contains("Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.")
+            );
+        }
+    }
+}

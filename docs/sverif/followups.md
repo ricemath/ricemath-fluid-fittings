@@ -52,7 +52,7 @@ TITLE: Fluidfittings SVERIF verify binding matrices
 SIZE: m
 DEPENDS_ON: none
 TEXT: F2 binding gaps: D5.3/D5.4/D5.6-D5.9/D5.13-D5.20 and binding-document inventory D6.8. No existing ignored test is enabled by this row. Write observable checks for the complete public inventories, every boundary error, versions, fixture coverage and three fresh points per function across surfaces. Record missing APIs as findings, never bypass them; production formulas remain unchanged. Split writing beyond 40 minutes into a dependent continuation.
-Files it may change: tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py, docs/sverif/report.md, capi/tests/sverif.rs, wasm/tests/sverif.mjs, go/cgo/sverif_test.go, go/sverif_test.go, python/tests/test_sverif.py.
+Files it may change: tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py, docs/sverif/report.md, capi/tests/sverif.rs, wasm/tests/sverif.mjs.
 Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
