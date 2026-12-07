@@ -135,4 +135,4 @@ cannot correct any of them:
 - `sverif::d5_d6_binding_evidence_is_reproducible`: it needs `tools/*.py`, `python/` and the
   C library, which the package leaves out.
 
-The owner decides the correction (see `NEEDS_OWNER.json`).
+The owner decides the correction (question filed to the owner).
