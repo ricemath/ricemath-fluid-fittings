@@ -189,7 +189,7 @@ def draws(r: random.Random) -> dict[str, list[tuple[float, ...]]]:
     ]
     # Fill quotas with distinct, valid geometry scalings, keeping the requested branches.
     for name, rows in out.items():
-        target = 24 if name in {"mass_flow", "differential_pressure"} else 6
+        target = 24 if name in {"mass_flow", "differential_pressure"} else 9
         if name == "orifice_coefficient":
             rows.extend((1.0, b, re, float(t)) for t in (0, 1, 2)
                         for b, re in ((0.37, 3.7e4), (0.57, 7.7e5)))
@@ -202,7 +202,7 @@ def draws(r: random.Random) -> dict[str, list[tuple[float, ...]]]:
                 a = list(original[attempt % len(original)])
                 attempt += 1
                 i = 3 if name in {"mass_flow", "differential_pressure"} else 0
-                a[i] *= 1.0 + 0.03125 * attempt
+                a[i] *= 1.0 + 0.0001 * attempt
                 if tuple(a) not in rows:
                     rows.append(tuple(a))
     return out
