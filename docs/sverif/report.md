@@ -178,9 +178,10 @@ with `--nocapture`. This run has no numeric X values to validate the available-p
 
 ## Gate evidence
 
-The previous full `nice -n 10 tools/gate.sh` run exited **1** at the XLL Wine harness:
+The latest full `nice -n 10 tools/gate.sh` run, with a writable checkout-local cache,
+exited **1** at the XLL Wine harness:
 Wine could not create its server directory beneath read-only `/run/user/1000/wine`, even with
-private runtime/cache/temp directories. **GATE GREEN was not reached.** The harness needs
+private runtime/cache/temp directories in the earlier attempt. **GATE GREEN was not reached.** The harness needs
 rerunning with a writable Wine runtime directory.
 
 Earlier steps passed Rust default/no_std, Clippy, fixture/spec/doc checks, embedded builds,
@@ -191,7 +192,8 @@ remains unproved. The Excel scan uses `/usr/bin/find` to avoid the PATH wrapper 
 no checks were removed. A writable `XDG_CACHE_HOME` resolved the staticcheck cache failure.
 
 Post-check revision: quota assertions share one per-code loop; serial and threaded calls share
-bit conversion. All quota, near-unity, error, and oracle checks remain. Route X is explicitly
+bit conversion, subsuming the removed serial-only repeat test. All quota, near-unity, error,
+and oracle checks remain. Route X is explicitly
 SKIPPED without fluids; actual iteration counts remain unobservable through the public API.
 
 SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a
