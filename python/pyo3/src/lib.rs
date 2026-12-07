@@ -101,11 +101,8 @@ fn make_error(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyResult
 }
 
 /// Converts a core error to the Python exception that the ctypes layer raises for its status.
-///
-/// # Errors
-///
-/// Returns the error of the module import if the classes are not available.
-pub fn to_pyerr(py: Python<'_>, e: &Error) -> PyErr {
+/// If the classes are not available, it is the error of the module import.
+fn to_pyerr(py: Python<'_>, e: &Error) -> PyErr {
     let (name, reason) = name_and_reason(e);
     make_error(py, status_of(e), name, reason).unwrap_or_else(|err| err)
 }
@@ -116,8 +113,8 @@ fn raise_status(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyResu
     Err(make_error(py, status, name, reason)?)
 }
 
-/// Raises the exception of the core error variant `variant` ("invalid_input", "no_value" or
-/// "no_convergence") with the field `name` and the `reason`.
+/// Raises the exception of the core error variant `variant` (`"invalid_input"`, `"no_value"` or
+/// `"no_convergence"`) with the field `name` and the `reason`.
 #[pyfunction]
 fn raise_rust_error(py: Python<'_>, variant: &str, name: &str, reason: &str) -> PyResult<()> {
     let (name, reason) = (leak(name), leak(reason));
@@ -149,8 +146,8 @@ fn new_class<'py>(
 }
 
 /// The module `pyrmfluidfittings._native_pyo3`.
-#[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     m.setattr("__name__", MODULE)?;
     let base = new_class(
