@@ -3,14 +3,19 @@
 //! The ignored tests need the wheel that the gate wheel step builds: `PYRM_WHEEL` names the
 //! wheel file and `PYRM_WHEEL_PYTHON` the python of the fresh virtual environment that has it.
 
-mod common;
-
 use std::path::PathBuf;
 use std::process::Command;
 
+/// The root of the repository. This file does not use `mod common`: it needs no develop-mode
+/// install, and the unused helpers of that module would fail the dead-code lint.
+fn repo_root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..")
+}
+
 /// Reads a file below the repository root.
 fn repo_file(relative: &str) -> Result<String, String> {
-    common::read(&common::repo_root().join(relative))
+    let path = repo_root().join(relative);
+    std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))
 }
 
 /// The path in the environment variable `name`.
@@ -163,8 +168,8 @@ print(m.__name__)
 #[ignore = "needs the fresh virtual environment of the gate wheel step (PYRM_WHEEL_PYTHON)"]
 fn fixture_replay_through_pyo3_has_equal_bits() -> Result<(), String> {
     let python = env_path("PYRM_WHEEL_PYTHON")?;
-    let replay = common::repo_root().join("python/tests/test_replay.py");
-    let results = common::repo_root().join("target/python/fixture_results.tsv");
+    let replay = repo_root().join("python/tests/test_replay.py");
+    let results = repo_root().join("target/python/fixture_results.tsv");
     let output = Command::new(&python)
         .args(["-m", "pytest", "-q", "-p", "no:cacheprovider"])
         .arg(&replay)
