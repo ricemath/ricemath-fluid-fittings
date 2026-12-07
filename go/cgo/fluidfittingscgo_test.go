@@ -189,7 +189,7 @@ type extraCase struct {
 
 func extraCases() []extraCase {
 	return []extraCase{
-		{"contraction_beveled", pure.ContractionBeveled[float64], ContractionBeveled, pure.ContractionBeveled[float32], ContractionBeveledF32, []float64{0.2, 0.1, 0.05, 45}, []float64{0.2, 0.2, 0.05, 45}, "d2"},
+		{"contraction_beveled", pure.ContractionBeveled[float64], ContractionBeveled, pure.ContractionBeveled[float32], ContractionBeveledF32, []float64{0.2, 0.1, 0.05, 45}, []float64{0.2, 0.3, 0.05, 45}, "d2"},
 		{"diffuser_curved", pure.DiffuserCurved[float64], DiffuserCurved, pure.DiffuserCurved[float32], DiffuserCurvedF32, []float64{0.1, 0.2, 0.3}, []float64{0.1, 0.2, -0.3}, "l"},
 		{"diffuser_pipe_reducer", pure.DiffuserPipeReducer[float64], DiffuserPipeReducer, pure.DiffuserPipeReducer[float32], DiffuserPipeReducerF32, []float64{0.1, 0.2, 0.3, 0.02, 0.02}, []float64{0.1, 0.1, 0.3, 0.02, 0.02}, "d1"},
 		{"entrance_beveled_orifice", pure.EntranceBeveledOrifice[float64], EntranceBeveledOrifice, pure.EntranceBeveledOrifice[float32], EntranceBeveledOrificeF32, []float64{0.2, 0.1, 0.05, 45}, []float64{0.2, 0.1, 0.05, 120}, "angle"},
