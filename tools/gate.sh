@@ -315,19 +315,13 @@ tsc -p excel/tsconfig.json --noEmit
 [ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required package @types/node is not installed"
 tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.ts
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
-(
-shopt -s globstar nullglob dotglob
-for excel_source in excel/**/*.ts excel/**/*.mjs; do
-  [ -f "$excel_source" ] && [ ! -L "$excel_source" ] || continue
-  printf '%s\0' "$excel_source"
-done | xargs -0 awk '
+find excel -type f \( -name '*.ts' -o -name '*.mjs' \) -print0 | xargs -0 awk '
   /eslint-disable/ && $0 !~ /\/\/ eslint-disable-next-line [@a-zA-Z0-9_\/-]+(, *[@a-zA-Z0-9_\/-]+)* -- [^[:space:]]/ {
     print FILENAME ":" FNR ": eslint-disable requires a named rule and a -- reason"
     bad = 1
   }
   END { exit bad }
 '
-)
 require_tool eslint
 [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required package typescript-eslint is not installed"
 eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
