@@ -1021,7 +1021,7 @@ probe = pathlib.Path('target/sverif-gate')
 probe.mkdir(exist_ok=True)
 for comment, success in [('// eslint-disable-next-line no-console -- diagnostic', True), ('// eslint-disable', False)]:
     (probe / 'lint probe.ts').write_text(comment + '\n')
-    result = subprocess.run(['bash', '-euo', 'pipefail', '-c', gate.replace('find excel ', 'find '+str(probe)+' ')], capture_output=True)
+    result = subprocess.run(['bash', '-euo', 'pipefail', '-c', gate.replace('excel/', str(probe)+'/')], capture_output=True)
     assert (result.returncode == 0) == success
 if len(sys.argv) == 1:
     sys.exit(0)
