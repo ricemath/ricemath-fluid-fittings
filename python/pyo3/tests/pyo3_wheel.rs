@@ -1,0 +1,195 @@
+//! Scenarios of `python/tests/features/pyo3_wheel.feature` and `pyo3_replay.feature`.
+//!
+//! The ignored tests need the wheel that the gate wheel step builds: `PYRM_WHEEL` names the
+//! wheel file and `PYRM_WHEEL_PYTHON` the python of the fresh virtual environment that has it.
+
+use std::path::PathBuf;
+use std::process::Command;
+
+/// The root of the repository. This file does not use `mod common`: it needs no develop-mode
+/// install, and the unused helpers of that module would fail the dead-code lint.
+fn repo_root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
+}
+
+/// Reads a file below the repository root.
+fn repo_file(relative: &str) -> Result<String, String> {
+    let path = repo_root().join(relative);
+    std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+/// The path in the environment variable `name`.
+fn env_path(name: &str) -> Result<PathBuf, String> {
+    std::env::var_os(name)
+        .map(PathBuf::from)
+        .ok_or_else(|| format!("{name} is not set (the gate wheel step sets it)"))
+}
+
+/// Runs `python` in isolated mode with `args`, outside the repository, and returns stdout.
+fn run(python: &PathBuf, args: &[&str]) -> Result<String, String> {
+    let output = Command::new(python)
+        .arg("-I")
+        .args(args)
+        .current_dir(std::env::temp_dir())
+        .env_remove("PYTHONPATH")
+        .env_remove("RICEMATH_FLUID_FITTINGS_LIB")
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .output()
+        .map_err(|e| format!("{}: {e}", python.display()))?;
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    if output.status.success() {
+        Ok(stdout)
+    } else {
+        Err(format!(
+            "{} failed: {stdout}{}",
+            python.display(),
+            String::from_utf8_lossy(&output.stderr)
+        ))
+    }
+}
+
+#[test]
+fn pyproject_builds_with_maturin_pyo3_abi3() -> Result<(), String> {
+    let text = repo_file("python/pyproject.toml")?;
+    for line in [
+        "build-backend = \"maturin\"",
+        "bindings = \"pyo3\"",
+        "module-name = \"pyrmfluidfittings._native_pyo3\"",
+        "manifest-path = \"pyo3/Cargo.toml\"",
+        "features = [\"pyo3/abi3-py311\"]",
+    ] {
+        assert!(text.lines().any(|l| l.trim() == line), "missing: {line}");
+    }
+    assert!(!text.contains("setuptools"));
+    let manifest = repo_file("python/pyo3/Cargo.toml")?;
+    assert!(manifest.contains("\"abi3-py311\""));
+    Ok(())
+}
+
+#[test]
+fn wheels_workflow_builds_with_maturin_action_without_publish() -> Result<(), String> {
+    let text = repo_file(".github/workflows/wheels.yml")?;
+    assert!(
+        text.contains(
+            "uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0"
+        )
+    );
+    assert!(text.contains("os: [ubuntu-24.04, macos-14, windows-2022]"));
+    // `--release` is the optimised-build flag of maturin, not a GitHub release.
+    let lower = text.to_lowercase().replace("--release", "");
+    for word in ["publish", "secrets", "token", "pypi", "twine", "release"] {
+        assert!(!lower.contains(word), "wheels.yml names {word}");
+    }
+    for line in text.lines().filter(|l| l.contains("uses: ")) {
+        let pin = line
+            .split('@')
+            .nth(1)
+            .and_then(|rest| rest.split_whitespace().next())
+            .ok_or_else(|| format!("unpinned action: {line}"))?;
+        assert!(
+            pin.len() == 40 && pin.bytes().all(|b| b.is_ascii_hexdigit()),
+            "action is not pinned to a commit: {line}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn docs_describe_the_compiled_module() -> Result<(), String> {
+    let text = repo_file("docs/python.md")?;
+    let flat = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert!(flat.contains("the wheel uses the compiled module `pyrmfluidfittings._native_pyo3`"));
+    assert!(
+        !flat.contains("OVERHEAD_"),
+        "the overhead numbers are not filled in"
+    );
+    assert!(text.contains("## Call overhead: ctypes vs pyo3"));
+    assert!(!text.contains("setup.py"));
+    Ok(())
+}
+
+#[test]
+#[ignore = "needs the wheel of the gate wheel step (PYRM_WHEEL)"]
+fn wheel_holds_pyo3_module_and_ctypes_layer() -> Result<(), String> {
+    let wheel = env_path("PYRM_WHEEL")?;
+    let name = wheel
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    assert!(name.contains("-cp311-abi3-"), "not an abi3 wheel: {name}");
+    let wheel_text = wheel.to_string_lossy().into_owned();
+    let listing = run(
+        &PathBuf::from("python3"),
+        &["-m", "zipfile", "-l", &wheel_text],
+    )?;
+    let files: Vec<&str> = listing
+        .lines()
+        .filter_map(|l| l.split_whitespace().next())
+        .collect();
+    for file in [
+        "pyrmfluidfittings/_native_pyo3.abi3.so",
+        "pyrmfluidfittings/__init__.py",
+        "pyrmfluidfittings/_native.py",
+        "pyrmfluidfittings/_functions.py",
+        "pyrmfluidfittings/_errors.py",
+        "pyrmfluidfittings/py.typed",
+        "pyrmfluidfittings/__init__.pyi",
+    ] {
+        assert!(files.contains(&file), "wheel has no {file}: {listing}");
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "needs the fresh virtual environment of the gate wheel step (PYRM_WHEEL_PYTHON)"]
+fn installed_wheel_uses_the_compiled_module() -> Result<(), String> {
+    let python = env_path("PYRM_WHEEL_PYTHON")?;
+    let out = run(
+        &python,
+        &[
+            "-c",
+            r#"
+import sys
+import pyrmfluidfittings as p
+m = sys.modules["pyrmfluidfittings._native_pyo3"]
+assert m.__file__.endswith(".abi3.so"), m.__file__
+assert "wheel-venv" in m.__file__, m.__file__
+assert p.expansion_sudden.__module__ == "pyrmfluidfittings._native_pyo3"
+assert p.mass_flow_f32.__module__ == "pyrmfluidfittings._native_pyo3"
+assert "pyrmfluidfittings._native" not in sys.modules
+print(m.__name__)
+"#,
+        ],
+    )?;
+    assert_eq!(out.trim(), "pyrmfluidfittings._native_pyo3");
+    Ok(())
+}
+
+#[test]
+#[ignore = "needs the fresh virtual environment of the gate wheel step (PYRM_WHEEL_PYTHON)"]
+fn fixture_replay_through_pyo3_has_equal_bits() -> Result<(), String> {
+    let python = env_path("PYRM_WHEEL_PYTHON")?;
+    let replay = repo_root().join("python/tests/test_replay.py");
+    let results = repo_root().join("target/python/fixture_results.tsv");
+    let output = Command::new(&python)
+        .args(["-m", "pytest", "-q", "-p", "no:cacheprovider"])
+        .arg(&replay)
+        .current_dir(std::env::temp_dir())
+        .env_remove("PYTHONPATH")
+        .env_remove("RICEMATH_FLUID_FITTINGS_LIB")
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .env("PYRMFLUIDFITTINGS_LAYER", "pyo3")
+        .env("RICEMATH_FLUID_FITTINGS_RESULTS", &results)
+        .output()
+        .map_err(|e| format!("{}: {e}", python.display()))?;
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        output.status.success(),
+        "replay failed: {stdout}{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(stdout.contains("passed") && !stdout.contains("skipped"));
+    Ok(())
+}
