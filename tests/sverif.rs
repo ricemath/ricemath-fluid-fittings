@@ -1095,19 +1095,27 @@ fn d2_route_x_public_values_and_exact_conversion_difference() {
             entry.2 += 1;
             continue;
         };
+        let exact_units = matches!(
+            p.function.as_str(),
+            "k_to_kv" | "kv_to_k" | "k_to_cv" | "cv_to_k"
+        );
+        let relative = (x / p.o - 1.0).abs();
+        if exact_units {
+            assert!(
+                relative.is_finite() && (0.0002..0.001).contains(&relative),
+                "{}: {relative}",
+                p.function
+            );
+        }
+        if matches!(p.function.as_str(), "cv_to_kv" | "kv_to_cv") {
+            assert!(
+                x.is_finite() && relative <= 1e-9,
+                "{}: {relative}",
+                p.function
+            );
+        }
         if !x.is_finite() || (x - p.o).abs() > 1e-9 * p.o.abs() {
             entry.1 += 1;
-            if matches!(
-                p.function.as_str(),
-                "k_to_kv" | "kv_to_k" | "k_to_cv" | "cv_to_k"
-            ) {
-                let relative = (x / p.o - 1.0).abs();
-                assert!(
-                    (0.0002..0.001).contains(&relative),
-                    "{}: {relative}",
-                    p.function
-                );
-            }
         } else {
             entry.0 += 1;
             let y = call(&p.function, &p.args).unwrap();
