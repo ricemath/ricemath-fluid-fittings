@@ -1212,6 +1212,7 @@ fn go_bindings(precision: &str) {
         }
     }
     check_cgo_findings(&missing);
+    missing_cgo_compile(precision, &missing);
     source.push_str("}\n");
     run_go(precision, &source);
 }
@@ -1371,4 +1372,41 @@ fn binding_points<T: Float>() -> Vec<Fresh> {
     }
     points.push(convergence.unwrap());
     points
+}
+
+fn missing_cgo_compile(precision: &str, missing: &std::collections::BTreeSet<String>) {
+    use core::fmt::Write as _;
+    let suffix = if precision == "f64" { "" } else { "F32" };
+    let mut source = String::from(
+        "package main\nimport c \"github.com/ricemath/ricemath-fluid-fittings-rust/go/cgo\"\nfunc main(){\n",
+    );
+    for name in missing {
+        writeln!(source, "_ = c.{name}{suffix}").unwrap();
+    }
+    source.push_str("}\n");
+    let path = std::env::current_dir()
+        .unwrap()
+        .join("target")
+        .join(format!("sverif-missing-{precision}.go"));
+    fs::write(&path, source).unwrap();
+    let output = std::process::Command::new("go")
+        .current_dir("go")
+        .args(["run", "-p=2"])
+        .arg(path)
+        .env("GOMAXPROCS", "2")
+        .env("GOPROXY", "off")
+        .output()
+        .unwrap();
+    assert!(
+        !output.status.success(),
+        "F4 missing wrappers unexpectedly compiled"
+    );
+    let errors = String::from_utf8(output.stderr).unwrap();
+    for name in missing {
+        assert!(
+            errors.contains(&format!("undefined: c.{name}{suffix}")),
+            "missing explicit F4 failure: {errors}"
+        );
+    }
+    eprintln!("SVERIF F4 {precision}: six absent cgo wrappers each fail compilation as recorded");
 }

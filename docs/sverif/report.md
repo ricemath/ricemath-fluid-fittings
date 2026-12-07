@@ -139,7 +139,7 @@ The final focused SVERIF suite passes 39 tests with five finding-linked ignores 
 | D5.8 | yes | fresh rows cover all taps/meters; wasm rejects negative, upper-bound, fractional, NaN and infinite enum numbers |
 | D5.9 | yes, qualified | generated Go driver compiles all 38 generic names and checks errors.Is/errors.As for all three kinds; exact per-argument Go error text remains outside this check |
 | D5.10 | yes | existing gate standard-library dependency check; go.mod has no require and no go.sum |
-| D5.11 | no: F4 | check_cgo_findings pins six missing functions in each precision; all 32 available wrappers compile and compare core bits/errors |
+| D5.11 | no: F4 | check_cgo_findings pins six missing functions in each precision; missing_cgo_compile proves each absent name fails to compile; all 32 available wrappers compile and compare core bits/errors |
 | D5.12 | no: F4 | MassFlow, DifferentialPressure and OrificeCoefficient exercised; missing: ContractionBeveled, DiffuserCurved, DiffuserPipeReducer, EntranceBeveledOrifice, OrificeCoefficientFromLoss, OrificeQuarterCircleCoefficient (and F32 forms) |
 | D5.13 | yes | C/Python matrix asserts exact runtime __all__, uniqueness, 76 calculations, all eight error classes and __version__ |
 | D5.14 | qualified | exact 76 numeric stub def names; AST enumeration matches runtime __all__ plus the imported Detail annotation helper, explicitly pinned as an extra stub name |
@@ -164,6 +164,6 @@ Document inventory counts calculation base names (snake_case, Go PascalCase or w
 | docs/excel.md | 38 |  |
 | docs/excel-xll.md | 38 |  |
 
-Binding focused run: both precisions passed, 1160 rows each, 3.77 seconds with warm Go cache. Gate rerun pending below.
+Binding focused run: both precisions passed, 1160 rows each, 12.71 seconds with warm Go cache. Gate rerun pending below.
 
 SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a
