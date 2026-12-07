@@ -21,7 +21,12 @@ pub(crate) fn read(path: &Path) -> Result<String, String> {
 /// The built module: `PYO3_NATIVE_MODULE`, or the release build of this package.
 fn built_module() -> PathBuf {
     std::env::var_os("PYO3_NATIVE_MODULE").map_or_else(
-        || package_dir().join("target").join("release").join("lib_native_pyo3.so"),
+        || {
+            package_dir()
+                .join("target")
+                .join("release")
+                .join("lib_native_pyo3.so")
+        },
         PathBuf::from,
     )
 }
@@ -29,7 +34,12 @@ fn built_module() -> PathBuf {
 /// The C library of the ctypes layer: `RICEMATH_FLUID_FITTINGS_LIB`, or the release build.
 fn c_library() -> PathBuf {
     std::env::var_os("RICEMATH_FLUID_FITTINGS_LIB").map_or_else(
-        || repo_root().join("target").join("release").join("libricemath_fluid_fittings_capi.so"),
+        || {
+            repo_root()
+                .join("target")
+                .join("release")
+                .join("libricemath_fluid_fittings_capi.so")
+        },
         PathBuf::from,
     )
 }

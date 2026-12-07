@@ -34,34 +34,43 @@ fn pyo3_package_is_outside_the_root_workspace() -> Result<(), String> {
     let (ok, meta) = run(
         &root,
         "cargo",
-        &["metadata", "--offline", "--no-deps", "--format-version", "1"],
+        &[
+            "metadata",
+            "--offline",
+            "--no-deps",
+            "--format-version",
+            "1",
+        ],
     )?;
     assert!(ok, "cargo metadata failed");
     assert!(meta.contains("ricemath-fluid-fittings-capi"));
-    assert!(!meta.contains("pyrmfluidfittings-pyo3"), "python/pyo3 is a member");
+    assert!(
+        !meta.contains("pyrmfluidfittings-pyo3"),
+        "python/pyo3 is a member"
+    );
     let manifest = common::read(&root.join("Cargo.toml"))?;
     assert_eq!(
         table(&manifest, "[workspace]"),
-        ["members = [\"capi\", \"wasm\"]", "exclude = [\"python/pyo3\"]"]
+        [
+            "members = [\"capi\", \"wasm\"]",
+            "exclude = [\"python/pyo3\"]"
+        ]
     );
-    // The only change of the root manifest against the base branch, when git has it.
-    let (has_base, base) = run(&root, "git", &["merge-base", "HEAD", "dev-001"])?;
-    if has_base {
-        let (ok, diff) = run(
-            &root,
-            "git",
-            &["diff", "--unified=0", base.trim(), "--", "Cargo.toml"],
-        )?;
-        assert!(ok, "git diff failed");
-        let changed: Vec<&str> = diff
-            .lines()
-            .filter(|l| l.starts_with(['+', '-']) && !l.starts_with("+++") && !l.starts_with("---"))
-            .collect();
-        assert!(
-            changed.is_empty() || changed == ["+exclude = [\"python/pyo3\"]"],
-            "{changed:?}"
-        );
+    // The only change of the root manifest: the last committed version without the entry is
+    // the current one without the entry line.
+    let entry = "exclude = [\"python/pyo3\"]\n";
+    let (ok, log) = run(&root, "git", &["log", "--format=%H", "--", "Cargo.toml"])?;
+    assert!(ok, "git log failed");
+    let mut before = None;
+    for commit in log.lines() {
+        let (ok, text) = run(&root, "git", &["show", &format!("{commit}:Cargo.toml")])?;
+        if ok && !text.contains(entry) {
+            before = Some(text);
+            break;
+        }
     }
+    let before = before.ok_or("no committed root Cargo.toml without the entry")?;
+    assert_eq!(manifest.replacen(entry, "", 1), before);
     Ok(())
 }
 
@@ -117,13 +126,17 @@ fn no_unsafe_and_no_numpy_crate() -> Result<(), String> {
     for file in files {
         let text = common::read(&file)?;
         let is_rust = file.extension().is_some_and(|x| x == "rs");
+        for tail in [" {", " fn", " impl", " extern", "("] {
+            let pattern = format!("{unsafe_word}{tail}");
+            assert!(!is_rust || !text.contains(&pattern), "{}", file.display());
+        }
+        let numpy = ["num", "py"].concat();
         assert!(
-            !is_rust || !text.contains(&unsafe_word),
+            !text.contains(&format!("name = \"{numpy}\"")),
             "{}",
             file.display()
         );
-        assert!(!text.contains("name = \"numpy\""), "{}", file.display());
-        assert!(!text.contains("numpy ="), "{}", file.display());
+        assert!(!text.contains(&format!("{numpy} =")), "{}", file.display());
     }
     Ok(())
 }

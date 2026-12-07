@@ -67,6 +67,11 @@ print("OK")
 
 #[test]
 fn error_classes_match_the_ctypes_layer() -> Result<(), String> {
+    let errors = common::repo_root()
+        .join("python")
+        .join("pyrmfluidfittings")
+        .join("_errors.py");
+    assert!(common::read(&errors)?.contains("class FluidFittingsError(Exception):"));
     let out = common::run_python("classes", CLASSES)?;
     assert_eq!(out.trim(), "OK");
     Ok(())
