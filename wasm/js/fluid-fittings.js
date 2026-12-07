@@ -147,11 +147,36 @@ function precision(ex, callExport, functionNames) {
   return Object.freeze(object);
 }
 
+/** File name of the module packaged next to this file (see wasm/build-npm.sh). */
+const WASM_FILE = 'fluid-fittings.wasm';
+
 /**
- * Instantiates the module.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Reads the bytes of the packaged module: node:fs in Node, fetch in a browser.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  /** @type {any} */
+  const global = globalThis;
+  if (global.process?.versions?.node !== undefined) {
+    // Specifiers in variables: the type check of this file has no Node types.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    const fs = await import(fsName);
+    const nodeUrl = await import(urlName);
+    return fs.readFile(nodeUrl.fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Instantiates the module. With no argument, loads the module file packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   let instance;
   if (source instanceof WebAssembly.Module) {
     instance = await WebAssembly.instantiate(source, {});

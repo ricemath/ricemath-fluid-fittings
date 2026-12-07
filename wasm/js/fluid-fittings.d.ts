@@ -82,4 +82,8 @@ export interface Module {
   readonly f32: Precision;
 }
 
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
+/**
+ * Instantiates the module. With no argument, loads the module file `fluid-fittings.wasm` packaged
+ * next to the JavaScript file (node:fs in Node, fetch in a browser).
+ */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
