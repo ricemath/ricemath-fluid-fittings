@@ -1700,16 +1700,20 @@ fn d2_route_x_public_values_and_exact_conversion_difference() {
 
 #[test]
 fn d3_16_d3_19_iteration_count_has_no_public_observable() {
-    // Classical venturi: C is independent of Re, so one update and any number of repeats give
+    // Venturi nozzle: C is independent of Re, so one update and any number of repeats give
     // the same bits. Viscosity changes Re but not the result: no public output separates them.
-    let base = mass_flow(Meter::Venturi, 0.2, 0.1, 1e4, 998.0, 1e-3, 1.0).unwrap();
+    let base: f64 = mass_flow(Meter::VenturiNozzle, 0.2, 0.1, 1e4, 998.0, 1e-3, 1.0).unwrap();
     for mu in [1e-12, 1e-6, 1.0, 1e3, 1e8] {
-        let w = mass_flow(Meter::Venturi, 0.2, 0.1, 1e4, 998.0, mu, 1.0).unwrap();
+        let w: f64 = mass_flow(Meter::VenturiNozzle, 0.2, 0.1, 1e4, 998.0, mu, 1.0).unwrap();
         assert_eq!(w.to_bits(), base.to_bits());
     }
     // The only observable of the 100-step bound is the reason text of NoConvergence.
     let mut reasons = std::collections::BTreeSet::new();
-    for m in [Meter::Orifice(Taps::Corner), Meter::Isa1932Nozzle, Meter::VenturiNozzle] {
+    for m in [
+        Meter::Orifice(Taps::Corner),
+        Meter::Isa1932Nozzle,
+        Meter::VenturiNozzle,
+    ] {
         for mu in [1e-12, 1e-3, 1e8] {
             for dp in [1e-9, 1.0, 1e12] {
                 for d_o in [0.001, 0.1, 0.19] {
