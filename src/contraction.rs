@@ -161,8 +161,9 @@ pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
 /// K = 0.0696 (1 - 0.569 r) w (1 - b^5) (1 + l1)^2 + l1^2
 /// ```
 ///
-/// `l = 0` is the sudden contraction. Diameters and `l` are in one length unit; `d2 < d1`,
-/// `l >= 0`, `0 < angle < 180`. The validity range is not checked (G4 of `PLAN.md`).
+/// `rc = 0` is the sudden contraction. At `rc / d2 = 1`, the formula reduces to
+/// `K = 0.0696 * 0.431 * (1 - b) * (1 - b^5)`, which is nonzero for `b < 1`.
+/// The validity range is not checked (G4 of `PLAN.md`).
 ///
 /// # Usage
 ///
