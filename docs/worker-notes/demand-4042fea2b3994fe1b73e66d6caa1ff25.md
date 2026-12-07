@@ -13,3 +13,4 @@ Go race tests and benchmark smoke runs passed; cross-platform Go builds are runn
 Go cross builds, WebAssembly replay (6176 rows) and Python binding tests (6237 passed) succeeded; gate is checking Perl bindings next.
 Perl (746 tests) and MATLAB replay passed. Excel gate failed because the environment find shim corrupts null-delimited output; reproduced directly and verified /usr/bin/find works. Rerunning unchanged gate with system tools first on PATH and writable cache.
 The system-find gate rerun has repeated Rust, Go, wasm and Python checks successfully and reached Perl without the prior file-list corruption.
+System find fixed Excel lint, but /usr/bin/node lacks TypeScript support. Verified existing /usr/local/bin/node supports stripping; rerunning with /usr/local/bin before /usr/bin while retaining writable cache.
