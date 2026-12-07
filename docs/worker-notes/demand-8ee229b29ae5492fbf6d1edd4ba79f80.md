@@ -3,3 +3,4 @@
 Plan: recheck open SVERIF findings after fix rows R3-1/R3-2; un-ignore tests in tests/sverif.rs, run cargo test --test sverif, update docs/sverif/report.md grade line and rewrite docs/sverif/followups.md. No src changes.
 - tests 59 pass 0 ignored; fluids still missing; F2 open grade B; R4 followups written; running gate
 - gate started in background (plain bash tools/gate.sh; env-prefixed form needed approval)
+- clippy cognitive-complexity fixed via helper; gate rerun in progress
