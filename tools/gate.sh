@@ -85,6 +85,77 @@ PYRELEASE
 }
 if [ "${1:-}" = "--check-release-files" ]; then check_release_files "${2:?directory}"; exit; fi
 
+# The crates.io package: only allowed paths, the required files, and a size under the limit.
+check_crate_package() {
+  (cd "$1" && python3 -I - <<'PYPACKAGE'
+import fnmatch
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+# Paths outside src/, tests/ and examples/ that a test reads (Cargo.toml `include`).
+EXTRA = (
+    "PLAN.md", "docs/metadata.toml", "docs/validation-report.json", "docs/guide/*.md",
+    "docs/c-api.md", "docs/excel.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md",
+    "docs/perl.md", "docs/python.md", "docs/wasm.md", "docs/sverif/dod.md",
+    "docs/sverif/report.md", "docs/sverif/followups.md", "spec/*.yaml",
+    "go/cgo/fluidfittingscgo.go", "tools/gate.sh", "tools/lint/check_lints.py",
+    "tools/lint/check_fn_docs.py",
+)
+FIXED = {
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+}
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def allowed(path):
+    if path in FIXED or path.startswith(("src/", "tests/", "examples/")):
+        return True
+    return any(fnmatch.fnmatchcase(path, pattern) for pattern in EXTRA)
+
+
+def main():
+    command = ["cargo", "package", "--list", "--allow-dirty", "--offline"]
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+    except OSError as error:
+        return f"crates.io package: cannot run cargo: {error}"
+    if result.returncode != 0:
+        return f"crates.io package: cargo package --list failed: {result.stderr.strip()}"
+    paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+    for path in paths:
+        if not allowed(path):
+            return f"crates.io package: path is not allowed: {path}"
+    for path in REQUIRED:
+        if path not in paths:
+            return f"crates.io package: required file is missing: {path}"
+    handle, name = tempfile.mkstemp(suffix=".tar.gz")
+    os.close(handle)
+    try:
+        with tarfile.open(name, "w:gz") as archive:
+            for path in paths:
+                if Path(path).is_file():
+                    archive.add(path)
+        size = os.path.getsize(name)
+    finally:
+        os.unlink(name)
+    if size > LIMIT:
+        return f"crates.io package: archive is {size} bytes, more than {LIMIT}"
+    print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+    return 0
+
+
+sys.exit(main())
+PYPACKAGE
+  )
+}
+if [ "${1:-}" = "--check-crate-package" ]; then check_crate_package "${2:?directory}"; exit; fi
+
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -104,6 +175,9 @@ check_workflow_pins .github/workflows
 
 step "release files: CITATION.cff and .zenodo.json"
 check_release_files .
+
+step "crates.io package: file list and size"
+check_crate_package .
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
