@@ -27,7 +27,7 @@ fn fresh() -> Vec<Fresh> {
         "/tests/sverif/generated/fresh_points.tsv"
     );
     let text = fs::read_to_string(path).expect("fresh_points.tsv");
-    text.lines()
+    let mut rows: Vec<Fresh> = text.lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
@@ -41,7 +41,14 @@ fn fresh() -> Vec<Fresh> {
                 o: f[8].parse().unwrap(),
             }
         })
-        .collect()
+        .collect();
+    // Constants have no distinct inputs; evaluate their specified values three times.
+    for _ in 0..3 {
+        for (function, o) in [("entrance_sharp", 0.57), ("exit_normal", 1.0)] {
+            rows.push(Fresh { function: function.into(), args: Vec::new(), o });
+        }
+    }
+    rows
 }
 
 /// Calls the function `name` with the arguments `a` (a meter or taps code is a number).
@@ -875,4 +882,101 @@ fn d5_fresh_inventory_has_three_evaluations_per_function() {
     }
     assert_eq!(counts.len(), 38, "fresh binding matrix must include constants");
     assert!(counts.values().all(|&n| n >= 3));
+}
+
+// Independent ABI inventory: names and argument order are part of the public contract.
+const BINDINGS: &[(&str, &str)] = &[
+    ("cv_to_kv", "cv"), ("kv_to_cv", "kv"), ("k_to_kv", "k d"),
+    ("kv_to_k", "kv d"), ("k_to_cv", "k d"), ("cv_to_k", "cv d"),
+    ("change_k_basis", "k1 d1 d2"), ("pressure_drop", "k rho v"),
+    ("k_from_pressure_drop", "dp rho v"), ("expansion_sudden", "d1 d2"),
+    ("entrance_sharp", ""), ("exit_normal", ""), ("entrance_rounded", "d rc"),
+    ("entrance_angled", "angle"), ("entrance_beveled", "d l angle"),
+    ("entrance_distance", "d t"), ("contraction_sudden", "d1 d2"),
+    ("contraction_rounded", "d1 d2 rc"), ("contraction_conical", "d1 d2 angle fd"),
+    ("diffuser_conical", "d1 d2 angle fd"), ("bend_rounded", "d rc angle fd"),
+    ("bend_miter", "angle"), ("orifice_expansibility", "d d_o p1 p2 kappa"),
+    ("orifice_pressure_loss", "d d_o c dp"), ("orifice_loss_coefficient", "d d_o c"),
+    ("isa_1932_nozzle_coefficient", "d d_o re_d"),
+    ("long_radius_nozzle_coefficient", "d d_o re_d"),
+    ("venturi_nozzle_coefficient", "d d_o"), ("nozzle_expansibility", "d d_o p1 p2 kappa"),
+    ("orifice_coefficient", "d d_o re_d taps"),
+    ("mass_flow", "meter d d_o dp rho mu epsilon"),
+    ("differential_pressure", "meter d d_o qm rho mu epsilon"),
+    ("contraction_beveled", "d1 d2 l angle"), ("diffuser_curved", "d1 d2 l"),
+    ("diffuser_pipe_reducer", "d1 d2 l fd1 fd2"),
+    ("entrance_beveled_orifice", "d d_o l angle"),
+    ("orifice_quarter_circle_coefficient", "d d_o"),
+    ("orifice_coefficient_from_loss", "d d_o k"),
+];
+
+fn binding_input<T: Float>() -> String {
+    use core::fmt::Write as _;
+    let mut text = format!("VERSION\t{}\n", env!("CARGO_PKG_VERSION"));
+    for &(name, args) in BINDINGS {
+        writeln!(text, "API\t{name}\t{args}").unwrap();
+    }
+    let mut points = fresh();
+    // Exercise every floating input and every enum independently, using valid other inputs.
+    for p in first_rows() {
+        for i in 0..p.args.len() {
+            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, 0.0] {
+                let mut args = p.args.clone();
+                args[i] = bad;
+                points.push(Fresh { function: p.function.clone(), args, o: 0.0 });
+            }
+        }
+    }
+    points.push(Fresh { function: "pressure_drop".into(), args: vec![f64::MAX, f64::MAX, f64::MAX], o: 0.0 });
+    // Search separately for each precision; no assumed convergence behavior.
+    let mut convergence = None;
+    for mu in [1e-12, 1e-6, 1e-3, 1.0, 1e3, 1e8] {
+        for dp in [1e-9, 1e-3, 1.0, 1e5, 1e12] {
+            let args = vec![0.0, 0.2, 0.05, dp, 998.0, mu, 1.0];
+            let typed: Vec<T> = args.iter().copied().map(T::from_f64).collect();
+            if matches!(call("mass_flow", &typed), Err(Error::NoConvergence { .. })) {
+                convergence = Some(Fresh { function: "mass_flow".into(), args, o: 0.0 });
+            }
+        }
+    }
+    points.push(convergence.expect("reachable NoConvergence in both precisions"));
+    for p in points {
+        let a: Vec<T> = p.args.iter().copied().map(T::from_f64).collect();
+        // Enum conversion happens at the boundary before calling the core.
+        if p.args.iter().enumerate().any(|(i, v)| is_code(&p.function, i) && (!v.is_finite() || *v < 0.0)) { continue; }
+        let (code, field, reason, bits) = match call(&p.function, &a) {
+            Ok(v) => (0, "", "", format!("{:016x}", v.to_f64().to_bits())),
+            Err(Error::InvalidInput { name, reason }) => {
+                let names = BINDINGS.iter().find(|b| b.0 == p.function).unwrap().1;
+                let pos = names.split_whitespace().position(|n| n == name).unwrap();
+                (1 + 256 * (pos + 1), name, reason, "-".into())
+            }
+            Err(Error::NoValue { reason }) => (2, "", reason, "-".into()),
+            Err(Error::NoConvergence { reason }) => (3, "", reason, "-".into()),
+            other => panic!("unexpected core result {other:?}"),
+        };
+        let args = p.args.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(",");
+        writeln!(text, "ROW\t{}\t{args}\t{code}\t{field}\t{reason}\t{bits}", p.function).unwrap();
+    }
+    text
+}
+
+fn binding_process(program: &str, args: &[&str], input: &str) {
+    use std::io::Write as _;
+    use std::process::{Command, Stdio};
+    let mut child = Command::new(program).args(args).stdin(Stdio::piped()).spawn().unwrap();
+    child.stdin.take().unwrap().write_all(input.as_bytes()).unwrap();
+    assert!(child.wait().unwrap().success(), "{program} binding verification failed");
+}
+
+#[test]
+fn d5_runtime_binding_matrix() {
+    // The gate enables this only after the release C/wasm artifacts are built.
+    if std::env::var_os("SVERIF_BINDINGS").is_none() { return; }
+    for precision in ["f64", "f32"] {
+        let input = if precision == "f64" { binding_input::<f64>() } else { binding_input::<f32>() };
+        binding_process("node", &["wasm/tests/sverif.mjs", precision], &input);
+        binding_process("python3", &["-c", PYTHON_BINDINGS, precision], &input);
+        go_bindings(precision);
+    }
 }
