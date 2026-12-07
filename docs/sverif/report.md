@@ -172,9 +172,11 @@ Current reconciliation: `nice -n 10 cargo test --offline --locked -j 2 --test sv
 
 Later outcomes from the latest full run:
 
-- Excel metadata, strict TypeScript, eslint/typescript-eslint and Prettier, manifest, all **39 Node tests**, **3112 f64 replay rows across 38 functions**, and add-in build pass; Excel steps took 10 seconds. The existing Node malformed-directive test continues to extract and exercise the unchanged awk checks.
+- Excel metadata, strict TypeScript, eslint/typescript-eslint and Prettier, manifest, all **39 Node tests**, **3112 f64 replay rows across 38 functions**, and add-in build pass; Excel steps took 13 seconds. The existing Node malformed-directive test continues to extract and exercise the unchanged awk checks.
 - XLL Windows static library, DLL/harness cross-build with warnings denied, clang-tidy and cppcheck complete successfully. The UDF harness cannot start under Wine: wineserver cannot create its server directory in read-only runtime storage. A direct retry with a writable run-local runtime directory produces the same failure. XLL runtime replay is **BLOCKED**, not passed or numerically failed.
 - Rust/default and host no_std tests, all 40 doctests, embedded builds, C checks, Go lint/race/cross-builds, wasm (6176 equal-bit rows), Python (6237 tests), Perl (746 tests), and MATLAB replay (6176 rows, 942 status-coded rows, zero differences) pass their gate steps. Perl lint emits a filename-list diagnostic despite a successful step; this run does not independently prove exhaustive Perl lint coverage. MATLAB emits its output-location rejection diagnostic before its successful replay.
+
+Budget recheck validation: the default gate stopped at a read-only staticcheck cache. A second full run with `XDG_CACHE_HOME` and `XDG_RUNTIME_DIR` under `target/` passed Go analysis and all later checks through XLL cross-build, clang-tidy and cppcheck, then exited 1 at the Wine harness because wineserver still selected read-only runtime storage. No GATE GREEN was observed.
 
 The full gate must be rerun where Wine can create its runtime server directory before D7.9 can close. Coverage and mutation limitations remain as stated above.
 
