@@ -941,57 +941,20 @@ fn binding_input<T: Float>() -> String {
     for &(name, args) in BINDINGS {
         writeln!(text, "API\t{name}\t{args}").unwrap();
     }
-    let mut points = fresh();
-    // Exercise every floating input and every enum independently, using valid other inputs.
-    for p in first_rows() {
-        for i in 0..p.args.len() {
-            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, 0.0] {
-                let mut args = p.args.clone();
-                args[i] = bad;
-                points.push(Fresh {
-                    function: p.function.clone(),
-                    args,
-                    o: 0.0,
-                });
-            }
-        }
-    }
-    points.push(Fresh {
-        function: "pressure_drop".into(),
-        args: vec![
-            if T::MANTISSA_DIGITS == 53 {
-                f64::MAX
-            } else {
-                f64::from(f32::MAX)
-            };
-            3
-        ],
-        o: 0.0,
-    });
-    // Search separately for each precision; no assumed convergence behavior.
-    let mut convergence = None;
-    for mu in [1e-12, 1e-6, 1e-3, 1.0, 1e3, 1e8] {
-        for dp in [1e-9, 1e-3, 1.0, 1e5, 1e12] {
-            let args = vec![0.0, 0.2, 0.05, dp, 998.0, mu, 1.0];
-            let typed: Vec<T> = args.iter().copied().map(T::from_f64).collect();
-            if matches!(call("mass_flow", &typed), Err(Error::NoConvergence { .. })) {
-                convergence = Some(Fresh {
-                    function: "mass_flow".into(),
-                    args,
-                    o: 0.0,
-                });
-            }
-        }
-    }
-    points.push(convergence.unwrap());
-    for p in points {
+    for p in binding_points::<T>() {
         let a: Vec<T> = p.args.iter().copied().map(T::from_f64).collect();
         // Enum conversion happens at the boundary before calling the core.
-        if p.args
-            .iter()
-            .enumerate()
-            .any(|(i, v)| is_code(&p.function, i) && (!v.is_finite() || *v < 0.0))
-        {
+        if p.args.iter().enumerate().any(|(i, v)| {
+            is_code(&p.function, i)
+                && (!v.is_finite()
+                    || *v < 0.0
+                    || *v
+                        > if p.function == "orifice_coefficient" {
+                            2.0
+                        } else {
+                            5.0
+                        })
+        }) {
             continue;
         }
         let (code, field, reason, bits) = match call(&p.function, &a) {
@@ -1351,4 +1314,61 @@ fn d5_d6_binding_evidence_is_reproducible() {
             );
         }
     }
+}
+
+fn binding_points<T: Float>() -> Vec<Fresh> {
+    let mut points = fresh();
+    // Exercise every floating input and every enum independently, using valid other inputs.
+    for p in first_rows() {
+        for i in 0..p.args.len() {
+            for bad in [
+                f64::NAN,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+                -1.0,
+                0.0,
+                2.0,
+                90.0,
+                180.0,
+                181.0,
+            ] {
+                let mut args = p.args.clone();
+                args[i] = bad;
+                points.push(Fresh {
+                    function: p.function.clone(),
+                    args,
+                    o: 0.0,
+                });
+            }
+        }
+    }
+    points.push(Fresh {
+        function: "pressure_drop".into(),
+        args: vec![
+            if T::MANTISSA_DIGITS == 53 {
+                f64::MAX
+            } else {
+                f64::from(f32::MAX)
+            };
+            3
+        ],
+        o: 0.0,
+    });
+    // Search separately for each precision; no assumed convergence behavior.
+    let mut convergence = None;
+    for mu in [1e-12, 1e-6, 1e-3, 1.0, 1e3, 1e8] {
+        for dp in [1e-9, 1e-3, 1.0, 1e5, 1e12] {
+            let args = vec![0.0, 0.2, 0.05, dp, 998.0, mu, 1.0];
+            let typed: Vec<T> = args.iter().copied().map(T::from_f64).collect();
+            if matches!(call("mass_flow", &typed), Err(Error::NoConvergence { .. })) {
+                convergence = Some(Fresh {
+                    function: "mass_flow".into(),
+                    args,
+                    o: 0.0,
+                });
+            }
+        }
+    }
+    points.push(convergence.unwrap());
+    points
 }
