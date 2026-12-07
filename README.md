@@ -3,20 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-07 03:44:50 UTC
+Updated: 2026-12-07 09:55:50 UTC
 Development branch: `dev-001`
-Commits main..dev-001: 101
-Commits to the 500 close: 399
+Commits main..dev-001: 108
+Commits to the 500 close: 392
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 102 | 1 | 0 | 1 |
+| 109 | 0 | 0 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `FFIT-SVERIF-FIX-R2-5-BINDING-VERIFICATION`
+- None.
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
