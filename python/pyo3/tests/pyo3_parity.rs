@@ -92,13 +92,23 @@ print("forms", len(FUNCS))
 
 #[test]
 fn stubs_match_the_compiled_module() -> Result<(), String> {
-    let out = run(
-        "parity-stubs",
-        r#"
-from pathlib import Path
-stub = Path(sys.argv[1], "pyrmfluidfittings", "_native_pyo3.pyi")
-src = Path(n.__file__).with_name("_native_pyo3.pyi")
-tree = ast.parse(src.read_text() if src.exists() else stub.read_text())
+    let stub = common::read(
+        &common::repo_root()
+            .join("python")
+            .join("pyrmfluidfittings")
+            .join("_native_pyo3.pyi"),
+    )?;
+    assert!(!stub.contains("'''"), "the stub holds a triple quote");
+    let body = STUB_CHECK.replace("STUB_TEXT", &stub);
+    let out = run("parity-stubs", &body)?;
+    assert_eq!(out.trim(), "stubs 78 8");
+    Ok(())
+}
+
+/// Checks the stub text `STUB_TEXT` against the runtime module.
+const STUB_CHECK: &str = r#"
+STUB = r'''STUB_TEXT'''
+tree = ast.parse(STUB)
 defs = {d.name: d for d in tree.body if isinstance(d, ast.FunctionDef)}
 classes = {c.name: [ast.unparse(b) for b in c.bases] for c in tree.body if isinstance(c, ast.ClassDef)}
 runtime = {k for k in n.__all__ if k != "__version__"} | {"raise_status", "raise_rust_error"}
@@ -112,8 +122,4 @@ for name, d in defs.items():
 for name, bases in classes.items():
     assert bases == [b.__name__ for b in getattr(n, name).__bases__], (name, bases)
 print("stubs", len(defs), len(classes))
-"#,
-    )?;
-    assert_eq!(out.trim(), "stubs 78 8");
-    Ok(())
-}
+"#;
