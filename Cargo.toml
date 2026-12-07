@@ -9,6 +9,15 @@ readme = "README.md"
 keywords = ["pipe-fittings", "pressure-drop", "flow-meter", "iso-5167", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-fluid-fittings-rust"
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Read by tests (see docs/release-checklist-0.1.md, section crates.io package).
+    "/docs/metadata.toml", "/docs/validation-report.json", "/docs/guide/*.md",
+    "/docs/sverif/dod.md", "/docs/sverif/report.md", "/docs/sverif/followups.md",
+    "/spec/*.yaml", "/go/cgo/fluidfittingscgo.go", "/tools/gate.sh", "/tools/lint/check_lints.py",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
