@@ -165,8 +165,8 @@ The package is private and is not published; see [docs/wasm.md](docs/wasm.md) fo
 
 ## Python
 
-The package `python/ricemath_fluid_fittings` calls the C library through `ctypes`, with the bits of the Rust result.
-It is not published; see [docs/python.md](docs/python.md).
+The package `python/pyrmfluidfittings` calls the C library through `ctypes`, with the bits of the Rust result.
+The PyPI package is `pyrmfluidfittings` (`pip install pyrmfluidfittings`, platform wheels); see [docs/python.md](docs/python.md).
 The Perl binding `perl/` calls the C library through FFI::Platypus; see [docs/perl.md](docs/perl.md).
 
 - MATLAB/Octave functions call the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).

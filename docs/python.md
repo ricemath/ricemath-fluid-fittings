@@ -2,8 +2,23 @@
 
 ## Status
 
-The package `python/ricemath_fluid_fittings` is not published. There is no wheel and no upload to PyPI.
+The package `python/pyrmfluidfittings` is the source of the PyPI package `pyrmfluidfittings`: platform wheels
+with the C library of `capi/` inside. `.github/workflows/wheels.yml` builds the wheels; it does not upload them.
 It needs Python 3.10 or later and the standard library only.
+
+## Install
+
+```sh
+pip install pyrmfluidfittings
+```
+
+```python
+import pyrmfluidfittings
+```
+
+The loader tries, in this order: the path in `RICEMATH_FLUID_FITTINGS_LIB`, the library in `_lib/` of the
+installed wheel, and `target/release/` of a repository checkout. To build the wheel from a checkout:
+`python3 -m pip wheel --no-deps -w target/wheels ./python` (it runs `cargo build --release`).
 
 ## Why ctypes
 
