@@ -101,7 +101,7 @@ The owner corrected D3.10: orifice kappa > 0, nozzle kappa > 1. No production co
 
 ### F3 (grade C): OPEN — entrance and contraction contract conflicts
 
-Contraction portion CLOSED for behavior, independent evidence, and replay expectations. Owner decision: Option 3 retains the rounded formula and makes beveled equality return zero (no area change); the owner may revisit. D4.9 and D4.10 now state these contracts, and `f3_contraction_contract_evidence_agrees` checks the DOD/report evidence links.
+Contraction portion CLOSED for core behavior, independent evidence, and Rust replay expectations. Full gate completion remains blocked by a native replay consumer outside this packet scope (see Gate evidence). Owner decision: Option 3 retains the rounded formula and makes beveled equality return zero (no area change); the owner may revisit. D4.9 and D4.10 now state these contracts, and `f3_contraction_contract_evidence_agrees` checks the DOD/report evidence links.
 
 At `rc/d2 = 1`, the rounded formula has `lambda = 1` and reduces to `0.0696 * 0.431 * (1 - beta) * (1 - beta^5)`. At `beta = 1/2`, exact rational arithmetic gives `(696/10000)(431/1000)(1/2)(31/32) = 9299256/640000000 = 0.0145300875`. The enabled `f3_d4_9_rounded_endpoint_keeps_formula` compares f64 (including scaled lengths) and f32 with this independent calculation using 16 epsilon relative bounds. The rounded implementation is unchanged; no fixture values were added or edited and no book text was read.
 
@@ -123,7 +123,11 @@ D6.2 lacks the per-function precision rule; D6.4 has non-missing locators for un
 
 ## Gate evidence
 
-Current contraction reconciliation: the initial focused run reproduced both replay failures for the historical `(1, 1, 0, 30)` error row. The replay now checks the approved exact-zero result for that row only, with 49 value assertions and five error assertions per type. Focused default-mode and no_std host validation pass: `tests/contraction.rs` 11 tests, `tests/contraction_beveled.rs` five tests, and `tests/sverif.rs` 42 tests with three unrelated finding-linked ignores. Each suite completes in under one second. The full project gate is being checked.
+Current contraction reconciliation: the initial focused run reproduced both replay failures for the historical `(1, 1, 0, 30)` error row. The replay now checks the approved exact-zero result for that row only, with 49 value assertions and five error assertions per type. Focused default-mode and no_std host validation pass: `tests/contraction.rs` 11 tests, `tests/contraction_beveled.rs` five tests, and `tests/sverif.rs` 42 tests with three unrelated finding-linked ignores. Each suite completes in under one second. The initial full gate exited **1** at Go staticcheck because its default cache is read-only. Rerunning with checkout-local `XDG_CACHE_HOME` and `TMPDIR` resolves that environment issue.
+
+The cache-adjusted `nice -n 10 tools/gate.sh` exits **1** in the WebAssembly replay step: `contraction_beveled.tsv: row 50 gave a value, wanted InvalidInput:d2`. This failure comes from `wasm/examples/fixture_results.rs`, before Node replay starts. Its native-results generator still enforces the historical equality error column; both generated precision files contain the superseded row. That file is outside this packet's allowed paths. `NEEDS_OWNER.json` requests authorization to align this consumer with the same exact-zero contract while preserving all generated data and other expectations. No gate check was bypassed; GATE GREEN has not been reached.
+
+Before that failure the rerun passes 59 gate prerequisite tests, fixture integrity, specs, rustdoc, formatting, workspace Clippy, all lint steps through shell lint, workspace/default/no_std Rust tests, the validation report comparison, documentation, embedded builds, C checks/examples, Go build/vet/format/staticcheck/golangci-lint/race tests/benchmarks/cross builds, and WebAssembly build/types. Later gate steps remain unverified in this run.
 
 Historical gate evidence before contraction reconciliation follows.
 
