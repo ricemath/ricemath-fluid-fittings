@@ -1,14 +1,25 @@
-"""Fluid fitting calculations through the repository's C library (Python 3.10+)."""
+"""Fluid fitting calculations (Python 3.10+).
 
-from . import _errors
-from ._functions import EXPORTS
-from ._native import LIB
-from ._native import LibraryNotFoundError as LibraryNotFoundError
+The package uses the pyo3 module ``_native_pyo3`` when it is present, else the ctypes layer over
+the repository's C library. Both have the same names, signatures and error classes.
+"""
 
-__version__ = LIB.rm_fluidfittings_version().decode()
-_public = {name: value for name, value in vars(_errors).items() if name.endswith("Error")}
-_public.update(EXPORTS)
+try:
+    from . import _native_pyo3 as _pyo3
+except ImportError:
+    _pyo3 = None
+
+if _pyo3 is not None:
+    _public = {name: getattr(_pyo3, name) for name in sorted(_pyo3.__all__)}
+else:
+    from . import _errors
+    from ._functions import EXPORTS
+    from ._native import LIB, LibraryNotFoundError
+
+    _public = {name: value for name, value in vars(_errors).items() if name.endswith("Error")}
+    _public.update(EXPORTS)
+    _public["LibraryNotFoundError"] = LibraryNotFoundError
+    _public["__version__"] = LIB.rm_fluidfittings_version().decode()
+
 globals().update(_public)
-__all__ = [
-    name for name in globals() if name in _public or name in {"LibraryNotFoundError", "__version__"}
-]
+__all__ = list(_public)
