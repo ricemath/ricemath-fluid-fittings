@@ -357,16 +357,15 @@ def main() -> None:
                 if F.check(name, a) is not None:
                     continue
                 o = F.route_o(name, a)
-            x = "SKIPPED:fluids-unavailable"
+            x = "-"
             if ff is not None:
                 x = upstream_value(name, a, float(o), ff, mods)
 
             cols = [repr(v) for v in a] + ["-"] * (7 - len(a))
-            lines.append(
-                "\t".join(
-                    [name, *cols, mpmath.nstr(o, 17, min_fixed=-30, max_fixed=30), x, precision]
-                )
-            )
+            fields = [name, *cols, mpmath.nstr(o, 17, min_fixed=-30, max_fixed=30), x]
+            if precision == "f64":
+                fields.append(precision)
+            lines.append("\t".join(fields))
             kept += 1
         if precision == "both" and kept < 6:
             sys.exit(f"{name}: only {kept} fresh points")
@@ -374,8 +373,8 @@ def main() -> None:
         f"# generator: tools/sverif/fresh_points.py v2 {opt.date} "
         f"Python {platform.python_version()} numpy {np.__version__} "
         f"mpmath {mpmath.__version__} upstream {upstream}\n"
-        "# both: exact float32 inputs; f64: exact float64 inputs; o: 17 significant digits; "
-        "x: raw public upstream value or SKIPPED reason; reject at 1e-9 relative\n"
+        "# absent precision: exact float32 inputs; f64: exact float64 inputs; o: 17 digits; "
+        "x: raw public upstream value, - means SKIPPED: fluids unavailable; reject at 1e-9\n"
         "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\to\tx\tprecision\n"
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)
