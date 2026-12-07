@@ -1,10 +1,10 @@
 # SVERIF recheck 1: release 0.1 against docs/sverif/dod.md
 
 Base commit: 4092578824ce472742cbbda98140413eb0df9c8a. Grade: C (open F3).
-Rechecked 2026-12-06 after both fix rows. Production code and the DOD are unchanged.
+Rechecked 2026-12-06 after both fix rows; contraction contract reconciliation below supersedes the historical contraction results.
 
-`nice -n 10 cargo test --offline --locked -j 2 --test sverif`: **39 passed, 5 ignored**, 0.41 seconds.
-`-- --ignored`: **0 passed, 5 failed**, 0.00 seconds; each ignore names an open finding below.
+`nice -n 10 cargo test --offline --locked -j 2 --test sverif`: **39 passed, 5 ignored**, 0.41 seconds (historical run before contraction reconciliation).
+`-- --ignored`: **0 passed, 5 failed**, 0.00 seconds (historical run); each ignore names an open finding below.
 The original 37 enabled tests passed before this recheck. F1's test was already enabled.
 
 The existing 174 fresh oracle rows were regenerated into temporary output using isolated Python, mpmath 1.4.1 and the unchanged `tools/sverif/fresh_points.py`: every numeric row matches exactly. The committed header still accurately records its original mpmath 1.3.0 generation. No generated value was edited. System Python cannot import mpmath; the oracle environment can import mpmath 1.4.1 and numpy 2.5.5, but cannot import fluids. Route X remains SKIPPED, not a numerical pass.
@@ -36,7 +36,7 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D3.2 | yes | d3_2_infinite_inputs_rejected_f64/f32 |
 | D3.3, D3.4, D3.10 | yes, qualified | d3_3_d3_4_d3_10_ordering_limits; F1 closed. DOD diffuser strict-equality claim conflicts with accepted equality in that test: F5 |
 | D3.5, D3.6 | yes | d3_5_d3_6_angle_and_non_negative_ends |
-| D3.7 | yes, qualified | d3_7_contraction_rounded_ratio_range_and_continuity: f64 continuity near 1; independent endpoint oracle not added, F2 |
+| D3.7 | yes, qualified | d3_7_contraction_rounded_ratio_range_and_continuity: f64 continuity near 1; independent endpoint rational evidence now added by f3_d4_9_rounded_endpoint_keeps_formula |
 | D3.8 | yes | d3_8_diffuser_branch_at_20_degrees |
 | D3.9 | yes | d3_9_flow_arguments |
 | D3.11, D3.12 | yes | d3_11_d3_12_extreme_inputs_f64/f32 |
@@ -53,8 +53,8 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D4.6 | yes | d4_6_sudden_expansion_and_contraction_in_beta |
 | D4.7 | yes | d4_7_bends plus gate tests/bend.rs miter_at_90 and rounded_frictionless (the missing value checks from fix 2) |
 | D4.8 | no | d4_8_entrances pins actual behavior; f3_d4_8_distance_rises fails; F3 |
-| D4.9 | no | d4_9_contraction_monotone pins nonzero endpoint; f3_d4_9_rounded_endpoint_is_zero fails; F3 |
-| D4.10 | no | d4_10_contraction_equal_diameters_give_zero pins rejected beveled equality; f3_d4_10_beveled_equal_diameters_are_zero fails; F3 |
+| D4.9 | yes | d4_9_contraction_monotone; enabled f3_d4_9_rounded_endpoint_keeps_formula proves the approved nonzero endpoint with independent exact rational evidence, f64/f32 |
+| D4.10 | yes | d4_10_contraction_equal_diameters_give_zero; enabled f3_d4_10_beveled_equal_diameters_are_zero checks exact zero, f64/f32, and invalid bevel arguments |
 | D4.11 to D4.14 | yes | corresponding d4_11 through d4_14 tests pass |
 | D4.15 | yes, qualified | d4_15_flow_monotone covers venturi only |
 | D4.16, D4.17 | yes | d4_16_series_expansion_contraction_basis_change; d4_17_orifice_coefficient_from_loss_inverts_loss_coefficient |
@@ -86,7 +86,7 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D7.2 | yes | READ oracle linkage-token hits are package-name docstrings only; imports do not call the crate |
 | D7.3 | no (literal directory claim) | CMD fixtures contain 32 functions per type; six extras are in tests/data and their replays pass, F5 |
 | D7.4 | no (universal tolerance claim) | READ tests/bend.rs miter_at_90 permits 1e-7 relative; properties also use separate tolerances. Fixture replay itself uses its row bounds, F5 |
-| D7.5 | yes | five ignore attributes all have reason strings naming open findings |
+| D7.5 | yes | three remaining ignore attributes all have reason strings naming open findings |
 | D7.6 | yes, qualified | each core module test contains replay and input checks; complete spec-to-error-name matrix not independently inventoried, F2 |
 | D7.7 | yes | gate replay_guard: broken results are rejected |
 | D7.8 | yes (existing reports) | READ docs/mutants reports enumerate survivors/equivalents and timeout limitations; this recheck did not rerun mutations |
@@ -101,7 +101,13 @@ The owner corrected D3.10: orifice kappa > 0, nozzle kappa > 1. No production co
 
 ### F3 (grade C): OPEN — entrance and contraction contract conflicts
 
-All three discrepancies reproduce. Distance entrance falls, rounded contraction at rc/d2=1 returns 0.014530087500000002, and equal-diameter beveled contraction returns InvalidInput d2. The passing D4.8–D4.10 tests pin these actual behaviors. Three new ignored f3 tests express the disputed criteria and fail explicitly. Rounded entrance at rc=0 remains approximately 0.5699935264, consistent with its four-digit doc but not exact 0.57. Resolve the contract with the owner before changing formulas.
+Contraction portion CLOSED. Owner decision: Option 3 retains the rounded formula and makes beveled equality return zero (no area change); the owner may revisit. D4.9 and D4.10 now state these contracts, and `f3_contraction_contract_evidence_agrees` checks the DOD/report evidence links.
+
+At `rc/d2 = 1`, the rounded formula has `lambda = 1` and reduces to `0.0696 * 0.431 * (1 - beta) * (1 - beta^5)`. At `beta = 1/2`, exact rational arithmetic gives `(696/10000)(431/1000)(1/2)(31/32) = 9299256/640000000 = 0.0145300875`. The enabled `f3_d4_9_rounded_endpoint_keeps_formula` compares f64 (including scaled lengths) and f32 with this independent calculation using 16 epsilon relative bounds. The rounded implementation is unchanged; no fixture values were added or edited and no book text was read.
+
+The enabled `f3_d4_10_beveled_equal_diameters_are_zero` proves exact zero for valid equal diameters in both types, including extreme finite diameters and lengths. Bevel length and angle checks still precede zero; invalid length, angle, and expanding geometry are covered. Equality is an explicit physical contract, not a claim that the singular beveled formula has a zero limit as beta approaches one.
+
+F3 remains OPEN for the entrance contracts only: distance entrance falls, and rounded entrance at zero radius is approximately 0.5699935264 rather than exact 0.57. The D4.8 finding test remains ignored pending its separate owner decision.
 
 ### F2 (grade B): OPEN — incomplete independent verification
 

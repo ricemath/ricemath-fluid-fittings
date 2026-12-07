@@ -290,7 +290,8 @@ pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T,
 /// ```
 ///
 /// `1 - b^n` uses the product form of [`contraction_sudden`]. `l = 0` is the sudden
-/// contraction. Lengths in one unit; `d2 < d1`, `l >= 0`, `0 < angle < 180`. The validity
+/// contraction. Equal diameters give exactly zero after all arguments are checked.
+/// Lengths in one unit; `d2 <= d1`, `l >= 0`, `0 < angle < 180`. The validity
 /// range is not checked (G4 of `PLAN.md`); a large `cb` is not rejected.
 ///
 /// # Usage
@@ -300,7 +301,7 @@ pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T,
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`d2`, then `d1`, then `l`, then `angle`) when a diameter is not
-/// finite or not greater than 0, when `d2 >= d1`, when `l` is not finite or is below 0, or
+/// finite or not greater than 0, when `d2 > d1`, when `l` is not finite or is below 0, or
 /// when `angle` is not finite or not in `(0, 180)`; [`Error::NoValue`] when the result is not
 /// finite.
 ///
@@ -319,12 +320,6 @@ pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T,
 /// - [`contraction_sudden`]: no bevel.
 pub fn contraction_beveled<T: Float>(d1: T, d2: T, l: T, angle: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
-    if d2 >= d1 {
-        return Err(Error::InvalidInput {
-            name: "d2",
-            reason: "must be smaller than d1",
-        });
-    }
     check_non_negative("l", l)?;
     let straight = T::from_f64(180.0);
     if !(angle.is_finite() && angle > T::ZERO && angle < straight) {
@@ -332,6 +327,9 @@ pub fn contraction_beveled<T: Float>(d1: T, d2: T, l: T, angle: T) -> Result<T, 
             name: "angle",
             reason: "must be finite, greater than 0 and below 180",
         });
+    }
+    if d2 == d1 {
+        return Ok(T::ZERO);
     }
     let (m, one_minus_fifth) = poly_m(ratios);
     let half = angle * T::PI / T::from_f64(360.0);

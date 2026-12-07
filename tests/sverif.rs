@@ -763,7 +763,10 @@ fn f3_d4_10_beveled_equal_diameters_are_zero() {
     for diameter in [f64::MIN_POSITIVE, 1.0, f64::MAX] {
         for length in [0.0, 0.1, f64::MAX] {
             for angle in [0.001, 30.0, 179.999] {
-                assert_eq!(contraction_beveled(diameter, diameter, length, angle), Ok(0.0));
+                assert_eq!(
+                    contraction_beveled(diameter, diameter, length, angle),
+                    Ok(0.0)
+                );
             }
         }
     }
@@ -772,15 +775,21 @@ fn f3_d4_10_beveled_equal_diameters_are_zero() {
     }
     // Equality must still validate l, then angle; larger downstream diameters stay invalid.
     for length in [-1.0, f64::NAN, f64::INFINITY] {
-        assert!(matches!(contraction_beveled(1.0, 1.0, length, f64::NAN),
-            Err(Error::InvalidInput { name: "l", .. })));
+        assert!(matches!(
+            contraction_beveled(1.0, 1.0, length, f64::NAN),
+            Err(Error::InvalidInput { name: "l", .. })
+        ));
     }
     for angle in [0.0, 180.0, f64::NAN, f64::INFINITY] {
-        assert!(matches!(contraction_beveled(1.0, 1.0, 0.1, angle),
-            Err(Error::InvalidInput { name: "angle", .. })));
+        assert!(matches!(
+            contraction_beveled(1.0, 1.0, 0.1, angle),
+            Err(Error::InvalidInput { name: "angle", .. })
+        ));
     }
-    assert!(matches!(contraction_beveled(1.0, 2.0, 0.1, 30.0),
-        Err(Error::InvalidInput { name: "d2", .. })));
+    assert!(matches!(
+        contraction_beveled(1.0, 2.0, 0.1, 30.0),
+        Err(Error::InvalidInput { name: "d2", .. })
+    ));
 }
 
 #[test]
@@ -788,15 +797,35 @@ fn f3_contraction_contract_evidence_agrees() {
     let dod = include_str!("../docs/sverif/dod.md");
     let report = include_str!("../docs/sverif/report.md");
     for (id, name, contract) in [
-        ("D4.9", "f3_d4_9_rounded_endpoint_keeps_formula", "0.0145300875"),
-        ("D4.10", "f3_d4_10_beveled_equal_diameters_are_zero", "validates all arguments"),
+        (
+            "D4.9",
+            "f3_d4_9_rounded_endpoint_keeps_formula",
+            "0.0145300875",
+        ),
+        (
+            "D4.10",
+            "f3_d4_10_beveled_equal_diameters_are_zero",
+            "validates all arguments",
+        ),
     ] {
-        let row = dod.lines().find(|line| line.starts_with(&format!("| {id} |"))).unwrap();
+        let row = dod
+            .lines()
+            .find(|line| line.starts_with(&format!("| {id} |")))
+            .unwrap();
         assert!(row.contains(name) && row.contains(contract), "{row}");
-        let row = report.lines().find(|line| line.starts_with(&format!("| {id} |"))).unwrap();
+        let row = report
+            .lines()
+            .find(|line| line.starts_with(&format!("| {id} |")))
+            .unwrap();
         assert!(row.contains("| yes |") && row.contains(name), "{row}");
     }
-    let finding = report.split("### F3 ").nth(1).unwrap().split("### ").next().unwrap();
+    let finding = report
+        .split("### F3 ")
+        .nth(1)
+        .unwrap()
+        .split("### ")
+        .next()
+        .unwrap();
     assert!(finding.contains("Contraction portion CLOSED"));
     assert!(finding.contains("9299256/640000000"));
     assert!(finding.contains("Owner decision: Option 3"));
