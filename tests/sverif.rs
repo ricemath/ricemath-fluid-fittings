@@ -761,7 +761,6 @@ fn f3_d4_10_beveled_equal_diameters_are_zero() {
 }
 
 #[test]
-#[ignore = "F4: D1.9 six public functions are absent from root re-exports"]
 fn f4_d1_9_all_functions_are_reexported() {
     let source = include_str!("../src/lib.rs");
     let exports = source
