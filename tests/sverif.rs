@@ -19,6 +19,8 @@ struct Fresh {
     function: String,
     args: Vec<f64>,
     o: f64,
+    x: Option<f64>,
+    wide_only: bool,
 }
 
 fn fresh() -> Vec<Fresh> {
@@ -40,6 +42,8 @@ fn fresh() -> Vec<Fresh> {
                     .map(|v| v.parse().unwrap())
                     .collect(),
                 o: f[8].parse().unwrap(),
+                x: f[9].parse().ok(),
+                wide_only: f.get(10) == Some(&"f64"),
             }
         })
         .collect();
@@ -51,6 +55,8 @@ fn fresh() -> Vec<Fresh> {
                 function: function.into(),
                 args: Vec::new(),
                 o,
+                x: None,
+                wide_only: false,
             }),
     );
     rows
@@ -137,7 +143,10 @@ fn fresh_points<T: Float>() {
     let k = tolerances::<T>();
     let eps = T::EPSILON.to_f64();
     let (mut bad, mut worst) = (Vec::new(), 0.0_f64);
-    for p in fresh() {
+    for p in fresh()
+        .into_iter()
+        .filter(|p| !p.wide_only || T::MANTISSA_DIGITS == 53)
+    {
         let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
         let kf = k[&p.function];
         match call(&p.function, &a) {
@@ -263,22 +272,6 @@ fn d3_15_negative_zero_is_zero() {
             assert!(
                 same,
                 "{} argument {i}: 0.0 gave {x:?}, -0.0 gave {y:?}",
-                p.function
-            );
-        }
-    }
-}
-
-#[test]
-fn d4_19_pure_functions_repeat_bits() {
-    for p in fresh() {
-        let a = p.args.clone();
-        let first = call(&p.function, &a).map(f64::to_bits);
-        for _ in 0..20 {
-            assert_eq!(
-                call(&p.function, &a).map(f64::to_bits),
-                first,
-                "{}",
                 p.function
             );
         }
@@ -692,19 +685,21 @@ fn d4_14_meter_round_trip() {
 
 #[test]
 fn d4_15_flow_monotone() {
-    let m = Meter::VenturiNozzle;
-    assert!(rising(
-        |dp| mass_flow(m, 0.2, 0.1, dp, 998.0, 1e-3, 1.0).unwrap(),
-        &[1e3, 1e4, 1e5, 1e6]
-    ));
-    assert!(rising(
-        |r| mass_flow(m, 0.2, 0.1, 1e4, r, 1e-3, 1.0).unwrap(),
-        &[1.0, 10.0, 998.0, 1e4]
-    ));
-    assert!(rising(
-        |q| differential_pressure(m, 0.2, 0.1, q, 998.0, 1e-3, 1.0).unwrap(),
-        &[0.1, 1.0, 10.0, 50.0]
-    ));
+    for code in 0..6 {
+        let m = common::meter(f64::from(code));
+        assert!(rising(
+            |dp| mass_flow(m, 0.2, 0.1, dp, 998.0, 1e-3, 1.0).unwrap(),
+            &[1e3, 1e4, 1e5, 1e6]
+        ));
+        assert!(rising(
+            |r| mass_flow(m, 0.2, 0.1, 1e4, r, 1e-3, 1.0).unwrap(),
+            &[1.0, 10.0, 998.0, 1e4]
+        ));
+        assert!(rising(
+            |q| differential_pressure(m, 0.2, 0.1, q, 998.0, 1e-3, 1.0).unwrap(),
+            &[1.0, 10.0, 50.0, 100.0]
+        ));
+    }
 }
 
 #[test]
@@ -739,18 +734,27 @@ fn d4_17_orifice_coefficient_from_loss_inverts_loss_coefficient() {
 
 #[test]
 fn d4_18_orifice_taps_differ_only_by_tap_term() {
-    for beta in [0.2, 0.3, 0.5] {
-        for re in [5e3, 1e5, 1e7] {
-            let c = orifice_coefficient(1.0_f64, beta, re, Taps::Corner).unwrap();
-            let f = orifice_coefficient(1.0_f64, beta, re, Taps::Flange).unwrap();
-            let h = orifice_coefficient(1.0_f64, beta, re, Taps::DAndHalfD).unwrap();
-            for x in [c, f, h] {
-                assert!((0.55..0.65).contains(&x), "C {x}");
+    // Isolate the two tap terms of the documented RHG equation at six geometries.
+    for d in [0.05_f64, 0.2] {
+        for (beta, re) in [(0.2_f64, 5e3), (0.4, 1e5), (0.6, 1e7)] {
+            let corner = orifice_coefficient(d, d * beta, re, Taps::Corner).unwrap();
+            let a = (19000.0 * beta / re).powf(0.8);
+            for (taps, l1, l2) in [
+                (Taps::Flange, 0.0254 / d, 0.0254 / d),
+                (Taps::DAndHalfD, 1.0, 0.47),
+            ] {
+                let m2 = 2.0 * l2 / (1.0 - beta);
+                let delta = (0.043 + 0.080 * (-10.0 * l1).exp() - 0.123 * (-7.0 * l1).exp())
+                    * (1.0 - 0.11 * a)
+                    * beta.powi(4)
+                    / (1.0 - beta.powi(4))
+                    - 0.031 * (m2 - 0.8 * m2.powf(1.1)) * beta.powf(1.3);
+                let actual = orifice_coefficient(d, d * beta, re, taps).unwrap() - corner;
+                assert!(
+                    (actual - delta).abs() <= 32.0 * f64::EPSILON * corner.abs(),
+                    "d {d} beta {beta} {taps:?}: {actual} vs {delta}"
+                );
             }
-            assert!(
-                (c - f).abs() < 0.02 && (c - h).abs() < 0.02,
-                "beta {beta} re {re}: {c} {f} {h}"
-            );
         }
     }
 }
@@ -895,6 +899,8 @@ fn binding_input<T: Float>() -> String {
             function,
             args,
             o: 0.0,
+            x: None,
+            wide_only: false,
         });
     };
     for p in first_rows() {
@@ -929,6 +935,9 @@ fn binding_input<T: Float>() -> String {
     }
     add("mass_flow".into(), convergence.unwrap());
     for p in points {
+        if p.wide_only && T::EPSILON.to_f64() > 1e-10 {
+            continue;
+        }
         let a: Vec<T> = p.args.iter().copied().map(T::from_f64).collect();
         let (code, field, reason, value) = match call(&p.function, &a) {
             Ok(v) => (0, "", "", v.to_f64()),
@@ -978,6 +987,140 @@ fn d5_runtime_binding_matrix() {
     if std::env::var_os("SVERIF_BINDINGS").is_some() {
         binding_process(&binding_input::<f64>(), Some("f64"));
         binding_process(&binding_input::<f32>(), Some("f32"));
+    }
+}
+
+#[test]
+fn d2_fresh_point_quotas_and_f64_gaps() {
+    let points = fresh();
+    for p in first_rows() {
+        let (index, codes, quota) = match p.function.as_str() {
+            "orifice_coefficient" => (Some(3), 3, 6),
+            "mass_flow" | "differential_pressure" => (Some(0), 6, 4),
+            "diffuser_conical" => (None, 1, 8),
+            _ => (None, 1, 6),
+        };
+        for code in 0..codes {
+            let count = points
+                .iter()
+                .filter(|q| {
+                    q.function == p.function
+                        && !q.wide_only
+                        && index.is_none_or(|i| q.args[i].to_bits() == f64::from(code).to_bits())
+                })
+                .count();
+            assert!(
+                count >= quota,
+                "{} code {code}: {count} < {quota}",
+                p.function
+            );
+        }
+    }
+    for below in [false, true] {
+        assert!(
+            points
+                .iter()
+                .filter(|p| p.function == "diffuser_conical"
+                    && !p.wide_only
+                    && (p.args[2] < 20.0) == below)
+                .count()
+                >= 4
+        );
+    }
+    for name in [
+        "expansion_sudden",
+        "contraction_sudden",
+        "contraction_rounded",
+        "contraction_conical",
+        "diffuser_conical",
+        "diffuser_curved",
+        "diffuser_pipe_reducer",
+        "orifice_pressure_loss",
+        "orifice_loss_coefficient",
+    ] {
+        for e in [30, 45] {
+            let beta = 1.0 - 2f64.powi(-e);
+            assert!(
+                points
+                    .iter()
+                    .any(|p| p.function == name && p.wide_only && p.args[..2].contains(&beta)),
+                "{name}: missing gap 2^-{e}"
+            );
+        }
+    }
+    for rc in [0.625 * (1.0 - 2f64.powi(-30)), 0.625] {
+        assert!(
+            points
+                .iter()
+                .any(|p| p.function == "contraction_rounded" && p.args == [1.25, 0.625, rc])
+        );
+    }
+}
+
+/// Literal names from the signatures; diameter validation uses the documented small-first order.
+fn argument_names(name: &str) -> Vec<&'static str> {
+    match name {
+        "cv_to_kv" => vec!["cv"],
+        "kv_to_cv" => vec!["kv"],
+        "k_to_kv" | "k_to_cv" => vec!["k", "d"],
+        "kv_to_k" => vec!["kv", "d"],
+        "cv_to_k" => vec!["cv", "d"],
+        "change_k_basis" => vec!["k1", "d1", "d2"],
+        "pressure_drop" => vec!["k", "rho", "v"],
+        "k_from_pressure_drop" => vec!["dp", "rho", "v"],
+        "expansion_sudden" | "contraction_sudden" => vec!["d1", "d2"],
+        "entrance_rounded" => vec!["d", "rc"],
+        "entrance_angled" | "bend_miter" => vec!["angle"],
+        "entrance_beveled" => vec!["d", "l", "angle"],
+        "entrance_distance" => vec!["d", "t"],
+        "entrance_beveled_orifice" => vec!["d", "d_o", "l", "angle"],
+        "contraction_rounded" => vec!["d1", "d2", "rc"],
+        "contraction_conical" | "diffuser_conical" => vec!["d1", "d2", "angle", "fd"],
+        "contraction_beveled" => vec!["d1", "d2", "l", "angle"],
+        "diffuser_curved" => vec!["d1", "d2", "l"],
+        "diffuser_pipe_reducer" => vec!["d1", "d2", "l", "fd1", "fd2"],
+        "bend_rounded" => vec!["d", "rc", "angle", "fd"],
+        "orifice_coefficient" => vec!["d", "d_o", "re_d", "taps"],
+        "orifice_expansibility" | "nozzle_expansibility" => vec!["d", "d_o", "p1", "p2", "kappa"],
+        "orifice_pressure_loss" => vec!["d", "d_o", "c", "dp"],
+        "orifice_loss_coefficient" => vec!["d", "d_o", "c"],
+        "orifice_quarter_circle_coefficient" | "venturi_nozzle_coefficient" => vec!["d", "d_o"],
+        "orifice_coefficient_from_loss" => vec!["d", "d_o", "k"],
+        "isa_1932_nozzle_coefficient" | "long_radius_nozzle_coefficient" => {
+            vec!["d", "d_o", "re_d"]
+        }
+        "mass_flow" => vec!["meter", "d", "d_o", "dp", "rho", "mu", "epsilon"],
+        "differential_pressure" => vec!["meter", "d", "d_o", "qm", "rho", "mu", "epsilon"],
+        _ => panic!("missing signature {name}"),
+    }
+}
+
+fn first_error_names<T: Float>() {
+    for p in first_rows() {
+        let names = argument_names(&p.function);
+        let mut order: Vec<usize> = (0..names.len())
+            .filter(|&i| !is_code(&p.function, i))
+            .collect();
+        // Ratio checks explicitly validate the smaller diameter before the larger one.
+        if p.function.starts_with("contraction_")
+            || names.get(1) == Some(&"d_o")
+            || names.first() == Some(&"meter")
+        {
+            order.swap(0, 1);
+        }
+        for (pos, &i) in order.iter().enumerate() {
+            for suffix in [false, true] {
+                let mut a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
+                for &j in &order[pos..=if suffix { order.len() - 1 } else { pos }] {
+                    a[j] = T::from_f64(f64::NAN);
+                }
+                assert!(
+                    matches!(call(&p.function, &a), Err(Error::InvalidInput { name, .. }) if name == names[i]),
+                    "{} {i}",
+                    p.function
+                );
+            }
+        }
     }
 }
 
@@ -1142,3 +1285,83 @@ result = run_go(source + '}\n')
 assert result.returncode == 0, result.stdout + result.stderr
 print('SVERIF Go', precision, 'bits, tolerances, errors; six explicit F4 compile failures')
 "#;
+
+#[test]
+fn d3_1_first_error_names_both_types() {
+    first_error_names::<f64>();
+    first_error_names::<f32>();
+}
+
+#[test]
+fn d3_19_venturi_equals_independent_first_step() {
+    for p in fresh()
+        .iter()
+        .filter(|p| p.function == "mass_flow" && p.args[0].to_bits() == 5.0_f64.to_bits())
+    {
+        let a = &p.args;
+        let b = a[2] / a[1];
+        let c = 0.9858 - 0.196 * b.powf(4.5);
+        let first = c * a[6] * core::f64::consts::PI / 4.0
+            * a[2].powi(2)
+            * (2.0 * a[3] * a[4] / (1.0 - b.powi(4))).sqrt();
+        assert!((first - p.o).abs() <= 16.0 * f64::EPSILON * p.o);
+        assert!((call(&p.function, a).unwrap() - first).abs() <= 16.0 * f64::EPSILON * first);
+    }
+}
+
+#[test]
+fn d4_19_threads_repeat_both_types() {
+    let points = fresh();
+    let bits = |p: &Fresh| {
+        let narrow = (!p.wide_only).then(|| {
+            let a: Vec<f32> = p.args.iter().map(|&v| f32::from_f64(v)).collect();
+            call(&p.function, &a).unwrap().to_bits()
+        });
+        (call(&p.function, &p.args).unwrap().to_bits(), narrow)
+    };
+    let serial: Vec<_> = points.iter().map(bits).collect();
+    std::thread::scope(|scope| {
+        for _ in 0..4 {
+            let points = &points;
+            let serial = &serial;
+            scope.spawn(move || {
+                for (p, expected) in points.iter().zip(serial) {
+                    for _ in 0..100 {
+                        assert_eq!(bits(p), *expected, "{}", p.function);
+                    }
+                }
+            });
+        }
+    });
+}
+
+#[test]
+fn d2_route_x_public_values_and_exact_conversion_difference() {
+    let mut counts = std::collections::BTreeMap::new();
+    for p in fresh() {
+        let entry = counts.entry(p.function.clone()).or_insert((0, 0, 0));
+        let Some(x) = p.x else {
+            entry.2 += 1;
+            continue;
+        };
+        let relative = (x / p.o - 1.0).abs();
+        let conversion_valid = match p.function.as_str() {
+            "k_to_kv" | "kv_to_k" | "k_to_cv" | "cv_to_k" => (0.0002..0.001).contains(&relative),
+            "cv_to_kv" | "kv_to_cv" => x.is_finite() && relative <= 1e-9,
+            _ => true,
+        };
+        assert!(conversion_valid, "{}: {relative}", p.function);
+        if !x.is_finite() || (x - p.o).abs() > 1e-9 * p.o.abs() {
+            entry.1 += 1;
+        } else {
+            entry.0 += 1;
+            let y = call(&p.function, &p.args).unwrap();
+            let bound =
+                1e-9 * p.o.abs() + tolerances::<f64>()[&p.function] * f64::EPSILON * p.o.abs();
+            assert!((y - x).abs() <= bound, "{}", p.function);
+        }
+    }
+    for (name, (accepted, rejected, skipped)) in counts {
+        println!("X {name}: accepted {accepted}, rejected {rejected}, SKIPPED {skipped}");
+    }
+}
