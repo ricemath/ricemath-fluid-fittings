@@ -93,7 +93,10 @@ fn docs_describe_the_compiled_module() -> Result<(), String> {
     let text = repo_file("docs/python.md")?;
     let flat = text.split_whitespace().collect::<Vec<_>>().join(" ");
     assert!(flat.contains("the wheel uses the compiled module `pyrmfluidfittings._native_pyo3`"));
-    assert!(!flat.contains("OVERHEAD_"), "the overhead numbers are not filled in");
+    assert!(
+        !flat.contains("OVERHEAD_"),
+        "the overhead numbers are not filled in"
+    );
     assert!(text.contains("## Call overhead: ctypes vs pyo3"));
     assert!(!text.contains("setup.py"));
     Ok(())
