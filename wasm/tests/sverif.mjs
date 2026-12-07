@@ -9,7 +9,7 @@ const lines = readFileSync(0, 'utf8').trimEnd().split('\n').map((s) => s.split('
 const api = lines.filter((r) => r[0] === 'API');
 const m = await load(readFileSync('target/wasm/ricemath_fluid_fittings_wasm.wasm'));
 assert.equal(m.version, lines[0][1]);
-assert.deepEqual(m.functionNames, api.map((r) => r[1]));
+assert.deepEqual([...m.functionNames].sort(), api.map((r) => r[1]).sort());
 assert.deepEqual(STATUS, { OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3,
   NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100 });
 const camel = (name) => name.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());

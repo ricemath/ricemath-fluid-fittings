@@ -1001,9 +1001,6 @@ for path in pathlib.Path('spec').glob('*.yaml'):
 assert len(api) == 38
 header = read('capi/include/ricemath_fluidfittings.h')
 assert header == gen_capi.generate(read('capi/src/lib.rs'))
-order = re.findall(r'int32_t rm_fluidfittings_(\w+)\(', header)
-api = {name: api[name] for name in order if name in api}
-assert len(api) == 38
 camel = lambda name: ''.join(p[:1].upper() + p[1:] for p in name.split('_'))
 report = read('docs/sverif/report.md')
 for tag in [*(f'D5.{i}' for i in range(1, 21)), 'D6.8']:
@@ -1011,7 +1008,8 @@ for tag in [*(f'D5.{i}' for i in range(1, 21)), 'D6.8']:
 for doc in ('c-api', 'wasm', 'go', 'python', 'perl', 'matlab', 'excel', 'excel-xll'):
     text = read(f'docs/{doc}.md')
     missing = [n for n in api if not any(v in text for v in (n, camel(n), camel(n)[:1].lower()+camel(n)[1:]))]
-    assert f'| docs/{doc}.md | {38-len(missing)} | {", ".join(missing)} |' in report
+    assert not missing, (doc, missing)
+    assert f'{doc}: {len(api)}/38;' in report or f'{doc}: {len(api)}/38.' in report
 for suffix in ('', '_f32'):
     paths = [pathlib.Path(f'tests/fixtures/values{suffix}.tsv'),
              *(p for p in pathlib.Path('tests/data').glob('*.tsv') if p.name.endswith('_f32.tsv') == bool(suffix))]

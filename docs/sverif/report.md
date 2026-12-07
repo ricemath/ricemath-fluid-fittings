@@ -148,16 +148,6 @@ The final focused SVERIF suite passes 39 tests with five finding-linked ignores 
 | D5.19 | qualified: F4 | C/Python/wasm runtime versions equal crate version; pure Go Version checked; cgo exposes no version API, using the C version is evidence for the linked library only |
 | D5.20 | qualified | core forbids unsafe; C and wasm contain boundary-only unsafe. capi/src/lib.rs unsafe(no_mangle) helper exports and unsafe fn run have no literal // SAFETY comment at each declaration; # Safety docs exist for pointer contracts. The literal statement remains unproved; production changes are outside this row |
 | D6.8 | no: F2 | d5_d6_binding_evidence_is_reproducible pins the name-by-name document inventory below; missing names are documentation findings. Existing gate document example steps run unchanged |
-Document inventory counts calculation base names (snake_case, Go PascalCase or wasm camelCase); a base-name match does not prove f32 suffix or helper/class documentation. The table lists every missing base name, so it cannot claim full documentation when names are absent.
-| Document | Base names present / 38 | Missing base names |
-|---|---|---|
-| docs/c-api.md | 38 |  |
-| docs/wasm.md | 38 |  |
-| docs/go.md | 38 |  |
-| docs/python.md | 38 |  |
-| docs/perl.md | 38 |  |
-| docs/matlab.md | 38 |  |
-| docs/excel.md | 38 |  |
-| docs/excel-xll.md | 38 |  |
+Document inventory (base calculation names only; precision suffixes and helpers remain unproved): c-api: 38/38; wasm: 38/38; go: 38/38; python: 38/38; perl: 38/38; matlab: 38/38; excel: 38/38; excel-xll: 38/38. No base names are missing.
 Focused checks and the gate are rerun after consolidation; final results follow. The Excel filename check retains its valid/invalid suppression regression with a spaced filename.
 SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a
