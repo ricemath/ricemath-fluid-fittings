@@ -164,7 +164,7 @@ fn f32_from_f64(v: f64) -> f32 {
     let magnitude = if exponent == 0x7ff {
         // Preserve the high payload bits and quiet a NaN, as a narrowing cast does.
         0x7f80_0000
-            ^ if fraction == 0 {
+            | if fraction == 0 {
                 0
             } else {
                 (fraction >> 29) | 0x0040_0000
