@@ -798,7 +798,6 @@ fn f3_d4_10_beveled_equal_diameters_are_zero() {
 }
 
 #[test]
-#[ignore = "F4: D1.9 six public functions are absent from root re-exports"]
 fn f4_d1_9_all_functions_are_reexported() {
     let source = include_str!("../src/lib.rs");
     let exports = source
@@ -816,6 +815,28 @@ fn f4_d1_9_all_functions_are_reexported() {
         "orifice_coefficient_from_loss",
     ] {
         assert!(exports.contains(name), "missing root export {name}");
+    }
+}
+
+#[test]
+fn f4_surfaces_are_inventoried_as_complete() {
+    let report = include_str!("../docs/sverif/report.md");
+    for row in ["| D1.9 | yes", "| D5.11, D5.12 | yes"] {
+        assert!(report.contains(row), "{row}");
+    }
+    let finding = report.split("### F4 ").nth(1).unwrap();
+    assert!(finding.lines().next().unwrap().contains("CLOSED"));
+    let cgo = include_str!("../go/cgo/fluidfittingscgo.go");
+    for name in [
+        "ContractionBeveled",
+        "DiffuserCurved",
+        "DiffuserPipeReducer",
+        "EntranceBeveledOrifice",
+        "OrificeQuarterCircleCoefficient",
+        "OrificeCoefficientFromLoss",
+    ] {
+        assert!(cgo.contains(&format!("func {name}(")), "{name}");
+        assert!(cgo.contains(&format!("func {name}F32(")), "{name}F32");
     }
 }
 

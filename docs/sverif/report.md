@@ -24,7 +24,7 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D1.6 | SKIPPED | isolated import of fluids fails with ModuleNotFoundError; upstream inventory cannot be enumerated |
 | D1.7 | yes | CMD public-function inventory contains no tee function |
 | D1.8 | yes | `check_specs.py`: 14 specs, 38 functions, 38 implemented; extra-module Rust replays pass in gate |
-| D1.9 | no | six root exports missing, F4; `f4_d1_9_all_functions_are_reexported` fails on contraction_beveled |
+| D1.9 | yes | six root exports added; `f4_d1_9_all_functions_are_reexported` is enabled and passes, F4 closed |
 | D1.10 to D1.12 | yes | READ lib.rs/meter.rs, version unit test, generic declarations and fresh_points in both types; exact constants in d2_5_d4_3_exact_special_values |
 | D1.13 | yes (READ) | Float requires private::Sealed; only f32/f64 implement it. Compile-fail retry did not produce the expected sealed-bound diagnostic; this is structural evidence only |
 | D1.14 | yes | CMD no todo!, unimplemented!, panic! or lint allow in src; unsafe token is only forbid(unsafe_code) |
@@ -70,7 +70,7 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D5.6 | yes | gate type checker: 38 members of Functions equal the wasm module |
 | D5.7 to D5.9 | SKIPPED (complete mapping) | gate exercises wrapper errors and Go replay; those passes do not prove every boundary mapping, F2 |
 | D5.10 | yes | go/go.mod has no require; go/go.sum absent; gate standard-library check passes |
-| D5.11, D5.12 | no | CMD all three go/cgo Go files: six extras lack both precision wrappers; core meter wrappers exist, F4 |
+| D5.11, D5.12 | yes | go/cgo now wraps all six extras in f64 and F32 forms; `TestExtraWrappers` checks values and InvalidInput mapping, F4 closed |
 | D5.13, D5.14 | yes, qualified | all 76 typed numeric declarations found; exact runtime __all__/stub parity still needs enumeration, F2 |
 | D5.15 | yes, qualified | gate Rust/C/Go, wasm (6176 equal-bit rows) and Python (6237 passing tests) replays passed; extra functions use tests/data rather than tests/fixtures |
 | D5.16 | SKIPPED | inspected replays use existing fixtures; no fresh three-point cross-surface 38-function bit comparison exists, F2 |
@@ -118,9 +118,9 @@ update, but that identity cannot distinguish one executed update from repeated i
 Route X and the exact-definition upstream difference are SKIPPED because fluids is unavailable.
 F2 stays open for binding and documentation coverage outside this core-only row.
 
-### F4 (grade B): OPEN — incomplete public surfaces
+### F4 (grade B): CLOSED — public surfaces completed
 
-The six extra functions lack root re-exports. `f4_d1_9_all_functions_are_reexported` fails on the first. The same six functions lack their f64/F32 wrappers in go/cgo/fluidfittingscgo.go; pure Go has them. These are inventory findings, not numerical failures. Production files remain unchanged.
+The six extra functions are now re-exported at the crate root and `f4_d1_9_all_functions_are_reexported` runs without an ignore. go/cgo/fluidfittingscgo.go has f64 and F32 wrappers for all six through the existing C boundary; `TestExtraWrappers` in go/cgo/fluidfittingscgo_test.go compares both precisions with the pure Go core and checks the InvalidInput mapping. No formula changed.
 
 ### F5 (grade B): OPEN — verification statements and documentation disagree
 
