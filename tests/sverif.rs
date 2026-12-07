@@ -1060,7 +1060,7 @@ fn d5_runtime_binding_matrix() {
 }
 
 const PYTHON_BINDINGS: &str = r"
-import ctypes as c, importlib, pathlib, re, struct, sys
+import ast, ctypes as c, importlib, pathlib, re, struct, sys
 sys.path.insert(0, str(pathlib.Path('python').resolve()))
 p = importlib.import_module('ricemath_fluid_fittings')
 n = importlib.import_module('ricemath_fluid_fittings._native')
@@ -1078,6 +1078,15 @@ assert len(p.__all__) == len(set(p.__all__))
 assert set(p.__all__) == expected | errors | {'__version__'}
 stub = pathlib.Path('python/ricemath_fluid_fittings/__init__.pyi').read_text()
 assert set(re.findall(r'^def (\w+)\(', stub, re.M)) == expected
+typed = set()
+for item in ast.parse(stub).body:
+    if isinstance(item, (ast.FunctionDef, ast.ClassDef)):
+        typed.add(item.name)
+    elif isinstance(item, ast.ImportFrom) and item.level:
+        typed.update(alias.asname or alias.name for alias in item.names)
+    elif isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name):
+        typed.add(item.target.id)
+assert typed == expected | errors | {'__version__'}, typed ^ (expected | errors | {'__version__'})
 assert p.__version__ == version == n.LIB.rm_fluidfittings_version().decode()
 header = pathlib.Path('capi/include/ricemath_fluidfittings.h').read_text()
 assert set(re.findall(r'\b(rm_fluidfittings_\w+)\(', header)) == {
@@ -1138,6 +1147,12 @@ for name, names in api.items():
             status = f(*invalid, c.byref(out), c.byref(detail))
             assert status == 1 + 256 * (i + 1) and detail.field.decode() == key
             assert out.value == -12345
+            try:
+                getattr(p, name + suffix)(*invalid)
+            except p.InvalidInputError as error:
+                assert error.status == status and error.name == key
+            else:
+                raise AssertionError((name, 'invalid Python enum accepted'))
 print('SVERIF C/Python', precision, 'inventory, boundaries, bits and three core errors passed')
 ";
 
