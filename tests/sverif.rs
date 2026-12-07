@@ -743,9 +743,44 @@ fn d4_18_orifice_taps_differ_only_by_tap_term() {
 
 // These tests express the unmet DOD statements; the passing tests above pin current behavior.
 #[test]
-#[ignore = "F3: D4.8 says entrance_distance rises, but its documented formula falls"]
-fn f3_d4_8_distance_rises() {
-    assert!(entrance_distance(1.0_f64, 0.01).unwrap() < entrance_distance(1.0_f64, 0.05).unwrap());
+fn f3_d4_8_distance_follows_published_correlation() {
+    // Owner decision (option 1): the distance entrance follows the published correlation, which
+    // decreases between t/d = 0.01 and 0.05. The check below uses hand-written polynomial values.
+    let k01 = entrance_distance(1.0_f64, 0.01).unwrap();
+    let k05 = entrance_distance(1.0_f64, 0.05).unwrap();
+    assert!(k01 > k05, "{k01} {k05}");
+    let p = |r: f64| 1.12 + r * (-22.0 + r * (216.0 + 80.0 * r));
+    assert!((k01 - p(0.01)).abs() <= 64.0 * f64::EPSILON, "{k01}");
+    assert!((k01 - 0.92168).abs() < 1e-12, "{k01}");
+    assert!((k05 - 0.57).abs() <= 64.0 * f64::EPSILON, "{k05}");
+}
+
+#[test]
+fn f3_d4_8_rounded_zero_radius_is_the_correlation_endpoint() {
+    // Rounding rule: no rounding to 0.57; K(0) = 0.0696 * 1.622^2 + 0.622^2 = 0.5699935264.
+    let k0 = entrance_rounded(1.0_f64, 0.0).unwrap();
+    let oracle = 0.0696 * (1.0 + 0.622) * (1.0 + 0.622) + 0.622 * 0.622;
+    assert!((k0 - oracle).abs() <= 64.0 * f64::EPSILON, "{k0}");
+    assert!((k0 - 0.569_993_526_4).abs() < 1e-10, "{k0}");
+}
+
+#[test]
+fn f3_d4_8_report_cites_enabled_entrance_tests() {
+    let report = include_str!("../docs/sverif/report.md");
+    let dod = include_str!("../docs/sverif/dod.md");
+    let row = report.lines().find(|l| l.starts_with("| D4.8 ")).unwrap();
+    assert!(
+        row.contains("f3_d4_8_distance_follows_published_correlation"),
+        "{row}"
+    );
+    assert!(
+        row.contains("f3_d4_8_rounded_zero_radius_is_the_correlation_endpoint"),
+        "{row}"
+    );
+    assert!(!row.contains("fails"), "{row}");
+    assert!(!report.contains("f3_d4_8_distance_rises"));
+    let d = dod.lines().find(|l| l.starts_with("| D4.8 ")).unwrap();
+    assert!(d.contains("published correlation"), "{d}");
 }
 
 #[test]
