@@ -597,9 +597,7 @@ fn d4_9_contraction_monotone() {
         |r| contraction_rounded(1.0, 0.5, r).unwrap(),
         &[0.0, 0.05, 0.1, 0.25, 0.5]
     ));
-    // F3: at rc/d2 = 1 the rounded form is 0.0145 at beta 0.5 (module doc formula), not 0.
-    let at_one = contraction_rounded(1.0_f64, 0.5, 0.5).unwrap();
-    assert!((at_one - 0.014_530_087_5).abs() < 1e-9, "{at_one}");
+    f3_d4_9_rounded_endpoint_keeps_formula();
     assert!(falling(
         |b| contraction_conical(1.0, b, 30.0, 0.02).unwrap(),
         &BETAS
@@ -614,11 +612,7 @@ fn d4_9_contraction_monotone() {
 fn d4_10_contraction_equal_diameters_give_zero() {
     assert_eq!(contraction_rounded(1.0_f64, 1.0, 0.1), Ok(0.0));
     assert_eq!(contraction_conical(1.0_f64, 1.0, 30.0, 0.02), Ok(0.0));
-    // F3: the beveled form rejects d2 = d1 (InvalidInput d2) and does not give 0.
-    assert!(matches!(
-        contraction_beveled(1.0_f64, 1.0, 0.1, 30.0),
-        Err(Error::InvalidInput { name: "d2", .. })
-    ));
+    f3_d4_10_beveled_equal_diameters_are_zero();
 }
 
 #[test]
@@ -761,25 +755,138 @@ fn d4_18_orifice_taps_differ_only_by_tap_term() {
 
 // These tests express the unmet DOD statements; the passing tests above pin current behavior.
 #[test]
-#[ignore = "F3: D4.8 says entrance_distance rises, but its documented formula falls"]
-fn f3_d4_8_distance_rises() {
-    assert!(entrance_distance(1.0_f64, 0.01).unwrap() < entrance_distance(1.0_f64, 0.05).unwrap());
+fn f3_d4_8_distance_follows_published_correlation() {
+    // Owner decision (option 1): the distance entrance follows the published correlation, which
+    // decreases between t/d = 0.01 and 0.05. The check below uses hand-written polynomial values.
+    let k01 = entrance_distance(1.0_f64, 0.01).unwrap();
+    let k05 = entrance_distance(1.0_f64, 0.05).unwrap();
+    assert!(k01 > k05, "{k01} {k05}");
+    let p = |r: f64| 1.12 + r * (-22.0 + r * (216.0 + 80.0 * r));
+    assert!((k01 - p(0.01)).abs() <= 64.0 * f64::EPSILON, "{k01}");
+    assert!((k01 - 0.92168).abs() < 1e-12, "{k01}");
+    assert!((k05 - 0.57).abs() <= 64.0 * f64::EPSILON, "{k05}");
 }
 
 #[test]
-#[ignore = "F3: D4.9 says rounded contraction is zero at rc/d2 = 1"]
-fn f3_d4_9_rounded_endpoint_is_zero() {
-    assert_eq!(contraction_rounded(1.0_f64, 0.5, 0.5), Ok(0.0));
+fn f3_d4_8_rounded_zero_radius_is_the_correlation_endpoint() {
+    // Rounding rule: no rounding to 0.57; K(0) = 0.0696 * 1.622^2 + 0.622^2 = 0.5699935264.
+    let k0 = entrance_rounded(1.0_f64, 0.0).unwrap();
+    let oracle = 0.0696 * (1.0 + 0.622) * (1.0 + 0.622) + 0.622 * 0.622;
+    assert!((k0 - oracle).abs() <= 64.0 * f64::EPSILON, "{k0}");
+    assert!((k0 - 0.569_993_526_4).abs() < 1e-10, "{k0}");
 }
 
 #[test]
-#[ignore = "F3: D4.10 says equal-diameter beveled contraction gives zero"]
+fn f3_d4_8_report_cites_enabled_entrance_tests() {
+    let report = include_str!("../docs/sverif/report.md");
+    let dod = include_str!("../docs/sverif/dod.md");
+    let row = report.lines().find(|l| l.starts_with("| D4.8 ")).unwrap();
+    assert!(
+        row.contains("f3_d4_8_distance_follows_published_correlation"),
+        "{row}"
+    );
+    assert!(
+        row.contains("f3_d4_8_rounded_zero_radius_is_the_correlation_endpoint"),
+        "{row}"
+    );
+    assert!(!row.contains("fails"), "{row}");
+    assert!(!report.contains("f3_d4_8_distance_rises"));
+    let d = dod.lines().find(|l| l.starts_with("| D4.8 ")).unwrap();
+    assert!(d.contains("published correlation"), "{d}");
+}
+
+#[test]
+fn f3_d4_9_rounded_endpoint_keeps_formula() {
+    // Given r = 1 and beta = 1/2, lambda = 1 and the formula reduces exactly to
+    // (696/10000)(431/1000)(1/2)(31/32) = 9299256/640000000.
+    // This rational calculation is independent of the production evaluation and fixtures.
+    let expected = f64::from(9_299_256) / f64::from(640_000_000);
+    assert!(expected > 0.0);
+    for scale in [0.125, 1.0, 8.0] {
+        let actual = contraction_rounded(scale, 0.5 * scale, 0.5 * scale).unwrap();
+        assert!((actual - expected).abs() <= 16.0 * f64::EPSILON * expected);
+    }
+    let actual = contraction_rounded(1.0_f32, 0.5, 0.5).unwrap();
+    assert!((f64::from(actual) - expected).abs() <= 16.0 * f64::from(f32::EPSILON) * expected);
+}
+
+#[test]
 fn f3_d4_10_beveled_equal_diameters_are_zero() {
-    assert_eq!(contraction_beveled(1.0_f64, 1.0, 0.1, 30.0), Ok(0.0));
+    // Given no area change, valid bevel geometry has exactly zero contraction loss.
+    for diameter in [f64::MIN_POSITIVE, 1.0, f64::MAX] {
+        for length in [0.0, 0.1, f64::MAX] {
+            for angle in [0.001, 30.0, 179.999] {
+                assert_eq!(
+                    contraction_beveled(diameter, diameter, length, angle),
+                    Ok(0.0)
+                );
+            }
+        }
+    }
+    for diameter in [f32::MIN_POSITIVE, 1.0, f32::MAX] {
+        assert_eq!(contraction_beveled(diameter, diameter, 0.1, 30.0), Ok(0.0));
+    }
+    // Equality must still validate l, then angle; larger downstream diameters stay invalid.
+    for length in [-1.0, f64::NAN, f64::INFINITY] {
+        assert!(matches!(
+            contraction_beveled(1.0, 1.0, length, f64::NAN),
+            Err(Error::InvalidInput { name: "l", .. })
+        ));
+    }
+    for angle in [0.0, 180.0, f64::NAN, f64::INFINITY] {
+        assert!(matches!(
+            contraction_beveled(1.0, 1.0, 0.1, angle),
+            Err(Error::InvalidInput { name: "angle", .. })
+        ));
+    }
+    assert!(matches!(
+        contraction_beveled(1.0, 2.0, 0.1, 30.0),
+        Err(Error::InvalidInput { name: "d2", .. })
+    ));
 }
 
 #[test]
-#[ignore = "F4: D1.9 six public functions are absent from root re-exports"]
+fn f3_contraction_contract_evidence_agrees() {
+    let dod = include_str!("../docs/sverif/dod.md");
+    let report = include_str!("../docs/sverif/report.md");
+    for (id, name, contract) in [
+        (
+            "D4.9",
+            "f3_d4_9_rounded_endpoint_keeps_formula",
+            "0.0145300875",
+        ),
+        (
+            "D4.10",
+            "f3_d4_10_beveled_equal_diameters_are_zero",
+            "validates all arguments",
+        ),
+    ] {
+        let row = dod
+            .lines()
+            .find(|line| line.starts_with(&format!("| {id} |")))
+            .unwrap();
+        assert!(row.contains(name) && row.contains(contract), "{row}");
+        let row = report
+            .lines()
+            .find(|line| line.starts_with(&format!("| {id} |")))
+            .unwrap();
+        assert!(row.contains("| yes |") && row.contains(name), "{row}");
+    }
+    let finding = report
+        .split("### F3 ")
+        .nth(1)
+        .unwrap()
+        .split("### ")
+        .next()
+        .unwrap();
+    assert!(finding.contains("Contraction portion CLOSED"));
+    assert!(finding.contains("9299256/640000000"));
+    assert!(finding.contains("Owner decision: Option 3"));
+    assert!(finding.contains("replay tests now assert zero"));
+    assert!(!finding.contains("blocked by the protected replay test"));
+}
+
+#[test]
 fn f4_d1_9_all_functions_are_reexported() {
     let source = include_str!("../src/lib.rs");
     let exports = source
@@ -797,6 +904,28 @@ fn f4_d1_9_all_functions_are_reexported() {
         "orifice_coefficient_from_loss",
     ] {
         assert!(exports.contains(name), "missing root export {name}");
+    }
+}
+
+#[test]
+fn f4_surfaces_are_inventoried_as_complete() {
+    let report = include_str!("../docs/sverif/report.md");
+    for row in ["| D1.9 | yes", "| D5.11, D5.12 | yes"] {
+        assert!(report.contains(row), "{row}");
+    }
+    let finding = report.split("### F4 ").nth(1).unwrap();
+    assert!(finding.lines().next().unwrap().contains("CLOSED"));
+    let cgo = include_str!("../go/cgo/fluidfittingscgo.go");
+    for name in [
+        "ContractionBeveled",
+        "DiffuserCurved",
+        "DiffuserPipeReducer",
+        "EntranceBeveledOrifice",
+        "OrificeQuarterCircleCoefficient",
+        "OrificeCoefficientFromLoss",
+    ] {
+        assert!(cgo.contains(&format!("func {name}(")), "{name}");
+        assert!(cgo.contains(&format!("func {name}F32(")), "{name}F32");
     }
 }
 
