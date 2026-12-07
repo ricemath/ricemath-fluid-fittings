@@ -1221,6 +1221,14 @@ fn go_bindings(precision: &str) {
             } else {
                 writeln!(source, "y,e={function}({args})").unwrap();
             }
+            if package == "c" && kind == 0 {
+                writeln!(
+                    source,
+                    "if math.Float64bits(float64(y)) != {} {{ panic(\"cgo bits\") }}",
+                    want.to_bits()
+                )
+                .unwrap();
+            }
             let tolerance = if package == "c" { 0.0 } else { bound };
             writeln!(source, "check(float64(y),{want:?},{tolerance:?},e,{kind})").unwrap();
         }
@@ -1314,8 +1322,10 @@ fn d5_d6_binding_evidence_is_reproducible() {
             for entry in fs::read_dir("tests/data").unwrap() {
                 let path = entry.unwrap().path();
                 let filename = path.file_name().unwrap().to_str().unwrap();
-                if filename.ends_with(".tsv")
-                    && filename.ends_with("_f32.tsv") == !suffix.is_empty()
+                if path
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("tsv"))
+                    && filename.ends_with("_f32.tsv") != suffix.is_empty()
                 {
                     data.push_str(&fs::read_to_string(path).unwrap());
                 }
