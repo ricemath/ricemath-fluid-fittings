@@ -214,6 +214,9 @@ node wasm/tests/check-types.mjs target/wasm/ricemath_fluid_fittings_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-fluid-fittings-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_fluid_fittings_wasm.wasm target/wasm/fixture_results.tsv
 
+step "SVERIF: fresh binding matrices"
+SVERIF_BINDINGS=1 cargo test --offline --locked $J --test sverif d5_runtime_binding_matrix -- --nocapture
+
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_fluid_fittings_wasm.wasm > target/wasm/example.actual
 awk 'f==0 && $0=="<!-- expected output of wasm/js/example.mjs -->" {f=1; next} f==1 && $0=="```text" {f=2; next} f==2 && $0=="```" {exit} f==2 {print}' docs/wasm.md > target/wasm/example.expected

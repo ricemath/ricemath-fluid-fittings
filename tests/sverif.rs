@@ -27,7 +27,8 @@ fn fresh() -> Vec<Fresh> {
         "/tests/sverif/generated/fresh_points.tsv"
     );
     let text = fs::read_to_string(path).expect("fresh_points.tsv");
-    let mut rows: Vec<Fresh> = text.lines()
+    let mut rows: Vec<Fresh> = text
+        .lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
@@ -45,7 +46,11 @@ fn fresh() -> Vec<Fresh> {
     // Constants have no distinct inputs; evaluate their specified values three times.
     for _ in 0..3 {
         for (function, o) in [("entrance_sharp", 0.57), ("exit_normal", 1.0)] {
-            rows.push(Fresh { function: function.into(), args: Vec::new(), o });
+            rows.push(Fresh {
+                function: function.into(),
+                args: Vec::new(),
+                o,
+            });
         }
     }
     rows
@@ -880,30 +885,50 @@ fn d5_fresh_inventory_has_three_evaluations_per_function() {
     for row in fresh() {
         *counts.entry(row.function).or_insert(0) += 1;
     }
-    assert_eq!(counts.len(), 38, "fresh binding matrix must include constants");
+    assert_eq!(
+        counts.len(),
+        38,
+        "fresh binding matrix must include constants"
+    );
     assert!(counts.values().all(|&n| n >= 3));
 }
 
 // Independent ABI inventory: names and argument order are part of the public contract.
 const BINDINGS: &[(&str, &str)] = &[
-    ("cv_to_kv", "cv"), ("kv_to_cv", "kv"), ("k_to_kv", "k d"),
-    ("kv_to_k", "kv d"), ("k_to_cv", "k d"), ("cv_to_k", "cv d"),
-    ("change_k_basis", "k1 d1 d2"), ("pressure_drop", "k rho v"),
-    ("k_from_pressure_drop", "dp rho v"), ("expansion_sudden", "d1 d2"),
-    ("entrance_sharp", ""), ("exit_normal", ""), ("entrance_rounded", "d rc"),
-    ("entrance_angled", "angle"), ("entrance_beveled", "d l angle"),
-    ("entrance_distance", "d t"), ("contraction_sudden", "d1 d2"),
-    ("contraction_rounded", "d1 d2 rc"), ("contraction_conical", "d1 d2 angle fd"),
-    ("diffuser_conical", "d1 d2 angle fd"), ("bend_rounded", "d rc angle fd"),
-    ("bend_miter", "angle"), ("orifice_expansibility", "d d_o p1 p2 kappa"),
-    ("orifice_pressure_loss", "d d_o c dp"), ("orifice_loss_coefficient", "d d_o c"),
+    ("cv_to_kv", "cv"),
+    ("kv_to_cv", "kv"),
+    ("k_to_kv", "k d"),
+    ("kv_to_k", "kv d"),
+    ("k_to_cv", "k d"),
+    ("cv_to_k", "cv d"),
+    ("change_k_basis", "k1 d1 d2"),
+    ("pressure_drop", "k rho v"),
+    ("k_from_pressure_drop", "dp rho v"),
+    ("expansion_sudden", "d1 d2"),
+    ("entrance_sharp", ""),
+    ("exit_normal", ""),
+    ("entrance_rounded", "d rc"),
+    ("entrance_angled", "angle"),
+    ("entrance_beveled", "d l angle"),
+    ("entrance_distance", "d t"),
+    ("contraction_sudden", "d1 d2"),
+    ("contraction_rounded", "d1 d2 rc"),
+    ("contraction_conical", "d1 d2 angle fd"),
+    ("diffuser_conical", "d1 d2 angle fd"),
+    ("bend_rounded", "d rc angle fd"),
+    ("bend_miter", "angle"),
+    ("orifice_expansibility", "d d_o p1 p2 kappa"),
+    ("orifice_pressure_loss", "d d_o c dp"),
+    ("orifice_loss_coefficient", "d d_o c"),
     ("isa_1932_nozzle_coefficient", "d d_o re_d"),
     ("long_radius_nozzle_coefficient", "d d_o re_d"),
-    ("venturi_nozzle_coefficient", "d d_o"), ("nozzle_expansibility", "d d_o p1 p2 kappa"),
+    ("venturi_nozzle_coefficient", "d d_o"),
+    ("nozzle_expansibility", "d d_o p1 p2 kappa"),
     ("orifice_coefficient", "d d_o re_d taps"),
     ("mass_flow", "meter d d_o dp rho mu epsilon"),
     ("differential_pressure", "meter d d_o qm rho mu epsilon"),
-    ("contraction_beveled", "d1 d2 l angle"), ("diffuser_curved", "d1 d2 l"),
+    ("contraction_beveled", "d1 d2 l angle"),
+    ("diffuser_curved", "d1 d2 l"),
     ("diffuser_pipe_reducer", "d1 d2 l fd1 fd2"),
     ("entrance_beveled_orifice", "d d_o l angle"),
     ("orifice_quarter_circle_coefficient", "d d_o"),
@@ -923,11 +948,19 @@ fn binding_input<T: Float>() -> String {
             for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, 0.0] {
                 let mut args = p.args.clone();
                 args[i] = bad;
-                points.push(Fresh { function: p.function.clone(), args, o: 0.0 });
+                points.push(Fresh {
+                    function: p.function.clone(),
+                    args,
+                    o: 0.0,
+                });
             }
         }
     }
-    points.push(Fresh { function: "pressure_drop".into(), args: vec![f64::MAX, f64::MAX, f64::MAX], o: 0.0 });
+    points.push(Fresh {
+        function: "pressure_drop".into(),
+        args: vec![f64::MAX, f64::MAX, f64::MAX],
+        o: 0.0,
+    });
     // Search separately for each precision; no assumed convergence behavior.
     let mut convergence = None;
     for mu in [1e-12, 1e-6, 1e-3, 1.0, 1e3, 1e8] {
@@ -935,7 +968,11 @@ fn binding_input<T: Float>() -> String {
             let args = vec![0.0, 0.2, 0.05, dp, 998.0, mu, 1.0];
             let typed: Vec<T> = args.iter().copied().map(T::from_f64).collect();
             if matches!(call("mass_flow", &typed), Err(Error::NoConvergence { .. })) {
-                convergence = Some(Fresh { function: "mass_flow".into(), args, o: 0.0 });
+                convergence = Some(Fresh {
+                    function: "mass_flow".into(),
+                    args,
+                    o: 0.0,
+                });
             }
         }
     }
@@ -943,7 +980,13 @@ fn binding_input<T: Float>() -> String {
     for p in points {
         let a: Vec<T> = p.args.iter().copied().map(T::from_f64).collect();
         // Enum conversion happens at the boundary before calling the core.
-        if p.args.iter().enumerate().any(|(i, v)| is_code(&p.function, i) && (!v.is_finite() || *v < 0.0)) { continue; }
+        if p.args
+            .iter()
+            .enumerate()
+            .any(|(i, v)| is_code(&p.function, i) && (!v.is_finite() || *v < 0.0))
+        {
+            continue;
+        }
         let (code, field, reason, bits) = match call(&p.function, &a) {
             Ok(v) => (0, "", "", format!("{:016x}", v.to_f64().to_bits())),
             Err(Error::InvalidInput { name, reason }) => {
@@ -955,8 +998,18 @@ fn binding_input<T: Float>() -> String {
             Err(Error::NoConvergence { reason }) => (3, "", reason, "-".into()),
             other => panic!("unexpected core result {other:?}"),
         };
-        let args = p.args.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(",");
-        writeln!(text, "ROW\t{}\t{args}\t{code}\t{field}\t{reason}\t{bits}", p.function).unwrap();
+        let args = p
+            .args
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join(",");
+        writeln!(
+            text,
+            "ROW\t{}\t{args}\t{code}\t{field}\t{reason}\t{bits}",
+            p.function
+        )
+        .unwrap();
     }
     text
 }
@@ -964,24 +1017,42 @@ fn binding_input<T: Float>() -> String {
 fn binding_process(program: &str, args: &[&str], input: &str) {
     use std::io::Write as _;
     use std::process::{Command, Stdio};
-    let mut child = Command::new(program).args(args).stdin(Stdio::piped()).spawn().unwrap();
-    child.stdin.take().unwrap().write_all(input.as_bytes()).unwrap();
-    assert!(child.wait().unwrap().success(), "{program} binding verification failed");
+    let mut child = Command::new(program)
+        .args(args)
+        .stdin(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(input.as_bytes())
+        .unwrap();
+    assert!(
+        child.wait().unwrap().success(),
+        "{program} binding verification failed"
+    );
 }
 
 #[test]
 fn d5_runtime_binding_matrix() {
     // The gate enables this only after the release C/wasm artifacts are built.
-    if std::env::var_os("SVERIF_BINDINGS").is_none() { return; }
+    if std::env::var_os("SVERIF_BINDINGS").is_none() {
+        return;
+    }
     for precision in ["f64", "f32"] {
-        let input = if precision == "f64" { binding_input::<f64>() } else { binding_input::<f32>() };
+        let input = if precision == "f64" {
+            binding_input::<f64>()
+        } else {
+            binding_input::<f32>()
+        };
         binding_process("node", &["wasm/tests/sverif.mjs", precision], &input);
         binding_process("python3", &["-c", PYTHON_BINDINGS, precision], &input);
         go_bindings(precision);
     }
 }
 
-const PYTHON_BINDINGS: &str = r#"
+const PYTHON_BINDINGS: &str = r"
 import ctypes as c, importlib, pathlib, re, struct, sys
 sys.path.insert(0, str(pathlib.Path('python').resolve()))
 p = importlib.import_module('ricemath_fluid_fittings')
@@ -1061,23 +1132,44 @@ for name, names in api.items():
             assert status == 1 + 256 * (i + 1) and detail.field.decode() == key
             assert out.value == -12345
 print('SVERIF C/Python', precision, 'inventory, boundaries, bits and three core errors passed')
-"#;
+";
 
 fn go_name(name: &str) -> String {
-    name.split('_').map(|part| {
-        let mut chars = part.chars();
-        chars.next().unwrap().to_uppercase().chain(chars).collect::<String>()
-    }).collect()
+    name.split('_')
+        .map(|part| {
+            let mut chars = part.chars();
+            chars
+                .next()
+                .unwrap()
+                .to_uppercase()
+                .chain(chars)
+                .collect::<String>()
+        })
+        .collect()
 }
 
 fn go_bindings(precision: &str) {
     use core::fmt::Write as _;
     let cgo = fs::read_to_string("go/cgo/fluidfittingscgo.go").unwrap();
-    let ty = if precision == "f64" { "float64" } else { "float32" };
+    let ty = if precision == "f64" {
+        "float64"
+    } else {
+        "float32"
+    };
     let suffix = if precision == "f64" { "" } else { "F32" };
-    let k = if precision == "f64" { tolerances::<f64>() } else { tolerances::<f32>() };
-    let input = if precision == "f64" { binding_input::<f64>() } else { binding_input::<f32>() };
-    let mut source = String::from("package main\nimport (\"math\"; \"errors\"; p \"github.com/ricemath/ricemath-fluid-fittings-rust/go\"; c \"github.com/ricemath/ricemath-fluid-fittings-rust/go/cgo\")\nfunc check(y, want, bound float64, e error, kind int) { if kind == 0 { if e != nil || math.IsNaN(y) || math.Abs(y-want)>bound { panic(\"Go fresh value\") }; return }; targets:=[]error{nil,p.ErrInvalidInput,p.ErrNoValue,p.ErrNoConvergence}; if !errors.Is(e,targets[kind]) { panic(\"Go error kind\") }; switch kind { case 1: var v *p.InvalidInputError; if !errors.As(e,&v) { panic(\"Go error type\") }; case 2: var v *p.NoValueError; if !errors.As(e,&v) { panic(\"Go error type\") }; case 3: var v *p.NoConvergenceError; if !errors.As(e,&v) { panic(\"Go error type\") } } }\nfunc main(){ if p.Version != \"0.1.0\" { panic(\"Go version\") }; var y ");
+    let k = if precision == "f64" {
+        tolerances::<f64>()
+    } else {
+        tolerances::<f32>()
+    };
+    let input = if precision == "f64" {
+        binding_input::<f64>()
+    } else {
+        binding_input::<f32>()
+    };
+    let mut source = String::from(
+        "package main\nimport (\"math\"; \"errors\"; p \"github.com/ricemath/ricemath-fluid-fittings-rust/go\"; c \"github.com/ricemath/ricemath-fluid-fittings-rust/go/cgo\")\nfunc check(y, want, bound float64, e error, kind int) { if kind == 0 { if e != nil || math.IsNaN(y) || math.Abs(y-want)>bound { panic(\"Go fresh value\") }; return }; targets:=[]error{nil,p.ErrInvalidInput,p.ErrNoValue,p.ErrNoConvergence}; if !errors.Is(e,targets[kind]) { panic(\"Go error kind\") }; switch kind { case 1: var v *p.InvalidInputError; if !errors.As(e,&v) { panic(\"Go error type\") }; case 2: var v *p.NoValueError; if !errors.As(e,&v) { panic(\"Go error type\") }; case 3: var v *p.NoConvergenceError; if !errors.As(e,&v) { panic(\"Go error type\") } } }\nfunc main(){ if p.Version != \"0.1.0\" { panic(\"Go version\") }; var y ",
+    );
     writeln!(source, "{ty}; var e error").unwrap();
     let mut missing = std::collections::BTreeSet::new();
     for row in input.lines().filter(|l| l.starts_with("ROW\t")) {
@@ -1085,29 +1177,79 @@ fn go_bindings(precision: &str) {
         let name = f[1];
         let kind = f[3].parse::<usize>().unwrap() & 255;
         let names = BINDINGS.iter().find(|b| b.0 == name).unwrap().1;
-        let args: Vec<f64> = if f[2].is_empty() { vec![] } else { f[2].split(',').map(|s| s.parse().unwrap()).collect() };
+        let args: Vec<f64> = if f[2].is_empty() {
+            vec![]
+        } else {
+            f[2].split(',').map(|s| s.parse().unwrap()).collect()
+        };
         let args = names.split_whitespace().zip(args).map(|(n, a)| {
-            if n == "meter" { format!("[]p.Meter{{p.NewOrificeMeter(0),p.NewOrificeMeter(1),p.NewOrificeMeter(2),p.NewIsa1932NozzleMeter(),p.NewLongRadiusNozzleMeter(),p.NewVenturiNozzleMeter()}}[{}]", a) }
+            if n == "meter" { format!("[]p.Meter{{p.NewOrificeMeter(0),p.NewOrificeMeter(1),p.NewOrificeMeter(2),p.NewIsa1932NozzleMeter(),p.NewLongRadiusNozzleMeter(),p.NewVenturiNozzleMeter()}}[{a}]") }
             else if n == "taps" { format!("p.Taps({a})") }
             else { format!("{ty}(math.Float64frombits({}))", a.to_bits()) }
         }).collect::<Vec<_>>().join(",");
-        let want = if kind == 0 { f64::from_bits(u64::from_str_radix(f[6],16).unwrap()) } else { 0.0 };
-        let eps = if precision == "f64" { f64::EPSILON } else { f64::from(f32::EPSILON) };
+        let want = if kind == 0 {
+            f64::from_bits(u64::from_str_radix(f[6], 16).unwrap())
+        } else {
+            0.0
+        };
+        let eps = if precision == "f64" {
+            f64::EPSILON
+        } else {
+            f64::from(f32::EPSILON)
+        };
         let bound = k[name] * eps * want.abs();
         for package in ["p", "c"] {
             let member = go_name(name);
-            if package == "c" && !cgo.contains(&format!("func {member}{suffix}(")) { missing.insert(member); continue; }
-            let function = if package == "p" { format!("p.{member}[{ty}]") } else { format!("c.{member}{suffix}") };
-            if names.is_empty() { writeln!(source, "y={function}(); e=nil").unwrap(); }
-            else { writeln!(source, "y,e={function}({args})").unwrap(); }
+            if package == "c" && !cgo.contains(&format!("func {member}{suffix}(")) {
+                missing.insert(member);
+                continue;
+            }
+            let function = if package == "p" {
+                format!("p.{member}[{ty}]")
+            } else {
+                format!("c.{member}{suffix}")
+            };
+            if names.is_empty() {
+                writeln!(source, "y={function}(); e=nil").unwrap();
+            } else {
+                writeln!(source, "y,e={function}({args})").unwrap();
+            }
             let tolerance = if package == "c" { 0.0 } else { bound };
             writeln!(source, "check(float64(y),{want:?},{tolerance:?},e,{kind})").unwrap();
         }
     }
-    assert_eq!(missing, ["ContractionBeveled", "DiffuserCurved", "DiffuserPipeReducer", "EntranceBeveledOrifice", "OrificeCoefficientFromLoss", "OrificeQuarterCircleCoefficient"].into_iter().map(str::to_string).collect(), "F4 missing cgo API inventory changed");
+    assert_eq!(
+        missing,
+        [
+            "ContractionBeveled",
+            "DiffuserCurved",
+            "DiffuserPipeReducer",
+            "EntranceBeveledOrifice",
+            "OrificeCoefficientFromLoss",
+            "OrificeQuarterCircleCoefficient"
+        ]
+        .into_iter()
+        .map(str::to_string)
+        .collect(),
+        "F4 missing cgo API inventory changed"
+    );
     source.push_str("}\n");
-    let path = std::env::current_dir().unwrap().join("target").join(format!("sverif-{precision}.go"));
+    run_go(precision, &source);
+}
+
+fn run_go(precision: &str, source: &str) {
+    let path = std::env::current_dir()
+        .unwrap()
+        .join("target")
+        .join(format!("sverif-{precision}.go"));
     fs::write(&path, source).unwrap();
-    let status = std::process::Command::new("go").current_dir("go").args(["run", "-p=2"]).arg(path).env("GOMAXPROCS", "2").env("GOPROXY", "off").status().unwrap();
+    let status = std::process::Command::new("go")
+        .current_dir("go")
+        .args(["run", "-p=2"])
+        .arg(path)
+        .env("GOMAXPROCS", "2")
+        .env("GOPROXY", "off")
+        .status()
+        .unwrap();
     assert!(status.success(), "Go binding matrix failed");
 }
