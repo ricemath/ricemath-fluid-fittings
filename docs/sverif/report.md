@@ -3,6 +3,10 @@
 The Binding verification R2-5 section below supersedes the earlier binding and gate evidence. Earlier recheck results and findings are retained as history.
 
 Base commit: 4092578824ce472742cbbda98140413eb0df9c8a. Grade: C (open F3).
+Reconciled 2026-12-06. The merged verification work preserves the arithmetic and public contracts, expands the fresh oracle dataset, completes root exports and Go/cgo wrappers, and corrects rustdoc, unread citation metadata and verification statements.
+
+The merged verification suite retains the core numerical checks and documentation/inventory audits. The unread-citation and root-export regressions are enabled; only the open F3 finding tests remain ignored. Current results are recorded under Gate evidence.
+
 Rechecked 2026-12-06 after both fix rows; contraction contract reconciliation below supersedes the historical contraction results.
 
 `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: **39 passed, 5 ignored**, 0.41 seconds (historical run before contraction reconciliation).
@@ -41,7 +45,7 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D2.17 | yes (new gaps) | quota test requires f64-only 2^-30 and 2^-45 points for nine vanishing-loss functions; fresh_points_f64 checks their relative bounds; existing fixture replay retains G5 points |
 | D3.1 | yes, with documented ordering distinction | d3_1_first_error_names_both_types checks every single NaN and every suffix of multiple NaNs for all 36 argument-taking functions; ratio checks validate the small diameter first, which differs from literal signature order |
 | D3.2 | yes | d3_2_infinite_inputs_rejected_f64/f32 |
-| D3.3, D3.4, D3.10 | yes, qualified | d3_3_d3_4_d3_10_ordering_limits; F1 closed. DOD diffuser strict-equality claim conflicts with accepted equality in that test: F5 |
+| D3.3, D3.4, D3.10 | yes, qualified | d3_3_d3_4_d3_10_ordering_limits; F1 closed. Diffuser accepts equality with zero loss; reverse ordering reports d1. DOD now agrees with spec/diffuser.yaml and tests/diffuser.rs equal_diameters; F5 closed. |
 | D3.5, D3.6 | yes | d3_5_d3_6_angle_and_non_negative_ends |
 | D3.7 | yes, qualified | d3_7_contraction_rounded_ratio_range_and_continuity: f64 continuity near 1; independent endpoint rational evidence now added by f3_d4_9_rounded_endpoint_keeps_formula |
 | D3.8 | yes | d3_8_diffuser_branch_at_20_degrees |
@@ -79,26 +83,26 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D5.16 | SKIPPED | inspected replays use existing fixtures; no fresh three-point cross-surface 38-function bit comparison exists, F2 |
 | D5.17 to D5.19 | SKIPPED (complete matrix) | existing gate boundary/version tests are partial evidence; no independently checked all-surface three-error/version matrix, F2 |
 | D5.20 | yes, qualified | core forbids unsafe; READ C/wasm boundary SAFETY comments; no exhaustive association audit, F2 |
-| D6.1 | yes, qualified | rustdoc-section checker and warning-free cargo doc pass; every citation/unit/range not independently compared, F2 |
-| D6.2 | no | CMD several entire modules (including valve/basis/orifice) contain no f32 documentation; F5 |
+| D6.1 | yes, qualified | All 38 rustdocs retain Usage/domain/unit notes and now name their spec sources with locator missing/read none. documentation_precision_and_sources_cover_all_functions audits precision/source sections; recalled validity limits remain unverified source claims, not enforced ranges. |
+| D6.2 | yes | All 38 rustdocs state caller-type computation, coefficient conversion and type-specific libm; no f64-evaluate-and-round-once promise. Tests audit the implemented rule; arithmetic is unchanged. |
 | D6.3 | yes | cargo test gate: 40 doctests pass, including examples for all 38 functions |
-| D6.4 | no | f5_d6_4_unread_citations_have_missing_locators fails: route-X locator is prose despite read:none, F5 |
+| D6.4 | yes | Enabled f5_d6_4_unread_citations_have_missing_locators checks all 14 specs; unread route-X citations now have locator missing and retain read:none. |
 | D6.5 | yes | all 14 specs have every named field; check_specs passes |
 | D6.6 | yes | READ PLAN: C/wasm/Python are listed as completed release rows; tees/book tables are deferred |
 | D6.7 | yes | CMD all 64 accuracy table cells equal validation-report.json to displayed precision; gate regenerated JSON matches |
 | D6.8 | SKIPPED (all names) | gate runs document examples; name-by-name completeness of every binding document remains unproved, F2 |
 | D6.9 | yes | release checklist states nothing published and publish=false; Cargo.toml agrees |
-| D6.10 | no (literal scan) | CMD tracked-file scan for absolute home paths finds dod.md's own example scan pattern; no machine-specific path added by this row, F5 |
+| D6.10 | yes (generic example corrected) | documentation_contract_and_validation_limits_are_explicit constructs the home prefix from components and checks the DOD/report; this is not an exhaustive scan for every possible machine or branch name. |
 | D7.1 | yes | three fixture files only; check_fixtures: 5 files match MANIFEST; generated headers retained |
 | D7.2 | yes | READ oracle linkage-token hits are package-name docstrings only; imports do not call the crate |
-| D7.3 | no (literal directory claim) | CMD fixtures contain 32 functions per type; six extras are in tests/data and their replays pass, F5 |
-| D7.4 | no (universal tolerance claim) | READ tests/bend.rs miter_at_90 permits 1e-7 relative; properties also use separate tolerances. Fixture replay itself uses its row bounds, F5 |
-| D7.5 | yes | three remaining ignore attributes all have reason strings naming open findings |
-| D7.6 | yes, qualified | each core module test contains replay and input checks; complete spec-to-error-name matrix not independently inventoried, F2 |
+| D7.3 | yes | documentation_spec_test_and_dataset_inventory checks the 38-function/two-precision inventory below: 32 core functions under tests/fixtures and six under tests/data. |
+| D7.4 | yes (reconciled) | Row-bound numerical replay is unchanged. Properties have separate bounds: tests/bend.rs miter_at_90 uses 1e-7 relative for a rounded reference; entrance_orifice limits_and_scale uses 1e-3 relative for the sharp-entrance approximation. Neither weakens replay. |
+| D7.5 | yes | Only the open F3 finding tests retain ignore attributes with reason strings; the F4 root-export and F5 citation tests are enabled. |
+| D7.6 | yes, qualified | D7.6 inventory below audits every spec, both replay test names, dataset location, row counts and error-name sets; not a complete argument-name ordering matrix. |
 | D7.7 | yes | gate replay_guard: broken results are rejected |
-| D7.8 | yes (existing reports) | READ docs/mutants reports enumerate survivors/equivalents and timeout limitations; this recheck did not rerun mutations |
-| D7.9 | no (replay contract conflict) | current gate exits 101 in tests/contraction_beveled.rs: replay_f64 and replay_f32 retain the superseded equality error; GATE GREEN was not reached; see gate evidence |
-| D7.10 | SKIPPED X | the generated header explicitly defines missing X as SKIPPED: fluids unavailable; per-function accounting below; rejected counts cannot be measured without upstream values |
+| D7.8 | qualified | Existing docs/mutants reports record scoped sweeps and equivalent survivors; this row does not establish whole-crate mutation coverage. SKIPPED: mutation rerun; SKIPPED: coverage measurement (no coverage tool run). |
+| D7.9 | BLOCKED (Wine runtime) | Excel lint and all later Excel checks now pass. Full gate exits 1 at the XLL Wine harness because its server directory is read-only; no GATE GREEN was observed. |
+| D7.10 | SKIPPED X | the generated header defines missing X as SKIPPED: fluids unavailable; per-function accounting below; rejected counts cannot be measured without upstream values |
 
 ## Findings
 
@@ -131,9 +135,58 @@ F2 stays open for binding and documentation coverage outside this core-only row.
 
 The six extra functions are now re-exported at the crate root and `f4_d1_9_all_functions_are_reexported` runs without an ignore. go/cgo/fluidfittingscgo.go has f64 and F32 wrappers for all six through the existing C boundary; `TestExtraWrappers` in go/cgo/fluidfittingscgo_test.go compares both precisions with the pure Go core and checks the InvalidInput mapping. No formula changed.
 
-### F5 (grade B): OPEN — verification statements and documentation disagree
+### F5 (grade B): CLOSED — verification documentation reconciled
 
-D6.2 lacks the per-function precision rule; D6.4 has non-missing locators for unread route-X sources (the ignored f5 test reproduces this). D7.3 incorrectly assigns all 38 functions to tests/fixtures; extras use tests/data. D7.4's universal tolerance claim includes coarse property tests. D6.10's literal scan matches its own generic example. D3.3/D3.4 claim strict diffuser equality while the enabled test accepts equality. These need precise statement/doc corrections or an owner-approved contract change.
+The enabled citation regression rejects unread non-missing locators. All 38 rustdocs now state the actual caller-type precision rule and spec sources without claiming any book or standard was read. D3.4/D3.5 match the approved diffuser equality and angle contract. The D6.10 example no longer matches its own prefix. D7.3 identifies both generated dataset directories; D7.4 distinguishes property bounds from strict per-row numerical replay. The new Rust documentation audits and the inventory below provide regression evidence. F2 remains open for the independent verification gaps listed above.
+
+D6.1 units and ranges: fitting and basis diameter ratios allow any common length unit; valve diameters and meter lengths use metres, pressure uses Pa, density kg/m^3, velocity m/s, viscosity Pa s and mass flow kg/s. Cv and Kv retain their named US gal/min and m^3/h definitions. Angles are degrees; K, Darcy factors, beta, Reynolds numbers, expansibility and discharge coefficients are dimensionless. The Usage and Errors sections describe checked domains; recalled Reynolds/beta/diameter validity ranges are documented assumptions, not rejection thresholds. Diffuser equality and its inclusive 180-degree angle are covered by existing Rust edge tests. Source accuracy and measurement uncertainty remain missing where no source was read.
+
+## D7.6 inventory
+
+The Rust test `documentation_spec_test_and_dataset_inventory` checks this table against all 14 specs and the generated data, and confirms named replay tests exist in both precisions (replay_f64/replay_f32, or function-specific replay names in contraction.rs and orifice.rs). Dataset paths are relative to `tests/fixtures/`; `../data/` resolves to `tests/data/`. The f32 dataset has the same stem with `_f32`. Counts are value/error rows followed by the sorted error field names (including NoValue when present). Named-error replays check those fields against `Error::InvalidInput`; NoValue checks its variant. Constants have no error rows. This inventory is not a complete argument-name ordering matrix: it does not prove every bad argument combination or first-invalid ordering. Numerical results remain checked by the actual replay tests, not by counting rows.
+
+| Function | Spec | Rust replay test file | Dataset (f64) | f64 values/errors: fields | f32 values/errors: fields |
+|---|---|---|---|---|---|
+| `change_k_basis` | `basis.yaml` | `tests/basis.rs` | `values.tsv` | 48/14: d1, d2, k1 | 48/14: d1, d2, k1 |
+| `pressure_drop` | `basis.yaml` | `tests/basis.rs` | `values.tsv` | 24/12: k, rho, v | 24/12: k, rho, v |
+| `k_from_pressure_drop` | `basis.yaml` | `tests/basis.rs` | `values.tsv` | 18/14: dp, rho, v | 18/14: dp, rho, v |
+| `bend_rounded` | `bend.yaml` | `tests/bend.rs` | `values.tsv` | 192/21: angle, d, fd, rc | 192/21: angle, d, fd, rc |
+| `bend_miter` | `bend.yaml` | `tests/bend.rs` | `values.tsv` | 10/6: angle | 10/6: angle |
+| `contraction_sudden` | `contraction.yaml` | `tests/contraction.rs` | `values.tsv` | 22/11: d1, d2 | 20/11: d1, d2 |
+| `contraction_rounded` | `contraction.yaml` | `tests/contraction.rs` | `values.tsv` | 49/16: d1, d2, rc | 49/16: d1, d2, rc |
+| `contraction_conical` | `contraction.yaml` | `tests/contraction.rs` | `values.tsv` | 96/21: angle, d1, d2, fd | 96/21: angle, d1, d2, fd |
+| `contraction_beveled` | `contraction_beveled.yaml` | `tests/contraction_beveled.rs` | `../data/contraction_beveled.tsv` | 48/6: angle, d1, d2, l | 48/6: angle, d1, d2, l |
+| `diffuser_conical` | `diffuser.yaml` | `tests/diffuser.rs` | `values.tsv` | 198/21: angle, d1, d2, fd | 176/21: angle, d1, d2, fd |
+| `diffuser_curved` | `diffuser_more.yaml` | `tests/diffuser_more.rs` | `../data/diffuser_more.tsv` | 24/4: d1, d2, l | 24/4: d1, d2, l |
+| `diffuser_pipe_reducer` | `diffuser_more.yaml` | `tests/diffuser_more.rs` | `../data/diffuser_more.tsv` | 12/4: d1, fd1, fd2, l | 12/4: d1, fd1, fd2, l |
+| `entrance_sharp` | `entrance.yaml` | `tests/entrance.rs` | `values.tsv` | 1/0:  | 1/0:  |
+| `entrance_rounded` | `entrance.yaml` | `tests/entrance.rs` | `values.tsv` | 26/9: d, rc | 26/9: d, rc |
+| `entrance_angled` | `entrance.yaml` | `tests/entrance.rs` | `values.tsv` | 8/6: angle | 8/6: angle |
+| `entrance_beveled` | `entrance.yaml` | `tests/entrance.rs` | `values.tsv` | 112/15: angle, d, l | 112/15: angle, d, l |
+| `entrance_distance` | `entrance.yaml` | `tests/entrance.rs` | `values.tsv` | 20/9: d, t | 20/9: d, t |
+| `exit_normal` | `entrance.yaml` | `tests/entrance.rs` | `values.tsv` | 1/0:  | 1/0:  |
+| `entrance_beveled_orifice` | `entrance_orifice.yaml` | `tests/entrance_orifice.rs` | `../data/entrance_orifice.tsv` | 60/6: angle, d, d_o, l | 60/6: angle, d, d_o, l |
+| `expansion_sudden` | `expansion.yaml` | `tests/expansion.rs` | `values.tsv` | 33/11: d1, d2 | 30/11: d1, d2 |
+| `mass_flow` | `flow.yaml` | `tests/flow.rs` | `values.tsv` | 324/32: d, d_o, dp, epsilon, mu, rho | 324/32: d, d_o, dp, epsilon, mu, rho |
+| `differential_pressure` | `flow.yaml` | `tests/flow.rs` | `values.tsv` | 144/31: d, d_o, epsilon, mu, qm, rho | 144/31: d, d_o, epsilon, mu, qm, rho |
+| `isa_1932_nozzle_coefficient` | `nozzle.yaml` | `tests/nozzle.rs` | `values.tsv` | 48/16: d, d_o, re_d | 48/16: d, d_o, re_d |
+| `long_radius_nozzle_coefficient` | `nozzle.yaml` | `tests/nozzle.rs` | `values.tsv` | 48/15: d, d_o, re_d | 48/15: d, d_o, re_d |
+| `venturi_nozzle_coefficient` | `nozzle.yaml` | `tests/nozzle.rs` | `values.tsv` | 15/11: d, d_o | 15/11: d, d_o |
+| `nozzle_expansibility` | `nozzle.yaml` | `tests/nozzle.rs` | `values.tsv` | 63/27: d, d_o, kappa, p1, p2 | 54/27: d, d_o, kappa, p1, p2 |
+| `orifice_coefficient` | `orifice.yaml` | `tests/orifice.rs` | `values.tsv` | 540/17: d, d_o, re_d | 540/17: d, d_o, re_d |
+| `orifice_expansibility` | `orifice.yaml` | `tests/orifice.rs` | `values.tsv` | 84/26: d, d_o, kappa, p1, p2 | 72/26: d, d_o, kappa, p1, p2 |
+| `orifice_pressure_loss` | `orifice.yaml` | `tests/orifice.rs` | `values.tsv` | 60/19: c, d, d_o, dp | 60/19: c, d, d_o, dp |
+| `orifice_loss_coefficient` | `orifice.yaml` | `tests/orifice.rs` | `values.tsv` | 20/15: c, d, d_o | 20/15: c, d, d_o |
+| `orifice_quarter_circle_coefficient` | `orifice_more.yaml` | `tests/orifice_more.rs` | `../data/orifice_more.tsv` | 17/3: d, d_o | 17/3: d, d_o |
+| `orifice_coefficient_from_loss` | `orifice_more.yaml` | `tests/orifice_more.rs` | `../data/orifice_more.tsv` | 20/3: d_o, k | 20/3: d_o, k |
+| `cv_to_kv` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 9/5: cv | 9/5: cv |
+| `kv_to_cv` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 9/5: kv | 9/5: kv |
+| `k_to_kv` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 56/10: d, k | 56/10: d, k |
+| `kv_to_k` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 63/10: d, kv | 63/10: d, kv |
+| `k_to_cv` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 56/10: d, k | 56/10: d, k |
+| `cv_to_k` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 63/10: cv, d | 63/10: cv, d |
+
+SKIPPED: coverage measurement; no llvm-cov or other coverage report was produced by this row. SKIPPED: mutation rerun; existing scoped reports are historical evidence only. `docs/mutants/1-diffuser-entrance.md` records 534 mutations (479 caught, two equivalent misses, 53 unviable); `2-diffuser.md` explains the two diffuser equivalents and initial timeouts. These reports do not establish exhaustive branch or input coverage across all 38 functions.
 
 ## Core route X accounting
 
@@ -187,6 +240,22 @@ with `--nocapture`. This run has no numeric X values to validate the available-p
 
 ## Gate evidence
 
+Historical recheck: two runs stopped with exit 123 at the Excel lint invocation (awk could not open a quoted filename); Excel manifest, custom-function/build and XLL steps were not reached. Those runs never produced GATE GREEN. This row reproduced exit 123, then replaced the find/xargs filename serialization with shell printf of glob-expanded filenames into the existing xargs/awk checks. `excel_lint_reason_scan_checks_real_input` rejects unnamed directives and missing reasons and accepts a named rule with a reason. No lint was disabled.
+
+Budget recheck: repeated function documentation is condensed to precision and source/spec references; the full citation descriptions remain in the specs. Production Rust differs only in rustdoc. Net task growth is below the 400-line budget.
+
+Historical documentation reconciliation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes **44 tests with four F3/F4 ignores**, 0.42 seconds. The enabled citation test and all three new documentation/inventory audits and the Excel directive-scan regression pass. Focused Clippy with warnings denied and `cargo fmt --all --check` pass. The full gate uses `TMPDIR="$PWD/target/tmp" XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 bash tools/gate.sh`; the latest full run exits **1**, status **BLOCKED (Wine runtime)**, and does not print GATE GREEN. A writable run-local XDG_RUNTIME_DIR did not redirect the Wine server away from its read-only runtime directory. No green gate is claimed. Lint standard v1 reports two counted baseline exceptions; no lint exception was added by this row.
+
+Historical full-gate outcomes before this merge:
+
+- Excel metadata, strict TypeScript, eslint/typescript-eslint and Prettier, manifest, all **39 Node tests**, **3112 f64 replay rows across 38 functions**, and add-in build pass; Excel steps took 13 seconds. The existing Node malformed-directive test continues to extract and exercise the unchanged awk checks.
+- XLL Windows static library, DLL/harness cross-build with warnings denied, clang-tidy and cppcheck complete successfully. The UDF harness cannot start under Wine: wineserver cannot create its server directory in read-only runtime storage. A direct retry with a writable run-local runtime directory produces the same failure. XLL runtime replay is **BLOCKED**, not passed or numerically failed.
+- Rust/default and host no_std tests, all 40 doctests, embedded builds, C checks, Go lint/race/cross-builds, wasm (6176 equal-bit rows), Python (6237 tests), Perl (746 tests), and MATLAB replay (6176 rows, 942 status-coded rows, zero differences) pass their gate steps. Perl lint emits a filename-list diagnostic despite a successful step; this run does not independently prove exhaustive Perl lint coverage. MATLAB emits its output-location rejection diagnostic before its successful replay.
+
+Budget recheck validation: the default gate stopped at a read-only staticcheck cache. A second full run with `XDG_CACHE_HOME` and `XDG_RUNTIME_DIR` under `target/` passed Go analysis and all later checks through XLL cross-build, clang-tidy and cppcheck, then exited 1 at the Wine harness because wineserver still selected read-only runtime storage. No GATE GREEN was observed.
+
+The full gate must be rerun where Wine can create its runtime server directory before D7.9 can close. Coverage and mutation limitations remain as stated above.
+
 Current contraction reconciliation: the initial focused run reproduced both replay failures for the historical `(1, 1, 0, 30)` error row. The replay now checks the approved exact-zero result for that row only, with 49 value assertions and five error assertions per type. Focused default-mode and no_std host validation pass: `tests/contraction.rs` 11 tests, `tests/contraction_beveled.rs` five tests, and `tests/sverif.rs` 42 tests with three unrelated finding-linked ignores. Each suite completes in under one second. The initial full gate exited **1** at Go staticcheck because its default cache is read-only. Rerunning with checkout-local `XDG_CACHE_HOME` and `TMPDIR` resolves that environment issue.
 
 The cache-adjusted `nice -n 10 tools/gate.sh` exits **1** in the WebAssembly replay step: `contraction_beveled.tsv: row 50 gave a value, wanted InvalidInput:d2`. This failure comes from `wasm/examples/fixture_results.rs`, before Node replay starts. Its native-results generator still enforces the historical equality error column; both generated precision files contain the superseded row. That file is outside this packet's allowed paths. `NEEDS_OWNER.json` requests authorization to align this consumer with the same exact-zero contract while preserving all generated data and other expectations. No gate check was bypassed; GATE GREEN has not been reached.
@@ -232,4 +301,7 @@ SKIPPED without fluids; actual iteration counts remain unobservable through the 
 | D6.8 | no: F2 | d5_d6_binding_evidence_is_reproducible pins the name-by-name document inventory below; missing names are documentation findings. Existing gate document example steps run unchanged |
 Document inventory (base calculation names only; precision suffixes and helpers remain unproved): c-api: 38/38; wasm: 38/38; go: 38/38; python: 38/38; perl: 38/38; matlab: 38/38; excel: 38/38; excel-xll: 38/38. No base names are missing.
 Focused verification after consolidation: 41 passed, five existing ignores; both precisions compare 1,154 rows in 2.46 seconds. Concurrent d5 tests pass in 4.07 seconds with isolated filename probes. `XDG_CACHE_HOME="$PWD/target/sverif-cache" TMPDIR="$PWD/target/sverif-tmp" nice -n 10 tools/gate.sh` passes through Excel and XLL build/lint, then exits 1 at the Wine UDF harness: its server directory under `/run/user/1000` is read-only. GATE GREEN was not reached; Wine runtime verification requires a writable runtime directory.
+
+Merge validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes **53 tests with two F3 ignores**, 0.71 seconds. Both documentation audit and core numerical verification test groups are retained. `cargo fmt --all --check`, `bash -n tools/gate.sh` and `git diff --check` pass. The retained Excel shell-glob scan avoids external filename-listing truncation and keeps the named-rule/reason check.
+
 SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a

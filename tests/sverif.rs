@@ -943,7 +943,6 @@ fn d3_17_all_error_variants_are_reachable() {
 }
 
 #[test]
-#[ignore = "F5: D6.4 route-X citations with read:none have a non-missing locator"]
 fn f5_d6_4_unread_citations_have_missing_locators() {
     let directory = concat!(env!("CARGO_MANIFEST_DIR"), "/spec");
     for entry in fs::read_dir(directory).unwrap() {
@@ -955,6 +954,9 @@ fn f5_d6_4_unread_citations_have_missing_locators() {
             let text = fs::read_to_string(&path).unwrap();
             let mut locator = "";
             for line in text.lines().map(str::trim) {
+                if line.starts_with("- source:") {
+                    locator = "";
+                }
                 if let Some(value) = line.strip_prefix("locator:") {
                     locator = value.trim().trim_matches('"');
                 }
@@ -1116,6 +1118,210 @@ fn d5_runtime_binding_matrix() {
     if std::env::var_os("SVERIF_BINDINGS").is_some() {
         binding_process(&binding_input::<f64>(), Some("f64"));
         binding_process(&binding_input::<f32>(), Some("f32"));
+    }
+}
+
+// Given the specs, when function rustdoc is audited, then precision and unread sources are explicit.
+#[test]
+fn documentation_precision_and_sources_cover_all_functions() {
+    let mut count = 0;
+    for entry in fs::read_dir("spec").unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "yaml") {
+            continue;
+        }
+        let spec = fs::read_to_string(path).unwrap();
+        let module = spec
+            .lines()
+            .find_map(|l| l.strip_prefix("module: "))
+            .unwrap();
+        let source = fs::read_to_string(format!("src/{module}.rs")).unwrap();
+        let functions = spec
+            .lines()
+            .find_map(|l| l.strip_prefix("functions: ["))
+            .unwrap();
+        for name in functions.trim_end_matches(']').split(", ") {
+            let before = source.split(&format!("\npub fn {name}<")).next().unwrap();
+            assert!(before.len() < source.len(), "{name}");
+            let doc = before.rsplit("\n\n").next().unwrap();
+            assert!(doc.contains("Precision:"), "{name}");
+            assert!(doc.contains("caller's `Float` type"), "{name}");
+            assert!(doc.contains("`f32` arithmetic for `f32`"), "{name}");
+            assert!(doc.contains("Sources:"), "{name}");
+            assert!(doc.contains("locator: missing; read: none"), "{name}");
+            assert!(doc.contains("# Usage"), "{name}");
+            for cited in spec
+                .lines()
+                .filter_map(|line| line.strip_prefix("  - source: "))
+            {
+                let source_name = cited.trim_matches('"').split(';').next().unwrap();
+                assert!(doc.contains(source_name), "{name}: {source_name}");
+            }
+            count += 1;
+        }
+    }
+    assert_eq!(count, 38);
+}
+
+// Given the approved contracts, when documentation is checked, then equality and tolerance claims agree.
+#[test]
+fn documentation_contract_and_validation_limits_are_explicit() {
+    let dod = include_str!("../docs/sverif/dod.md");
+    for phrase in [
+        "`diffuser_conical` rejects `d2 < d1`",
+        "accepts `d2 = d1` with exactly zero loss",
+        "All 38 functions compute in the caller's `Float` type",
+        "tests/data/",
+        "Property tests use separate bounds",
+        "generic path-scan example",
+    ] {
+        assert!(dod.contains(phrase), "{phrase}");
+    }
+    let report = include_str!("../docs/sverif/report.md");
+    for phrase in [
+        "### F5 (grade B): CLOSED",
+        "D7.6 inventory",
+        "not a complete argument-name ordering matrix",
+        "SKIPPED: coverage",
+        "SKIPPED: mutation rerun",
+        "miter_at_90",
+        "1e-7 relative",
+    ] {
+        assert!(report.contains(phrase), "{phrase}");
+    }
+    // Assemble a generic Unix home prefix so this check never matches its own example.
+    let prefix = ["/", "home", "/"].concat();
+    assert!(!dod.contains(&prefix));
+    assert!(!report.contains(&prefix));
+}
+
+fn dataset_inventory(text: &str, name: &str) -> String {
+    let header = text
+        .lines()
+        .find(|line| line.trim_start_matches("# ").starts_with("function\t"))
+        .unwrap()
+        .trim_start_matches("# ");
+    let error_column = header
+        .split('\t')
+        .position(|column| column == "error")
+        .unwrap();
+    let mut values = 0;
+    let mut errors = 0;
+    let mut names = std::collections::BTreeSet::new();
+    for line in text
+        .lines()
+        .filter(|line| line.starts_with(&format!("{name}\t")))
+    {
+        let error = line.split('\t').nth(error_column).unwrap();
+        if error == "-" {
+            values += 1;
+        } else {
+            errors += 1;
+            names.insert(error.trim_start_matches("InvalidInput:"));
+        }
+    }
+    assert!(values > 0, "{name}");
+    format!(
+        "{values}/{errors}: {}",
+        names.into_iter().collect::<Vec<_>>().join(", ")
+    )
+}
+
+// Given all specs and generated rows, when inventoried, then report counts and replay paths match.
+#[test]
+fn documentation_spec_test_and_dataset_inventory() {
+    let report = include_str!("../docs/sverif/report.md");
+    let mut count = 0;
+    for entry in fs::read_dir("spec").unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "yaml") {
+            continue;
+        }
+        let spec = fs::read_to_string(&path).unwrap();
+        let field = |prefix| {
+            spec.lines()
+                .find_map(|line| line.strip_prefix(prefix))
+                .unwrap()
+        };
+        let fixture = field("fixture: ").split_whitespace().next().unwrap();
+        let file = std::path::Path::new("tests/fixtures").join(fixture);
+        let dataset = fs::read_to_string(&file).unwrap();
+        let narrow = fs::read_to_string(file.with_file_name(format!(
+            "{}_f32.tsv",
+            file.file_stem().unwrap().to_str().unwrap()
+        )))
+        .unwrap();
+        let test = field("    test: ");
+        assert!(
+            spec.lines()
+                .filter_map(|line| line.strip_prefix("    test: "))
+                .all(|p| p == test)
+        );
+        let test_source = fs::read_to_string(test).unwrap();
+        for name in field("functions: [").trim_end_matches(']').split(", ") {
+            for precision in ["f64", "f32"] {
+                let suffix = if test == "tests/contraction.rs" {
+                    format!("{}_{}", name.trim_start_matches("contraction_"), precision)
+                } else if test == "tests/orifice.rs" {
+                    format!("{}_{}", name.trim_start_matches("orifice_"), precision)
+                } else {
+                    precision.to_string()
+                };
+                assert!(
+                    test_source.contains(&format!("fn replay_{suffix}()")),
+                    "{test}: {name}"
+                );
+            }
+            let row = format!(
+                "| `{name}` | `{}` | `{test}` | `{fixture}` | {} | {} |",
+                path.file_name().unwrap().to_str().unwrap(),
+                dataset_inventory(&dataset, name),
+                dataset_inventory(&narrow, name)
+            );
+            assert!(report.contains(&row), "missing inventory: {row}");
+            count += 1;
+        }
+    }
+    assert_eq!(count, 38);
+}
+
+// Given Excel lint directives, when scanned, then only named rules with reasons pass.
+#[test]
+fn excel_lint_reason_scan_checks_real_input() {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
+    for (directive, valid) in [
+        ("const value = 1;\n", true),
+        (
+            "// eslint-disable-next-line no-console -- example needs output\n",
+            true,
+        ),
+        ("// eslint-disable-next-line no-console\n", false),
+        ("// eslint-disable\n", false),
+    ] {
+        let gate = include_str!("../tools/gate.sh");
+        let checker = gate
+            .split("xargs -0 awk '")
+            .nth(1)
+            .unwrap()
+            .split("\n'")
+            .next()
+            .unwrap();
+        let mut child = Command::new("awk")
+            .args([checker, "/dev/stdin"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(directive.as_bytes())
+            .unwrap();
+        assert_eq!(child.wait().unwrap().success(), valid, "{directive}");
     }
 }
 
