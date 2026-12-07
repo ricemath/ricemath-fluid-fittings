@@ -1,9 +1,10 @@
 """SVERIF fresh points: oracle values at inputs that are not in tests/fixtures/.
 
 Imports the oracle modules of tools/oracle/ (read only) and writes
-tests/sverif/generated/fresh_points.tsv. Every input is exact in float32, so one oracle
-value serves both types. With `--upstream-src PATH` the upstream package of PROVENANCE.md is
-imported from PATH (route X); without it the column x holds `-`. Never imports the crate.
+tests/sverif/generated/fresh_points.tsv. Rows tagged both have exact float32 inputs;
+f64 rows preserve smaller gaps. An installed fluids package supplies route X;
+`--upstream-src PATH` selects an approved package location. Missing fluids leaves
+explicit SKIPPED reasons in the header. Never imports the crate.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import math
+import platform
 import struct
 import sys
 import types
@@ -18,6 +20,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import mpmath
+import numpy as np
 
 if TYPE_CHECKING:
     import random
@@ -26,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ORACLE = ROOT / "tools" / "oracle"
 FIX = ROOT / "tests" / "fixtures"
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-EDGE = 2.0**-30
+EDGE = 2.0**-20
 
 
 def load(name: str, *, stub: bool = False) -> types.ModuleType:
@@ -72,7 +75,7 @@ def draws(r: random.Random) -> dict[str, list[tuple[float, ...]]]:
     out["k_from_pressure_drop"] = [
         (logu(r, 1, 1e5), logu(r, 1, 1500), s * logu(r, 0.1, 50)) for s in (1, -1, 1, 1)
     ]
-    out["expansion_sudden"] = [(b, 1.0) for b in [*betas, 1e-3]]
+    out["expansion_sudden"] = [(b, 1.0) for b in (*betas, 1e-3)]
     out["entrance_rounded"] = [(1.0, x) for x in (0.003, 0.037, 0.13, 0.6, 1.0 - EDGE, 1.0 + EDGE)]
     out["entrance_angled"] = [(a,) for a in (0.5, 7.3, 33.3, 71.0, 90.0 - 2.0**-20, 90.0)]
     out["entrance_beveled"] = [
@@ -80,7 +83,7 @@ def draws(r: random.Random) -> dict[str, list[tuple[float, ...]]]:
         for x, a in ((0.03, 5.0), (0.3, 27.0), (0.7, 66.0), (1.4, 89.0), (0.0, 45.0), (0.07, 90.0))
     ]
     out["entrance_distance"] = [(1.0, t) for t in (0.004, 0.015, 0.0499, 0.0501, 0.3, 2.0)]
-    out["contraction_sudden"] = [(1.0, b) for b in [*betas, 1e-3]]
+    out["contraction_sudden"] = [(1.0, b) for b in (*betas, 1e-3)]
     out["contraction_rounded"] = [
         (1.0, b, b * x)
         for b, x in ((0.3, 0.02), (0.6, 0.5), (0.8, 1.0 - EDGE), (0.9, 1.0), (one, 0.4))
@@ -188,18 +191,64 @@ def draws(r: random.Random) -> dict[str, list[tuple[float, ...]]]:
         (float(m), 0.2 + 0.1 * m, (0.2 + 0.1 * m) * b, 0.2 + 0.3 * m, rho, mu, 1.0)
         for m, (b, dp, rho, mu) in flows.items()
     ]
+    supplement(out)
+    return out
+
+
+def supplement(out: dict[str, list[tuple[float, ...]]]) -> None:
+    """Fill quotas with distinct, valid scalings, retaining both diffuser branches."""
+    for name, rows in out.items():
+        target = 24 if name in {"mass_flow", "differential_pressure"} else 9
+        if name == "orifice_coefficient":
+            rows.extend(
+                (1.0, b, re, float(t))
+                for t in (0, 1, 2)
+                for b, re in ((0.37, 3.7e4), (0.57, 7.7e5))
+            )
+        elif name == "diffuser_conical":
+            rows.extend([(0.45, 1.0, 8.0, 0.015), (0.65, 1.0, 130.0, 0.015)])
+        else:
+            original = rows.copy()
+            attempt = 0
+            while len(rows) < target:
+                a = list(original[attempt % len(original) if target == 24 else 0])
+                attempt += 1
+                i = 3 if name in {"mass_flow", "differential_pressure"} else 0
+                a[i] *= 1.0 + 0.0001 * attempt
+                if tuple(a) not in rows:
+                    rows.append(tuple(a))
+
+
+def edge_draws() -> dict[str, list[tuple[float, ...]]]:
+    """Keep f64-only near-unity gaps and the rounded radius endpoint pair."""
+    out: dict[str, list[tuple[float, ...]]] = {}
+    for e in (20, 30, 40, 45, 50):
+        b = 1.0 - 2.0**-e
+        for name, a in {
+            "expansion_sudden": (b, 1.0),
+            "contraction_sudden": (1.0, b),
+            "contraction_rounded": (1.0, b, 0.125),
+            "contraction_conical": (1.0, b, 30.0, 0.02),
+            "diffuser_conical": (b, 1.0, 10.0, 0.02),
+            "diffuser_curved": (b, 1.0, 0.5),
+            "diffuser_pipe_reducer": (b, 1.0, 0.3, 0.02, 0.02),
+            "orifice_pressure_loss": (1.0, b, 0.61, 1e4),
+            "orifice_loss_coefficient": (1.0, b, 0.61),
+        }.items():
+            out.setdefault(name, []).append(a)
+    out["contraction_rounded"].extend([(1.25, 0.625, 0.625 * (1 - 2.0**-30)), (1.25, 0.625, 0.625)])
     return out
 
 
 def fixture_keys() -> dict[str, set[tuple[float, ...]]]:
-    """Return the inputs of tests/fixtures/ per function, rounded to float32 (so to both types)."""
+    """Return the exact inputs of both fixture precisions per function."""
     keys: dict[str, set[tuple[float, ...]]] = {}
     for name in ("values.tsv", "values_f32.tsv"):
         for line in (FIX / name).read_text().splitlines():
             if line.startswith(("#", "function")):
                 continue
             f = line.split("\t")
-            args = tuple(f32(float(v)) for v in f[1:8] if v != "-")
+            args = tuple(float(v) for v in f[1:8] if v != "-")
             keys.setdefault(f[0], set()).add(args)
     return keys
 
@@ -233,19 +282,57 @@ def extras(name: str, a: tuple[float, ...], mods: dict[str, types.ModuleType]) -
     return None
 
 
+def upstream_value(
+    name: str,
+    a: tuple[float, ...],
+    o: float,
+    ff: types.ModuleType,
+    mods: dict[str, types.ModuleType],
+) -> str:
+    """Call public APIs only; keep raw values so Rust counts upstream rejections."""
+    g = mods["x"]
+    try:
+        if name in {"mass_flow", "differential_pressure"}:
+            value = g.x_flow(name, a, o)
+        elif name in g.XF:
+            value = g.XF[name](a)
+        else:
+            calls = {
+                "k_from_pressure_drop": lambda: g.fluids.core.K_from_dP(*a),
+                "contraction_beveled": lambda: ff.contraction_beveled(
+                    *a[:2], l=a[2], angle=a[3]
+                ),
+                "orifice_quarter_circle_coefficient": lambda: (
+                    g.fm.C_quarter_circle_orifice_ISO_15377_1998(*a)
+                ),
+                "orifice_coefficient_from_loss": lambda: g.fm.K_to_discharge_coefficient(*a),
+            }
+            value = calls[name]() if name in calls else getattr(ff, name)(*a)
+    except (ArithmeticError, ValueError, TypeError, AttributeError):
+        return "SKIPPED:public-call-unavailable-or-domain-error"
+    return repr(float(value))
+
+
+def upstream_modules(path: str | None) -> tuple[str, types.ModuleType | None]:
+    """Import the approved package if available, without reading source or docstrings."""
+    if path:
+        sys.path.insert(0, path)
+    try:
+        fl = importlib.import_module("fluids")
+        ff = importlib.import_module("fluids.fittings")
+    except ModuleNotFoundError:
+        print("SKIPPED X: fluids package unavailable")
+        return "none", None
+    return fl.__version__, ff
+
+
 def main() -> None:
     """Write tests/sverif/generated/fresh_points.tsv."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--date", default="2026-12-06")
     ap.add_argument("--upstream-src", default=None)
     opt = ap.parse_args()
-    upstream = "none"
-    ff = None
-    if opt.upstream_src:
-        sys.path.insert(0, opt.upstream_src)
-        fl = importlib.import_module("fluids")
-        ff = importlib.import_module("fluids.fittings")
-        upstream = fl.__version__
+    upstream, ff = upstream_modules(opt.upstream_src)
     mpmath.mp.dps = 60
     F = load("formulas")
     mods = {
@@ -253,13 +340,17 @@ def main() -> None:
         "dm": load("gen_diffuser_more", stub=True),
         "om": load("gen_orifice_more", stub=True),
     }
+    if ff is not None:
+        mods["x"] = load("gen_fixtures")
     known = fixture_keys()
     r = importlib.import_module("random").Random(20261206)
     lines = []
-    for name, cands in draws(r).items():
+    candidates = [(name, cands, "both") for name, cands in draws(r).items()]
+    candidates += [(name, cands, "f64") for name, cands in edge_draws().items()]
+    for name, cands, precision in candidates:
         kept = 0
         for cand in cands:
-            a = tuple(f32(v) for v in cand)
+            a = tuple(f32(v) for v in cand) if precision == "both" else cand
             if a in known.get(name, set()):
                 continue
             o = extras(name, a, mods)
@@ -267,22 +358,22 @@ def main() -> None:
                 if F.check(name, a) is not None:
                     continue
                 o = F.route_o(name, a)
-            x = "-"
-            if ff is not None and hasattr(ff, name):
-                x = repr(float(getattr(ff, name)(*a)))
+            x = "-" if ff is None else upstream_value(name, a, float(o), ff, mods)
             cols = [repr(v) for v in a] + ["-"] * (7 - len(a))
-            lines.append(
-                "\t".join([name, *cols, mpmath.nstr(o, 17, min_fixed=-30, max_fixed=30), x])
-            )
+            fields = [name, *cols, mpmath.nstr(o, 17, min_fixed=-30, max_fixed=30), x]
+            if precision == "f64":
+                fields.append(precision)
+            lines.append("\t".join(fields))
             kept += 1
-        if kept < 3:
+        if precision == "both" and kept < 6:
             sys.exit(f"{name}: only {kept} fresh points")
     head = (
-        f"# generator: tools/sverif/fresh_points.py {opt.date} "
+        f"# generator: tools/sverif/fresh_points.py v2 {opt.date} "
+        f"Python {platform.python_version()} numpy {np.__version__} "
         f"mpmath {mpmath.__version__} upstream {upstream}\n"
-        "# inputs are exact in float32 and float64; o has 17 significant digits; "
-        "x is the upstream value or -\n"
-        "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\to\tx\n"
+        "# absent precision: exact float32 inputs; f64: exact float64 inputs; o: 17 digits; "
+        "x: raw public upstream value, - means SKIPPED: fluids unavailable; reject at 1e-9\n"
+        "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\to\tx\tprecision\n"
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(head + "\n".join(lines) + "\n", encoding="utf-8")
