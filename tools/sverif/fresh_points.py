@@ -2,8 +2,9 @@
 
 Imports the oracle modules of tools/oracle/ (read only) and writes
 tests/sverif/generated/fresh_points.tsv. Rows tagged both have exact float32 inputs;
-f64 rows preserve smaller gaps. With `--upstream-src PATH` the upstream package is
-imported from PATH (route X); without it the column x holds `-`. Never imports the crate.
+f64 rows preserve smaller gaps. An installed fluids package supplies route X;
+`--upstream-src PATH` selects an approved package location. Missing fluids leaves
+explicit SKIPPED reasons in the header. Never imports the crate.
 """
 
 from __future__ import annotations
