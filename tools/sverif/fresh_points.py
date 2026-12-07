@@ -197,14 +197,14 @@ def draws(r: random.Random) -> dict[str, list[tuple[float, ...]]]:
             rows.extend([(0.45, 1.0, 8.0, 0.015), (0.65, 1.0, 130.0, 0.015)])
         else:
             original = list(rows)
+            attempt = 0
             while len(rows) < target:
-                a = list(original[(len(rows) - len(original)) % len(original)])
+                a = list(original[attempt % len(original)])
+                attempt += 1
                 i = 3 if name in {"mass_flow", "differential_pressure"} else 0
-                a[i] *= 1.03125
+                a[i] *= 1.0 + 0.03125 * attempt
                 if tuple(a) not in rows:
                     rows.append(tuple(a))
-                else:
-                    original = list(rows)
     return out
 
 
