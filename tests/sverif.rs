@@ -1141,5 +1141,4 @@ for _, name, raw, code, field, reason, want, bound in lines[1:]:
 result = run_go(source + '}\n')
 assert result.returncode == 0, result.stdout + result.stderr
 print('SVERIF Go', precision, 'bits, tolerances, errors; six explicit F4 compile failures')
-
 "#;
