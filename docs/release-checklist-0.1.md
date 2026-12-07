@@ -96,19 +96,20 @@ then the tests that read the fixtures cannot run from the package.
 
 Gate step `crates.io package: file list and size` (`tools/gate.sh`) prints:
 
-    crates.io package: 102 files, archive 289539 bytes
+    crates.io package: 58 files, archive 174850 bytes
 
-Extra paths in the `include` list of `Cargo.toml` (tuple `EXTRA` of the gate step), and the test that reads each:
+Extra paths in the `include` list of `Cargo.toml` (tuple `EXTRA` of the gate step): none. The data
+files that the tests of the crate's functions read are under `tests/` (`tests/data/`, `tests/fixtures/`).
 
-- `PLAN.md`, `docs/c-api.md`, `docs/excel.md`, `docs/excel-xll.md`, `docs/go.md`, `docs/matlab.md`,
-  `docs/perl.md`, `docs/python.md`, `docs/wasm.md`, `docs/guide/*.md`: `tests/doc_examples.rs`
-  (`readme_and_guide_links_resolve`, `guide_index_covers_readme_tasks`).
-- `docs/metadata.toml`: `tests/doc_examples.rs` (`package_and_repository_metadata_limits`).
-- `docs/validation-report.json`: `examples/validation_report.rs` (`include_str!`).
-- `docs/sverif/dod.md`, `docs/sverif/report.md`, `docs/sverif/followups.md`, `spec/*.yaml`,
-  `go/cgo/fluidfittingscgo.go`, `tools/gate.sh`: `tests/sverif.rs`.
-- `tools/lint/check_lints.py`: `tests/lint_standard.rs`.
-- `tools/lint/check_fn_docs.py`: `tests/fn_docs.rs`.
+Files left out of the package by `!` entries at the end of `include` (they check the repository, not
+the crate's functions, and do not pass in a copy of the packed folder):
+
+- `tests/doc_examples.rs`: reads `PLAN.md`, `docs/` and the unpacked `Cargo.toml` lists, which
+  `cargo package` rewrites.
+- `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py` over `spec/` and `src/`.
+- `tests/lint_standard.rs`: runs `tools/lint/check_lints.py` over the whole repository.
+- `tests/sverif.rs`: reads `docs/sverif/`, `spec/`, `go/`, `tools/` and builds the C library.
+- `examples/validation_report.rs`: compares with `docs/validation-report.json` (`include_str!`).
 
 Owner steps for trusted publishing, after the first publish by hand:
 
@@ -121,18 +122,6 @@ Proof (run once, 2026-12-07; the packed folder was copied to a temporary folder 
 repository, which was then removed):
 
 - `cargo package --allow-dirty --offline`, last line:
-  `    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.97s`
-- `cargo test --offline` in the copy, last line:
-  `error: test failed, to rerun pass `--test doc_examples``
-
-Not passed. With `--no-fail-fast`, three tests fail in the copy, and a file in the `include` list
-cannot correct any of them:
-
-- `doc_examples::package_and_repository_metadata_limits`: `cargo package` writes the lists of
-  `Cargo.toml` on several lines, and the test reads only one line.
-- `lint_standard::given_repository_when_standard_and_mutation_checks_run_then_both_pass`: the
-  checker and its self-test scan the whole repository.
-- `sverif::d5_d6_binding_evidence_is_reproducible`: it needs `tools/*.py`, `python/` and the
-  C library, which the package leaves out.
-
-The owner decides the correction (question filed to the owner).
+  `    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.22s`
+- `cargo test --offline` in the copy (exit 0, 22 test results, 0 failed), last line:
+  `all doctests ran in 0.58s; merged doctests compilation took 0.53s`
