@@ -1,0 +1,1 @@
+Plan: add six root re-exports in src/lib.rs, add 6 dispatcher entries and 12 Go wrappers in go/cgo (C ABI already exists in capi), add cgo tests, un-ignore f4 test, update report.md D1.9/D5.11/D5.12 and F4.
