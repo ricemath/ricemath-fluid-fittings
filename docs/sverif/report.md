@@ -125,7 +125,7 @@ The final focused SVERIF suite passes 39 tests with five finding-linked ignores 
 
 ## Binding verification R2-5
 
-`d5_runtime_binding_matrix` is enabled by `SVERIF_BINDINGS=1` after the gate builds the release C and wasm artifacts. The Rust test sends an independent 38-name/argument inventory and core outcomes to Node and Python, then compiles a Go driver. It runs 725 rows per precision, including every floating argument replaced independently by NaN, both infinities, zero and -1, plus reachable NoValue and NoConvergence cases. Constant functions have no distinct inputs: three repeated evaluations substitute for three fresh points. The 174 independent oracle rows remain unchanged; mpmath is unavailable in this session. No existing ignored test was enabled.
+`d5_runtime_binding_matrix` is enabled by `SVERIF_BINDINGS=1` after the gate builds the release C and wasm artifacts. The Rust test sends an independent 38-name/argument inventory and core outcomes to Node and Python, then compiles a Go driver. It runs 1160 rows per precision, including every floating argument replaced independently by NaN, both infinities, zero, -1, 2, 90, 180 and 181, plus reachable NoValue and NoConvergence cases. Constant functions have no distinct inputs: three repeated evaluations substitute for three fresh points. The 174 independent oracle rows remain unchanged; mpmath is unavailable in this session. No existing ignored test was enabled.
 
 | Id | Result | Reproducible evidence / limitation |
 |---|---|---|
@@ -164,6 +164,6 @@ Document inventory counts calculation base names (snake_case, Go PascalCase or w
 | docs/excel.md | 38 |  |
 | docs/excel-xll.md | 38 |  |
 
-Binding focused run: both precisions passed, 725 rows each, 3.77 seconds with warm Go cache. Gate rerun pending below.
+Binding focused run: both precisions passed, 1160 rows each, 3.77 seconds with warm Go cache. Gate rerun pending below.
 
 SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a
