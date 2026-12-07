@@ -745,8 +745,7 @@ fn d4_18_orifice_taps_differ_only_by_tap_term() {
 #[test]
 #[ignore = "F3: D4.8 says entrance_distance rises, but its documented formula falls"]
 fn f3_d4_8_distance_rises() {
-    assert!(entrance_distance(1.0_f64, 0.01).unwrap()
-        < entrance_distance(1.0_f64, 0.05).unwrap());
+    assert!(entrance_distance(1.0_f64, 0.01).unwrap() < entrance_distance(1.0_f64, 0.05).unwrap());
 }
 
 #[test]
@@ -759,4 +758,46 @@ fn f3_d4_9_rounded_endpoint_is_zero() {
 #[ignore = "F3: D4.10 says equal-diameter beveled contraction gives zero"]
 fn f3_d4_10_beveled_equal_diameters_are_zero() {
     assert_eq!(contraction_beveled(1.0_f64, 1.0, 0.1, 30.0), Ok(0.0));
+}
+
+#[test]
+#[ignore = "F4: D1.9 six public functions are absent from root re-exports"]
+fn f4_d1_9_all_functions_are_reexported() {
+    let source = include_str!("../src/lib.rs");
+    let exports = source
+        .split("pub use ")
+        .skip(1)
+        .map(|part| part.split(';').next().unwrap())
+        .collect::<Vec<_>>()
+        .join(" ");
+    for name in [
+        "contraction_beveled",
+        "diffuser_curved",
+        "diffuser_pipe_reducer",
+        "entrance_beveled_orifice",
+        "orifice_quarter_circle_coefficient",
+        "orifice_coefficient_from_loss",
+    ] {
+        assert!(exports.contains(name), "missing root export {name}");
+    }
+}
+
+#[test]
+fn d3_17_all_error_variants_are_reachable() {
+    assert!(matches!(
+        pressure_drop(f64::NAN, 1.0, 1.0),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        pressure_drop(f64::MAX, f64::MAX, f64::MAX),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(first_rows().iter().any(|p| {
+        p.function == "mass_flow"
+            && [1e-300, 1e300].iter().any(|&mu| {
+                let mut args = p.args.clone();
+                args[5] = mu;
+                matches!(call(&p.function, &args), Err(Error::NoConvergence { .. }))
+            })
+    }));
 }
