@@ -95,15 +95,8 @@ fn check_bend_angle<T: Float>(angle: T) -> Result<(), Error> {
 /// - [`bend_miter`]: miter bend correlation.
 /// - [`pressure_drop`](crate::pressure_drop): convert pipe-based K to Pa.
 ///
-/// # Precision
-///
-/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Coefficients use `T::from_f64`; transcendental operations use the type's `libm` functions.
-///
-/// # Sources
-///
-/// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
-/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none. See `spec/bend.yaml` for validation routes and the checked domain versus recalled validity ranges.
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/bend.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn bend_rounded<T: Float>(d: T, rc: T, angle: T, fd: T) -> Result<T, Error> {
     check_positive("d", d)?;
     check_positive("rc", rc)?;
@@ -160,15 +153,8 @@ pub fn bend_rounded<T: Float>(d: T, rc: T, angle: T, fd: T) -> Result<T, Error> 
 /// - [`bend_rounded`]: smooth bend with radius and friction.
 /// - [`pressure_drop`](crate::pressure_drop): convert pipe-based K to Pa.
 ///
-/// # Precision
-///
-/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Coefficients use `T::from_f64`; transcendental operations use the type's `libm` functions.
-///
-/// # Sources
-///
-/// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
-/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none. See `spec/bend.yaml` for validation routes and the checked domain versus recalled validity ranges.
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/bend.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn bend_miter<T: Float>(angle: T) -> Result<T, Error> {
     check_bend_angle(angle)?;
     let s = (angle * T::PI / T::from_f64(360.0)).sin();

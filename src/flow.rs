@@ -102,15 +102,8 @@ use crate::orifice::orifice_coefficient;
 /// - [`orifice_expansibility`](crate::orifice_expansibility): gas correction for an orifice.
 /// - [`nozzle_expansibility`](crate::nozzle_expansibility): gas correction for a nozzle.
 ///
-/// # Precision
-///
-/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Coefficients use `T::from_f64`; transcendental operations use the type's `libm` functions.
-///
-/// # Sources
-///
-/// - ISO 5167-1:2003, Part 1: General principles and requirements; standard not read; locator: missing; read: none.
-/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none. See `spec/flow.yaml` for validation routes and the checked domain versus recalled validity ranges.
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: ISO 5167-1:2003, Part 1: General principles and requirements; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/flow.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn mass_flow<T: Float>(
     meter: Meter,
     d: T,
@@ -181,15 +174,8 @@ pub fn mass_flow<T: Float>(
 /// - [`orifice_pressure_loss`](crate::orifice_pressure_loss): permanent loss for an orifice.
 /// - [`nozzle_expansibility`](crate::nozzle_expansibility): gas correction for a nozzle.
 ///
-/// # Precision
-///
-/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Coefficients use `T::from_f64`; transcendental operations use the type's `libm` functions.
-///
-/// # Sources
-///
-/// - ISO 5167-1:2003, Part 1: General principles and requirements; standard not read; locator: missing; read: none.
-/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none. See `spec/flow.yaml` for validation routes and the checked domain versus recalled validity ranges.
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: ISO 5167-1:2003, Part 1: General principles and requirements; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/flow.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn differential_pressure<T: Float>(
     meter: Meter,
     d: T,

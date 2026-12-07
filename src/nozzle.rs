@@ -89,15 +89,8 @@ use crate::float::Float;
 /// - [`nozzle_expansibility`]: the gas correction of a nozzle.
 /// - [`mass_flow`](crate::mass_flow): the flow from a differential pressure.
 ///
-/// # Precision
-///
-/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Coefficients use `T::from_f64`; transcendental operations use the type's `libm` functions.
-///
-/// # Sources
-///
-/// - ISO 5167-3:2003, Part 3: Nozzles and Venturi nozzles; standard not read; locator: missing; read: none.
-/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none. See `spec/nozzle.yaml` for validation routes and the checked domain versus recalled validity ranges.
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: ISO 5167-3:2003, Part 3: Nozzles and Venturi nozzles; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/nozzle.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn isa_1932_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T, Error> {
     let beta = strict_throat(d, d_o)?.beta;
     check_positive("re_d", re_d)?;
@@ -147,15 +140,8 @@ pub fn isa_1932_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T,
 /// - [`nozzle_expansibility`]: the gas correction of a nozzle.
 /// - [`mass_flow`](crate::mass_flow): the flow from a differential pressure.
 ///
-/// # Precision
-///
-/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Coefficients use `T::from_f64`; transcendental operations use the type's `libm` functions.
-///
-/// # Sources
-///
-/// - ISO 5167-3:2003, Part 3: Nozzles and Venturi nozzles; standard not read; locator: missing; read: none.
-/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none. See `spec/nozzle.yaml` for validation routes and the checked domain versus recalled validity ranges.
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: ISO 5167-3:2003, Part 3: Nozzles and Venturi nozzles; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/nozzle.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn long_radius_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T, Error> {
     let beta = strict_throat(d, d_o)?.beta;
     check_positive("re_d", re_d)?;
@@ -201,15 +187,8 @@ pub fn long_radius_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result
 /// - [`nozzle_expansibility`]: the gas correction of a nozzle.
 /// - [`mass_flow`](crate::mass_flow): the flow from a differential pressure.
 ///
-/// # Precision
-///
-/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Coefficients use `T::from_f64`; transcendental operations use the type's `libm` functions.
-///
-/// # Sources
-///
-/// - ISO 5167-3:2003, Part 3: Nozzles and Venturi nozzles; standard not read; locator: missing; read: none.
-/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none. See `spec/nozzle.yaml` for validation routes and the checked domain versus recalled validity ranges.
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: ISO 5167-3:2003, Part 3: Nozzles and Venturi nozzles; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/nozzle.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn venturi_nozzle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
     let beta = strict_throat(d, d_o)?.beta;
     value(T::from_f64(0.9858) - T::from_f64(0.196) * beta.powf(T::from_f64(4.5)))
@@ -267,15 +246,8 @@ pub fn venturi_nozzle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
 /// - [`isa_1932_nozzle_coefficient`]: a discharge coefficient to use with it.
 /// - [`mass_flow`](crate::mass_flow): takes this factor as `epsilon`.
 ///
-/// # Precision
-///
-/// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Coefficients use `T::from_f64`; transcendental operations use the type's `libm` functions.
-///
-/// # Sources
-///
-/// - ISO 5167-3:2003, Part 3: Nozzles and Venturi nozzles; standard not read; locator: missing; read: none.
-/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none. See `spec/nozzle.yaml` for validation routes and the checked domain versus recalled validity ranges.
+/// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
+/// Sources: ISO 5167-3:2003, Part 3: Nozzles and Venturi nozzles; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/nozzle.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn nozzle_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> Result<T, Error> {
     let throat = strict_throat(d, d_o)?;
     check_positive("p1", p1)?;
