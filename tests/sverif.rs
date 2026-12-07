@@ -987,7 +987,7 @@ fn d5_d6_binding_evidence_is_reproducible() {
 }
 
 const PYTHON_BINDINGS: &str = r#"
-import ast, ctypes as c, importlib, os, pathlib, re, struct, subprocess, sys, unittest
+import ast, ctypes as c, importlib, os, pathlib, re, struct, subprocess, sys, tempfile, unittest
 checks = unittest.TestCase()
 sys.path.insert(0, str(pathlib.Path("tools").resolve()))
 import check_fixtures, check_specs, gen_capi
@@ -1017,8 +1017,7 @@ for suffix in ('', '_f32'):
     assert set(api) <= covered
 gate = read('tools/gate.sh').split('step "Excel: eslint (typescript-eslint strict) and prettier --check"')[1].split('require_tool eslint')[0]
 assert subprocess.run(['bash', '-euo', 'pipefail', '-c', gate]).returncode == 0
-probe = pathlib.Path('target/sverif-gate')
-probe.mkdir(exist_ok=True)
+probe = pathlib.Path(tempfile.mkdtemp(prefix='sverif-gate-', dir='target'))
 for comment, success in [('// eslint-disable-next-line no-console -- diagnostic', True), ('// eslint-disable', False)]:
     (probe / 'lint probe.ts').write_text(comment + '\n')
     result = subprocess.run(['bash', '-euo', 'pipefail', '-c', gate.replace('excel/', str(probe)+'/')], capture_output=True)
