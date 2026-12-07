@@ -5,3 +5,4 @@ Plan: read capi/src/lib.rs call() and copy_text(), write capi/tests/mutants_19_c
 - wrote capi/tests/mutants_19_call.rs; running it
 - tests pass, clippy clean; running focused no_std mutant on line 64
 - wrote docs/mutants/capi-19-call.md; waiting for full sweep, then gate
+- 2026-12-07T13:51:21Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: capi/tests/mutants_19_call.rs, docs/mutants/capi-19-call.md, docs/worker-notes/demand-300b7fae35264eafb787fa27f08d2adb.md.
