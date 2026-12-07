@@ -2,9 +2,13 @@
 
 ## Status
 
-The package `python/pyrmfluidfittings` is the source of the PyPI package `pyrmfluidfittings`: platform wheels
-with the C library of `capi/` inside. `.github/workflows/wheels.yml` builds the wheels; it does not upload them.
-It needs Python 3.10 or later and the standard library only.
+The package `python/pyrmfluidfittings` is the source of the PyPI package `pyrmfluidfittings`. maturin builds
+it (`python/pyproject.toml`: `bindings = "pyo3"`, `module-name = "pyrmfluidfittings._native_pyo3"`, abi3 for
+CPython 3.11 and later). The wheel holds the pyo3 module of `python/pyo3` and the ctypes layer
+(`_native.py`, `_functions.py`, `_errors.py`). When installed, the wheel uses the compiled module
+`pyrmfluidfittings._native_pyo3`; the import falls back to the ctypes layer only when that module is absent.
+`.github/workflows/wheels.yml` builds the wheels with maturin-action on Linux, macOS and Windows; it does not
+upload them. The wheel needs Python 3.11 or later; the ctypes layer from a checkout runs on 3.10.
 
 ## Install
 
@@ -16,14 +20,28 @@ pip install pyrmfluidfittings
 import pyrmfluidfittings
 ```
 
-The loader tries, in this order: the path in `RICEMATH_FLUID_FITTINGS_LIB`, the library in `_lib/` of the
-installed wheel, and `target/release/` of a repository checkout. To build the wheel from a checkout:
-`python3 -m pip wheel --no-deps -w target/wheels ./python` (it runs `cargo build --release`).
+To build the wheel from a checkout: `cd python && maturin build --release --locked --out ../target/wheels`.
+The gate (`tools/gate.sh`) builds it, installs it in a fresh virtual environment, checks that
+`pyrmfluidfittings._native_pyo3` is the compiled module in use and replays every fixture line through it
+with equal bits (f64 and f32).
+
+Without the compiled module, the ctypes loader tries, in this order: the path in `RICEMATH_FLUID_FITTINGS_LIB`,
+the library in `_lib/` of the package, and `target/release/` of a repository checkout.
+
+## Call overhead: ctypes vs pyo3
+
+Both layers return the same bits; they differ only in the cost of one call. Measured with `timeit` on
+`expansion_sudden(0.5, 1.0)`, x86_64 Linux, CPython 3.14, release builds:
+
+- pyo3 module: OVERHEAD_PYO3 per call.
+- ctypes layer: OVERHEAD_CTYPES per call.
+
+The ctypes layer converts each argument and checks the status in Python; the pyo3 module does it in Rust.
 
 ## Why ctypes
 
-The package calls the C library of `capi/` through `ctypes`. It adds no compiled Python extension and no
-dependency, and every result has the bits of the Rust core (see [docs/c-api.md](c-api.md)).
+The ctypes layer calls the C library of `capi/`. It needs no compiler, and every result has the bits of the
+Rust core (see [docs/c-api.md](c-api.md)). It is the fallback when the compiled module is absent.
 
 ## Setup
 

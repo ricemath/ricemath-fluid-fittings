@@ -311,7 +311,6 @@ wheels=(target/wheels/pyrmfluidfittings-0.1.0-cp311-abi3-*.whl)
 [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmfluidfittings-0.1.0-cp311-abi3-*.whl"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${wheels[0]}"
-(cd target && env -u RICEMATH_FLUID_FITTINGS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYRMFLUIDFITTINGS_LAYER=pyo3 RICEMATH_FLUID_FITTINGS_RESULTS="$PWD/python/fixture_results.tsv" wheel-venv/bin/python -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py)
 PYRM_WHEEL="$PWD/${wheels[0]}" PYRM_WHEEL_PYTHON="$PWD/target/wheel-venv/bin/python" cargo test --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --test pyo3_wheel -- --ignored
 
 step "Perl: perl -c and podchecker (perl/)"
