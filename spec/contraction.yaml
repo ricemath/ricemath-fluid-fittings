@@ -11,7 +11,7 @@ signatures: |
 summary: "loss coefficients of sudden, rounded and conical contractions from d1 to d2 <= d1, referred to the velocity in d2"
 fixture: values.tsv contraction_sudden
 formula: "Rennels: lam = 1 + 0.622 (1 - 0.215 b^2 - 0.785 b^5) (times (1 - 0.30 sqrt(r) - 0.70 r)^4 rounded, (angle/180)^0.8 conical), K = 0.0696 (1 - b^5) lam^2 + (lam - 1)^2 with the factors of the module doc of src/contraction.rs; stable forms 1 - b^n = (1 - b)(1 + ... + b^(n-1))"
-range_note: "d2 <= d1 (else InvalidInput d2); 0 <= rc/d2 <= 1; 0 < angle <= 180; fd >= 0 (the caller gives the Darcy friction factor); the stated ranges of the correlations are missing (book not read)"
+range_note: "d2 <= d1 (else InvalidInput d2); 0 <= rc/d2 <= 1; at rc/d2 = 1 the unchanged rounded formula is K = 0.0696 * 0.431 * (1 - beta) * (1 - beta^5), not generally zero; 0 < angle <= 180; fd >= 0 (the caller gives the Darcy friction factor); the stated ranges of the correlations are missing (book not read)"
 citations:
   - source: "Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read"
     locator: "missing"
@@ -27,6 +27,6 @@ validation:
     what: "fluids 1.3.1 in float64, the x column, where it agrees with the oracle within 1e-9; check as in the fixture header"
     test: tests/contraction.rs
   - route: P
-    what: "b near 1 gives K near 0 (rows with 1 - b = 2^-20, 2^-40); a tiny b gives the sharp entrance 0.570; the mono column"
+    what: "b near 1 gives K near 0 (rows with 1 - b = 2^-20, 2^-40); a tiny b gives the sharp entrance 0.570; the mono column; tests/sverif.rs independently checks the rounded r = 1 endpoint using exact rational arithmetic"
     test: tests/contraction.rs
 types: [f32, f64]
