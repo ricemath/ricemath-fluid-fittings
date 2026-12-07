@@ -1,0 +1,6 @@
+FFIT-SVERIF-FIX-R2-3: root re-exports and cgo wrappers for six extras
+
+Close F4: re-export six functions at the crate root, add f64/F32 cgo
+wrappers, enable f4_d1_9, add TestExtraWrappers, update report.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
