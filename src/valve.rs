@@ -66,8 +66,8 @@ fn kv_area<T: Float>() -> T {
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
@@ -111,8 +111,8 @@ pub fn cv_to_kv<T: Float>(cv: T) -> Result<T, Error> {
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
@@ -159,8 +159,8 @@ pub fn kv_to_cv<T: Float>(kv: T) -> Result<T, Error> {
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
@@ -208,8 +208,8 @@ pub fn k_to_kv<T: Float>(k: T, d: T) -> Result<T, Error> {
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
@@ -255,8 +255,8 @@ pub fn kv_to_k<T: Float>(kv: T, d: T) -> Result<T, Error> {
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
@@ -301,8 +301,8 @@ pub fn k_to_cv<T: Float>(k: T, d: T) -> Result<T, Error> {
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///

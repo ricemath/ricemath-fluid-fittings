@@ -85,8 +85,8 @@ use crate::float::Float;
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
@@ -148,8 +148,8 @@ pub fn entrance_sharp<T: Float>() -> T {
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
@@ -215,8 +215,8 @@ pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error> {
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
@@ -289,8 +289,8 @@ pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error> {
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
@@ -350,8 +350,8 @@ pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
@@ -420,8 +420,8 @@ pub fn entrance_beveled_orifice<T: Float>(d: T, d_o: T, l: T, angle: T) -> Resul
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
@@ -477,8 +477,8 @@ pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error> {
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///

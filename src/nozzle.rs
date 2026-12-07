@@ -92,8 +92,8 @@ use crate::float::Float;
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
@@ -153,8 +153,8 @@ pub fn isa_1932_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T,
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
@@ -210,8 +210,8 @@ pub fn long_radius_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
@@ -279,8 +279,8 @@ pub fn venturi_nozzle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///

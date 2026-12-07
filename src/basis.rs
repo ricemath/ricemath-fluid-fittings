@@ -44,8 +44,8 @@ use crate::float::Float;
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
@@ -97,8 +97,8 @@ pub fn change_k_basis<T: Float>(k1: T, d1: T, d2: T) -> Result<T, Error> {
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
@@ -149,8 +149,8 @@ pub fn pressure_drop<T: Float>(k: T, rho: T, v: T) -> Result<T, Error> {
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
