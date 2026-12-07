@@ -1374,8 +1374,8 @@ fn binding_points<T: Float>() -> Vec<Fresh> {
 }
 
 fn missing_cgo_compile(precision: &str, missing: &std::collections::BTreeSet<String>) {
-    check_cgo_findings(missing);
     use core::fmt::Write as _;
+    check_cgo_findings(missing);
     let suffix = if precision == "f64" { "" } else { "F32" };
     let mut source = String::from(
         "package main\nimport c \"github.com/ricemath/ricemath-fluid-fittings-rust/go/cgo\"\nfunc main(){\n",
