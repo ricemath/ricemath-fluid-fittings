@@ -196,7 +196,7 @@ function cratePackage({ list, exit = 0 }) {
   writeFileSync(listFile, list.join("\n"));
   stub(bin, "cargo", `cat '${listFile}'\nexit ${exit}`);
   return spawnSync("/bin/bash", [gate, "--check-crate-package", resolve(".")], {
-    env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    env: { ...process.env, HOME: bin, PATH: `${bin}:${process.env.PATH}` },
     encoding: "utf8",
   });
 }
