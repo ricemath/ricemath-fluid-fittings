@@ -242,7 +242,7 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   [ -x target/wheel-venv/bin/python ] || python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index --force-reinstall "${wheels[0]}"
   (cd target && env -u RICEMATH_FLUID_FITTINGS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FITTINGS_RESULTS="$PWD/python/fixture_results.tsv" wheel-venv/bin/python -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py)
-  target/wheel-venv/bin/python -I -c 'import pyrmfluidfittings, pathlib; assert "_lib" in str(pathlib.Path(pyrmfluidfittings._native.__file__).parent / "_lib"); assert "wheel-venv" in pyrmfluidfittings.__file__, pyrmfluidfittings.__file__'
+  (cd target && env -u RICEMATH_FLUID_FITTINGS_LIB -u PYTHONPATH wheel-venv/bin/python -I -c 'import pathlib, pyrmfluidfittings as ff; p = pathlib.Path(ff.__file__).parent; assert "wheel-venv" in str(p) and any((p / "_lib").iterdir()), p')
 else
   echo "SKIPPED: setuptools or wheel is not installed"
 fi
