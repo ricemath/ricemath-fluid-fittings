@@ -1410,3 +1410,37 @@ fn missing_cgo_compile(precision: &str, missing: &std::collections::BTreeSet<Str
     }
     eprintln!("SVERIF F4 {precision}: six absent cgo wrappers each fail compilation as recorded");
 }
+
+#[test]
+fn d5_gate_excel_lint_reads_each_filename_and_rejects_bad_suppressions() {
+    let gate = fs::read_to_string("tools/gate.sh").unwrap();
+    let block = gate
+        .split("step \"Excel: eslint (typescript-eslint strict) and prettier --check\"")
+        .nth(1)
+        .unwrap()
+        .split("require_tool eslint")
+        .next()
+        .unwrap();
+    let directory = "target/sverif-gate";
+    fs::create_dir_all(directory).unwrap();
+    let script = block.replace("find excel -type", &format!("find {directory} -type"));
+    for (comment, success) in [
+        (
+            "// eslint-disable-next-line no-console -- checked diagnostic\n",
+            true,
+        ),
+        ("// eslint-disable\n", false),
+    ] {
+        fs::write(format!("{directory}/lint probe.ts"), comment).unwrap();
+        let result = std::process::Command::new("bash")
+            .args(["-euo", "pipefail", "-c", &script])
+            .output()
+            .unwrap();
+        assert_eq!(
+            result.status.success(),
+            success,
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+    }
+}
