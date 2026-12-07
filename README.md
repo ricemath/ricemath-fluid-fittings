@@ -47,7 +47,7 @@ its body returns `Result<(), Error>` so `?` propagates input errors.
 
 ## Function index
 
-All 32 functions re-exported by [the crate root](src/lib.rs) are listed below.
+All 38 functions re-exported by [the crate root](src/lib.rs) are listed below.
 `K`, discharge coefficients, expansibility, Reynolds number and Darcy friction factors are dimensionless.
 Fitting lengths can use any one consistent unit; metres work for all functions.
 Valve conversions and ISO 5167 meter equations require diameters in metres.
@@ -87,6 +87,12 @@ Kv and Cv use water at 1000 kg/m³. Each K uses the velocity basis named in its 
 | `k_to_kv` | Kv (m³/h at 1 bar) | K (dimensionless), pipe diameter (m) | Exact definitions; water density 1000 kg/m³. |
 | `kv_to_cv` | Cv (US gal/min at 1 psi) | Kv (m³/h at 1 bar) | Exact water-flow unit definitions. |
 | `kv_to_k` | K (dimensionless) | Kv (m³/h at 1 bar), pipe diameter (m) | Pipe velocity basis; exact definitions. |
+| `contraction_beveled` | K (dimensionless) | Inlet d1, outlet d2, bevel length (m), bevel angle (degrees) | Rennels and Hudson; outlet velocity basis. |
+| `diffuser_curved` | K (dimensionless) | Inlet d1, outlet d2, length (m) | Curved-wall expansion; inlet velocity basis. |
+| `diffuser_pipe_reducer` | K (dimensionless) | Inlet d1, outlet d2, length (m), Darcy factors fd1, fd2 (dimensionless) | Pipe reducer expansion; inlet velocity basis. |
+| `entrance_beveled_orifice` | K (dimensionless) | Pipe diameter, orifice diameter, bevel length (m), bevel angle (degrees) | Beveled entrance to an orifice; pipe velocity basis. |
+| `orifice_quarter_circle_coefficient` | Discharge coefficient (dimensionless) | Pipe/bore diameters (m) | Quarter-circle orifice. |
+| `orifice_coefficient_from_loss` | Discharge coefficient (dimensionless) | Pipe/bore diameters (m), K (dimensionless) | Inverse of the permanent loss coefficient. |
 
 ## Errors and input rules
 
