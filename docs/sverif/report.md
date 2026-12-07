@@ -247,6 +247,7 @@ bit conversion, subsuming the removed serial-only repeat test. All quota, near-u
 and oracle checks remain. Route X is explicitly
 SKIPPED without fluids; actual iteration counts remain unobservable through the public API.
 
-SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a
 
 Merge validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes **53 tests with two F3 ignores**, 0.71 seconds. Both documentation audit and core numerical verification test groups are retained. `cargo fmt --all --check`, `bash -n tools/gate.sh` and `git diff --check` pass. The retained Excel shell-glob scan avoids external filename-listing truncation and keeps the named-rule/reason check.
+
+SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a
