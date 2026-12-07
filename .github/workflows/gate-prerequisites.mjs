@@ -187,3 +187,65 @@ for (const [name, before, after] of [
 test("release step rejects malformed JSON", () => {
   assert.equal(releaseFiles({ zenodo: "{" }).status, 1);
 });
+
+// Given a stub cargo that prints a file list, when the crates.io package step runs, then it
+// accepts only allowed paths with the required files.
+function cratePackage({ list, exit = 0 }) {
+  const bin = mkdtempSync(join(tmpdir(), "gate-crate-bin-"));
+  const listFile = join(bin, "list.txt");
+  writeFileSync(listFile, list.join("\n"));
+  stub(bin, "cargo", `cat '${listFile}'\nexit ${exit}`);
+  return spawnSync("/bin/bash", [gate, "--check-crate-package", resolve(".")], {
+    env: { ...process.env, HOME: bin, PATH: `${bin}:${process.env.PATH}` },
+    encoding: "utf8",
+  });
+}
+const realList = spawnSync("cargo", ["package", "--list", "--allow-dirty", "--offline"], { encoding: "utf8" });
+const repoList = (realList.stdout ?? "").split("\n").filter(Boolean);
+
+test("crates.io package step passes with the list of this repository", () => {
+  assert.equal(realList.status, 0, realList.stderr);
+  const result = cratePackage({ list: repoList });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+});
+test("crates.io package step names an extra path", () => {
+  const result = cratePackage({ list: [...repoList, "tools/check_specs.py"] });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /path is not allowed: tools\/check_specs\.py/);
+});
+test("crates.io package step rejects a list without LICENSE-MIT", () => {
+  const result = cratePackage({ list: repoList.filter((p) => p !== "LICENSE-MIT") });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /required file is missing: LICENSE-MIT/);
+});
+test("crates.io package step fails when cargo fails", () => {
+  const result = cratePackage({ list: repoList, exit: 1 });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /cargo package --list failed/);
+});
+
+// Given the release workflow, when read, then it publishes only from a tag with OIDC in one job.
+test("release workflow publishes from a v tag with trusted publishing only", () => {
+  const workflow = readFileSync(".github/workflows/release.yml", "utf8");
+  assert.match(workflow, /^name: release$/m);
+  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
+  assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule/);
+  assert.doesNotMatch(workflow, /secrets\./);
+  assert.match(workflow, /^# This file has never run\./);
+  const publish = workflow.slice(workflow.indexOf("\n  publish-crate:"));
+  const check = workflow.slice(workflow.indexOf("\n  check:"), workflow.indexOf("\n  publish-crate:"));
+  assert.equal((workflow.match(/id-token: write/g) ?? []).length, 1);
+  assert.match(publish, /id-token: write/);
+  assert.match(publish, /^    needs: check$/m);
+  assert.match(publish, /^    environment: crates-io$/m);
+  assert.match(check, /run: nice -n 10 tools\/gate\.sh/);
+  assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
+  assert.match(check, /run: cargo publish --dry-run --locked/);
+  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.equal((publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 2);
+  for (const line of workflow.split("\n").filter((l) => /^\s*-?\s*uses:/.test(l))) {
+    assert.match(line, /@[0-9a-f]{40} # v\d/, line);
+  }
+});
