@@ -86,14 +86,15 @@ fn pyo3_package_manifest_is_pinned_and_linted() -> Result<(), String> {
         &"pyo3 = { version = \"=0.30.1\", features = [\"abi3-py311\", \"extension-module\"] }"
     ));
     assert_eq!(
-        table(&manifest, "[lints.rust]"),
+        table(&manifest, "[workspace.lints.rust]"),
         table(&root, "[workspace.lints.rust]")
     );
     assert_eq!(
-        table(&manifest, "[lints.clippy]"),
+        table(&manifest, "[workspace.lints.clippy]"),
         table(&root, "[workspace.lints.clippy]")
     );
-    assert_ne!(table(&manifest, "[lints.clippy]").len(), 0);
+    assert_ne!(table(&manifest, "[workspace.lints.clippy]").len(), 0);
+    assert_eq!(table(&manifest, "[lints]"), vec!["workspace = true"]);
     assert!(dir.join("Cargo.lock").is_file());
     let lock = common::read(&dir.join("Cargo.lock"))?;
     assert!(lock.contains("name = \"pyo3\"\nversion = \"0.30.1\""));
