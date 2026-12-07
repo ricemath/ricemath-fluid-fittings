@@ -54,10 +54,10 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D3.13 | yes | d3_13_f32_overflow_is_no_value |
 | D3.14 | yes, qualified | 12 points over six functions compare f32 with crate f64, not an independent oracle |
 | D3.15 | yes | d3_15_negative_zero_is_zero |
-| D3.16 | yes reachability; SKIPPED step count | existing search finds public NoConvergence; public API exposes no iteration count, so the 100-step timing claim is not proved |
+| D3.16 | yes reachability; LIMIT L-ITER-COUNT | existing search finds public NoConvergence; public API exposes no iteration count, so the 100-step timing claim is not proved |
 | D3.17 | yes | d3_17_all_error_variants_are_reachable exercises InvalidInput, NoValue and the existing NoConvergence grid |
 | D3.18 | yes | d3_18_display_names_argument_or_reason |
-| D3.19 | yes result identity; SKIPPED step count | d3_19_venturi_equals_independent_first_step compares all four fresh venturi mass-flow points to an independent closed-form first update and oracle; does not prove one executed iteration |
+| D3.19 | yes result identity; LIMIT L-ITER-COUNT | d3_19_venturi_equals_independent_first_step compares all four fresh venturi mass-flow points to an independent closed-form first update and oracle; does not prove one executed iteration. LIMIT L-ITER-COUNT: the public API has no iteration count; venturi nozzle C is independent of Re, so one and two updates give identical bits (d3_16_d3_19_iteration_count_has_no_public_observable); the only public trace of the bound is the NoConvergence reason text "100 steps". Owner agreement to record this limit is pending |
 | D4.1, D4.2, D4.4 | yes | d4_round_trips |
 | D4.3 | yes | d2_5_d4_3_exact_special_values |
 | D4.5 | yes | d4_5_pressure_drop_even_in_v_linear_in_rho_and_k |
