@@ -105,15 +105,12 @@ use crate::orifice::orifice_coefficient;
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
-/// Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
 /// - ISO 5167-1:2003, Part 1: General principles and requirements; standard not read; locator: missing; read: none.
-/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
-///
-/// See `spec/flow.yaml` for validation routes and the checked domain versus recalled validity ranges.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none. See `spec/flow.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn mass_flow<T: Float>(
     meter: Meter,
     d: T,
@@ -187,15 +184,12 @@ pub fn mass_flow<T: Float>(
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
-/// Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
 /// - ISO 5167-1:2003, Part 1: General principles and requirements; standard not read; locator: missing; read: none.
-/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
-///
-/// See `spec/flow.yaml` for validation routes and the checked domain versus recalled validity ranges.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none. See `spec/flow.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn differential_pressure<T: Float>(
     meter: Meter,
     d: T,

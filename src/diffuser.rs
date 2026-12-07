@@ -116,15 +116,12 @@ fn check_cone_angle<T: Float>(angle: T) -> Result<(), Error> {
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
-/// Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
 /// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
-/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
-///
-/// See `spec/diffuser.yaml` for validation routes and the checked domain versus recalled validity ranges.
+/// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none. See `spec/diffuser.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn diffuser_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Error> {
     let r = ratio("d1", d1, "d2", d2)?;
     check_cone_angle(angle)?;
@@ -203,15 +200,12 @@ pub fn diffuser_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Er
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
-/// Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
 /// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow, Wiley; book not read; locator: missing; read: none.
-/// - fluids 1.3.1 (MIT), public function values only; source not read; locator: missing; read: none.
-///
-/// See `spec/diffuser_more.yaml` for validation routes and the checked domain versus recalled validity ranges.
+/// - fluids 1.3.1 (MIT), public function values only; source not read; locator: missing; read: none. See `spec/diffuser_more.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn diffuser_curved<T: Float>(d1: T, d2: T, l: T) -> Result<T, Error> {
     let r = ratio("d1", d1, "d2", d2)?;
     check_non_negative("l", l)?;
@@ -257,15 +251,12 @@ pub fn diffuser_curved<T: Float>(d1: T, d2: T, l: T) -> Result<T, Error> {
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
-/// Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
 /// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow, Wiley; book not read; locator: missing; read: none.
-/// - fluids 1.3.1 (MIT), public function values only; source not read; locator: missing; read: none.
-///
-/// See `spec/diffuser_more.yaml` for validation routes and the checked domain versus recalled validity ranges.
+/// - fluids 1.3.1 (MIT), public function values only; source not read; locator: missing; read: none. See `spec/diffuser_more.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn diffuser_pipe_reducer<T: Float>(d1: T, d2: T, l: T, fd1: T, fd2: T) -> Result<T, Error> {
     let r = ratio("d1", d1, "d2", d2)?;
     if d1 == d2 {
