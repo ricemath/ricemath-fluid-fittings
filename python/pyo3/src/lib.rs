@@ -1,12 +1,13 @@
 //! The pyo3 module `pyrmfluidfittings._native_pyo3`: the exception classes of the Python
 //! package, with the names, bases, fields and status numbers of `pyrmfluidfittings/_errors.py`,
 //! and the map from a core [`Error`] to the class that the ctypes layer raises for the same C
-//! status.
+//! status, and every public function of the ctypes layer with the same names and parameters.
 
-use pyo3::exceptions::{PyArithmeticError, PyException, PyValueError};
+use pyo3::exceptions::{PyArithmeticError, PyException, PyOSError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::{PyDict, PyTuple, PyType};
-use ricemath_fluid_fittings::Error;
+use pyo3::types::{PyDict, PyInt, PyTuple, PyType};
+use ricemath_fluid_fittings as core_math;
+use ricemath_fluid_fittings::{Error, Meter, Taps};
 
 /// The full name of the module.
 const MODULE: &str = "pyrmfluidfittings._native_pyo3";
@@ -102,9 +103,20 @@ fn make_error(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyResult
 
 /// Converts a core error to the Python exception that the ctypes layer raises for its status.
 /// If the classes are not available, it is the error of the module import.
-fn to_pyerr(py: Python<'_>, e: &Error) -> PyErr {
+/// An invalid input carries the position of its named argument in `inputs`, as the C status.
+fn to_pyerr(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
     let (name, reason) = name_and_reason(e);
-    make_error(py, status_of(e), name, reason).unwrap_or_else(|err| err)
+    let mut status = status_of(e);
+    if let Error::InvalidInput { name, .. } = e {
+        if let Some(p) = inputs
+            .iter()
+            .position(|n| n == name)
+            .and_then(|p| i32::try_from(p).ok())
+        {
+            status = status.saturating_add(256_i32.saturating_mul(p.saturating_add(1)));
+        }
+    }
+    make_error(py, status, name, reason).unwrap_or_else(|err| err)
 }
 
 /// Raises the exception for a nonzero C status with the field `name` and the `reason`.
@@ -124,7 +136,7 @@ fn raise_rust_error(py: Python<'_>, variant: &str, name: &str, reason: &str) -> 
         "no_convergence" => Error::NoConvergence { reason },
         _ => return Err(PyValueError::new_err(format!("unknown variant {variant}"))),
     };
-    Err(to_pyerr(py, &e))
+    Err(to_pyerr(py, &e, &[]))
 }
 
 /// The core error holds static text; a test hook makes it from a short string.
