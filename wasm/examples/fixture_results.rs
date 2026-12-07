@@ -138,7 +138,18 @@ fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
         let args = all.get(..used).unwrap_or(&[]).to_vec();
         let outcome = run(&args);
         count += 1;
+        // Approved contract: beveled equal diameters (1, 1, 0, 30) give exactly zero, not
+        // the historical `InvalidInput:d2` of the fixture row. No other row is changed.
+        let equality_row = name.starts_with("contraction_beveled")
+            && args == [1.0, 1.0, 0.0, 30.0]
+            && want == "InvalidInput:d2";
         let (status, detail) = match outcome {
+            Ok(()) if equality_row && results.iter().all(|v| v.to_bits() == 0) && !results.is_empty() => {
+                (0, "-".to_string())
+            }
+            Ok(()) if equality_row => {
+                return Err(format!("{name}: row {count}: equality row must give exact zero"));
+            }
             Ok(()) if want == "-" => (0, "-".to_string()),
             Ok(()) => return Err(format!("{name}: row {count} gave a value, wanted {want}")),
             Err(Fault::BadCall(why)) => {
