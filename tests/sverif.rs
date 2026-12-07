@@ -884,7 +884,7 @@ fn documentation_precision_and_sources_cover_all_functions() {
             .find_map(|l| l.strip_prefix("functions: ["))
             .unwrap();
         for name in functions.trim_end_matches(']').split(", ") {
-            let before = source.split(&format!("pub fn {name}<")).next().unwrap();
+            let before = source.split(&format!("\npub fn {name}<")).next().unwrap();
             assert!(before.len() < source.len(), "{name}");
             let doc = before.rsplit("\n\n").next().unwrap();
             assert!(doc.contains("# Precision"), "{name}");
@@ -993,10 +993,20 @@ fn documentation_spec_test_and_dataset_inventory() {
                 .all(|p| p == test)
         );
         let test_source = fs::read_to_string(test).unwrap();
-        for replay in ["fn replay_f64()", "fn replay_f32()"] {
-            assert!(test_source.contains(replay), "{test}: {replay}");
-        }
         for name in field("functions: [").trim_end_matches(']').split(", ") {
+            for precision in ["f64", "f32"] {
+                let suffix = if test == "tests/contraction.rs" {
+                    format!("{}_{}", name.trim_start_matches("contraction_"), precision)
+                } else if test == "tests/orifice.rs" {
+                    format!("{}_{}", name.trim_start_matches("orifice_"), precision)
+                } else {
+                    precision.to_string()
+                };
+                assert!(
+                    test_source.contains(&format!("fn replay_{suffix}()")),
+                    "{test}: {name}"
+                );
+            }
             let row = format!(
                 "| `{name}` | `{}` | `{test}` | `{fixture}` | {} | {} |",
                 path.file_name().unwrap().to_str().unwrap(),

@@ -151,6 +151,7 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
 ///
 /// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
 /// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+///
 /// See `spec/contraction.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
@@ -217,6 +218,7 @@ pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
 ///
 /// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
 /// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+///
 /// See `spec/contraction.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn contraction_rounded<T: Float>(d1: T, d2: T, rc: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
@@ -299,6 +301,7 @@ pub fn contraction_rounded<T: Float>(d1: T, d2: T, rc: T) -> Result<T, Error> {
 ///
 /// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read; locator: missing; read: none.
 /// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+///
 /// See `spec/contraction.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
@@ -364,6 +367,7 @@ pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T,
 ///
 /// - Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled; book not read; locator: missing; read: none.
 /// - fluids (Caleb Bell), version 1.3.1, MIT; contraction_beveled called for route X values only; its source was not read; locator: missing; read: none.
+///
 /// See `spec/contraction_beveled.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn contraction_beveled<T: Float>(d1: T, d2: T, l: T, angle: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
