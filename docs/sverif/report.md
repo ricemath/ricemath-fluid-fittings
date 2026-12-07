@@ -20,7 +20,7 @@ Evidence is in `tests/sverif.rs` (36 tests pass, 1 ignored) and in `tests/sverif
 | D2.17 | SKIPPED | not run (see F2) |
 | D3.1 | yes | `d3_1_nan_rejected_f64`, `d3_1_nan_rejected_f32` |
 | D3.2 | yes | `d3_2_infinite_inputs_rejected_f64`, `_f32`: `+inf` and `-inf` in every float argument of every function give InvalidInput |
-| D3.3, D3.4, D3.10 | no | `d3_3_d3_4_d3_10_ordering_limits` passes for D3.3, D3.4 and the nozzle part of D3.10; the orifice part fails: F1 |
+| D3.3, D3.4, D3.10 | yes | `d3_3_d3_4_d3_10_ordering_limits` passes; F1 closed, D3.10 corrected |
 | D3.5, D3.6 | yes | `d3_5_d3_6_angle_and_non_negative_ends` |
 | D3.7 | yes | `d3_7_contraction_rounded_ratio_range_and_continuity`: `rc/d2` in `[0, 1]` accepted, above 1 and below 0 rejected, continuous at 1 (checked at `1 - 2^-30`, f64 only; no oracle value) |
 | D3.8 | yes | `d3_8_diffuser_branch_at_20_degrees` |
@@ -61,7 +61,7 @@ Evidence is in `tests/sverif.rs` (36 tests pass, 1 ignored) and in `tests/sverif
 Statement D3.10. Input `orifice_expansibility(1.0, 0.5, 1e5, 9e4, 1.0)`. Expected `Err(InvalidInput kappa)`
 (dod.md D3.10; `nozzle_expansibility` does reject it). Actual `Ok(0.96293671875)`. The doc of
 `src/orifice.rs` says `kappa > 0`, so the code and its doc agree and dod.md differs: the owner must decide which is right.
-Test: `d3_10_orifice_kappa_one_is_rejected` (ignored).
+**Closed 2026-12-06 by owner decision:** the code is right. The ISO 5167-2 orifice expansibility has no kappa/(kappa-1) term, so kappa > 0 is valid; the kappa > 1 bound is for the nozzle only. dod.md D3.10 is corrected. Test `d3_10_orifice_kappa_one_is_rejected` now passes and checks kappa = 1 accepted and kappa <= 0 rejected.
 
 `cargo test --offline --test sverif -- --ignored` output:
 

@@ -318,11 +318,15 @@ fn d3_3_d3_4_d3_10_ordering_limits() {
 }
 
 #[test]
-#[ignore = "SVERIF F1: orifice_expansibility accepts kappa = 1, dod D3.10 says reject kappa <= 1"]
 fn d3_10_orifice_kappa_one_is_rejected() {
-    match orifice_expansibility(1.0_f64, 0.5, 1e5, 9e4, 1.0) {
-        Err(Error::InvalidInput { name: "kappa", .. }) => {}
-        other => panic!("expected InvalidInput kappa, got {other:?}"),
+    // Owner decision 2026-12-06: ISO 5167-2 orifice formula has no kappa/(kappa-1) term,
+    // so kappa = 1 is valid and only kappa <= 0 is rejected (the kappa > 1 bound is nozzle only).
+    assert!(orifice_expansibility(1.0_f64, 0.5, 1e5, 9e4, 1.0).is_ok());
+    for k in [0.0_f64, -1.0] {
+        match orifice_expansibility(1.0_f64, 0.5, 1e5, 9e4, k) {
+            Err(Error::InvalidInput { name: "kappa", .. }) => {}
+            other => panic!("expected InvalidInput kappa, got {other:?}"),
+        }
     }
 }
 
