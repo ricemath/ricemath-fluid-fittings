@@ -345,6 +345,66 @@ func DiffuserConicalF32(d1, d2, angle, fd float32) (float32, error) {
 	return calculate[float32](C.op_diffuser_conical, 0, d1, d2, angle, fd)
 }
 
+// ContractionBeveled calls the Rust contraction_beveled calculation in float64.
+func ContractionBeveled(d1, d2, l, angle float64) (float64, error) {
+	return calculate[float64](C.op_contraction_beveled, 0, d1, d2, l, angle)
+}
+
+// ContractionBeveledF32 calls the Rust contraction_beveled calculation in float32.
+func ContractionBeveledF32(d1, d2, l, angle float32) (float32, error) {
+	return calculate[float32](C.op_contraction_beveled, 0, d1, d2, l, angle)
+}
+
+// DiffuserCurved calls the Rust diffuser_curved calculation in float64.
+func DiffuserCurved(d1, d2, l float64) (float64, error) {
+	return calculate[float64](C.op_diffuser_curved, 0, d1, d2, l)
+}
+
+// DiffuserCurvedF32 calls the Rust diffuser_curved calculation in float32.
+func DiffuserCurvedF32(d1, d2, l float32) (float32, error) {
+	return calculate[float32](C.op_diffuser_curved, 0, d1, d2, l)
+}
+
+// DiffuserPipeReducer calls the Rust diffuser_pipe_reducer calculation in float64.
+func DiffuserPipeReducer(d1, d2, l, fd1, fd2 float64) (float64, error) {
+	return calculate[float64](C.op_diffuser_pipe_reducer, 0, d1, d2, l, fd1, fd2)
+}
+
+// DiffuserPipeReducerF32 calls the Rust diffuser_pipe_reducer calculation in float32.
+func DiffuserPipeReducerF32(d1, d2, l, fd1, fd2 float32) (float32, error) {
+	return calculate[float32](C.op_diffuser_pipe_reducer, 0, d1, d2, l, fd1, fd2)
+}
+
+// EntranceBeveledOrifice calls the Rust entrance_beveled_orifice calculation in float64.
+func EntranceBeveledOrifice(d, dO, l, angle float64) (float64, error) {
+	return calculate[float64](C.op_entrance_beveled_orifice, 0, d, dO, l, angle)
+}
+
+// EntranceBeveledOrificeF32 calls the Rust entrance_beveled_orifice calculation in float32.
+func EntranceBeveledOrificeF32(d, dO, l, angle float32) (float32, error) {
+	return calculate[float32](C.op_entrance_beveled_orifice, 0, d, dO, l, angle)
+}
+
+// OrificeQuarterCircleCoefficient calls the Rust orifice_quarter_circle_coefficient calculation in float64.
+func OrificeQuarterCircleCoefficient(d, dO float64) (float64, error) {
+	return calculate[float64](C.op_orifice_quarter_circle_coefficient, 0, d, dO)
+}
+
+// OrificeQuarterCircleCoefficientF32 calls the Rust orifice_quarter_circle_coefficient calculation in float32.
+func OrificeQuarterCircleCoefficientF32(d, dO float32) (float32, error) {
+	return calculate[float32](C.op_orifice_quarter_circle_coefficient, 0, d, dO)
+}
+
+// OrificeCoefficientFromLoss calls the Rust orifice_coefficient_from_loss calculation in float64.
+func OrificeCoefficientFromLoss(d, dO, k float64) (float64, error) {
+	return calculate[float64](C.op_orifice_coefficient_from_loss, 0, d, dO, k)
+}
+
+// OrificeCoefficientFromLossF32 calls the Rust orifice_coefficient_from_loss calculation in float32.
+func OrificeCoefficientFromLossF32(d, dO, k float32) (float32, error) {
+	return calculate[float32](C.op_orifice_coefficient_from_loss, 0, d, dO, k)
+}
+
 // BendRounded calls the Rust bend_rounded calculation in float64.
 func BendRounded(d, rc, angle, fd float64) (float64, error) {
 	return calculate[float64](C.op_bend_rounded, 0, d, rc, angle, fd)
