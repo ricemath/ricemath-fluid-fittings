@@ -20,6 +20,13 @@ fn replay<T: Float>(data: &str) -> (usize, usize, usize) {
         let f: Vec<&str> = line.split('\t').collect();
         let a: Vec<T> = f[1..5].iter().map(|v| T::from_f64(number(v))).collect();
         let result = contraction_beveled(a[0], a[1], a[2], a[3]);
+        // Owner-approved equality contract supersedes only this historical error row.
+        // Keep the generated data unchanged and still validate every other error row.
+        if a == [T::ONE, T::ONE, T::ZERO, T::from_f64(30.0)] && f[5] == "InvalidInput:d2" {
+            assert_eq!(result, Ok(T::ZERO), "{line}");
+            values += 1;
+            continue;
+        }
         if let Some(expected) = f[5].strip_prefix("InvalidInput:") {
             assert!(
                 matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected),
@@ -45,13 +52,15 @@ fn replay<T: Float>(data: &str) -> (usize, usize, usize) {
 #[test]
 fn replay_f64() {
     let (values, errors, crosses) = replay::<f64>(DATA);
-    assert_eq!((values, errors), (48, 6));
+    assert_eq!((values, errors), (49, 5));
     assert!(crosses > 0);
 }
 
 #[test]
 fn replay_f32() {
-    assert_eq!(replay::<f32>(DATA_F32).0, 48);
+    let (values, errors, crosses) = replay::<f32>(DATA_F32);
+    assert_eq!((values, errors), (49, 5));
+    assert!(crosses > 0);
 }
 
 /// Relative bound: `|a - b| <= k * eps * |b|`.
