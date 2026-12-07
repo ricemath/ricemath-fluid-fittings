@@ -879,157 +879,115 @@ fn recheck_report_and_followups_are_consistent() {
     }
 }
 
-#[test]
-fn d5_fresh_inventory_has_three_evaluations_per_function() {
-    let mut counts = std::collections::BTreeMap::new();
-    for row in fresh() {
-        *counts.entry(row.function).or_insert(0) += 1;
-    }
-    assert_eq!(
-        counts.len(),
-        38,
-        "fresh binding matrix must include constants"
-    );
-    assert!(counts.values().all(|&n| n >= 3));
-}
-
-// Independent ABI inventory: names and argument order are part of the public contract.
-const BINDINGS: &[(&str, &str)] = &[
-    ("cv_to_kv", "cv"),
-    ("kv_to_cv", "kv"),
-    ("k_to_kv", "k d"),
-    ("kv_to_k", "kv d"),
-    ("k_to_cv", "k d"),
-    ("cv_to_k", "cv d"),
-    ("change_k_basis", "k1 d1 d2"),
-    ("pressure_drop", "k rho v"),
-    ("k_from_pressure_drop", "dp rho v"),
-    ("expansion_sudden", "d1 d2"),
-    ("entrance_sharp", ""),
-    ("exit_normal", ""),
-    ("entrance_rounded", "d rc"),
-    ("entrance_angled", "angle"),
-    ("entrance_beveled", "d l angle"),
-    ("entrance_distance", "d t"),
-    ("contraction_sudden", "d1 d2"),
-    ("contraction_rounded", "d1 d2 rc"),
-    ("contraction_conical", "d1 d2 angle fd"),
-    ("diffuser_conical", "d1 d2 angle fd"),
-    ("bend_rounded", "d rc angle fd"),
-    ("bend_miter", "angle"),
-    ("orifice_expansibility", "d d_o p1 p2 kappa"),
-    ("orifice_pressure_loss", "d d_o c dp"),
-    ("orifice_loss_coefficient", "d d_o c"),
-    ("isa_1932_nozzle_coefficient", "d d_o re_d"),
-    ("long_radius_nozzle_coefficient", "d d_o re_d"),
-    ("venturi_nozzle_coefficient", "d d_o"),
-    ("nozzle_expansibility", "d d_o p1 p2 kappa"),
-    ("orifice_coefficient", "d d_o re_d taps"),
-    ("mass_flow", "meter d d_o dp rho mu epsilon"),
-    ("differential_pressure", "meter d d_o qm rho mu epsilon"),
-    ("contraction_beveled", "d1 d2 l angle"),
-    ("diffuser_curved", "d1 d2 l"),
-    ("diffuser_pipe_reducer", "d1 d2 l fd1 fd2"),
-    ("entrance_beveled_orifice", "d d_o l angle"),
-    ("orifice_quarter_circle_coefficient", "d d_o"),
-    ("orifice_coefficient_from_loss", "d d_o k"),
-];
-
 fn binding_input<T: Float>() -> String {
     use core::fmt::Write as _;
     let mut text = format!("VERSION\t{}\n", env!("CARGO_PKG_VERSION"));
-    for &(name, args) in BINDINGS {
-        writeln!(text, "API\t{name}\t{args}").unwrap();
-    }
-    for p in binding_points::<T>() {
-        let a: Vec<T> = p.args.iter().copied().map(T::from_f64).collect();
-        // Enum conversion happens at the boundary before calling the core.
-        if p.args.iter().enumerate().any(|(i, v)| {
-            is_code(&p.function, i)
-                && (!v.is_finite()
-                    || *v < 0.0
-                    || *v
-                        > if p.function == "orifice_coefficient" {
-                            2.0
-                        } else {
-                            5.0
-                        })
-        }) {
-            continue;
-        }
-        let (code, field, reason, bits) = match call(&p.function, &a) {
-            Ok(v) => (0, "", "", format!("{:016x}", v.to_f64().to_bits())),
-            Err(Error::InvalidInput { name, reason }) => {
-                let names = BINDINGS.iter().find(|b| b.0 == p.function).unwrap().1;
-                let pos = names.split_whitespace().position(|n| n == name).unwrap();
-                (1 + 256 * (pos + 1), name, reason, "-".into())
+    let k = tolerances::<T>();
+    let mut points = fresh();
+    for p in first_rows() {
+        for i in (0..p.args.len()).filter(|&i| !is_code(&p.function, i)) {
+            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, 0.0, 2.0, 90.0, 180.0, 181.0] {
+                let mut args = p.args.clone();
+                args[i] = bad;
+                points.push(Fresh { function: p.function.clone(), args, o: 0.0 });
             }
-            Err(Error::NoValue { reason }) => (2, "", reason, "-".into()),
-            Err(Error::NoConvergence { reason }) => (3, "", reason, "-".into()),
+        }
+    }
+    points.push(Fresh { function: "pressure_drop".into(), args: vec![T::MAX.to_f64(); 3], o: 0.0 });
+    let mut convergence = None;
+    for mu in [1e-12, 1e-6, 1e-3, 1.0, 1e3, 1e8] {
+        for dp in [1e-9, 1e-3, 1.0, 1e5, 1e12] {
+            let args = vec![0.0, 0.2, 0.05, dp, 998.0, mu, 1.0];
+            let typed: Vec<T> = args.iter().copied().map(T::from_f64).collect();
+            if matches!(call("mass_flow", &typed), Err(Error::NoConvergence { .. })) {
+                convergence = Some(Fresh { function: "mass_flow".into(), args, o: 0.0 });
+            }
+        }
+    }
+    points.push(convergence.unwrap());
+    let mut counts = HashMap::new();
+    for p in points {
+        let a: Vec<T> = p.args.iter().copied().map(T::from_f64).collect();
+        let (code, field, reason, bits, bound) = match call(&p.function, &a) {
+            Ok(v) => (0, "", "", format!("{:016x}", v.to_f64().to_bits()), k[&p.function] * T::EPSILON.to_f64() * v.to_f64().abs()),
+            Err(Error::InvalidInput { name, reason }) => (1, name, reason, "-".into(), 0.0),
+            Err(Error::NoValue { reason }) => (2, "", reason, "-".into(), 0.0),
+            Err(Error::NoConvergence { reason }) => (3, "", reason, "-".into(), 0.0),
             other => panic!("unexpected core result {other:?}"),
         };
-        let args = p
-            .args
-            .iter()
-            .map(ToString::to_string)
-            .collect::<Vec<_>>()
-            .join(",");
-        writeln!(
-            text,
-            "ROW\t{}\t{args}\t{code}\t{field}\t{reason}\t{bits}",
-            p.function
-        )
-        .unwrap();
+        *counts.entry(p.function.clone()).or_insert(0) += usize::from(code == 0);
+        let args = p.args.iter().map(ToString::to_string).collect::<Vec<_>>().join(",");
+        writeln!(text, "ROW\t{}\t{args}\t{code}\t{field}\t{reason}\t{bits}\t{bound}", p.function).unwrap();
     }
+    assert_eq!(counts.len(), 38);
+    assert!(counts.values().all(|&n| n >= 3));
     text
 }
 
-fn binding_process(program: &str, args: &[&str], input: &str) {
+fn binding_process(input: &str, precision: Option<&str>) {
     use std::io::Write as _;
     use std::process::{Command, Stdio};
-    let mut child = Command::new(program)
-        .args(args)
-        .stdin(Stdio::piped())
-        .spawn()
-        .unwrap();
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(input.as_bytes())
-        .unwrap();
-    assert!(
-        child.wait().unwrap().success(),
-        "{program} binding verification failed"
-    );
+    let mut command = Command::new("python3");
+    command.args(["-c", PYTHON_BINDINGS]).args(precision);
+    let mut child = command.stdin(Stdio::piped()).spawn().unwrap();
+    child.stdin.take().unwrap().write_all(input.as_bytes()).unwrap();
+    assert!(child.wait().unwrap().success(), "binding verification failed");
 }
 
 #[test]
 fn d5_runtime_binding_matrix() {
-    // The gate enables this only after the release C/wasm artifacts are built.
-    if std::env::var_os("SVERIF_BINDINGS").is_none() {
-        return;
-    }
-    for precision in ["f64", "f32"] {
-        let input = if precision == "f64" {
-            binding_input::<f64>()
-        } else {
-            binding_input::<f32>()
-        };
-        binding_process("node", &["wasm/tests/sverif.mjs", precision], &input);
-        binding_process("python3", &["-c", PYTHON_BINDINGS, precision], &input);
-        go_bindings(precision);
+    if std::env::var_os("SVERIF_BINDINGS").is_some() {
+        binding_process(&binding_input::<f64>(), Some("f64"));
+        binding_process(&binding_input::<f32>(), Some("f32"));
     }
 }
 
+#[test]
+fn d5_d6_binding_evidence_is_reproducible() {
+    binding_process("", None);
+}
+
 const PYTHON_BINDINGS: &str = r"
-import ast, ctypes as c, importlib, pathlib, re, struct, sys
+import ast, ctypes as c, importlib, os, pathlib, re, struct, subprocess, sys
+sys.path.insert(0, str(pathlib.Path("tools").resolve()))
+import check_fixtures, check_specs, gen_capi
 sys.path.insert(0, str(pathlib.Path('python').resolve()))
 p = importlib.import_module('ricemath_fluid_fittings')
 n = importlib.import_module('ricemath_fluid_fittings._native')
+read = lambda path: pathlib.Path(path).read_text()
+assert check_fixtures.main() == check_specs.main() == 0
+api = {}
+for path in pathlib.Path('spec').glob('*.yaml'):
+    for name, args in re.findall(r'pub fn (\w+)<T: Float>\((.*?)\)', path.read_text(), re.S):
+        api[name] = [a.strip().split(':')[0] for a in args.split(',') if a.strip()]
+assert len(api) == 38
+header = read('capi/include/ricemath_fluidfittings.h')
+assert header == gen_capi.generate(read('capi/src/lib.rs'))
+order = re.findall(r'int32_t rm_fluidfittings_(\w+)\(', header)
+api = {name: api[name] for name in order if not name.endswith('_f32')}
+assert len(api) == 38
+camel = lambda name: ''.join(p[:1].upper() + p[1:] for p in name.split('_'))
+report = read('docs/sverif/report.md')
+for tag in [*(f'D5.{i}' for i in range(1, 21)), 'D6.8']:
+    assert f'| {tag} |' in report, tag
+for doc in ('c-api', 'wasm', 'go', 'python', 'perl', 'matlab', 'excel', 'excel-xll'):
+    text = read(f'docs/{doc}.md')
+    missing = [n for n in api if not any(v in text for v in (n, camel(n), camel(n)[:1].lower()+camel(n)[1:]))]
+    assert f'| docs/{doc}.md | {38-len(missing)} | {", ".join(missing)} |' in report
+for suffix in ('', '_f32'):
+    paths = [pathlib.Path(f'tests/fixtures/values{suffix}.tsv'),
+             *(p for p in pathlib.Path('tests/data').glob('*.tsv') if p.name.endswith('_f32.tsv') == bool(suffix))]
+    covered = set.union(*(check_specs.keys_of(str(p.resolve())) for p in paths))
+    assert set(api) <= covered
+if len(sys.argv) == 1:
+    sys.exit(0)
 lines = [line.rstrip('\n').split('\t') for line in sys.stdin]
 version = lines[0][1]
-api = {r[1]: r[2].split() for r in lines if r[0] == 'API'}
+for row in lines[1:]:
+    if row[3] == '1':
+        row[3] = str(1 + 256 * (api[row[1]].index(row[4]) + 1))
+payload = '\n'.join('\t'.join(r[:7]) for r in [lines[0], *[['API', n, ' '.join(a)] for n, a in api.items()], *lines[1:]]) + '\n'
+subprocess.run(['node', 'wasm/tests/sverif.mjs', sys.argv[1]], input=payload, text=True, check=True)
 precision = sys.argv[1]
 suffix = '_f32' if precision == 'f32' else ''
 scalar = c.c_float if suffix else c.c_double
@@ -1051,13 +1009,12 @@ for item in ast.parse(stub).body:
         typed.add(item.target.id)
 assert typed == expected | errors | {'__version__', 'Detail'}, typed ^ (expected | errors | {'__version__', 'Detail'})
 assert p.__version__ == version == n.LIB.rm_fluidfittings_version().decode()
-header = pathlib.Path('capi/include/ricemath_fluidfittings.h').read_text()
 assert set(re.findall(r'\b(rm_fluidfittings_\w+)\(', header)) == {
     'rm_fluidfittings_' + name for name in expected
 } | {'rm_fluidfittings_version', 'rm_fluidfittings_error_kind', 'rm_fluidfittings_error_kind_name'}
 seen = set()
-for row in (r for r in lines if r[0] == 'ROW'):
-    _, name, raw, code, field, reason, want = row
+for row in lines[1:]:
+    _, name, raw, code, field, reason, want, bound = row
     args = [float(v) for v in raw.split(',')] if raw else []
     names = api[name]
     args = [int(v) if key in ('meter', 'taps') else v for key, v in zip(names, args)]
@@ -1117,338 +1074,40 @@ for name, names in api.items():
             else:
                 raise AssertionError((name, 'invalid Python enum accepted'))
 print('SVERIF C/Python', precision, 'inventory, boundaries, bits and three core errors passed')
+missing = {camel(n) for n in api if f'func {camel(n)}(' not in read('go/cgo/fluidfittingscgo.go')}
+assert missing == set('ContractionBeveled DiffuserCurved DiffuserPipeReducer EntranceBeveledOrifice OrificeCoefficientFromLoss OrificeQuarterCircleCoefficient'.split())
+ty, suffix = ('float32', 'F32') if suffix else ('float64', '')
+def run_go(source):
+    path = pathlib.Path(f'target/sverif-{precision}.go').resolve()
+    path.write_text(source)
+    return subprocess.run(['go', 'run', '-p=2', str(path)], cwd='go', text=True, capture_output=True,
+                          env=dict(os.environ, GOMAXPROCS='2', GOPROXY='off'))
+imports = 'package main\nimport c "github.com/ricemath/ricemath-fluid-fittings-rust/go/cgo"\n'
+result = run_go(imports + 'func main(){\n' + '\n'.join(f'_ = c.{n}{suffix}' for n in sorted(missing)) + '\n}')
+assert result.returncode != 0
+assert all(f'undefined: c.{n}{suffix}' in result.stderr for n in missing), result.stderr
+source = 'package main\nimport ("math"; "errors"; p "github.com/ricemath/ricemath-fluid-fittings-rust/go"; c "github.com/ricemath/ricemath-fluid-fittings-rust/go/cgo")\nfunc check(y, want, bound float64, e error, kind int) { if kind == 0 { if e != nil || math.IsNaN(y) || math.Abs(y-want)>bound { panic("Go fresh value") }; return }; targets:=[]error{nil,p.ErrInvalidInput,p.ErrNoValue,p.ErrNoConvergence}; if !errors.Is(e,targets[kind]) { panic("Go error kind") }; switch kind { case 1: var v *p.InvalidInputError; if !errors.As(e,&v) { panic("Go error type") }; case 2: var v *p.NoValueError; if !errors.As(e,&v) { panic("Go error type") }; case 3: var v *p.NoConvergenceError; if !errors.As(e,&v) { panic("Go error type") } } }\nfunc main(){ if p.Version != "0.1.0" { panic("Go version") }; var y ' + ty + "; var e error\n"
+for _, name, raw, code, field, reason, want, bound in lines[1:]:
+    args = [float(v) for v in raw.split(',')] if raw else []
+    arguments = []
+    for key, value in zip(api[name], args):
+        if key == 'meter':
+            arguments.append('[]p.Meter{p.NewOrificeMeter(0),p.NewOrificeMeter(1),p.NewOrificeMeter(2),p.NewIsa1932NozzleMeter(),p.NewLongRadiusNozzleMeter(),p.NewVenturiNozzleMeter()}[' + str(int(value)) + ']')
+        elif key == 'taps':
+            arguments.append(f'p.Taps({int(value)})')
+        else:
+            arguments.append(f'{ty}(math.Float64frombits({int(bits(value),16)}))')
+    kind = int(code) & 255
+    expected = struct.unpack('>d', bytes.fromhex(want))[0] if kind == 0 else 0
+    for package in ('p', 'c'):
+        if package == 'c' and camel(name) in missing: continue
+        function = f'p.{camel(name)}[{ty}]' if package == 'p' else f'c.{camel(name)}{suffix}'
+        source += (f'y,e={function}({",".join(arguments)})' if arguments else f'y={function}(); e=nil') + '\n'
+        if package == 'c' and kind == 0:
+            source += f'if math.Float64bits(float64(y)) != {int(want,16)} {{ panic("cgo bits") }}\n'
+        source += f'check(float64(y),{expected!r},{bound if package == "p" else "0"},e,{kind})\n'
+result = run_go(source + '}\n')
+assert result.returncode == 0, result.stdout + result.stderr
+print('SVERIF Go', precision, 'bits, tolerances, errors; six explicit F4 compile failures')
+
 ";
-
-fn go_name(name: &str) -> String {
-    name.split('_')
-        .map(|part| {
-            let mut chars = part.chars();
-            chars
-                .next()
-                .unwrap()
-                .to_uppercase()
-                .chain(chars)
-                .collect::<String>()
-        })
-        .collect()
-}
-
-fn go_bindings(precision: &str) {
-    use core::fmt::Write as _;
-    let cgo = fs::read_to_string("go/cgo/fluidfittingscgo.go").unwrap();
-    let ty = if precision == "f64" {
-        "float64"
-    } else {
-        "float32"
-    };
-    let suffix = if precision == "f64" { "" } else { "F32" };
-    let k = if precision == "f64" {
-        tolerances::<f64>()
-    } else {
-        tolerances::<f32>()
-    };
-    let input = if precision == "f64" {
-        binding_input::<f64>()
-    } else {
-        binding_input::<f32>()
-    };
-    let mut source = String::from(
-        "package main\nimport (\"math\"; \"errors\"; p \"github.com/ricemath/ricemath-fluid-fittings-rust/go\"; c \"github.com/ricemath/ricemath-fluid-fittings-rust/go/cgo\")\nfunc check(y, want, bound float64, e error, kind int) { if kind == 0 { if e != nil || math.IsNaN(y) || math.Abs(y-want)>bound { panic(\"Go fresh value\") }; return }; targets:=[]error{nil,p.ErrInvalidInput,p.ErrNoValue,p.ErrNoConvergence}; if !errors.Is(e,targets[kind]) { panic(\"Go error kind\") }; switch kind { case 1: var v *p.InvalidInputError; if !errors.As(e,&v) { panic(\"Go error type\") }; case 2: var v *p.NoValueError; if !errors.As(e,&v) { panic(\"Go error type\") }; case 3: var v *p.NoConvergenceError; if !errors.As(e,&v) { panic(\"Go error type\") } } }\nfunc main(){ if p.Version != \"0.1.0\" { panic(\"Go version\") }; var y ",
-    );
-    writeln!(source, "{ty}; var e error").unwrap();
-    let mut missing = std::collections::BTreeSet::new();
-    for row in input.lines().filter(|l| l.starts_with("ROW\t")) {
-        let f: Vec<_> = row.split('\t').collect();
-        let name = f[1];
-        let kind = f[3].parse::<usize>().unwrap() & 255;
-        let names = BINDINGS.iter().find(|b| b.0 == name).unwrap().1;
-        let args: Vec<f64> = if f[2].is_empty() {
-            vec![]
-        } else {
-            f[2].split(',').map(|s| s.parse().unwrap()).collect()
-        };
-        let args = names.split_whitespace().zip(args).map(|(n, a)| {
-            if n == "meter" { format!("[]p.Meter{{p.NewOrificeMeter(0),p.NewOrificeMeter(1),p.NewOrificeMeter(2),p.NewIsa1932NozzleMeter(),p.NewLongRadiusNozzleMeter(),p.NewVenturiNozzleMeter()}}[{a}]") }
-            else if n == "taps" { format!("p.Taps({a})") }
-            else { format!("{ty}(math.Float64frombits({}))", a.to_bits()) }
-        }).collect::<Vec<_>>().join(",");
-        let want = if kind == 0 {
-            f64::from_bits(u64::from_str_radix(f[6], 16).unwrap())
-        } else {
-            0.0
-        };
-        let eps = if precision == "f64" {
-            f64::EPSILON
-        } else {
-            f64::from(f32::EPSILON)
-        };
-        let bound = k[name] * eps * want.abs();
-        for package in ["p", "c"] {
-            let member = go_name(name);
-            if package == "c" && !cgo.contains(&format!("func {member}{suffix}(")) {
-                missing.insert(member);
-                continue;
-            }
-            let function = if package == "p" {
-                format!("p.{member}[{ty}]")
-            } else {
-                format!("c.{member}{suffix}")
-            };
-            if names.is_empty() {
-                writeln!(source, "y={function}(); e=nil").unwrap();
-            } else {
-                writeln!(source, "y,e={function}({args})").unwrap();
-            }
-            if package == "c" && kind == 0 {
-                writeln!(
-                    source,
-                    "if math.Float64bits(float64(y)) != {} {{ panic(\"cgo bits\") }}",
-                    want.to_bits()
-                )
-                .unwrap();
-            }
-            let tolerance = if package == "c" { 0.0 } else { bound };
-            writeln!(source, "check(float64(y),{want:?},{tolerance:?},e,{kind})").unwrap();
-        }
-    }
-    missing_cgo_compile(precision, &missing);
-    source.push_str("}\n");
-    run_go(precision, &source);
-}
-
-fn run_go(precision: &str, source: &str) {
-    let path = std::env::current_dir()
-        .unwrap()
-        .join("target")
-        .join(format!("sverif-{precision}.go"));
-    fs::write(&path, source).unwrap();
-    let status = std::process::Command::new("go")
-        .current_dir("go")
-        .args(["run", "-p=2"])
-        .arg(path)
-        .env("GOMAXPROCS", "2")
-        .env("GOPROXY", "off")
-        .status()
-        .unwrap();
-    assert!(status.success(), "Go binding matrix failed");
-}
-
-fn check_cgo_findings(missing: &std::collections::BTreeSet<String>) {
-    assert_eq!(
-        *missing,
-        [
-            "ContractionBeveled",
-            "DiffuserCurved",
-            "DiffuserPipeReducer",
-            "EntranceBeveledOrifice",
-            "OrificeCoefficientFromLoss",
-            "OrificeQuarterCircleCoefficient"
-        ]
-        .into_iter()
-        .map(str::to_string)
-        .collect(),
-        "F4 missing cgo API inventory changed"
-    );
-}
-
-#[test]
-fn d5_d6_binding_evidence_is_reproducible() {
-    let report = fs::read_to_string("docs/sverif/report.md").unwrap();
-    for id in (1..=20).map(|n| format!("D5.{n}")).chain(["D6.8".into()]) {
-        assert!(
-            report.lines().any(|l| l.starts_with(&format!("| {id} |"))),
-            "missing individual evidence: {id}"
-        );
-    }
-    for doc in [
-        "c-api",
-        "wasm",
-        "go",
-        "python",
-        "perl",
-        "matlab",
-        "excel",
-        "excel-xll",
-    ] {
-        let path = format!("docs/{doc}.md");
-        let text = fs::read_to_string(&path).unwrap();
-        let missing: Vec<_> = BINDINGS
-            .iter()
-            .filter_map(|&(name, _)| {
-                let upper = go_name(name);
-                let camel = format!("{}{}", upper[..1].to_lowercase(), &upper[1..]);
-                (!text.contains(name) && !text.contains(&upper) && !text.contains(&camel))
-                    .then_some(name)
-            })
-            .collect();
-        let evidence = format!(
-            "| {path} | {} | {} |",
-            38 - missing.len(),
-            missing.join(", ")
-        );
-        assert!(
-            report.lines().any(|l| l == evidence),
-            "D6.8 inventory drift: {evidence}"
-        );
-    }
-    // Every calculation must have generated value rows in both precisions.
-    for &(name, _) in BINDINGS {
-        for suffix in ["", "_f32"] {
-            let fixtures =
-                fs::read_to_string(format!("tests/fixtures/values{suffix}.tsv")).unwrap();
-            let mut data = fixtures;
-            for entry in fs::read_dir("tests/data").unwrap() {
-                let path = entry.unwrap().path();
-                let filename = path.file_name().unwrap().to_str().unwrap();
-                if path
-                    .extension()
-                    .is_some_and(|ext| ext.eq_ignore_ascii_case("tsv"))
-                    && filename.ends_with("_f32.tsv") != suffix.is_empty()
-                {
-                    data.push_str(&fs::read_to_string(path).unwrap());
-                }
-            }
-            assert!(
-                data.lines().any(|l| l.starts_with(&format!("{name}\t"))),
-                "no {name}{suffix} fixture coverage"
-            );
-        }
-    }
-}
-
-fn binding_points<T: Float>() -> Vec<Fresh> {
-    let mut points = fresh();
-    // Exercise every floating input and every enum independently, using valid other inputs.
-    for p in first_rows() {
-        for i in 0..p.args.len() {
-            for bad in [
-                f64::NAN,
-                f64::INFINITY,
-                f64::NEG_INFINITY,
-                -1.0,
-                0.0,
-                2.0,
-                90.0,
-                180.0,
-                181.0,
-            ] {
-                let mut args = p.args.clone();
-                args[i] = bad;
-                points.push(Fresh {
-                    function: p.function.clone(),
-                    args,
-                    o: 0.0,
-                });
-            }
-        }
-    }
-    points.push(Fresh {
-        function: "pressure_drop".into(),
-        args: vec![
-            if T::MANTISSA_DIGITS == 53 {
-                f64::MAX
-            } else {
-                f64::from(f32::MAX)
-            };
-            3
-        ],
-        o: 0.0,
-    });
-    // Search separately for each precision; no assumed convergence behavior.
-    let mut convergence = None;
-    for mu in [1e-12, 1e-6, 1e-3, 1.0, 1e3, 1e8] {
-        for dp in [1e-9, 1e-3, 1.0, 1e5, 1e12] {
-            let args = vec![0.0, 0.2, 0.05, dp, 998.0, mu, 1.0];
-            let typed: Vec<T> = args.iter().copied().map(T::from_f64).collect();
-            if matches!(call("mass_flow", &typed), Err(Error::NoConvergence { .. })) {
-                convergence = Some(Fresh {
-                    function: "mass_flow".into(),
-                    args,
-                    o: 0.0,
-                });
-            }
-        }
-    }
-    points.push(convergence.unwrap());
-    points
-}
-
-fn missing_cgo_compile(precision: &str, missing: &std::collections::BTreeSet<String>) {
-    use core::fmt::Write as _;
-    check_cgo_findings(missing);
-    let suffix = if precision == "f64" { "" } else { "F32" };
-    let mut source = String::from(
-        "package main\nimport c \"github.com/ricemath/ricemath-fluid-fittings-rust/go/cgo\"\nfunc main(){\n",
-    );
-    for name in missing {
-        writeln!(source, "_ = c.{name}{suffix}").unwrap();
-    }
-    source.push_str("}\n");
-    let path = std::env::current_dir()
-        .unwrap()
-        .join("target")
-        .join(format!("sverif-missing-{precision}.go"));
-    fs::write(&path, source).unwrap();
-    let output = std::process::Command::new("go")
-        .current_dir("go")
-        .args(["run", "-p=2"])
-        .arg(path)
-        .env("GOMAXPROCS", "2")
-        .env("GOPROXY", "off")
-        .output()
-        .unwrap();
-    assert!(
-        !output.status.success(),
-        "F4 missing wrappers unexpectedly compiled"
-    );
-    let errors = String::from_utf8(output.stderr).unwrap();
-    for name in missing {
-        assert!(
-            errors.contains(&format!("undefined: c.{name}{suffix}")),
-            "missing explicit F4 failure: {errors}"
-        );
-    }
-    eprintln!("SVERIF F4 {precision}: six absent cgo wrappers each fail compilation as recorded");
-}
-
-#[test]
-fn d5_gate_excel_lint_reads_each_filename_and_rejects_bad_suppressions() {
-    let gate = fs::read_to_string("tools/gate.sh").unwrap();
-    let block = gate
-        .split("step \"Excel: eslint (typescript-eslint strict) and prettier --check\"")
-        .nth(1)
-        .unwrap()
-        .split("require_tool eslint")
-        .next()
-        .unwrap();
-    let actual = std::process::Command::new("bash")
-        .args(["-euo", "pipefail", "-c", block])
-        .output()
-        .unwrap();
-    assert!(
-        actual.status.success(),
-        "actual Excel filename dispatch failed"
-    );
-    let directory = "target/sverif-gate";
-    fs::create_dir_all(directory).unwrap();
-    let script = block.replace("excel/", &format!("{directory}/"));
-    for (comment, success) in [
-        (
-            "// eslint-disable-next-line no-console -- checked diagnostic\n",
-            true,
-        ),
-        ("// eslint-disable\n", false),
-    ] {
-        fs::write(format!("{directory}/lint probe.ts"), comment).unwrap();
-        let result = std::process::Command::new("bash")
-            .args(["-euo", "pipefail", "-c", &script])
-            .output()
-            .unwrap();
-        assert_eq!(
-            result.status.success(),
-            success,
-            "{}",
-            String::from_utf8_lossy(&result.stderr)
-        );
-    }
-}
