@@ -1004,7 +1004,7 @@ fn recheck_report_and_followups_are_consistent() {
         let blocks = followups.split("KEY_TAIL: ").skip(1).collect::<Vec<_>>();
         assert!((1..=6).contains(&blocks.len()));
         for block in blocks {
-            assert!(block.starts_with("SVERIF-FIX-R2-"));
+            assert!(block.starts_with("SVERIF-FIX-R3-"));
             assert!(block.contains("SIZE: m\nDEPENDS_ON: none"));
             assert!(block.contains("Files it may change:"));
             assert!(
