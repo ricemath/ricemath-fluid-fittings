@@ -1,4 +1,6 @@
-# SVERIF documentation reconciliation: release 0.1 against docs/sverif/dod.md
+# SVERIF: release 0.1 against docs/sverif/dod.md
+
+The Binding verification R2-5 section below supersedes the earlier binding and gate evidence. Earlier recheck results and findings are retained as history.
 
 Base commit: 4092578824ce472742cbbda98140413eb0df9c8a. Grade: C (open F3).
 Reconciled 2026-12-06. The merged verification work preserves the arithmetic and public contracts, expands the fresh oracle dataset, completes root exports and Go/cgo wrappers, and corrects rustdoc, unread citation metadata and verification statements.
@@ -272,6 +274,33 @@ bit conversion, subsuming the removed serial-only repeat test. All quota, near-u
 and oracle checks remain. Route X is explicitly
 SKIPPED without fluids; actual iteration counts remain unobservable through the public API.
 
+## Binding verification R2-5
+`SVERIF_BINDINGS=1 nice -n 10 cargo test --offline --locked -j 2 --test sverif d5_runtime_binding_matrix -- --nocapture` compares core outcomes with C/wasm/Python/cgo bits and pure Go fixture tolerances. Names and argument positions come from checked specs; existing fixture/spec/header helpers are reused. Constants repeat three times because they have no inputs. Missing cgo APIs must each fail compilation. No production code or existing ignore changed.
+| Id | Result | Reproducible evidence / limitation |
+|---|---|---|
+| D5.1 | yes | d5_runtime_binding_matrix: exact 79-name C header set and runtime symbols |
+| D5.2 | yes | d5_runtime_binding_matrix: all 38 names in both precisions, including six extras |
+| D5.3 | yes | C/Python matrix: success clears every detail byte; null details supported; three core kinds observed |
+| D5.4 | yes | Checked specs supply argument positions; Rust supplies core field/reason; C/Python/wasm compare each invalid floating argument in both types |
+| D5.5 | yes (READ) | capi/src/lib.rs contains no thread_local, static mut, Mutex or RwLock; existing thread tests remain in gate |
+| D5.6 | yes | wasm/tests/sverif.mjs: exact 38 runtime function names and all named members plus call; gate check-types.mjs verifies declarations |
+| D5.7 | yes | wasm/tests/sverif.mjs: exact status/code/input/reason for all matrix errors, both precisions |
+| D5.8 | yes | fresh rows cover all taps/meters; wasm rejects negative, upper-bound, fractional, NaN and infinite enum numbers |
+| D5.9 | yes, qualified | generated Go driver compiles all 38 generic names and checks errors.Is/errors.As for all three kinds; exact per-argument Go error text remains outside this check |
+| D5.10 | yes | existing gate standard-library dependency check; go.mod has no require and no go.sum |
+| D5.11 | no: F4 | the embedded driver pins six missing functions in each precision and proves each absent name fails to compile; all 32 available wrappers compile and compare core bits/errors |
+| D5.12 | no: F4 | MassFlow, DifferentialPressure and OrificeCoefficient exercised; missing: ContractionBeveled, DiffuserCurved, DiffuserPipeReducer, EntranceBeveledOrifice, OrificeCoefficientFromLoss, OrificeQuarterCircleCoefficient (and F32 forms) |
+| D5.13 | yes | C/Python matrix asserts exact runtime __all__, uniqueness, 76 calculations, all eight error classes and __version__ |
+| D5.14 | qualified | exact 76 numeric stub def names; AST enumeration matches runtime __all__ plus the imported Detail annotation helper, explicitly pinned as an extra stub name |
+| D5.15 | yes | d5_d6_binding_evidence_is_reproducible checks generated fixture coverage for all 38 functions in both types; existing gate replays compare surface results |
+| D5.16 | qualified: F4 | all 174 fresh rows plus constants compare C/wasm/Python bits and pure Go fixture-derived k*eps*abs(core) tolerances; 32 cgo functions compare exact numeric results, six absent APIs are explicit F4 findings, never fabricated wrappers |
+| D5.17 | yes | matrix searches a reachable NoConvergence separately in each precision; InvalidInput/NoValue/NoConvergence mapped in C, wasm, Python, pure Go and cgo |
+| D5.18 | yes, qualified | every C output null with/without detail; every Python/wasm wrong length; invalid enums in all applicable C/wasm boundaries; C scalar ABI has no length argument |
+| D5.19 | qualified: F4 | C/Python/wasm runtime versions equal crate version; pure Go Version checked; cgo exposes no version API, using the C version is evidence for the linked library only |
+| D5.20 | qualified | core forbids unsafe; C and wasm contain boundary-only unsafe. capi/src/lib.rs unsafe(no_mangle) helper exports and unsafe fn run have no literal // SAFETY comment at each declaration; # Safety docs exist for pointer contracts. The literal statement remains unproved; production changes are outside this row |
+| D6.8 | no: F2 | d5_d6_binding_evidence_is_reproducible pins the name-by-name document inventory below; missing names are documentation findings. Existing gate document example steps run unchanged |
+Document inventory (base calculation names only; precision suffixes and helpers remain unproved): c-api: 38/38; wasm: 38/38; go: 38/38; python: 38/38; perl: 38/38; matlab: 38/38; excel: 38/38; excel-xll: 38/38. No base names are missing.
+Focused verification after consolidation: 41 passed, five existing ignores; both precisions compare 1,154 rows in 2.46 seconds. Concurrent d5 tests pass in 4.07 seconds with isolated filename probes. `XDG_CACHE_HOME="$PWD/target/sverif-cache" TMPDIR="$PWD/target/sverif-tmp" nice -n 10 tools/gate.sh` passes through Excel and XLL build/lint, then exits 1 at the Wine UDF harness: its server directory under `/run/user/1000` is read-only. GATE GREEN was not reached; Wine runtime verification requires a writable runtime directory.
 
 Merge validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes **53 tests with two F3 ignores**, 0.71 seconds. Both documentation audit and core numerical verification test groups are retained. `cargo fmt --all --check`, `bash -n tools/gate.sh` and `git diff --check` pass. The retained Excel shell-glob scan avoids external filename-listing truncation and keeps the named-rule/reason check.
 
