@@ -1086,7 +1086,7 @@ for item in ast.parse(stub).body:
         typed.update(alias.asname or alias.name for alias in item.names)
     elif isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name):
         typed.add(item.target.id)
-assert typed == expected | errors | {'__version__'}, typed ^ (expected | errors | {'__version__'})
+assert typed == expected | errors | {'__version__', 'Detail'}, typed ^ (expected | errors | {'__version__', 'Detail'})
 assert p.__version__ == version == n.LIB.rm_fluidfittings_version().decode()
 header = pathlib.Path('capi/include/ricemath_fluidfittings.h').read_text()
 assert set(re.findall(r'\b(rm_fluidfittings_\w+)\(', header)) == {
