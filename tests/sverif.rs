@@ -925,7 +925,6 @@ fn recheck_report_and_followups_are_consistent() {
     }
 }
 
-<<<<<<< HEAD
 // Given the specs, when function rustdoc is audited, then precision and unread sources are explicit.
 #[test]
 fn documentation_precision_and_sources_cover_all_functions() {
@@ -1127,7 +1126,9 @@ fn excel_lint_reason_scan_checks_real_input() {
             .write_all(directive.as_bytes())
             .unwrap();
         assert_eq!(child.wait().unwrap().success(), valid, "{directive}");
-=======
+    }
+}
+
 #[test]
 fn d2_fresh_point_quotas_and_f64_gaps() {
     let points = fresh();
@@ -1339,6 +1340,5 @@ fn d2_route_x_public_values_and_exact_conversion_difference() {
     }
     for (name, (accepted, rejected, skipped)) in counts {
         println!("X {name}: accepted {accepted}, rejected {rejected}, SKIPPED {skipped}");
->>>>>>> origin/dev-001
     }
 }
