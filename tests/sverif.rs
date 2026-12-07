@@ -890,6 +890,13 @@ fn binding_input<T: Float>() -> String {
     }
     assert_eq!(counts.len(), 38);
     assert!(counts.values().all(|&n| n >= 3));
+    let mut add = |function, args| {
+        points.push(Fresh {
+            function,
+            args,
+            o: 0.0,
+        })
+    };
     for p in first_rows() {
         for i in (0..p.args.len()).filter(|&i| !is_code(&p.function, i)) {
             for bad in [
@@ -905,49 +912,33 @@ fn binding_input<T: Float>() -> String {
             ] {
                 let mut args = p.args.clone();
                 args[i] = bad;
-                points.push(Fresh {
-                    function: p.function.clone(),
-                    args,
-                    o: 0.0,
-                });
+                add(p.function.clone(), args);
             }
         }
     }
-    points.push(Fresh {
-        function: "pressure_drop".into(),
-        args: vec![T::MAX.to_f64(); 3],
-        o: 0.0,
-    });
+    add("pressure_drop".into(), vec![T::MAX.to_f64(); 3]);
     let mut convergence = None;
     for mu in [1e-12, 1e-6, 1e-3, 1.0, 1e3, 1e8] {
         for dp in [1e-9, 1e-3, 1.0, 1e5, 1e12] {
             let args = vec![0.0, 0.2, 0.05, dp, 998.0, mu, 1.0];
             let typed: Vec<T> = args.iter().copied().map(T::from_f64).collect();
             if matches!(call("mass_flow", &typed), Err(Error::NoConvergence { .. })) {
-                convergence = Some(Fresh {
-                    function: "mass_flow".into(),
-                    args,
-                    o: 0.0,
-                });
+                convergence = Some(args);
             }
         }
     }
-    points.push(convergence.unwrap());
+    add("mass_flow".into(), convergence.unwrap());
     for p in points {
         let a: Vec<T> = p.args.iter().copied().map(T::from_f64).collect();
-        let (code, field, reason, bits, bound) = match call(&p.function, &a) {
-            Ok(v) => (
-                0,
-                "",
-                "",
-                format!("{:016x}", v.to_f64().to_bits()),
-                k[&p.function] * T::EPSILON.to_f64() * v.to_f64().abs(),
-            ),
-            Err(Error::InvalidInput { name, reason }) => (1, name, reason, "-".into(), 0.0),
-            Err(Error::NoValue { reason }) => (2, "", reason, "-".into(), 0.0),
-            Err(Error::NoConvergence { reason }) => (3, "", reason, "-".into(), 0.0),
+        let (code, field, reason, value) = match call(&p.function, &a) {
+            Ok(v) => (0, "", "", v.to_f64()),
+            Err(Error::InvalidInput { name, reason }) => (1, name, reason, 0.0),
+            Err(Error::NoValue { reason }) => (2, "", reason, 0.0),
+            Err(Error::NoConvergence { reason }) => (3, "", reason, 0.0),
             other => panic!("unexpected core result {other:?}"),
         };
+        let bits = format!("{:016x}", value.to_bits());
+        let bound = k[&p.function] * T::EPSILON.to_f64() * value.abs();
         let args = p
             .args
             .iter()
@@ -996,7 +987,8 @@ fn d5_d6_binding_evidence_is_reproducible() {
 }
 
 const PYTHON_BINDINGS: &str = r#"
-import ast, ctypes as c, importlib, os, pathlib, re, struct, subprocess, sys
+import ast, ctypes as c, importlib, os, pathlib, re, struct, subprocess, sys, unittest
+checks = unittest.TestCase()
 sys.path.insert(0, str(pathlib.Path("tools").resolve()))
 import check_fixtures, check_specs, gen_capi
 sys.path.insert(0, str(pathlib.Path('python').resolve()))
@@ -1088,13 +1080,11 @@ for row in lines[1:]:
         assert bits(getattr(p, name + suffix)(*args)) == want
     else:
         seen.add(code & 255)
-        try:
+        with checks.assertRaises(p.FluidFittingsError) as caught:
             getattr(p, name + suffix)(*args)
-        except p.FluidFittingsError as error:
-            assert (error.status, error.name, error.reason) == (code, field, reason)
-            assert error.kind_name == {1:'invalid_input', 2:'no_value', 3:'no_convergence'}[code & 255]
-        else:
-            raise AssertionError((name, 'missing Python exception'))
+        error = caught.exception
+        assert (error.status, error.name, error.reason) == (code, field, reason)
+        assert error.kind_name == {1:'invalid_input', 2:'no_value', 3:'no_convergence'}[code & 255]
 assert seen == {1, 2, 3}
 for name, names in api.items():
     f = getattr(n.LIB, 'rm_fluidfittings_' + name + suffix)
@@ -1104,12 +1094,8 @@ for name, names in api.items():
     assert f(*args, None, c.byref(detail)) == code
     assert detail.code == code and detail.field == b'out' and detail.reason == b'the pointer is null'
     assert f(*args, None, None) == code
-    try:
+    with checks.assertRaises(TypeError):
         getattr(p, name + suffix)(*([1] * (len(names) + 1)))
-    except TypeError:
-        pass
-    else:
-        raise AssertionError((name, 'wrong length accepted'))
     for i, key in enumerate(names):
         if key not in ('meter', 'taps'): continue
         for bad in (-1, 3 if key == 'taps' else 6, 2147483647):
@@ -1119,12 +1105,9 @@ for name, names in api.items():
             status = f(*invalid, c.byref(out), c.byref(detail))
             assert status == 1 + 256 * (i + 1) and detail.field.decode() == key
             assert out.value == -12345
-            try:
+            with checks.assertRaises(p.InvalidInputError) as caught:
                 getattr(p, name + suffix)(*invalid)
-            except p.InvalidInputError as error:
-                assert error.status == status and error.name == key
-            else:
-                raise AssertionError((name, 'invalid Python enum accepted'))
+            assert caught.exception.status == status and caught.exception.name == key
 print('SVERIF C/Python', precision, 'inventory, boundaries, bits and three core errors passed')
 missing = {camel(n) for n in api if f'func {camel(n)}(' not in read('go/cgo/fluidfittingscgo.go')}
 assert missing == set('ContractionBeveled DiffuserCurved DiffuserPipeReducer EntranceBeveledOrifice OrificeCoefficientFromLoss OrificeQuarterCircleCoefficient'.split())
