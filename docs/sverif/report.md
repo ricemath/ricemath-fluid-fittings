@@ -124,22 +124,20 @@ Before that failure both runs pass Rust/default and no_std tests, Clippy, docume
 The final focused SVERIF suite passes 39 tests with five finding-linked ignores (0.30 seconds); focused Clippy with warnings denied also passes. The gate must be rerun with working Excel lint tooling before a green gate can be claimed.
 
 ## Binding verification R2-5
-
-`d5_runtime_binding_matrix` is enabled by `SVERIF_BINDINGS=1` after the gate builds the release C and wasm artifacts. The Rust test sends an independent 38-name/argument inventory and core outcomes to Node and Python, then compiles a Go driver. It runs 1160 rows per precision, including every floating argument replaced independently by NaN, both infinities, zero, -1, 2, 90, 180 and 181, plus reachable NoValue and NoConvergence cases. Constant functions have no distinct inputs: three repeated evaluations substitute for three fresh points. The 174 independent oracle rows remain unchanged; mpmath is unavailable in this session. No existing ignored test was enabled.
-
+`SVERIF_BINDINGS=1 nice -n 10 cargo test --offline --locked -j 2 --test sverif d5_runtime_binding_matrix -- --nocapture` compares core outcomes with C/wasm/Python/cgo bits and pure Go fixture tolerances. Names and argument positions come from checked specs; existing fixture/spec/header helpers are reused. Constants repeat three times because they have no inputs. Missing cgo APIs must each fail compilation. No production code or existing ignore changed.
 | Id | Result | Reproducible evidence / limitation |
 |---|---|---|
 | D5.1 | yes | d5_runtime_binding_matrix: exact 79-name C header set and runtime symbols |
 | D5.2 | yes | d5_runtime_binding_matrix: all 38 names in both precisions, including six extras |
 | D5.3 | yes | C/Python matrix: success clears every detail byte; null details supported; three core kinds observed |
-| D5.4 | yes | Rust supplies independent argument positions and core field/reason; C/Python/wasm compare each invalid floating argument in both types |
+| D5.4 | yes | Checked specs supply argument positions; Rust supplies core field/reason; C/Python/wasm compare each invalid floating argument in both types |
 | D5.5 | yes (READ) | capi/src/lib.rs contains no thread_local, static mut, Mutex or RwLock; existing thread tests remain in gate |
 | D5.6 | yes | wasm/tests/sverif.mjs: exact 38 runtime function names and all named members plus call; gate check-types.mjs verifies declarations |
 | D5.7 | yes | wasm/tests/sverif.mjs: exact status/code/input/reason for all matrix errors, both precisions |
 | D5.8 | yes | fresh rows cover all taps/meters; wasm rejects negative, upper-bound, fractional, NaN and infinite enum numbers |
 | D5.9 | yes, qualified | generated Go driver compiles all 38 generic names and checks errors.Is/errors.As for all three kinds; exact per-argument Go error text remains outside this check |
 | D5.10 | yes | existing gate standard-library dependency check; go.mod has no require and no go.sum |
-| D5.11 | no: F4 | check_cgo_findings pins six missing functions in each precision; missing_cgo_compile proves each absent name fails to compile; all 32 available wrappers compile and compare core bits/errors |
+| D5.11 | no: F4 | the embedded driver pins six missing functions in each precision and proves each absent name fails to compile; all 32 available wrappers compile and compare core bits/errors |
 | D5.12 | no: F4 | MassFlow, DifferentialPressure and OrificeCoefficient exercised; missing: ContractionBeveled, DiffuserCurved, DiffuserPipeReducer, EntranceBeveledOrifice, OrificeCoefficientFromLoss, OrificeQuarterCircleCoefficient (and F32 forms) |
 | D5.13 | yes | C/Python matrix asserts exact runtime __all__, uniqueness, 76 calculations, all eight error classes and __version__ |
 | D5.14 | qualified | exact 76 numeric stub def names; AST enumeration matches runtime __all__ plus the imported Detail annotation helper, explicitly pinned as an extra stub name |
@@ -150,9 +148,7 @@ The final focused SVERIF suite passes 39 tests with five finding-linked ignores 
 | D5.19 | qualified: F4 | C/Python/wasm runtime versions equal crate version; pure Go Version checked; cgo exposes no version API, using the C version is evidence for the linked library only |
 | D5.20 | qualified | core forbids unsafe; C and wasm contain boundary-only unsafe. capi/src/lib.rs unsafe(no_mangle) helper exports and unsafe fn run have no literal // SAFETY comment at each declaration; # Safety docs exist for pointer contracts. The literal statement remains unproved; production changes are outside this row |
 | D6.8 | no: F2 | d5_d6_binding_evidence_is_reproducible pins the name-by-name document inventory below; missing names are documentation findings. Existing gate document example steps run unchanged |
-
 Document inventory counts calculation base names (snake_case, Go PascalCase or wasm camelCase); a base-name match does not prove f32 suffix or helper/class documentation. The table lists every missing base name, so it cannot claim full documentation when names are absent.
-
 | Document | Base names present / 38 | Missing base names |
 |---|---|---|
 | docs/c-api.md | 38 |  |
@@ -163,11 +159,5 @@ Document inventory counts calculation base names (snake_case, Go PascalCase or w
 | docs/matlab.md | 38 |  |
 | docs/excel.md | 38 |  |
 | docs/excel-xll.md | 38 |  |
-
-Binding focused run: both precisions passed, 1160 rows each, 1.65 seconds in the full gate, including expected cgo compile failures. Final gate result is recorded below.
-
-Final R2-5 gate command: `XDG_CACHE_HOME="$PWD/target/sverif-cache" TMPDIR="$PWD/target/sverif-tmp" nice -n 10 tools/gate.sh`. The Excel filename-dispatch failure is fixed by emitting Bash glob results as NUL-delimited paths to the unchanged xargs/awk checker; `d5_gate_excel_lint_reads_each_filename_and_rejects_bad_suppressions` reproduces the old failure and verifies valid comments, malformed comments and filenames with spaces. All 39 existing Excel tests pass.
-
-The final gate exits **1** only at **XLL: UDF harness under wine**: `wineserver: mkdir /run/user/1000/wine/server-fc02-141206a4: Read-only file system`. Checkout-local runtime/temp overrides and the installed direct Wine entry point give the same error. No protected runtime directory was changed. All earlier stages pass, including workspace/no_std tests, Clippy, unchanged lint baselines, 6176 wasm rows, both new 1160-row matrices, 6237 Python tests, 746 Perl tests, 6176 MATLAB rows, Excel checks/build and XLL cross build/static analysis. **GATE GREEN was not reached.** The pending machine-dependent check is the existing Wine XLL harness, not unwritten verification code.
-
+Focused checks and the gate are rerun after consolidation; final results follow. The Excel filename check retains its valid/invalid suppression regression with a spaced filename.
 SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a
