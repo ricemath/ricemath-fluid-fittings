@@ -51,8 +51,8 @@ use crate::float::Float;
 /// # Precision
 ///
 /// Computes in the caller's `Float` type: `f32` arithmetic for `f32`, `f64` for `f64`.
-/// Decimal coefficients are converted with `T::from_f64`; this is not an f64 evaluation
-/// followed by a single rounding. Transcendental operations use the type's `libm` functions.
+/// Coefficients use `T::from_f64`; evaluation does not round only once from f64.
+/// Transcendental operations use the type's `libm` functions.
 ///
 /// # Sources
 ///
