@@ -4,3 +4,4 @@ Plan: read capi/src/lib.rs call() and copy_text(), write capi/tests/mutants_19_c
 - cargo not on PATH; using ~/.cargo/bin. Starting full mutants sweep.
 - wrote capi/tests/mutants_19_call.rs; running it
 - tests pass, clippy clean; running focused no_std mutant on line 64
+- wrote docs/mutants/capi-19-call.md; waiting for full sweep, then gate
