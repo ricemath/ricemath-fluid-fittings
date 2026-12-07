@@ -54,16 +54,26 @@ PROTOTYPES += [
 
 
 def load() -> ct.CDLL:
-    """Load the explicit override or the platform's repository release library."""
+    """Load the override, the library inside the installed wheel, or the repository build."""
     suffix = {"darwin": "dylib", "win32": "dll"}.get(sys.platform, "so")
     prefix = "" if sys.platform == "win32" else "lib"
     filename = f"{prefix}ricemath_fluid_fittings_capi.{suffix}"
+    bundled = Path(__file__).resolve().parent / "_lib" / filename
     fallback = Path(__file__).resolve().parents[2] / "target/release" / filename
     override = os.environ.get("RICEMATH_FLUID_FITTINGS_LIB")
+    if override:
+        path = Path(override).resolve()
+    elif bundled.is_file():
+        path = bundled
+    else:
+        path = fallback
     try:
-        lib = ct.CDLL(str(Path(override).resolve()) if override else str(fallback))
+        lib = ct.CDLL(str(path))
     except OSError as exc:
-        msg = f"Cannot load RICEMATH_FLUID_FITTINGS_LIB={override!r}; default: {fallback}: {exc}"
+        msg = (
+            f"Cannot load RICEMATH_FLUID_FITTINGS_LIB={override!r}; "
+            f"wheel library: {bundled}; default: {fallback}: {exc}"
+        )
         raise LibraryNotFoundError(msg) from exc
     for name, result, args in PROTOTYPES:
         function = getattr(lib, name)
