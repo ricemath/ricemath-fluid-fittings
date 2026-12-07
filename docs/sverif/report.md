@@ -97,7 +97,7 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D7.2 | yes | READ oracle linkage-token hits are package-name docstrings only; imports do not call the crate |
 | D7.3 | yes | documentation_spec_test_and_dataset_inventory checks the 38-function/two-precision inventory below: 32 core functions under tests/fixtures and six under tests/data. |
 | D7.4 | yes (reconciled) | Row-bound numerical replay is unchanged. Properties have separate bounds: tests/bend.rs miter_at_90 uses 1e-7 relative for a rounded reference; entrance_orifice limits_and_scale uses 1e-3 relative for the sharp-entrance approximation. Neither weakens replay. |
-| D7.5 | yes | Only the open F3 finding tests retain ignore attributes with reason strings; the F4 root-export and F5 citation tests are enabled. |
+| D7.5 | yes | Recheck 3: no test in tests/sverif.rs carries an ignore attribute (59 passed, 0 ignored); the F3, F4 root-export and F5 citation tests are enabled. |
 | D7.6 | yes, qualified | D7.6 inventory below audits every spec, both replay test names, dataset location, row counts and error-name sets; not a complete argument-name ordering matrix. |
 | D7.7 | yes | gate replay_guard: broken results are rejected |
 | D7.8 | qualified | Existing docs/mutants reports record scoped sweeps and equivalent survivors; this row does not establish whole-crate mutation coverage. SKIPPED: mutation rerun; SKIPPED: coverage measurement (no coverage tool run). |
@@ -129,6 +129,7 @@ order; they do not claim the literal signature-order wording is true for simulta
 Iteration-count claims remain unproved through the public API. The venturi result equals the first
 update, but that identity cannot distinguish one executed update from repeated identical updates.
 Route X and the exact-definition upstream difference are SKIPPED because fluids is unavailable.
+Recheck 3 (2026-12-06): still OPEN, grade B. `python3 -I -c 'import mpmath'` now succeeds (mpmath 1.3.0), but `python3 -I -c 'import fluids'` fails with `ModuleNotFoundError: No module named 'fluids'`; route X cannot be checked. L-ITER-COUNT waits for the owner's agreement. Follow-ups: SVERIF-FIX-R4-1 and SVERIF-FIX-R4-2.
 F2 stays open for binding and documentation coverage outside this core-only row.
 
 ### F4 (grade B): CLOSED — public surfaces completed
@@ -310,4 +311,6 @@ Recheck 2: F1, F3, F4 and F5 are CLOSED with the evidence above (58 sverif tests
 
 Route X recheck (SVERIF-FIX-R3-1): `python3 -I -c "import fluids"` still fails with `ModuleNotFoundError: No module named 'fluids'`. No route X value was written; D1.6, D2.1, D2.3 to D2.15 and every D7.10 row stay SKIPPED, with the reason fluids is not importable. Rejection counts are unmeasured, not zero.
 
-SVERIF: B 2026-12-06 7e689cf21af1a8f33d9a18c068ee07799b830c2c
+Recheck 3 (after SVERIF-FIX-R3-1 and SVERIF-FIX-R3-2): `cargo test --offline --test sverif` gives **59 passed, 0 failed, 0 ignored** (0.64 seconds). No finding test was ignored, so no ignore was removed. F1, F3, F4 and F5 stay CLOSED. F2 stays OPEN (grade B) for two reasons: (1) system Python now imports mpmath, but fluids is still not importable, so D1.6, D2.1, D2.2 upstream difference, D2.3 to D2.15 X and every D7.10 row stay SKIPPED with that reason; (2) D3.16 and D3.19 carry limit L-ITER-COUNT, and the owner's agreement is still pending. No check showed wrong code. The follow-up consistency test now requires R4 key tails.
+
+SVERIF: B 2026-12-06 4e8f6712fb61be45c5e5504189fe91ce7c8145c2

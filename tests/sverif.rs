@@ -1003,15 +1003,19 @@ fn recheck_report_and_followups_are_consistent() {
     } else {
         let blocks = followups.split("KEY_TAIL: ").skip(1).collect::<Vec<_>>();
         assert!((1..=6).contains(&blocks.len()));
-        for block in blocks {
-            assert!(block.starts_with("SVERIF-FIX-R3-"));
-            assert!(block.contains("SIZE: m\nDEPENDS_ON: none"));
-            assert!(block.contains("Files it may change:"));
-            assert!(
-                block.contains("Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.")
-            );
-        }
+        blocks.into_iter().for_each(check_followup_block);
     }
+}
+
+fn check_followup_block(block: &str) {
+    assert!(block.starts_with("SVERIF-FIX-R4-"));
+    let tail = block.lines().next().unwrap();
+    let words = tail.splitn(5, '-').nth(4).unwrap();
+    assert!(words.len() <= 40, "{tail}");
+    assert!(block.contains("CRITERIA:\n1. Given "), "{tail}");
+    assert!(block.contains("SIZE: m\nDEPENDS_ON: none"));
+    assert!(block.contains("Files it may change:"));
+    assert!(block.contains("Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN."));
 }
 
 fn binding_input<T: Float>() -> String {
