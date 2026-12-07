@@ -75,13 +75,13 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D5.3, D5.4 | yes, qualified | gate C unit, input, replay, thread and smoke tests exercise details; complete every-argument detail matrix not independently inventoried, F2 |
 | D5.5 | yes | CMD capi/src has no thread_local, static mut, Mutex or RwLock |
 | D5.6 | yes | gate type checker: 38 members of Functions equal the wasm module |
-| D5.7 to D5.9 | SKIPPED (complete mapping) | gate exercises wrapper errors and Go replay; those passes do not prove every boundary mapping, F2 |
+| D5.7 to D5.9 | yes (see Binding verification R2-5) | d5_runtime_binding_matrix checks mapping in C, wasm, Python and Go; recheck 2: 58 tests pass, 0 ignored |
 | D5.10 | yes | go/go.mod has no require; go/go.sum absent; gate standard-library check passes |
 | D5.11, D5.12 | yes | go/cgo now wraps all six extras in f64 and F32 forms; `TestExtraWrappers` checks values and InvalidInput mapping, F4 closed |
 | D5.13, D5.14 | yes, qualified | all 76 typed numeric declarations found; exact runtime __all__/stub parity still needs enumeration, F2 |
 | D5.15 | yes, qualified | gate Rust/C/Go, wasm (6176 equal-bit rows) and Python (6237 passing tests) replays passed; extra functions use tests/data rather than tests/fixtures |
-| D5.16 | SKIPPED | inspected replays use existing fixtures; no fresh three-point cross-surface 38-function bit comparison exists, F2 |
-| D5.17 to D5.19 | SKIPPED (complete matrix) | existing gate boundary/version tests are partial evidence; no independently checked all-surface three-error/version matrix, F2 |
+| D5.16 | qualified (see Binding verification R2-5) | 174 fresh rows compare C/wasm/Python bits and Go tolerances; recheck 2 reran them |
+| D5.17 to D5.19 | yes, qualified (see Binding verification R2-5) | matrix covers three error kinds and versions; cgo version limit remains |
 | D5.20 | yes, qualified | core forbids unsafe; READ C/wasm boundary SAFETY comments; no exhaustive association audit, F2 |
 | D6.1 | yes, qualified | All 38 rustdocs retain Usage/domain/unit notes and now name their spec sources with locator missing/read none. documentation_precision_and_sources_cover_all_functions audits precision/source sections; recalled validity limits remain unverified source claims, not enforced ranges. |
 | D6.2 | yes | All 38 rustdocs state caller-type computation, coefficient conversion and type-specific libm; no f64-evaluate-and-round-once promise. Tests audit the implemented rule; arithmetic is unchanged. |
@@ -90,7 +90,7 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D6.5 | yes | all 14 specs have every named field; check_specs passes |
 | D6.6 | yes | READ PLAN: C/wasm/Python are listed as completed release rows; tees/book tables are deferred |
 | D6.7 | yes | CMD all 64 accuracy table cells equal validation-report.json to displayed precision; gate regenerated JSON matches |
-| D6.8 | SKIPPED (all names) | gate runs document examples; name-by-name completeness of every binding document remains unproved, F2 |
+| D6.8 | yes (see D6.8 below) | document inventory finds 38/38 base names in all eight binding documents |
 | D6.9 | yes | release checklist states nothing published and publish=false; Cargo.toml agrees |
 | D6.10 | yes (generic example corrected) | documentation_contract_and_validation_limits_are_explicit constructs the home prefix from components and checks the DOD/report; this is not an exhaustive scan for every possible machine or branch name. |
 | D7.1 | yes | three fixture files only; check_fixtures: 5 files match MANIFEST; generated headers retained |
@@ -110,9 +110,9 @@ CMD audits below used Python standard-library parsing of the named repository fi
 
 The owner corrected D3.10: orifice kappa > 0, nozzle kappa > 1. No production correction was needed. Renamed the enabled misleading test to `d3_10_orifice_kappa_one_is_accepted`; it passes and still rejects zero/negative kappa. The old failure is historical evidence, not an open defect.
 
-### F3 (grade C): OPEN — entrance and contraction contract conflicts
+### F3 (grade C): CLOSED — entrance and contraction contract conflicts (recheck 2, 2026-12-06)
 
-Contraction portion CLOSED for core behavior, independent evidence, and Rust replay expectations. Full gate completion remains blocked by a native replay consumer outside this packet scope (see Gate evidence). Owner decision: Option 3 retains the rounded formula and makes beveled equality return zero (no area change); the owner may revisit. D4.9 and D4.10 now state these contracts, and `f3_contraction_contract_evidence_agrees` checks the DOD/report evidence links.
+Contraction portion CLOSED for core behavior, independent evidence, and Rust replay expectations. Recheck 2: `cargo test --offline --test sverif` passes 58 tests with 0 ignored, and `tools/gate.sh` ends with GATE GREEN, so the earlier native replay block is gone. F3 is closed. Owner decision: Option 3 retains the rounded formula and makes beveled equality return zero (no area change); the owner may revisit. D4.9 and D4.10 now state these contracts, and `f3_contraction_contract_evidence_agrees` checks the DOD/report evidence links.
 
 At `rc/d2 = 1`, the rounded formula has `lambda = 1` and reduces to `0.0696 * 0.431 * (1 - beta) * (1 - beta^5)`. At `beta = 1/2`, exact rational arithmetic gives `(696/10000)(431/1000)(1/2)(31/32) = 9299256/640000000 = 0.0145300875`. The enabled `f3_d4_9_rounded_endpoint_keeps_formula` compares f64 (including scaled lengths) and f32 with this independent calculation using 16 epsilon relative bounds. The rounded implementation is unchanged; no fixture values were added or edited and no book text was read.
 
@@ -304,4 +304,7 @@ Focused verification after consolidation: 41 passed, five existing ignores; both
 
 Merge validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes **53 tests with two F3 ignores**, 0.71 seconds. Both documentation audit and core numerical verification test groups are retained. `cargo fmt --all --check`, `bash -n tools/gate.sh` and `git diff --check` pass. The retained Excel shell-glob scan avoids external filename-listing truncation and keeps the named-rule/reason check.
 
-SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a
+
+Recheck 2: F1, F3, F4 and F5 are CLOSED with the evidence above (58 sverif tests, 0 ignored; GATE GREEN). F2 stays OPEN (grade B): Route X and the exact-definition upstream difference stay SKIPPED because the fluids package is not importable, and iteration counts are not observable through the public API. mpmath was tried again for the oracle modules; no code was found wrong.
+
+SVERIF: B 2026-12-06 7e689cf21af1a8f33d9a18c068ee07799b830c2c
