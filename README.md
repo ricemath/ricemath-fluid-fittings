@@ -1,5 +1,26 @@
 # ricemath-fluid-fittings
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-07 03:44:50 UTC
+Development branch: `dev-001`
+Commits main..dev-001: 101
+Commits to the 500 close: 399
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 102 | 1 | 0 | 1 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- `FFIT-SVERIF-FIX-R2-5-BINDING-VERIFICATION`
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 Compute pipe fitting loss coefficients K, pressure drop (Pa), valve Cv/Kv conversions and ISO 5167 meter mass flow (kg/s) in Rust for engineers and scientists, using Borda-Carnot, Rennels and Hudson, Idelchik and Reader-Harris/Gallagher equations.
 
 ## What you can compute
