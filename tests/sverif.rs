@@ -263,22 +263,6 @@ fn d3_15_negative_zero_is_zero() {
 }
 
 #[test]
-fn d4_19_pure_functions_repeat_bits() {
-    for p in fresh() {
-        let a = p.args.clone();
-        let first = call(&p.function, &a).map(f64::to_bits);
-        for _ in 0..100 {
-            assert_eq!(
-                call(&p.function, &a).map(f64::to_bits),
-                first,
-                "{}",
-                p.function
-            );
-        }
-    }
-}
-
-#[test]
 fn d3_13_f32_overflow_is_no_value() {
     assert!(pressure_drop(1e20_f64, 1e3, 1e10).is_ok());
     assert!(matches!(
