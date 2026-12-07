@@ -7,8 +7,7 @@ Rechecked 2026-12-06 after both fix rows. Production code and the DOD are unchan
 `-- --ignored`: **0 passed, 5 failed**, 0.00 seconds; each ignore names an open finding below.
 The original 37 enabled tests passed before this recheck. F1's test was already enabled.
 
-The existing 174 fresh oracle rows were regenerated into temporary output using isolated Python, mpmath 1.4.1 and the unchanged `tools/sverif/fresh_points.py`: every numeric row matches exactly. The committed header still accurately records its original mpmath 1.3.0 generation. No generated value was edited. System Python cannot import mpmath; the oracle environment can import
-mpmath 1.4.1 and numpy 2.5.5, but cannot import fluids. Route X remains SKIPPED, not a numerical pass.
+The existing 174 fresh oracle rows were regenerated into temporary output using isolated Python, mpmath 1.4.1 and the unchanged `tools/sverif/fresh_points.py`: every numeric row matches exactly. The committed header still accurately records its original mpmath 1.3.0 generation. No generated value was edited. System Python cannot import mpmath; the oracle environment can import mpmath 1.4.1 and numpy 2.5.5, but cannot import fluids. Route X remains SKIPPED, not a numerical pass.
 
 ## Statements
 
@@ -31,7 +30,6 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D2.1 | yes O; SKIPPED X | fresh_points_f64/f32 include both unit conversions; fluids unavailable |
 | D2.2 | yes O | fresh_points_f64/f32 include all four exact-definition conversions; their documented upstream difference was not independently recomputed without fluids |
 | D2.3 to D2.15 | yes O, qualified | fresh_points_f64/f32 pass all 174 rows; X unavailable. Point counts remain those of the generator, not all requested six/eight-point quotas: F2 |
-| D2.5 | yes | d2_5_d4_3_exact_special_values, fresh_points_f64/f32 |
 | D2.16 | yes | fresh_points_f32 passes the same f32-exact input values |
 | D2.17 | SKIPPED (full fresh sweep) | generator's 2^-30 candidate rounds to 1 in f32 and is often dropped; no independent fresh 2^-45/2^-50 sweep. Existing fixture replay passes; F2 |
 | D3.1 | yes, qualified | d3_1_nan_rejected_f64/f32 check variant for every float argument; first-invalid argument name coverage remains incomplete: F2 |
@@ -99,9 +97,7 @@ CMD audits below used Python standard-library parsing of the named repository fi
 
 ### F1 (grade C): CLOSED
 
-The owner corrected D3.10: orifice kappa > 0, nozzle kappa > 1. No production correction was needed.
-Renamed the enabled misleading test to `d3_10_orifice_kappa_one_is_accepted`; it passes and still rejects
-zero/negative kappa. The old failure is historical evidence, not an open defect.
+The owner corrected D3.10: orifice kappa > 0, nozzle kappa > 1. No production correction was needed. Renamed the enabled misleading test to `d3_10_orifice_kappa_one_is_accepted`; it passes and still rejects zero/negative kappa. The old failure is historical evidence, not an open defect.
 
 ### F3 (grade C): OPEN — entrance and contraction contract conflicts
 
@@ -113,9 +109,7 @@ Fix 2 and this recheck close several unchecked statements (see table), but parti
 
 ### F4 (grade B): OPEN — incomplete public surfaces
 
-The six extra functions lack root re-exports. `f4_d1_9_all_functions_are_reexported` fails on the first.
-The same six functions lack their f64/F32 wrappers in go/cgo/fluidfittingscgo.go; pure Go has them.
-These are inventory findings, not numerical failures. Production files remain unchanged.
+The six extra functions lack root re-exports. `f4_d1_9_all_functions_are_reexported` fails on the first. The same six functions lack their f64/F32 wrappers in go/cgo/fluidfittingscgo.go; pure Go has them. These are inventory findings, not numerical failures. Production files remain unchanged.
 
 ### F5 (grade B): OPEN — verification statements and documentation disagree
 
