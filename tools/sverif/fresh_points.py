@@ -199,7 +199,7 @@ def draws(r: random.Random) -> dict[str, list[tuple[float, ...]]]:
             original = list(rows)
             attempt = 0
             while len(rows) < target:
-                a = list(original[attempt % len(original)])
+                a = list(original[attempt % len(original) if target == 24 else 0])
                 attempt += 1
                 i = 3 if name in {"mass_flow", "differential_pressure"} else 0
                 a[i] *= 1.0 + 0.0001 * attempt
@@ -231,7 +231,7 @@ def edge_draws() -> dict[str, list[tuple[float, ...]]]:
 
 
 def fixture_keys() -> dict[str, set[tuple[float, ...]]]:
-    """Return the inputs of tests/fixtures/ per function, rounded to float32 (so to both types)."""
+    """Return the exact inputs of both fixture precisions per function."""
     keys: dict[str, set[tuple[float, ...]]] = {}
     for name in ("values.tsv", "values_f32.tsv"):
         for line in (FIX / name).read_text().splitlines():

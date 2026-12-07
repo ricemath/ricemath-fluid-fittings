@@ -734,18 +734,27 @@ fn d4_17_orifice_coefficient_from_loss_inverts_loss_coefficient() {
 
 #[test]
 fn d4_18_orifice_taps_differ_only_by_tap_term() {
-    for beta in [0.2, 0.3, 0.5] {
-        for re in [5e3, 1e5, 1e7] {
-            let c = orifice_coefficient(1.0_f64, beta, re, Taps::Corner).unwrap();
-            let f = orifice_coefficient(1.0_f64, beta, re, Taps::Flange).unwrap();
-            let h = orifice_coefficient(1.0_f64, beta, re, Taps::DAndHalfD).unwrap();
-            for x in [c, f, h] {
-                assert!((0.55..0.65).contains(&x), "C {x}");
+    // Isolate the two tap terms of the documented RHG equation at six geometries.
+    for d in [0.05_f64, 0.2] {
+        for (beta, re) in [(0.2_f64, 5e3), (0.4, 1e5), (0.6, 1e7)] {
+            let corner = orifice_coefficient(d, d * beta, re, Taps::Corner).unwrap();
+            let a = (19000.0 * beta / re).powf(0.8);
+            for (taps, l1, l2) in [
+                (Taps::Flange, 0.0254 / d, 0.0254 / d),
+                (Taps::DAndHalfD, 1.0, 0.47),
+            ] {
+                let m2 = 2.0 * l2 / (1.0 - beta);
+                let delta = (0.043 + 0.080 * (-10.0 * l1).exp() - 0.123 * (-7.0 * l1).exp())
+                    * (1.0 - 0.11 * a)
+                    * beta.powi(4)
+                    / (1.0 - beta.powi(4))
+                    - 0.031 * (m2 - 0.8 * m2.powf(1.1)) * beta.powf(1.3);
+                let actual = orifice_coefficient(d, d * beta, re, taps).unwrap() - corner;
+                assert!(
+                    (actual - delta).abs() <= 32.0 * f64::EPSILON * corner.abs(),
+                    "d {d} beta {beta} {taps:?}: {actual} vs {delta}"
+                );
             }
-            assert!(
-                (c - f).abs() < 0.02 && (c - h).abs() < 0.02,
-                "beta {beta} re {re}: {c} {f} {h}"
-            );
         }
     }
 }
@@ -878,7 +887,10 @@ fn recheck_report_and_followups_are_consistent() {
 fn d2_fresh_point_quotas_and_f64_gaps() {
     let points = fresh();
     for p in first_rows() {
-        let rows: Vec<_> = points.iter().filter(|q| q.function == p.function).collect();
+        let rows: Vec<_> = points
+            .iter()
+            .filter(|q| q.function == p.function && !q.wide_only)
+            .collect();
         let quota = match p.function.as_str() {
             "orifice_coefficient" => 18,
             "mass_flow" | "differential_pressure" => 24,
@@ -997,22 +1009,29 @@ fn d3_19_venturi_equals_independent_first_step() {
 #[test]
 fn d4_19_threads_repeat_both_types() {
     let points = fresh();
+    let serial: Vec<_> = points
+        .iter()
+        .map(|p| {
+            let narrow = if p.wide_only {
+                None
+            } else {
+                let a: Vec<f32> = p.args.iter().map(|&v| f32::from_f64(v)).collect();
+                Some(call(&p.function, &a).unwrap().to_bits())
+            };
+            (call(&p.function, &p.args).unwrap().to_bits(), narrow)
+        })
+        .collect();
     std::thread::scope(|scope| {
         for _ in 0..4 {
             let points = &points;
+            let serial = &serial;
             scope.spawn(move || {
-                for p in points {
+                for (p, expected) in points.iter().zip(serial) {
                     for _ in 0..100 {
-                        assert_eq!(
-                            call(&p.function, &p.args).unwrap().to_bits(),
-                            call(&p.function, &p.args).unwrap().to_bits()
-                        );
+                        assert_eq!(call(&p.function, &p.args).unwrap().to_bits(), expected.0);
                         if !p.wide_only {
                             let a: Vec<f32> = p.args.iter().map(|&v| f32::from_f64(v)).collect();
-                            assert_eq!(
-                                call(&p.function, &a).unwrap().to_bits(),
-                                call(&p.function, &a).unwrap().to_bits()
-                            );
+                            assert_eq!(Some(call(&p.function, &a).unwrap().to_bits()), expected.1);
                         }
                     }
                 }
