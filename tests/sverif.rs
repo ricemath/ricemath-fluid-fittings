@@ -796,7 +796,6 @@ fn d3_17_all_error_variants_are_reachable() {
 }
 
 #[test]
-#[ignore = "F5: D6.4 route-X citations with read:none have a non-missing locator"]
 fn f5_d6_4_unread_citations_have_missing_locators() {
     let directory = concat!(env!("CARGO_MANIFEST_DIR"), "/spec");
     for entry in fs::read_dir(directory).unwrap() {
@@ -863,4 +862,64 @@ fn recheck_report_and_followups_are_consistent() {
             );
         }
     }
+}
+
+// Given the specs, when function rustdoc is audited, then precision and unread sources are explicit.
+#[test]
+fn documentation_precision_and_sources_cover_all_functions() {
+    let mut count = 0;
+    for entry in fs::read_dir("spec").unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "yaml") {
+            continue;
+        }
+        let spec = fs::read_to_string(path).unwrap();
+        let module = spec.lines().find_map(|l| l.strip_prefix("module: ")).unwrap();
+        let source = fs::read_to_string(format!("src/{module}.rs")).unwrap();
+        let functions = spec.lines().find_map(|l| l.strip_prefix("functions: [")).unwrap();
+        for name in functions.trim_end_matches(']').split(", ") {
+            let before = source.split(&format!("pub fn {name}<")).next().unwrap();
+            assert!(before.len() < source.len(), "{name}");
+            let doc = before.rsplit("\n\n").next().unwrap();
+            assert!(doc.contains("# Precision"), "{name}");
+            assert!(doc.contains("caller's `Float` type"), "{name}");
+            assert!(doc.contains("`f32` arithmetic for `f32`"), "{name}");
+            assert!(doc.contains("# Sources"), "{name}");
+            assert!(doc.contains("locator: missing; read: none"), "{name}");
+            count += 1;
+        }
+    }
+    assert_eq!(count, 38);
+}
+
+// Given the approved contracts, when documentation is checked, then equality and tolerance claims agree.
+#[test]
+fn documentation_contract_and_validation_limits_are_explicit() {
+    let dod = include_str!("../docs/sverif/dod.md");
+    for phrase in [
+        "`diffuser_conical` rejects `d2 < d1`",
+        "accepts `d2 = d1` with exactly zero loss",
+        "All 38 functions compute in the caller's `Float` type",
+        "tests/data/",
+        "Property tests use separate bounds",
+        "generic path-scan example",
+    ] {
+        assert!(dod.contains(phrase), "{phrase}");
+    }
+    let report = include_str!("../docs/sverif/report.md");
+    for phrase in [
+        "### F5 (grade B): CLOSED",
+        "D7.6 inventory",
+        "not a complete argument-name ordering matrix",
+        "SKIPPED: coverage",
+        "SKIPPED: mutation rerun",
+        "miter_at_90",
+        "1e-7 relative",
+    ] {
+        assert!(report.contains(phrase), "{phrase}");
+    }
+    // Assemble a generic Unix home prefix so this check never matches its own example.
+    let prefix = ["/", "home", "/"].concat();
+    assert!(!dod.contains(&prefix));
+    assert!(!report.contains(&prefix));
 }
