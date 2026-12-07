@@ -38,6 +38,12 @@ package fluidfittingscgo
  F(long_radius_nozzle_coefficient, a[0], a[1], a[2], out, detail) \
  F(venturi_nozzle_coefficient, a[0], a[1], out, detail) \
  F(nozzle_expansibility, a[0], a[1], a[2], a[3], a[4], out, detail) \
+ F(contraction_beveled, a[0], a[1], a[2], a[3], out, detail) \
+ F(diffuser_curved, a[0], a[1], a[2], out, detail) \
+ F(diffuser_pipe_reducer, a[0], a[1], a[2], a[3], a[4], out, detail) \
+ F(entrance_beveled_orifice, a[0], a[1], a[2], a[3], out, detail) \
+ F(orifice_quarter_circle_coefficient, a[0], a[1], out, detail) \
+ F(orifice_coefficient_from_loss, a[0], a[1], a[2], out, detail) \
  F(orifice_coefficient, a[0], a[1], a[2], e, out, detail) \
  F(mass_flow, e, a[0], a[1], a[2], a[3], a[4], a[5], out, detail) \
  F(differential_pressure, e, a[0], a[1], a[2], a[3], a[4], a[5], out, detail)
