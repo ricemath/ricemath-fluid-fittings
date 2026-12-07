@@ -402,3 +402,341 @@ fn d4_round_trips() {
 fn replay_helper_is_used() {
     common::replay::<f64, _>("cv_to_kv", |a| cv_to_kv(a[0])).counts();
 }
+
+// ---- SVERIF fix 2: the statements that report.md marked SKIPPED (F2) ----
+
+fn is_input_error(r: &Result<f64, Error>) -> bool {
+    matches!(r, Err(Error::InvalidInput { .. }))
+}
+
+#[test]
+fn d3_2_infinite_inputs_rejected_f64() {
+    for v in [f64::INFINITY, f64::NEG_INFINITY] {
+        each_argument::<f64>(v, |n, i, r| {
+            assert!(is_input_error(&r), "{n} argument {i}: {v} gave {r:?}");
+        });
+    }
+}
+
+#[test]
+fn d3_2_infinite_inputs_rejected_f32() {
+    for v in [f64::INFINITY, f64::NEG_INFINITY] {
+        each_argument::<f32>(v, |n, i, r| {
+            assert!(
+                matches!(r, Err(Error::InvalidInput { .. })),
+                "{n} argument {i}: {v} gave {:?}",
+                r.map(Float::to_f64)
+            );
+        });
+    }
+}
+
+#[test]
+fn d3_7_contraction_rounded_ratio_range_and_continuity() {
+    assert!(contraction_rounded(1.0_f64, 0.5, 0.0).is_ok());
+    assert!(contraction_rounded(1.0_f64, 0.5, 0.5).is_ok());
+    assert!(is_input_error(&contraction_rounded(
+        1.0_f64,
+        0.5,
+        0.5 + 0.5 * f64::EPSILON
+    )));
+    assert!(is_input_error(&contraction_rounded(1.0_f64, 0.5, -5e-324)));
+    let below = contraction_rounded(1.0_f64, 0.5, 0.5 * (1.0 - 2f64.powi(-30))).unwrap();
+    let at = contraction_rounded(1.0_f64, 0.5, 0.5).unwrap();
+    assert!(
+        (at - below).abs() <= 1e-6 * at,
+        "at {at:e}, below {below:e}"
+    );
+}
+
+/// The relative difference of the f32 and the f64 result is within the f32 tolerance.
+fn same_in_both(name: &str, a: &[f64]) {
+    let k = tolerances::<f32>()[name];
+    let a32: Vec<f32> = a.iter().map(|&v| f32::from_f64(v)).collect();
+    let a64: Vec<f64> = a32.iter().map(|&v| f64::from(v)).collect();
+    let wide = call::<f64>(name, &a64).unwrap();
+    let narrow = f64::from(call::<f32>(name, &a32).unwrap());
+    let bound = k * f64::from(f32::EPSILON) * wide.abs();
+    assert!(
+        (narrow - wide).abs() <= bound,
+        "{name}{a:?}: f32 {narrow:e}, f64 {wide:e}, bound {bound:e}"
+    );
+}
+
+#[test]
+fn d3_14_f32_and_f64_agree_near_beta_one() {
+    let near = |e: i32| 1.0 - 2f64.powi(-e);
+    for e in [8, 12, 16] {
+        let b = near(e);
+        same_in_both("expansion_sudden", &[b, 1.0]);
+        same_in_both("contraction_sudden", &[1.0, b]);
+    }
+    same_in_both("contraction_rounded", &[1.0, near(10), 0.001]);
+    same_in_both("contraction_conical", &[1.0, near(10), 30.0, 0.02]);
+    same_in_both("diffuser_conical", &[near(10), 1.0, 10.0, 0.02]);
+    same_in_both("diffuser_pipe_reducer", &[near(10), 1.0, 0.3, 0.02, 0.02]);
+}
+
+#[test]
+fn d3_16_no_convergence_search() {
+    let meters = [
+        Meter::Orifice(Taps::Corner),
+        Meter::Orifice(Taps::Flange),
+        Meter::Orifice(Taps::DAndHalfD),
+        Meter::Isa1932Nozzle,
+        Meter::LongRadiusNozzle,
+        Meter::VenturiNozzle,
+    ];
+    let mut found = 0;
+    for m in meters {
+        for mu in [1e-12, 1e-6, 1e-3, 1.0, 1e3, 1e8] {
+            for dp in [1e-9, 1e-3, 1.0, 1e5, 1e12] {
+                for d_o in [0.001, 0.05, 0.1, 0.19] {
+                    if let Err(Error::NoConvergence { .. }) =
+                        mass_flow(m, 0.2, d_o, dp, 998.0, mu, 1.0)
+                    {
+                        found += 1;
+                    }
+                }
+            }
+        }
+    }
+    // 164 of the 720 grid cases give NoConvergence: the variant is reachable.
+    assert!(found > 0, "no NoConvergence case found");
+}
+
+fn rising(f: impl Fn(f64) -> f64, xs: &[f64]) -> bool {
+    xs.windows(2).all(|w| f(w[1]) >= f(w[0]))
+}
+
+fn falling(f: impl Fn(f64) -> f64, xs: &[f64]) -> bool {
+    xs.windows(2).all(|w| f(w[1]) <= f(w[0]))
+}
+
+const BETAS: [f64; 6] = [0.1, 0.3, 0.5, 0.7, 0.9, 0.99];
+
+#[test]
+fn d4_5_pressure_drop_even_in_v_linear_in_rho_and_k() {
+    for (k, rho, v) in [(0.5, 998.0, 2.0), (3.0, 1.2, 40.0), (12.0, 800.0, 0.3)] {
+        let p = pressure_drop(k, rho, v).unwrap();
+        assert_eq!(pressure_drop(k, rho, -v).unwrap(), p);
+        let tol = 8.0 * f64::EPSILON * p;
+        assert!((pressure_drop(k, 2.0 * rho, v).unwrap() - 2.0 * p).abs() <= 2.0 * tol);
+        assert!((pressure_drop(3.0 * k, rho, v).unwrap() - 3.0 * p).abs() <= 3.0 * tol);
+    }
+}
+
+#[test]
+fn d4_6_sudden_expansion_and_contraction_in_beta() {
+    assert!(rising(
+        |b| expansion_sudden(b, 1.0).unwrap(),
+        &[0.99, 0.9, 0.7, 0.5, 0.3, 0.1]
+    ));
+    assert_eq!(expansion_sudden(1.0_f64, 1.0), Ok(0.0));
+    assert_eq!(contraction_sudden(1.0_f64, 1.0), Ok(0.0));
+    assert!(falling(
+        |b| contraction_sudden(1.0, b).unwrap(),
+        &[0.1, 0.5, 0.9, 0.99, 1.0]
+    ));
+    let k = contraction_sudden(1.0_f64, 1e-6).unwrap();
+    assert!((k - 0.57).abs() < 1e-5, "k {k}");
+}
+
+#[test]
+fn d4_7_bends() {
+    let angles = [10.0, 30.0, 45.0, 90.0, 135.0, 180.0];
+    assert!(rising(|a| bend_miter(a).unwrap(), &angles));
+    assert!(rising(
+        |a| bend_rounded(1.0, 0.7, a, 0.02).unwrap(),
+        &angles
+    ));
+    let k90 = bend_miter(90.0_f64).unwrap();
+    assert!(k90 > bend_miter(45.0_f64).unwrap() && k90 < bend_miter(180.0_f64).unwrap());
+    let k0 = bend_rounded(1.0_f64, 0.7, 90.0, 0.0).unwrap();
+    assert!(k0 > 0.0);
+    assert!(rising(
+        |f| bend_rounded(1.0, 0.7, 90.0, f).unwrap(),
+        &[0.0, 0.01, 0.02, 0.05]
+    ));
+}
+
+#[test]
+fn d4_8_entrances() {
+    assert!(falling(
+        |r| entrance_rounded(1.0, r).unwrap(),
+        &[0.0, 0.01, 0.05, 0.1, 0.2]
+    ));
+    // The doc says rc = 0 gives 0.5700 to four digits, not exactly 0.57.
+    let k0 = entrance_rounded(1.0_f64, 0.0).unwrap();
+    assert!(
+        (k0 - 0.57).abs() < 1e-4 && k0.to_bits() != 0.57_f64.to_bits(),
+        "{k0}"
+    );
+    assert!(falling(
+        |l| entrance_beveled(1.0, l, 30.0).unwrap(),
+        &[0.0, 0.05, 0.1, 0.3, 0.5]
+    ));
+    // F3: entrance_distance falls with t/d (1.12 at 0, 0.57 above 0.05); dod.md says it rises.
+    assert!(falling(
+        |t| entrance_distance(1.0, t).unwrap(),
+        &[0.0, 0.01, 0.05, 0.2, 0.5]
+    ));
+    assert_eq!(entrance_distance(1.0_f64, 0.0), Ok(1.12));
+}
+
+#[test]
+fn d4_9_contraction_monotone() {
+    assert!(falling(
+        |r| contraction_rounded(1.0, 0.5, r).unwrap(),
+        &[0.0, 0.05, 0.1, 0.25, 0.5]
+    ));
+    // F3: at rc/d2 = 1 the rounded form is 0.0145 at beta 0.5 (module doc formula), not 0.
+    let at_one = contraction_rounded(1.0_f64, 0.5, 0.5).unwrap();
+    assert!((at_one - 0.014_530_087_5).abs() < 1e-9, "{at_one}");
+    assert!(falling(
+        |b| contraction_conical(1.0, b, 30.0, 0.02).unwrap(),
+        &BETAS
+    ));
+    assert!(falling(
+        |b| contraction_beveled(1.0, b, 0.1, 30.0).unwrap(),
+        &BETAS
+    ));
+}
+
+#[test]
+fn d4_10_contraction_equal_diameters_give_zero() {
+    assert_eq!(contraction_rounded(1.0_f64, 1.0, 0.1), Ok(0.0));
+    assert_eq!(contraction_conical(1.0_f64, 1.0, 30.0, 0.02), Ok(0.0));
+    // F3: the beveled form rejects d2 = d1 (InvalidInput d2) and does not give 0.
+    assert!(matches!(
+        contraction_beveled(1.0_f64, 1.0, 0.1, 30.0),
+        Err(Error::InvalidInput { name: "d2", .. })
+    ));
+}
+
+#[test]
+fn d4_11_orifice_coefficient_falls_with_reynolds() {
+    for beta in [0.2, 0.4, 0.6] {
+        for taps in [Taps::Corner, Taps::Flange, Taps::DAndHalfD] {
+            let res = [5e3, 1e4, 5e4, 1e5, 1e6, 1e7];
+            assert!(
+                falling(
+                    |re| orifice_coefficient(0.2, 0.2 * beta, re, taps).unwrap(),
+                    &res
+                ),
+                "beta {beta} {taps:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn d4_12_expansibility() {
+    assert_eq!(orifice_expansibility(1.0_f64, 0.5, 1e5, 1e5, 1.4), Ok(1.0));
+    assert_eq!(nozzle_expansibility(1.0_f64, 0.5, 1e5, 1e5, 1.4), Ok(1.0));
+    let p2s = [1e5, 9.5e4, 9e4, 8e4, 7e4];
+    assert!(falling(
+        |p| orifice_expansibility(1.0, 0.5, 1e5, p, 1.4).unwrap(),
+        &p2s
+    ));
+    assert!(falling(
+        |p| nozzle_expansibility(1.0, 0.5, 1e5, p, 1.4).unwrap(),
+        &p2s
+    ));
+}
+
+#[test]
+fn d4_13_pressure_loss_and_loss_coefficient() {
+    for (beta, c) in [(0.2, 0.6), (0.5, 0.6), (0.7, 0.62), (0.3, 0.9)] {
+        let loss = orifice_pressure_loss(1.0_f64, beta, c, 1e4).unwrap();
+        assert!((0.0..=1e4).contains(&loss), "beta {beta}: {loss}");
+    }
+    assert_eq!(orifice_loss_coefficient(1.0_f64, 1.0, 1.0), Ok(0.0));
+}
+
+#[test]
+fn d4_14_meter_round_trip() {
+    let meters = [
+        Meter::Orifice(Taps::Corner),
+        Meter::Orifice(Taps::Flange),
+        Meter::Orifice(Taps::DAndHalfD),
+        Meter::Isa1932Nozzle,
+        Meter::LongRadiusNozzle,
+        Meter::VenturiNozzle,
+    ];
+    for m in meters {
+        for dp in [2e3, 2e4, 1e5, 5e5] {
+            let qm = mass_flow(m, 0.2, 0.1, dp, 998.0, 1e-3, 1.0).unwrap();
+            let back = differential_pressure(m, 0.2, 0.1, qm, 998.0, 1e-3, 1.0).unwrap();
+            assert!(
+                (back - dp).abs() <= 1024.0 * f64::EPSILON * dp,
+                "{m:?} {dp}: {back}"
+            );
+        }
+    }
+}
+
+#[test]
+fn d4_15_flow_monotone() {
+    let m = Meter::VenturiNozzle;
+    assert!(rising(
+        |dp| mass_flow(m, 0.2, 0.1, dp, 998.0, 1e-3, 1.0).unwrap(),
+        &[1e3, 1e4, 1e5, 1e6]
+    ));
+    assert!(rising(
+        |r| mass_flow(m, 0.2, 0.1, 1e4, r, 1e-3, 1.0).unwrap(),
+        &[1.0, 10.0, 998.0, 1e4]
+    ));
+    assert!(rising(
+        |q| differential_pressure(m, 0.2, 0.1, q, 998.0, 1e-3, 1.0).unwrap(),
+        &[0.1, 1.0, 10.0, 50.0]
+    ));
+}
+
+#[test]
+fn d4_16_series_expansion_contraction_basis_change() {
+    let (d1, d2, rho, v) = (0.3_f64, 0.1_f64, 998.0, 2.5);
+    let v_large = v * (d2 / d1).powi(2);
+    for k_small in [
+        contraction_sudden(d1, d2).unwrap(),
+        expansion_sudden(d2, d1).unwrap(),
+    ] {
+        let k_large = change_k_basis(k_small, d2, d1).unwrap();
+        let p_small = pressure_drop(k_small, rho, v).unwrap();
+        let p_large = pressure_drop(k_large, rho, v_large).unwrap();
+        assert!(
+            (p_small - p_large).abs() <= 64.0 * f64::EPSILON * p_small,
+            "{p_small} {p_large}"
+        );
+    }
+}
+
+#[test]
+fn d4_17_orifice_coefficient_from_loss_inverts_loss_coefficient() {
+    for (beta, c) in [(0.2, 0.6), (0.3, 0.61), (0.5, 0.62), (0.6, 0.65)] {
+        let k = orifice_loss_coefficient(1.0_f64, beta, c).unwrap();
+        let back = orifice_coefficient_from_loss(1.0_f64, beta, k).unwrap();
+        assert!(
+            (back - c).abs() <= 64.0 * f64::EPSILON * c,
+            "beta {beta}: {back} vs {c}"
+        );
+    }
+}
+
+#[test]
+fn d4_18_orifice_taps_differ_only_by_tap_term() {
+    for beta in [0.2, 0.3, 0.5] {
+        for re in [5e3, 1e5, 1e7] {
+            let c = orifice_coefficient(1.0_f64, beta, re, Taps::Corner).unwrap();
+            let f = orifice_coefficient(1.0_f64, beta, re, Taps::Flange).unwrap();
+            let h = orifice_coefficient(1.0_f64, beta, re, Taps::DAndHalfD).unwrap();
+            for x in [c, f, h] {
+                assert!((0.55..0.65).contains(&x), "C {x}");
+            }
+            assert!(
+                (c - f).abs() < 0.02 && (c - h).abs() < 0.02,
+                "beta {beta} re {re}: {c} {f} {h}"
+            );
+        }
+    }
+}
