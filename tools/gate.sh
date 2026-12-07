@@ -302,22 +302,17 @@ cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
 RICEMATH_FLUID_FITTINGS_LIB="$PWD/target/release/libricemath_fluid_fittings_capi.so" cargo test --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
-step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
-  mkdir -p target/wheels
-  find target/wheels -maxdepth 1 -name 'pyrmfluidfittings-*.whl' -delete
-  PYTHONDONTWRITEBYTECODE=1 python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  wheels=(target/wheels/pyrmfluidfittings-0.1.0-py3-none-*.whl)
-  [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmfluidfittings-0.1.0-py3-none-*.whl"
-  case "${wheels[0]}" in *-any.whl) fail "wheel is not a platform wheel: ${wheels[0]}" ;; esac
-  python3 -I -m zipfile -l "${wheels[0]}" | grep -q 'pyrmfluidfittings/_lib/libricemath_fluid_fittings_capi\.so' || fail "wheel has no pyrmfluidfittings/_lib/ C library"
-  [ -x target/wheel-venv/bin/python ] || python3 -m venv --system-site-packages target/wheel-venv
-  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index --force-reinstall "${wheels[0]}"
-  (cd target && env -u RICEMATH_FLUID_FITTINGS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FITTINGS_RESULTS="$PWD/python/fixture_results.tsv" wheel-venv/bin/python -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py)
-  (cd target && env -u RICEMATH_FLUID_FITTINGS_LIB -u PYTHONPATH wheel-venv/bin/python -I -c 'import pathlib, pyrmfluidfittings as ff; p = pathlib.Path(ff.__file__).parent; assert "wheel-venv" in str(p) and any((p / "_lib").iterdir()), p')
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
+step "Python: wheel build (maturin, pyo3 abi3), fresh venv install, compiled-module check and replay"
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+mkdir -p target/wheels
+find target/wheels -maxdepth 1 -name 'pyrmfluidfittings-*.whl' -delete
+(cd python && maturin build --release --locked --offline --compatibility linux --out ../target/wheels)
+wheels=(target/wheels/pyrmfluidfittings-0.1.0-cp311-abi3-*.whl)
+[ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmfluidfittings-0.1.0-cp311-abi3-*.whl"
+python3 -m venv --clear --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${wheels[0]}"
+(cd target && env -u RICEMATH_FLUID_FITTINGS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYRMFLUIDFITTINGS_LAYER=pyo3 RICEMATH_FLUID_FITTINGS_RESULTS="$PWD/python/fixture_results.tsv" wheel-venv/bin/python -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py)
+PYRM_WHEEL="$PWD/${wheels[0]}" PYRM_WHEEL_PYTHON="$PWD/target/wheel-venv/bin/python" cargo test --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --test pyo3_wheel -- --ignored
 
 step "Perl: perl -c and podchecker (perl/)"
 find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort | while read -r f; do
