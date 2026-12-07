@@ -1218,21 +1218,7 @@ fn go_bindings(precision: &str) {
             writeln!(source, "check(float64(y),{want:?},{tolerance:?},e,{kind})").unwrap();
         }
     }
-    assert_eq!(
-        missing,
-        [
-            "ContractionBeveled",
-            "DiffuserCurved",
-            "DiffuserPipeReducer",
-            "EntranceBeveledOrifice",
-            "OrificeCoefficientFromLoss",
-            "OrificeQuarterCircleCoefficient"
-        ]
-        .into_iter()
-        .map(str::to_string)
-        .collect(),
-        "F4 missing cgo API inventory changed"
-    );
+    check_cgo_findings(missing);
     source.push_str("}\n");
     run_go(precision, &source);
 }
@@ -1252,4 +1238,22 @@ fn run_go(precision: &str, source: &str) {
         .status()
         .unwrap();
     assert!(status.success(), "Go binding matrix failed");
+}
+
+fn check_cgo_findings(missing: std::collections::BTreeSet<String>) {
+    assert_eq!(
+        missing,
+        [
+            "ContractionBeveled",
+            "DiffuserCurved",
+            "DiffuserPipeReducer",
+            "EntranceBeveledOrifice",
+            "OrificeCoefficientFromLoss",
+            "OrificeQuarterCircleCoefficient"
+        ]
+        .into_iter()
+        .map(str::to_string)
+        .collect(),
+        "F4 missing cgo API inventory changed"
+    );
 }

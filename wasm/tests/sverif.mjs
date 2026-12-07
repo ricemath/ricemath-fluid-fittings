@@ -12,7 +12,7 @@ assert.equal(m.version, lines[0][1]);
 assert.deepEqual(m.functionNames, api.map((r) => r[1]));
 assert.deepEqual(STATUS, { OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3,
   NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100 });
-const camel = (name) => name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+const camel = (name) => name.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
 const object = m[precision];
 assert.deepEqual(Object.keys(object).sort(), ['call', ...api.map((r) => camel(r[1]))].sort());
 const view = new DataView(new ArrayBuffer(8));
