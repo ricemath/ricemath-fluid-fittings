@@ -25,9 +25,6 @@ validation:
     what: "fluids 1.3.1 in float64, the x column, where it agrees with the oracle within 1e-9"
     test: tests/contraction_beveled.rs
   - route: P
-    what: "l = 0 is contraction_sudden; scaling all lengths changes nothing; K falls as the diameter ratio rises"
+    what: "l = 0 is contraction_sudden; scaling all lengths changes nothing; K falls as the diameter ratio rises; tests/sverif.rs additionally checks the equal-diameter zero contract and invalid bevel arguments"
     test: tests/contraction_beveled.rs
-  - route: P
-    what: "equal diameters give exactly zero in both types; invalid bevel arguments still fail"
-    test: tests/sverif.rs
 types: [f32, f64]
