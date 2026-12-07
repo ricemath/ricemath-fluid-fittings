@@ -307,4 +307,7 @@ Merge validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` 
 
 Recheck 2: F1, F3, F4 and F5 are CLOSED with the evidence above (58 sverif tests, 0 ignored; GATE GREEN). F2 stays OPEN (grade B): Route X and the exact-definition upstream difference stay SKIPPED because the fluids package is not importable, and iteration counts are not observable through the public API. mpmath was tried again for the oracle modules; no code was found wrong.
 
+
+Route X recheck (SVERIF-FIX-R3-1): `python3 -I -c "import fluids"` still fails with `ModuleNotFoundError: No module named 'fluids'`. No route X value was written; D1.6, D2.1, D2.3 to D2.15 and every D7.10 row stay SKIPPED, with the reason fluids is not importable. Rejection counts are unmeasured, not zero.
+
 SVERIF: B 2026-12-06 7e689cf21af1a8f33d9a18c068ee07799b830c2c
