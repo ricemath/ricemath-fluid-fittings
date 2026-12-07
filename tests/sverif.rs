@@ -980,3 +980,134 @@ fn d5_runtime_binding_matrix() {
         go_bindings(precision);
     }
 }
+
+const PYTHON_BINDINGS: &str = r#"
+import ctypes as c, importlib, pathlib, re, struct, sys
+sys.path.insert(0, str(pathlib.Path('python').resolve()))
+p = importlib.import_module('ricemath_fluid_fittings')
+n = importlib.import_module('ricemath_fluid_fittings._native')
+lines = [line.rstrip('\n').split('\t') for line in sys.stdin]
+version = lines[0][1]
+api = {r[1]: r[2].split() for r in lines if r[0] == 'API'}
+precision = sys.argv[1]
+suffix = '_f32' if precision == 'f32' else ''
+scalar = c.c_float if suffix else c.c_double
+bits = lambda v: struct.pack('>d', v).hex()
+expected = {name + s for name in api for s in ('', '_f32')}
+errors = {'FluidFittingsError', 'InvalidInputError', 'NoValueError', 'NoConvergenceError',
+          'NullPointerError', 'PanicError', 'UnknownError', 'LibraryNotFoundError'}
+assert len(p.__all__) == len(set(p.__all__))
+assert set(p.__all__) == expected | errors | {'__version__'}
+stub = pathlib.Path('python/ricemath_fluid_fittings/__init__.pyi').read_text()
+assert set(re.findall(r'^def (\w+)\(', stub, re.M)) == expected
+assert p.__version__ == version == n.LIB.rm_fluidfittings_version().decode()
+header = pathlib.Path('capi/include/ricemath_fluidfittings.h').read_text()
+assert set(re.findall(r'\b(rm_fluidfittings_\w+)\(', header)) == {
+    'rm_fluidfittings_' + name for name in expected
+} | {'rm_fluidfittings_version', 'rm_fluidfittings_error_kind', 'rm_fluidfittings_error_kind_name'}
+seen = set()
+for row in (r for r in lines if r[0] == 'ROW'):
+    _, name, raw, code, field, reason, want = row
+    args = [float(v) for v in raw.split(',')] if raw else []
+    names = api[name]
+    args = [int(v) if key in ('meter', 'taps') else v for key, v in zip(names, args)]
+    code = int(code)
+    f = getattr(n.LIB, 'rm_fluidfittings_' + name + suffix)
+    out, detail = scalar(-12345), n.Detail()
+    c.memset(c.byref(detail), 0x7f, c.sizeof(detail))
+    status = f(*args, c.byref(out), c.byref(detail))
+    assert status == code == detail.code, (name, raw, status, code)
+    assert detail.field.decode() == field and detail.reason.decode() == reason
+    assert (detail.set, detail.expected, detail.found, detail.index,
+            detail.expected_value, detail.found_value) == (0, 0, 0, 0, 0, 0)
+    assert bits(out.value) == (want if code == 0 else bits(-12345.0)), (name, raw)
+    retry = scalar(-12345)
+    assert f(*args, c.byref(retry), None) == code
+    assert bits(retry.value) == bits(out.value)
+    if code == 0:
+        assert bytes(detail) == bytes(c.sizeof(detail))
+        assert bits(getattr(p, name + suffix)(*args)) == want
+    else:
+        seen.add(code & 255)
+        try:
+            getattr(p, name + suffix)(*args)
+        except p.FluidFittingsError as error:
+            assert (error.status, error.name, error.reason) == (code, field, reason)
+            assert error.kind_name == {1:'invalid_input', 2:'no_value', 3:'no_convergence'}[code & 255]
+        else:
+            raise AssertionError((name, 'missing Python exception'))
+assert seen == {1, 2, 3}
+for name, names in api.items():
+    f = getattr(n.LIB, 'rm_fluidfittings_' + name + suffix)
+    args = [0 if key in ('meter', 'taps') else 1 for key in names]
+    detail = n.Detail()
+    code = 4 + 256 * (len(names) + 1)
+    assert f(*args, None, c.byref(detail)) == code
+    assert detail.code == code and detail.field == b'out' and detail.reason == b'the pointer is null'
+    assert f(*args, None, None) == code
+    try:
+        getattr(p, name + suffix)(*([1] * (len(names) + 1)))
+    except TypeError:
+        pass
+    else:
+        raise AssertionError((name, 'wrong length accepted'))
+    for i, key in enumerate(names):
+        if key not in ('meter', 'taps'): continue
+        for bad in (-1, 3 if key == 'taps' else 6, 2147483647):
+            invalid = args.copy()
+            invalid[i] = bad
+            out = scalar(-12345)
+            status = f(*invalid, c.byref(out), c.byref(detail))
+            assert status == 1 + 256 * (i + 1) and detail.field.decode() == key
+            assert out.value == -12345
+print('SVERIF C/Python', precision, 'inventory, boundaries, bits and three core errors passed')
+"#;
+
+fn go_name(name: &str) -> String {
+    name.split('_').map(|part| {
+        let mut chars = part.chars();
+        chars.next().unwrap().to_uppercase().chain(chars).collect::<String>()
+    }).collect()
+}
+
+fn go_bindings(precision: &str) {
+    use core::fmt::Write as _;
+    let cgo = fs::read_to_string("go/cgo/fluidfittingscgo.go").unwrap();
+    let ty = if precision == "f64" { "float64" } else { "float32" };
+    let suffix = if precision == "f64" { "" } else { "F32" };
+    let k = if precision == "f64" { tolerances::<f64>() } else { tolerances::<f32>() };
+    let input = if precision == "f64" { binding_input::<f64>() } else { binding_input::<f32>() };
+    let mut source = String::from("package main\nimport (\"math\"; \"errors\"; p \"github.com/ricemath/ricemath-fluid-fittings-rust/go\"; c \"github.com/ricemath/ricemath-fluid-fittings-rust/go/cgo\")\nfunc check(y, want, bound float64, e error, kind int) { if kind == 0 { if e != nil || math.IsNaN(y) || math.Abs(y-want)>bound { panic(\"Go fresh value\") }; return }; targets:=[]error{nil,p.ErrInvalidInput,p.ErrNoValue,p.ErrNoConvergence}; if !errors.Is(e,targets[kind]) { panic(\"Go error kind\") }; switch kind { case 1: var v *p.InvalidInputError; if !errors.As(e,&v) { panic(\"Go error type\") }; case 2: var v *p.NoValueError; if !errors.As(e,&v) { panic(\"Go error type\") }; case 3: var v *p.NoConvergenceError; if !errors.As(e,&v) { panic(\"Go error type\") } } }\nfunc main(){ if p.Version != \"0.1.0\" { panic(\"Go version\") }; var y ");
+    writeln!(source, "{ty}; var e error").unwrap();
+    let mut missing = std::collections::BTreeSet::new();
+    for row in input.lines().filter(|l| l.starts_with("ROW\t")) {
+        let f: Vec<_> = row.split('\t').collect();
+        let name = f[1];
+        let kind = f[3].parse::<usize>().unwrap() & 255;
+        let names = BINDINGS.iter().find(|b| b.0 == name).unwrap().1;
+        let args: Vec<f64> = if f[2].is_empty() { vec![] } else { f[2].split(',').map(|s| s.parse().unwrap()).collect() };
+        let args = names.split_whitespace().zip(args).map(|(n, a)| {
+            if n == "meter" { format!("[]p.Meter{{p.NewOrificeMeter(0),p.NewOrificeMeter(1),p.NewOrificeMeter(2),p.NewIsa1932NozzleMeter(),p.NewLongRadiusNozzleMeter(),p.NewVenturiNozzleMeter()}}[{}]", a) }
+            else if n == "taps" { format!("p.Taps({a})") }
+            else { format!("{ty}(math.Float64frombits({}))", a.to_bits()) }
+        }).collect::<Vec<_>>().join(",");
+        let want = if kind == 0 { f64::from_bits(u64::from_str_radix(f[6],16).unwrap()) } else { 0.0 };
+        let eps = if precision == "f64" { f64::EPSILON } else { f64::from(f32::EPSILON) };
+        let bound = k[name] * eps * want.abs();
+        for package in ["p", "c"] {
+            let member = go_name(name);
+            if package == "c" && !cgo.contains(&format!("func {member}{suffix}(")) { missing.insert(member); continue; }
+            let function = if package == "p" { format!("p.{member}[{ty}]") } else { format!("c.{member}{suffix}") };
+            if names.is_empty() { writeln!(source, "y={function}(); e=nil").unwrap(); }
+            else { writeln!(source, "y,e={function}({args})").unwrap(); }
+            let tolerance = if package == "c" { 0.0 } else { bound };
+            writeln!(source, "check(float64(y),{want:?},{tolerance:?},e,{kind})").unwrap();
+        }
+    }
+    assert_eq!(missing, ["ContractionBeveled", "DiffuserCurved", "DiffuserPipeReducer", "EntranceBeveledOrifice", "OrificeCoefficientFromLoss", "OrificeQuarterCircleCoefficient"].into_iter().map(str::to_string).collect(), "F4 missing cgo API inventory changed");
+    source.push_str("}\n");
+    let path = std::env::current_dir().unwrap().join("target").join(format!("sverif-{precision}.go"));
+    fs::write(&path, source).unwrap();
+    let status = std::process::Command::new("go").current_dir("go").args(["run", "-p=2"]).arg(path).env("GOMAXPROCS", "2").env("GOPROXY", "off").status().unwrap();
+    assert!(status.success(), "Go binding matrix failed");
+}
