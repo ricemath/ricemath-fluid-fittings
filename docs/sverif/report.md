@@ -90,7 +90,7 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D7.6 | yes, qualified | each core module test contains replay and input checks; complete spec-to-error-name matrix not independently inventoried, F2 |
 | D7.7 | yes | gate replay_guard: broken results are rejected |
 | D7.8 | yes (existing reports) | READ docs/mutants reports enumerate survivors/equivalents and timeout limitations; this recheck did not rerun mutations |
-| D7.9 | no (tool invocation blocked) | both gate runs exit 123 at Excel lint; GATE GREEN was not reached; see gate evidence |
+| D7.9 | no (replay contract conflict) | current gate exits 101 in tests/contraction_beveled.rs: replay_f64 and replay_f32 retain the superseded equality error; GATE GREEN was not reached; see gate evidence |
 | D7.10 | SKIPPED X | fresh generator has no X rows without fluids; no upstream rejection counts can be measured, F2 |
 
 ## Findings
@@ -101,7 +101,7 @@ The owner corrected D3.10: orifice kappa > 0, nozzle kappa > 1. No production co
 
 ### F3 (grade C): OPEN — entrance and contraction contract conflicts
 
-Contraction portion CLOSED. Owner decision: Option 3 retains the rounded formula and makes beveled equality return zero (no area change); the owner may revisit. D4.9 and D4.10 now state these contracts, and `f3_contraction_contract_evidence_agrees` checks the DOD/report evidence links.
+Contraction portion CLOSED for behavior and independent evidence; full gate completion is blocked by the protected replay test described below. Owner decision: Option 3 retains the rounded formula and makes beveled equality return zero (no area change); the owner may revisit. D4.9 and D4.10 now state these contracts, and `f3_contraction_contract_evidence_agrees` checks the DOD/report evidence links.
 
 At `rc/d2 = 1`, the rounded formula has `lambda = 1` and reduces to `0.0696 * 0.431 * (1 - beta) * (1 - beta^5)`. At `beta = 1/2`, exact rational arithmetic gives `(696/10000)(431/1000)(1/2)(31/32) = 9299256/640000000 = 0.0145300875`. The enabled `f3_d4_9_rounded_endpoint_keeps_formula` compares f64 (including scaled lengths) and f32 with this independent calculation using 16 epsilon relative bounds. The rounded implementation is unchanged; no fixture values were added or edited and no book text was read.
 
@@ -123,8 +123,14 @@ D6.2 lacks the per-function precision rule; D6.4 has non-missing locators for un
 
 ## Gate evidence
 
+Current contraction reconciliation: `nice -n 10 tools/gate.sh` exits **101** at the workspace Rust tests. `tests/contraction_beveled.rs::replay_f64` and `replay_f32` expect `InvalidInput:d2` for the generated row `(1, 1, 0, 30)`, while the approved contract now returns `Ok(0)`. The row data and replay tests were left untouched: generated values cannot be edited by a function row, and this packet does not authorize `tests/contraction_beveled.rs`. `NEEDS_OWNER.json` requests a follow-up packet to reconcile the replay assertions with the approved contract, preserving generated data. GATE GREEN has not been reached.
+
+Before this failure the current gate passes its 59 prerequisite regression tests, fixture integrity, spec consistency, rustdoc checks, formatting, workspace Clippy, lint standard checks, C lint, JavaScript/Python/shell lint, and earlier Rust suites. Focused `tests/contraction.rs` passes all 11 tests. Current focused SVERIF passes **42 tests, 3 ignored** in default mode (0.19 seconds) and no_std host mode (0.33 seconds); focused Clippy also passes. The three ignores concern F3 entrances, F4 exports, and F5 citations.
+
+Historical gate evidence before contraction reconciliation follows.
+
 Both required run-local TMPDIR/XDG_CACHE_HOME gate runs exit **123** at `Excel: eslint (typescript-eslint strict) and prettier --check`: awk reports that it cannot open a quoted Excel filename (No such file or directory). Neither run prints GATE GREEN. No lint/gate check was bypassed and no protected tool file was changed.
 Before that failure both runs pass Rust/default and no_std tests, Clippy, documentation, embedded builds, C checks, Go checks, wasm types/replay (6176 equal-bit rows), Python (6237 tests), Perl (746 tests), and MATLAB replay (6176 rows, 942 status-coded rows, zero differences). Excel metadata/types pass; Excel lint/tests and the later XLL steps are not fully verified. The earlier report's Wine limitation was not reached in these runs.
-The final focused SVERIF suite passes 39 tests with five finding-linked ignores (0.30 seconds); focused Clippy with warnings denied also passes. The gate must be rerun with working Excel lint tooling before a green gate can be claimed.
+The prior focused SVERIF suite passed 39 tests with five finding-linked ignores (0.30 seconds); focused Clippy with warnings denied also passes. The gate must be rerun with working Excel lint tooling before a green gate can be claimed.
 
 SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a
