@@ -904,13 +904,56 @@ fn d2_fresh_point_quotas_and_f64_gaps() {
             rows.len()
         );
     }
-    for e in [30, 45] {
-        let beta = 1.0 - 2f64.powi(-e);
+    for (name, index, codes, quota) in [
+        ("orifice_coefficient", 3, 3, 6),
+        ("mass_flow", 0, 6, 4),
+        ("differential_pressure", 0, 6, 4),
+    ] {
+        for code in 0..codes {
+            let count = points
+                .iter()
+                .filter(|p| p.function == name && !p.wide_only && p.args[index] == f64::from(code))
+                .count();
+            assert!(count >= quota, "{name} code {code}: {count} < {quota}");
+        }
+    }
+    for below in [false, true] {
         assert!(
             points
                 .iter()
-                .any(|p| p.function == "expansion_sudden" && p.args == [beta, 1.0]),
-            "missing gap 2^-{e}"
+                .filter(|p| p.function == "diffuser_conical"
+                    && !p.wide_only
+                    && (p.args[2] < 20.0) == below)
+                .count()
+                >= 4
+        );
+    }
+    for name in [
+        "expansion_sudden",
+        "contraction_sudden",
+        "contraction_rounded",
+        "contraction_conical",
+        "diffuser_conical",
+        "diffuser_curved",
+        "diffuser_pipe_reducer",
+        "orifice_pressure_loss",
+        "orifice_loss_coefficient",
+    ] {
+        for e in [30, 45] {
+            let beta = 1.0 - 2f64.powi(-e);
+            assert!(
+                points
+                    .iter()
+                    .any(|p| p.function == name && p.wide_only && p.args[..2].contains(&beta)),
+                "{name}: missing gap 2^-{e}"
+            );
+        }
+    }
+    for rc in [0.5 * (1.0 - 2f64.powi(-30)), 0.5] {
+        assert!(
+            points
+                .iter()
+                .any(|p| p.function == "contraction_rounded" && p.args == [1.0, 0.5, rc])
         );
     }
 }
