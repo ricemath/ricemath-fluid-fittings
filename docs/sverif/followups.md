@@ -8,7 +8,7 @@ Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
 1. Given the owner's entrance decision, when tests/sverif.rs tests the distance direction at 0.01 and 0.05, then the enabled criterion test agrees with the approved contract.
 2. Given zero radius, when tests/sverif.rs tests entrance_rounded, then it compares the approved exact or rounded value with an independent oracle and records the rounding rule.
-3. Given those results, when docs/sverif/report.md is read, then D4.8 and F3's entrance portion cite the enabled tests without an unresolved contradiction.
+3. Given those results, when tests/sverif.rs checks docs/sverif/report.md, then D4.8 and F3's entrance portion cite the enabled tests without an unresolved contradiction.
 
 KEY_TAIL: SVERIF-FIX-R2-2-CONTRACTION-CONTRACT
 TITLE: Fluidfittings SVERIF reconcile contraction endpoints
@@ -20,7 +20,7 @@ Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
 1. Given rc/d2=1 and beta=0.5, when tests/sverif.rs calls contraction_rounded, then an enabled test proves the owner-approved endpoint with independent numerical evidence.
 2. Given equal diameters, when tests/sverif.rs calls contraction_beveled, then an enabled test proves the approved result or named error.
-3. Given both decisions, when the report and DOD are read, then D4.9/D4.10 agree with the enabled tests and F3's contraction portion is closed with evidence.
+3. Given both decisions, when tests/sverif.rs checks the report and DOD, then D4.9/D4.10 agree with the enabled tests and F3's contraction portion is closed with evidence.
 
 KEY_TAIL: SVERIF-FIX-R2-3-PUBLIC-SURFACES
 TITLE: Fluidfittings SVERIF complete root and cgo surfaces
@@ -32,7 +32,7 @@ Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
 1. Given all 38 core functions, when f4_d1_9_all_functions_are_reexported runs in tests/sverif.rs, then the six extra names are exported and the test has no ignore.
 2. Given each extra cgo wrapper, when go/cgo/fluidfittingscgo_test.go calls its f64 and F32 forms, then results match C/core values and invalid arguments map to the established error kinds.
-3. Given the completed surfaces, when the report inventories them, then D1.9/D5.11/D5.12 are yes and F4 is closed with test evidence.
+3. Given the completed surfaces, when tests/sverif.rs inventories them, then D1.9/D5.11/D5.12 are yes and F4 is closed with test evidence.
 
 KEY_TAIL: SVERIF-FIX-R2-4-CORE-VERIFICATION
 TITLE: Fluidfittings SVERIF finish independent core checks
@@ -45,7 +45,7 @@ Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
 1. Given independent oracle generation, when tests/sverif.rs replays the required point quotas and f64 gaps 2^-30 and 2^-45, then every value meets its type-specific bound without calling crate code in the generator.
 2. Given bad arguments and supported meters, when tests/sverif.rs checks first-error names, rounded endpoint continuity, venturi first-step identity, exact tap differences, monotonicity and repeated/threaded calls, then the report states precisely which D3/D4 claims are proved and which iteration-count claims cannot be observed publicly.
-3. Given an available fluids package, when public calls check route X and the exact-definition conversion difference, then the report lists per-function rejection counts at 1e-9 relative; an unavailable package leaves explicit SKIPPED entries.
+3. Given an available fluids package, when tests/sverif.rs compares the generated public-call route X values and the exact-definition conversion difference, then the report lists per-function rejection counts at 1e-9 relative; an unavailable package leaves explicit SKIPPED entries.
 
 KEY_TAIL: SVERIF-FIX-R2-5-BINDING-VERIFICATION
 TITLE: Fluidfittings SVERIF verify binding matrices
@@ -56,9 +56,9 @@ Files it may change: tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, t
 Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given all public surfaces, when the named binding tests enumerate declarations, versions, null/enum/length errors and all reachable core error kinds, then exact expected names, codes, fields and output preservation are asserted for both precisions.
-2. Given three fresh independent points per function, when the named binding tests compare results, then C/wasm/cgo/Python agree with core bits and pure Go meets the stated tolerance, with explicit failures for absent wrappers.
-3. Given the complete matrix, when docs/sverif/report.md is read, then each D5 statement and D6.8 has reproducible evidence or a specific unavailable-tool/source reason.
+1. Given all public surfaces, when tests/sverif.rs and wasm/tests/sverif.mjs enumerate declarations, versions, null/enum/length errors and all reachable core error kinds, then exact expected names, codes, fields and output preservation are asserted for both precisions.
+2. Given three fresh independent points per function, when tests/sverif.rs and wasm/tests/sverif.mjs compare results, then C/wasm/cgo/Python agree with core bits and pure Go meets the stated tolerance, with explicit failures for absent wrappers.
+3. Given the complete matrix, when tests/sverif.rs checks docs/sverif/report.md, then each D5 statement and D6.8 has reproducible evidence or a specific unavailable-tool/source reason.
 
 KEY_TAIL: SVERIF-FIX-R2-6-VERIFICATION-DOCS
 TITLE: Fluidfittings SVERIF reconcile verification documentation
@@ -70,4 +70,4 @@ Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
 1. Given unread citations, when f5_d6_4_unread_citations_have_missing_locators runs in tests/sverif.rs, then each locator is missing and the test is enabled without claiming unread source text was read.
 2. Given the 38 functions and existing property tests, when tests/sverif.rs audits documentation and test inventories, then precision rules, units, ranges, fixture locations and property/replay tolerance distinctions match actual checked behavior.
-3. Given the approved diffuser contract and generic path-scan example, when the DOD and report are read, then equality and path claims are precise and F5 closes with evidence; unavailable coverage tooling stays explicitly SKIPPED.
+3. Given the approved diffuser contract and generic path-scan example, when tests/sverif.rs checks the DOD and report, then equality and path claims are precise and F5 closes with evidence; unavailable coverage tooling stays explicitly SKIPPED.
