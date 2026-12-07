@@ -121,4 +121,47 @@ Both required run-local TMPDIR/XDG_CACHE_HOME gate runs exit **123** at `Excel: 
 Before that failure both runs pass Rust/default and no_std tests, Clippy, documentation, embedded builds, C checks, Go checks, wasm types/replay (6176 equal-bit rows), Python (6237 tests), Perl (746 tests), and MATLAB replay (6176 rows, 942 status-coded rows, zero differences). Excel metadata/types pass; Excel lint/tests and the later XLL steps are not fully verified. The earlier report's Wine limitation was not reached in these runs.
 The final focused SVERIF suite passes 39 tests with five finding-linked ignores (0.30 seconds); focused Clippy with warnings denied also passes. The gate must be rerun with working Excel lint tooling before a green gate can be claimed.
 
+## Binding verification R2-5
+
+`d5_runtime_binding_matrix` is enabled by `SVERIF_BINDINGS=1` after the gate builds the release C and wasm artifacts. The Rust test sends an independent 38-name/argument inventory and core outcomes to Node and Python, then compiles a Go driver. It runs 725 rows per precision, including every floating argument replaced independently by NaN, both infinities, zero and -1, plus reachable NoValue and NoConvergence cases. Constant functions have no distinct inputs: three repeated evaluations substitute for three fresh points. The 174 independent oracle rows remain unchanged; mpmath is unavailable in this session. No existing ignored test was enabled.
+
+| Id | Result | Reproducible evidence / limitation |
+|---|---|---|
+| D5.1 | yes | d5_runtime_binding_matrix: exact 79-name C header set and runtime symbols |
+| D5.2 | yes | d5_runtime_binding_matrix: all 38 names in both precisions, including six extras |
+| D5.3 | yes | C/Python matrix: success clears every detail byte; null details supported; three core kinds observed |
+| D5.4 | yes | Rust supplies independent argument positions and core field/reason; C/Python/wasm compare each invalid floating argument in both types |
+| D5.5 | yes (READ) | capi/src/lib.rs contains no thread_local, static mut, Mutex or RwLock; existing thread tests remain in gate |
+| D5.6 | yes | wasm/tests/sverif.mjs: exact 38 runtime function names and all named members plus call; gate check-types.mjs verifies declarations |
+| D5.7 | yes | wasm/tests/sverif.mjs: exact status/code/input/reason for all matrix errors, both precisions |
+| D5.8 | yes | fresh rows cover all taps/meters; wasm rejects negative, upper-bound, fractional, NaN and infinite enum numbers |
+| D5.9 | yes, qualified | generated Go driver compiles all 38 generic names and checks errors.Is/errors.As for all three kinds; exact per-argument Go error text remains outside this check |
+| D5.10 | yes | existing gate standard-library dependency check; go.mod has no require and no go.sum |
+| D5.11 | no: F4 | check_cgo_findings pins six missing functions in each precision; all 32 available wrappers compile and compare core bits/errors |
+| D5.12 | no: F4 | MassFlow, DifferentialPressure and OrificeCoefficient exercised; missing: ContractionBeveled, DiffuserCurved, DiffuserPipeReducer, EntranceBeveledOrifice, OrificeCoefficientFromLoss, OrificeQuarterCircleCoefficient (and F32 forms) |
+| D5.13 | yes | C/Python matrix asserts exact runtime __all__, uniqueness, 76 calculations, all eight error classes and __version__ |
+| D5.14 | yes, qualified | C/Python matrix asserts exact 76 stub def names; class/variable stub parity is not asserted |
+| D5.15 | yes | d5_d6_binding_evidence_is_reproducible checks generated fixture coverage for all 38 functions in both types; existing gate replays compare surface results |
+| D5.16 | qualified: F4 | all 174 fresh rows plus constants compare C/wasm/Python bits and pure Go fixture-derived k*eps*abs(core) tolerances; 32 cgo functions compare exact numeric results, six absent APIs are explicit F4 findings, never fabricated wrappers |
+| D5.17 | yes | matrix searches a reachable NoConvergence separately in each precision; InvalidInput/NoValue/NoConvergence mapped in C, wasm, Python, pure Go and cgo |
+| D5.18 | yes, qualified | every C output null with/without detail; every Python/wasm wrong length; invalid enums in all applicable C/wasm boundaries; C scalar ABI has no length argument |
+| D5.19 | qualified: F4 | C/Python/wasm runtime versions equal crate version; pure Go Version checked; cgo exposes no version API, using the C version is evidence for the linked library only |
+| D5.20 | qualified | core forbids unsafe; C and wasm contain boundary-only unsafe. capi/src/lib.rs unsafe(no_mangle) helper exports and unsafe fn run have no literal // SAFETY comment at each declaration; # Safety docs exist for pointer contracts. The literal statement remains unproved; production changes are outside this row |
+| D6.8 | no: F2 | d5_d6_binding_evidence_is_reproducible pins the name-by-name document inventory below; missing names are documentation findings. Existing gate document example steps run unchanged |
+
+Document inventory counts calculation base names (snake_case, Go PascalCase or wasm camelCase); a base-name match does not prove f32 suffix or helper/class documentation. The table lists every missing base name, so it cannot claim full documentation when names are absent.
+
+| Document | Base names present / 38 | Missing base names |
+|---|---|---|
+| docs/c-api.md | 38 |  |
+| docs/wasm.md | 38 |  |
+| docs/go.md | 38 |  |
+| docs/python.md | 38 |  |
+| docs/perl.md | 38 |  |
+| docs/matlab.md | 38 |  |
+| docs/excel.md | 38 |  |
+| docs/excel-xll.md | 38 |  |
+
+Binding focused run: both precisions passed, 725 rows each, 3.77 seconds with warm Go cache. Gate rerun pending below.
+
 SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a

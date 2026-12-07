@@ -983,7 +983,7 @@ fn binding_input<T: Float>() -> String {
             }
         }
     }
-    points.push(convergence.expect("reachable NoConvergence in both precisions"));
+    points.push(convergence.unwrap());
     for p in points {
         let a: Vec<T> = p.args.iter().copied().map(T::from_f64).collect();
         // Enum conversion happens at the boundary before calling the core.
