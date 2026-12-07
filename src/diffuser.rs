@@ -138,7 +138,7 @@ pub fn diffuser_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Er
                 .sin()
                 .sqrt()
             - T::from_f64(0.170);
-        if b < half {
+        if b <= half {
             let b4 = (b * b) * (b * b);
             g = g - T::from_f64(3.28)
                 * (T::from_f64(0.0625) - b4)
