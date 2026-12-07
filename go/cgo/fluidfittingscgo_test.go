@@ -179,6 +179,69 @@ func TestFixtureAgreement(t *testing.T) {
 	}
 }
 
+type extraCase struct {
+	name      string
+	go64, c64 any
+	go32, c32 any
+	good, bad []float64
+	badName   string
+}
+
+func extraCases() []extraCase {
+	return []extraCase{
+		{"contraction_beveled", pure.ContractionBeveled[float64], ContractionBeveled, pure.ContractionBeveled[float32], ContractionBeveledF32, []float64{0.2, 0.1, 0.05, 45}, []float64{0.2, 0.2, 0.05, 45}, "d2"},
+		{"diffuser_curved", pure.DiffuserCurved[float64], DiffuserCurved, pure.DiffuserCurved[float32], DiffuserCurvedF32, []float64{0.1, 0.2, 0.3}, []float64{0.1, 0.2, -0.3}, "l"},
+		{"diffuser_pipe_reducer", pure.DiffuserPipeReducer[float64], DiffuserPipeReducer, pure.DiffuserPipeReducer[float32], DiffuserPipeReducerF32, []float64{0.1, 0.2, 0.3, 0.02, 0.02}, []float64{0.1, 0.1, 0.3, 0.02, 0.02}, "d1"},
+		{"entrance_beveled_orifice", pure.EntranceBeveledOrifice[float64], EntranceBeveledOrifice, pure.EntranceBeveledOrifice[float32], EntranceBeveledOrificeF32, []float64{0.2, 0.1, 0.05, 45}, []float64{0.2, 0.1, 0.05, 120}, "angle"},
+		{"orifice_quarter_circle_coefficient", pure.OrificeQuarterCircleCoefficient[float64], OrificeQuarterCircleCoefficient, pure.OrificeQuarterCircleCoefficient[float32], OrificeQuarterCircleCoefficientF32, []float64{0.2, 0.1}, []float64{0.2, 0.2}, "d_o"},
+		{"orifice_coefficient_from_loss", pure.OrificeCoefficientFromLoss[float64], OrificeCoefficientFromLoss, pure.OrificeCoefficientFromLoss[float32], OrificeCoefficientFromLossF32, []float64{0.2, 0.1, 3}, []float64{0.2, 0.1, -3}, "k"},
+	}
+}
+
+func callExtra(t *testing.T, f any, args []float64) (float64, error) {
+	t.Helper()
+	fn := reflect.ValueOf(f)
+	in := make([]reflect.Value, len(args))
+	for i, x := range args {
+		in[i] = reflect.ValueOf(x).Convert(fn.Type().In(i))
+	}
+	out := fn.Call(in)
+	y := out[0].Convert(reflect.TypeFor[float64]()).Float()
+	if out[1].IsNil() {
+		return y, nil
+	}
+	err, ok := out[1].Interface().(error)
+	if !ok {
+		t.Fatal("result is not an error")
+	}
+	return y, err
+}
+
+// Given each extra cgo wrapper, when its f64 and F32 forms run, then values match the pure Go core and invalid arguments map to InvalidInput with the argument name.
+func TestExtraWrappers(t *testing.T) {
+	for _, c := range extraCases() {
+		t.Run(c.name, func(t *testing.T) {
+			for _, p := range []struct {
+				eps     float64
+				goF, cF any
+			}{{0x1p-52, c.go64, c.c64}, {0x1p-23, c.go32, c.c32}} {
+				g, ge := callExtra(t, p.goF, c.good)
+				v, ce := callExtra(t, p.cF, c.good)
+				if ge != nil || ce != nil {
+					t.Fatalf("Go %v, cgo %v", ge, ce)
+				}
+				if g == 0 || math.Abs(g-v) > 64*p.eps*math.Abs(g) {
+					t.Fatalf("Go %.17g, cgo %.17g", g, v)
+				}
+				_, ge = callExtra(t, p.goF, c.bad)
+				_, ce = callExtra(t, p.cF, c.bad)
+				checkError(t, "InvalidInput:"+c.badName, ge)
+				checkError(t, "InvalidInput:"+c.badName, ce)
+			}
+		})
+	}
+}
+
 // Given eight concurrent callers, each call retains its own value or error details.
 func TestConcurrentCalls(t *testing.T) {
 	var wg sync.WaitGroup
