@@ -319,14 +319,14 @@ step "Excel: eslint (typescript-eslint strict) and prettier --check"
 shopt -s globstar nullglob dotglob
 for excel_source in excel/**/*.ts excel/**/*.mjs; do
   [ -f "$excel_source" ] && [ ! -L "$excel_source" ] || continue
-  awk '
+  printf '%s\0' "$excel_source"
+done | xargs -0 awk '
   /eslint-disable/ && $0 !~ /\/\/ eslint-disable-next-line [@a-zA-Z0-9_\/-]+(, *[@a-zA-Z0-9_\/-]+)* -- [^[:space:]]/ {
     print FILENAME ":" FNR ": eslint-disable requires a named rule and a -- reason"
     bad = 1
   }
   END { exit bad }
-' "$excel_source"
-done
+'
 )
 require_tool eslint
 [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required package typescript-eslint is not installed"
