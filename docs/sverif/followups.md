@@ -64,7 +64,7 @@ KEY_TAIL: SVERIF-FIX-R2-6-VERIFICATION-DOCS
 TITLE: Fluidfittings SVERIF reconcile verification documentation
 SIZE: m
 DEPENDS_ON: none
-TEXT: F5 and F2 documentation gaps. Resolve D3 diffuser equality, D6.1/D6.2 precision documentation, D6.4 unread locators, D6.10 self-matching scan, D7.3 fixture locations and D7.4 property bounds without weakening numerical replay. Enable f5_d6_4_unread_citations_have_missing_locators. Inventory spec/test coverage for D7.6 and document mutation/coverage limitations. No formula changes.
+TEXT: F5 and F2 documentation gaps. Resolve D3 diffuser equality, D6.1/D6.2 precision documentation, D6.4 unread locators, D6.10 self-matching scan, D7.3 fixture locations and D7.4 property bounds without weakening numerical replay. Enable f5_d6_4_unread_citations_have_missing_locators. Inventory spec/test coverage for D7.6 and document mutation/coverage limitations. No formula changes. Rerun the full gate with working Excel lint tooling and report later Excel/XLL outcomes; retain a blocked status until GATE GREEN is observed.
 Files it may change: docs/sverif/dod.md, docs/sverif/report.md, tests/sverif.rs, spec/*.yaml, src/*.rs, docs/*.md.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:

@@ -90,7 +90,7 @@ CMD audits below used Python standard-library parsing of the named repository fi
 | D7.6 | yes, qualified | each core module test contains replay and input checks; complete spec-to-error-name matrix not independently inventoried, F2 |
 | D7.7 | yes | gate replay_guard: broken results are rejected |
 | D7.8 | yes (existing reports) | READ docs/mutants reports enumerate survivors/equivalents and timeout limitations; this recheck did not rerun mutations |
-| D7.9 | pending | final gate outcome recorded below |
+| D7.9 | no (tool invocation blocked) | both gate runs exit 123 at Excel lint; GATE GREEN was not reached; see gate evidence |
 | D7.10 | SKIPPED X | fresh generator has no X rows without fluids; no upstream rejection counts can be measured, F2 |
 
 ## Findings
@@ -117,6 +117,8 @@ D6.2 lacks the per-function precision rule; D6.4 has non-missing locators for un
 
 ## Gate evidence
 
-The required run-local TMPDIR/XDG_CACHE_HOME gate was started without bypasses. Final result pending.
+Both required run-local TMPDIR/XDG_CACHE_HOME gate runs exit **123** at `Excel: eslint (typescript-eslint strict) and prettier --check`: awk reports that it cannot open a quoted Excel filename (No such file or directory). Neither run prints GATE GREEN. No lint/gate check was bypassed and no protected tool file was changed.
+Before that failure both runs pass Rust/default and no_std tests, Clippy, documentation, embedded builds, C checks, Go checks, wasm types/replay (6176 equal-bit rows), Python (6237 tests), Perl (746 tests), and MATLAB replay (6176 rows, 942 status-coded rows, zero differences). Excel metadata/types pass; Excel lint/tests and the later XLL steps are not fully verified. The earlier report's Wine limitation was not reached in these runs.
+The final focused SVERIF suite passes 39 tests with five finding-linked ignores (0.30 seconds); focused Clippy with warnings denied also passes. The gate must be rerun with working Excel lint tooling before a green gate can be claimed.
 
 SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a
