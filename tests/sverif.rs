@@ -127,7 +127,10 @@ fn fresh_points<T: Float>() {
     let k = tolerances::<T>();
     let eps = T::EPSILON.to_f64();
     let (mut bad, mut worst) = (Vec::new(), 0.0_f64);
-    for p in fresh().into_iter().filter(|p| !p.wide_only || T::MANTISSA_DIGITS == 53) {
+    for p in fresh()
+        .into_iter()
+        .filter(|p| !p.wide_only || T::MANTISSA_DIGITS == 53)
+    {
         let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
         let kf = k[&p.function];
         match call(&p.function, &a) {
@@ -264,7 +267,7 @@ fn d4_19_pure_functions_repeat_bits() {
     for p in fresh() {
         let a = p.args.clone();
         let first = call(&p.function, &a).map(f64::to_bits);
-        for _ in 0..20 {
+        for _ in 0..100 {
             assert_eq!(
                 call(&p.function, &a).map(f64::to_bits),
                 first,
@@ -682,19 +685,21 @@ fn d4_14_meter_round_trip() {
 
 #[test]
 fn d4_15_flow_monotone() {
-    let m = Meter::VenturiNozzle;
-    assert!(rising(
-        |dp| mass_flow(m, 0.2, 0.1, dp, 998.0, 1e-3, 1.0).unwrap(),
-        &[1e3, 1e4, 1e5, 1e6]
-    ));
-    assert!(rising(
-        |r| mass_flow(m, 0.2, 0.1, 1e4, r, 1e-3, 1.0).unwrap(),
-        &[1.0, 10.0, 998.0, 1e4]
-    ));
-    assert!(rising(
-        |q| differential_pressure(m, 0.2, 0.1, q, 998.0, 1e-3, 1.0).unwrap(),
-        &[0.1, 1.0, 10.0, 50.0]
-    ));
+    for code in 0..6 {
+        let m = common::meter(f64::from(code));
+        assert!(rising(
+            |dp| mass_flow(m, 0.2, 0.1, dp, 998.0, 1e-3, 1.0).unwrap(),
+            &[1e3, 1e4, 1e5, 1e6]
+        ));
+        assert!(rising(
+            |r| mass_flow(m, 0.2, 0.1, 1e4, r, 1e-3, 1.0).unwrap(),
+            &[1.0, 10.0, 998.0, 1e4]
+        ));
+        assert!(rising(
+            |q| differential_pressure(m, 0.2, 0.1, q, 998.0, 1e-3, 1.0).unwrap(),
+            &[1.0, 10.0, 50.0, 100.0]
+        ));
+    }
 }
 
 #[test]
@@ -880,10 +885,173 @@ fn d2_fresh_point_quotas_and_f64_gaps() {
             "diffuser_conical" => 8,
             _ => 6,
         };
-        assert!(rows.len() >= quota, "{}: {} < {quota}", p.function, rows.len());
+        assert!(
+            rows.len() >= quota,
+            "{}: {} < {quota}",
+            p.function,
+            rows.len()
+        );
     }
     for e in [30, 45] {
         let beta = 1.0 - 2f64.powi(-e);
-        assert!(points.iter().any(|p| p.function == "expansion_sudden" && p.args == [beta, 1.0]), "missing gap 2^-{e}");
+        assert!(
+            points
+                .iter()
+                .any(|p| p.function == "expansion_sudden" && p.args == [beta, 1.0]),
+            "missing gap 2^-{e}"
+        );
+    }
+}
+
+/// Literal names from the signatures; diameter validation uses the documented small-first order.
+fn argument_names(name: &str) -> Vec<&'static str> {
+    match name {
+        "cv_to_kv" => vec!["cv"],
+        "kv_to_cv" => vec!["kv"],
+        "k_to_kv" | "k_to_cv" => vec!["k", "d"],
+        "kv_to_k" => vec!["kv", "d"],
+        "cv_to_k" => vec!["cv", "d"],
+        "change_k_basis" => vec!["k1", "d1", "d2"],
+        "pressure_drop" => vec!["k", "rho", "v"],
+        "k_from_pressure_drop" => vec!["dp", "rho", "v"],
+        "expansion_sudden" => vec!["d1", "d2"],
+        "entrance_rounded" => vec!["d", "rc"],
+        "entrance_angled" | "bend_miter" => vec!["angle"],
+        "entrance_beveled" => vec!["d", "l", "angle"],
+        "entrance_distance" => vec!["d", "t"],
+        "entrance_beveled_orifice" => vec!["d", "d_o", "l", "angle"],
+        "contraction_sudden" => vec!["d1", "d2"],
+        "contraction_rounded" => vec!["d1", "d2", "rc"],
+        "contraction_conical" | "diffuser_conical" => vec!["d1", "d2", "angle", "fd"],
+        "contraction_beveled" => vec!["d1", "d2", "l", "angle"],
+        "diffuser_curved" => vec!["d1", "d2", "l"],
+        "diffuser_pipe_reducer" => vec!["d1", "d2", "l", "fd1", "fd2"],
+        "bend_rounded" => vec!["d", "rc", "angle", "fd"],
+        "orifice_coefficient" => vec!["d", "d_o", "re_d", "taps"],
+        "orifice_expansibility" | "nozzle_expansibility" => vec!["d", "d_o", "p1", "p2", "kappa"],
+        "orifice_pressure_loss" => vec!["d", "d_o", "c", "dp"],
+        "orifice_loss_coefficient" => vec!["d", "d_o", "c"],
+        "orifice_quarter_circle_coefficient" | "venturi_nozzle_coefficient" => vec!["d", "d_o"],
+        "orifice_coefficient_from_loss" => vec!["d", "d_o", "k"],
+        "isa_1932_nozzle_coefficient" | "long_radius_nozzle_coefficient" => {
+            vec!["d", "d_o", "re_d"]
+        }
+        "mass_flow" => vec!["meter", "d", "d_o", "dp", "rho", "mu", "epsilon"],
+        "differential_pressure" => vec!["meter", "d", "d_o", "qm", "rho", "mu", "epsilon"],
+        _ => panic!("missing signature {name}"),
+    }
+}
+
+fn first_error_names<T: Float>() {
+    for p in first_rows() {
+        let names = argument_names(&p.function);
+        let mut order: Vec<usize> = (0..names.len())
+            .filter(|&i| !is_code(&p.function, i))
+            .collect();
+        // Ratio checks explicitly validate the smaller diameter before the larger one.
+        if p.function.starts_with("contraction_")
+            || names.get(1) == Some(&"d_o")
+            || names.first() == Some(&"meter")
+        {
+            order.swap(0, 1);
+        }
+        for (pos, &i) in order.iter().enumerate() {
+            for suffix in [false, true] {
+                let mut a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
+                for &j in &order[pos..=if suffix { order.len() - 1 } else { pos }] {
+                    a[j] = T::from_f64(f64::NAN);
+                }
+                assert!(
+                    matches!(call(&p.function, &a), Err(Error::InvalidInput { name, .. }) if name == names[i]),
+                    "{} {i}",
+                    p.function
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn d3_1_first_error_names_both_types() {
+    first_error_names::<f64>();
+    first_error_names::<f32>();
+}
+
+#[test]
+fn d3_19_venturi_equals_independent_first_step() {
+    for p in fresh()
+        .iter()
+        .filter(|p| p.function == "mass_flow" && p.args[0] == 5.0)
+    {
+        let a = &p.args;
+        let b = a[2] / a[1];
+        let c = 0.9858 - 0.196 * b.powf(4.5);
+        let first = c * a[6] * core::f64::consts::PI / 4.0
+            * a[2].powi(2)
+            * (2.0 * a[3] * a[4] / (1.0 - b.powi(4))).sqrt();
+        assert!((first - p.o).abs() <= 16.0 * f64::EPSILON * p.o);
+        assert!((call(&p.function, a).unwrap() - first).abs() <= 16.0 * f64::EPSILON * first);
+    }
+}
+
+#[test]
+fn d4_19_threads_repeat_both_types() {
+    let points = fresh();
+    std::thread::scope(|scope| {
+        for _ in 0..4 {
+            let points = &points;
+            scope.spawn(move || {
+                for p in points {
+                    for _ in 0..100 {
+                        assert_eq!(
+                            call(&p.function, &p.args).unwrap().to_bits(),
+                            call(&p.function, &p.args).unwrap().to_bits()
+                        );
+                        if !p.wide_only {
+                            let a: Vec<f32> = p.args.iter().map(|&v| f32::from_f64(v)).collect();
+                            assert_eq!(
+                                call(&p.function, &a).unwrap().to_bits(),
+                                call(&p.function, &a).unwrap().to_bits()
+                            );
+                        }
+                    }
+                }
+            });
+        }
+    });
+}
+
+#[test]
+fn d2_route_x_public_values_and_exact_conversion_difference() {
+    let mut counts = std::collections::BTreeMap::new();
+    for p in fresh() {
+        let entry = counts.entry(p.function.clone()).or_insert((0, 0, 0));
+        let Some(x) = p.x else {
+            entry.2 += 1;
+            continue;
+        };
+        if !x.is_finite() || (x - p.o).abs() > 1e-9 * p.o.abs() {
+            entry.1 += 1;
+            if matches!(
+                p.function.as_str(),
+                "k_to_kv" | "kv_to_k" | "k_to_cv" | "cv_to_k"
+            ) {
+                let relative = (x / p.o - 1.0).abs();
+                assert!(
+                    (0.0002..0.001).contains(&relative),
+                    "{}: {relative}",
+                    p.function
+                );
+            }
+        } else {
+            entry.0 += 1;
+            let y = call(&p.function, &p.args).unwrap();
+            let bound =
+                1e-9 * p.o.abs() + tolerances::<f64>()[&p.function] * f64::EPSILON * p.o.abs();
+            assert!((y - x).abs() <= bound, "{}", p.function);
+        }
+    }
+    for (name, (accepted, rejected, skipped)) in counts {
+        println!("X {name}: accepted {accepted}, rejected {rejected}, SKIPPED {skipped}");
     }
 }
