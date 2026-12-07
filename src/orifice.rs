@@ -185,6 +185,7 @@ fn root_terms<T: Float>(c: T, plate: Ratio<T>) -> (T, T, T) {
 /// - ISO 5167-2:2003, Measurement of fluid flow by means of pressure differential devices, Part 2: Orifice plates; standard not read; locator: missing; read: none.
 /// - Reader-Harris, M. J. and Gallagher, J. E., the orifice plate discharge coefficient equation (paper); not read; locator: missing; read: none.
 /// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+///
 /// See `spec/orifice.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn orifice_coefficient<T: Float>(d: T, d_o: T, re_d: T, taps: Taps) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
@@ -252,6 +253,7 @@ pub fn orifice_coefficient<T: Float>(d: T, d_o: T, re_d: T, taps: Taps) -> Resul
 /// - ISO 5167-2:2003, Measurement of fluid flow by means of pressure differential devices, Part 2: Orifice plates; standard not read; locator: missing; read: none.
 /// - Reader-Harris, M. J. and Gallagher, J. E., the orifice plate discharge coefficient equation (paper); not read; locator: missing; read: none.
 /// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+///
 /// See `spec/orifice.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn orifice_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
@@ -329,6 +331,7 @@ pub fn orifice_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> 
 /// - ISO 5167-2:2003, Measurement of fluid flow by means of pressure differential devices, Part 2: Orifice plates; standard not read; locator: missing; read: none.
 /// - Reader-Harris, M. J. and Gallagher, J. E., the orifice plate discharge coefficient equation (paper); not read; locator: missing; read: none.
 /// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+///
 /// See `spec/orifice.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn orifice_pressure_loss<T: Float>(d: T, d_o: T, c: T, dp: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
@@ -394,6 +397,7 @@ pub fn orifice_pressure_loss<T: Float>(d: T, d_o: T, c: T, dp: T) -> Result<T, E
 /// - ISO 5167-2:2003, Measurement of fluid flow by means of pressure differential devices, Part 2: Orifice plates; standard not read; locator: missing; read: none.
 /// - Reader-Harris, M. J. and Gallagher, J. E., the orifice plate discharge coefficient equation (paper); not read; locator: missing; read: none.
 /// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+///
 /// See `spec/orifice.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
@@ -443,6 +447,7 @@ pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error
 ///
 /// - ISO 15377, Measurement of fluid flow by means of pressure-differential devices, orifice plates and nozzles; standard not read, equation recalled; locator: missing; read: none.
 /// - fluids 1.3.1 (MIT), public function values only; source not read; locator: missing; read: none.
+///
 /// See `spec/orifice_more.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
@@ -501,6 +506,7 @@ pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, E
 ///
 /// - ISO 15377, Measurement of fluid flow by means of pressure-differential devices, orifice plates and nozzles; standard not read, equation recalled; locator: missing; read: none.
 /// - fluids 1.3.1 (MIT), public function values only; source not read; locator: missing; read: none.
+///
 /// See `spec/orifice_more.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn orifice_coefficient_from_loss<T: Float>(d: T, d_o: T, k: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;

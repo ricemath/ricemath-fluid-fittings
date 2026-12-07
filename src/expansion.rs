@@ -58,6 +58,7 @@ use crate::float::Float;
 ///
 /// - The Borda-Carnot loss from the momentum balance of a sudden expansion (textbook mechanics); no source text was read; locator: missing; read: none.
 /// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+///
 /// See `spec/expansion.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn expansion_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
     let r = ratio("d1", d1, "d2", d2)?;

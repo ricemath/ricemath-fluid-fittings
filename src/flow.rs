@@ -112,6 +112,7 @@ use crate::orifice::orifice_coefficient;
 ///
 /// - ISO 5167-1:2003, Part 1: General principles and requirements; standard not read; locator: missing; read: none.
 /// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+///
 /// See `spec/flow.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn mass_flow<T: Float>(
     meter: Meter,
@@ -193,6 +194,7 @@ pub fn mass_flow<T: Float>(
 ///
 /// - ISO 5167-1:2003, Part 1: General principles and requirements; standard not read; locator: missing; read: none.
 /// - fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read; locator: missing; read: none.
+///
 /// See `spec/flow.yaml` for validation routes and the checked domain versus recalled validity ranges.
 pub fn differential_pressure<T: Float>(
     meter: Meter,
