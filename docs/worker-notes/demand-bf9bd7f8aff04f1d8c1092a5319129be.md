@@ -1,0 +1,2 @@
+- Plan: fix README factory-progress block and add heading to tests/doc_examples.rs expected list; run gate.
+- Edited tests/doc_examples.rs heading list to add '## Factory progress'; README block already matches. Running doc_examples test.
