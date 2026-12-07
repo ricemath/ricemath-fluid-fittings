@@ -93,7 +93,7 @@ fn pyo3_package_manifest_is_pinned_and_linted() -> Result<(), String> {
         table(&manifest, "[lints.clippy]"),
         table(&root, "[workspace.lints.clippy]")
     );
-    assert!(!table(&manifest, "[lints.clippy]").is_empty());
+    assert_ne!(table(&manifest, "[lints.clippy]").len(), 0);
     assert!(dir.join("Cargo.lock").is_file());
     let lock = common::read(&dir.join("Cargo.lock"))?;
     assert!(lock.contains("name = \"pyo3\"\nversion = \"0.30.1\""));
@@ -130,13 +130,13 @@ fn no_unsafe_and_no_numpy_crate() -> Result<(), String> {
             let pattern = format!("{unsafe_word}{tail}");
             assert!(!is_rust || !text.contains(&pattern), "{}", file.display());
         }
-        let numpy = ["num", "py"].concat();
+        let banned = ["num", "py"].concat();
         assert!(
-            !text.contains(&format!("name = \"{numpy}\"")),
+            !text.contains(&format!("name = \"{banned}\"")),
             "{}",
             file.display()
         );
-        assert!(!text.contains(&format!("{numpy} =")), "{}", file.display());
+        assert!(!text.contains(&format!("{banned} =")), "{}", file.display());
     }
     Ok(())
 }
