@@ -887,38 +887,26 @@ fn recheck_report_and_followups_are_consistent() {
 fn d2_fresh_point_quotas_and_f64_gaps() {
     let points = fresh();
     for p in first_rows() {
-        let rows: Vec<_> = points
-            .iter()
-            .filter(|q| q.function == p.function && !q.wide_only)
-            .collect();
-        let quota = match p.function.as_str() {
-            "orifice_coefficient" => 18,
-            "mass_flow" | "differential_pressure" => 24,
-            "diffuser_conical" => 8,
-            _ => 6,
+        let (index, codes, quota) = match p.function.as_str() {
+            "orifice_coefficient" => (Some(3), 3, 6),
+            "mass_flow" | "differential_pressure" => (Some(0), 6, 4),
+            "diffuser_conical" => (None, 1, 8),
+            _ => (None, 1, 6),
         };
-        assert!(
-            rows.len() >= quota,
-            "{}: {} < {quota}",
-            p.function,
-            rows.len()
-        );
-    }
-    for (name, index, codes, quota) in [
-        ("orifice_coefficient", 3, 3, 6),
-        ("mass_flow", 0, 6, 4),
-        ("differential_pressure", 0, 6, 4),
-    ] {
         for code in 0..codes {
             let count = points
                 .iter()
-                .filter(|p| {
-                    p.function == name
-                        && !p.wide_only
-                        && p.args[index].to_bits() == f64::from(code).to_bits()
+                .filter(|q| {
+                    q.function == p.function
+                        && !q.wide_only
+                        && index.is_none_or(|i| q.args[i].to_bits() == f64::from(code).to_bits())
                 })
                 .count();
-            assert!(count >= quota, "{name} code {code}: {count} < {quota}");
+            assert!(
+                count >= quota,
+                "{} code {code}: {count} < {quota}",
+                p.function
+            );
         }
     }
     for below in [false, true] {
@@ -1055,18 +1043,14 @@ fn d3_19_venturi_equals_independent_first_step() {
 #[test]
 fn d4_19_threads_repeat_both_types() {
     let points = fresh();
-    let serial: Vec<_> = points
-        .iter()
-        .map(|p| {
-            let narrow = if p.wide_only {
-                None
-            } else {
-                let a: Vec<f32> = p.args.iter().map(|&v| f32::from_f64(v)).collect();
-                Some(call(&p.function, &a).unwrap().to_bits())
-            };
-            (call(&p.function, &p.args).unwrap().to_bits(), narrow)
-        })
-        .collect();
+    let bits = |p: &Fresh| {
+        let narrow = (!p.wide_only).then(|| {
+            let a: Vec<f32> = p.args.iter().map(|&v| f32::from_f64(v)).collect();
+            call(&p.function, &a).unwrap().to_bits()
+        });
+        (call(&p.function, &p.args).unwrap().to_bits(), narrow)
+    };
+    let serial: Vec<_> = points.iter().map(bits).collect();
     std::thread::scope(|scope| {
         for _ in 0..4 {
             let points = &points;
@@ -1074,11 +1058,7 @@ fn d4_19_threads_repeat_both_types() {
             scope.spawn(move || {
                 for (p, expected) in points.iter().zip(serial) {
                     for _ in 0..100 {
-                        assert_eq!(call(&p.function, &p.args).unwrap().to_bits(), expected.0);
-                        if !p.wide_only {
-                            let a: Vec<f32> = p.args.iter().map(|&v| f32::from_f64(v)).collect();
-                            assert_eq!(Some(call(&p.function, &a).unwrap().to_bits()), expected.1);
-                        }
+                        assert_eq!(bits(p), *expected, "{}", p.function);
                     }
                 }
             });
