@@ -164,6 +164,6 @@ Document inventory counts calculation base names (snake_case, Go PascalCase or w
 | docs/excel.md | 38 |  |
 | docs/excel-xll.md | 38 |  |
 
-Binding focused run: both precisions passed, 1160 rows each, 12.71 seconds with warm Go cache. Gate rerun pending below.
+Binding focused run: both precisions passed, 1160 rows each, 3.03 seconds with warm Go cache, including expected cgo compile failures. Gate rerun pending below.
 
 SVERIF: C 2026-12-06 4092578824ce472742cbbda98140413eb0df9c8a

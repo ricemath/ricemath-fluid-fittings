@@ -1211,7 +1211,6 @@ fn go_bindings(precision: &str) {
             writeln!(source, "check(float64(y),{want:?},{tolerance:?},e,{kind})").unwrap();
         }
     }
-    check_cgo_findings(&missing);
     missing_cgo_compile(precision, &missing);
     source.push_str("}\n");
     run_go(precision, &source);
@@ -1375,6 +1374,7 @@ fn binding_points<T: Float>() -> Vec<Fresh> {
 }
 
 fn missing_cgo_compile(precision: &str, missing: &std::collections::BTreeSet<String>) {
+    check_cgo_findings(missing);
     use core::fmt::Write as _;
     let suffix = if precision == "f64" { "" } else { "F32" };
     let mut source = String::from(
