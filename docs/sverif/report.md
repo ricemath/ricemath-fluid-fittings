@@ -1,4 +1,6 @@
-# SVERIF recheck 1: release 0.1 against docs/sverif/dod.md
+# SVERIF: release 0.1 against docs/sverif/dod.md
+
+The Binding verification R2-5 section below supersedes the earlier binding evidence. Earlier recheck results and findings are retained as history.
 
 Base commit: 4092578824ce472742cbbda98140413eb0df9c8a. Grade: C (open F3).
 Rechecked 2026-12-06 after both fix rows. Production code and the DOD are unchanged.
