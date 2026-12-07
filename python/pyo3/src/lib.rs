@@ -182,5 +182,212 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     }
     m.add_function(wrap_pyfunction!(raise_status, m)?)?;
     m.add_function(wrap_pyfunction!(raise_rust_error, m)?)?;
+    m.add(
+        "LibraryNotFoundError",
+        new_class(
+            py,
+            "LibraryNotFoundError",
+            "The configured library could not be loaded.",
+            &PyTuple::new(py, [py.get_type::<PyOSError>()])?,
+        )?,
+    )?;
+    m.add("__version__", core_math::VERSION)?;
+    let mut public: Vec<&str> = vec!["LibraryNotFoundError", "__version__", BASE];
+    public.extend(KINDS.iter().map(|k| k.0));
+    public.extend(add_functions(m)?);
+    m.add("__all__", public)?;
     Ok(())
+}
+
+/// A selector argument (`meter`, `taps`) as the ctypes layer passes it: `int(value)`, then the
+/// low 32 bits as a C `int32_t`.
+fn selector(value: &Bound<'_, PyAny>) -> PyResult<i32> {
+    let int = value.py().get_type::<PyInt>().call1((value,))?;
+    let low: u32 = int.call_method1("__and__", (0xFFFF_FFFF_u32,))?.extract()?;
+    Ok(i32::from_ne_bytes(low.to_ne_bytes()))
+}
+
+/// The taps of a code, as the C library maps it.
+fn taps_of(code: i32) -> Result<Taps, Error> {
+    match code {
+        0 => Ok(Taps::Corner),
+        1 => Ok(Taps::Flange),
+        2 => Ok(Taps::DAndHalfD),
+        _ => Err(Error::InvalidInput {
+            name: "taps",
+            reason: "must be 0 (corner), 1 (flange) or 2 (D and D/2)",
+        }),
+    }
+}
+
+/// The meter of a code, as the C library maps it.
+fn meter_of(code: i32) -> Result<Meter, Error> {
+    match code {
+        0..=2 => Ok(Meter::Orifice(taps_of(code)?)),
+        3 => Ok(Meter::Isa1932Nozzle),
+        4 => Ok(Meter::LongRadiusNozzle),
+        5 => Ok(Meter::VenturiNozzle),
+        _ => Err(Error::InvalidInput {
+            name: "meter",
+            reason: "must be 0 to 5",
+        }),
+    }
+}
+
+/// One f64 and one f32 function per row, with the parameter names of the ctypes layer and no
+/// defaults. The pure math runs with the GIL released (`Python::detach`, the `allow_threads`
+/// of pyo3 before 0.26): it has no Python callback.
+macro_rules! scalars {
+    ($($name:ident, $name32:ident, $path:path, ($($a:ident),*);)*) => {
+        $(
+            scalars!(@one $name, f64, $path, ($($a),*));
+            scalars!(@one $name32, f32, $path, ($($a),*));
+        )*
+        /// Adds the scalar functions to the module and returns their names.
+        fn add_scalars(m: &Bound<'_, PyModule>) -> PyResult<Vec<&'static str>> {
+            $(
+                m.add_function(wrap_pyfunction!($name, m)?)?;
+                m.add_function(wrap_pyfunction!($name32, m)?)?;
+            )*
+            Ok(vec![$(stringify!($name), stringify!($name32)),*])
+        }
+    };
+    (@one $name:ident, $t:ty, $path:path, ($($a:ident),*)) => {
+        #[doc = concat!("Call ", stringify!($name), "(", stringify!($($a),*), "); SI units, angles in degrees.")]
+        #[pyfunction]
+        #[pyo3(signature = ($($a),*))]
+        fn $name(py: Python<'_>, $($a: $t),*) -> PyResult<$t> {
+            py.detach(|| $path($($a),*))
+                .map_err(|e| to_pyerr(py, &e, &[$(stringify!($a)),*]))
+        }
+    };
+}
+
+/// One f64 and one f32 function without arguments and without an error.
+macro_rules! constants {
+    ($($name:ident, $name32:ident, $path:path;)*) => {
+        $(
+            #[doc = concat!("Call ", stringify!($name), "(); SI units, angles in degrees.")]
+            #[pyfunction]
+            #[pyo3(signature = ())]
+            fn $name(py: Python<'_>) -> f64 {
+                py.detach($path::<f64>)
+            }
+            #[doc = concat!("Call ", stringify!($name32), "(); SI units, angles in degrees.")]
+            #[pyfunction]
+            #[pyo3(signature = ())]
+            fn $name32(py: Python<'_>) -> f32 {
+                py.detach($path::<f32>)
+            }
+        )*
+        /// Adds the functions without arguments and returns their names.
+        fn add_constants(m: &Bound<'_, PyModule>) -> PyResult<Vec<&'static str>> {
+            $(
+                m.add_function(wrap_pyfunction!($name, m)?)?;
+                m.add_function(wrap_pyfunction!($name32, m)?)?;
+            )*
+            Ok(vec![$(stringify!($name), stringify!($name32)),*])
+        }
+    };
+}
+
+/// One function with a selector argument: `taps` last or `meter` first.
+macro_rules! selectors {
+    ($($name:ident, $t:ty, $path:path, $conv:ident, ($($pre:ident),*), ($($a:ident),*), ($($post:ident),*);)*) => {
+        $(
+            #[doc = concat!("Call ", stringify!($name), "(", stringify!($($pre,)* $($a),* $(,$post)*), "); SI units.")]
+            #[pyfunction]
+            #[pyo3(signature = ($($pre,)* $($a),* $(,$post)*))]
+            fn $name(
+                py: Python<'_>,
+                $($pre: &Bound<'_, PyAny>,)*
+                $($a: $t,)*
+                $($post: &Bound<'_, PyAny>,)*
+            ) -> PyResult<$t> {
+                $(let $pre = selector($pre)?;)*
+                $(let $post = selector($post)?;)*
+                let names = [$(stringify!($pre),)* $(stringify!($a)),* $(, stringify!($post))*];
+                py.detach(|| $path($($conv($pre)?,)* $($a),* $(, $conv($post)?)*))
+                    .map_err(|e| to_pyerr(py, &e, &names))
+            }
+        )*
+        /// Adds the functions with a selector argument and returns their names.
+        fn add_selectors(m: &Bound<'_, PyModule>) -> PyResult<Vec<&'static str>> {
+            $(m.add_function(wrap_pyfunction!($name, m)?)?;)*
+            Ok(vec![$(stringify!($name)),*])
+        }
+    };
+}
+
+// Grouped by source module.
+#[rustfmt::skip]
+scalars! {
+    // basis
+    change_k_basis, change_k_basis_f32, core_math::basis::change_k_basis, (k1, d1, d2);
+    pressure_drop, pressure_drop_f32, core_math::basis::pressure_drop, (k, rho, v);
+    k_from_pressure_drop, k_from_pressure_drop_f32, core_math::basis::k_from_pressure_drop, (dp, rho, v);
+    // bend
+    bend_rounded, bend_rounded_f32, core_math::bend::bend_rounded, (d, rc, angle, fd);
+    bend_miter, bend_miter_f32, core_math::bend::bend_miter, (angle);
+    // contraction
+    contraction_sudden, contraction_sudden_f32, core_math::contraction::contraction_sudden, (d1, d2);
+    contraction_rounded, contraction_rounded_f32, core_math::contraction::contraction_rounded, (d1, d2, rc);
+    contraction_conical, contraction_conical_f32, core_math::contraction::contraction_conical, (d1, d2, angle, fd);
+    contraction_beveled, contraction_beveled_f32, core_math::contraction::contraction_beveled, (d1, d2, l, angle);
+    // diffuser
+    diffuser_conical, diffuser_conical_f32, core_math::diffuser::diffuser_conical, (d1, d2, angle, fd);
+    diffuser_curved, diffuser_curved_f32, core_math::diffuser::diffuser_curved, (d1, d2, l);
+    diffuser_pipe_reducer, diffuser_pipe_reducer_f32, core_math::diffuser::diffuser_pipe_reducer, (d1, d2, l, fd1, fd2);
+    // entrance
+    entrance_rounded, entrance_rounded_f32, core_math::entrance::entrance_rounded, (d, rc);
+    entrance_angled, entrance_angled_f32, core_math::entrance::entrance_angled, (angle);
+    entrance_beveled, entrance_beveled_f32, core_math::entrance::entrance_beveled, (d, l, angle);
+    entrance_beveled_orifice, entrance_beveled_orifice_f32, core_math::entrance::entrance_beveled_orifice, (d, d_o, l, angle);
+    entrance_distance, entrance_distance_f32, core_math::entrance::entrance_distance, (d, t);
+    // expansion
+    expansion_sudden, expansion_sudden_f32, core_math::expansion::expansion_sudden, (d1, d2);
+    // nozzle
+    isa_1932_nozzle_coefficient, isa_1932_nozzle_coefficient_f32, core_math::nozzle::isa_1932_nozzle_coefficient, (d, d_o, re_d);
+    long_radius_nozzle_coefficient, long_radius_nozzle_coefficient_f32, core_math::nozzle::long_radius_nozzle_coefficient, (d, d_o, re_d);
+    venturi_nozzle_coefficient, venturi_nozzle_coefficient_f32, core_math::nozzle::venturi_nozzle_coefficient, (d, d_o);
+    nozzle_expansibility, nozzle_expansibility_f32, core_math::nozzle::nozzle_expansibility, (d, d_o, p1, p2, kappa);
+    // orifice
+    orifice_expansibility, orifice_expansibility_f32, core_math::orifice::orifice_expansibility, (d, d_o, p1, p2, kappa);
+    orifice_pressure_loss, orifice_pressure_loss_f32, core_math::orifice::orifice_pressure_loss, (d, d_o, c, dp);
+    orifice_loss_coefficient, orifice_loss_coefficient_f32, core_math::orifice::orifice_loss_coefficient, (d, d_o, c);
+    orifice_quarter_circle_coefficient, orifice_quarter_circle_coefficient_f32, core_math::orifice::orifice_quarter_circle_coefficient, (d, d_o);
+    orifice_coefficient_from_loss, orifice_coefficient_from_loss_f32, core_math::orifice::orifice_coefficient_from_loss, (d, d_o, k);
+    // valve
+    cv_to_kv, cv_to_kv_f32, core_math::valve::cv_to_kv, (cv);
+    kv_to_cv, kv_to_cv_f32, core_math::valve::kv_to_cv, (kv);
+    k_to_kv, k_to_kv_f32, core_math::valve::k_to_kv, (k, d);
+    kv_to_k, kv_to_k_f32, core_math::valve::kv_to_k, (kv, d);
+    k_to_cv, k_to_cv_f32, core_math::valve::k_to_cv, (k, d);
+    cv_to_k, cv_to_k_f32, core_math::valve::cv_to_k, (cv, d);
+}
+
+// entrance
+#[rustfmt::skip]
+constants! {
+    entrance_sharp, entrance_sharp_f32, core_math::entrance::entrance_sharp;
+    exit_normal, exit_normal_f32, core_math::entrance::exit_normal;
+}
+
+// orifice and flow
+#[rustfmt::skip]
+selectors! {
+    orifice_coefficient, f64, core_math::orifice::orifice_coefficient, taps_of, (), (d, d_o, re_d), (taps);
+    orifice_coefficient_f32, f32, core_math::orifice::orifice_coefficient, taps_of, (), (d, d_o, re_d), (taps);
+    mass_flow, f64, core_math::flow::mass_flow, meter_of, (meter), (d, d_o, dp, rho, mu, epsilon), ();
+    mass_flow_f32, f32, core_math::flow::mass_flow, meter_of, (meter), (d, d_o, dp, rho, mu, epsilon), ();
+    differential_pressure, f64, core_math::flow::differential_pressure, meter_of, (meter), (d, d_o, qm, rho, mu, epsilon), ();
+    differential_pressure_f32, f32, core_math::flow::differential_pressure, meter_of, (meter), (d, d_o, qm, rho, mu, epsilon), ();
+}
+
+/// Adds every public function of the ctypes layer and returns their names.
+fn add_functions(m: &Bound<'_, PyModule>) -> PyResult<Vec<&'static str>> {
+    let mut names = add_scalars(m)?;
+    names.extend(add_constants(m)?);
+    names.extend(add_selectors(m)?);
+    Ok(names)
 }
