@@ -19,7 +19,7 @@ citations:
     read: none
 validation:
   - route: O
-    what: "mpmath at 60 digits of the method form, the two files of tests/data; the bound k eps |o|; the error rows (InvalidInput with its name); the historical equal-diameter error row is superseded by the zero contract, pending authorized replay-test reconciliation"
+    what: "mpmath at 60 digits of the method form, the two files of tests/data; the bound k eps |o|; the error rows (InvalidInput with its name); replay asserts exact zero for the historical (1, 1, 0, 30) error row under the owner-approved equality contract; generated data stays unchanged"
     test: tests/contraction_beveled.rs
   - route: X
     what: "fluids 1.3.1 in float64, the x column, where it agrees with the oracle within 1e-9"

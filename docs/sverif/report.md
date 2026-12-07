@@ -101,11 +101,11 @@ The owner corrected D3.10: orifice kappa > 0, nozzle kappa > 1. No production co
 
 ### F3 (grade C): OPEN — entrance and contraction contract conflicts
 
-Contraction portion CLOSED for behavior and independent evidence; full gate completion is blocked by the protected replay test described below. Owner decision: Option 3 retains the rounded formula and makes beveled equality return zero (no area change); the owner may revisit. D4.9 and D4.10 now state these contracts, and `f3_contraction_contract_evidence_agrees` checks the DOD/report evidence links.
+Contraction portion CLOSED for behavior, independent evidence, and replay expectations. Owner decision: Option 3 retains the rounded formula and makes beveled equality return zero (no area change); the owner may revisit. D4.9 and D4.10 now state these contracts, and `f3_contraction_contract_evidence_agrees` checks the DOD/report evidence links.
 
 At `rc/d2 = 1`, the rounded formula has `lambda = 1` and reduces to `0.0696 * 0.431 * (1 - beta) * (1 - beta^5)`. At `beta = 1/2`, exact rational arithmetic gives `(696/10000)(431/1000)(1/2)(31/32) = 9299256/640000000 = 0.0145300875`. The enabled `f3_d4_9_rounded_endpoint_keeps_formula` compares f64 (including scaled lengths) and f32 with this independent calculation using 16 epsilon relative bounds. The rounded implementation is unchanged; no fixture values were added or edited and no book text was read.
 
-The enabled `f3_d4_10_beveled_equal_diameters_are_zero` proves exact zero for valid equal diameters in both types, including extreme finite diameters and lengths. Bevel length and angle checks still precede zero; invalid length, angle, and expanding geometry are covered. Equality is an explicit physical contract, not a claim that the singular beveled formula has a zero limit as beta approaches one.
+The enabled `f3_d4_10_beveled_equal_diameters_are_zero` proves exact zero for valid equal diameters in both types, including extreme finite diameters and lengths. Bevel length and angle checks still precede zero; invalid length, angle, and expanding geometry are covered. Equality is an explicit physical contract, not a claim that the singular beveled formula has a zero limit as beta approaches one. The authorized replay tests now assert zero for the historical `(1, 1, 0, 30)` error row in both types; all other generated rows keep their original expectations and all generated data stays unchanged.
 
 F3 remains OPEN for the entrance contracts only: distance entrance falls, and rounded entrance at zero radius is approximately 0.5699935264 rather than exact 0.57. The D4.8 finding test remains ignored pending its separate owner decision.
 
@@ -123,9 +123,7 @@ D6.2 lacks the per-function precision rule; D6.4 has non-missing locators for un
 
 ## Gate evidence
 
-Current contraction reconciliation: `nice -n 10 tools/gate.sh` exits **101** at the workspace Rust tests. `tests/contraction_beveled.rs::replay_f64` and `replay_f32` expect `InvalidInput:d2` for the generated row `(1, 1, 0, 30)`, while the approved contract now returns `Ok(0)`. The row data and replay tests were left untouched: generated values cannot be edited by a function row, and this packet does not authorize `tests/contraction_beveled.rs`. `NEEDS_OWNER.json` requests a follow-up packet to reconcile the replay assertions with the approved contract, preserving generated data. GATE GREEN has not been reached.
-
-Before this failure the current gate passes its 59 prerequisite regression tests, fixture integrity, spec consistency, rustdoc checks, formatting, workspace Clippy, lint standard checks, C lint, JavaScript/Python/shell lint, and earlier Rust suites. Focused `tests/contraction.rs` passes all 11 tests. Current focused SVERIF passes **42 tests, 3 ignored** in default mode (0.19 seconds) and no_std host mode (0.33 seconds); focused Clippy also passes. The three ignores concern F3 entrances, F4 exports, and F5 citations.
+Current contraction reconciliation: the initial focused run reproduced both replay failures for the historical `(1, 1, 0, 30)` error row. The replay now checks the approved exact-zero result for that row only, with 49 value assertions and five error assertions per type. Gate and focused validation results are recorded below when complete.
 
 Historical gate evidence before contraction reconciliation follows.
 
