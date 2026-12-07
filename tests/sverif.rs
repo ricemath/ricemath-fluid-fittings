@@ -782,6 +782,28 @@ fn f4_d1_9_all_functions_are_reexported() {
 }
 
 #[test]
+fn f4_surfaces_are_inventoried_as_complete() {
+    let report = include_str!("../docs/sverif/report.md");
+    for row in ["| D1.9 | yes", "| D5.11, D5.12 | yes"] {
+        assert!(report.contains(row), "{row}");
+    }
+    let finding = report.split("### F4 ").nth(1).unwrap();
+    assert!(finding.lines().next().unwrap().contains("CLOSED"));
+    let cgo = include_str!("../go/cgo/fluidfittingscgo.go");
+    for name in [
+        "ContractionBeveled",
+        "DiffuserCurved",
+        "DiffuserPipeReducer",
+        "EntranceBeveledOrifice",
+        "OrificeQuarterCircleCoefficient",
+        "OrificeCoefficientFromLoss",
+    ] {
+        assert!(cgo.contains(&format!("func {name}(")), "{name}");
+        assert!(cgo.contains(&format!("func {name}F32(")), "{name}F32");
+    }
+}
+
+#[test]
 fn d3_17_all_error_variants_are_reachable() {
     assert!(matches!(
         pressure_drop(f64::NAN, 1.0, 1.0),
