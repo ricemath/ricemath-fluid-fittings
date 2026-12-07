@@ -5,7 +5,7 @@
 //! at the boundary: it is finite, positive and joins the value just below the boundary
 //! without a step, for the 20-to-60-degree and the above-60-degree branches.
 
-use ricemath_fluid_fittings::{diffuser_conical, Float};
+use ricemath_fluid_fittings::{Float, diffuser_conical};
 
 /// Given `d1 / d2` exactly at one half and one step below it, when `diffuser_conical`
 /// runs at `angle`, then the two results agree to a few rounding steps.
