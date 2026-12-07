@@ -10,7 +10,7 @@ except ImportError:
     _pyo3 = None
 
 if _pyo3 is not None:
-    _public = {name: getattr(_pyo3, name) for name in _pyo3.__all__}
+    _public = {name: getattr(_pyo3, name) for name in sorted(_pyo3.__all__)}
 else:
     from . import _errors
     from ._functions import EXPORTS
@@ -22,4 +22,4 @@ else:
     _public["__version__"] = LIB.rm_fluidfittings_version().decode()
 
 globals().update(_public)
-__all__ = sorted(_public)
+__all__ = list(_public)
