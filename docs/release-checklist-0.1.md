@@ -91,3 +91,48 @@ then the tests that read the fixtures cannot run from the package.
 - The MSRV (1.85) is declared; no 1.85 toolchain build was made.
 - No CI workflow file: adding one is an owner step.
 - Speed is not measured.
+
+## crates.io package
+
+Gate step `crates.io package: file list and size` (`tools/gate.sh`) prints:
+
+    crates.io package: 102 files, archive 289539 bytes
+
+Extra paths in the `include` list of `Cargo.toml` (tuple `EXTRA` of the gate step), and the test that reads each:
+
+- `PLAN.md`, `docs/c-api.md`, `docs/excel.md`, `docs/excel-xll.md`, `docs/go.md`, `docs/matlab.md`,
+  `docs/perl.md`, `docs/python.md`, `docs/wasm.md`, `docs/guide/*.md`: `tests/doc_examples.rs`
+  (`readme_and_guide_links_resolve`, `guide_index_covers_readme_tasks`).
+- `docs/metadata.toml`: `tests/doc_examples.rs` (`package_and_repository_metadata_limits`).
+- `docs/validation-report.json`: `examples/validation_report.rs` (`include_str!`).
+- `docs/sverif/dod.md`, `docs/sverif/report.md`, `docs/sverif/followups.md`, `spec/*.yaml`,
+  `go/cgo/fluidfittingscgo.go`, `tools/gate.sh`: `tests/sverif.rs`.
+- `tools/lint/check_lints.py`: `tests/lint_standard.rs`.
+- `tools/lint/check_fn_docs.py`: `tests/fn_docs.rs`.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-fluid-fittings`, Settings, Trusted Publishing: add repository
+   `ricemath/ricemath-fluid-fittings-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: add environment `crates-io` with required reviewers.
+3. Push a tag `v<version>` that is equal to the version of `Cargo.toml`.
+
+Proof (run once, 2026-12-07; the packed folder was copied to a temporary folder outside the
+repository, which was then removed):
+
+- `cargo package --allow-dirty --offline`, last line:
+  `    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.97s`
+- `cargo test --offline` in the copy, last line:
+  `error: test failed, to rerun pass `--test doc_examples``
+
+Not passed. With `--no-fail-fast`, three tests fail in the copy, and a file in the `include` list
+cannot correct any of them:
+
+- `doc_examples::package_and_repository_metadata_limits`: `cargo package` writes the lists of
+  `Cargo.toml` on several lines, and the test reads only one line.
+- `lint_standard::given_repository_when_standard_and_mutation_checks_run_then_both_pass`: the
+  checker and its self-test scan the whole repository.
+- `sverif::d5_d6_binding_evidence_is_reproducible`: it needs `tools/*.py`, `python/` and the
+  C library, which the package leaves out.
+
+The owner decides the correction (see `NEEDS_OWNER.json`).
