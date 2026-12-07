@@ -864,3 +864,22 @@ fn recheck_report_and_followups_are_consistent() {
         }
     }
 }
+
+#[test]
+fn d2_fresh_point_quotas_and_f64_gaps() {
+    let points = fresh();
+    for p in first_rows() {
+        let rows: Vec<_> = points.iter().filter(|q| q.function == p.function).collect();
+        let quota = match p.function.as_str() {
+            "orifice_coefficient" => 18,
+            "mass_flow" | "differential_pressure" => 24,
+            "diffuser_conical" => 8,
+            _ => 6,
+        };
+        assert!(rows.len() >= quota, "{}: {} < {quota}", p.function, rows.len());
+    }
+    for e in [30, 45] {
+        let beta = 1.0 - 2f64.powi(-e);
+        assert!(points.iter().any(|p| p.function == "expansion_sudden" && p.args == [beta, 1.0]), "missing gap 2^-{e}");
+    }
+}
