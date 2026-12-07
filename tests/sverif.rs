@@ -830,6 +830,13 @@ fn recheck_report_and_followups_are_consistent() {
             "{id}"
         );
     }
+    for line in include_str!("sverif.rs").lines().map(str::trim) {
+        if let Some(reason) = line.strip_prefix("#[ignore = \"") {
+            let id = reason.split(':').next().unwrap();
+            let finding = report.split(&format!("### {id} ")).nth(1).unwrap();
+            assert!(finding.lines().next().unwrap().contains("OPEN"), "{id}");
+        }
+    }
     let last = report
         .lines()
         .last()
