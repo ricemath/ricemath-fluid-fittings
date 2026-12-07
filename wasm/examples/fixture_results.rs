@@ -101,6 +101,24 @@ fn parse_row<'a>(name: &str, line: &'a str, at: usize) -> Result<(u32, Vec<f64>,
 }
 
 /// Replays one file; appends the lines to `out` and returns the row count.
+/// The beveled equal-diameter row (1, 1, 0, 30) whose fixture column still says `InvalidInput:d2`.
+/// Approved contract: it gives exactly zero, not the historical error. No other row is changed.
+fn is_equality_row(name: &str, args: &[f64], want: &str) -> bool {
+    name.starts_with("contraction_beveled")
+        && args == [1.0, 1.0, 0.0, 30.0]
+        && want == "InvalidInput:d2"
+}
+
+/// Fails unless there is a result and every result is an exact zero.
+fn exact_zero<T: Copy + Into<f64>>(results: &[T], name: &str, count: usize) -> Result<(), String> {
+    if !results.is_empty() && results.iter().all(|v| (*v).into().to_bits() == 0) {
+        return Ok(());
+    }
+    Err(format!(
+        "{name}: row {count}: equality row must give exact zero"
+    ))
+}
+
 fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
     let kind = if name.ends_with("_f32.tsv") {
         "f32"
@@ -138,7 +156,12 @@ fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
         let args = all.get(..used).unwrap_or(&[]).to_vec();
         let outcome = run(&args);
         count += 1;
+        let equality_row = is_equality_row(name, &args, want);
         let (status, detail) = match outcome {
+            Ok(()) if equality_row => {
+                exact_zero(&results, name, count)?;
+                (0, "-".to_string())
+            }
             Ok(()) if want == "-" => (0, "-".to_string()),
             Ok(()) => return Err(format!("{name}: row {count} gave a value, wanted {want}")),
             Err(Fault::BadCall(why)) => {
