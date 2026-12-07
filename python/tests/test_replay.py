@@ -7,8 +7,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-import pytest
 import pyrmfluidfittings as ff
+import pytest
 
 # ABI order from wasm/src/lib.rs; selector positions are zero based.
 FUNCTIONS: dict[str, tuple[Callable[..., float], tuple[int, ...]]] = {

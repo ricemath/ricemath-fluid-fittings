@@ -7,8 +7,8 @@ import struct
 from itertools import chain
 from pathlib import Path
 
-import pytest
 import pyrmfluidfittings as ff
+import pytest
 from pyrmfluidfittings import _native
 
 ROOT = Path(__file__).resolve().parents[2]
