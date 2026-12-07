@@ -19,6 +19,8 @@ struct Fresh {
     function: String,
     args: Vec<f64>,
     o: f64,
+    x: Option<f64>,
+    wide_only: bool,
 }
 
 fn fresh() -> Vec<Fresh> {
@@ -39,6 +41,8 @@ fn fresh() -> Vec<Fresh> {
                     .map(|v| v.parse().unwrap())
                     .collect(),
                 o: f[8].parse().unwrap(),
+                x: f[9].parse().ok(),
+                wide_only: f.get(10) == Some(&"f64"),
             }
         })
         .collect()
@@ -123,7 +127,7 @@ fn fresh_points<T: Float>() {
     let k = tolerances::<T>();
     let eps = T::EPSILON.to_f64();
     let (mut bad, mut worst) = (Vec::new(), 0.0_f64);
-    for p in fresh() {
+    for p in fresh().into_iter().filter(|p| !p.wide_only || T::MANTISSA_DIGITS == 53) {
         let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
         let kf = k[&p.function];
         match call(&p.function, &a) {
