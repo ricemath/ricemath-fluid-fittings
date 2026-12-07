@@ -47,9 +47,9 @@ fn fresh() -> Vec<Fresh> {
             }
         })
         .collect();
-    // Constants have no distinct inputs; repeat their specified values three times.
+    // Constants have no distinct inputs; repeat their specified values six times.
     rows.extend(
-        (0..3)
+        (0..6)
             .flat_map(|_| [("entrance_sharp", 0.57), ("exit_normal", 1.0)])
             .map(|(function, o)| Fresh {
                 function: function.into(),
@@ -935,7 +935,7 @@ fn binding_input<T: Float>() -> String {
     }
     add("mass_flow".into(), convergence.unwrap());
     for p in points {
-        if p.wide_only && T::EPSILON.to_f64() > 1e-10 {
+        if p.wide_only && T::MANTISSA_DIGITS != 53 {
             continue;
         }
         let a: Vec<T> = p.args.iter().copied().map(T::from_f64).collect();
@@ -1060,6 +1060,7 @@ fn d2_fresh_point_quotas_and_f64_gaps() {
 /// Literal names from the signatures; diameter validation uses the documented small-first order.
 fn argument_names(name: &str) -> Vec<&'static str> {
     match name {
+        "entrance_sharp" | "exit_normal" => vec![],
         "cv_to_kv" => vec!["cv"],
         "kv_to_cv" => vec!["kv"],
         "k_to_kv" | "k_to_cv" => vec!["k", "d"],
