@@ -1317,7 +1317,8 @@ mod mutants_15_call {
 #[cfg(all(test, feature = "std"))]
 mod mutants_22_call {
     use super::copy_text;
-    use std::{sync::mpsc, thread, time::Duration};
+    use core::time::Duration;
+    use std::{sync::mpsc, thread};
 
     #[test]
     fn given_text_when_copied_then_the_copy_loop_ends() {
