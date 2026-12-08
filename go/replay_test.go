@@ -170,7 +170,7 @@ func replayCall[T Float](f any, a []T) (T, error) {
 	}
 }
 
-func checkRoutes(r *fixtureRow,y, eps float64, at string, last map[string][2]float64, report *replayReport) []string {
+func checkRoutes(r *fixtureRow, y, eps float64, at string, last map[string][2]float64, report *replayReport) []string {
 	failures := make([]string, 0)
 	unit := eps * r.scale
 	bound := r.k * unit
