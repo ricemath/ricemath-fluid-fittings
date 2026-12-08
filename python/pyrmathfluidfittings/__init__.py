@@ -4,8 +4,10 @@ The package uses the pyo3 module ``_native_pyo3`` when it is present, else the c
 the repository's C library. Both have the same names, signatures and error classes.
 """
 
+import importlib
+
 try:
-    from . import _native_pyo3 as _pyo3
+    _pyo3 = importlib.import_module(f"{__name__}._native_pyo3")
 except ImportError:
     _pyo3 = None
 
@@ -22,4 +24,4 @@ else:
     _public["__version__"] = LIB.rm_fluidfittings_version().decode()
 
 globals().update(_public)
-__all__ = list(_public)
+globals()["__all__"] = list(_public)
