@@ -48,7 +48,12 @@ fn given_f64_at_f32_limits_when_narrowed_then_bits_are_exact() {
     ];
     for (wide, narrow) in cases {
         let got = f32::from_f64(wide).to_bits();
-        assert_eq!(got, narrow, "f64 bits {:#018x}: f32 bits {got:#010x}", wide.to_bits());
+        assert_eq!(
+            got,
+            narrow,
+            "f64 bits {:#018x}: f32 bits {got:#010x}",
+            wide.to_bits()
+        );
     }
 }
 
@@ -63,13 +68,22 @@ fn given_half_ratio_when_diffuser_conical_runs_then_no_step_at_boundary() {
         let at64 = diffuser_conical(0.5_f64, 1.0, angle, 0.02).unwrap();
         let near64 = diffuser_conical(below64, 1.0, angle, 0.02).unwrap();
         assert!(at64.is_finite() && at64 > 0.0, "angle {angle}: k = {at64}");
-        assert!((at64 - near64).abs() <= 1e-12 * at64, "angle {angle}: {at64} vs {near64}");
+        assert!(
+            (at64 - near64).abs() <= 1e-12 * at64,
+            "angle {angle}: {at64} vs {near64}"
+        );
 
         let a32 = f32::from_f64(angle);
         let at32 = diffuser_conical(0.5_f32, 1.0, a32, 0.02).unwrap().to_f64();
         let near32 = diffuser_conical(below32, 1.0, a32, 0.02).unwrap().to_f64();
         assert!(at32.is_finite() && at32 > 0.0, "angle {angle}: k = {at32}");
-        assert!((at32 - near32).abs() <= 1e-4 * at32, "angle {angle}: {at32} vs {near32}");
-        assert!((at32 - at64).abs() <= 1e-4 * at64, "angle {angle}: {at32} vs {at64}");
+        assert!(
+            (at32 - near32).abs() <= 1e-4 * at32,
+            "angle {angle}: {at32} vs {near32}"
+        );
+        assert!(
+            (at32 - at64).abs() <= 1e-4 * at64,
+            "angle {angle}: {at32} vs {at64}"
+        );
     }
 }
