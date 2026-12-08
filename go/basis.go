@@ -4,7 +4,7 @@ package fluidfittings
 // common length unit. InvalidInputError names the first invalid argument:
 // k1 must be finite and nonnegative; d1 and d2 finite and positive.
 // NoValueError indicates a nonfinite result.
-func ChangeKBasis[T Float](k1 T, d1 T, d2 T) (T, error) {
+func ChangeKBasis[T Float](k1, d1, d2 T) (T, error) {
 	if err := checkNonNegative("k1", k1); err != nil {
 		return 0, err
 	}
@@ -23,7 +23,7 @@ func ChangeKBasis[T Float](k1 T, d1 T, d2 T) (T, error) {
 // InvalidInputError names the first invalid argument: k must be finite and
 // nonnegative, rho finite and positive, and v finite (either sign or zero).
 // NoValueError indicates a nonfinite result.
-func PressureDrop[T Float](k T, rho T, v T) (T, error) {
+func PressureDrop[T Float](k, rho, v T) (T, error) {
 	if err := checkNonNegative("k", k); err != nil {
 		return 0, err
 	}
@@ -40,7 +40,7 @@ func PressureDrop[T Float](k T, rho T, v T) (T, error) {
 // rho in kg/m³ and v in m/s. InvalidInputError names the first invalid argument:
 // dp must be finite and nonnegative, rho finite and positive, v finite and nonzero.
 // NoValueError indicates a nonfinite result.
-func KFromPressureDrop[T Float](dp T, rho T, v T) (T, error) {
+func KFromPressureDrop[T Float](dp, rho, v T) (T, error) {
 	if err := checkNonNegative("dp", dp); err != nil {
 		return 0, err
 	}

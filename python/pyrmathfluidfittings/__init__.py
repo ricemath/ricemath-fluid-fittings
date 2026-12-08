@@ -5,7 +5,7 @@ the repository's C library. Both have the same names, signatures and error class
 """
 
 try:
-    from . import _native_pyo3 as _pyo3
+    from . import _native_pyo3 as _pyo3  # pyright: ignore[reportMissingModuleSource]  # compiled module is absent from source checkouts
 except ImportError:
     _pyo3 = None
 
@@ -22,4 +22,4 @@ else:
     _public["__version__"] = LIB.rm_fluidfittings_version().decode()
 
 globals().update(_public)
-__all__ = list(_public)
+globals()["__all__"] = list(_public)

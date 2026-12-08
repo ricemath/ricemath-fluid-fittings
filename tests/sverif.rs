@@ -1514,8 +1514,8 @@ for row in lines[1:]:
         row[3] = str(1 + 256 * (api[row[1]].index(row[4]) + 1))
 payload = '\n'.join('\t'.join(r[:7]) for r in [lines[0], *[['API', n, ' '.join(a)] for n, a in api.items()], *lines[1:]]) + '\n'
 subprocess.run(['node', 'wasm/tests/sverif.mjs', sys.argv[1]], input=payload, text=True, check=True)
-p = importlib.import_module('pyrmfluidfittings')
-n = importlib.import_module('pyrmfluidfittings._native')
+p = importlib.import_module('pyrmathfluidfittings')
+n = importlib.import_module('pyrmathfluidfittings._native')
 precision = sys.argv[1]
 suffix = '_f32' if precision == 'f32' else ''
 scalar = c.c_float if suffix else c.c_double
@@ -1525,7 +1525,7 @@ errors = {'FluidFittingsError', 'InvalidInputError', 'NoValueError', 'NoConverge
           'NullPointerError', 'PanicError', 'UnknownError', 'LibraryNotFoundError'}
 assert len(p.__all__) == len(set(p.__all__))
 assert set(p.__all__) == expected | errors | {'__version__'}
-stub = pathlib.Path('python/pyrmfluidfittings/__init__.pyi').read_text()
+stub = pathlib.Path('python/pyrmathfluidfittings/__init__.pyi').read_text()
 typed = set()
 for item in ast.parse(stub).body:
     if isinstance(item, (ast.FunctionDef, ast.ClassDef)):

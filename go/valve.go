@@ -43,7 +43,7 @@ func KvToCv[T Float](kv T) (T, error) {
 
 // KToKv returns Kv in m^3/h at 1 bar: Kv=900*pi*d^2*sqrt(200/K); d is the pipe inner diameter in m.
 // InvalidInputError (k, then d) when not finite and greater than 0; NoValueError for a nonfinite result.
-func KToKv[T Float](k T, d T) (T, error) {
+func KToKv[T Float](k, d T) (T, error) {
 	if err := checkPositive("k", k); err != nil {
 		return 0, err
 	}
@@ -55,7 +55,7 @@ func KToKv[T Float](k T, d T) (T, error) {
 
 // KvToK returns the loss coefficient K (dimensionless): K=200*(900*pi*d^2/Kv)^2; d in m, kv in m^3/h.
 // InvalidInputError (kv, then d) when not finite and greater than 0; NoValueError for a nonfinite result.
-func KvToK[T Float](kv T, d T) (T, error) {
+func KvToK[T Float](kv, d T) (T, error) {
 	if err := checkPositive("kv", kv); err != nil {
 		return 0, err
 	}
@@ -68,7 +68,7 @@ func KvToK[T Float](kv T, d T) (T, error) {
 
 // KToCv returns Cv in US gal/min at 1 psi: KToKv(k, d)/0.8649776554...; d in m.
 // InvalidInputError (k, then d) when not finite and greater than 0; NoValueError for a nonfinite result.
-func KToCv[T Float](k T, d T) (T, error) {
+func KToCv[T Float](k, d T) (T, error) {
 	kv, err := KToKv(k, d)
 	if err != nil {
 		return 0, err
@@ -78,7 +78,7 @@ func KToCv[T Float](k T, d T) (T, error) {
 
 // CvToK returns the loss coefficient K (dimensionless): KvToK(0.8649776554...*cv, d); d in m, cv in US gal/min.
 // InvalidInputError (cv, then d) when not finite and greater than 0; NoValueError for a nonfinite result.
-func CvToK[T Float](cv T, d T) (T, error) {
+func CvToK[T Float](cv, d T) (T, error) {
 	if err := checkPositive("cv", cv); err != nil {
 		return 0, err
 	}

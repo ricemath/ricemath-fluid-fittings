@@ -1,7 +1,7 @@
 //! Scenarios of `python/tests/features/pyo3_wheel.feature` and `pyo3_replay.feature`.
 //!
-//! The ignored tests need the wheel that the gate wheel step builds: `PYRM_WHEEL` names the
-//! wheel file and `PYRM_WHEEL_PYTHON` the python of the fresh virtual environment that has it.
+//! The ignored tests need the wheel that the gate wheel step builds: `PYRMATH_WHEEL` names the
+//! wheel file and `PYRMATH_WHEEL_PYTHON` the python of the fresh virtual environment that has it.
 
 use std::path::PathBuf;
 use std::process::Command;
@@ -56,7 +56,7 @@ fn pyproject_builds_with_maturin_pyo3_abi3() -> Result<(), String> {
     for line in [
         "build-backend = \"maturin\"",
         "bindings = \"pyo3\"",
-        "module-name = \"pyrmfluidfittings._native_pyo3\"",
+        "module-name = \"pyrmathfluidfittings._native_pyo3\"",
         "manifest-path = \"pyo3/Cargo.toml\"",
         "features = [\"pyo3/abi3-py311\"]",
     ] {
@@ -100,7 +100,9 @@ fn wheels_workflow_builds_with_maturin_action_without_publish() -> Result<(), St
 fn docs_describe_the_compiled_module() -> Result<(), String> {
     let text = repo_file("docs/python.md")?;
     let flat = text.split_whitespace().collect::<Vec<_>>().join(" ");
-    assert!(flat.contains("the wheel uses the compiled module `pyrmfluidfittings._native_pyo3`"));
+    assert!(
+        flat.contains("the wheel uses the compiled module `pyrmathfluidfittings._native_pyo3`")
+    );
     assert!(
         !flat.contains("OVERHEAD_"),
         "the overhead numbers are not filled in"
@@ -111,9 +113,9 @@ fn docs_describe_the_compiled_module() -> Result<(), String> {
 }
 
 #[test]
-#[ignore = "needs the wheel of the gate wheel step (PYRM_WHEEL)"]
+#[ignore = "needs the wheel of the gate wheel step (PYRMATH_WHEEL)"]
 fn wheel_holds_pyo3_module_and_ctypes_layer() -> Result<(), String> {
-    let wheel = env_path("PYRM_WHEEL")?;
+    let wheel = env_path("PYRMATH_WHEEL")?;
     let name = wheel
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
@@ -129,13 +131,13 @@ fn wheel_holds_pyo3_module_and_ctypes_layer() -> Result<(), String> {
         .filter_map(|l| l.split_whitespace().next())
         .collect();
     for file in [
-        "pyrmfluidfittings/_native_pyo3.abi3.so",
-        "pyrmfluidfittings/__init__.py",
-        "pyrmfluidfittings/_native.py",
-        "pyrmfluidfittings/_functions.py",
-        "pyrmfluidfittings/_errors.py",
-        "pyrmfluidfittings/py.typed",
-        "pyrmfluidfittings/__init__.pyi",
+        "pyrmathfluidfittings/_native_pyo3.abi3.so",
+        "pyrmathfluidfittings/__init__.py",
+        "pyrmathfluidfittings/_native.py",
+        "pyrmathfluidfittings/_functions.py",
+        "pyrmathfluidfittings/_errors.py",
+        "pyrmathfluidfittings/py.typed",
+        "pyrmathfluidfittings/__init__.pyi",
     ] {
         assert!(files.contains(&file), "wheel has no {file}: {listing}");
     }
@@ -143,34 +145,34 @@ fn wheel_holds_pyo3_module_and_ctypes_layer() -> Result<(), String> {
 }
 
 #[test]
-#[ignore = "needs the fresh virtual environment of the gate wheel step (PYRM_WHEEL_PYTHON)"]
+#[ignore = "needs the fresh virtual environment of the gate wheel step (PYRMATH_WHEEL_PYTHON)"]
 fn installed_wheel_uses_the_compiled_module() -> Result<(), String> {
-    let python = env_path("PYRM_WHEEL_PYTHON")?;
+    let python = env_path("PYRMATH_WHEEL_PYTHON")?;
     let out = run(
         &python,
         &[
             "-c",
             r#"
 import sys
-import pyrmfluidfittings as p
-m = sys.modules["pyrmfluidfittings._native_pyo3"]
+import pyrmathfluidfittings as p
+m = sys.modules["pyrmathfluidfittings._native_pyo3"]
 assert m.__file__.endswith(".abi3.so"), m.__file__
 assert "wheel-venv" in m.__file__, m.__file__
-assert p.expansion_sudden.__module__ == "pyrmfluidfittings._native_pyo3"
-assert p.mass_flow_f32.__module__ == "pyrmfluidfittings._native_pyo3"
-assert "pyrmfluidfittings._native" not in sys.modules
+assert p.expansion_sudden.__module__ == "pyrmathfluidfittings._native_pyo3"
+assert p.mass_flow_f32.__module__ == "pyrmathfluidfittings._native_pyo3"
+assert "pyrmathfluidfittings._native" not in sys.modules
 print(m.__name__)
 "#,
         ],
     )?;
-    assert_eq!(out.trim(), "pyrmfluidfittings._native_pyo3");
+    assert_eq!(out.trim(), "pyrmathfluidfittings._native_pyo3");
     Ok(())
 }
 
 #[test]
-#[ignore = "needs the fresh virtual environment of the gate wheel step (PYRM_WHEEL_PYTHON)"]
+#[ignore = "needs the fresh virtual environment of the gate wheel step (PYRMATH_WHEEL_PYTHON)"]
 fn fixture_replay_through_pyo3_has_equal_bits() -> Result<(), String> {
-    let python = env_path("PYRM_WHEEL_PYTHON")?;
+    let python = env_path("PYRMATH_WHEEL_PYTHON")?;
     let replay = repo_root().join("python/tests/test_replay.py");
     let results = repo_root().join("target/python/fixture_results.tsv");
     let output = Command::new(&python)
@@ -180,7 +182,7 @@ fn fixture_replay_through_pyo3_has_equal_bits() -> Result<(), String> {
         .env_remove("PYTHONPATH")
         .env_remove("RICEMATH_FLUID_FITTINGS_LIB")
         .env("PYTHONDONTWRITEBYTECODE", "1")
-        .env("PYRMFLUIDFITTINGS_LAYER", "pyo3")
+        .env("PYRMATHFLUIDFITTINGS_LAYER", "pyo3")
         .env("RICEMATH_FLUID_FITTINGS_RESULTS", &results)
         .output()
         .map_err(|e| format!("{}: {e}", python.display()))?;

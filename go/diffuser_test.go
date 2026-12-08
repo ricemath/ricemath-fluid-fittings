@@ -57,7 +57,7 @@ func extraReplay[T Float](t *testing.T, name string, nargs, count, errors int, f
 			x := extraNumber(t, f[nargs+4])
 			r.x = &x
 		}
-		if failures := checkRoutes(r, float64(got), float64(epsilon[T]()), line, nil, &report); err != nil || len(failures) != 0 {
+		if failures := checkRoutes(&r, float64(got), float64(epsilon[T]()), line, nil, &report); err != nil || len(failures) != 0 {
 			t.Errorf("%s: %v %v", line, err, failures)
 		}
 	}

@@ -1,4 +1,4 @@
-# Builds the abi3 wheels of python/ (pyo3 module pyrmfluidfittings._native_pyo3 and the ctypes
+# Builds the abi3 wheels of python/ (pyo3 module pyrmathfluidfittings._native_pyo3 and the ctypes
 # layer) with maturin. It keeps the wheels as workflow artifacts only: no upload to an index.
 name: wheels
 on:

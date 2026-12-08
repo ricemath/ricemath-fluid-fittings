@@ -9,12 +9,12 @@ fn package_imports_pyo3_when_present_else_ctypes() -> Result<(), String> {
         r#"
 import sys
 sys.path.insert(0, sys.argv[1])
-import pyrmfluidfittings as p
-from pyrmfluidfittings import _native_pyo3 as n
+import pyrmathfluidfittings as p
+from pyrmathfluidfittings import _native_pyo3 as n
 for name in n.__all__:
     assert getattr(p, name) is getattr(n, name), name
-assert p.expansion_sudden.__module__ == "pyrmfluidfittings._native_pyo3"
-assert "pyrmfluidfittings._native" not in sys.modules
+assert p.expansion_sudden.__module__ == "pyrmathfluidfittings._native_pyo3"
+assert "pyrmathfluidfittings._native" not in sys.modules
 print(" ".join(sorted(p.__all__)))
 "#,
     )?;
@@ -23,13 +23,13 @@ print(" ".join(sorted(p.__all__)))
         r#"
 import sys
 sys.path.insert(0, sys.argv[1])
-sys.modules["pyrmfluidfittings._native_pyo3"] = None
-import pyrmfluidfittings as p
-from pyrmfluidfittings import _errors, _functions
+sys.modules["pyrmathfluidfittings._native_pyo3"] = None
+import pyrmathfluidfittings as p
+from pyrmathfluidfittings import _errors, _functions
 for name, f in _functions.EXPORTS.items():
     assert getattr(p, name) is f, name
 assert p.InvalidInputError is _errors.InvalidInputError
-assert p.expansion_sudden.__module__ == "pyrmfluidfittings._functions"
+assert p.expansion_sudden.__module__ == "pyrmathfluidfittings._functions"
 print(" ".join(sorted(p.__all__)))
 "#,
     )?;
@@ -38,7 +38,7 @@ print(" ".join(sorted(p.__all__)))
     let init = common::read(
         &common::repo_root()
             .join("python")
-            .join("pyrmfluidfittings")
+            .join("pyrmathfluidfittings")
             .join("__init__.py"),
     )?;
     assert!(init.contains("from . import _native_pyo3"));

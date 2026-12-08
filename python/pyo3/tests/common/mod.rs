@@ -45,13 +45,13 @@ fn c_library() -> PathBuf {
 }
 
 /// Installs the package in develop mode in a fresh directory: the Python files of
-/// `python/pyrmfluidfittings` and the built module as `_native_pyo3.abi3.so`. Then runs
+/// `python/pyrmathfluidfittings` and the built module as `_native_pyo3.abi3.so`. Then runs
 /// `script` in `python3 -I` with that directory as `sys.argv[1]` and returns its output.
 pub(crate) fn run_python(tag: &str, script: &str) -> Result<String, String> {
     let dir = std::env::temp_dir().join(format!("pyo3-test-{tag}-{}", std::process::id()));
-    let package = dir.join("pyrmfluidfittings");
+    let package = dir.join("pyrmathfluidfittings");
     std::fs::create_dir_all(&package).map_err(|e| format!("{}: {e}", package.display()))?;
-    let source = repo_root().join("python").join("pyrmfluidfittings");
+    let source = repo_root().join("python").join("pyrmathfluidfittings");
     let entries = std::fs::read_dir(&source).map_err(|e| format!("{}: {e}", source.display()))?;
     for entry in entries {
         let path = entry.map_err(|e| e.to_string())?.path();

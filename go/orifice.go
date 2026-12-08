@@ -41,11 +41,11 @@ func orificeReaderHarris[T Float](d T, plate contractionRatio[T], reD T, taps Ta
 	return total
 }
 
-func orificeRootTerms[T Float](c T, plate contractionRatio[T]) (T, T, T) {
+func orificeRootTerms[T Float](c T, plate contractionRatio[T]) (gap4, q, cb T) {
 	square := plate.beta * plate.beta
-	cb := c * square
-	gap4 := plate.oneMinusPow(4)
-	q := sqrt(gap4 + T(cb*cb))
+	cb = c * square
+	gap4 = plate.oneMinusPow(4)
+	q = sqrt(gap4 + T(cb*cb))
 	return gap4, q, cb
 }
 
@@ -58,7 +58,7 @@ func orificeRootTerms[T Float](c T, plate contractionRatio[T]) (T, T, T) {
 // InvalidInputError checks finite positive do (named d_o), then d, do<d,
 // then finite positive reD (named re_d). NoValueError means a nonfinite result.
 // Recalled validity (not checked): 0.05<=d<=1, do>=0.0125, 0.1<=b<=0.75, reD>=5000.
-func OrificeCoefficient[T Float](d T, do T, reD T, taps Taps) (T, error) {
+func OrificeCoefficient[T Float](d, do, reD T, taps Taps) (T, error) {
 	plate, err := strictThroat(d, do)
 	if err != nil {
 		return 0, err
@@ -74,7 +74,7 @@ func OrificeCoefficient[T Float](d T, do T, reD T, taps Taps) (T, error) {
 // InvalidInputError checks finite positive do (named d_o), then d, do<=d,
 // finite positive p1, p2, p2<=p1, then finite positive kappa.
 // NoValueError means a nonfinite result. Recalled p2/p1>=0.75 is not checked.
-func OrificeExpansibility[T Float](d T, do T, p1 T, p2 T, kappa T) (T, error) {
+func OrificeExpansibility[T Float](d, do, p1, p2, kappa T) (T, error) {
 	plate, err := orificeRatio(d, do)
 	if err != nil {
 		return 0, err
@@ -102,10 +102,10 @@ func OrificeExpansibility[T Float](d T, do T, p1 T, p2 T, kappa T) (T, error) {
 
 // OrificePressureLoss returns permanent pressure loss in Pa, (1-b^4)/(q+c*b^2)^2*dp,
 // with b=do/d and q=sqrt(1-b^4+(c*b^2)^2), using stable differences near b=1.
-// Diameters are in metres, c is dimensionless, measured differential dp is in Pa.
+// Diameters are in meters, c is dimensionless, measured differential dp is in Pa.
 // InvalidInputError checks finite positive do (named d_o), then d, do<=d,
 // finite positive c, then finite dp>=0. NoValueError means a nonfinite result.
-func OrificePressureLoss[T Float](d T, do T, c T, dp T) (T, error) {
+func OrificePressureLoss[T Float](d, do, c, dp T) (T, error) {
 	plate, err := orificeRatio(d, do)
 	if err != nil {
 		return 0, err
@@ -123,9 +123,9 @@ func OrificePressureLoss[T Float](d T, do T, c T, dp T) (T, error) {
 
 // OrificeLossCoefficient returns dimensionless K referred to pipe velocity,
 // K=((1-b^4)/((q+c*b^2)*c*b^2))^2, q=sqrt(1-b^4+(c*b^2)^2), b=do/d.
-// Diameters are in metres, c is dimensionless; differences near b=1 are stable.
+// Diameters are in meters, c is dimensionless; differences near b=1 are stable.
 // InvalidInputError checks finite positive do (named d_o), d, do<=d, then positive c; NoValueError means nonfinite K.
-func OrificeLossCoefficient[T Float](d T, do T, c T) (T, error) {
+func OrificeLossCoefficient[T Float](d, do, c T) (T, error) {
 	plate, err := orificeRatio(d, do)
 	if err != nil {
 		return 0, err
@@ -140,7 +140,7 @@ func OrificeLossCoefficient[T Float](d T, do T, c T) (T, error) {
 
 // OrificeQuarterCircleCoefficient returns C=((1.5084*b-1.16158)*b+0.3309)*b+0.73823 (dimensionless; b=do/d, d/do in m).
 // InvalidInputError checks positive finite do (d_o), d, do<d; NoValueError means nonfinite C. Validity is not checked.
-func OrificeQuarterCircleCoefficient[T Float](d T, do T) (T, error) {
+func OrificeQuarterCircleCoefficient[T Float](d, do T) (T, error) {
 	plate, err := strictThroat(d, do)
 	if err != nil {
 		return 0, err
@@ -154,7 +154,7 @@ func OrificeQuarterCircleCoefficient[T Float](d T, do T) (T, error) {
 // OrificeCoefficientFromLoss returns dimensionless C=sqrt((1-b^4)/(b^4*(k+2*sqrt(k)))),
 // b=do/d, with stable differences near b=1; diameters in m, k referred to pipe velocity.
 // InvalidInputError checks finite positive do (named d_o), d, do<d, then positive k; NoValueError means nonfinite C.
-func OrificeCoefficientFromLoss[T Float](d T, do T, k T) (T, error) {
+func OrificeCoefficientFromLoss[T Float](d, do, k T) (T, error) {
 	plate, err := strictThroat(d, do)
 	if err != nil {
 		return 0, err

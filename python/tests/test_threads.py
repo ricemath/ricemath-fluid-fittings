@@ -4,7 +4,7 @@ import struct
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import pyrmfluidfittings as ff
+import pyrmathfluidfittings as ff
 from test_replay import FUNCTIONS, ReplayRow, read_rows
 
 # The C library has no state, each call makes its own detail struct, and ctypes

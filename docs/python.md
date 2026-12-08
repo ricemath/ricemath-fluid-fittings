@@ -1,28 +1,38 @@
 # Python package
 
-## Status
-
-The package `python/pyrmfluidfittings` is the source of the PyPI package `pyrmfluidfittings`. maturin builds
-it (`python/pyproject.toml`: `bindings = "pyo3"`, `module-name = "pyrmfluidfittings._native_pyo3"`, abi3 for
-CPython 3.11 and later). The wheel holds the pyo3 module of `python/pyo3` and the ctypes layer
-(`_native.py`, `_functions.py`, `_errors.py`). When installed, the wheel uses the compiled module
-`pyrmfluidfittings._native_pyo3`; the import falls back to the ctypes layer only when that module is absent.
-`.github/workflows/wheels.yml` builds the wheels with maturin-action on Linux, macOS and Windows; it does not
-upload them. The wheel needs Python 3.11 or later; the ctypes layer from a checkout runs on 3.10.
-
 ## Install
 
 ```sh
-pip install pyrmfluidfittings
+pip install pyrmathfluidfittings
 ```
 
 ```python
-import pyrmfluidfittings
+import pyrmathfluidfittings
 ```
 
-To build the wheel from a checkout: `cd python && maturin build --release --locked --out ../target/wheels`.
+- Python: CPython 3.11 or later. The wheel is one abi3 wheel for all these versions.
+- Platforms: `.github/workflows/wheels.yml` builds wheels for Linux (manylinux), macOS and Windows.
+- The wheel has no runtime dependency.
+
+Build from source: install maturin and a Rust toolchain. Then, in the `python` folder of a checkout, run:
+
+```sh
+maturin build --release --locked --out ../target/wheels
+```
+
+Install the wheel from `target/wheels` with `pip install`.
+
+## Package
+
+The folder `python/pyrmathfluidfittings` is the source of the PyPI package `pyrmathfluidfittings`. maturin builds
+it (`python/pyproject.toml`: `bindings = "pyo3"`, `module-name = "pyrmathfluidfittings._native_pyo3"`, abi3 for
+CPython 3.11 and later). The wheel holds the pyo3 module of `python/pyo3` and the ctypes layer
+(`_native.py`, `_functions.py`, `_errors.py`). When installed, the wheel uses the compiled module
+`pyrmathfluidfittings._native_pyo3`; the import falls back to the ctypes layer only when that module is absent.
+The wheel needs Python 3.11 or later; the ctypes layer from a checkout runs on 3.10.
+
 The gate (`tools/gate.sh`) builds it, installs it in a fresh virtual environment, checks that
-`pyrmfluidfittings._native_pyo3` is the compiled module in use and replays every fixture line through it
+`pyrmathfluidfittings._native_pyo3` is the compiled module in use and replays every fixture line through it
 with equal bits (f64 and f32).
 
 Without the compiled module, the ctypes loader tries, in this order: the path in `RICEMATH_FLUID_FITTINGS_LIB`,

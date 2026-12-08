@@ -7,9 +7,9 @@ import struct
 from itertools import chain
 from pathlib import Path
 
-import pyrmfluidfittings as ff
+import pyrmathfluidfittings as ff
 import pytest
-from pyrmfluidfittings import _native
+from pyrmathfluidfittings import _native
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = re.findall(r'\d+, c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text())
