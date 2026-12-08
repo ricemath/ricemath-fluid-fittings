@@ -44,7 +44,7 @@ func replayBeveled[T Float](t *testing.T) {
 		if err != nil {
 			t.Fatalf("%v: %v", f, err)
 		}
-		for _, failure := range checkRoutes(row, float64(got), float64(epsilon[T]()), file+strings.Join(f, " "), nil, &r) {
+		for _, failure := range checkRoutes(&row,float64(got), float64(epsilon[T]()), file+strings.Join(f, " "), nil, &r) {
 			t.Error(failure)
 		}
 	}
@@ -88,8 +88,8 @@ func TestContractionRoundedContractionConicalContractionBeveledMatchSuddenAndSca
 		conical, err := ContractionConical(1.0, beta, 180, 0)
 		requireFittingValue(t, conical, err, sudden, 16)
 		for _, angle := range []float64{10, 90, 170} {
-			k, err := ContractionBeveled(1.0, beta, 0, angle)
-			requireFittingValue(t, k, err, sudden, 8)
+			k, kErr := ContractionBeveled(1.0, beta, 0, angle)
+			requireFittingValue(t, k, kErr, sudden, 8)
 		}
 		one, err := ContractionBeveled(1.0, beta, 0.05*beta, 30)
 		requireFittingValue(t, one, err, one, 0)

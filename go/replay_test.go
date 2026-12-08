@@ -132,7 +132,7 @@ func replay[T Float](t replaySink, function string, f any) replayReport {
 			failures = append(failures, fmt.Sprintf("%s: expected %e, got %v", at, r.o, err))
 			continue
 		}
-		failures = append(failures, checkRoutes(r, float64(got), float64(epsilon[T]()), at, last, &report)...)
+		failures = append(failures, checkRoutes(&r, float64(got), float64(epsilon[T]()), at, last, &report)...)
 	}
 	if report.rows == 0 {
 		failures = append(failures, "no rows of "+function)
@@ -170,7 +170,7 @@ func replayCall[T Float](f any, a []T) (T, error) {
 	}
 }
 
-func checkRoutes(r fixtureRow, y, eps float64, at string, last map[string][2]float64, report *replayReport) []string {
+func checkRoutes(r *fixtureRow,y, eps float64, at string, last map[string][2]float64, report *replayReport) []string {
 	failures := make([]string, 0)
 	unit := eps * r.scale
 	bound := r.k * unit

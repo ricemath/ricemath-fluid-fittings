@@ -13,7 +13,7 @@ func checkBendAngle[T Float](angle T) error {
 // K = fd*a*r + (0.10+2.4*fd)*s + 6.6*fd*(sqrt(s)+s)/r^(angle/45).
 // Lengths share a unit; angle uses degrees; fd is the Darcy factor. InvalidInputError checks finite
 // positive d, rc, angle in (0,180], then finite fd >= 0. NoValueError means a nonfinite result.
-func BendRounded[T Float](d T, rc T, angle T, fd T) (T, error) {
+func BendRounded[T Float](d, rc, angle, fd T) (T, error) {
 	if err := checkPositive("d", d); err != nil {
 		return 0, err
 	}
