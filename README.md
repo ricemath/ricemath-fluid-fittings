@@ -1,57 +1,34 @@
 # ricemath-fluid-fittings
 
-<!-- factory-progress:start -->
-## Factory progress
+This crate calculates pipe fitting loss coefficients K and pressure drop (Pa).
+It also converts valve Cv and Kv values, and calculates ISO 5167 meter mass flow (kg/s).
+It is for engineers and scientists who write Rust.
+It uses the Borda-Carnot, Rennels and Hudson, Idelchik and Reader-Harris/Gallagher equations.
 
-Updated: 2026-12-07 17:48:41 UTC
-Development branch: `dev-001`
-Commits main..dev-001: 111
-Commits to the 500 close: 389
+- `no_std` support, with no allocation.
+- No unsafe code (`#![forbid(unsafe_code)]`).
+- Each function works with `f32` and `f64`.
+- The same bits on every platform: all transcendental math uses `libm`.
+- One dependency only: `libm`.
 
-| Done | Ready | Blocked | In work |
-| ---: | ---: | ---: | ---: |
-| 112 | 0 | 0 | 0 |
+## Install
 
-Last 10 merged tasks:
-- None recorded.
-
-In work now:
-- None.
-
-Last cycle close: none recorded.
-<!-- factory-progress:end -->
-
-Compute pipe fitting loss coefficients K, pressure drop (Pa), valve Cv/Kv conversions and ISO 5167 meter mass flow (kg/s) in Rust for engineers and scientists, using Borda-Carnot, Rennels and Hudson, Idelchik and Reader-Harris/Gallagher equations.
-
-## What you can compute
-
-Use the [guide index and question map](docs/guide/index.md) to choose a calculation.
-
-- [Convert valve Cv, Kv and K](docs/guide/convert-valve-flow-coefficients.md).
-- [Compute pressure drop from a loss coefficient](docs/guide/pressure-drop-from-loss-coefficient.md).
-- [Compute pipe entrance and exit losses](docs/guide/pipe-entrance-and-exit-loss-coefficients.md).
-- [Compute expansion, contraction and diffuser losses](docs/guide/expansion-and-contraction-loss-coefficients.md).
-- [Compute rounded and miter bend losses](docs/guide/pipe-bend-loss-coefficients.md).
-- [Compute ISO 5167 orifice and nozzle flow](docs/guide/iso-5167-orifice-and-nozzle-flow.md).
-
-## Install and compute pressure drop
-
-Version 0.1.0 is ready for owner publication; it is not published and has `publish = false`.
-After publication, add this dependency to `[dependencies]` in your Cargo.toml:
-
-```toml
-ricemath-fluid-fittings = "0.1.0"
+```sh
+cargo add ricemath-fluid-fittings
 ```
 
-For the current checkout, use a path dependency instead:
+Or add this line to `[dependencies]` in your Cargo.toml:
 
 ```toml
-ricemath-fluid-fittings = { path = "../ricemath-fluid-fittings-rust" }
+ricemath-fluid-fittings = "0.1"
 ```
 
-Set the path to your local checkout. Compute the loss across a sudden pipe expansion using
-inlet velocity. This example runs in `tests/doc_examples.rs::readme_quick_start_block_1`;
-its body returns `Result<(), Error>` so `?` propagates input errors.
+For `no_std`, set `default-features = false` on the dependency.
+
+## Example
+
+Calculate the loss across a sudden pipe expansion with the inlet velocity.
+The body returns `Result<(), Error>`, so `?` sends input errors to the caller.
 
 ```rust
     use ricemath_fluid_fittings::{Error, expansion_sudden, pressure_drop};
@@ -66,13 +43,24 @@ its body returns `Result<(), Error>` so `?` propagates input errors.
     Ok::<(), Error>(())
 ```
 
+## What you can calculate
+
+Use the [guide index and question map](docs/guide/index.md) to choose a calculation.
+
+- [Convert valve Cv, Kv and K](docs/guide/convert-valve-flow-coefficients.md).
+- [Calculate pressure drop from a loss coefficient](docs/guide/pressure-drop-from-loss-coefficient.md).
+- [Calculate pipe entrance and exit losses](docs/guide/pipe-entrance-and-exit-loss-coefficients.md).
+- [Calculate expansion, contraction and diffuser losses](docs/guide/expansion-and-contraction-loss-coefficients.md).
+- [Calculate rounded and miter bend losses](docs/guide/pipe-bend-loss-coefficients.md).
+- [Calculate ISO 5167 orifice and nozzle flow](docs/guide/iso-5167-orifice-and-nozzle-flow.md).
+
 ## Function index
 
-All 38 functions re-exported by [the crate root](src/lib.rs) are listed below.
-`K`, discharge coefficients, expansibility, Reynolds number and Darcy friction factors are dimensionless.
-Fitting lengths can use any one consistent unit; metres work for all functions.
+The table shows all 38 functions that [the crate root](src/lib.rs) re-exports.
+K, discharge coefficients, expansibility, Reynolds number and Darcy friction factors are dimensionless.
+Fitting lengths can use any one consistent unit. Metres work for all functions.
 Valve conversions and ISO 5167 meter equations require diameters in metres.
-Kv and Cv use water at 1000 kg/m³. Each K uses the velocity basis named in its note.
+Kv and Cv use water at 1000 kg/m³. Each K uses the velocity basis that its note names.
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
@@ -117,74 +105,93 @@ Kv and Cv use water at 1000 kg/m³. Each K uses the velocity basis named in its 
 
 ## Errors and input rules
 
-All functions return `Result<T, Error>` except `entrance_sharp` and `exit_normal`, which return `T`.
-`Error` is non-exhaustive; leave a fallback arm when matching it.
+All functions return `Result<T, Error>`. Only `entrance_sharp` and `exit_normal` return `T`.
+`Error` is non-exhaustive. Keep a fallback arm when you match it.
 
-- `Error::InvalidInput { name, reason }`: an argument is NaN, infinite or outside the formula domain. Checks follow each function's documented order; `name` identifies the rejected argument.
-- `Error::NoValue { reason }`: the computed result is not finite in the selected type.
-- `Error::NoConvergence { reason }`: `mass_flow` does not converge within 100 iterations. Meter coefficient errors also propagate to the flow functions.
+- `Error::InvalidInput { name, reason }`: an argument is NaN, infinite or outside the formula domain. Each function checks in its documented order. `name` identifies the rejected argument.
+- `Error::NoValue { reason }`: the result is not finite in the selected type.
+- `Error::NoConvergence { reason }`: `mass_flow` does not converge in 100 iterations. Meter coefficient errors also go through to the flow functions.
 
-Diameters must be positive. Expansions require d1 <= d2; contractions require d2 <= d1.
-Meters require bore < pipe diameter, except orifice expansibility and permanent-loss functions allow equality.
-Flow inputs dp or mass flow, density and dynamic viscosity must be positive; expansibility must be in (0, 1].
-Absolute pressures must be positive with downstream <= upstream; the isentropic exponent must exceed 1.
-Valve conversion inputs must be positive. Basis-change K and pressure-drop inputs K or dp may be zero;
-velocity may be negative, but must be nonzero when recovering K.
-Fitting angle and radius rules differ: see [the specs](spec/) and each function's rustdoc.
+Diameters must be positive. Expansions require d1 <= d2. Contractions require d2 <= d1.
+Meters require bore < pipe diameter. Orifice expansibility and permanent-loss functions also accept equality.
+Flow inputs dp or mass flow, density and dynamic viscosity must be positive.
+Expansibility must be in (0, 1].
+Absolute pressures must be positive, with downstream <= upstream. The isentropic exponent must be more than 1.
+Valve conversion inputs must be positive. Basis-change K and pressure-drop inputs K or dp can be zero.
+Velocity can be negative. It must be nonzero when you recover K.
+Fitting angle and radius rules are different for each function: see [the specs](spec/) and the rustdoc of each function.
 
-Correlation validity ranges are documented, **not enforced**. Their source texts were not read;
-the recalled ranges and missing measurement uncertainties are recorded in [PLAN.md](PLAN.md).
-A valid formula input does not establish compliance with a standard or suitability for a flow regime.
-Tees, Crane tables, Darby 3-K and Hooper 2-K tables and Venturi tube constants are outside this release.
+The crate documents correlation validity ranges but **does not enforce** them.
+Their source texts were not read. [PLAN.md](PLAN.md) records the recalled ranges and the missing measurement uncertainties.
+A valid formula input does not show compliance with a standard or suitability for a flow regime.
+Tees, Crane tables, Darby 3-K and Hooper 2-K tables and Venturi tube constants are not in this release.
 
-The sealed `Float` trait supports `f32` and `f64`; select the type with a suffix such as `0.05_f32`
-or, for argument-free functions, `entrance_sharp::<f32>()`. Use one type for every numeric argument.
-For `no_std`, set `default-features = false` on the dependency. The crate allocates nothing,
-forbids unsafe code and uses `libm` for transcendental math.
+## Number types
+
+The sealed `Float` trait supports `f32` and `f64`.
+Select the type with a suffix such as `0.05_f32`.
+For functions with no argument, use a turbofish such as `entrance_sharp::<f32>()`.
+Use one type for all numeric arguments of a call.
+The crate allocates nothing, forbids unsafe code and uses `libm` for transcendental math.
 
 ## Accuracy and validation
 
-[The validation report](docs/validation-report.json) covers 32 functions: 2,905 f64 rows and 2,857 f32 rows, including 445 error rows per type.
-Route O uses mpmath at 60 digits; route S independently checks at 100 digits during generation. Route X has 2,068 f64 and 2,034 f32 rows carrying fluids 1.3.1 float64 reference values; f32 rows replay those references in f32.
-Route X is partial: exact K/Kv/Cv conversions use definitions that differ from fluids' rounded constant; some other rows also have no X reference. Route P checks properties such as round trips, limits, scaling and monotonicity in Rust tests.
-Largest route O errors are 27.98 (f64) and 17.93 (f32) in units of machine epsilon times scale, not percentages; each fixture has its own bound. These compare computations with formulas, not predictions with measurements.
-See [validation routes and bounds](PLAN.md#sources-and-validation-routes); no measurement accuracy or speed is claimed.
+[The validation report](docs/validation-report.json) covers 32 functions: 2,905 f64 rows and 2,857 f32 rows. These include 445 error rows for each type.
+Route O uses mpmath at 60 digits. Route S does an independent check at 100 digits during generation.
+Route X has 2,068 f64 and 2,034 f32 rows with fluids 1.3.1 float64 reference values. The f32 rows replay those references in f32.
+Route X is partial. The exact K/Kv/Cv conversions use definitions that are different from the rounded constant of fluids. Some other rows also have no X reference.
+Route P checks properties in Rust tests, for example round trips, limits, scaling and monotonicity.
+The largest route O errors are 27.98 (f64) and 17.93 (f32). The unit is machine epsilon times scale, not percent. Each fixture has its own bound.
+These values compare calculations with formulas, not predictions with measurements.
+See [validation routes and bounds](PLAN.md#sources-and-validation-routes). The crate claims no measurement accuracy and no speed.
 
-## C library
+## Other languages
 
-The C library `capi/` gives every function to C with the bits of the Rust result, in f64 and f32, also as a no_std static library.
-It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code. It is not published.
-See [docs/c-api.md](docs/c-api.md).
+### Python
 
-A pure Go port of every function is in `go/` (package `fluidfittings`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+The repository of this crate also contains a binding for Python (package `pyrmfluidfittings`), with the bits of the Rust result. Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
-## JavaScript and WebAssembly
+### C
 
-The WebAssembly module `wasm/` provides a JavaScript wrapper with f64 and f32 calls for Node and browsers.
-The package is private and is not published; see [docs/wasm.md](docs/wasm.md) for the build steps and a Node example checked by the gate.
+The repository of this crate also contains a C library for C (`capi/`), in f64 and f32, also as a `no_std` static library. It uses `unsafe` only at the C boundary. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
-## Python
+### WebAssembly and JavaScript
 
-The package `python/pyrmfluidfittings` calls the C library through `ctypes`, with the bits of the Rust result.
-The PyPI package is `pyrmfluidfittings` (`pip install pyrmfluidfittings`, platform wheels); see [docs/python.md](docs/python.md).
-The Perl binding `perl/` calls the C library through FFI::Platypus; see [docs/perl.md](docs/perl.md).
+The repository of this crate also contains a WebAssembly module with a JavaScript wrapper for Node and browsers (`wasm/`). Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
-- MATLAB/Octave functions call the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
-- [Excel XLL](docs/excel-xll.md)
-- [Excel add-in](docs/excel.md)
+### Go
+
+The repository of this crate also contains a complete port for Go (package `fluidfittings`, standard library only, `float32` and `float64`). Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl, through FFI::Platypus. Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office add-in for Excel that calls the WebAssembly module. Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel, as an XLL add-in for 64-bit Excel for Windows desktop. Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave, through a MEX gateway. Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+
 ## Citations and licence
 
-The [specs](spec/) record every citation as `read: none`. Book, standard and paper locators
-are `missing`; fluids locators say reference values only or `missing`. No source text was read.
+The [specs](spec/) record each citation as `read: none`. Book, standard and paper locators are `missing`.
+The fluids locators say "reference values only" or `missing`. No source text was read.
 
 - Rennels, D. C. and Hudson, H. M., *Pipe Flow: A Practical and Comprehensive Guide* (2012): fitting correlations as recalled.
 - Idelchik, I. E., *Handbook of Hydraulic Resistance*: angled entrance as recalled.
 - ISO 5167-1:2003, ISO 5167-2:2003 and ISO 5167-3:2003: differential pressure meters, orifice plates and nozzles as recalled.
 - Reader-Harris, M. J. and Gallagher, J. E.: orifice discharge coefficient equation as recalled.
-- IEC 60534-2-1: named for the Kv definition; exact Kv/Cv and unit definitions are used.
+- IEC 60534-2-1: named for the Kv definition. The crate uses exact Kv/Cv and unit definitions.
 - Borda-Carnot momentum balance, the definition of K and continuity: no source text was read.
-- fluids (Caleb Bell), 1.3.1, MIT: public functions called for reference values only; source and docstrings not read.
+- fluids (Caleb Bell), 1.3.1, MIT: public functions called for reference values only. Source and docstrings were not read.
 
-[PROVENANCE.md](PROVENANCE.md) records permitted sources and the oracle packages mpmath and numpy;
-[NOTICE](NOTICE) records third-party use. Crane TP-410 is named as deferred book data, not used tables.
-Licence: **MIT OR Apache-2.0**, as declared in Cargo.toml; see [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+[PROVENANCE.md](PROVENANCE.md) records the permitted sources and the oracle packages mpmath and numpy.
+[NOTICE](NOTICE) records third-party use. Crane TP-410 is named as deferred book data, not as used tables.
+Licence: **MIT OR Apache-2.0**, as Cargo.toml declares. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
