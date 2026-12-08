@@ -248,6 +248,10 @@ check_release_files .
 step "crates.io package: file list and size"
 check_crate_package .
 
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -387,8 +391,8 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 mkdir -p target/wheels
 find target/wheels -maxdepth 1 -name 'pyrmathfluidfittings-*.whl' -delete
 (cd python && maturin build --release --locked --offline --compatibility linux --out ../target/wheels)
-wheels=(target/wheels/pyrmathfluidfittings-0.1.0-cp311-abi3-*.whl)
-[ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathfluidfittings-0.1.0-cp311-abi3-*.whl"
+wheels=(target/wheels/pyrmathfluidfittings-0.1.1-cp311-abi3-*.whl)
+[ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathfluidfittings-0.1.1-cp311-abi3-*.whl"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${wheels[0]}"
 PYRMATH_WHEEL="$PWD/${wheels[0]}" PYRMATH_WHEEL_PYTHON="$PWD/target/wheel-venv/bin/python" cargo test --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --test pyo3_wheel -- --ignored

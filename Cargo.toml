@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-fluid-fittings"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Pipe fitting pressure loss coefficients, valve Cv and Kv conversions, and ISO 5167 orifice and nozzle flow meters for f32 and f64 in no_std Rust."
