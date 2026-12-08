@@ -2,7 +2,7 @@
 
 import sys
 
-import ricemath_fluid_fittings as ff
+import pyrmfluidfittings as ff
 
 TAPS_FLANGE = 1
 METER_VENTURI_NOZZLE = 5

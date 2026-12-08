@@ -85,6 +85,70 @@ PYRELEASE
 }
 if [ "${1:-}" = "--check-release-files" ]; then check_release_files "${2:?directory}"; exit; fi
 
+# The crates.io package: only allowed paths, the required files, and a size under the limit.
+check_crate_package() {
+  (cd "$1" && python3 -I - <<'PYPACKAGE'
+import fnmatch
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+# Paths outside src/, tests/ and examples/ that a test reads (Cargo.toml `include`): none.
+EXTRA = ()
+FIXED = {
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+}
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def allowed(path):
+    if path in FIXED or path.startswith(("src/", "tests/", "examples/")):
+        return True
+    return any(fnmatch.fnmatchcase(path, pattern) for pattern in EXTRA)
+
+
+def main():
+    command = ["cargo", "package", "--list", "--allow-dirty", "--offline"]
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+    except OSError as error:
+        return f"crates.io package: cannot run cargo: {error}"
+    if result.returncode != 0:
+        return f"crates.io package: cargo package --list failed: {result.stderr.strip()}"
+    paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+    for path in paths:
+        if not allowed(path):
+            return f"crates.io package: path is not allowed: {path}"
+    for path in REQUIRED:
+        if path not in paths:
+            return f"crates.io package: required file is missing: {path}"
+    handle, name = tempfile.mkstemp(suffix=".tar.gz")
+    os.close(handle)
+    try:
+        with tarfile.open(name, "w:gz") as archive:
+            for path in paths:
+                if Path(path).is_file():
+                    archive.add(path)
+        size = os.path.getsize(name)
+    finally:
+        os.unlink(name)
+    if size > LIMIT:
+        return f"crates.io package: archive is {size} bytes, more than {LIMIT}"
+    print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+    return 0
+
+
+sys.exit(main())
+PYPACKAGE
+  )
+}
+if [ "${1:-}" = "--check-crate-package" ]; then check_crate_package "${2:?directory}"; exit; fi
+
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -104,6 +168,9 @@ check_workflow_pins .github/workflows
 
 step "release files: CITATION.cff and .zenodo.json"
 check_release_files .
+
+step "crates.io package: file list and size"
+check_crate_package .
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -230,6 +297,21 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-fluid-fittings-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FITTINGS_LIB="$PWD/target/release/libricemath_fluid_fittings_capi.so" RICEMATH_FLUID_FITTINGS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: pyo3 module (python/pyo3): fmt, clippy, build, tests"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
+RICEMATH_FLUID_FITTINGS_LIB="$PWD/target/release/libricemath_fluid_fittings_capi.so" cargo test --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
+step "Python: wheel build (maturin, pyo3 abi3), fresh venv install, compiled-module check and replay"
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+mkdir -p target/wheels
+find target/wheels -maxdepth 1 -name 'pyrmfluidfittings-*.whl' -delete
+(cd python && maturin build --release --locked --offline --compatibility linux --out ../target/wheels)
+wheels=(target/wheels/pyrmfluidfittings-0.1.0-cp311-abi3-*.whl)
+[ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmfluidfittings-0.1.0-cp311-abi3-*.whl"
+python3 -m venv --clear --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${wheels[0]}"
+PYRM_WHEEL="$PWD/${wheels[0]}" PYRM_WHEEL_PYTHON="$PWD/target/wheel-venv/bin/python" cargo test --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --test pyo3_wheel -- --ignored
 
 step "Perl: perl -c and podchecker (perl/)"
 find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort | while read -r f; do

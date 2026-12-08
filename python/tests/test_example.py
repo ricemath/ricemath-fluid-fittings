@@ -5,7 +5,7 @@ import re
 import sys
 from pathlib import Path
 
-import ricemath_fluid_fittings as ff
+import pyrmfluidfittings as ff
 
 ROOT = Path(__file__).resolve().parents[2]
 

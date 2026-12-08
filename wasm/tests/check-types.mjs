@@ -49,7 +49,12 @@ if (declared.size !== m.functionNames.length) {
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   if (pkg[key] !== undefined) problems.push(`package.json has ${key}`);
 }
-if (pkg.private !== true) problems.push('package.json is not private');
+// The package is published to npm (wasm/build-npm.sh, .github/workflows/npm.yml).
+if (pkg.private !== undefined) problems.push('package.json has "private"');
+if (pkg.publishConfig?.access !== 'public') problems.push('package.json has no publishConfig.access "public"');
+if (!Array.isArray(pkg.files) || !pkg.files.includes('fluid-fittings.wasm')) {
+  problems.push('the "files" list of package.json does not name fluid-fittings.wasm');
+}
 
 if (problems.length > 0) {
   for (const p of problems.slice(0, 20)) console.error(`types check: ${p}`);

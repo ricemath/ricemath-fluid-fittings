@@ -3,12 +3,13 @@
 import os
 import re
 import struct
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+import pyrmfluidfittings as ff
 import pytest
-import ricemath_fluid_fittings as ff
 
 # ABI order from wasm/src/lib.rs; selector positions are zero based.
 FUNCTIONS: dict[str, tuple[Callable[..., float], tuple[int, ...]]] = {
@@ -165,3 +166,16 @@ def test_comparison_detects_differences(precision: str) -> None:
     assert compare_call(replace(success, results=altered_bits)) is not None
     assert compare_call(replace(fault, status=fault.status + 1)) is not None
     assert compare_call(replace(fault, detail=fault.detail + "_changed")) is not None
+
+
+def test_replay_layer() -> None:
+    """Given PYRMFLUIDFITTINGS_LAYER, when imported, then the replay runs through that layer."""
+    layer = os.environ.get("PYRMFLUIDFITTINGS_LAYER", "ctypes")
+    assert layer in {"ctypes", "pyo3"}, f"Unknown layer: {layer}"
+    if layer == "pyo3":
+        native = sys.modules["pyrmfluidfittings._native_pyo3"]
+        assert Path(native.__file__).suffix in {".so", ".pyd"}, native.__file__
+        assert ff.expansion_sudden.__module__ == "pyrmfluidfittings._native_pyo3"
+        assert ff.expansion_sudden_f32.__module__ == "pyrmfluidfittings._native_pyo3"
+    else:
+        assert ff.expansion_sudden.__module__ == "pyrmfluidfittings._functions"

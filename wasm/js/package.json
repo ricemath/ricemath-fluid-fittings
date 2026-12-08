@@ -1,7 +1,6 @@
 {
   "name": "@ricemath/fluid-fittings",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
   "description": "JavaScript wrapper of the fluid fittings WebAssembly module",
   "main": "fluid-fittings.js",
@@ -11,6 +10,26 @@
       "types": "./fluid-fittings.d.ts",
       "default": "./fluid-fittings.js"
     }
+  },
+  "files": [
+    "fluid-fittings.js",
+    "fluid-fittings.d.ts",
+    "fluid-fittings.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-fluid-fittings-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT OR Apache-2.0"
 }

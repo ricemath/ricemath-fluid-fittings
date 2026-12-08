@@ -91,3 +91,37 @@ then the tests that read the fixtures cannot run from the package.
 - The MSRV (1.85) is declared; no 1.85 toolchain build was made.
 - No CI workflow file: adding one is an owner step.
 - Speed is not measured.
+
+## crates.io package
+
+Gate step `crates.io package: file list and size` (`tools/gate.sh`) prints:
+
+    crates.io package: 58 files, archive 174850 bytes
+
+Extra paths in the `include` list of `Cargo.toml` (tuple `EXTRA` of the gate step): none. The data
+files that the tests of the crate's functions read are under `tests/` (`tests/data/`, `tests/fixtures/`).
+
+Files left out of the package by `!` entries at the end of `include` (they check the repository, not
+the crate's functions, and do not pass in a copy of the packed folder):
+
+- `tests/doc_examples.rs`: reads `PLAN.md`, `docs/` and the unpacked `Cargo.toml` lists, which
+  `cargo package` rewrites.
+- `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py` over `spec/` and `src/`.
+- `tests/lint_standard.rs`: runs `tools/lint/check_lints.py` over the whole repository.
+- `tests/sverif.rs`: reads `docs/sverif/`, `spec/`, `go/`, `tools/` and builds the C library.
+- `examples/validation_report.rs`: compares with `docs/validation-report.json` (`include_str!`).
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-fluid-fittings`, Settings, Trusted Publishing: add repository
+   `ricemath/ricemath-fluid-fittings-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: add environment `crates-io` with required reviewers.
+3. Push a tag `v<version>` that is equal to the version of `Cargo.toml`.
+
+Proof (run once, 2026-12-07; the packed folder was copied to a temporary folder outside the
+repository, which was then removed):
+
+- `cargo package --allow-dirty --offline`, last line:
+  `    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.22s`
+- `cargo test --offline` in the copy (exit 0, 22 test results, 0 failed), last line:
+  `all doctests ran in 0.58s; merged doctests compilation took 0.53s`
