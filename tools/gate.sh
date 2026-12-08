@@ -38,6 +38,63 @@ check_workflow_pins() {
 }
 if [ "${1:-}" = "--check-pins" ]; then check_workflow_pins "${2:?directory}"; exit; fi
 
+# The PyPI publish job of wheels.yml: plain text parse, no YAML dependency. Triggers only on py-v*
+# and workflow_dispatch; job publish needs the build job, uses environment pypi, the version check and
+# pypa/gh-action-pypi-publish; id-token: write appears only in job publish.
+check_publish_job() {
+  python3 -I - "$1" <<'PYPUBLISH'
+import re
+import sys
+
+text = open(sys.argv[1], encoding="utf-8").read()
+lines = text.splitlines()
+
+
+def fail(message):
+    sys.exit(f"wheels.yml publish: {message}")
+
+
+trigger = [i for i, line in enumerate(lines) if line.startswith("on:")]
+if not trigger:
+    fail("no on: block")
+end = next((i for i in range(trigger[0] + 1, len(lines)) if re.match(r"^\S", lines[i])), len(lines))
+on_block = "\n".join(lines[trigger[0]:end])
+if '"py-v*"' not in on_block or "workflow_dispatch:" not in on_block:
+    fail("triggers must include tags py-v* and workflow_dispatch")
+if re.search(r'"v\*"|pull_request', on_block):
+    fail("a v* tag or pull_request trigger is not allowed")
+
+starts = [i for i, line in enumerate(lines) if re.fullmatch(r"  publish:\s*", line)]
+if len(starts) != 1:
+    fail("exactly one job publish is required")
+body = []
+for line in lines[starts[0] + 1:]:
+    if re.match(r"^  \S", line) or re.match(r"^\S", line):
+        break
+    body.append(line)
+job = "\n".join(body)
+if not re.search(r"^    needs:\s*\[?\s*wheels\b", job, re.M):
+    fail("job publish must need the build job wheels")
+if "startsWith(github.ref, 'refs/tags/py-v')" not in job:
+    fail("job publish must run only on refs/tags/py-v")
+if not re.search(r"^      name: pypi\s*$", job, re.M):
+    fail("environment name must be pypi")
+if "url: https://pypi.org/p/pyrmathfluidfittings" not in job:
+    fail("environment url must be https://pypi.org/p/pyrmathfluidfittings")
+if "id-token: write" not in job:
+    fail("job publish needs id-token: write")
+if "python/pyproject.toml" not in job or "GITHUB_REF_NAME" not in job:
+    fail("the version check against the tag is missing")
+if "pypa/gh-action-pypi-publish@" not in job or "packages-dir: dist" not in job:
+    fail("publish step with packages-dir dist is missing")
+if "pattern: wheels-*" not in job:
+    fail("download of wheels-* artifacts is missing")
+if text.count("id-token: write") != 1:
+    fail("id-token: write is allowed only in job publish")
+PYPUBLISH
+}
+if [ "${1:-}" = "--check-publish" ]; then check_publish_job "${2:?file}"; exit; fi
+
 # Read only the scalar CFF fields used by this seed; no YAML dependency.
 check_release_files() {
   python3 -I - "$1" <<'PYRELEASE'
@@ -165,6 +222,8 @@ step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
+step "wheels.yml: PyPI publish job (py-v* tag, trusted publishing, version check)"
+check_publish_job .github/workflows/wheels.yml
 
 step "release files: CITATION.cff and .zenodo.json"
 check_release_files .
