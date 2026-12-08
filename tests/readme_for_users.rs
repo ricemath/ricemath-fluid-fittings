@@ -76,8 +76,7 @@ fn each_language_has_header_status_and_link() {
     let section = README
         .split_once("## Other languages\n")
         .and_then(|(_, rest)| rest.split_once("\n## "))
-        .map(|(body, _)| body)
-        .unwrap_or("");
+        .map_or("", |(body, _)| body);
     let languages = [
         ("### Python", "docs/python.md"),
         ("### C", "docs/c-api.md"),
@@ -94,8 +93,7 @@ fn each_language_has_header_status_and_link() {
     for (header, document) in languages {
         let body = section
             .split_once(&format!("{header}\n"))
-            .map(|(_, rest)| rest.split("\n### ").next().unwrap_or(""))
-            .unwrap_or("");
+            .map_or("", |(_, rest)| rest.split("\n### ").next().unwrap_or(""));
         assert!(
             body.contains("Status: complete, not yet published.")
                 || body.contains("Status: partial."),
