@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathfluidfittings"
 version = "0.1.0"
-description = "Pipe fitting loss coefficients, Cv and Kv conversions and ISO 5167 flow meters with a pyo3 module over the Rust core and a ctypes layer."
+description = "Pipe fitting loss coefficients, valve Cv and Kv conversions and ISO 5167 orifice and nozzle flow meters."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -25,7 +25,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-fluid-fittings-rust"
+Homepage = "https://github.com/ricemath/ricemath-fluid-fittings"
+Documentation = "https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-fluid-fittings"
+Issues = "https://github.com/ricemath/ricemath-fluid-fittings/issues"
 
 [tool.maturin]
 bindings = "pyo3"
