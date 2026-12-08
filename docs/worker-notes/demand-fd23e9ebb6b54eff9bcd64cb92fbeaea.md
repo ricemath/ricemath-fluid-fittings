@@ -5,3 +5,4 @@
 - 2026-12-08T21:14:08Z launcher: no commit for 61 s; 123 s elapsed. Files changed so far: docs/worker-notes/demand-fd23e9ebb6b54eff9bcd64cb92fbeaea.md.
 - 2026-12-08T21:15:10Z launcher: no commit for 60 s; 185 s elapsed. Files changed so far: docs/worker-notes/demand-fd23e9ebb6b54eff9bcd64cb92fbeaea.md.
 - 2026-12-08T21:16:13Z launcher: no commit for 60 s; 247 s elapsed. Files changed so far: docs/worker-notes/demand-fd23e9ebb6b54eff9bcd64cb92fbeaea.md.
+- Mutants rerun: 4 MISSED, all equivalent; doc written, no test file. Found src/ mutations leaked by MUTANTS-6 (not fixed: tests-only). Next: gate.
