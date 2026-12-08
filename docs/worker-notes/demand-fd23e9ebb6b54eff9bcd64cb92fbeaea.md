@@ -20,3 +20,4 @@
 - 2026-12-08T21:29:12Z launcher: no commit for 60 s; 1027 s elapsed. Files changed so far: docs/mutants/7-float.md, docs/worker-notes/demand-fd23e9ebb6b54eff9bcd64cb92fbeaea.md.
 - 2026-12-08T21:30:16Z launcher: no commit for 60 s; 1091 s elapsed. Files changed so far: docs/mutants/7-float.md, docs/worker-notes/demand-fd23e9ebb6b54eff9bcd64cb92fbeaea.md.
 - 2026-12-08T21:31:19Z launcher: no commit for 60 s; 1153 s elapsed. Files changed so far: docs/mutants/7-float.md, docs/worker-notes/demand-fd23e9ebb6b54eff9bcd64cb92fbeaea.md.
+- Done: tools/gate.sh GATE GREEN; src/ unchanged from base. Owner follow-up: restore 6 leaked mutations (float.rs x4, diffuser.rs x2).
