@@ -28,3 +28,7 @@ pointer gives code 1284 (`null_pointer` at position 4), with field `out`.
 The real loop stops at a UTF-8 boundary, and 0 is the last possible stop, because the
 negated condition is false there. The timeout comes from the mutation only. No
 production change is made.
+
+The mutation command of the row was run again with the new tests: 49 mutants tested,
+42 caught, 5 unviable, 1 missed (the equivalent mutant above) and 1 timeout (the loop
+above). The new tests pass and run in 0.00 seconds in total.
