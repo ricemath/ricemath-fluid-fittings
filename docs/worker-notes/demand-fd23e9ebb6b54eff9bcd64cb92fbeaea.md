@@ -3,3 +3,4 @@
 - Why: tests-only row; read the code first, then run cargo-mutants.
 - Read float.rs: all 4 operands look bit-disjoint (equivalent). First mutants run failed: target/ missing; made it, rerunning.
 - 2026-12-08T21:14:08Z launcher: no commit for 61 s; 123 s elapsed. Files changed so far: docs/worker-notes/demand-fd23e9ebb6b54eff9bcd64cb92fbeaea.md.
+- 2026-12-08T21:15:10Z launcher: no commit for 60 s; 185 s elapsed. Files changed so far: docs/worker-notes/demand-fd23e9ebb6b54eff9bcd64cb92fbeaea.md.
