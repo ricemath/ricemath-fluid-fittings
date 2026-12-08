@@ -16,6 +16,8 @@ pip install pyrmathfluidfittings
 - Wheels: Linux (manylinux), macOS and Windows.
 - A wheel has no runtime dependency.
 
+More information is in the [install guide](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/python-notes.md).
+
 ## Example
 
 ```python
