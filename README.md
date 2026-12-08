@@ -149,7 +149,7 @@ See [validation routes and bounds](PLAN.md#sources-and-validation-routes). The c
 
 ### Python
 
-The repository of this crate also contains a binding for Python (package `pyrmfluidfittings`), with the bits of the Rust result. Status: complete, not yet published. See [docs/python.md](docs/python.md).
+The repository of this crate also contains a binding for Python (package `pyrmathfluidfittings`), with the bits of the Rust result. Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
 

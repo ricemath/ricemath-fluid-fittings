@@ -8,7 +8,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-import pyrmfluidfittings as ff
+import pyrmathfluidfittings as ff
 import pytest
 
 # ABI order from wasm/src/lib.rs; selector positions are zero based.
@@ -169,13 +169,13 @@ def test_comparison_detects_differences(precision: str) -> None:
 
 
 def test_replay_layer() -> None:
-    """Given PYRMFLUIDFITTINGS_LAYER, when imported, then the replay runs through that layer."""
-    layer = os.environ.get("PYRMFLUIDFITTINGS_LAYER", "ctypes")
+    """Given PYRMATHFLUIDFITTINGS_LAYER, when imported, then the replay runs through that layer."""
+    layer = os.environ.get("PYRMATHFLUIDFITTINGS_LAYER", "ctypes")
     assert layer in {"ctypes", "pyo3"}, f"Unknown layer: {layer}"
     if layer == "pyo3":
-        native = sys.modules["pyrmfluidfittings._native_pyo3"]
+        native = sys.modules["pyrmathfluidfittings._native_pyo3"]
         assert Path(native.__file__).suffix in {".so", ".pyd"}, native.__file__
-        assert ff.expansion_sudden.__module__ == "pyrmfluidfittings._native_pyo3"
-        assert ff.expansion_sudden_f32.__module__ == "pyrmfluidfittings._native_pyo3"
+        assert ff.expansion_sudden.__module__ == "pyrmathfluidfittings._native_pyo3"
+        assert ff.expansion_sudden_f32.__module__ == "pyrmathfluidfittings._native_pyo3"
     else:
-        assert ff.expansion_sudden.__module__ == "pyrmfluidfittings._functions"
+        assert ff.expansion_sudden.__module__ == "pyrmathfluidfittings._functions"

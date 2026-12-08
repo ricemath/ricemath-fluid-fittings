@@ -3,9 +3,9 @@ Feature: package import switch
 
   Scenario: package imports pyo3 when present else ctypes
     Given the pyo3 module is present
-    When import pyrmfluidfittings runs
-    Then the package functions come from pyrmfluidfittings._native_pyo3
+    When import pyrmathfluidfittings runs
+    Then the package functions come from pyrmathfluidfittings._native_pyo3
     Given the pyo3 module is hidden
-    When import pyrmfluidfittings runs
+    When import pyrmathfluidfittings runs
     Then the package functions come from the ctypes layer
     And both cases export the same names

@@ -6,7 +6,7 @@ mod common;
 const PRELUDE: &str = r#"
 import ast, inspect, math, sys
 sys.path.insert(0, sys.argv[1])
-from pyrmfluidfittings import _errors, _functions, _native, _native_pyo3 as n
+from pyrmathfluidfittings import _errors, _functions, _native, _native_pyo3 as n
 
 def params(f):
     return [(p.name, p.kind, p.default) for p in inspect.signature(f).parameters.values()]
@@ -95,7 +95,7 @@ fn stubs_match_the_compiled_module() -> Result<(), String> {
     let stub = common::read(
         &common::repo_root()
             .join("python")
-            .join("pyrmfluidfittings")
+            .join("pyrmathfluidfittings")
             .join("_native_pyo3.pyi"),
     )?;
     assert!(!stub.contains("'''"), "the stub holds a triple quote");

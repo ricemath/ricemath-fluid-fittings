@@ -13,6 +13,6 @@ Feature: pyo3 module parity with the ctypes package
     Then it has the same f64 and f32 forms and no other forms
 
   Scenario: stubs match the compiled module
-    Given the stub python/pyrmfluidfittings/_native_pyo3.pyi and the pyo3 module
+    Given the stub python/pyrmathfluidfittings/_native_pyo3.pyi and the pyo3 module
     When the stub names and signatures are compared with the runtime module
     Then they are equal

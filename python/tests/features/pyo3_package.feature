@@ -17,8 +17,8 @@ Feature: pyo3 package python/pyo3
 
   Scenario: compiled module imports by its full name
     Given the pyo3 module built in develop mode
-    When import pyrmfluidfittings._native_pyo3 runs
-    Then the import succeeds and the module name is pyrmfluidfittings._native_pyo3
+    When import pyrmathfluidfittings._native_pyo3 runs
+    Then the import succeeds and the module name is pyrmathfluidfittings._native_pyo3
 
   Scenario: no unsafe and no numpy crate
     Given the source of python/pyo3

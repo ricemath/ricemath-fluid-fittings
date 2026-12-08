@@ -1,5 +1,5 @@
-//! The pyo3 module `pyrmfluidfittings._native_pyo3`: the exception classes of the Python
-//! package, with the names, bases, fields and status numbers of `pyrmfluidfittings/_errors.py`,
+//! The pyo3 module `pyrmathfluidfittings._native_pyo3`: the exception classes of the Python
+//! package, with the names, bases, fields and status numbers of `pyrmathfluidfittings/_errors.py`,
 //! and the map from a core [`Error`] to the class that the ctypes layer raises for the same C
 //! status, and every public function of the ctypes layer with the same names and parameters.
 
@@ -10,7 +10,7 @@ use ricemath_fluid_fittings as core_math;
 use ricemath_fluid_fittings::{Error, Meter, Taps};
 
 /// The full name of the module.
-const MODULE: &str = "pyrmfluidfittings._native_pyo3";
+const MODULE: &str = "pyrmathfluidfittings._native_pyo3";
 
 /// The C status of an invalid argument (`RM_FLUIDFITTINGS_INVALID_INPUT`).
 const INVALID_INPUT: i32 = 1;
@@ -157,7 +157,7 @@ fn new_class<'py>(
     py.get_type::<PyType>().call1((name, bases, namespace))
 }
 
-/// The module `pyrmfluidfittings._native_pyo3`.
+/// The module `pyrmathfluidfittings._native_pyo3`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
