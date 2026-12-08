@@ -1,8 +1,8 @@
 """The PyPI readme: its example runs, and its text is for package users."""
 
-import contextlib
-import io
+import asyncio
 import re
+import sys
 import tomllib
 from pathlib import Path
 
@@ -20,10 +20,27 @@ def test_example_output_matches_readme() -> None:
     found = re.search(r"```python\n(.*?)```(.*?)```text\n(.*?)```", readme_text(), re.DOTALL)
     assert found is not None, "No python block followed by a text block in python/README.md"
     code, expected = found[1], found[3]
-    output = io.StringIO()
-    with contextlib.redirect_stdout(output):
-        exec(compile(code, str(README), "exec"), {"__name__": "readme_example"})
-    assert output.getvalue() == expected
+
+    async def run_example() -> bytes:
+        process = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-c",
+            code,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            cwd=PYTHON.parent,
+        )
+        try:
+            stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=10.0)
+        finally:
+            if process.returncode is None:
+                process.kill()
+                await process.wait()
+        assert process.returncode == 0, stderr.decode("utf-8")
+        assert not stderr
+        return stdout
+
+    assert asyncio.run(run_example()).decode("utf-8") == expected
 
 
 def test_readme_sections() -> None:
