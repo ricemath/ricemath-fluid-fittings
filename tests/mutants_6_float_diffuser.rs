@@ -62,28 +62,36 @@ fn given_f64_at_f32_limits_when_narrowed_then_bits_are_exact() {
 /// and joins the value below the boundary without a step.
 #[test]
 fn given_half_ratio_when_diffuser_conical_runs_then_no_step_at_boundary() {
-    let below64 = f64::from_bits(0.5_f64.to_bits() - 1);
-    let below32 = f32::from_bits(0.5_f32.to_bits() - 1);
+    let ratio_wide = f64::from_bits(0.5_f64.to_bits() - 1);
+    let ratio_narrow = f32::from_bits(0.5_f32.to_bits() - 1);
     for angle in [25.0, 40.0, 60.0, 61.0, 120.0, 180.0] {
-        let at64 = diffuser_conical(0.5_f64, 1.0, angle, 0.02).unwrap();
-        let near64 = diffuser_conical(below64, 1.0, angle, 0.02).unwrap();
-        assert!(at64.is_finite() && at64 > 0.0, "angle {angle}: k = {at64}");
+        let wide_half = diffuser_conical(0.5_f64, 1.0, angle, 0.02).unwrap();
+        let wide_below = diffuser_conical(ratio_wide, 1.0, angle, 0.02).unwrap();
         assert!(
-            (at64 - near64).abs() <= 1e-12 * at64,
-            "angle {angle}: {at64} vs {near64}"
+            wide_half.is_finite() && wide_half > 0.0,
+            "angle {angle}: k = {wide_half}"
+        );
+        assert!(
+            (wide_half - wide_below).abs() <= 1e-12 * wide_half,
+            "angle {angle}: {wide_half} vs {wide_below}"
         );
 
-        let a32 = f32::from_f64(angle);
-        let at32 = diffuser_conical(0.5_f32, 1.0, a32, 0.02).unwrap().to_f64();
-        let near32 = diffuser_conical(below32, 1.0, a32, 0.02).unwrap().to_f64();
-        assert!(at32.is_finite() && at32 > 0.0, "angle {angle}: k = {at32}");
+        let cone = f32::from_f64(angle);
+        let narrow_half = diffuser_conical(0.5_f32, 1.0, cone, 0.02).unwrap().to_f64();
+        let narrow_below = diffuser_conical(ratio_narrow, 1.0, cone, 0.02)
+            .unwrap()
+            .to_f64();
         assert!(
-            (at32 - near32).abs() <= 1e-4 * at32,
-            "angle {angle}: {at32} vs {near32}"
+            narrow_half.is_finite() && narrow_half > 0.0,
+            "angle {angle}: k = {narrow_half}"
         );
         assert!(
-            (at32 - at64).abs() <= 1e-4 * at64,
-            "angle {angle}: {at32} vs {at64}"
+            (narrow_half - narrow_below).abs() <= 1e-4 * narrow_half,
+            "angle {angle}: {narrow_half} vs {narrow_below}"
+        );
+        assert!(
+            (narrow_half - wide_half).abs() <= 1e-4 * wide_half,
+            "angle {angle}: {narrow_half} vs {wide_half}"
         );
     }
 }
