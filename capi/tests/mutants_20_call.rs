@@ -39,7 +39,9 @@ fn check_detail(detail: &ffi::RmFluidfittingsErrorDetail, code: i32, field: &str
 fn kind_name(code: i32) -> String {
     let name = ffi::rm_fluidfittings_error_kind_name(code);
     // SAFETY: the export returns a pointer to a static nul-terminated string.
-    unsafe { CStr::from_ptr(name) }.to_string_lossy().into_owned()
+    unsafe { CStr::from_ptr(name) }
+        .to_string_lossy()
+        .into_owned()
 }
 
 /// The code, field and reason that C sees for a core result.
@@ -170,10 +172,19 @@ fn null_out_is_reported_before_the_core_call() {
     let mut detail = dirty_detail();
     // SAFETY: a null out is allowed by the contract; detail is aligned and writable.
     let code = unsafe {
-        ffi::rm_fluidfittings_pressure_drop(0.5, 1000.0, 2.0, core::ptr::null_mut(), &raw mut detail)
+        ffi::rm_fluidfittings_pressure_drop(
+            0.5,
+            1000.0,
+            2.0,
+            core::ptr::null_mut(),
+            &raw mut detail,
+        )
     };
     assert_eq!(code, 4 + 256 * 4);
-    assert_eq!(ffi::rm_fluidfittings_error_kind(code), ffi::RM_FLUIDFITTINGS_NULL_POINTER);
+    assert_eq!(
+        ffi::rm_fluidfittings_error_kind(code),
+        ffi::RM_FLUIDFITTINGS_NULL_POINTER
+    );
     assert_eq!(kind_name(code), "null_pointer");
     check_detail(&detail, code, "out", "the pointer is null");
 }
