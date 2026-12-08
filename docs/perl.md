@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::FluidFittings` version 0.1.0 is not on CPAN. The distribution is
+`Math::RiceMath::FluidFittings` version 0.1.1 is not on CPAN. The distribution is
 in `perl/` and has not been published. It needs Perl 5.20 or later.
 
 ## Why this route
