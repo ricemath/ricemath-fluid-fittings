@@ -1,9 +1,9 @@
 [package]
-name = "pyrmfluidfittings-pyo3"
+name = "pyrmathfluidfittings-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "The pyo3 module pyrmfluidfittings._native_pyo3 over ricemath-fluid-fittings."
+description = "The pyo3 module pyrmathfluidfittings._native_pyo3 over ricemath-fluid-fittings."
 license = "MIT OR Apache-2.0"
 publish = false
 

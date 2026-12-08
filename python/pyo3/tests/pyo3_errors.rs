@@ -6,8 +6,8 @@ mod common;
 const CLASSES: &str = r#"
 import sys
 sys.path.insert(0, sys.argv[1])
-import pyrmfluidfittings._errors as ce
-import pyrmfluidfittings._native_pyo3 as po
+import pyrmathfluidfittings._errors as ce
+import pyrmathfluidfittings._native_pyo3 as po
 names = [n for n, v in vars(ce).items() if isinstance(v, type) and issubclass(v, ce.FluidFittingsError)]
 assert len(names) == 7, names
 for n in names:
@@ -25,9 +25,9 @@ print("OK")
 const MAPPING: &str = r#"
 import sys
 sys.path.insert(0, sys.argv[1])
-import pyrmfluidfittings._errors as ce
-from pyrmfluidfittings._native import Detail
-import pyrmfluidfittings._native_pyo3 as po
+import pyrmathfluidfittings._errors as ce
+from pyrmathfluidfittings._native import Detail
+import pyrmathfluidfittings._native_pyo3 as po
 
 def by_ctypes(status, name, reason):
     d = Detail()
@@ -69,7 +69,7 @@ print("OK")
 fn error_classes_match_the_ctypes_layer() -> Result<(), String> {
     let errors = common::repo_root()
         .join("python")
-        .join("pyrmfluidfittings")
+        .join("pyrmathfluidfittings")
         .join("_errors.py");
     assert!(common::read(&errors)?.contains("class FluidFittingsError(Exception):"));
     let out = common::run_python("classes", CLASSES)?;

@@ -2,7 +2,7 @@ Feature: error classes of the pyo3 module
   The Rust tests in python/pyo3/tests/pyo3_errors.rs prove these scenarios (this project has no pytest-bdd).
 
   Scenario: error classes match the ctypes layer
-    Given python/pyrmfluidfittings/_errors.py and the pyo3 module
+    Given python/pyrmathfluidfittings/_errors.py and the pyo3 module
     When the exception classes are compared
     Then each class has the same name, the same base chain, the same fields and the same status number
 

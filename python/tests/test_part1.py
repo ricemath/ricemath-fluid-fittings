@@ -10,9 +10,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmfluidfittings as ff
+import pyrmathfluidfittings as ff
 import pytest
-from pyrmfluidfittings import _errors, _native
+from pyrmathfluidfittings import _errors, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = re.findall(r'\d+, c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text())
@@ -59,7 +59,7 @@ def test_core_bits_and_faults(row: list[str]) -> None:
 
 def test_surface_and_version() -> None:
     """Given the package, then every public name and signature has a matching stub."""
-    tree = ast.parse((ROOT / "python/pyrmfluidfittings/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmathfluidfittings/__init__.pyi").read_text())
     exports = next(
         node.value
         for node in tree.body
@@ -99,7 +99,7 @@ def test_missing_library(tmp_path: Path) -> None:
     """Given a missing override, when importing, then the loader names both search places."""
     missing = str(tmp_path / "missing.so")
     run = subprocess.run(
-        [sys.executable, "-c", "import pyrmfluidfittings"],
+        [sys.executable, "-c", "import pyrmathfluidfittings"],
         env=os.environ | {"RICEMATH_FLUID_FITTINGS_LIB": missing},
         capture_output=True,
         text=True,

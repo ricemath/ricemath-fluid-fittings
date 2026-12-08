@@ -45,7 +45,7 @@ fn pyo3_package_is_outside_the_root_workspace() -> Result<(), String> {
     assert!(ok, "cargo metadata failed");
     assert!(meta.contains("ricemath-fluid-fittings-capi"));
     assert!(
-        !meta.contains("pyrmfluidfittings-pyo3"),
+        !meta.contains("pyrmathfluidfittings-pyo3"),
         "python/pyo3 is a member"
     );
     let manifest = common::read(&root.join("Cargo.toml"))?;
@@ -104,9 +104,9 @@ fn pyo3_package_manifest_is_pinned_and_linted() -> Result<(), String> {
 #[test]
 fn compiled_module_imports_by_its_full_name() -> Result<(), String> {
     let script = "import sys\nsys.path.insert(0, sys.argv[1])\n\
-                  import pyrmfluidfittings._native_pyo3 as m\nprint(m.__name__)\n";
+                  import pyrmathfluidfittings._native_pyo3 as m\nprint(m.__name__)\n";
     let out = common::run_python("import", script)?;
-    assert_eq!(out.trim(), "pyrmfluidfittings._native_pyo3");
+    assert_eq!(out.trim(), "pyrmathfluidfittings._native_pyo3");
     Ok(())
 }
 
