@@ -15,3 +15,4 @@ Plan: riscv64 fcvt.s.d canonicalizes NaN (drops payload), so a hardware `as f32`
 - 2026-12-08T02:30:52Z launcher: no commit for 60 s; 664 s elapsed. Files changed so far: docs/worker-notes/demand-f75c099db7d645ba96efa010aa17f7db.md, src/float.rs, tests/mutants_3_float_diffuser.rs.
 - 2026-12-08T02:31:52Z launcher: no commit for 60 s; 724 s elapsed. Files changed so far: docs/worker-notes/demand-f75c099db7d645ba96efa010aa17f7db.md, src/float.rs, tests/mutants_3_float_diffuser.rs.
 - 2026-12-08T02:32:53Z launcher: no commit for 60 s; 785 s elapsed. Files changed so far: docs/worker-notes/demand-f75c099db7d645ba96efa010aa17f7db.md, src/float.rs, tests/mutants_3_float_diffuser.rs.
+- full riscv64gc suite: 0 failures; tools/gate.sh: GATE GREEN. Done.
