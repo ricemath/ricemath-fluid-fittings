@@ -14,7 +14,7 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_fluid_fittings::Error> {
     Ok::<(), Error>(())
 }
 
-// Given the README, when read in order, then installation follows task links and precedes the index.
+// Given the README, when read in order, then installation and the example precede the task links and the index.
 #[test]
 fn readme_sections_and_root_function_index() {
     let readme = include_str!("../README.md");
@@ -25,15 +25,14 @@ fn readme_sections_and_root_function_index() {
     assert_eq!(
         headings,
         [
-            "## Factory progress",
-            "## What you can compute",
-            "## Install and compute pressure drop",
+            "## Install",
+            "## Example",
+            "## What you can calculate",
             "## Function index",
             "## Errors and input rules",
+            "## Number types",
             "## Accuracy and validation",
-            "## C library",
-            "## JavaScript and WebAssembly",
-            "## Python",
+            "## Other languages",
             "## Citations and licence",
         ]
     );
