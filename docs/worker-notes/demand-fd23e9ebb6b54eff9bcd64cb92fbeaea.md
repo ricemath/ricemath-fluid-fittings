@@ -2,3 +2,4 @@
 - Plan: kill or prove equivalent the 4 `^`->`|` mutants in src/float.rs (f32_from_f64, f64_from_f32); write docs/mutants/7-float.md.
 - Why: tests-only row; read the code first, then run cargo-mutants.
 - Read float.rs: all 4 operands look bit-disjoint (equivalent). First mutants run failed: target/ missing; made it, rerunning.
+- 2026-12-08T21:14:08Z launcher: no commit for 61 s; 123 s elapsed. Files changed so far: docs/worker-notes/demand-fd23e9ebb6b54eff9bcd64cb92fbeaea.md.
