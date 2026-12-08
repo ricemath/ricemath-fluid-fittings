@@ -136,7 +136,7 @@ pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
 
 fn copy_text(dst: &mut [c_char], text: &str) {
     let mut end = text.len().min(dst.len().saturating_sub(1));
-    while !text.is_char_boundary(end) {
+    while text.is_char_boundary(end) {
         end = end.saturating_sub(1);
     }
     let bytes = text.as_bytes().get(..end).unwrap_or_default();
@@ -1311,5 +1311,27 @@ mod mutants_15_call {
         });
         assert_eq!(calls.get(), 2);
         assert_eq!(result, Ok(Err(error)));
+    }
+}
+
+#[cfg(all(test, feature = "std"))]
+mod mutants_22_call {
+    use super::copy_text;
+    use std::{sync::mpsc, thread, time::Duration};
+
+    #[test]
+    fn given_text_when_copied_then_the_copy_loop_ends() {
+        // Given empty, ASCII and multi-byte text, when copy_text runs, then it returns.
+        // A loop with no end would hang the other tests too, so end the whole process.
+        let (done, wait) = mpsc::channel();
+        thread::spawn(move || {
+            for text in ["", "abc", "éx"] {
+                copy_text(&mut [0; 3], text);
+            }
+            done.send(())
+        });
+        if wait.recv_timeout(Duration::from_secs(4)).is_err() {
+            std::process::abort();
+        }
     }
 }
