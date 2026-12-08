@@ -35,7 +35,7 @@ ricemath.fluidfittings.version()
 
 `build_pkg(out_dir, mex_file)` stages the wrapper, namespace, gateway sources,
 MEX binary, DESCRIPTION, generated INDEX and both licences below `out_dir`.
-It writes `ricemath-fluidfittings-0.1.0.tar.gz` there and removes its staging folder.
+It writes `ricemath-fluidfittings-0.1.1.tar.gz` there and removes its staging folder.
 Choose an output directory outside the checkout. The tarball includes `COPYING`
 (the MIT licence) as required by Octave, plus `LICENSE-MIT` and `LICENSE-APACHE`.
 The INDEX comes from `python3 -I tools/matlab/gen_mex.py --list`.

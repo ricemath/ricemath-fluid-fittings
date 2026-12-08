@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathfluidfittings"
-version = "0.1.0"
+version = "0.1.1"
 description = "Pipe fitting loss coefficients, valve Cv and Kv conversions and ISO 5167 orifice and nozzle flow meters."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
@@ -29,6 +29,10 @@ Homepage = "https://github.com/ricemath/ricemath-fluid-fittings"
 Documentation = "https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-fluid-fittings"
 Issues = "https://github.com/ricemath/ricemath-fluid-fittings/issues"
+Install = "https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md"
 
 [tool.maturin]
 bindings = "pyo3"

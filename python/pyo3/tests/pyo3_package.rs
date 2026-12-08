@@ -57,7 +57,19 @@ fn pyo3_package_is_outside_the_root_workspace() -> Result<(), String> {
         ]
     );
     // The only change of the root manifest: the last committed version without the entry is
-    // the current one without the entry line.
+    // the current one without the entry line (a version bump does not count as a change).
+    let blank_version = |text: &str| -> String {
+        text.lines()
+            .map(|l| {
+                if l.starts_with("version = ") {
+                    "version = _"
+                } else {
+                    l
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
     let entry = "exclude = [\"python/pyo3\"]\n";
     let (ok, log) = run(&root, "git", &["log", "--format=%H", "--", "Cargo.toml"])?;
     assert!(ok, "git log failed");
@@ -70,7 +82,10 @@ fn pyo3_package_is_outside_the_root_workspace() -> Result<(), String> {
         }
     }
     let before = before.ok_or("no committed root Cargo.toml without the entry")?;
-    assert_eq!(manifest.replacen(entry, "", 1), before);
+    assert_eq!(
+        blank_version(&manifest.replacen(entry, "", 1)),
+        blank_version(&before)
+    );
     Ok(())
 }
 
