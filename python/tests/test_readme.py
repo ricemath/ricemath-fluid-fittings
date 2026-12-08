@@ -79,3 +79,13 @@ def test_no_repository_work_text() -> None:
     text = readme_text()
     for word in ("factory-progress", "dev-0", "owner", "path/to/"):
         assert word not in text, f"Forbidden text {word!r} in python/README.md"
+
+
+def test_python_guide_has_install_section() -> None:
+    """Given docs/python.md, when read, then Install has the pip command and a source build."""
+    text = (PYTHON.parent / "docs" / "python.md").read_text(encoding="utf-8")
+    assert "\n## Install\n" in text, "Missing section ## Install"
+    install = text.split("\n## Install\n", 1)[1].split("\n## ", 1)[0]
+    assert "pip install pyrmathfluidfittings" in install
+    assert "maturin build --release --locked" in install
+    assert not re.search(r"not (yet )?(been )?published|does not\s+upload|\bowner\b", text, re.IGNORECASE)
