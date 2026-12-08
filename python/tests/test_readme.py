@@ -88,4 +88,5 @@ def test_python_guide_has_install_section() -> None:
     install = text.split("\n## Install\n", 1)[1].split("\n## ", 1)[0]
     assert "pip install pyrmathfluidfittings" in install
     assert "maturin build --release --locked" in install
-    assert not re.search(r"not (yet )?(been )?published|does not\s+upload|\bowner\b", text, re.IGNORECASE)
+    stale = r"not (yet )?(been )?published|does not\s+upload|\bowner\b"
+    assert not re.search(stale, text, re.IGNORECASE)
