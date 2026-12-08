@@ -103,6 +103,26 @@ test("a folder with no workflow passes the pin check", () => {
   assert.equal(spawnSync("/bin/bash", [gate, "--check-pins", dir]).status, 0);
 });
 
+function runners(line) {
+  const dir = mkdtempSync(join(tmpdir(), "gate-wf-"));
+  writeFileSync(join(dir, "x.yml"), `jobs:\n  a:\n    ${line}\n`);
+  return spawnSync("/bin/bash", [gate, "--check-runners", dir], { encoding: "utf8" });
+}
+test("a job on macos-13 fails the runner check", () => {
+  assert.equal(runners("runs-on: macos-13").status, 1);
+});
+test("a job on macos-14 fails the runner check", () => {
+  assert.equal(runners("runs-on: macos-14").status, 1);
+});
+test("jobs on macos-15, macos-15-intel and macos-latest pass the runner check", () => {
+  for (const os of ["macos-15", "macos-15-intel", "macos-latest"]) {
+    assert.equal(runners(`runs-on: ${os}`).status, 0, os);
+  }
+});
+test("the real workflows pass the runner check", () => {
+  assert.equal(spawnSync("/bin/bash", [gate, "--check-runners", resolve(".github/workflows")]).status, 0);
+});
+
 // Given release metadata copies, when the gate checks them, then owner fields stay blank.
 function releaseFiles({ citation, zenodo } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "gate-release-"));

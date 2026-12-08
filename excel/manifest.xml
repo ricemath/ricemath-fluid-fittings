@@ -8,7 +8,7 @@
   xsi:type="TaskPaneApp"
 >
   <Id>5b0f7c1e-3a4d-4e6b-9c2a-7d8e1f203a64</Id>
-  <Version>0.1.0.0</Version>
+  <Version>0.1.1.0</Version>
   <ProviderName>ricemath</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="Fluid fittings" />

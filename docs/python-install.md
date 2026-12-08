@@ -63,7 +63,7 @@ Use this procedure when no wheel matches your platform.
 5. Install the wheel from `python/dist`:
 
    ```sh
-   pip install dist/pyrmathfluidfittings-0.1.0-cp311-abi3-*.whl
+   pip install dist/pyrmathfluidfittings-0.1.1-cp311-abi3-*.whl
    ```
 
 The wheel contains the compiled pyo3 module. It needs no other library.

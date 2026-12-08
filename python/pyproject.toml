@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathfluidfittings"
-version = "0.1.0"
+version = "0.1.1"
 description = "Pipe fitting loss coefficients, valve Cv and Kv conversions and ISO 5167 orifice and nozzle flow meters."
 readme = "README.md"
 license = "MIT OR Apache-2.0"

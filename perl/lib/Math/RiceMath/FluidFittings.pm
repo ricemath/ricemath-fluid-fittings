@@ -8,7 +8,7 @@ use Carp                                 qw(croak);
 use Math::RiceMath::FluidFittings::FFI   ();
 use Math::RiceMath::FluidFittings::Error ();
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = ();
 
 my @functions = (
