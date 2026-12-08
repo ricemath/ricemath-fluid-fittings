@@ -38,6 +38,21 @@ check_workflow_pins() {
 }
 if [ "${1:-}" = "--check-pins" ]; then check_workflow_pins "${2:?directory}"; exit; fi
 
+# GitHub retired the macOS runners macos-13 and macos-14: a job on one of them never gets a runner or
+# stops with "configuration not supported". No workflow file may name them (use macos-15, macos-15-intel).
+check_macos_runners() {
+  local dir=$1 f bad=0
+  for f in "$dir"/*.yml "$dir"/*.yaml; do
+    [ -f "$f" ] || continue
+    if grep -n -E '\bmacos-1[34]\b' "$f" >&2; then
+      echo "$f: retired macOS runner (use macos-15 or macos-15-intel)" >&2
+      bad=1
+    fi
+  done
+  return "$bad"
+}
+if [ "${1:-}" = "--check-runners" ]; then check_macos_runners "${2:?directory}"; exit; fi
+
 # The PyPI publish job of wheels.yml: plain text parse, no YAML dependency. Triggers only on py-v*
 # and workflow_dispatch; job publish needs the build job, uses environment pypi, the version check and
 # pypa/gh-action-pypi-publish; id-token: write appears only in job publish.
@@ -222,6 +237,8 @@ step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
+step "workflows: no retired macOS runner"
+check_macos_runners .github/workflows
 step "wheels.yml: PyPI publish job (py-v* tag, trusted publishing, version check)"
 check_publish_job .github/workflows/wheels.yml
 
