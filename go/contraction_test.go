@@ -44,7 +44,7 @@ func replayBeveled[T Float](t *testing.T) {
 		if err != nil {
 			t.Fatalf("%v: %v", f, err)
 		}
-		for _, failure := range checkRoutes(&row,float64(got), float64(epsilon[T]()), file+strings.Join(f, " "), nil, &r) {
+		for _, failure := range checkRoutes(&row, float64(got), float64(epsilon[T]()), file+strings.Join(f, " "), nil, &r) {
 			t.Error(failure)
 		}
 	}
