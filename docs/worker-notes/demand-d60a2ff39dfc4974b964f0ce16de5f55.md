@@ -6,3 +6,4 @@ Add [project.urls] keys, one README sentence, and python/tests/test_pypi_docs.py
 Facts found: abi3 cp311, wheels.yml builds ubuntu/macos/windows, no sdist, no py-v release workflow.
 - read sources; writing docs next.
 - 2026-12-08T19:18:36Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/python-install.md, docs/python-notes.md, docs/python-wheels.md, docs/worker-notes/demand-d60a2ff39dfc4974b964f0ce16de5f55.md, python/README.md, python/pyproject.toml, python/tests/test_pypi_docs.py.
+- 2026-12-08T19:19:36Z launcher: no commit for 60 s; 240 s elapsed. Files changed so far: docs/python-install.md, docs/python-notes.md, docs/python-wheels.md, docs/worker-notes/demand-d60a2ff39dfc4974b964f0ce16de5f55.md, python/README.md, python/pyproject.toml, python/tests/test_pypi_docs.py.
