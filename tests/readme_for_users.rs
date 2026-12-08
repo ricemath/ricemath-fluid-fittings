@@ -15,9 +15,15 @@ fn first_line_is_crate_name() {
 // Given the README, when read, then the line after the title starts a plain description.
 #[test]
 fn description_follows_title() {
-    let mut lines = README.lines().skip(1).filter(|line| !line.trim().is_empty());
+    let mut lines = README
+        .lines()
+        .skip(1)
+        .filter(|line| !line.trim().is_empty());
     let first = lines.next().unwrap_or("");
-    assert!(first.starts_with("This crate calculates"), "first paragraph: {first}");
+    assert!(
+        first.starts_with("This crate calculates"),
+        "first paragraph: {first}"
+    );
 }
 
 // Given the README, when read, then Install, Example and Citations and licence occur in this order.
@@ -91,9 +97,13 @@ fn each_language_has_header_status_and_link() {
             .map(|(_, rest)| rest.split("\n### ").next().unwrap_or(""))
             .unwrap_or("");
         assert!(
-            body.contains("Status: complete, not yet published.") || body.contains("Status: partial."),
+            body.contains("Status: complete, not yet published.")
+                || body.contains("Status: partial."),
             "{header} has no status"
         );
-        assert!(body.contains(&format!("]({document})")), "{header} has no link");
+        assert!(
+            body.contains(&format!("]({document})")),
+            "{header} has no link"
+        );
     }
 }
