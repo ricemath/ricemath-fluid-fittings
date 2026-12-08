@@ -25,7 +25,7 @@ func (r contractionRatio[T]) oneMinusPow(n int) T {
 	return r.oneMinus * sum
 }
 
-func contractionPoly[T Float](r contractionRatio[T]) (T, T) {
+func contractionPoly[T Float](r contractionRatio[T]) (lead, om5 T) {
 	om2, om5 := r.oneMinusPow(2), r.oneMinusPow(5)
 	return T(T(0.215)*om2) + T(0.785)*om5, om5
 }
@@ -39,7 +39,7 @@ func contractionK[T Float](lead, om5, l1 T) T {
 // m = 0.215*(1-b^2)+0.785*(1-b^5), l1 = 0.622*m,
 // K = 0.0696*(1-b^5)*(1+l1)^2+l1^2, using cancellation-safe differences.
 // Diameters share a unit. InvalidInputError checks finite positive d2, d1, then d2 <= d1; NoValueError means nonfinite K.
-func ContractionSudden[T Float](d1 T, d2 T) (T, error) {
+func ContractionSudden[T Float](d1, d2 T) (T, error) {
 	r, err := checkedContractionRatio(d1, d2)
 	if err != nil {
 		return 0, err
@@ -54,7 +54,7 @@ func ContractionSudden[T Float](d1 T, d2 T) (T, error) {
 // m = 0.215*(1-b^2)+0.785*(1-b^5), l1 = 0.622*s^4*m, w = (1-b)+b*q,
 // K = 0.0696*(1-0.569*r)*w*(1-b^5)*(1+l1)^2+l1^2. Lengths share a unit.
 // InvalidInputError checks diameters as ContractionSudden, then finite rc in [0,d2]; NoValueError means nonfinite K.
-func ContractionRounded[T Float](d1 T, d2 T, rc T) (T, error) {
+func ContractionRounded[T Float](d1, d2, rc T) (T, error) {
 	r, err := checkedContractionRatio(d1, d2)
 	if err != nil {
 		return 0, err
@@ -84,7 +84,7 @@ func ContractionRounded[T Float](d1 T, d2 T, rc T) (T, error) {
 // Diameters share a unit; full angle uses degrees; fd is the Darcy factor.
 // InvalidInputError checks diameters as ContractionSudden, then finite angle in (0,180], then finite fd >= 0.
 // NoValueError means a nonfinite result.
-func ContractionConical[T Float](d1 T, d2 T, angle T, fd T) (T, error) {
+func ContractionConical[T Float](d1, d2, angle, fd T) (T, error) {
 	r, err := checkedContractionRatio(d1, d2)
 	if err != nil {
 		return 0, err
@@ -109,7 +109,7 @@ func ContractionConical[T Float](d1 T, d2 T, angle T, fd T) (T, error) {
 // Lengths share a unit; full angle uses degrees. InvalidInputError checks diameters
 // as ContractionSudden, then d2 < d1, finite l >= 0, finite angle in (0,180).
 // NoValueError means a nonfinite result; large cb and validity are not checked.
-func ContractionBeveled[T Float](d1 T, d2 T, l T, angle T) (T, error) {
+func ContractionBeveled[T Float](d1, d2, l, angle T) (T, error) {
 	r, err := checkedContractionRatio(d1, d2)
 	if err != nil {
 		return 0, err

@@ -24,7 +24,7 @@ func diffuserRatio[T Float](d1, d2 T) (contractionRatio[T], error) {
 // otherwise g=1.205-3.28*(0.0625-b^4)-12.8*b^6*sqrt((angle-60)/120).
 // InvalidInputError checks finite positive d1, d2, d1<=d2, angle in (0,180], then finite fd>=0.
 // NoValueError means a nonfinite result.
-func DiffuserConical[T Float](d1 T, d2 T, angle T, fd T) (T, error) {
+func DiffuserConical[T Float](d1, d2, angle, fd T) (T, error) {
 	r, err := diffuserRatio(d1, d2)
 	if err != nil {
 		return 0, err
@@ -66,7 +66,7 @@ func DiffuserConical[T Float](d1 T, d2 T, angle T, fd T) (T, error) {
 // With t=l/d1, b=d1/d2, phi=1.01-0.624*t+0.30*t^2-0.074*t^3+0.0070*t^4,
 // K=phi*(1.43-1.3*b^2)*(1-b^2)^2. Lengths share a unit.
 // InvalidInputError checks finite positive d1, d2, d1<=d2, then finite l>=0. NoValueError means nonfinite K.
-func DiffuserCurved[T Float](d1 T, d2 T, l T) (T, error) {
+func DiffuserCurved[T Float](d1, d2, l T) (T, error) {
 	r, err := diffuserRatio(d1, d2)
 	if err != nil {
 		return 0, err
@@ -86,7 +86,7 @@ func DiffuserCurved[T Float](d1 T, d2 T, l T) (T, error) {
 // K=0.20*fd1*l/d1+fd1*1.2*l*sqrt(1+z^2)/(8*d2)+0.20*fd2*(l/d2)*b^4.
 // Lengths share a unit; fd1 and fd2 are Darcy factors. InvalidInputError checks finite positive
 // d1, d2, d1<d2, positive finite l, then finite nonnegative fd1, fd2. NoValueError means nonfinite K.
-func DiffuserPipeReducer[T Float](d1 T, d2 T, l T, fd1 T, fd2 T) (T, error) {
+func DiffuserPipeReducer[T Float](d1, d2, l, fd1, fd2 T) (T, error) {
 	r, err := diffuserRatio(d1, d2)
 	if err != nil {
 		return 0, err

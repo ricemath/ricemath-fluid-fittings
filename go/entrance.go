@@ -13,7 +13,7 @@ func ExitNormal[T Float]() T { return T(1) }
 // K=0.0696*(1-0.569*r)*(1+l1)^2+l1^2; r>1 returns 0.03.
 // Lengths share a unit. InvalidInputError checks finite positive d, then finite rc>=0.
 // NoValueError means a nonfinite result.
-func EntranceRounded[T Float](d T, rc T) (T, error) {
+func EntranceRounded[T Float](d, rc T) (T, error) {
 	if err := checkPositive("d", d); err != nil {
 		return 0, err
 	}
@@ -55,7 +55,7 @@ func checkEntranceBevelAngle[T Float](angle T) error {
 // l1=0.622*(1-1.5*cb*x^((1-x^0.25)/2)), K=0.0696*(1-cb*x)*(1+l1)^2+l1^2.
 // Lengths share a unit; angle uses degrees. InvalidInputError checks finite positive d,
 // finite l>=0, then finite angle in [0,90]. NoValueError means a nonfinite result.
-func EntranceBeveled[T Float](d T, l T, angle T) (T, error) {
+func EntranceBeveled[T Float](d, l, angle T) (T, error) {
 	if err := checkPositive("d", d); err != nil {
 		return 0, err
 	}
@@ -80,7 +80,7 @@ func EntranceBeveled[T Float](d T, l T, angle T) (T, error) {
 // Lengths share a unit; angle uses degrees. InvalidInputError checks finite positive
 // do (named d_o), d, do<=d, finite l>=0, then finite angle in [0,90].
 // NoValueError means a nonfinite result.
-func EntranceBeveledOrifice[T Float](d T, do T, l T, angle T) (T, error) {
+func EntranceBeveledOrifice[T Float](d, do, l, angle T) (T, error) {
 	if err := checkPositive("d_o", do); err != nil {
 		return 0, err
 	}
@@ -110,7 +110,7 @@ func EntranceBeveledOrifice[T Float](d T, do T, l T, angle T) (T, error) {
 // With r=t/d, K=1.12+r*(-22+r*(216+80*r)); r>0.05 returns 0.57.
 // Lengths share a unit. InvalidInputError checks finite positive d, then finite t>=0.
 // NoValueError means a nonfinite result.
-func EntranceDistance[T Float](d T, t T) (T, error) {
+func EntranceDistance[T Float](d, t T) (T, error) {
 	if err := checkPositive("d", d); err != nil {
 		return 0, err
 	}

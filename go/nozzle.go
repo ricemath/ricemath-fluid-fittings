@@ -22,7 +22,7 @@ func strictThroat[T Float](d, do T) (contractionRatio[T], error) {
 // InvalidInputError checks finite positive do (named d_o), then d, do<d,
 // then finite positive reD (named re_d). NoValueError means a nonfinite result.
 // Recalled validity: 0.3<=b<=0.8, 2e4<=reD<=1e7; not checked.
-func Isa1932NozzleCoefficient[T Float](d T, do T, reD T) (T, error) {
+func Isa1932NozzleCoefficient[T Float](d, do, reD T) (T, error) {
 	throat, err := strictThroat(d, do)
 	if err != nil {
 		return 0, err
@@ -42,7 +42,7 @@ func Isa1932NozzleCoefficient[T Float](d T, do T, reD T) (T, error) {
 // InvalidInputError checks finite positive do (named d_o), then d, do<d,
 // then finite positive reD (named re_d). NoValueError means a nonfinite result.
 // Recalled validity: 0.2<=b<=0.8, 1e4<=reD<=1e7; not checked.
-func LongRadiusNozzleCoefficient[T Float](d T, do T, reD T) (T, error) {
+func LongRadiusNozzleCoefficient[T Float](d, do, reD T) (T, error) {
 	throat, err := strictThroat(d, do)
 	if err != nil {
 		return 0, err
@@ -58,7 +58,7 @@ func LongRadiusNozzleCoefficient[T Float](d T, do T, reD T) (T, error) {
 // Diameters share a length unit. InvalidInputError checks finite positive
 // do (named d_o), then d, then do<d. NoValueError means a nonfinite result.
 // Recalled validity: 0.316<=do/d<=0.775, 1.5e5<=Re_D<=2e6; not checked.
-func VenturiNozzleCoefficient[T Float](d T, do T) (T, error) {
+func VenturiNozzleCoefficient[T Float](d, do T) (T, error) {
 	throat, err := strictThroat(d, do)
 	if err != nil {
 		return 0, err
@@ -73,7 +73,7 @@ func VenturiNozzleCoefficient[T Float](d T, do T) (T, error) {
 // are in Pa; kappa is dimensionless. InvalidInputError checks finite positive
 // do (named d_o), then d, do<d, finite positive p1, p2, p2<=p1, then finite
 // kappa>1. NoValueError means a nonfinite result. Recalled p2/p1>=0.75 is not checked.
-func NozzleExpansibility[T Float](d T, do T, p1 T, p2 T, kappa T) (T, error) {
+func NozzleExpansibility[T Float](d, do, p1, p2, kappa T) (T, error) {
 	throat, err := strictThroat(d, do)
 	if err != nil {
 		return 0, err
