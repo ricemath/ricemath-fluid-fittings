@@ -79,9 +79,12 @@ fn wheels_workflow_builds_with_maturin_action_without_publish() -> Result<(), St
     assert!(text.contains("os: [ubuntu-24.04, macos-14, windows-2022]"));
     // `--release` is the optimised-build flag of maturin, not a GitHub release.
     let lower = text.to_lowercase().replace("--release", "");
-    for word in ["publish", "secrets", "token", "pypi", "twine", "release"] {
+    // The publish job uses PyPI trusted publishing: no secret, no twine, no password.
+    for word in ["secrets", "twine", "password"] {
         assert!(!lower.contains(word), "wheels.yml names {word}");
     }
+    assert!(text.contains("pypa/gh-action-pypi-publish@"));
+    assert!(!lower.contains("release\n") && !lower.contains("release:"));
     for line in text.lines().filter(|l| l.contains("uses: ")) {
         let pin = line
             .split('@')
