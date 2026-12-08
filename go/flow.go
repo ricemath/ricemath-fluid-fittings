@@ -60,7 +60,7 @@ func flowConverged[T Float](q, qn T) bool {
 // InvalidInputError checks d_o, d, d_o<d, dp, rho, mu, epsilon (0<epsilon<=1).
 // Coefficient errors pass through. NoValueError means a nonfinite result;
 // NoConvergenceError means no convergence in 100 steps.
-func MassFlow[T Float](meter Meter, d T, do T, dp T, rho T, mu T, epsilon T) (T, error) {
+func MassFlow[T Float](meter Meter, d, do, dp, rho, mu, epsilon T) (T, error) {
 	om4, err := flowThroat(d, do)
 	if err != nil {
 		return 0, err
@@ -89,12 +89,12 @@ func MassFlow[T Float](meter Meter, d T, do T, dp T, rho T, mu T, epsilon T) (T,
 // d, do in m, qm in kg/s, rho in kg/m^3, mu in Pa s, epsilon dimensionless.
 // InvalidInputError checks d_o, d, d_o<d, qm, rho, mu, epsilon (0<epsilon<=1).
 // Coefficient errors pass through. NoValueError means a nonfinite result.
-func DifferentialPressure[T Float](meter Meter, d T, do T, qm T, rho T, mu T, epsilon T) (T, error) {
+func DifferentialPressure[T Float](meter Meter, d, do, qm, rho, mu, epsilon T) (T, error) {
 	om4, err := flowThroat(d, do)
 	if err != nil {
 		return 0, err
 	}
-	if err := checkFlowInputs("qm", qm, rho, mu, epsilon); err != nil {
+	if err = checkFlowInputs("qm", qm, rho, mu, epsilon); err != nil {
 		return 0, err
 	}
 	h := flowFactor(do, epsilon, om4)

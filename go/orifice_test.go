@@ -124,17 +124,17 @@ func orificeProperties[T Float](t *testing.T) {
 	}
 	previous := equal
 	for _, ratio := range []float64{0.99, 0.9, 0.8} {
-		y, err := OrificeExpansibility(T(0.1), T(0.05), T(1e5), T(ratio)*T(1e5), T(1.4))
-		if err != nil || !isFinite(y) || y >= previous {
-			t.Fatalf("expansibility trend: %v, %v", y, err)
+		y, yErr := OrificeExpansibility(T(0.1), T(0.05), T(1e5), T(ratio)*T(1e5), T(1.4))
+		if yErr != nil || !isFinite(y) || y >= previous {
+			t.Fatalf("expansibility trend: %v, %v", y, yErr)
 		}
 		previous = y
 	}
 	for _, beta := range []float64{0.2, 0.5, 0.75} {
 		for _, c := range []float64{0.6, 0.62} {
-			y, err := OrificePressureLoss(T(0.1), T(beta)*T(0.1), T(c), T(1000))
-			if err != nil || !isFinite(y) || y < 0 || y > 1000 {
-				t.Fatalf("pressure loss bound: %v, %v", y, err)
+			y, yErr := OrificePressureLoss(T(0.1), T(beta)*T(0.1), T(c), T(1000))
+			if yErr != nil || !isFinite(y) || y < 0 || y > 1000 {
+				t.Fatalf("pressure loss bound: %v, %v", y, yErr)
 			}
 		}
 	}
