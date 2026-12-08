@@ -103,7 +103,7 @@ func replayOrificeMore[T Float](t *testing.T) {
 			t.Fatalf("%s: %v", line, err)
 		}
 		row := orificeMoreReference(t, f)
-		for _, failure := range checkRoutes(row, float64(y), float64(epsilon[T]()), line, nil, &r) {
+		for _, failure := range checkRoutes(&row, float64(y), float64(epsilon[T]()), line, nil, &r) {
 			t.Error(failure)
 		}
 	}

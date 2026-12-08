@@ -4,7 +4,7 @@ package fluidfittings
 // for a sudden expansion, using a cancellation-safe diameter difference.
 // Diameters share a length unit. InvalidInputError checks finite positive d1,
 // then d2, then d1<=d2. NoValueError means a nonfinite result.
-func ExpansionSudden[T Float](d1 T, d2 T) (T, error) {
+func ExpansionSudden[T Float](d1, d2 T) (T, error) {
 	if err := checkPositive("d1", d1); err != nil {
 		return 0, err
 	}
