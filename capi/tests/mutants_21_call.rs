@@ -73,7 +73,7 @@ macro_rules! forwards {
             // then it gives the code, detail and output bits of the core result.
             let mut nonzero_ok = 0;
             let mut errors = 0;
-            let cases: Vec<($($v,)+)> = vec![$($case),+];
+            let cases = [$($case),+];
             for ($($v,)+) in cases {
                 let sentinel: $t = -7.0;
                 let mut out = sentinel;
@@ -109,8 +109,12 @@ macro_rules! forwards {
 macro_rules! diffuser_curved_cases {
     ($test:ident, $t:ident, $export:ident) => {
         forwards!(
-            $test, $t, diffuser::diffuser_curved::<$t>, $export, ["d1", "d2", "l"],
-            ($t, $t, $t),
+            $test,
+            $t,
+            diffuser::diffuser_curved::<$t>,
+            $export,
+            ["d1", "d2", "l"],
+            (a, b, c),
             [
                 (0.1, 0.2, 0.3),
                 (0.05, 0.3, 0.01),
@@ -130,9 +134,12 @@ macro_rules! diffuser_curved_cases {
 macro_rules! contraction_beveled_cases {
     ($test:ident, $t:ident, $export:ident) => {
         forwards!(
-            $test, $t, contraction::contraction_beveled::<$t>, $export,
+            $test,
+            $t,
+            contraction::contraction_beveled::<$t>,
+            $export,
             ["d1", "d2", "l", "angle"],
-            ($t, $t, $t, $t),
+            (a, b, c, e),
             [
                 (0.2, 0.1, 0.02, 45.0),
                 (0.3, 0.1, 0.05, 120.0),
@@ -152,9 +159,12 @@ macro_rules! contraction_beveled_cases {
 macro_rules! quarter_circle_cases {
     ($test:ident, $t:ident, $export:ident) => {
         forwards!(
-            $test, $t, orifice::orifice_quarter_circle_coefficient::<$t>, $export,
+            $test,
+            $t,
+            orifice::orifice_quarter_circle_coefficient::<$t>,
+            $export,
             ["d", "d_o"],
-            ($t, $t),
+            (a, b),
             [
                 (0.1, 0.05),
                 (0.2, 0.08),
@@ -171,12 +181,36 @@ macro_rules! quarter_circle_cases {
     };
 }
 
-diffuser_curved_cases!(diffuser_curved_f64_forwards_core, f64, rm_fluidfittings_diffuser_curved);
-diffuser_curved_cases!(diffuser_curved_f32_forwards_core, f32, rm_fluidfittings_diffuser_curved_f32);
-contraction_beveled_cases!(contraction_beveled_f64_forwards_core, f64, rm_fluidfittings_contraction_beveled);
-contraction_beveled_cases!(contraction_beveled_f32_forwards_core, f32, rm_fluidfittings_contraction_beveled_f32);
-quarter_circle_cases!(quarter_circle_f64_forwards_core, f64, rm_fluidfittings_orifice_quarter_circle_coefficient);
-quarter_circle_cases!(quarter_circle_f32_forwards_core, f32, rm_fluidfittings_orifice_quarter_circle_coefficient_f32);
+diffuser_curved_cases!(
+    diffuser_curved_f64_forwards_core,
+    f64,
+    rm_fluidfittings_diffuser_curved
+);
+diffuser_curved_cases!(
+    diffuser_curved_f32_forwards_core,
+    f32,
+    rm_fluidfittings_diffuser_curved_f32
+);
+contraction_beveled_cases!(
+    contraction_beveled_f64_forwards_core,
+    f64,
+    rm_fluidfittings_contraction_beveled
+);
+contraction_beveled_cases!(
+    contraction_beveled_f32_forwards_core,
+    f32,
+    rm_fluidfittings_contraction_beveled_f32
+);
+quarter_circle_cases!(
+    quarter_circle_f64_forwards_core,
+    f64,
+    rm_fluidfittings_orifice_quarter_circle_coefficient
+);
+quarter_circle_cases!(
+    quarter_circle_f32_forwards_core,
+    f32,
+    rm_fluidfittings_orifice_quarter_circle_coefficient_f32
+);
 
 #[test]
 fn null_out_is_reported_before_the_core_call() {
@@ -195,7 +229,10 @@ fn null_out_is_reported_before_the_core_call() {
         )
     };
     assert_eq!(code, 4 + 256 * 5);
-    assert_eq!(ffi::rm_fluidfittings_error_kind(code), ffi::RM_FLUIDFITTINGS_NULL_POINTER);
+    assert_eq!(
+        ffi::rm_fluidfittings_error_kind(code),
+        ffi::RM_FLUIDFITTINGS_NULL_POINTER
+    );
     assert_eq!(kind_name(code), "null_pointer");
     check_detail(&detail, code, "out", "the pointer is null");
 }
