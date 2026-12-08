@@ -8,7 +8,7 @@ It uses maturin with the arguments `build --release --locked --out dist` and Pyt
 | Runner | Operating system | CPU | Wheel platform tag | Python tag |
 |---|---|---|---|---|
 | `ubuntu-24.04` | Linux | x86_64 | `manylinux_*_x86_64` (maturin `manylinux: auto`) | `cp311-abi3` |
-| `macos-14` | macOS | arm64 | `macosx_*_arm64` | `cp311-abi3` |
+| `macos-15` | macOS | arm64 | `macosx_*_arm64` | `cp311-abi3` |
 | `windows-2022` | Windows | x86_64 | `win_amd64` | `cp311-abi3` |
 
 The `abi3` tag means that one wheel works on CPython 3.11 and all later versions.

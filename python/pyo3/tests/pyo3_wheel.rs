@@ -76,7 +76,7 @@ fn wheels_workflow_builds_with_maturin_action_without_publish() -> Result<(), St
             "uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0"
         )
     );
-    assert!(text.contains("os: [ubuntu-24.04, macos-14, windows-2022]"));
+    assert!(text.contains("os: [ubuntu-24.04, macos-15, windows-2022]"));
     // `--release` is the optimised-build flag of maturin, not a GitHub release.
     let lower = text.to_lowercase().replace("--release", "");
     // The publish job uses PyPI trusted publishing: no secret, no twine, no password.
