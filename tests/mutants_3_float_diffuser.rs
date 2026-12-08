@@ -8,10 +8,11 @@
 use ricemath_fluid_fittings::Float;
 
 /// Given an `f32` widened exactly to `f64`, when it is narrowed again, then the bits are
-/// the same: widening is exact, so the nearest `f32` is the value itself.
+/// the same: widening is exact, so the nearest `f32` is the value itself. The widening is
+/// the crate's own `to_f64`: a hardware cast drops the NaN payload on some targets.
 fn assert_round_trip(bits: u32) {
     let value = f32::from_bits(bits);
-    let narrowed = <f32 as Float>::from_f64(f64::from(value));
+    let narrowed = <f32 as Float>::from_f64(<f32 as Float>::to_f64(value));
     assert_eq!(narrowed.to_bits(), bits, "bits {bits:#010x}");
 }
 
@@ -28,6 +29,18 @@ fn given_quiet_nan_with_payload_when_narrowed_then_sign_and_payload_bits_survive
         0xffff_ffff,
     ] {
         assert_round_trip(bits);
+    }
+}
+
+#[test]
+fn given_quiet_nan_with_payload_when_widened_then_sign_and_payload_bits_are_kept() {
+    // Regression: a hardware widening returns the canonical NaN on RISC-V and the payload
+    // bit 0x0000_0001 of 0x7fc0_0001 was lost before the narrowing.
+    for (bits, sign) in [(0x7fc0_0001_u32, 0_u64), (0xffc0_0001, 1 << 63)] {
+        let wide = <f32 as Float>::to_f64(f32::from_bits(bits)).to_bits();
+        assert_eq!(wide & (1 << 63), sign, "bits {bits:#010x}");
+        assert_eq!(wide & 0x7ff8_0000_0000_0000, 0x7ff8_0000_0000_0000);
+        assert_eq!(wide & 0x0007_ffff_ffff_ffff, 1 << 29, "bits {bits:#010x}");
     }
 }
 

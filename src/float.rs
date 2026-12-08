@@ -185,6 +185,22 @@ fn f32_from_f64(v: f64) -> f32 {
     f32::from_le_bytes([a, b, c, d])
 }
 
+/// The `f64` equal to `v`; a NaN keeps its sign and payload bits and is made quiet.
+///
+/// Widening a number is exact, so the hardware conversion gives the same bits on every
+/// target. A NaN is different: some targets (RISC-V `fcvt.d.s`) return the canonical NaN
+/// and drop the sign and payload, so a NaN is assembled from its bit fields here.
+fn f64_from_f32(v: f32) -> f64 {
+    if v.is_nan() {
+        let bits = u64::from(v.to_bits());
+        let sign = (bits & 0x8000_0000) << 32;
+        let payload = (bits & 0x007f_ffff) << 29;
+        f64::from_bits(sign | 0x7ff8_0000_0000_0000 | payload)
+    } else {
+        f64::from(v)
+    }
+}
+
 /// Discard low bits, rounding to nearest with ties to even (29 <= shift <= 53).
 fn round_shift_even(value: u64, shift: u64) -> u64 {
     let retained = value >> shift;
@@ -203,7 +219,7 @@ impl_float!(
     u32,
     core::f32::consts::PI,
     f32_from_f64,
-    f64::from,
+    f64_from_f32,
     libm::sqrtf,
     libm::expf,
     libm::expm1f,
