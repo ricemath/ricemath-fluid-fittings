@@ -1,0 +1,12 @@
+FFIT-REFACTORY-9: clear 5 Go lint sites in bend, contraction_test, expansion, fluidfittings, replay_test
+
+- go/bend.go, go/expansion.go: combine same-type parameters (gocritic paramTypeCombine);
+  signatures are unchanged in type, no arithmetic touched.
+- go/fluidfittings.go: "metres" -> "meters" in the package doc (misspell).
+- go/contraction_test.go: rename an inner err that shadowed the loop err (govet shadow).
+- go/replay_test.go: checkRoutes takes *fixtureRow (gocritic hugeParam, 120-byte struct);
+  the test callers in contraction_test.go, diffuser_test.go, orifice_test.go pass &row.
+
+tools/lint/baseline.txt has no Go entries and no //nolint existed, so no baseline line changes.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
