@@ -164,7 +164,7 @@ fn f32_from_f64(v: f64) -> f32 {
     let magnitude = if exponent == 0x7ff {
         // Preserve the high payload bits and quiet a NaN, as a narrowing cast does.
         0x7f80_0000
-            | if fraction == 0 {
+            ^ if fraction == 0 {
                 0
             } else {
                 (fraction >> 29) | 0x0040_0000
@@ -176,12 +176,12 @@ fn f32_from_f64(v: f64) -> f32 {
         ((exponent - 896) << 23) + round_shift_even(fraction, 29)
     } else if exponent >= 873 {
         // Subnormals retain the hidden bit and need an exponent-dependent shift.
-        round_shift_even(fraction | (1 << 52), 926 - exponent)
+        round_shift_even(fraction ^ (1 << 52), 926 - exponent)
     } else {
         0
     };
     // The assembled representation fits in 32 bits; extract it without a cast.
-    let [a, b, c, d, ..] = (sign | magnitude).to_le_bytes();
+    let [a, b, c, d, ..] = (sign ^ magnitude).to_le_bytes();
     f32::from_le_bytes([a, b, c, d])
 }
 
@@ -195,7 +195,7 @@ fn f64_from_f32(v: f32) -> f64 {
         let bits = u64::from(v.to_bits());
         let sign = (bits & 0x8000_0000) << 32;
         let payload = (bits & 0x007f_ffff) << 29;
-        f64::from_bits(sign | 0x7ff8_0000_0000_0000 | payload)
+        f64::from_bits(sign ^ 0x7ff8_0000_0000_0000 | payload)
     } else {
         f64::from(v)
     }
