@@ -4,10 +4,8 @@ The package uses the pyo3 module ``_native_pyo3`` when it is present, else the c
 the repository's C library. Both have the same names, signatures and error classes.
 """
 
-import importlib
-
 try:
-    _pyo3 = importlib.import_module(f"{__name__}._native_pyo3")
+    from . import _native_pyo3 as _pyo3  # pyright: ignore[reportMissingModuleSource]  # compiled module is absent from source checkouts
 except ImportError:
     _pyo3 = None
 
