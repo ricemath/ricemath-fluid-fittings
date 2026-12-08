@@ -94,7 +94,8 @@ func DifferentialPressure[T Float](meter Meter, d, do, qm, rho, mu, epsilon T) (
 	if err != nil {
 		return 0, err
 	}
-	if err = checkFlowInputs("qm", qm, rho, mu, epsilon); err != nil {
+	err = checkFlowInputs("qm", qm, rho, mu, epsilon)
+	if err != nil {
 		return 0, err
 	}
 	h := flowFactor(do, epsilon, om4)
