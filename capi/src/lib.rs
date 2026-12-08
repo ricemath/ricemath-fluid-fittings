@@ -136,7 +136,7 @@ pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
 
 fn copy_text(dst: &mut [c_char], text: &str) {
     let mut end = text.len().min(dst.len().saturating_sub(1));
-    while text.is_char_boundary(end) {
+    while !text.is_char_boundary(end) {
         end = end.saturating_sub(1);
     }
     let bytes = text.as_bytes().get(..end).unwrap_or_default();
