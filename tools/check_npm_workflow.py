@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check .github/workflows/npm.yml (standard library only).
 
 Rules:
@@ -106,7 +105,7 @@ def check(text, path="npm.yml"):
                 fail(i, "npm publish without --dry-run can run on workflow_dispatch "
                         "(its condition must require a tag npm-v*)")
             job_text = "\n".join(lines[first:end])
-            if not re.search(r"^    environment:\s*npm\s*$", job_text, re.M):
+            if not re.search(r"^    environment:\s*npm\s*$", job_text, re.MULTILINE):
                 fail(first, f"job {name} publishes but has no environment: npm")
 
     for i, line in enumerate(lines):
