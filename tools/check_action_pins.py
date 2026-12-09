@@ -1,7 +1,7 @@
 """Check the action pins of the GitHub workflow files.
 
 Two rules, standard library only, no network:
-- no workflow may pin pypa/gh-action-pypi-publish to the retired commit (it does not exist upstream);
+- no workflow may pin pypa/gh-action-pypi-publish to the retired commit (it is not upstream);
 - every `uses: owner/repo@<sha>` line must carry a 40 lowercase hex character commit sha.
 Run with --self-test to check the three cases: the bad pin, a short sha and a correct file.
 Usage: check_action_pins.py DIRECTORY | --self-test
@@ -30,7 +30,7 @@ def check_text(name: str, text: str) -> list[str]:
 
 
 def check_directory(directory: pathlib.Path) -> list[str]:
-    """Check every .yml and .yaml file of the directory."""
+    """Check every .yml and .yaml file of the directory and return the errors."""
     errors = []
     for path in sorted(directory.iterdir()):
         if path.suffix in (".yml", ".yaml") and path.is_file():
@@ -45,7 +45,8 @@ def self_test() -> list[str]:
     short = "      - uses: actions/checkout@34e1148 # v4\n"
     good = (
         "      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4\n"
-        "      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
+        "      - uses: pypa/gh-action-pypi-publish@"
+        "7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
     )
     if not check_text("bad.yml", bad):
         failures.append("the retired pin was not rejected")
@@ -57,6 +58,7 @@ def self_test() -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Run the self-test or check the directory given in argv; return the exit status."""
     if argv == ["--self-test"]:
         failures = self_test()
         for failure in failures:
