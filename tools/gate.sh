@@ -237,6 +237,9 @@ step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
+step "action pins: no retired PyPI publish pin, every uses: sha is 40 hex"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows
 step "workflows: no retired macOS runner"
 check_macos_runners .github/workflows
 step "wheels.yml: PyPI publish job (py-v* tag, trusted publishing, version check)"

@@ -1313,3 +1313,26 @@ mod mutants_15_call {
         assert_eq!(result, Ok(Err(error)));
     }
 }
+
+#[cfg(all(test, feature = "std"))]
+mod mutants_22_call {
+    use super::copy_text;
+    use core::time::Duration;
+    use std::{sync::mpsc, thread};
+
+    #[test]
+    fn given_text_when_copied_then_the_copy_loop_ends() {
+        // Given empty, ASCII and multi-byte text, when copy_text runs, then it returns.
+        // A loop with no end would hang the other tests too, so end the whole process.
+        let (done, wait) = mpsc::channel();
+        thread::spawn(move || {
+            for text in ["", "abc", "éx"] {
+                copy_text(&mut [0; 3], text);
+            }
+            done.send(())
+        });
+        if wait.recv_timeout(Duration::from_secs(4)).is_err() {
+            std::process::abort();
+        }
+    }
+}
