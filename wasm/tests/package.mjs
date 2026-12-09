@@ -100,6 +100,31 @@ test('package.json: public, version of Cargo.toml, files list', async () => {
   assert.equal(json.repository.directory, 'wasm/js');
 });
 
+test('package.json: repository, homepage, bugs and version name the Cargo.toml repository', async () => {
+  const json = JSON.parse(await readFile(join(JS, 'package.json'), 'utf8'));
+  const cargo = await readFile(join(ROOT, 'Cargo.toml'), 'utf8');
+  const repo = /^repository\s*=\s*"([^"]+)"/m.exec(cargo)?.[1];
+  const version = /^version\s*=\s*"([^"]+)"/m.exec(cargo)?.[1];
+  assert.ok(repo, 'Cargo.toml has no repository field');
+  assert.equal(json.repository?.url, `git+${repo}.git`, 'field "repository.url" does not match Cargo.toml repository');
+  assert.equal(json.repository?.directory, 'wasm/js', 'field "repository.directory" is not "wasm/js"');
+  assert.ok(String(json.homepage ?? '').startsWith(repo), 'field "homepage" does not start with the Cargo.toml repository');
+  assert.ok(String(json.bugs?.url ?? '').startsWith(repo), 'field "bugs.url" does not start with the Cargo.toml repository');
+  assert.ok(Array.isArray(json.keywords) && json.keywords.length > 0, 'field "keywords" is missing or empty');
+  assert.equal(json.version, version, 'field "version" does not equal the Cargo.toml version');
+});
+
+test('the tarball contains no file that names ricemath-fluid-fittings-rust', async () => {
+  const unpacked = join(work, 'unpacked');
+  await mkdir(unpacked, { recursive: true });
+  execFileSync('tar', ['-xzf', tarball, '-C', unpacked]);
+  const old = 'ricemath-fluid-fittings-rust';
+  for (const f of packed) {
+    const text = await readFile(join(unpacked, 'package', f), 'utf8').catch(() => '');
+    assert.ok(!text.includes(old), `file "${f}" names ${old}`);
+  }
+});
+
 test('the tarball holds the .wasm file and no file outside the files list', () => {
   const pkgJson = JSON.parse(execFileSync('tar', ['-xzOf', tarball, 'package/package.json'], { encoding: 'utf8' }));
   const allowed = new Set([...pkgJson.files, 'package.json']);
