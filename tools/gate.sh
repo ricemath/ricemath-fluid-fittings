@@ -244,6 +244,9 @@ step "workflows: no retired macOS runner"
 check_macos_runners .github/workflows
 step "wheels.yml: PyPI publish job (py-v* tag, trusted publishing, version check)"
 check_publish_job .github/workflows/wheels.yml
+step "npm.yml: publish only on an npm-v tag from environment npm; a manual run is a dry run (self-test, then the file)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
 step "release files: CITATION.cff and .zenodo.json"
 check_release_files .
