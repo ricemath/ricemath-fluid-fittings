@@ -379,6 +379,7 @@ node wasm/js/example.mjs target/wasm/ricemath_fluid_fittings_wasm.wasm > target/
 awk 'f==0 && $0=="<!-- expected output of wasm/js/example.mjs -->" {f=1; next} f==1 && $0=="```text" {f=2; next} f==2 && $0=="```" {exit} f==2 {print}' docs/wasm.md > target/wasm/example.expected
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
+RICEMATH_FLUID_FITTINGS_WASM="$PWD/target/wasm/ricemath_fluid_fittings_wasm.wasm" node --test wasm/tests/readme.mjs
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python

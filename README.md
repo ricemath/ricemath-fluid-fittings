@@ -157,7 +157,7 @@ The repository of this crate also contains a C library for C (`capi/`), in f64 a
 
 ### WebAssembly and JavaScript
 
-The repository of this crate also contains a WebAssembly module with a JavaScript wrapper for Node and browsers (`wasm/`). Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a WebAssembly module with a JavaScript wrapper for Node and browsers (`wasm/`). Install it with `npm install @ricemath/fluid-fittings` (Node 22 or later). See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 

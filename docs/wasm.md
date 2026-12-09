@@ -11,6 +11,16 @@
 | 3 | The gate step: types check and fixture replay | done |
 | 4 | The document and the example | done |
 
+## Install from npm
+
+Install the package from npm. Use Node 22 or later.
+
+```sh
+npm install @ricemath/fluid-fittings
+```
+
+The npm page is https://www.npmjs.com/package/@ricemath/fluid-fittings.
+
 ## Build
 
 The owner installs the Rust target once:
