@@ -29,7 +29,7 @@ try {
 `load()` fetches `fluid-fittings.wasm` next to `fluid-fittings.js`.
 
 The full description of the functions, the statuses and the errors is in
-[docs/wasm.md](https://github.com/ricemath/ricemath-fluid-fittings-rust/blob/main/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/wasm.md).
 
 ## Licence
 

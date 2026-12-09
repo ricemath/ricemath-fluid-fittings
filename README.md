@@ -195,4 +195,3 @@ The fluids locators say "reference values only" or `missing`. No source text was
 [PROVENANCE.md](PROVENANCE.md) records the permitted sources and the oracle packages mpmath and numpy.
 [NOTICE](NOTICE) records third-party use. Crane TP-410 is named as deferred book data, not as used tables.
 Licence: **MIT OR Apache-2.0**, as Cargo.toml declares. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
-
