@@ -1,6 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-`wasm/`: unpublished, import-free C ABI, no wasm-bindgen. Arguments/results are f64; `call_f32` rounds arguments and runs the core in f32.
+`wasm/`: import-free C ABI, no wasm-bindgen. Arguments/results are f64; `call_f32` rounds arguments and runs the core in f32.
 
 ## Status
 
@@ -176,7 +176,7 @@ try {
 - JavaScript inputs and results are Numbers (f64). `f32` rounds inputs to f32, computes in f32 and returns each result as an f64 Number with the f32 value.
 - The argument list limit is 16777216 values. An oversized list gives status 100 (`bad_call`) and no result. Results must be finite in the chosen precision; a non-finite result gives `no_value`.
 - A panic traps as a `WebAssembly.RuntimeError`; it is not a `FluidFittingsError`.
-- The package `wasm/js/` is private (`private: true`), and neither the package nor the module is published. Load the local files.
+- The package `wasm/js/` is public on npm as `@ricemath/fluid-fittings`. To use a local build, load the local files.
 
 ## Example
 
