@@ -72,13 +72,11 @@ def step_conditions(lines: list[str], index: int, job_first: int, job_end: int) 
 
 def tag_errors(lines: list[str]) -> list[tuple[int, str]]:
     """Return the errors of the tag trigger: it must be npm-v*."""
-    errors: list[tuple[int, str]] = []
     tag_lines = [i for i, line in enumerate(lines) if TAG_LINE.match(line)]
+    errors: list[tuple[int, str]] = []
     if not tag_lines:
         errors.append((0, "no tags trigger: the tag pattern must be npm-v*"))
-    for i in tag_lines:
-        if "npm-v*" not in lines[i]:
-            errors.append((i, "tag pattern is not npm-v*"))
+    errors.extend((i, "tag pattern is not npm-v*") for i in tag_lines if "npm-v*" not in lines[i])
     return errors
 
 
@@ -102,8 +100,15 @@ def publish_errors(lines: list[str], jobs: dict[str, tuple[int, int]]) -> list[t
         name, first, end = found
         conds = step_conditions(lines, i, first, end)
         if TAG_CONDITION not in conds or TAG_PREFIX not in conds:
-            errors.append((i, "npm publish without --dry-run can run on workflow_dispatch "
-                              "(its condition must require a tag npm-v*)"))
+            errors.append(
+                (
+                    i,
+                    (
+                        "npm publish without --dry-run can run on workflow_dispatch "
+                        "(its condition must require a tag npm-v*)"
+                    ),
+                )
+            )
         if not ENV_NPM.search("\n".join(lines[first:end])):
             errors.append((first, f"job {name} publishes but has no environment: npm"))
     return errors
@@ -173,14 +178,17 @@ def self_test() -> int:
         ("good file", GOOD, None),
         (
             "dry run on dispatch",
-            GOOD.replace("        run: npm publish --dry-run --access public",
-                         "        run: npm publish --access public"),
+            GOOD.replace(
+                "        run: npm publish --dry-run --access public",
+                "        run: npm publish --access public",
+            ),
             DISPATCH_MESSAGE,
         ),
         (
             "publish job without tag condition",
-            GOOD.replace("    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n",
-                         ""),
+            GOOD.replace(
+                "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", ""
+            ),
             DISPATCH_MESSAGE,
         ),
         (
@@ -195,13 +203,16 @@ def self_test() -> int:
         ),
         (
             "tag/version check missing",
-            GOOD.replace("require('./wasm/js/package.json').version", "1").replace("npm-v", "npm_v"),
+            GOOD.replace("require('./wasm/js/package.json').version", "1").replace(
+                "npm-v", "npm_v"
+            ),
             "tag/version check is missing",
         ),
         (
             "action not pinned by sha",
-            GOOD.replace("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-                         "actions/checkout@v4"),
+            GOOD.replace(
+                "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683", "actions/checkout@v4"
+            ),
             "not pinned by a 40-character commit sha",
         ),
     ]
