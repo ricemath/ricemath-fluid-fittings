@@ -25,9 +25,22 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-fluid-fittings-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-fluid-fittings.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-fluid-fittings/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-fluid-fittings/issues"
+  },
+  "keywords": [
+    "pipe-fittings",
+    "pressure-drop",
+    "flow-meter",
+    "iso-5167",
+    "no-std",
+    "webassembly",
+    "wasm"
+  ],
   "engines": {
     "node": ">=22"
   },

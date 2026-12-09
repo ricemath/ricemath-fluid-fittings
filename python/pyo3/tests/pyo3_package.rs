@@ -60,6 +60,7 @@ fn pyo3_package_is_outside_the_root_workspace() -> Result<(), String> {
     // the current one without the entry line (a version bump does not count as a change).
     let blank_version = |text: &str| -> String {
         text.lines()
+            .filter(|l| !l.starts_with("repository = "))
             .map(|l| {
                 if l.starts_with("version = ") {
                     "version = _"
