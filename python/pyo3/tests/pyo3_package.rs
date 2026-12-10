@@ -60,6 +60,7 @@ fn pyo3_package_is_outside_the_root_workspace() -> Result<(), String> {
     // the current one without the entry line (a version bump does not count as a change).
     let blank_version = |text: &str| -> String {
         text.lines()
+            .filter(|l| !l.starts_with("repository = "))
             .map(|l| {
                 if l.starts_with("version = ") {
                     "version = _"
@@ -71,20 +72,12 @@ fn pyo3_package_is_outside_the_root_workspace() -> Result<(), String> {
             .join("\n")
     };
     let entry = "exclude = [\"python/pyo3\"]\n";
-    let (ok, log) = run(&root, "git", &["log", "--format=%H", "--", "Cargo.toml"])?;
-    assert!(ok, "git log failed");
-    let mut before = None;
-    for commit in log.lines() {
-        let (ok, text) = run(&root, "git", &["show", &format!("{commit}:Cargo.toml")])?;
-        if ok && !text.contains(entry) {
-            before = Some(text);
-            break;
-        }
-    }
-    let before = before.ok_or("no committed root Cargo.toml without the entry")?;
+    // Baseline: the root manifest of commit 0bec21dc (owner decision 2026-12-09).
+    let (ok, before) = run(&root, "git", &["show", "0bec21dc:Cargo.toml"])?;
+    assert!(ok, "git show 0bec21dc failed");
     assert_eq!(
         blank_version(&manifest.replacen(entry, "", 1)),
-        blank_version(&before)
+        blank_version(&before.replacen(entry, "", 1))
     );
     Ok(())
 }

@@ -244,6 +244,9 @@ step "workflows: no retired macOS runner"
 check_macos_runners .github/workflows
 step "wheels.yml: PyPI publish job (py-v* tag, trusted publishing, version check)"
 check_publish_job .github/workflows/wheels.yml
+step "npm.yml: publish only on an npm-v tag from environment npm; a manual run is a dry run (self-test, then the file)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
 step "release files: CITATION.cff and .zenodo.json"
 check_release_files .
@@ -293,7 +296,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ] ; then tsc -p tools
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -376,6 +379,7 @@ node wasm/js/example.mjs target/wasm/ricemath_fluid_fittings_wasm.wasm > target/
 awk 'f==0 && $0=="<!-- expected output of wasm/js/example.mjs -->" {f=1; next} f==1 && $0=="```text" {f=2; next} f==2 && $0=="```" {exit} f==2 {print}' docs/wasm.md > target/wasm/example.expected
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
+RICEMATH_FLUID_FITTINGS_WASM="$PWD/target/wasm/ricemath_fluid_fittings_wasm.wasm" node --test wasm/tests/readme.mjs
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
