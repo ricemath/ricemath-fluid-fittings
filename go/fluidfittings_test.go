@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-fittings-rust/go/internal/fixture"
+	"ricemath.com/fluid-fittings/internal/fixture"
 )
 
 func TestVersion(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
+	data, err := repoFile(t, "Cargo.toml"), error(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func TestErrors(t *testing.T) {
 func TestFixtureTables(t *testing.T) {
 	for name, count := range map[string]int{"values.tsv": 2905, "values_f32.tsv": 2857} {
 		t.Run(name, func(t *testing.T) {
-			path := "../tests/fixtures/" + name
+			path := "testdata/fixtures/" + name
 			table, err := fixture.Read(path)
 			if err != nil {
 				t.Fatal(err)

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	fluidfittings "github.com/ricemath/ricemath-fluid-fittings-rust/go"
+	fluidfittings "ricemath.com/fluid-fittings"
 )
 
 func ExampleChangeKBasis() {

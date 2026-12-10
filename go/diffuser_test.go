@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-fittings-rust/go/internal/fixture"
+	"ricemath.com/fluid-fittings/internal/fixture"
 )
 
 func extraNumber(t *testing.T, s string) float64 {
@@ -25,7 +25,7 @@ func extraReplay[T Float](t *testing.T, name string, nargs, count, errors int, f
 	if is32[T]() {
 		suffix = "_f32.tsv"
 	}
-	data, err := os.ReadFile(filepath.Clean("../tests/data/" + name + suffix))
+	data, err := os.ReadFile(repoPath(t, "tests/data/"+name+suffix))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -20,22 +20,22 @@ It uses the standard library only and is not published.
 ## Use
 
 Use Go 1.24 or newer. The module path is
-`github.com/ricemath/ricemath-fluid-fittings-rust/go`; the package name is `fluidfittings`.
+`ricemath.com/fluid-fittings`; the package name is `fluidfittings`.
 There is no third-party module dependency, `require` directive or `go.sum` in the library.
 
 The module is not published. Use a local clone and add these lines to your application's
 `go.mod`, changing the replacement path to the `go/` directory of that clone:
 
 ```gomod
-require github.com/ricemath/ricemath-fluid-fittings-rust/go v0.0.0
+require ricemath.com/fluid-fittings v0.0.0
 
-replace github.com/ricemath/ricemath-fluid-fittings-rust/go => ../ricemath-fluid-fittings-rust/go
+replace ricemath.com/fluid-fittings => ../ricemath-fluid-fittings-rust/go
 ```
 
 Import it with:
 
 ```go
-import "github.com/ricemath/ricemath-fluid-fittings-rust/go"
+import "ricemath.com/fluid-fittings"
 ```
 
 ## API
@@ -238,7 +238,7 @@ invalid input cv: must be finite and greater than 0
 ## cgo package
 
 The optional package imports as
-`github.com/ricemath/ricemath-fluid-fittings-rust/go/cgo` (package name
+`ricemath.com/fluid-fittings/cgo` (package name
 `fluidfittingscgo`). It calls the Rust results through the C library, including
 Rust's `libm` arithmetic for each precision. Build the static library first,
 from the repository root:
