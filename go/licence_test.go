@@ -2,6 +2,7 @@ package fluidfittings
 
 import (
 	"bytes"
+	"io/fs"
 	"os"
 	"testing"
 )
@@ -12,7 +13,7 @@ var licenceFiles = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 // folder and is not empty.
 func TestLicenceFilesPresent(t *testing.T) {
 	for _, name := range licenceFiles {
-		data, err := os.ReadFile(name)
+		data, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
@@ -28,7 +29,7 @@ func TestLicenceFilesPresent(t *testing.T) {
 func TestLicenceFilesEqualRoot(t *testing.T) {
 	for _, name := range licenceFiles {
 		root := repoFile(t, name)
-		got, err := os.ReadFile(name)
+		got, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
