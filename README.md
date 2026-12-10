@@ -161,7 +161,7 @@ The repository of this crate also contains a WebAssembly module with a JavaScrip
 
 ### Go
 
-The repository of this crate also contains a complete port for Go (package `fluidfittings`, standard library only, `float32` and `float64`). Install it with `go get ricemath.com/fluid-fittings@latest`. See https://pkg.go.dev/ricemath.com/fluid-fittings and [docs/go.md](docs/go.md).
+The repository of this crate also contains a complete port for Go (package `fluidfittings`, standard library only, `float32` and `float64`). Status: complete, not yet published. Install it with `go get ricemath.com/fluid-fittings@latest`. See https://pkg.go.dev/ricemath.com/fluid-fittings and [docs/go.md](docs/go.md).
 
 ### Perl
 
