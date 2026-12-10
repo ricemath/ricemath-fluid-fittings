@@ -6,6 +6,7 @@ import (
 	"go/parser"
 	"go/token"
 	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"runtime"
@@ -79,7 +80,7 @@ func checkDocOutput(t *testing.T, got, want string, firstLine int) {
 
 func readLocal(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(name)
+	data, err := os.ReadFile(filepath.Clean(name))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -220,7 +221,8 @@ func TestNoReplaceLine(t *testing.T) {
 	}
 	for _, entry := range entries {
 		name := entry.Name()
-		if entry.IsDir() || name == "docs_test.go" || !(strings.HasSuffix(name, ".md") || strings.HasSuffix(name, ".go") || name == "go.mod") {
+		text := strings.HasSuffix(name, ".md") || strings.HasSuffix(name, ".go") || name == "go.mod"
+		if entry.IsDir() || name == "docs_test.go" || !text {
 			continue
 		}
 		text := readLocal(t, name)
