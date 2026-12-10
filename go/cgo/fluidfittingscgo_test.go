@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package fluidfittingscgo
 
@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	pure "github.com/ricemath/ricemath-fluid-fittings-rust/go"
-	"github.com/ricemath/ricemath-fluid-fittings-rust/go/internal/fixture"
+	pure "ricemath.com/fluid-fittings"
+	"ricemath.com/fluid-fittings/internal/fixture"
 )
 
 type functionPair struct {
@@ -67,7 +67,7 @@ func number(t testing.TB, s string) float64 {
 
 func table(t testing.TB, file string) *fixture.Table {
 	t.Helper()
-	rows, err := fixture.Read("../../tests/fixtures/" + file)
+	rows, err := fixture.Read("../testdata/fixtures/" + file)
 	if err != nil {
 		t.Fatal(err)
 	}

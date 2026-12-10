@@ -6,7 +6,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/ricemath/ricemath-fluid-fittings-rust/go/internal/fixture"
+	"ricemath.com/fluid-fittings/internal/fixture"
 )
 
 type replaySink interface {
@@ -32,7 +32,7 @@ func fileOf[T Float]() string {
 }
 
 func rows[T Float](t replaySink) []fixtureRow {
-	table, err := fixture.Read("../tests/fixtures/" + fileOf[T]())
+	table, err := fixture.Read("testdata/fixtures/" + fileOf[T]())
 	if err != nil {
 		t.Fatalf("fixture: %v", err)
 	}
