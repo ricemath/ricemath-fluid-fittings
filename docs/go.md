@@ -1,7 +1,7 @@
 # Go library
 
 The pure Go package `fluidfittings` ports every public calculation in the Rust crate.
-It uses the standard library only and is not published.
+It uses the standard library only.
 
 ## Status
 
