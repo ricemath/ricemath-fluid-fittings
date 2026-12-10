@@ -23,14 +23,13 @@ Use Go 1.24 or newer. The module path is
 `ricemath.com/fluid-fittings`; the package name is `fluidfittings`.
 There is no third-party module dependency, `require` directive or `go.sum` in the library.
 
-The module is not published. Use a local clone and add these lines to your application's
-`go.mod`, changing the replacement path to the `go/` directory of that clone:
+Install the module from the module proxy:
 
-```gomod
-require ricemath.com/fluid-fittings v0.0.0
-
-replace ricemath.com/fluid-fittings => ../ricemath-fluid-fittings-rust/go
+```sh
+go get ricemath.com/fluid-fittings@latest
 ```
+
+See [go/README.md](../go/README.md) for a short guide.
 
 Import it with:
 
