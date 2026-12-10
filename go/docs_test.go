@@ -221,8 +221,8 @@ func TestNoReplaceLine(t *testing.T) {
 	}
 	for _, entry := range entries {
 		name := entry.Name()
-		text := strings.HasSuffix(name, ".md") || strings.HasSuffix(name, ".go") || name == "go.mod"
-		if entry.IsDir() || name == "docs_test.go" || !text {
+		isText := strings.HasSuffix(name, ".md") || strings.HasSuffix(name, ".go") || name == "go.mod"
+		if entry.IsDir() || name == "docs_test.go" || !isText {
 			continue
 		}
 		text := readLocal(t, name)
