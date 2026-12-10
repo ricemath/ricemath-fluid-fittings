@@ -4,7 +4,6 @@ import (
 	"errors"
 	"io/fs"
 	"math"
-	"os"
 	"reflect"
 	"regexp"
 	"strings"
@@ -189,7 +188,7 @@ var rustNames = map[string]any{
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	sources := os.DirFS("../src")
+	sources := repoDir(t, "src")
 	files, err := fs.Glob(sources, "*.rs")
 	if err != nil || len(files) == 0 {
 		t.Fatalf("no sources: %v", err)

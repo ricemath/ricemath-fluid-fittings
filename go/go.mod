@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-fluid-fittings-rust/go
+module ricemath.com/fluid-fittings
 
 go 1.24

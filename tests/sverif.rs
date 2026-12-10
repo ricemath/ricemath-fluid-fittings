@@ -1595,9 +1595,9 @@ ty, suffix = ('float32', 'F32') if suffix else ('float64', '')
 def run_go(source):
     path = pathlib.Path(f'target/sverif-{precision}.go').resolve()
     path.write_text(source)
-    return subprocess.run(['go', 'run', '-p=2', str(path)], cwd='go', text=True, capture_output=True,
+    return subprocess.run(['go', 'run', '-tags', 'ricemath_capi', '-p=2', str(path)], cwd='go', text=True, capture_output=True,
                           env=dict(os.environ, GOMAXPROCS='2', GOPROXY='off'))
-source = 'package main\nimport ("math"; "errors"; p "github.com/ricemath/ricemath-fluid-fittings-rust/go"; c "github.com/ricemath/ricemath-fluid-fittings-rust/go/cgo")\nfunc check(y, want, bound float64, e error, kind int) { if kind == 0 { if e != nil || math.IsNaN(y) || math.Abs(y-want)>bound { panic("Go fresh value") }; return }; targets:=[]error{nil,p.ErrInvalidInput,p.ErrNoValue,p.ErrNoConvergence}; if !errors.Is(e,targets[kind]) { panic("Go error kind") }; switch kind { case 1: var v *p.InvalidInputError; if !errors.As(e,&v) { panic("Go error type") }; case 2: var v *p.NoValueError; if !errors.As(e,&v) { panic("Go error type") }; case 3: var v *p.NoConvergenceError; if !errors.As(e,&v) { panic("Go error type") } } }\nfunc main(){ if p.Version != "0.1.1" { panic("Go version") }; var y ' + ty + "; var e error\n"
+source = 'package main\nimport ("math"; "errors"; p "ricemath.com/fluid-fittings"; c "ricemath.com/fluid-fittings/cgo")\nfunc check(y, want, bound float64, e error, kind int) { if kind == 0 { if e != nil || math.IsNaN(y) || math.Abs(y-want)>bound { panic("Go fresh value") }; return }; targets:=[]error{nil,p.ErrInvalidInput,p.ErrNoValue,p.ErrNoConvergence}; if !errors.Is(e,targets[kind]) { panic("Go error kind") }; switch kind { case 1: var v *p.InvalidInputError; if !errors.As(e,&v) { panic("Go error type") }; case 2: var v *p.NoValueError; if !errors.As(e,&v) { panic("Go error type") }; case 3: var v *p.NoConvergenceError; if !errors.As(e,&v) { panic("Go error type") } } }\nfunc main(){ if p.Version != "0.1.1" { panic("Go version") }; var y ' + ty + "; var e error\n"
 for _, name, raw, code, field, reason, want, bound in lines[1:]:
     args = [float(v) for v in raw.split(',')] if raw else []
     arguments = []

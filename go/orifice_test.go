@@ -2,11 +2,10 @@ package fluidfittings
 
 import (
 	"math"
-	"os"
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-fittings-rust/go/internal/fixture"
+	"ricemath.com/fluid-fittings/internal/fixture"
 )
 
 func replayOrifices[T Float](t *testing.T) {
@@ -64,14 +63,12 @@ func orificeMoreReference(t *testing.T, f []string) fixtureRow {
 }
 
 func replayOrificeMore[T Float](t *testing.T) {
-	path := "../tests/data/orifice_more.tsv"
+	name := "tests/data/orifice_more.tsv"
 	if is32[T]() {
-		path = "../tests/data/orifice_more_f32.tsv"
+		name = "tests/data/orifice_more_f32.tsv"
 	}
-	data, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, name)
+	var err error
 	r := replayReport{}
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		if strings.HasPrefix(line, "#") {
@@ -107,7 +104,7 @@ func replayOrificeMore[T Float](t *testing.T) {
 			t.Error(failure)
 		}
 	}
-	t.Logf("%s: %+v", path, r)
+	t.Logf("%s: %+v", name, r)
 	if r.rows != 43 || r.errorRows != 6 {
 		t.Fatalf("replay counts: %+v", r)
 	}

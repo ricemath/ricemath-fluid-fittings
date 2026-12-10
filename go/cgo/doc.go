@@ -12,4 +12,9 @@
 // OrificeQuarterCircleCoefficient, and OrificeCoefficientFromLoss are available
 // only there because the C header has no exports for them.
 // With cgo disabled this package contains documentation only.
+//
+// This package is for tests in a clone of the repository. It needs the build tag
+// ricemath_capi. Build the C library first (cargo build --release of the capi
+// crate, as tools/gate.sh does). Then run go test -tags ricemath_capi ./cgo/...
+// in go/. It does not work from the module cache.
 package fluidfittingscgo

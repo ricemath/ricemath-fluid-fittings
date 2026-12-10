@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-fittings-rust/go/internal/fixture"
+	"ricemath.com/fluid-fittings/internal/fixture"
 )
 
 func replayBeveled[T Float](t *testing.T) {
@@ -13,7 +13,7 @@ func replayBeveled[T Float](t *testing.T) {
 	if is32[T]() {
 		file = "contraction_beveled_f32.tsv"
 	}
-	table, err := fixture.Read("../tests/data/" + file)
+	table, err := fixture.Read(repoPath(t, "tests/data/"+file))
 	if err != nil {
 		t.Fatal(err)
 	}

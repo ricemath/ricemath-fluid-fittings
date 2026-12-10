@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package fluidfittingscgo
 
@@ -63,7 +63,7 @@ import "C"
 import (
 	"fmt"
 
-	pure "github.com/ricemath/ricemath-fluid-fittings-rust/go"
+	pure "ricemath.com/fluid-fittings"
 )
 
 // calculate owns all C-boundary storage for one call; no pointer outlives that call.
