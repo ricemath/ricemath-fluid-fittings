@@ -14,10 +14,7 @@ import (
 )
 
 func TestVersion(t *testing.T) {
-	data, err := repoFile(t, "Cargo.toml"), error(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "Cargo.toml")
 	for _, line := range strings.Split(string(data), "\n") {
 		if strings.HasPrefix(line, "version = ") {
 			if strings.TrimPrefix(line, "version = ") != fmt.Sprintf("%q", Version) {
