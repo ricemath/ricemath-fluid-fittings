@@ -1,5 +1,5 @@
 //! C caller checks that `call` forwards the core result and does not write a made-up
-//! default value. 
+//! default value.
 use ricemath_fluid_fittings::valve;
 use ricemath_fluid_fittings_capi as ffi;
 
