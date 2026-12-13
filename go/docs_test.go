@@ -106,13 +106,13 @@ func TestReadmeSectionsInOrder(t *testing.T) {
 	}
 }
 
-func fenced(text, lang string) (string, int) {
+func fenced(text, lang string) (body string, line int) {
 	marker := "```" + lang + "\n"
 	before, after, ok := strings.Cut(text, marker)
 	if !ok {
 		return "", 0
 	}
-	body, _, _ := strings.Cut(after, "```")
+	body, _, _ = strings.Cut(after, "```")
 	return body, strings.Count(before+marker, "\n") + 1
 }
 
