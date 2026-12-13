@@ -1,6 +1,27 @@
 //! Temporary generator.
 use ricemath_fluid_fittings::*;
 #[test]
+fn qs1() -> Result<(), Error> {
+    let inlet_diameter_m = 0.05_f64;
+    let outlet_diameter_m = 0.10;
+    let density_kg_m3 = 1000.0;
+    let inlet_velocity_m_s = 2.0;
+    let k = expansion_sudden(inlet_diameter_m, outlet_diameter_m)?;
+    let dp_pa = pressure_drop(k, density_kg_m3, inlet_velocity_m_s)?;
+    println!("@@qs1\tK = {k:?}, pressure drop = {dp_pa:?} Pa");
+    Ok(())
+}
+
+#[test]
+fn qs2() {
+    match expansion_sudden(0.10_f64, 0.05) {
+        Ok(k) => println!("@@qs2\tK = {k:?}"),
+        Err(Error::InvalidInput { name, reason }) => println!("@@qs2\t{name}: {reason}"),
+        Err(other) => println!("@@qs2\t{other:?}"),
+    }
+}
+
+#[test]
 fn print_cases() {
     println!("@@cv_to_kv\t{:?}", cv_to_kv(10.0_f64));
     println!("@@kv_to_cv\t{:?}", kv_to_cv(10.0_f64));
