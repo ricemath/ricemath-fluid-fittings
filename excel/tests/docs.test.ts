@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { load } from "../../wasm/js/fluid-fittings.js";
+import { setEngine } from "../src/engine.ts";
+import * as fn from "../src/functions.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const doc = readFileSync(path.join(root, "docs/excel.md"), "utf8");

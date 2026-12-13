@@ -127,29 +127,7 @@ Each argument is one number. Type it, or point to one cell, for example `=FLUIDF
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.CHANGE_K_BASIS(k1, d1, d2)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `k1` | double or single array | no unit | loss coefficient for the old pipe | 0 or more |
-| `d1` | double or single array | any one length unit | old pipe diameter | more than 0 |
-| `d2` | double or single array | same unit | new pipe diameter | more than 0 |
-
-- **Result:** The loss coefficient K for the new pipe (no unit). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: `k1` is below 0, a diameter is 0 or less, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.change_k_basis(0.5, 0.1, 0.05)
+=FLUIDFITTINGS.CHANGE_K_BASIS(0.5, 0.1, 0.05)
 ```
 ```text
 0.03125
@@ -182,29 +160,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.change_k_basis(0.5, 0.1, 0.05)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.K_FROM_PRESSURE_DROP(dp, rho, v)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `dp` | double or single array | Pa | measured pressure drop | 0 or more |
-| `rho` | double or single array | kg/m^3 | fluid density | more than 0 |
-| `v` | double or single array | m/s | fluid speed | not 0 |
-
-- **Result:** The loss coefficient K (no unit). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: `dp` is below 0, `rho` is 0 or less, `v` is 0, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.k_from_pressure_drop(5000, 998, 2)
+=FLUIDFITTINGS.K_FROM_PRESSURE_DROP(5000, 998, 2)
 ```
 ```text
 2.50501002004
@@ -237,29 +193,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.k_from_pressure_drop(5000, 998, 2)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.PRESSURE_DROP(k, rho, v)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `k` | double or single array | no unit | loss coefficient | 0 or more |
-| `rho` | double or single array | kg/m^3 | fluid density | more than 0 |
-| `v` | double or single array | m/s | fluid speed in the pipe | any finite number |
-
-- **Result:** The pressure drop in pascals (Pa). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: `k` is below 0, `rho` is 0 or less, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.pressure_drop(0.5, 998, 2)
+=FLUIDFITTINGS.PRESSURE_DROP(0.5, 998, 2)
 ```
 ```text
 998
@@ -290,27 +224,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.pressure_drop(0.5, 998, 2)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.BEND_MITER(angle)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `angle` | double or single array | degrees | turn angle of the bend | more than 0 and up to 180 |
-
-- **Result:** The loss coefficient K (no unit). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: `angle` is outside its range or not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.bend_miter(45)
+=FLUIDFITTINGS.BEND_MITER(45)
 ```
 ```text
 0.304196330927
@@ -344,30 +258,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.bend_miter(45)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.BEND_ROUNDED(d, rc, angle, fd)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | double or single array | any one length unit | pipe diameter | more than 0 |
-| `rc` | double or single array | same unit | radius of the bend | more than 0 |
-| `angle` | double or single array | degrees | turn angle of the bend | more than 0 and up to 180 |
-| `fd` | double or single array | no unit | Darcy friction factor that you give | 0 or more |
-
-- **Result:** The loss coefficient K (no unit). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: `d` or `rc` is 0 or less, `angle` is outside its range, `fd` is below 0, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.bend_rounded(0.1, 0.2, 90, 0.02)
+=FLUIDFITTINGS.BEND_ROUNDED(0.1, 0.2, 90, 0.02)
 ```
 ```text
 0.21856776217
@@ -401,30 +292,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.bend_rounded(0.1, 0.2, 90, 0.02)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.CONTRACTION_BEVELED(d1, d2, l, angle)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d1` | double or single array | any one length unit | large pipe diameter | more than 0 |
-| `d2` | double or single array | same unit | small pipe diameter | more than 0 and not more than `d1` |
-| `l` | double or single array | same unit | length of the bevel | 0 or more |
-| `angle` | double or single array | degrees | full angle of the bevel | more than 0 and below 180 |
-
-- **Result:** The loss coefficient K (no unit), for the speed in the small pipe. It is 0 when `d1` equals `d2`. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter is 0 or less, `d2` is larger than `d1`, `l` is below 0, `angle` is outside its range, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.contraction_beveled(0.1, 0.05, 0.02, 30)
+=FLUIDFITTINGS.CONTRACTION_BEVELED(0.1, 0.05, 0.02, 30)
 ```
 ```text
 0.354312614043
@@ -458,30 +326,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.contraction_beveled(0.1, 0.05, 0.02, 3
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.CONTRACTION_CONICAL(d1, d2, angle, fd)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d1` | double or single array | any one length unit | large pipe diameter | more than 0 |
-| `d2` | double or single array | same unit | small pipe diameter | more than 0 and not more than `d1` |
-| `angle` | double or single array | degrees | full angle of the cone | more than 0 and up to 180 |
-| `fd` | double or single array | no unit | Darcy friction factor that you give | 0 or more |
-
-- **Result:** The loss coefficient K (no unit), for the speed in the small pipe. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter is 0 or less, `d2` is larger than `d1`, `angle` is outside its range, `fd` is below 0, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.contraction_conical(0.1, 0.05, 30, 0.02)
+=FLUIDFITTINGS.CONTRACTION_CONICAL(0.1, 0.05, 30, 0.02)
 ```
 ```text
 0.0503002770155
@@ -514,29 +359,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.contraction_conical(0.1, 0.05, 30, 0.0
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.CONTRACTION_ROUNDED(d1, d2, rc)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d1` | double or single array | any one length unit | large pipe diameter | more than 0 |
-| `d2` | double or single array | same unit | small pipe diameter | more than 0 and not more than `d1` |
-| `rc` | double or single array | same unit | radius of the rounded edge | from 0 to `d2` |
-
-- **Result:** The loss coefficient K (no unit), for the speed in the small pipe. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter is 0 or less, `d2` is larger than `d1`, `rc` is below 0 or above `d2`, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.contraction_rounded(0.1, 0.05, 0.01)
+=FLUIDFITTINGS.CONTRACTION_ROUNDED(0.1, 0.05, 0.01)
 ```
 ```text
 0.0876511145484
@@ -568,28 +391,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.contraction_rounded(0.1, 0.05, 0.01)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.CONTRACTION_SUDDEN(d1, d2)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d1` | double or single array | any one length unit | large pipe diameter | more than 0 |
-| `d2` | double or single array | same unit | small pipe diameter | more than 0 and not more than `d1` |
-
-- **Result:** The loss coefficient K (no unit), for the speed in the small pipe. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter is 0 or less, `d2` is larger than `d1`, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.contraction_sudden(0.1, 0.05)
+=FLUIDFITTINGS.CONTRACTION_SUDDEN(0.1, 0.05)
 ```
 ```text
 0.495580478454
@@ -623,30 +425,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.contraction_sudden(0.1, 0.05)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.DIFFUSER_CONICAL(d1, d2, angle, fd)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d1` | double or single array | any one length unit | small pipe diameter | more than 0 |
-| `d2` | double or single array | same unit | large pipe diameter | more than 0 and not less than `d1` |
-| `angle` | double or single array | degrees | full angle of the cone | more than 0 and up to 180 |
-| `fd` | double or single array | no unit | Darcy friction factor that you give | 0 or more |
-
-- **Result:** The loss coefficient K (no unit), for the speed in the small pipe. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter is 0 or less, `d2` is smaller than `d1`, `angle` is outside its range, `fd` is below 0, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.diffuser_conical(0.05, 0.1, 10, 0.02)
+=FLUIDFITTINGS.DIFFUSER_CONICAL(0.05, 0.1, 10, 0.02)
 ```
 ```text
 0.092599211271
@@ -679,29 +458,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.diffuser_conical(0.05, 0.1, 10, 0.02)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.DIFFUSER_CURVED(d1, d2, l)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d1` | double or single array | any one length unit | small pipe diameter | more than 0 |
-| `d2` | double or single array | same unit | large pipe diameter | more than 0 and not less than `d1` |
-| `l` | double or single array | same unit | length of the widening | 0 or more |
-
-- **Result:** The loss coefficient K (no unit), for the speed in the small pipe. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter is 0 or less, `d2` is smaller than `d1`, `l` is below 0, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.diffuser_curved(0.05, 0.1, 0.2)
+=FLUIDFITTINGS.DIFFUSER_CURVED(0.05, 0.1, 0.2)
 ```
 ```text
 0.229978125
@@ -736,31 +493,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.diffuser_curved(0.05, 0.1, 0.2)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.DIFFUSER_PIPE_REDUCER(d1, d2, l, fd1, fd2)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d1` | double or single array | any one length unit | small pipe diameter | more than 0 |
-| `d2` | double or single array | same unit | large pipe diameter | more than `d1` |
-| `l` | double or single array | same unit | length of the reducer | more than 0 |
-| `fd1` | double or single array | no unit | Darcy friction factor at the small end | 0 or more |
-| `fd2` | double or single array | no unit | Darcy friction factor at the large end | 0 or more |
-
-- **Result:** The loss coefficient K (no unit), for the speed in the small pipe. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter is 0 or less, `d1` is not smaller than `d2`, `l` is 0 or less, a friction factor is below 0, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.diffuser_pipe_reducer(0.05, 0.1, 0.3, 0.02, 0.02)
+=FLUIDFITTINGS.DIFFUSER_PIPE_REDUCER(0.05, 0.1, 0.3, 0.02, 0.02)
 ```
 ```text
 0.0338363909227
@@ -791,27 +524,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.diffuser_pipe_reducer(0.05, 0.1, 0.3, 
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.ENTRANCE_ANGLED(angle)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `angle` | double or single array | degrees | angle of the cut | more than 0 and up to 90 |
-
-- **Result:** The loss coefficient K (no unit). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: `angle` is 0 or less, above 90, or not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.entrance_angled(45)
+=FLUIDFITTINGS.ENTRANCE_ANGLED(45)
 ```
 ```text
 0.882132034356
@@ -844,29 +557,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.entrance_angled(45)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.ENTRANCE_BEVELED(d, l, angle)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | double or single array | any one length unit | pipe diameter | more than 0 |
-| `l` | double or single array | same unit | length of the bevel | 0 or more |
-| `angle` | double or single array | degrees | angle of the bevel | from 0 to 90 |
-
-- **Result:** The loss coefficient K (no unit). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: `d` is 0 or less, `l` is below 0, `angle` is outside 0 to 90, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.entrance_beveled(0.1, 0.02, 45)
+=FLUIDFITTINGS.ENTRANCE_BEVELED(0.1, 0.02, 45)
 ```
 ```text
 0.310355641155
@@ -900,30 +591,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.entrance_beveled(0.1, 0.02, 45)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.ENTRANCE_BEVELED_ORIFICE(d, d_o, l, angle)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | double or single array | any one length unit | pipe diameter | more than 0 |
-| `d_o` | double or single array | same unit | hole diameter | more than 0 and not more than `d` |
-| `l` | double or single array | same unit | length of the bevel | 0 or more |
-| `angle` | double or single array | degrees | angle of the bevel | from 0 to 90 |
-
-- **Result:** The loss coefficient K (no unit). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter is 0 or less, `d_o` is larger than `d`, `l` is below 0, `angle` is outside 0 to 90, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.entrance_beveled_orifice(0.1, 0.05, 0.01, 45)
+=FLUIDFITTINGS.ENTRANCE_BEVELED_ORIFICE(0.1, 0.05, 0.01, 45)
 ```
 ```text
 1.67890085796
@@ -955,28 +623,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.entrance_beveled_orifice(0.1, 0.05, 0.
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.ENTRANCE_DISTANCE(d, t)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | double or single array | any one length unit | pipe diameter | more than 0 |
-| `t` | double or single array | same unit | distance that the pipe sticks into the tank | 0 or more |
-
-- **Result:** The loss coefficient K (no unit). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: `d` is 0 or less, `t` is below 0, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.entrance_distance(0.1, 0.02)
+=FLUIDFITTINGS.ENTRANCE_DISTANCE(0.1, 0.02)
 ```
 ```text
 0.57
@@ -1008,28 +655,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.entrance_distance(0.1, 0.02)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.ENTRANCE_ROUNDED(d, rc)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | double or single array | any one length unit | pipe diameter | more than 0 |
-| `rc` | double or single array | same unit | radius of the rounded edge | 0 or more; a radius larger than `d` gives the value 0.03 |
-
-- **Result:** The loss coefficient K (no unit). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: `d` is 0 or less, `rc` is below 0, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.entrance_rounded(0.1, 0.02)
+=FLUIDFITTINGS.ENTRANCE_ROUNDED(0.1, 0.02)
 ```
 ```text
 0.114619668651
@@ -1057,25 +683,7 @@ None. This function takes no argument.
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.ENTRANCE_SHARP()`
-
-- **Inputs:**
-
-None. This function takes no input.
-
-- **Result:** The loss coefficient K (no unit). It is 0.5. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: It does not fail. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.entrance_sharp()
+=FLUIDFITTINGS.ENTRANCE_SHARP()
 ```
 ```text
 0.57
@@ -1103,25 +711,7 @@ None. This function takes no argument.
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.EXIT_NORMAL()`
-
-- **Inputs:**
-
-None. This function takes no input.
-
-- **Result:** The loss coefficient K (no unit). It is 1. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: It does not fail. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.exit_normal()
+=FLUIDFITTINGS.EXIT_NORMAL()
 ```
 ```text
 1
@@ -1153,28 +743,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.exit_normal()
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.EXPANSION_SUDDEN(d1, d2)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d1` | double or single array | any one length unit | small pipe diameter | more than 0 |
-| `d2` | double or single array | same unit | large pipe diameter | more than 0 and not less than `d1` |
-
-- **Result:** The loss coefficient K (no unit), for the speed in the small pipe. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter is 0 or less, `d2` is smaller than `d1`, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.expansion_sudden(0.05, 0.1)
+=FLUIDFITTINGS.EXPANSION_SUDDEN(0.05, 0.1)
 ```
 ```text
 0.5625
@@ -1192,12 +761,12 @@ fprintf('%.12g\n', ricemath.fluidfittings.expansion_sudden(0.05, 0.1)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `meter` | number (one cell or one value) | no unit | Integer meter code: 0 OrificeCorner | 1 OrificeFlange, 2 OrificeDAndHalfD; 3 Isa1932Nozzle, 4 LongRadiusNozzle, 5 VenturiNozzle |
+| `meter` | number (one cell or one value) | no unit | Integer meter code: 0 OrificeCorner, 1 OrificeFlange, 2 OrificeDAndHalfD; 3 Isa1932Nozzle, 4 LongRadiusNozzle, 5 VenturiNozzle | whole number; see the codes in Number types |
 | `d` | number (one cell or one value) | m | Pipe diameter in m | finite and positive |
 | `d_o` | number (one cell or one value) | m | Bore diameter in m | finite and positive, less than d |
 | `qm` | number (one cell or one value) | see meaning | Mass flow in kg/s | finite and positive |
 | `rho` | number (one cell or one value) | kg/m^3 | Upstream density in kg/m^3 | finite and positive |
-| `mu` | number (one cell or one value) | Pa | Dynamic viscosity in Pa s | finite and positive |
+| `mu` | number (one cell or one value) | Pa s | Dynamic viscosity in Pa s | finite and positive |
 | `epsilon` | number (one cell or one value) | no unit | Dimensionless expansibility | finite, greater than 0 and at most 1; 1 for liquids |
 
 - **Result:** One number. The pressure difference in pascals (Pa).
@@ -1211,33 +780,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.expansion_sudden(0.05, 0.1)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.DIFFERENTIAL_PRESSURE(meter, d, d_o, qm, rho, mu, epsilon)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `meter` | double or single, integer code 0 to 5 | no unit | the kind of meter | see the codes in Number types |
-| `d` | double or single array | metres | pipe diameter | more than 0 |
-| `d_o` | double or single array | metres | throat or hole diameter | more than 0 and less than `d` |
-| `qm` | double or single array | kg/s | mass flow | more than 0 |
-| `rho` | double or single array | kg/m^3 | fluid density before the meter | more than 0 |
-| `mu` | double or single array | Pa s | dynamic viscosity | more than 0 |
-| `epsilon` | double or single array | no unit | expansion factor | more than 0 and up to 1 (use 1 for a liquid) |
-
-- **Result:** The pressure difference in pascals (Pa). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: An input is out of range or not finite, `d_o` is not smaller than `d`, or the coefficient function fails. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.differential_pressure(0, 0.1, 0.05, 0.5, 1000, 0.001, 1)
+=FLUIDFITTINGS.DIFFERENTIAL_PRESSURE(0, 0.1, 0.05, 0.5, 1000, 0.001, 1)
 ```
 ```text
 78.0883159661
@@ -1255,12 +798,12 @@ fprintf('%.12g\n', ricemath.fluidfittings.differential_pressure(0, 0.1, 0.05, 0.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `meter` | number (one cell or one value) | no unit | Integer meter code: 0 OrificeCorner | 1 OrificeFlange, 2 OrificeDAndHalfD; 3 Isa1932Nozzle, 4 LongRadiusNozzle, 5 VenturiNozzle |
+| `meter` | number (one cell or one value) | no unit | Integer meter code: 0 OrificeCorner, 1 OrificeFlange, 2 OrificeDAndHalfD; 3 Isa1932Nozzle, 4 LongRadiusNozzle, 5 VenturiNozzle | whole number; see the codes in Number types |
 | `d` | number (one cell or one value) | m | Pipe diameter in m | finite and positive |
 | `d_o` | number (one cell or one value) | m | Bore diameter in m | finite and positive, less than d |
 | `dp` | number (one cell or one value) | Pa | Measured differential pressure in Pa | finite and positive |
 | `rho` | number (one cell or one value) | kg/m^3 | Upstream density in kg/m^3 | finite and positive |
-| `mu` | number (one cell or one value) | Pa | Dynamic viscosity in Pa s | finite and positive |
+| `mu` | number (one cell or one value) | Pa s | Dynamic viscosity in Pa s | finite and positive |
 | `epsilon` | number (one cell or one value) | no unit | Dimensionless expansibility | finite, greater than 0 and at most 1; 1 for liquids |
 
 - **Result:** One number. The mass flow in kilograms per second (kg/s).
@@ -1275,34 +818,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.differential_pressure(0, 0.1, 0.05, 0.
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.MASS_FLOW(meter, d, d_o, dp, rho, mu, epsilon)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `meter` | double or single, integer code 0 to 5 | no unit | the kind of meter | see the codes in Number types |
-| `d` | double or single array | metres | pipe diameter | more than 0 |
-| `d_o` | double or single array | metres | throat or hole diameter | more than 0 and less than `d` |
-| `dp` | double or single array | Pa | measured pressure difference | more than 0 |
-| `rho` | double or single array | kg/m^3 | fluid density before the meter | more than 0 |
-| `mu` | double or single array | Pa s | dynamic viscosity | more than 0 |
-| `epsilon` | double or single array | no unit | expansion factor | more than 0 and up to 1 (use 1 for a liquid) |
-
-- **Result:** The mass flow in kilograms per second (kg/s). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: An input is out of range or not finite, `d_o` is not smaller than `d`, the coefficient function fails, or the repeated solution does not settle in 100 steps. Correct the input that the message names (`fault.field`).
-  - Identifier `ricemath:fluidfittings:no_convergence`. Cause: the repeated solution did not settle in 100 steps. Check the inputs, or use values nearer to normal use.
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.mass_flow(0, 0.1, 0.05, 100, 1000, 0.001, 1)
+=FLUIDFITTINGS.MASS_FLOW(0, 0.1, 0.05, 100, 1000, 0.001, 1)
 ```
 ```text
 0.564363239934
@@ -1335,29 +851,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.mass_flow(0, 0.1, 0.05, 100, 1000, 0.0
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.ISA_1932_NOZZLE_COEFFICIENT(d, d_o, re_d)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | double or single array | any one length unit | pipe diameter | more than 0 |
-| `d_o` | double or single array | same unit | throat diameter | more than 0 and not more than `d` |
-| `re_d` | double or single array | no unit | Reynolds number of the pipe flow | more than 0 |
-
-- **Result:** The discharge coefficient (no unit). The function does not check the range of use of the standard. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.isa_1932_nozzle_coefficient(0.1, 0.05, 100000)
+=FLUIDFITTINGS.ISA_1932_NOZZLE_COEFFICIENT(0.1, 0.05, 100000)
 ```
 ```text
 0.973255060188
@@ -1390,29 +884,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.isa_1932_nozzle_coefficient(0.1, 0.05,
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.LONG_RADIUS_NOZZLE_COEFFICIENT(d, d_o, re_d)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | double or single array | any one length unit | pipe diameter | more than 0 |
-| `d_o` | double or single array | same unit | throat diameter | more than 0 and not more than `d` |
-| `re_d` | double or single array | no unit | Reynolds number of the pipe flow | more than 0 |
-
-- **Result:** The discharge coefficient (no unit). The function does not check the range of use of the standard. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.long_radius_nozzle_coefficient(0.1, 0.05, 100000)
+=FLUIDFITTINGS.LONG_RADIUS_NOZZLE_COEFFICIENT(0.1, 0.05, 100000)
 ```
 ```text
 0.981898476107
@@ -1447,31 +919,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.long_radius_nozzle_coefficient(0.1, 0.
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.NOZZLE_EXPANSIBILITY(d, d_o, p1, p2, kappa)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | double or single array | any one length unit | pipe diameter | more than 0 |
-| `d_o` | double or single array | same unit | throat diameter | more than 0 and less than `d` |
-| `p1` | double or single array | any one pressure unit | pressure before the nozzle | more than 0 |
-| `p2` | double or single array | same unit | pressure after the nozzle | more than 0 and not more than `p1` |
-| `kappa` | double or single array | no unit | isentropic exponent of the gas | more than 1 |
-
-- **Result:** The expansibility factor (no unit). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter or pressure is 0 or less, `d_o` is not smaller than `d`, `p2` is larger than `p1`, `kappa` is 1 or less, or an input is not finite. It also fails when the result is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.nozzle_expansibility(0.1, 0.05, 200000, 190000, 1.4)
+=FLUIDFITTINGS.NOZZLE_EXPANSIBILITY(0.1, 0.05, 200000, 190000, 1.4)
 ```
 ```text
 0.970563399218
@@ -1503,28 +951,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.nozzle_expansibility(0.1, 0.05, 200000
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.VENTURI_NOZZLE_COEFFICIENT(d, d_o)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | double or single array | any one length unit | pipe diameter | more than 0 |
-| `d_o` | double or single array | same unit | throat diameter | more than 0 and less than `d` |
-
-- **Result:** The discharge coefficient (no unit). The function does not check the range of use of the standard. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.venturi_nozzle_coefficient(0.1, 0.05)
+=FLUIDFITTINGS.VENTURI_NOZZLE_COEFFICIENT(0.1, 0.05)
 ```
 ```text
 0.97713794193
@@ -1545,7 +972,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.venturi_nozzle_coefficient(0.1, 0.05)
 | `d` | number (one cell or one value) | m | Pipe diameter in m | finite and positive |
 | `d_o` | number (one cell or one value) | m | Bore diameter in m | finite and positive, less than d |
 | `re_d` | number (one cell or one value) | no unit | Dimensionless pipe Reynolds number | finite and positive |
-| `taps` | number (one cell or one value) | no unit | Integer tap code: 0 Corner | 1 Flange, 2 DAndHalfD |
+| `taps` | number (one cell or one value) | no unit | Integer tap code: 0 Corner, 1 Flange, 2 DAndHalfD | whole number; see the codes in Number types |
 
 - **Result:** One number. The discharge coefficient (no unit).
 
@@ -1558,30 +985,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.venturi_nozzle_coefficient(0.1, 0.05)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.ORIFICE_COEFFICIENT(d, d_o, re_d, taps)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | double or single array | metres | pipe diameter | more than 0 |
-| `d_o` | double or single array | metres | hole diameter | more than 0 and less than `d` |
-| `re_d` | double or single array | no unit | Reynolds number of the pipe flow | more than 0 |
-| `taps` | double or single, integer code 0 to 2 | no unit | where the pressure taps are (`Corner`, `Flange` or `DAndHalfD`) | see the codes in Number types |
-
-- **Result:** The discharge coefficient (no unit). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter is 0 or less, `d_o` is not smaller than `d`, `re_d` is 0 or less, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.orifice_coefficient(0.1, 0.05, 100000, 0)
+=FLUIDFITTINGS.ORIFICE_COEFFICIENT(0.1, 0.05, 100000, 0)
 ```
 ```text
 0.606873163265
@@ -1614,29 +1018,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.orifice_coefficient(0.1, 0.05, 100000,
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.ORIFICE_COEFFICIENT_FROM_LOSS(d, d_o, k)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | double or single array | any one length unit | pipe diameter | more than 0 |
-| `d_o` | double or single array | same unit | hole diameter | more than 0 and less than `d` |
-| `k` | double or single array | no unit | loss coefficient | more than 0 |
-
-- **Result:** The discharge coefficient (no unit). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter or `k` is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.orifice_coefficient_from_loss(0.1, 0.05, 10)
+=FLUIDFITTINGS.ORIFICE_COEFFICIENT_FROM_LOSS(0.1, 0.05, 10)
 ```
 ```text
 0.958572464614
@@ -1671,31 +1053,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.orifice_coefficient_from_loss(0.1, 0.0
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.ORIFICE_EXPANSIBILITY(d, d_o, p1, p2, kappa)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | double or single array | any one length unit | pipe diameter | more than 0 |
-| `d_o` | double or single array | same unit | hole diameter | more than 0 and not more than `d` |
-| `p1` | double or single array | any one pressure unit | pressure before the plate | more than 0 |
-| `p2` | double or single array | same unit | pressure after the plate | more than 0 and not more than `p1` |
-| `kappa` | double or single array | no unit | isentropic exponent of the gas | more than 0 |
-
-- **Result:** The expansibility factor (no unit). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter or pressure is 0 or less, `d_o` is larger than `d`, `p2` is larger than `p1`, `kappa` is 0 or less, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.orifice_expansibility(0.1, 0.05, 200000, 190000, 1.4)
+=FLUIDFITTINGS.ORIFICE_EXPANSIBILITY(0.1, 0.05, 200000, 190000, 1.4)
 ```
 ```text
 0.986666478739
@@ -1728,29 +1086,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.orifice_expansibility(0.1, 0.05, 20000
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.ORIFICE_LOSS_COEFFICIENT(d, d_o, c)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | double or single array | any one length unit | pipe diameter | more than 0 |
-| `d_o` | double or single array | same unit | hole diameter | more than 0 and not more than `d` |
-| `c` | double or single array | no unit | discharge coefficient | more than 0 |
-
-- **Result:** The loss coefficient K (no unit), for the speed in the pipe. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter or `c` is 0 or less, `d_o` is larger than `d`, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.orifice_loss_coefficient(0.1, 0.05, 0.6)
+=FLUIDFITTINGS.ORIFICE_LOSS_COEFFICIENT(0.1, 0.05, 0.6)
 ```
 ```text
 30.6027213718
@@ -1784,30 +1120,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.orifice_loss_coefficient(0.1, 0.05, 0.
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.ORIFICE_PRESSURE_LOSS(d, d_o, c, dp)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | double or single array | metres | pipe diameter | more than 0 |
-| `d_o` | double or single array | metres | hole diameter | more than 0 and not more than `d` |
-| `c` | double or single array | no unit | discharge coefficient | more than 0 |
-| `dp` | double or single array | Pa | measured pressure difference | 0 or more |
-
-- **Result:** The permanent pressure loss in pascals (Pa). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter or `c` is 0 or less, `d_o` is larger than `d`, `dp` is below 0, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.orifice_pressure_loss(0.1, 0.05, 0.6, 5000)
+=FLUIDFITTINGS.ORIFICE_PRESSURE_LOSS(0.1, 0.05, 0.6, 5000)
 ```
 ```text
 3672.32656462
@@ -1839,28 +1152,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.orifice_pressure_loss(0.1, 0.05, 0.6, 
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.ORIFICE_QUARTER_CIRCLE_COEFFICIENT(d, d_o)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | double or single array | metres | pipe diameter | more than 0 |
-| `d_o` | double or single array | metres | hole diameter | more than 0 and less than `d` |
-
-- **Result:** The discharge coefficient (no unit). The function does not check the range of use. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.orifice_quarter_circle_coefficient(0.1, 0.05)
+=FLUIDFITTINGS.ORIFICE_QUARTER_CIRCLE_COEFFICIENT(0.1, 0.05)
 ```
 ```text
 0.801835
@@ -1892,28 +1184,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.orifice_quarter_circle_coefficient(0.1
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.CV_TO_K(cv, d)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `cv` | double or single array | US gallons per minute at 1 psi | US flow coefficient | more than 0 |
-| `d` | double or single array | metres | inside diameter of the pipe | more than 0 |
-
-- **Result:** The loss coefficient K (no unit). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.cv_to_k(10, 0.1)
+=FLUIDFITTINGS.CV_TO_K(10, 0.1)
 ```
 ```text
 2137.00226543
@@ -1944,27 +1215,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.cv_to_k(10, 0.1)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.CV_TO_KV(cv)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `cv` | double or single array | US gallons per minute at 1 psi | US flow coefficient | more than 0 |
-
-- **Result:** The metric flow coefficient Kv, in cubic metres per hour at 1 bar. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.cv_to_kv(10)
+=FLUIDFITTINGS.CV_TO_KV(10)
 ```
 ```text
 8.64977655442
@@ -1996,28 +1247,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.cv_to_kv(10)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.K_TO_CV(k, d)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `k` | double or single array | no unit | loss coefficient | more than 0 |
-| `d` | double or single array | metres | inside diameter of the pipe | more than 0 |
-
-- **Result:** The US flow coefficient Cv. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.k_to_cv(0.5, 0.1)
+=FLUIDFITTINGS.K_TO_CV(0.5, 0.1)
 ```
 ```text
 653.758711671
@@ -2049,28 +1279,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.k_to_cv(0.5, 0.1)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.K_TO_KV(k, d)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `k` | double or single array | no unit | loss coefficient | more than 0 |
-| `d` | double or single array | metres | inside diameter of the pipe | more than 0 |
-
-- **Result:** The metric flow coefficient Kv. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.k_to_kv(0.5, 0.1)
+=FLUIDFITTINGS.K_TO_KV(0.5, 0.1)
 ```
 ```text
 565.486677646
@@ -2101,27 +1310,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.k_to_kv(0.5, 0.1)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.KV_TO_CV(kv)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `kv` | double or single array | cubic metres per hour at 1 bar | metric flow coefficient | more than 0 |
-
-- **Result:** The US flow coefficient Cv. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.kv_to_cv(10)
+=FLUIDFITTINGS.KV_TO_CV(10)
 ```
 ```text
 11.5609922835
@@ -2153,28 +1342,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.kv_to_cv(10)
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.KV_TO_K(kv, d)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `kv` | double or single array | cubic metres per hour at 1 bar | metric flow coefficient | more than 0 |
-| `d` | double or single array | metres | inside diameter of the pipe | more than 0 |
-
-- **Result:** The loss coefficient K (no unit). The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
-
-- **Errors:**
-
-  - Identifier `ricemath:fluidfittings:invalid_input`. Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the message names (`fault.field`).
-  - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
-  - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
-
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.kv_to_k(100, 0.1)
+=FLUIDFITTINGS.KV_TO_K(100, 0.1)
 ```
 ```text
 15.9887591298
