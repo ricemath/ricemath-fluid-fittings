@@ -1,0 +1,463 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: gate stops when c++ is missing
+ok 1 - gate stops when c++ is missing
+  ---
+  duration_ms: 10.034383
+  type: 'test'
+  ...
+# Subtest: gate stops when cargo is missing
+ok 2 - gate stops when cargo is missing
+  ---
+  duration_ms: 8.176537
+  type: 'test'
+  ...
+# Subtest: gate stops when cc is missing
+ok 3 - gate stops when cc is missing
+  ---
+  duration_ms: 7.883224
+  type: 'test'
+  ...
+# Subtest: gate stops when clang-tidy is missing
+ok 4 - gate stops when clang-tidy is missing
+  ---
+  duration_ms: 8.25073
+  type: 'test'
+  ...
+# Subtest: gate stops when cppcheck is missing
+ok 5 - gate stops when cppcheck is missing
+  ---
+  duration_ms: 7.887803
+  type: 'test'
+  ...
+# Subtest: gate stops when g++ is missing
+ok 6 - gate stops when g++ is missing
+  ---
+  duration_ms: 6.271144
+  type: 'test'
+  ...
+# Subtest: gate stops when gcc is missing
+ok 7 - gate stops when gcc is missing
+  ---
+  duration_ms: 5.932181
+  type: 'test'
+  ...
+# Subtest: gate stops when go is missing
+ok 8 - gate stops when go is missing
+  ---
+  duration_ms: 5.206376
+  type: 'test'
+  ...
+# Subtest: gate stops when gofumpt is missing
+ok 9 - gate stops when gofumpt is missing
+  ---
+  duration_ms: 7.189299
+  type: 'test'
+  ...
+# Subtest: gate stops when goimports is missing
+ok 10 - gate stops when goimports is missing
+  ---
+  duration_ms: 5.939951
+  type: 'test'
+  ...
+# Subtest: gate stops when golangci-lint is missing
+ok 11 - gate stops when golangci-lint is missing
+  ---
+  duration_ms: 4.969356
+  type: 'test'
+  ...
+# Subtest: gate stops when mh_lint is missing
+ok 12 - gate stops when mh_lint is missing
+  ---
+  duration_ms: 6.335519
+  type: 'test'
+  ...
+# Subtest: gate stops when mh_metric is missing
+ok 13 - gate stops when mh_metric is missing
+  ---
+  duration_ms: 7.055945
+  type: 'test'
+  ...
+# Subtest: gate stops when mh_style is missing
+ok 14 - gate stops when mh_style is missing
+  ---
+  duration_ms: 5.124387
+  type: 'test'
+  ...
+# Subtest: gate stops when mkoctfile is missing
+ok 15 - gate stops when mkoctfile is missing
+  ---
+  duration_ms: 4.378925
+  type: 'test'
+  ...
+# Subtest: gate stops when node is missing
+ok 16 - gate stops when node is missing
+  ---
+  duration_ms: 4.994037
+  type: 'test'
+  ...
+# Subtest: gate stops when octave is missing
+ok 17 - gate stops when octave is missing
+  ---
+  duration_ms: 6.182684
+  type: 'test'
+  ...
+# Subtest: gate stops when perl is missing
+ok 18 - gate stops when perl is missing
+  ---
+  duration_ms: 6.301479
+  type: 'test'
+  ...
+# Subtest: gate stops when perlcritic is missing
+ok 19 - gate stops when perlcritic is missing
+  ---
+  duration_ms: 5.346786
+  type: 'test'
+  ...
+# Subtest: gate stops when perltidy is missing
+ok 20 - gate stops when perltidy is missing
+  ---
+  duration_ms: 5.965293
+  type: 'test'
+  ...
+# Subtest: gate stops when podchecker is missing
+ok 21 - gate stops when podchecker is missing
+  ---
+  duration_ms: 7.225009
+  type: 'test'
+  ...
+# Subtest: gate stops when prove is missing
+ok 22 - gate stops when prove is missing
+  ---
+  duration_ms: 6.326512
+  type: 'test'
+  ...
+# Subtest: gate stops when python3 is missing
+ok 23 - gate stops when python3 is missing
+  ---
+  duration_ms: 8.890133
+  type: 'test'
+  ...
+# Subtest: gate stops when ruff is missing
+ok 24 - gate stops when ruff is missing
+  ---
+  duration_ms: 6.266542
+  type: 'test'
+  ...
+# Subtest: gate stops when rustup is missing
+ok 25 - gate stops when rustup is missing
+  ---
+  duration_ms: 6.393652
+  type: 'test'
+  ...
+# Subtest: gate stops when staticcheck is missing
+ok 26 - gate stops when staticcheck is missing
+  ---
+  duration_ms: 6.672024
+  type: 'test'
+  ...
+# Subtest: gate stops when tsc is missing
+ok 27 - gate stops when tsc is missing
+  ---
+  duration_ms: 6.716395
+  type: 'test'
+  ...
+# Subtest: gate stops when wine is missing
+ok 28 - gate stops when wine is missing
+  ---
+  duration_ms: 7.165889
+  type: 'test'
+  ...
+# Subtest: gate stops when x86_64-w64-mingw32-gcc is missing
+ok 29 - gate stops when x86_64-w64-mingw32-gcc is missing
+  ---
+  duration_ms: 7.271194
+  type: 'test'
+  ...
+# Subtest: gate stops when Rust target thumbv7em-none-eabihf is missing
+ok 30 - gate stops when Rust target thumbv7em-none-eabihf is missing
+  ---
+  duration_ms: 10.211389
+  type: 'test'
+  ...
+# Subtest: gate stops when Rust target wasm32-unknown-unknown is missing
+ok 31 - gate stops when Rust target wasm32-unknown-unknown is missing
+  ---
+  duration_ms: 11.681096
+  type: 'test'
+  ...
+# Subtest: gate stops when Rust target x86_64-pc-windows-gnu is missing
+ok 32 - gate stops when Rust target x86_64-pc-windows-gnu is missing
+  ---
+  duration_ms: 12.365791
+  type: 'test'
+  ...
+# Subtest: gate stops when rustup fails
+ok 33 - gate stops when rustup fails
+  ---
+  duration_ms: 8.130054
+  type: 'test'
+  ...
+# Subtest: gate stops when Perl module FFI::Platypus is missing
+ok 34 - gate stops when Perl module FFI::Platypus is missing
+  ---
+  duration_ms: 17.48938
+  type: 'test'
+  ...
+# Subtest: gate stops when Perl module Test2::V0 is missing
+ok 35 - gate stops when Perl module Test2::V0 is missing
+  ---
+  duration_ms: 21.558573
+  type: 'test'
+  ...
+# Subtest: gate stops when pytest is missing
+ok 36 - gate stops when pytest is missing
+  ---
+  duration_ms: 24.045139
+  type: 'test'
+  ...
+# Subtest: gate includes local Perl modules before checking prerequisites
+ok 37 - gate includes local Perl modules before checking prerequisites
+  ---
+  duration_ms: 55.665058
+  type: 'test'
+  ...
+# Subtest: an unpinned uses line fails the pin check
+ok 38 - an unpinned uses line fails the pin check
+  ---
+  duration_ms: 6.96388
+  type: 'test'
+  ...
+# Subtest: a pinned uses line passes the pin check
+ok 39 - a pinned uses line passes the pin check
+  ---
+  duration_ms: 7.844716
+  type: 'test'
+  ...
+# Subtest: a folder with no workflow passes the pin check
+ok 40 - a folder with no workflow passes the pin check
+  ---
+  duration_ms: 4.140772
+  type: 'test'
+  ...
+# Subtest: a job on macos-13 fails the runner check
+ok 41 - a job on macos-13 fails the runner check
+  ---
+  duration_ms: 6.440695
+  type: 'test'
+  ...
+# Subtest: a job on macos-14 fails the runner check
+ok 42 - a job on macos-14 fails the runner check
+  ---
+  duration_ms: 9.193539
+  type: 'test'
+  ...
+# Subtest: jobs on macos-15, macos-15-intel and macos-latest pass the runner check
+ok 43 - jobs on macos-15, macos-15-intel and macos-latest pass the runner check
+  ---
+  duration_ms: 23.182666
+  type: 'test'
+  ...
+# Subtest: the real workflows pass the runner check
+ok 44 - the real workflows pass the runner check
+  ---
+  duration_ms: 13.782298
+  type: 'test'
+  ...
+# Subtest: real release files pass with blank owner fields
+ok 45 - real release files pass with blank owner fields
+  ---
+  duration_ms: 45.787079
+  type: 'test'
+  ...
+# Subtest: a filled DOI in CITATION.cff fails the release step
+ok 46 - a filled DOI in CITATION.cff fails the release step
+  ---
+  duration_ms: 42.404596
+  type: 'test'
+  ...
+# Subtest: a filled DOI in .zenodo.json fails the release step
+ok 47 - a filled DOI in .zenodo.json fails the release step
+  ---
+  duration_ms: 47.000596
+  type: 'test'
+  ...
+# Subtest: CI runs the gate on push and pull request with pinned actions
+ok 48 - CI runs the gate on push and pull request with pinned actions
+  ---
+  duration_ms: 19.685326
+  type: 'test'
+  ...
+# Subtest: release step rejects Zenodo title mismatch
+ok 49 - release step rejects Zenodo title mismatch
+  ---
+  duration_ms: 48.813338
+  type: 'test'
+  ...
+# Subtest: release step rejects Zenodo license mismatch
+ok 50 - release step rejects Zenodo license mismatch
+  ---
+  duration_ms: 76.522004
+  type: 'test'
+  ...
+# Subtest: release step rejects Zenodo publication date
+ok 51 - release step rejects Zenodo publication date
+  ---
+  duration_ms: 48.376172
+  type: 'test'
+  ...
+# Subtest: release step rejects Zenodo creator ORCID
+ok 52 - release step rejects Zenodo creator ORCID
+  ---
+  duration_ms: 48.626813
+  type: 'test'
+  ...
+# Subtest: release step rejects Zenodo missing creator ORCID
+ok 53 - release step rejects Zenodo missing creator ORCID
+  ---
+  duration_ms: 47.739261
+  type: 'test'
+  ...
+# Subtest: release step rejects Zenodo second creator ORCID
+ok 54 - release step rejects Zenodo second creator ORCID
+  ---
+  duration_ms: 79.492703
+  type: 'test'
+  ...
+# Subtest: release step rejects Zenodo missing creators
+ok 55 - release step rejects Zenodo missing creators
+  ---
+  duration_ms: 48.556049
+  type: 'test'
+  ...
+# Subtest: release step rejects Zenodo empty creators
+ok 56 - release step rejects Zenodo empty creators
+  ---
+  duration_ms: 58.427747
+  type: 'test'
+  ...
+# Subtest: release step rejects filled CFF orcid and accepts an empty string
+ok 57 - release step rejects filled CFF orcid and accepts an empty string
+  ---
+  duration_ms: 124.000004
+  type: 'test'
+  ...
+# Subtest: release step rejects filled CFF doi and accepts an empty string
+ok 58 - release step rejects filled CFF doi and accepts an empty string
+  ---
+  duration_ms: 90.526256
+  type: 'test'
+  ...
+# Subtest: release step rejects filled CFF date-released and accepts an empty string
+ok 59 - release step rejects filled CFF date-released and accepts an empty string
+  ---
+  duration_ms: 126.738923
+  type: 'test'
+  ...
+# Subtest: release step rejects invalid CFF version
+ok 60 - release step rejects invalid CFF version
+  ---
+  duration_ms: 75.674211
+  type: 'test'
+  ...
+# Subtest: release step rejects invalid CFF title
+ok 61 - release step rejects invalid CFF title
+  ---
+  duration_ms: 49.77434
+  type: 'test'
+  ...
+# Subtest: release step rejects invalid CFF license
+ok 62 - release step rejects invalid CFF license
+  ---
+  duration_ms: 73.220748
+  type: 'test'
+  ...
+# Subtest: release step rejects malformed JSON
+ok 63 - release step rejects malformed JSON
+  ---
+  duration_ms: 72.111612
+  type: 'test'
+  ...
+# Subtest: crates.io package step passes with the list of this repository
+ok 64 - crates.io package step passes with the list of this repository
+  ---
+  duration_ms: 196.936659
+  type: 'test'
+  ...
+# Subtest: crates.io package step names an extra path
+ok 65 - crates.io package step names an extra path
+  ---
+  duration_ms: 86.678026
+  type: 'test'
+  ...
+# Subtest: crates.io package step rejects a list without LICENSE-MIT
+ok 66 - crates.io package step rejects a list without LICENSE-MIT
+  ---
+  duration_ms: 72.047822
+  type: 'test'
+  ...
+# Subtest: crates.io package step fails when cargo fails
+ok 67 - crates.io package step fails when cargo fails
+  ---
+  duration_ms: 85.237288
+  type: 'test'
+  ...
+# Subtest: release workflow publishes from a v tag with trusted publishing only
+ok 68 - release workflow publishes from a v tag with trusted publishing only
+  ---
+  duration_ms: 1.798189
+  type: 'test'
+  ...
+1..68
+# tests 68
+# suites 0
+# pass 68
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2359.324761
+
+== workflow actions are pinned by full commit hash
+
+== action pins: no retired PyPI publish pin, every uses: sha is 40 hex
+
+== workflows: no retired macOS runner
+
+== wheels.yml: PyPI publish job (py-v* tag, trusted publishing, version check)
+
+== npm.yml: publish only on an npm-v tag from environment npm; a manual run is a dry run (self-test, then the file)
+check_npm_workflow self-test: 7 cases passed
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 60 files, archive 177528 bytes
+
+== version: python/pyproject.toml equals the root Cargo.toml
+check_versions self-test: 4 cases ok
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== user pages: plain words, footer and banned text (standard-library check)
+check_pages: self-test ok
+check_pages: ok (38 functions)
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 14 specs, 38 functions, 38 implemented, all consistent
+
+== public function rustdoc sections (standard-library check)
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+   Compiling libm v0.2.16
+    Checking ricemath-fluid-fittings v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work)
+    Checking ricemath-fluid-fittings-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work/capi)
+    Checking ricemath-fluid-fittings-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.85s
+
+== lint standard v1
+check_lints: tools/lint/ruff-baseline.toml: Python (file, code) pairs differ from ruff
