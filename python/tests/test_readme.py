@@ -11,7 +11,7 @@ from pathlib import Path
 PYTHON = Path(__file__).resolve().parents[1]
 README = PYTHON / "README.md"
 PAIR = re.compile(
-    r"^[ ]*```python\n(.*?)^[ ]*```\n\nOutput:\n\n[ ]*```text\n(.*?)^[ ]*```",
+    r"^[ ]*```python\n(.*?)^[ ]*```\n\n[ ]*Output:\n\n[ ]*```text\n(.*?)^[ ]*```",
     re.MULTILINE | re.DOTALL,
 )
 LABELS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
