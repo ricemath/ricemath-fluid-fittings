@@ -153,7 +153,7 @@ A function name below links to its section. Arguments are positional. Every func
 - **Result:** A number. The metric flow coefficient Kv, in cubic metres per hour at 1 bar. It is one Perl number.
 - **Errors:**
 
-- `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the `field` method gives.
+- `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
 
 - **Example:**
@@ -182,7 +182,7 @@ cv_to_kv(10) = 8.64977655442
 - **Result:** A number. The US flow coefficient Cv. It is one Perl number.
 - **Errors:**
 
-- `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the `field` method gives.
+- `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
 
 - **Example:**
@@ -212,7 +212,7 @@ kv_to_cv(10) = 11.5609922835
 - **Result:** A number. The metric flow coefficient Kv. It is one Perl number.
 - **Errors:**
 
-- `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the `field` method gives.
+- `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
 
 - **Example:**
@@ -242,7 +242,7 @@ k_to_kv(2, 0.1) = 282.743338823
 - **Result:** A number. The loss coefficient K (no unit). It is one Perl number.
 - **Errors:**
 
-- `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the `field` method gives.
+- `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
 
 - **Example:**
@@ -272,7 +272,7 @@ kv_to_k(50, 0.1) = 63.9550365191
 - **Result:** A number. The US flow coefficient Cv. It is one Perl number.
 - **Errors:**
 
-- `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the `field` method gives.
+- `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
 
 - **Example:**
@@ -302,7 +302,7 @@ k_to_cv(2, 0.1) = 326.879355836
 - **Result:** A number. The loss coefficient K (no unit). It is one Perl number.
 - **Errors:**
 
-- `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the `field` method gives.
+- `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
 
 - **Example:**

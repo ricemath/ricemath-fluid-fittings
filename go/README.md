@@ -167,7 +167,7 @@ A function name below links to its section. All functions are in the package `fl
 - **Result:** `T` and an `error`. The metric flow coefficient Kv, in cubic metres per hour at 1 bar.
 - **Errors:**
 
-- `ErrInvalidInput` (`*InvalidInputError`): An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the `Name` field gives.
+- `ErrInvalidInput` (`*InvalidInputError`): An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `Name` field gives.
 - `ErrNoValue` (`*NoValueError`): the result is not finite in the chosen type. Use inputs in a smaller range.
 
 - **Example:**
@@ -200,7 +200,7 @@ CvToKv(10.0) = 8.649776554
 - **Result:** `T` and an `error`. The US flow coefficient Cv.
 - **Errors:**
 
-- `ErrInvalidInput` (`*InvalidInputError`): An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the `Name` field gives.
+- `ErrInvalidInput` (`*InvalidInputError`): An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `Name` field gives.
 - `ErrNoValue` (`*NoValueError`): the result is not finite in the chosen type. Use inputs in a smaller range.
 
 - **Example:**
@@ -234,7 +234,7 @@ KvToCv(10.0) = 11.56099228
 - **Result:** `T` and an `error`. The metric flow coefficient Kv.
 - **Errors:**
 
-- `ErrInvalidInput` (`*InvalidInputError`): An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the `Name` field gives.
+- `ErrInvalidInput` (`*InvalidInputError`): An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `Name` field gives.
 - `ErrNoValue` (`*NoValueError`): the result is not finite in the chosen type. Use inputs in a smaller range.
 
 - **Example:**
@@ -268,7 +268,7 @@ KToKv(2.0, 0.1) = 282.7433388
 - **Result:** `T` and an `error`. The loss coefficient K (no unit).
 - **Errors:**
 
-- `ErrInvalidInput` (`*InvalidInputError`): An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the `Name` field gives.
+- `ErrInvalidInput` (`*InvalidInputError`): An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `Name` field gives.
 - `ErrNoValue` (`*NoValueError`): the result is not finite in the chosen type. Use inputs in a smaller range.
 
 - **Example:**
@@ -302,7 +302,7 @@ KvToK(50.0, 0.1) = 63.95503652
 - **Result:** `T` and an `error`. The US flow coefficient Cv.
 - **Errors:**
 
-- `ErrInvalidInput` (`*InvalidInputError`): An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the `Name` field gives.
+- `ErrInvalidInput` (`*InvalidInputError`): An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `Name` field gives.
 - `ErrNoValue` (`*NoValueError`): the result is not finite in the chosen type. Use inputs in a smaller range.
 
 - **Example:**
@@ -336,7 +336,7 @@ KToCv(2.0, 0.1) = 326.8793558
 - **Result:** `T` and an `error`. The loss coefficient K (no unit).
 - **Errors:**
 
-- `ErrInvalidInput` (`*InvalidInputError`): An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the input that the `Name` field gives.
+- `ErrInvalidInput` (`*InvalidInputError`): An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `Name` field gives.
 - `ErrNoValue` (`*NoValueError`): the result is not finite in the chosen type. Use inputs in a smaller range.
 
 - **Example:**

@@ -116,3 +116,30 @@ func TestPagesHaveASectionForEachFunction(t *testing.T) {
 		}
 	}
 }
+
+// goDocsExports returns the exported generic calculation functions of the package.
+func goDocsExports(t *testing.T) map[string]bool {
+	t.Helper()
+	files, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pattern := regexp.MustCompile(`(?m)^func ([A-Z][A-Za-z0-9]*)\[T Float\]`)
+	out := map[string]bool{}
+	for _, file := range files {
+		if strings.HasSuffix(file, "_test.go") {
+			continue
+		}
+		data, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range pattern.FindAllStringSubmatch(string(data), -1) {
+			out[m[1]] = true
+		}
+	}
+	if len(out) != 38 {
+		t.Fatalf("got %d exported functions, want 38", len(out))
+	}
+	return out
+}

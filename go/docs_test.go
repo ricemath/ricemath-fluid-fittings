@@ -91,8 +91,8 @@ func TestReadmeSectionsInOrder(t *testing.T) {
 	text := readLocal(t, "README.md")
 	pos := 0
 	for _, heading := range []string{
-		"# fluidfittings\n", "## Install\n", "## Example\n", "## Functions\n", "## Errors\n",
-		"## Accuracy\n", "## Versions\n", "## Documentation\n", "## Licence\n",
+		"# fluidfittings, for Go\n", "## Install\n", "## Quick start\n", "## Functions\n", "## Errors\n",
+		"## Number types\n", "## Accuracy\n", "## Release notes\n", "## Help\n", "## Technical notes\n",
 	} {
 		i := strings.Index(text[pos:], heading)
 		if i < 0 {
