@@ -350,3 +350,109 @@ fn iso_5167_orifice_and_nozzle_flow_block_1() -> Result<(), ricemath_fluid_fitti
     ));
     Ok::<(), Error>(())
 }
+
+// Given a README example call, when parsed, then it runs the function with the printed arguments.
+fn run_readme_call(call: &str) -> String {
+    use ricemath_fluid_fittings::*;
+    let (head, rest) = call.split_once('(').expect("call has arguments");
+    let name = head.split("::").next().expect("function name");
+    let inner = rest.strip_suffix(')').expect("closed call");
+    let args: Vec<&str> = inner
+        .split(',')
+        .map(str::trim)
+        .filter(|a| !a.is_empty())
+        .collect();
+    let f = |i: usize| -> f64 {
+        args[i]
+            .trim_end_matches("_f64")
+            .parse()
+            .expect("number argument")
+    };
+    let t = |i: usize| match args[i] {
+        "Taps::Corner" => Taps::Corner,
+        "Taps::Flange" => Taps::Flange,
+        "Taps::DAndHalfD" => Taps::DAndHalfD,
+        other => panic!("unknown taps {other}"),
+    };
+    let m = |i: usize| match args[i] {
+        "Meter::Orifice(Taps::Corner)" => Meter::Orifice(Taps::Corner),
+        "Meter::Isa1932Nozzle" => Meter::Isa1932Nozzle,
+        "Meter::LongRadiusNozzle" => Meter::LongRadiusNozzle,
+        "Meter::VenturiNozzle" => Meter::VenturiNozzle,
+        other => panic!("unknown meter {other}"),
+    };
+    match name {
+        "cv_to_kv" => format!("{:?}", cv_to_kv(f(0))),
+        "kv_to_cv" => format!("{:?}", kv_to_cv(f(0))),
+        "k_to_kv" => format!("{:?}", k_to_kv(f(0), f(1))),
+        "kv_to_k" => format!("{:?}", kv_to_k(f(0), f(1))),
+        "k_to_cv" => format!("{:?}", k_to_cv(f(0), f(1))),
+        "cv_to_k" => format!("{:?}", cv_to_k(f(0), f(1))),
+        "change_k_basis" => format!("{:?}", change_k_basis(f(0), f(1), f(2))),
+        "pressure_drop" => format!("{:?}", pressure_drop(f(0), f(1), f(2))),
+        "k_from_pressure_drop" => format!("{:?}", k_from_pressure_drop(f(0), f(1), f(2))),
+        "expansion_sudden" => format!("{:?}", expansion_sudden(f(0), f(1))),
+        "contraction_sudden" => format!("{:?}", contraction_sudden(f(0), f(1))),
+        "contraction_rounded" => format!("{:?}", contraction_rounded(f(0), f(1), f(2))),
+        "contraction_conical" => format!("{:?}", contraction_conical(f(0), f(1), f(2), f(3))),
+        "contraction_beveled" => format!("{:?}", contraction_beveled(f(0), f(1), f(2), f(3))),
+        "diffuser_conical" => format!("{:?}", diffuser_conical(f(0), f(1), f(2), f(3))),
+        "diffuser_curved" => format!("{:?}", diffuser_curved(f(0), f(1), f(2))),
+        "diffuser_pipe_reducer" => format!("{:?}", diffuser_pipe_reducer(f(0), f(1), f(2), f(3), f(4))),
+        "entrance_sharp" => format!("{:?}", entrance_sharp::<f64>()),
+        "entrance_rounded" => format!("{:?}", entrance_rounded(f(0), f(1))),
+        "entrance_angled" => format!("{:?}", entrance_angled(f(0))),
+        "entrance_beveled" => format!("{:?}", entrance_beveled(f(0), f(1), f(2))),
+        "entrance_beveled_orifice" => format!("{:?}", entrance_beveled_orifice(f(0), f(1), f(2), f(3))),
+        "entrance_distance" => format!("{:?}", entrance_distance(f(0), f(1))),
+        "exit_normal" => format!("{:?}", exit_normal::<f64>()),
+        "bend_rounded" => format!("{:?}", bend_rounded(f(0), f(1), f(2), f(3))),
+        "bend_miter" => format!("{:?}", bend_miter(f(0))),
+        "orifice_coefficient" => format!("{:?}", orifice_coefficient(f(0), f(1), f(2), t(3))),
+        "orifice_expansibility" => format!("{:?}", orifice_expansibility(f(0), f(1), f(2), f(3), f(4))),
+        "orifice_pressure_loss" => format!("{:?}", orifice_pressure_loss(f(0), f(1), f(2), f(3))),
+        "orifice_loss_coefficient" => format!("{:?}", orifice_loss_coefficient(f(0), f(1), f(2))),
+        "orifice_quarter_circle_coefficient" => format!("{:?}", orifice_quarter_circle_coefficient(f(0), f(1))),
+        "orifice_coefficient_from_loss" => format!("{:?}", orifice_coefficient_from_loss(f(0), f(1), f(2))),
+        "isa_1932_nozzle_coefficient" => format!("{:?}", isa_1932_nozzle_coefficient(f(0), f(1), f(2))),
+        "long_radius_nozzle_coefficient" => format!("{:?}", long_radius_nozzle_coefficient(f(0), f(1), f(2))),
+        "venturi_nozzle_coefficient" => format!("{:?}", venturi_nozzle_coefficient(f(0), f(1))),
+        "nozzle_expansibility" => format!("{:?}", nozzle_expansibility(f(0), f(1), f(2), f(3), f(4))),
+        "mass_flow" => format!("{:?}", mass_flow(m(0), f(1), f(2), f(3), f(4), f(5), f(6))),
+        "differential_pressure" => format!("{:?}", differential_pressure(m(0), f(1), f(2), f(3), f(4), f(5), f(6))),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn readme_example_calls() -> Vec<(String, String, String)> {
+    let readme = include_str!("../README.md");
+    let lines: Vec<&str> = readme.lines().collect();
+    let mut section = String::new();
+    let mut found = Vec::new();
+    for (i, line) in lines.iter().enumerate() {
+        if let Some(name) = line.strip_prefix("### `") {
+            section = name.trim_end_matches('`').to_string();
+        }
+        let trimmed = line.trim();
+        if let Some(call) = trimmed
+            .strip_prefix("println!(\"{:?}\", ")
+            .and_then(|c| c.strip_suffix(");"))
+        {
+            assert_eq!(lines[i + 1].trim(), "```");
+            assert_eq!(lines[i + 3].trim(), "```text");
+            found.push((section.clone(), call.to_string(), lines[i + 4].trim().to_string()));
+        }
+    }
+    found
+}
+
+// Given each function section of the README, when its example call runs, then it prints the block after it.
+#[test]
+fn readme_function_examples_print_the_shown_result() {
+    let found = readme_example_calls();
+    assert_eq!(found.len(), 38);
+    for (section, call, shown) in found {
+        assert!(call.starts_with(&section), "{section}: {call}");
+        assert_eq!(run_readme_call(&call), shown, "{call}");
+    }
+}
