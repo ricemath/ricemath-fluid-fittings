@@ -114,6 +114,7 @@ Index:
 ### `change_k_basis`
 
 - **In plain words:** Moves a loss coefficient K from one pipe size to another. You need it when K is given for one pipe and you work with the other pipe.
+
 - **Call:** `def change_k_basis(k1: float, d1: float, d2: float) -> float`. The single-precision form is `change_k_basis_f32`, with the same arguments.
 - **Inputs:**
 
@@ -147,6 +148,7 @@ Index:
 ### `k_from_pressure_drop`
 
 - **In plain words:** Tells you the loss coefficient K of a fitting from a pressure drop that you measured. Use it to turn a test result into a K value.
+
 - **Call:** `def k_from_pressure_drop(dp: float, rho: float, v: float) -> float`. The single-precision form is `k_from_pressure_drop_f32`, with the same arguments.
 - **Inputs:**
 
@@ -180,6 +182,7 @@ Index:
 ### `pressure_drop`
 
 - **In plain words:** Tells you how much pressure a fitting takes from the flow. Use it when you know K, the fluid density and the speed.
+
 - **Call:** `def pressure_drop(k: float, rho: float, v: float) -> float`. The single-precision form is `pressure_drop_f32`, with the same arguments.
 - **Inputs:**
 
@@ -213,6 +216,7 @@ Index:
 ### `bend_miter`
 
 - **In plain words:** Tells you the loss in a miter bend, which is a sharp corner made of two cut pipes joined together.
+
 - **Call:** `def bend_miter(angle: float) -> float`. The single-precision form is `bend_miter_f32`, with the same arguments.
 - **Inputs:**
 
@@ -244,6 +248,7 @@ Index:
 ### `bend_rounded`
 
 - **In plain words:** Tells you the loss in a smooth bend. You need it to add an elbow or a curved pipe to a loss sum.
+
 - **Call:** `def bend_rounded(d: float, rc: float, angle: float, fd: float) -> float`. The single-precision form is `bend_rounded_f32`, with the same arguments.
 - **Inputs:**
 
@@ -278,6 +283,7 @@ Index:
 ### `contraction_beveled`
 
 - **In plain words:** Tells you the loss when a pipe narrows through a short bevel (a sloped cut). You need it when the step has a sloped edge.
+
 - **Call:** `def contraction_beveled(d1: float, d2: float, l: float, angle: float) -> float`. The single-precision form is `contraction_beveled_f32`, with the same arguments.
 - **Inputs:**
 
@@ -312,6 +318,7 @@ Index:
 ### `contraction_conical`
 
 - **In plain words:** Tells you the loss in a tapered reducer, where a pipe narrows along a cone. You need it for a standard reducer fitting.
+
 - **Call:** `def contraction_conical(d1: float, d2: float, angle: float, fd: float) -> float`. The single-precision form is `contraction_conical_f32`, with the same arguments.
 - **Inputs:**
 
@@ -346,6 +353,7 @@ Index:
 ### `contraction_rounded`
 
 - **In plain words:** Tells you the loss when a pipe gets narrower and the edge is rounded. A rounded edge gives a lower loss than a sharp edge.
+
 - **Call:** `def contraction_rounded(d1: float, d2: float, rc: float) -> float`. The single-precision form is `contraction_rounded_f32`, with the same arguments.
 - **Inputs:**
 
@@ -379,6 +387,7 @@ Index:
 ### `contraction_sudden`
 
 - **In plain words:** Tells you the loss when a pipe gets narrower in one step. You need it when a large pipe or a tank feeds a small pipe.
+
 - **Call:** `def contraction_sudden(d1: float, d2: float) -> float`. The single-precision form is `contraction_sudden_f32`, with the same arguments.
 - **Inputs:**
 
@@ -411,6 +420,7 @@ Index:
 ### `diffuser_conical`
 
 - **In plain words:** Tells you the loss in a cone that makes a pipe wider along its length. You need it to size a gradual widening.
+
 - **Call:** `def diffuser_conical(d1: float, d2: float, angle: float, fd: float) -> float`. The single-precision form is `diffuser_conical_f32`, with the same arguments.
 - **Inputs:**
 
@@ -445,6 +455,7 @@ Index:
 ### `diffuser_curved`
 
 - **In plain words:** Tells you the loss in a widening pipe with curved walls. You need it when the change is smooth and not a straight cone.
+
 - **Call:** `def diffuser_curved(d1: float, d2: float, l: float) -> float`. The single-precision form is `diffuser_curved_f32`, with the same arguments.
 - **Inputs:**
 
@@ -478,6 +489,7 @@ Index:
 ### `diffuser_pipe_reducer`
 
 - **In plain words:** Tells you the loss in a pipe reducer that is used backwards, so that the flow goes from the small end to the large end.
+
 - **Call:** `def diffuser_pipe_reducer(d1: float, d2: float, l: float, fd1: float, fd2: float) -> float`. The single-precision form is `diffuser_pipe_reducer_f32`, with the same arguments.
 - **Inputs:**
 
@@ -513,6 +525,7 @@ Index:
 ### `entrance_angled`
 
 - **In plain words:** Tells you the loss when a fluid enters a pipe through a cut that is not square to the pipe. You need it for an entrance that is cut at a slant.
+
 - **Call:** `def entrance_angled(angle: float) -> float`. The single-precision form is `entrance_angled_f32`, with the same arguments.
 - **Inputs:**
 
@@ -544,6 +557,7 @@ Index:
 ### `entrance_beveled`
 
 - **In plain words:** Tells you the loss when a fluid enters a pipe through a bevelled edge (a sloped cut on the wall).
+
 - **Call:** `def entrance_beveled(d: float, l: float, angle: float) -> float`. The single-precision form is `entrance_beveled_f32`, with the same arguments.
 - **Inputs:**
 
@@ -577,6 +591,7 @@ Index:
 ### `entrance_beveled_orifice`
 
 - **In plain words:** Tells you the loss when a fluid enters through a bevelled hole in a plate, such as an orifice plate with a cut edge.
+
 - **Call:** `def entrance_beveled_orifice(d: float, d_o: float, l: float, angle: float) -> float`. The single-precision form is `entrance_beveled_orifice_f32`, with the same arguments.
 - **Inputs:**
 
@@ -611,6 +626,7 @@ Index:
 ### `entrance_distance`
 
 - **In plain words:** Tells you the loss when a pipe sticks into a tank, so that its end is inside the wall. You need it for a pipe that is not flush with the tank wall.
+
 - **Call:** `def entrance_distance(d: float, t: float) -> float`. The single-precision form is `entrance_distance_f32`, with the same arguments.
 - **Inputs:**
 
@@ -643,6 +659,7 @@ Index:
 ### `entrance_rounded`
 
 - **In plain words:** Tells you the loss when a fluid enters a pipe through a rounded edge. Rounding the edge lowers the loss.
+
 - **Call:** `def entrance_rounded(d: float, rc: float) -> float`. The single-precision form is `entrance_rounded_f32`, with the same arguments.
 - **Inputs:**
 
@@ -675,6 +692,7 @@ Index:
 ### `entrance_sharp`
 
 - **In plain words:** Tells you the loss when a fluid enters a pipe through a sharp square edge. It takes no input, because the loss has one fixed value.
+
 - **Call:** `def entrance_sharp() -> float`. The single-precision form is `entrance_sharp_f32`, with the same arguments.
 - **Inputs:**
 
@@ -705,6 +723,7 @@ Index:
 ### `exit_normal`
 
 - **In plain words:** Tells you the loss when a fluid leaves a pipe into a large tank. It takes no input, because the loss has one fixed value.
+
 - **Call:** `def exit_normal() -> float`. The single-precision form is `exit_normal_f32`, with the same arguments.
 - **Inputs:**
 
@@ -735,6 +754,7 @@ Index:
 ### `expansion_sudden`
 
 - **In plain words:** Tells you the loss when a pipe gets wider in one step. You need it when a small pipe ends in a large pipe or a tank.
+
 - **Call:** `def expansion_sudden(d1: float, d2: float) -> float`. The single-precision form is `expansion_sudden_f32`, with the same arguments.
 - **Inputs:**
 
@@ -767,6 +787,7 @@ Index:
 ### `differential_pressure`
 
 - **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
+
 - **Call:** `def differential_pressure(meter: float, d: float, d_o: float, qm: float, rho: float, mu: float, epsilon: float) -> float`. The single-precision form is `differential_pressure_f32`, with the same arguments.
 - **Inputs:**
 
@@ -804,6 +825,7 @@ Index:
 ### `mass_flow`
 
 - **In plain words:** Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. Use it to read a flow from a meter gauge.
+
 - **Call:** `def mass_flow(meter: float, d: float, d_o: float, dp: float, rho: float, mu: float, epsilon: float) -> float`. The single-precision form is `mass_flow_f32`, with the same arguments.
 - **Inputs:**
 
@@ -842,6 +864,7 @@ Index:
 ### `isa_1932_nozzle_coefficient`
 
 - **In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
+
 - **Call:** `def isa_1932_nozzle_coefficient(d: float, d_o: float, re_d: float) -> float`. The single-precision form is `isa_1932_nozzle_coefficient_f32`, with the same arguments.
 - **Inputs:**
 
@@ -875,6 +898,7 @@ Index:
 ### `long_radius_nozzle_coefficient`
 
 - **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
+
 - **Call:** `def long_radius_nozzle_coefficient(d: float, d_o: float, re_d: float) -> float`. The single-precision form is `long_radius_nozzle_coefficient_f32`, with the same arguments.
 - **Inputs:**
 
@@ -908,6 +932,7 @@ Index:
 ### `nozzle_expansibility`
 
 - **In plain words:** Tells you the expansion factor of a gas that flows through a nozzle. The gas gets thinner as its pressure falls. This factor corrects for that.
+
 - **Call:** `def nozzle_expansibility(d: float, d_o: float, p1: float, p2: float, kappa: float) -> float`. The single-precision form is `nozzle_expansibility_f32`, with the same arguments.
 - **Inputs:**
 
@@ -943,6 +968,7 @@ Index:
 ### `venturi_nozzle_coefficient`
 
 - **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
+
 - **Call:** `def venturi_nozzle_coefficient(d: float, d_o: float) -> float`. The single-precision form is `venturi_nozzle_coefficient_f32`, with the same arguments.
 - **Inputs:**
 
@@ -975,6 +1001,7 @@ Index:
 ### `orifice_coefficient`
 
 - **In plain words:** Tells you the discharge coefficient of an orifice plate. It tells you how much of the ideal flow really passes. You need it to turn a pressure difference into a flow.
+
 - **Call:** `def orifice_coefficient(d: float, d_o: float, re_d: float, taps: float) -> float`. The single-precision form is `orifice_coefficient_f32`, with the same arguments.
 - **Inputs:**
 
@@ -1009,6 +1036,7 @@ Index:
 ### `orifice_coefficient_from_loss`
 
 - **In plain words:** Tells you the discharge coefficient of an orifice when you know its loss coefficient K. It is the reverse of `orifice_loss_coefficient`.
+
 - **Call:** `def orifice_coefficient_from_loss(d: float, d_o: float, k: float) -> float`. The single-precision form is `orifice_coefficient_from_loss_f32`, with the same arguments.
 - **Inputs:**
 
@@ -1042,6 +1070,7 @@ Index:
 ### `orifice_expansibility`
 
 - **In plain words:** Tells you the expansion factor of a gas that flows through an orifice plate. The gas gets thinner as its pressure falls. This factor corrects for that.
+
 - **Call:** `def orifice_expansibility(d: float, d_o: float, p1: float, p2: float, kappa: float) -> float`. The single-precision form is `orifice_expansibility_f32`, with the same arguments.
 - **Inputs:**
 
@@ -1077,6 +1106,7 @@ Index:
 ### `orifice_loss_coefficient`
 
 - **In plain words:** Tells you the loss coefficient K of an orifice plate. You need it to add the plate to a pipe loss sum.
+
 - **Call:** `def orifice_loss_coefficient(d: float, d_o: float, c: float) -> float`. The single-precision form is `orifice_loss_coefficient_f32`, with the same arguments.
 - **Inputs:**
 
@@ -1110,6 +1140,7 @@ Index:
 ### `orifice_pressure_loss`
 
 - **In plain words:** Tells you how much pressure the orifice plate takes from the flow for good. This differs from the pressure difference that you measure across it.
+
 - **Call:** `def orifice_pressure_loss(d: float, d_o: float, c: float, dp: float) -> float`. The single-precision form is `orifice_pressure_loss_f32`, with the same arguments.
 - **Inputs:**
 
@@ -1144,6 +1175,7 @@ Index:
 ### `orifice_quarter_circle_coefficient`
 
 - **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
+
 - **Call:** `def orifice_quarter_circle_coefficient(d: float, d_o: float) -> float`. The single-precision form is `orifice_quarter_circle_coefficient_f32`, with the same arguments.
 - **Inputs:**
 
@@ -1176,6 +1208,7 @@ Index:
 ### `cv_to_k`
 
 - **In plain words:** Tells you the loss coefficient K of a valve when you know its US rating (Cv) and the pipe size. Use it to add the valve to a pipe loss sum.
+
 - **Call:** `def cv_to_k(cv: float, d: float) -> float`. The single-precision form is `cv_to_k_f32`, with the same arguments.
 - **Inputs:**
 
@@ -1208,6 +1241,7 @@ Index:
 ### `cv_to_kv`
 
 - **In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
+
 - **Call:** `def cv_to_kv(cv: float) -> float`. The single-precision form is `cv_to_kv_f32`, with the same arguments.
 - **Inputs:**
 
@@ -1239,6 +1273,7 @@ Index:
 ### `k_to_cv`
 
 - **In plain words:** Tells you the US valve rating (Cv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a US valve data sheet.
+
 - **Call:** `def k_to_cv(k: float, d: float) -> float`. The single-precision form is `k_to_cv_f32`, with the same arguments.
 - **Inputs:**
 
@@ -1271,6 +1306,7 @@ Index:
 ### `k_to_kv`
 
 - **In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
+
 - **Call:** `def k_to_kv(k: float, d: float) -> float`. The single-precision form is `k_to_kv_f32`, with the same arguments.
 - **Inputs:**
 
@@ -1303,6 +1339,7 @@ Index:
 ### `kv_to_cv`
 
 - **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
+
 - **Call:** `def kv_to_cv(kv: float) -> float`. The single-precision form is `kv_to_cv_f32`, with the same arguments.
 - **Inputs:**
 
@@ -1334,6 +1371,7 @@ Index:
 ### `kv_to_k`
 
 - **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
+
 - **Call:** `def kv_to_k(kv: float, d: float) -> float`. The single-precision form is `kv_to_k_f32`, with the same arguments.
 - **Inputs:**
 
