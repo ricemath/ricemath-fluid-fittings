@@ -1781,3 +1781,21 @@ all doctests ran in 0.60s; merged doctests compilation took 0.59s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/fluid-fittings	3.161s
+ok  	ricemath.com/fluid-fittings/cgo	1.553s
+?   	ricemath.com/fluid-fittings/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/fluid-fittings	0.006s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/fluid-fittings/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkChangeKBasisGo-88     	       1	      8591 ns/op
+BenchmarkChangeKBasisCgo-88    	       1	     15097 ns/op
+BenchmarkMassFlowGo-88         	       1	     16854 ns/op
+BenchmarkMassFlowCgo-88        	       1	     33351 ns/op
+PASS
+ok  	ricemath.com/fluid-fittings/cgo	0.029s
+?   	ricemath.com/fluid-fittings/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
