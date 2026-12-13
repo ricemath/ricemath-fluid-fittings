@@ -7,7 +7,7 @@ Changes after the last release:
 - Go package files in `go/` (build from a checkout; `go get` does not work yet).
 - Plain-language pages for the library and for every function in `docs/pages/`.
 
-## 0.1.1 (2026-12-08 on crates.io; 2026-12-09 on PyPI; 2026-12-12 on npm)
+## 0.1.1 (2026-12-08)
 
 - Rust: crate `ricemath-fluid-fittings` 0.1.1 on crates.io (2026-12-08).
 - Python: package `pyrmathfluidfittings` 0.1.1 on PyPI (2026-12-09). It calls the C library and works with f64 and f32.
