@@ -12,16 +12,18 @@ fn first_line_is_crate_name() {
     assert_eq!(README.lines().next(), Some("# ricemath-fluid-fittings"));
 }
 
-// Given the README, when read, then the line after the title starts a plain description.
+// Given the README, when read, then the Languages line follows the title and then comes a plain description.
 #[test]
 fn description_follows_title() {
     let mut lines = README
         .lines()
         .skip(1)
         .filter(|line| !line.trim().is_empty());
+    let languages = lines.next().unwrap_or("");
+    assert!(languages.starts_with("**Languages:**"), "line: {languages}");
     let first = lines.next().unwrap_or("");
     assert!(
-        first.starts_with("This crate calculates"),
+        first.starts_with("This library is a set"),
         "first paragraph: {first}"
     );
 }
