@@ -14,6 +14,17 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_fluid_fittings::Error> {
     Ok::<(), Error>(())
 }
 
+#[test]
+fn readme_quick_start_block_2() -> Result<(), ricemath_fluid_fittings::Error> {
+    use ricemath_fluid_fittings::{Error, expansion_sudden};
+    let result = expansion_sudden(0.10_f64, 0.05);
+    assert!(matches!(
+        result,
+        Err(Error::InvalidInput { name: "d1", .. })
+    ));
+    Ok::<(), Error>(())
+}
+
 // Given the README, when read in order, then installation and the example precede the task links and the index.
 #[test]
 fn readme_sections_and_root_function_index() {
@@ -26,14 +37,14 @@ fn readme_sections_and_root_function_index() {
         headings,
         [
             "## Install",
-            "## Example",
-            "## What you can calculate",
-            "## Function index",
-            "## Errors and input rules",
+            "## Quick start",
+            "## Functions",
+            "## Errors",
             "## Number types",
-            "## Accuracy and validation",
-            "## Other languages",
-            "## Citations and licence",
+            "## Accuracy",
+            "## Sources",
+            "## Release notes",
+            "## Help",
         ]
     );
     let root = include_str!("../src/lib.rs");
@@ -49,23 +60,41 @@ fn readme_sections_and_root_function_index() {
         };
         for name in names.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
             if !name.is_empty() {
-                assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+                assert!(
+                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    "missing {name}"
+                );
             }
         }
     }
-    assert_eq!(readme.matches("```rust\n").count(), 1);
-    let example = readme
-        .split_once("```rust\n")
-        .and_then(|(_, rest)| rest.split_once("```"))
-        .map(|(body, _)| body.trim());
-    let tested = include_str!("doc_examples.rs")
-        .split_once("-> Result<(), ricemath_fluid_fittings::Error> {\n")
-        .and_then(|(_, rest)| rest.split_once("\n}"))
-        .map(|(body, _)| body.trim());
-    assert_eq!(
-        example, tested,
-        "README example must match its executable test"
-    );
+    let quick_start = readme
+        .split_once("## Quick start\n")
+        .and_then(|(_, rest)| rest.split_once("\n## "))
+        .map_or("", |(body, _)| body);
+    let blocks: Vec<_> = quick_start
+        .split("```rust\n")
+        .skip(1)
+        .filter_map(|rest| rest.split_once("```"))
+        .map(|(body, _)| body.trim())
+        .collect();
+    assert_eq!(blocks.len(), 2);
+    let source = include_str!("doc_examples.rs");
+    for (block, test) in blocks
+        .iter()
+        .zip(["readme_quick_start_block_1", "readme_quick_start_block_2"])
+    {
+        let tested = source
+            .split_once(&format!(
+                "fn {test}() -> Result<(), ricemath_fluid_fittings::Error> {{\n"
+            ))
+            .and_then(|(_, rest)| rest.split_once("\n}"))
+            .map(|(body, _)| body.trim());
+        assert_eq!(
+            Some(*block),
+            tested,
+            "README example must match its executable test"
+        );
+    }
 }
 
 // Given package metadata, when checked for discovery limits, then descriptions and lists fit.
@@ -233,7 +262,7 @@ fn guide_index_covers_readme_tasks() {
     let (_, questions) = index
         .split_once("## Which function do I need?")
         .expect("guide index must map questions to pages");
-    for link in readme.split("](docs/guide/").skip(1) {
+    for link in readme.split("](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/guide/").skip(1) {
         let (target, _) = link.split_once(')').expect("closed task link");
         assert!(root.join("docs/guide").join(target).is_file(), "{target}");
         if target == "index.md" {
@@ -263,6 +292,22 @@ fn readme_and_guide_links_resolve() {
         for link in text.split("](").skip(1) {
             let (target, _) = link.split_once(')').expect("closed Markdown link");
             let path = target.split('#').next().expect("link path");
+            if page.ends_with("README.md") {
+                if path.is_empty() {
+                    continue;
+                }
+                let local = path
+                    .strip_prefix("https://github.com/ricemath/ricemath-fluid-fittings/blob/main/")
+                    .unwrap_or_else(|| {
+                        assert!(path.starts_with("https://"), "relative link: {target}");
+                        ""
+                    });
+                assert!(
+                    local.is_empty() || root.join(local).exists(),
+                    "missing file: {target}"
+                );
+                continue;
+            }
             let resolved = page
                 .parent()
                 .expect("page directory")
