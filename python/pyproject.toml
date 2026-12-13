@@ -5,7 +5,8 @@ build-backend = "maturin"
 [project]
 name = "pyrmathfluidfittings"
 version = "0.1.1"
-description = "Pipe fitting loss coefficients, valve Cv and Kv conversions and ISO 5167 orifice and nozzle flow meters."
+description = "Calculate the pressure loss of pipe fittings and valves, and read orifice and nozzle flow meters."
+keywords = ["pipe", "fitting", "pressure loss", "loss coefficient", "valve", "Cv", "Kv", "orifice", "nozzle", "flow meter", "fluid mechanics", "ISO 5167"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -13,14 +14,22 @@ requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]
 
