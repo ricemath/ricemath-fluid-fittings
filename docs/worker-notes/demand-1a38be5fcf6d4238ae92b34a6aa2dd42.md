@@ -1,0 +1,1 @@
+Plan: read src pub fns, write docs/pages/functions.md, under-construction.md, CHANGELOG, tools/check_pages.py, gate step.
