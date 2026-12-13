@@ -2408,3 +2408,18 @@ Excel steps: 9 seconds
 
 == XLL: clang-tidy and cppcheck
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work/excel-xll/src/xll.c.
+74024 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work/excel-xll/tests/harness.c.
+149704 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work/target/xll/wine'
+XLL replay: 3112 f64 rows, 3064 f32 skipped, 0 unregistered, 0 differences
+FLUIDFITTINGS.CV_TO_KV(10) = 8.64977655442
+FLUIDFITTINGS.EXPANSION_SUDDEN(0.05, 0.1) = 0.5625
+FLUIDFITTINGS.PRESSURE_DROP(2, 1000, 3) = 9000
+FLUIDFITTINGS.PRESSURE_DROP(-1, 1000, 3) = #NUM!
+XLL: 38 registrations, 0 failures
+XLL steps: 43 seconds
+
+GATE GREEN
