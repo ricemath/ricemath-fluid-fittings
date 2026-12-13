@@ -677,3 +677,937 @@ test given_conditional_allow_when_checked_then_report_forbidden_attribute ... ok
 test given_expect_without_reason_when_checked_then_report_missing_reason ... ok
 test given_validation_report_when_checked_then_no_lint_exceptions_remain ... ok
 test given_reason_with_lint_syntax_when_checked_then_only_real_lints_count ... ok
+test given_repository_when_standard_and_mutation_checks_run_then_both_pass ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.60s
+
+     Running tests/mutants_1_diffuser_entrance.rs (target/debug/build/ricemath-fluid-fittings/55a481a45ae4b612/out/mutants_1_diffuser_entrance-55a481a45ae4b612)
+
+running 4 tests
+test entrance_at_gap_limit_retains_polynomial_rounding ... ok
+test reducer_downstream_friction_is_independent_of_length_units ... ok
+test orifice_at_diameter_limit_skips_small_pipe_correction ... ok
+test reducer_upstream_friction_is_independent_of_length_units ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_diffuser.rs (target/debug/build/ricemath-fluid-fittings/1b3cf7d6774f750b/out/mutants_2_diffuser-1b3cf7d6774f750b)
+
+running 2 tests
+test given_half_ratio_f32_when_rescaled_then_boundary_bits_and_fixtures_agree ... ok
+test given_half_ratio_f64_when_rescaled_then_boundary_bits_and_fixtures_agree ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_3_float_diffuser.rs (target/debug/build/ricemath-fluid-fittings/75f7dc73c8a20deb/out/mutants_3_float_diffuser-75f7dc73c8a20deb)
+
+running 4 tests
+test given_negative_boundaries_when_narrowed_then_sign_bit_and_magnitude_survive ... ok
+test given_negative_subnormal_tie_when_narrowed_then_rounds_to_even_with_sign ... ok
+test given_quiet_nan_with_payload_when_narrowed_then_sign_and_payload_bits_survive ... ok
+test given_quiet_nan_with_payload_when_widened_then_sign_and_payload_bits_are_kept ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_float_diffuser.rs (target/debug/build/ricemath-fluid-fittings/a45f6f25a44d2979/out/mutants_4_float_diffuser-a45f6f25a44d2979)
+
+running 2 tests
+test given_half_ratio_f32_when_angle_crosses_branches_then_no_step_at_boundary ... ok
+test given_half_ratio_f64_when_angle_crosses_branches_then_no_step_at_boundary ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_float_diffuser.rs (target/debug/build/ricemath-fluid-fittings/f414f717ed9d5fe6/out/mutants_6_float_diffuser-f414f717ed9d5fe6)
+
+running 3 tests
+test given_f64_at_f32_limits_when_narrowed_then_bits_are_exact ... ok
+test given_f32_nan_when_widened_then_sign_and_payload_keep_their_bits ... ok
+test given_half_ratio_when_diffuser_conical_runs_then_no_step_at_boundary ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nozzle.rs (target/debug/build/ricemath-fluid-fittings/765d77fb51d6fbb1/out/nozzle-765d77fb51d6fbb1)
+
+running 7 tests
+test coefficients_rise_with_reynolds_number ... ok
+test expansibility_falls_as_the_pressure_ratio_falls ... ok
+test expansibility_near_equal_pressures ... ok
+test input_checks ... ok
+test venturi_coefficient_is_unchanged_by_a_scale ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/orifice.rs (target/debug/build/ricemath-fluid-fittings/224f283d78313578/out/orifice-224f283d78313578)
+
+running 13 tests
+test expansibility_is_one_and_falls ... ok
+test loss_coefficient_is_zero_when_beta_is_one ... ok
+test pressure_loss_is_between_zero_and_dp ... ok
+test rejected_inputs_name_the_argument ... ok
+test replay_pressure_loss_f64 ... ok
+test small_pipe_term_vanishes_at_the_switch ... ok
+test replay_loss_coefficient_f32 ... ok
+test replay_pressure_loss_f32 ... ok
+test replay_expansibility_f32 ... ok
+test replay_loss_coefficient_f64 ... ok
+test replay_expansibility_f64 ... ok
+test replay_coefficient_f32 ... ok
+test replay_coefficient_f64 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/orifice_more.rs (target/debug/build/ricemath-fluid-fittings/aee4236a97aea36c/out/orifice_more-aee4236a97aea36c)
+
+running 4 tests
+test nonfinite_inputs_and_order ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test route_p_both_types ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-fluid-fittings/2ec5c75233b2f14d/out/readme_for_users-2ec5c75233b2f14d)
+
+running 7 tests
+test description_follows_title ... ok
+test first_line_is_crate_name ... ok
+test each_language_has_header_status_and_link ... ok
+test install_commands_present ... ok
+test main_headings_in_order ... ok
+test other_languages_after_example ... ok
+test no_repository_work_text ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-fluid-fittings/ba0ff07daed06cb3/out/replay_guard-ba0ff07daed06cb3)
+
+running 8 tests
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_a_wrong_direction - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_plain_borda_carnot_form - should panic ... ok
+test helper_accepts_the_f64_oracle ... ok
+test helper_accepts_the_f32_oracle ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-fluid-fittings/48fa884240b96d01/out/sverif-48fa884240b96d01)
+
+running 59 tests
+test d2_5_d4_3_exact_special_values ... ok
+test d3_10_orifice_kappa_one_is_accepted ... ok
+test d3_13_f32_overflow_is_no_value ... ok
+test d3_15_negative_zero_is_zero ... ok
+test d2_route_x_public_values_and_exact_conversion_difference ... ok
+test d3_18_display_names_argument_or_reason ... ok
+test d3_16_d3_19_iteration_count_has_no_public_observable ... ok
+test d3_19_venturi_equals_independent_first_step ... ok
+test d2_fresh_point_quotas_and_f64_gaps ... ok
+test d3_1_nan_rejected_f32 ... ok
+test d3_1_nan_rejected_f64 ... ok
+test d3_2_infinite_inputs_rejected_f32 ... ok
+test d3_1_first_error_names_both_types ... ok
+test d3_3_d3_4_d3_10_ordering_limits ... ok
+test d3_5_d3_6_angle_and_non_negative_ends ... ok
+test d3_7_contraction_rounded_ratio_range_and_continuity ... ok
+test d3_8_diffuser_branch_at_20_degrees ... ok
+test d3_9_flow_arguments ... ok
+test d4_10_contraction_equal_diameters_give_zero ... ok
+test d4_12_expansibility ... ok
+test d4_13_pressure_loss_and_loss_coefficient ... ok
+test d4_14_meter_round_trip ... ok
+test d3_2_infinite_inputs_rejected_f64 ... ok
+test d4_11_orifice_coefficient_falls_with_reynolds ... ok
+test d4_16_series_expansion_contraction_basis_change ... ok
+test d4_17_orifice_coefficient_from_loss_inverts_loss_coefficient ... ok
+test d4_18_orifice_taps_differ_only_by_tap_term ... ok
+test d4_5_pressure_drop_even_in_v_linear_in_rho_and_k ... ok
+test d4_6_sudden_expansion_and_contraction_in_beta ... ok
+test d4_15_flow_monotone ... ok
+test d4_7_bends ... ok
+test d4_8_entrances ... ok
+test d4_9_contraction_monotone ... ok
+test d4_round_trips ... ok
+test d3_11_d3_12_extreme_inputs_f32 ... ok
+test d5_runtime_binding_matrix ... ok
+test documentation_contract_and_validation_limits_are_explicit ... ok
+test d3_11_d3_12_extreme_inputs_f64 ... ok
+test documentation_precision_and_sources_cover_all_functions ... ok
+test f3_contraction_contract_evidence_agrees ... ok
+test f3_d4_10_beveled_equal_diameters_are_zero ... ok
+test f3_d4_8_distance_follows_published_correlation ... ok
+test f3_d4_8_report_cites_enabled_entrance_tests ... ok
+test excel_lint_reason_scan_checks_real_input ... ok
+test f3_d4_8_rounded_zero_radius_is_the_correlation_endpoint ... ok
+test f3_d4_9_rounded_endpoint_keeps_formula ... ok
+test f4_d1_9_all_functions_are_reexported ... ok
+test f5_d6_4_unread_citations_have_missing_locators ... ok
+test f4_surfaces_are_inventoried_as_complete ... ok
+test fresh_points_f64 ... ok
+test fresh_points_f32 ... ok
+test recheck_report_and_followups_are_consistent ... ok
+test d3_17_all_error_variants_are_reachable ... ok
+test replay_helper_is_used ... ok
+test d3_16_no_convergence_search ... ok
+test d4_19_threads_repeat_both_types ... ok
+test documentation_spec_test_and_dataset_inventory ... ok
+test d3_14_f32_and_f64_agree_near_beta_one ... ok
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+check_specs: 14 specs, 38 functions, 38 implemented, all consistent
+test d5_d6_binding_evidence_is_reproducible ... ok
+
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/valve.rs (target/debug/build/ricemath-fluid-fittings/76e5d0de12a61c62/out/valve-76e5d0de12a61c62)
+
+running 6 tests
+test input_checks ... ok
+test round_trips ... ok
+test f32_agrees_with_f64 ... ok
+test scaling ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-fittings-capi/577430516a1b4379/out/ricemath_fluid_fittings_capi-577430516a1b4379)
+
+running 81 tests
+test mutants_13_call::given_short_zeroed_buffers_when_text_is_copied_then_utf8_and_nul_fit ... ok
+test mutants_13_call::given_closure_when_called_then_it_runs_once_and_preserves_its_result ... ok
+test mutants_14_call::given_short_buffers_when_text_copied_then_utf8_and_final_nul_survive ... ok
+test tests::codes ... ok
+test mutants_22_call::given_text_when_copied_then_the_copy_loop_ends ... ok
+test mutants_15_call::given_effectful_closure_when_called_then_result_and_effect_are_preserved ... ok
+test mutants_14_call::given_closure_when_called_then_runs_once_and_forwards_nondefault_value ... ok
+test tests::contraction_error_code ... ok
+test tests::details_and_null_detail ... ok
+test tests::error_inputs ... ok
+test tests::each_call_fills_its_struct ... ok
+test tests::fault_of_variants ... ok
+test tests::given_utf8_at_buffer_bound_when_copied_then_only_complete_characters_fit ... ok
+test tests::coded_functions_f64 ... ok
+test tests::kinds_and_version ... ok
+test tests::layout ... ok
+test tests::meter_codes ... ok
+test tests::null_out ... ok
+test tests::new_details ... ok
+test tests::coded_functions_f32 ... ok
+test tests::null_out_new ... ok
+test tests::rm_fluidfittings_bend_miter::f32_bits ... ok
+test tests::panic_fills ... ok
+test tests::rm_fluidfittings_bend_miter::f64_bits ... ok
+test tests::rm_fluidfittings_bend_rounded::f32_bits ... ok
+test tests::rm_fluidfittings_bend_rounded::f64_bits ... ok
+test tests::rm_fluidfittings_change_k_basis::f32_bits ... ok
+test tests::rm_fluidfittings_change_k_basis::f64_bits ... ok
+test tests::rm_fluidfittings_contraction_conical::f32_bits ... ok
+test tests::rm_fluidfittings_contraction_conical::f64_bits ... ok
+test tests::rm_fluidfittings_contraction_rounded::f32_bits ... ok
+test tests::rm_fluidfittings_contraction_rounded::f64_bits ... ok
+test tests::rm_fluidfittings_contraction_sudden::f32_bits ... ok
+test tests::rm_fluidfittings_contraction_sudden::f64_bits ... ok
+test tests::rm_fluidfittings_cv_to_k::f32_bits ... ok
+test tests::rm_fluidfittings_cv_to_k::f64_bits ... ok
+test tests::rm_fluidfittings_cv_to_kv::f32_bits ... ok
+test tests::rm_fluidfittings_cv_to_kv::f64_bits ... ok
+test tests::rm_fluidfittings_diffuser_conical::f32_bits ... ok
+test tests::rm_fluidfittings_diffuser_conical::f64_bits ... ok
+test tests::rm_fluidfittings_entrance_angled::f32_bits ... ok
+test tests::rm_fluidfittings_entrance_angled::f64_bits ... ok
+test tests::rm_fluidfittings_entrance_beveled::f32_bits ... ok
+test tests::rm_fluidfittings_entrance_beveled::f64_bits ... ok
+test tests::rm_fluidfittings_entrance_distance::f64_bits ... ok
+test tests::rm_fluidfittings_entrance_rounded::f32_bits ... ok
+test tests::rm_fluidfittings_entrance_distance::f32_bits ... ok
+test tests::rm_fluidfittings_entrance_rounded::f64_bits ... ok
+test tests::rm_fluidfittings_expansion_sudden::f64_bits ... ok
+test tests::rm_fluidfittings_isa_1932_nozzle_coefficient::f32_bits ... ok
+test tests::rm_fluidfittings_isa_1932_nozzle_coefficient::f64_bits ... ok
+test tests::rm_fluidfittings_k_from_pressure_drop::f32_bits ... ok
+test tests::rm_fluidfittings_k_from_pressure_drop::f64_bits ... ok
+test tests::rm_fluidfittings_k_to_cv::f32_bits ... ok
+test tests::rm_fluidfittings_k_to_cv::f64_bits ... ok
+test tests::rm_fluidfittings_expansion_sudden::f32_bits ... ok
+test tests::rm_fluidfittings_k_to_kv::f32_bits ... ok
+test tests::rm_fluidfittings_kv_to_cv::f32_bits ... ok
+test tests::rm_fluidfittings_k_to_kv::f64_bits ... ok
+test tests::rm_fluidfittings_kv_to_k::f32_bits ... ok
+test tests::rm_fluidfittings_kv_to_k::f64_bits ... ok
+test tests::rm_fluidfittings_long_radius_nozzle_coefficient::f32_bits ... ok
+test tests::rm_fluidfittings_long_radius_nozzle_coefficient::f64_bits ... ok
+test tests::rm_fluidfittings_nozzle_expansibility::f32_bits ... ok
+test tests::rm_fluidfittings_nozzle_expansibility::f64_bits ... ok
+test tests::rm_fluidfittings_orifice_expansibility::f32_bits ... ok
+test tests::rm_fluidfittings_orifice_loss_coefficient::f64_bits ... ok
+test tests::rm_fluidfittings_orifice_loss_coefficient::f32_bits ... ok
+test tests::rm_fluidfittings_orifice_pressure_loss::f64_bits ... ok
+test tests::rm_fluidfittings_pressure_drop::f32_bits ... ok
+test tests::rm_fluidfittings_pressure_drop::f64_bits ... ok
+test tests::rm_fluidfittings_venturi_nozzle_coefficient::f32_bits ... ok
+test tests::rm_fluidfittings_orifice_pressure_loss::f32_bits ... ok
+test tests::rm_fluidfittings_venturi_nozzle_coefficient::f64_bits ... ok
+test tests::success_zeroes ... ok
+test tests::text_copy ... ok
+test tests::text_copy_zero_short_and_exact_buffers ... ok
+test tests::version_storage_includes_the_final_nul ... ok
+test tests::threads ... ok
+test tests::rm_fluidfittings_kv_to_cv::f64_bits ... ok
+test tests::rm_fluidfittings_orifice_expansibility::f64_bits ... ok
+
+test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_10_call.rs (target/debug/build/ricemath-fluid-fittings-capi/5cfee19ef71cd7b7/out/mutants_10_call-5cfee19ef71cd7b7)
+
+running 4 tests
+test given_f32_sequence_when_called_then_results_match_core ... ok
+test given_null_output_and_invalid_input_when_called_then_null_error_takes_priority ... ok
+test given_f64_sequence_when_called_then_results_match_core ... ok
+test given_packed_codes_when_named_then_all_kinds_have_exact_c_strings ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_11_call.rs (target/debug/build/ricemath-fluid-fittings-capi/6b8689df1a23ce42/out/mutants_11_call-6b8689df1a23ce42)
+
+running 3 tests
+test given_all_kinds_when_packed_then_exported_decoders_return_exact_names ... ok
+test given_f32_boundaries_when_called_then_pressure_matches_core ... ok
+test given_f64_boundaries_when_called_then_pressure_matches_core ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_12_call.rs (target/debug/build/ricemath-fluid-fittings-capi/0790ebe33f894d65/out/mutants_12_call-0790ebe33f894d65)
+
+running 3 tests
+test given_packed_codes_when_decoded_then_every_kind_has_its_exact_name ... ok
+test given_f32_boundaries_when_called_then_conversion_matches_core ... ok
+test given_f64_boundaries_when_called_then_conversion_matches_core ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_13_call.rs (target/debug/build/ricemath-fluid-fittings-capi/1b6c945e6ce24e89/out/mutants_13_call-1b6c945e6ce24e89)
+
+running 3 tests
+test given_f32_inputs_when_called_then_closure_results_reach_c ... ok
+test given_f64_inputs_when_called_then_closure_results_reach_c ... ok
+test given_packed_codes_when_decoded_then_all_kind_names_are_exact ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_14_call.rs (target/debug/build/ricemath-fluid-fittings-capi/68d4cf9dc565ecef/out/mutants_14_call-68d4cf9dc565ecef)
+
+running 3 tests
+test given_f32_boundaries_when_called_then_core_result_reaches_c ... ok
+test given_packed_codes_when_decoded_then_kind_and_name_are_exact ... ok
+test given_f64_boundaries_when_called_then_core_result_reaches_c ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_15_call.rs (target/debug/build/ricemath-fluid-fittings-capi/a153dca6f5f5d515/out/mutants_15_call-a153dca6f5f5d515)
+
+running 3 tests
+test given_each_kind_when_decoded_then_numeric_kind_and_name_match ... ok
+test given_f32_inputs_when_called_then_core_result_is_forwarded ... ok
+test given_f64_inputs_when_called_then_core_result_is_forwarded ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_16_call.rs (target/debug/build/ricemath-fluid-fittings-capi/1f95abffc233d1eb/out/mutants_16_call-1f95abffc233d1eb)
+
+running 3 tests
+test given_f32_pressure_inputs_when_called_then_core_result_survives ... ok
+test given_f64_pressure_inputs_when_called_then_core_result_survives ... ok
+test given_all_kinds_when_export_decodes_them_then_exact_names_survive ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_17_call.rs (target/debug/build/ricemath-fluid-fittings-capi/fa72bd07bb2eec71/out/mutants_17_call-fa72bd07bb2eec71)
+
+running 3 tests
+test given_each_kind_when_decoded_then_exact_kind_and_name_are_returned ... ok
+test given_f32_diameters_when_called_then_core_result_is_forwarded ... ok
+test given_f64_diameters_when_called_then_core_result_is_forwarded ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_18_call.rs (target/debug/build/ricemath-fluid-fittings-capi/0e9e83440e239089/out/mutants_18_call-0e9e83440e239089)
+
+running 4 tests
+test given_every_kind_when_decoded_then_numeric_kind_and_exact_name_match ... ok
+test given_exact_and_overlong_text_when_detail_built_then_truncation_preserves_nul ... ok
+test given_f32_when_called_then_core_result_survives ... ok
+test given_f64_when_called_then_core_result_survives ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_19_call.rs (target/debug/build/ricemath-fluid-fittings-capi/bff0ffd0485bf346/out/mutants_19_call-bff0ffd0485bf346)
+
+running 5 tests
+test given_every_kind_when_decoded_then_numeric_kind_and_exact_name_match ... ok
+test given_f32_basis_when_called_then_core_result_survives ... ok
+test given_taps_codes_when_orifice_coefficient_called_then_core_result_survives ... ok
+test given_f64_basis_when_called_then_core_result_survives ... ok
+test given_text_at_capacity_when_detail_built_then_final_byte_is_nul ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_call_error.rs (target/debug/build/ricemath-fluid-fittings-capi/ea06d26a8344810b/out/mutants_1_call_error-ea06d26a8344810b)
+
+running 4 tests
+test error_code_of_a_failed_call_has_the_exact_kind ... ok
+test kind_is_the_low_byte_for_every_kind ... ok
+test kind_name_is_exact_for_every_kind ... ok
+test version_string_is_nul_terminated ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_20_call.rs (target/debug/build/ricemath-fluid-fittings-capi/6573e8c6dbe3710f/out/mutants_20_call-6573e8c6dbe3710f)
+
+running 6 tests
+test entrance_sharp_forwards_core_constant ... ok
+test k_from_pressure_drop_f32_forwards_core ... ok
+test k_from_pressure_drop_f64_forwards_core ... ok
+test null_out_is_reported_before_the_core_call ... ok
+test pressure_drop_f32_forwards_core ... ok
+test pressure_drop_f64_forwards_core ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_21_call.rs (target/debug/build/ricemath-fluid-fittings-capi/03630248c2e12022/out/mutants_21_call-03630248c2e12022)
+
+running 7 tests
+test contraction_beveled_f32_forwards_core ... ok
+test contraction_beveled_f64_forwards_core ... ok
+test null_out_is_reported_before_the_core_call ... ok
+test diffuser_curved_f32_forwards_core ... ok
+test diffuser_curved_f64_forwards_core ... ok
+test quarter_circle_f64_forwards_core ... ok
+test quarter_circle_f32_forwards_core ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_23_call.rs (target/debug/build/ricemath-fluid-fittings-capi/c20fb0885202b6da/out/mutants_23_call-c20fb0885202b6da)
+
+running 2 tests
+test forwards_core_error ... ok
+test forwards_nonzero_value ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_24_call.rs (target/debug/build/ricemath-fluid-fittings-capi/cfa79149753ff127/out/mutants_24_call-cfa79149753ff127)
+
+running 2 tests
+test error_detail_text_is_terminated ... ok
+test value_is_core_result_not_default ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_call.rs (target/debug/build/ricemath-fluid-fittings-capi/71e5c3edc125fcf5/out/mutants_2_call-71e5c3edc125fcf5)
+
+running 2 tests
+test calls_match_core_f32 ... ok
+test calls_match_core_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_call.rs (target/debug/build/ricemath-fluid-fittings-capi/baa26b9dc12e3405/out/mutants_3_call-baa26b9dc12e3405)
+
+running 2 tests
+test expansion_call_f32 ... ok
+test expansion_call_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_call.rs (target/debug/build/ricemath-fluid-fittings-capi/b7aba51d7288f972/out/mutants_4_call-b7aba51d7288f972)
+
+running 3 tests
+test every_exported_kind_name_and_mask ... ok
+test pressure_call_f32 ... ok
+test pressure_call_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_call.rs (target/debug/build/ricemath-fluid-fittings-capi/3e8e88d4e4f35228/out/mutants_5_call-3e8e88d4e4f35228)
+
+running 2 tests
+test conversion_call_f32 ... ok
+test conversion_call_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_call.rs (target/debug/build/ricemath-fluid-fittings-capi/f191020be7e02174/out/mutants_6_call-f191020be7e02174)
+
+running 2 tests
+test expansion_call_f32 ... ok
+test expansion_call_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_call.rs (target/debug/build/ricemath-fluid-fittings-capi/5ec5ab86ea1e2fc2/out/mutants_7_call-5ec5ab86ea1e2fc2)
+
+running 4 tests
+test given_core_values_when_called_then_output_bits_and_success_details_match ... ok
+test given_invalid_boundary_when_called_then_core_error_and_output_are_preserved ... ok
+test given_null_output_when_called_then_error_identifies_the_output_argument ... ok
+test given_packed_codes_when_decoded_then_each_kind_has_its_exact_name ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_call.rs (target/debug/build/ricemath-fluid-fittings-capi/0eede74995967c0d/out/mutants_8_call-0eede74995967c0d)
+
+running 3 tests
+test given_valid_input_when_called_then_output_equals_core_result_and_detail_is_zero ... ok
+test given_packed_codes_when_decoded_then_kind_names_are_exact ... ok
+test given_zero_input_when_called_then_code_is_257_and_output_is_unchanged ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_9_call.rs (target/debug/build/ricemath-fluid-fittings-capi/77b6b8ccdd0c354e/out/mutants_9_call-77b6b8ccdd0c354e)
+
+running 4 tests
+test given_packed_codes_when_decoded_then_kinds_and_names_are_exact ... ok
+test given_null_output_when_called_then_detail_names_output_position ... ok
+test given_zero_diameter_when_called_then_core_error_preserves_output ... ok
+test given_valid_inputs_when_called_then_both_precisions_match_core_bits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-fluid-fittings-capi/51ee10fa458fb90a/out/replay-51ee10fa458fb90a)
+
+running 2 tests
+test tests::replay_values_through_c_exports ... ok
+test tests::input_checks_through_c_exports ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/threads.rs (target/debug/build/ricemath-fluid-fittings-capi/5cc31639c9a85978/out/threads-5cc31639c9a85978)
+
+running 1 test
+test tests::concurrent_calls_match_serial_codes_bits_and_details ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-fittings-wasm/542845cf16731f22/out/ricemath_fluid_fittings_wasm-542845cf16731f22)
+
+running 42 tests
+test core_bits::f0 ... ok
+test core_bits::f1 ... ok
+test core_bits::f10 ... ok
+test core_bits::f11 ... ok
+test core_bits::f12 ... ok
+test core_bits::f13 ... ok
+test core_bits::f16 ... ok
+test core_bits::f15 ... ok
+test core_bits::f14 ... ok
+test core_bits::f17 ... ok
+test core_bits::f18 ... ok
+test core_bits::f2 ... ok
+test core_bits::f19 ... ok
+test core_bits::f21 ... ok
+test core_bits::f22 ... ok
+test core_bits::f20 ... ok
+test core_bits::f23 ... ok
+test core_bits::f24 ... ok
+test core_bits::f25 ... ok
+test core_bits::f26 ... ok
+test core_bits::f27 ... ok
+test core_bits::f28 ... ok
+test core_bits::f3 ... ok
+test core_bits::f29 ... ok
+test core_bits::f32 ... ok
+test core_bits::f33 ... ok
+test core_bits::f31 ... ok
+test core_bits::f34 ... ok
+test core_bits::f35 ... ok
+test core_bits::f36 ... ok
+test core_bits::f37 ... ok
+test core_bits::f4 ... ok
+test core_bits::f5 ... ok
+test core_bits::f6 ... ok
+test core_bits::f7 ... ok
+test core_bits::f8 ... ok
+test core_bits::f30 ... ok
+test core_bits::f9 ... ok
+test tests::core_errors_give_the_c_code_and_field ... ok
+test tests::oversized_args_cannot_reuse_a_previous_call ... ok
+test tests::function_names_count_the_c_exports_and_more ... ok
+test tests::a_wrong_call_gives_100_and_an_empty_result ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+   Doc-tests ricemath_fluid_fittings
+
+running 40 tests
+test src/basis.rs - basis::k_from_pressure_drop (line 118) ... ok
+test src/basis.rs - basis::pressure_drop (line 76) ... ok
+test src/basis.rs - basis::change_k_basis (line 33) ... ok
+test src/contraction.rs - contraction::contraction_conical (line 262) ... ok
+test src/bend.rs - bend::bend_miter (line 143) ... ok
+test src/bend.rs - bend::bend_rounded (line 86) ... ok
+test src/contraction.rs - contraction::contraction_rounded (line 189) ... ok
+test src/contraction.rs - contraction::contraction_beveled (line 320) ... ok
+test src/diffuser.rs - diffuser::diffuser_conical (line 103) ... ok
+test src/entrance.rs - entrance::entrance_beveled (line 241) ... ok
+test src/entrance.rs - entrance::entrance_angled (line 182) ... ok
+test src/contraction.rs - contraction::contraction_sudden (line 129) ... ok
+test src/diffuser.rs - diffuser::diffuser_curved (line 183) ... ok
+test src/entrance.rs - entrance::entrance_beveled_orifice (line 295) ... ok
+test src/diffuser.rs - diffuser::diffuser_pipe_reducer (line 227) ... ok
+test src/entrance.rs - entrance::entrance_distance (line 356) ... ok
+test src/entrance.rs - entrance::entrance_rounded (line 125) ... ok
+test src/entrance.rs - entrance::entrance_sharp (line 73) ... ok
+test src/flow.rs - flow::differential_pressure (line 163) ... ok
+test src/lib.rs - (line 16) ... ok
+test src/lib.rs - (line 35) ... ok
+test src/flow.rs - flow::mass_flow (line 90) ... ok
+test src/nozzle.rs - nozzle::isa_1932_nozzle_coefficient (line 79) ... ok
+test src/entrance.rs - entrance::exit_normal (line 400) ... ok
+test src/expansion.rs - expansion::expansion_sudden (line 40) ... ok
+test src/nozzle.rs - nozzle::venturi_nozzle_coefficient (line 177) ... ok
+test src/nozzle.rs - nozzle::long_radius_nozzle_coefficient (line 130) ... ok
+test src/nozzle.rs - nozzle::nozzle_expansibility (line 232) ... ok
+test src/orifice.rs - orifice::orifice_coefficient (line 164) ... ok
+test src/orifice.rs - orifice::orifice_coefficient_from_loss (line 434) ... ok
+test src/orifice.rs - orifice::orifice_expansibility (line 220) ... ok
+test src/orifice.rs - orifice::orifice_loss_coefficient (line 340) ... ok
+test src/valve.rs - valve::cv_to_k (line 234) ... ok
+test src/orifice.rs - orifice::orifice_quarter_circle_coefficient (line 385) ... ok
+test src/valve.rs - valve::cv_to_kv (line 55) ... ok
+test src/orifice.rs - orifice::orifice_pressure_loss (line 286) ... ok
+test src/valve.rs - valve::k_to_cv (line 200) ... ok
+test src/valve.rs - valve::kv_to_cv (line 89) ... ok
+test src/valve.rs - valve::k_to_kv (line 125) ... ok
+test src/valve.rs - valve::kv_to_k (line 163) ... ok
+
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.53s; merged doctests compilation took 0.51s
+   Doc-tests ricemath_fluid_fittings_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_fluid_fittings_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report is equal to docs/validation-report.json
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target/debug/examples/validation_report target/validation-report.json`
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-fluid-fittings v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.50s
+     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-fittings/4eb6948e1258cf77/out/ricemath_fluid_fittings-4eb6948e1258cf77)
+
+running 11 tests
+test bend::tests::angle_is_open_at_zero_and_closed_at_180 ... ok
+test error::tests::checks ... ok
+test error::tests::ratios ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::given_extreme_values_when_narrowed_then_signs_and_special_values_survive ... ok
+test float::tests::libm_functions_are_used ... ok
+test meter::tests::meters_compare ... ok
+test tests::version_is_set ... ok
+test valve::tests::constants ... ok
+test float::tests::given_f32_values_when_narrowed_after_widening_then_bits_are_unchanged ... ok
+test float::tests::given_rounding_boundaries_when_narrowed_then_ties_are_even ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/basis.rs (target/debug/build/ricemath-fluid-fittings/be738e2b384064ab/out/basis-be738e2b384064ab)
+
+running 4 tests
+test basis_change_keeps_the_pressure_drop ... ok
+test inverse ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/bend.rs (target/debug/build/ricemath-fluid-fittings/aa3f28a7c35eaf7f/out/bend-aa3f28a7c35eaf7f)
+
+running 7 tests
+test input_checks ... ok
+test miter_at_90 ... ok
+test rises_with_angle ... ok
+test rounded_frictionless ... ok
+test scale ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/contraction.rs (target/debug/build/ricemath-fluid-fittings/02853fe621492939/out/contraction-02853fe621492939)
+
+running 11 tests
+test input_checks ... ok
+test equal_diameters_are_zero ... ok
+test rounded_and_conical_match_sudden ... ok
+test sharp_entrance_limit ... ok
+test sudden_falls_as_beta_rises ... ok
+test replay_sudden_f64 ... ok
+test replay_conical_f32 ... ok
+test replay_sudden_f32 ... ok
+test replay_rounded_f64 ... ok
+test replay_rounded_f32 ... ok
+test replay_conical_f64 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/contraction_beveled.rs (target/debug/build/ricemath-fluid-fittings/b28fc616c0e784ec/out/contraction_beveled-b28fc616c0e784ec)
+
+running 5 tests
+test falls_as_beta_rises ... ok
+test scale_does_not_matter ... ok
+test zero_length_is_sudden ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/diffuser.rs (target/debug/build/ricemath-fluid-fittings/cb2109be61406f5d/out/diffuser-cb2109be61406f5d)
+
+running 6 tests
+test falls_with_ratio ... ok
+test input_checks ... ok
+test sudden_limit ... ok
+test equal_diameters ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/diffuser_more.rs (target/debug/build/ricemath-fluid-fittings/f31111cc09888e57/out/diffuser_more-f31111cc09888e57)
+
+running 4 tests
+test nonfinite_inputs_order_and_overflow ... ok
+test route_p_both_types ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-fluid-fittings/51803c8cde007e46/out/doc_examples-51803c8cde007e46)
+
+running 12 tests
+test convert_valve_flow_coefficients_block_1 ... ok
+test expansion_and_contraction_loss_coefficients_block_1 ... ok
+test iso_5167_orifice_and_nozzle_flow_block_1 ... ok
+test pipe_bend_loss_coefficients_block_1 ... ok
+test package_and_repository_metadata_limits ... ok
+test pipe_entrance_and_exit_loss_coefficients_block_1 ... ok
+test pressure_drop_from_loss_coefficient_block_1 ... ok
+test guide_examples_match_executable_tests ... ok
+test readme_quick_start_block_1 ... ok
+test guide_index_covers_readme_tasks ... ok
+test readme_sections_and_root_function_index ... ok
+test readme_and_guide_links_resolve ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/entrance.rs (target/debug/build/ricemath-fluid-fittings/a9a218aa6858abbd/out/entrance-a9a218aa6858abbd)
+
+running 13 tests
+test beveled_zero_length_is_finite ... ok
+test distance_above_the_gap_is_sharp ... ok
+test ratios_are_scale_free ... ok
+test rejects_bad_angled ... ok
+test constants_are_exact ... ok
+test rejects_bad_beveled ... ok
+test rejects_bad_rounded ... ok
+test rejects_bad_distance ... ok
+test angled_right_angle_is_sharp ... ok
+test rounded_falls_then_holds ... ok
+test zero_radius_and_bevel_are_sharp ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/entrance_orifice.rs (target/debug/build/ricemath-fluid-fittings/b2d58ae6faef097e/out/entrance_orifice-b2d58ae6faef097e)
+
+running 4 tests
+test invalid_and_overflow ... ok
+test limits_and_scale ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/expansion.rs (target/debug/build/ricemath-fluid-fittings/c4ba55ab2a17f36d/out/expansion-c4ba55ab2a17f36d)
+
+running 6 tests
+test input_checks ... ok
+test downstream_basis ... ok
+test scale ... ok
+test limits ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-fluid-fittings/f080988266472b8a/out/fixtures-f080988266472b8a)
+
+running 4 tests
+test the_exit_row_replays ... ok
+test the_hard_cases_have_rows ... ok
+test both_files_hold_the_plan ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/flow.rs (target/debug/build/ricemath-fluid-fittings/4c00e5575c4bca9f/out/flow-4c00e5575c4bca9f)
+
+running 6 tests
+test input_checks ... ok
+test flow_rises_with_pressure ... ok
+test venturi_square_root_scaling ... ok
+test pressure_round_trips ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-fluid-fittings/501a44edc0ff2d25/out/fn_docs-501a44edc0ff2d25)
+
+running 7 tests
+test given_result_callback_when_checked_then_errors_section_is_optional ... ok
+test given_complete_docs_when_checked_then_ignore_nonitems_and_allow_attributes ... ok
+test given_nested_source_missing_docs_when_main_runs_then_exit_one_with_location ... ok
+test given_missing_sections_when_checked_then_report_function_line_and_headings ... ok
+test given_headings_in_example_when_checked_then_they_do_not_count_as_sections ... ok
+test given_crate_when_checker_runs_then_all_public_functions_pass ... ok
+test given_result_when_checked_then_require_errors_only_for_return_type ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-fluid-fittings/41cbed82e5e64787/out/lint_standard-41cbed82e5e64787)
+
+running 6 tests
+test given_conditional_allow_when_checked_then_report_forbidden_attribute ... ok
+test given_nested_comments_and_strings_when_checked_then_ignore_fake_attributes ... ok
+test given_validation_report_when_checked_then_no_lint_exceptions_remain ... ok
+test given_expect_without_reason_when_checked_then_report_missing_reason ... ok
+test given_reason_with_lint_syntax_when_checked_then_only_real_lints_count ... ok
+test given_repository_when_standard_and_mutation_checks_run_then_both_pass ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.08s
+
+     Running tests/mutants_1_diffuser_entrance.rs (target/debug/build/ricemath-fluid-fittings/58f145a729d98488/out/mutants_1_diffuser_entrance-58f145a729d98488)
+
+running 4 tests
+test orifice_at_diameter_limit_skips_small_pipe_correction ... ok
+test entrance_at_gap_limit_retains_polynomial_rounding ... ok
+test reducer_downstream_friction_is_independent_of_length_units ... ok
+test reducer_upstream_friction_is_independent_of_length_units ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_diffuser.rs (target/debug/build/ricemath-fluid-fittings/086aa52a31cde4a9/out/mutants_2_diffuser-086aa52a31cde4a9)
+
+running 2 tests
+test given_half_ratio_f32_when_rescaled_then_boundary_bits_and_fixtures_agree ... ok
+test given_half_ratio_f64_when_rescaled_then_boundary_bits_and_fixtures_agree ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mutants_3_float_diffuser.rs (target/debug/build/ricemath-fluid-fittings/0d4aa8784d26b394/out/mutants_3_float_diffuser-0d4aa8784d26b394)
+
+running 4 tests
+test given_negative_boundaries_when_narrowed_then_sign_bit_and_magnitude_survive ... ok
+test given_negative_subnormal_tie_when_narrowed_then_rounds_to_even_with_sign ... ok
+test given_quiet_nan_with_payload_when_narrowed_then_sign_and_payload_bits_survive ... ok
+test given_quiet_nan_with_payload_when_widened_then_sign_and_payload_bits_are_kept ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_float_diffuser.rs (target/debug/build/ricemath-fluid-fittings/31413d34d4d546d6/out/mutants_4_float_diffuser-31413d34d4d546d6)
+
+running 2 tests
+test given_half_ratio_f32_when_angle_crosses_branches_then_no_step_at_boundary ... ok
+test given_half_ratio_f64_when_angle_crosses_branches_then_no_step_at_boundary ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_float_diffuser.rs (target/debug/build/ricemath-fluid-fittings/8e03cb78c75dd6cd/out/mutants_6_float_diffuser-8e03cb78c75dd6cd)
+
+running 3 tests
+test given_f32_nan_when_widened_then_sign_and_payload_keep_their_bits ... ok
+test given_f64_at_f32_limits_when_narrowed_then_bits_are_exact ... ok
+test given_half_ratio_when_diffuser_conical_runs_then_no_step_at_boundary ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nozzle.rs (target/debug/build/ricemath-fluid-fittings/ed5c87c2e3decd0c/out/nozzle-ed5c87c2e3decd0c)
+
+running 7 tests
+test coefficients_rise_with_reynolds_number ... ok
+test expansibility_near_equal_pressures ... ok
+test expansibility_falls_as_the_pressure_ratio_falls ... ok
+test input_checks ... ok
+test venturi_coefficient_is_unchanged_by_a_scale ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/orifice.rs (target/debug/build/ricemath-fluid-fittings/516916ffd09cc7cd/out/orifice-516916ffd09cc7cd)
+
+running 13 tests
+test expansibility_is_one_and_falls ... ok
+test pressure_loss_is_between_zero_and_dp ... ok
+test loss_coefficient_is_zero_when_beta_is_one ... ok
+test rejected_inputs_name_the_argument ... ok
+test replay_pressure_loss_f64 ... ok
+test small_pipe_term_vanishes_at_the_switch ... ok
+test replay_loss_coefficient_f64 ... ok
+test replay_expansibility_f64 ... ok
+test replay_expansibility_f32 ... ok
+test replay_loss_coefficient_f32 ... ok
+test replay_pressure_loss_f32 ... ok
+test replay_coefficient_f64 ... ok
+test replay_coefficient_f32 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/orifice_more.rs (target/debug/build/ricemath-fluid-fittings/d36fbbada13f1e71/out/orifice_more-d36fbbada13f1e71)
+
+running 4 tests
+test nonfinite_inputs_and_order ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test route_p_both_types ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-fluid-fittings/140446b390a9f72b/out/readme_for_users-140446b390a9f72b)
+
+running 7 tests
+test description_follows_title ... ok
+test first_line_is_crate_name ... ok
+test each_language_has_header_status_and_link ... ok
+test install_commands_present ... ok
+test main_headings_in_order ... ok
+test other_languages_after_example ... ok
+test no_repository_work_text ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-fluid-fittings/fa97f83e9f85bda5/out/replay_guard-fa97f83e9f85bda5)
+
+running 8 tests
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_direction - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_plain_borda_carnot_form - should panic ... ok
