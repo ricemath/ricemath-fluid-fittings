@@ -1611,3 +1611,173 @@ test replay_rejects_a_wrong_direction - should panic ... ok
 test replay_rejects_a_wrong_error_name - should panic ... ok
 test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
 test replay_rejects_the_plain_borda_carnot_form - should panic ... ok
+test helper_accepts_the_f64_oracle ... ok
+test helper_accepts_the_f32_oracle ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-fluid-fittings/cd7ae7ce22ae521f/out/sverif-cd7ae7ce22ae521f)
+
+running 59 tests
+test d2_5_d4_3_exact_special_values ... ok
+test d3_10_orifice_kappa_one_is_accepted ... ok
+test d3_13_f32_overflow_is_no_value ... ok
+test d2_route_x_public_values_and_exact_conversion_difference ... ok
+test d3_15_negative_zero_is_zero ... ok
+test d3_18_display_names_argument_or_reason ... ok
+test d3_16_d3_19_iteration_count_has_no_public_observable ... ok
+test d2_fresh_point_quotas_and_f64_gaps ... ok
+test d3_19_venturi_equals_independent_first_step ... ok
+test d3_1_nan_rejected_f32 ... ok
+test d3_1_nan_rejected_f64 ... ok
+test d3_1_first_error_names_both_types ... ok
+test d3_3_d3_4_d3_10_ordering_limits ... ok
+test d3_5_d3_6_angle_and_non_negative_ends ... ok
+test d3_7_contraction_rounded_ratio_range_and_continuity ... ok
+test d3_8_diffuser_branch_at_20_degrees ... ok
+test d3_11_d3_12_extreme_inputs_f64 ... ok
+test d3_9_flow_arguments ... ok
+test d4_10_contraction_equal_diameters_give_zero ... ok
+test d4_12_expansibility ... ok
+test d4_11_orifice_coefficient_falls_with_reynolds ... ok
+test d4_13_pressure_loss_and_loss_coefficient ... ok
+test d3_2_infinite_inputs_rejected_f64 ... ok
+test d4_16_series_expansion_contraction_basis_change ... ok
+test d4_14_meter_round_trip ... ok
+test d4_17_orifice_coefficient_from_loss_inverts_loss_coefficient ... ok
+test d3_2_infinite_inputs_rejected_f32 ... ok
+test d4_18_orifice_taps_differ_only_by_tap_term ... ok
+test d4_5_pressure_drop_even_in_v_linear_in_rho_and_k ... ok
+test d4_6_sudden_expansion_and_contraction_in_beta ... ok
+test d4_7_bends ... ok
+test d4_8_entrances ... ok
+test d4_9_contraction_monotone ... ok
+test d4_round_trips ... ok
+test d3_11_d3_12_extreme_inputs_f32 ... ok
+test d4_15_flow_monotone ... ok
+test d5_runtime_binding_matrix ... ok
+test documentation_contract_and_validation_limits_are_explicit ... ok
+test documentation_precision_and_sources_cover_all_functions ... ok
+test f3_contraction_contract_evidence_agrees ... ok
+test f3_d4_10_beveled_equal_diameters_are_zero ... ok
+test f3_d4_8_distance_follows_published_correlation ... ok
+test f3_d4_8_report_cites_enabled_entrance_tests ... ok
+test f3_d4_8_rounded_zero_radius_is_the_correlation_endpoint ... ok
+test f3_d4_9_rounded_endpoint_keeps_formula ... ok
+test f4_d1_9_all_functions_are_reexported ... ok
+test f4_surfaces_are_inventoried_as_complete ... ok
+test f5_d6_4_unread_citations_have_missing_locators ... ok
+test excel_lint_reason_scan_checks_real_input ... ok
+test fresh_points_f64 ... ok
+test recheck_report_and_followups_are_consistent ... ok
+test fresh_points_f32 ... ok
+test d3_17_all_error_variants_are_reachable ... ok
+test d3_16_no_convergence_search ... ok
+test replay_helper_is_used ... ok
+test documentation_spec_test_and_dataset_inventory ... ok
+test d3_14_f32_and_f64_agree_near_beta_one ... ok
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+check_specs: 14 specs, 38 functions, 38 implemented, all consistent
+test d5_d6_binding_evidence_is_reproducible ... ok
+test d4_19_threads_repeat_both_types ... ok
+
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/valve.rs (target/debug/build/ricemath-fluid-fittings/c9ff98ca7a89e3ac/out/valve-c9ff98ca7a89e3ac)
+
+running 6 tests
+test f32_agrees_with_f64 ... ok
+test input_checks ... ok
+test round_trips ... ok
+test scaling ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+   Doc-tests ricemath_fluid_fittings
+
+running 40 tests
+test src/bend.rs - bend::bend_rounded (line 86) ... ok
+test src/basis.rs - basis::pressure_drop (line 76) ... ok
+test src/basis.rs - basis::change_k_basis (line 33) ... ok
+test src/basis.rs - basis::k_from_pressure_drop (line 118) ... ok
+test src/contraction.rs - contraction::contraction_conical (line 262) ... ok
+test src/contraction.rs - contraction::contraction_rounded (line 189) ... ok
+test src/bend.rs - bend::bend_miter (line 143) ... ok
+test src/contraction.rs - contraction::contraction_beveled (line 320) ... ok
+test src/contraction.rs - contraction::contraction_sudden (line 129) ... ok
+test src/diffuser.rs - diffuser::diffuser_curved (line 183) ... ok
+test src/entrance.rs - entrance::entrance_angled (line 182) ... ok
+test src/diffuser.rs - diffuser::diffuser_pipe_reducer (line 227) ... ok
+test src/diffuser.rs - diffuser::diffuser_conical (line 103) ... ok
+test src/entrance.rs - entrance::entrance_beveled (line 241) ... ok
+test src/entrance.rs - entrance::entrance_rounded (line 125) ... ok
+test src/entrance.rs - entrance::entrance_distance (line 356) ... ok
+test src/entrance.rs - entrance::entrance_beveled_orifice (line 295) ... ok
+test src/entrance.rs - entrance::exit_normal (line 400) ... ok
+test src/entrance.rs - entrance::entrance_sharp (line 73) ... ok
+test src/expansion.rs - expansion::expansion_sudden (line 40) ... ok
+test src/lib.rs - (line 35) ... ok
+test src/lib.rs - (line 16) ... ok
+test src/nozzle.rs - nozzle::isa_1932_nozzle_coefficient (line 79) ... ok
+test src/flow.rs - flow::differential_pressure (line 163) ... ok
+test src/flow.rs - flow::mass_flow (line 90) ... ok
+test src/nozzle.rs - nozzle::nozzle_expansibility (line 232) ... ok
+test src/nozzle.rs - nozzle::long_radius_nozzle_coefficient (line 130) ... ok
+test src/nozzle.rs - nozzle::venturi_nozzle_coefficient (line 177) ... ok
+test src/orifice.rs - orifice::orifice_expansibility (line 220) ... ok
+test src/orifice.rs - orifice::orifice_coefficient_from_loss (line 434) ... ok
+test src/orifice.rs - orifice::orifice_loss_coefficient (line 340) ... ok
+test src/orifice.rs - orifice::orifice_pressure_loss (line 286) ... ok
+test src/orifice.rs - orifice::orifice_coefficient (line 164) ... ok
+test src/valve.rs - valve::cv_to_k (line 234) ... ok
+test src/valve.rs - valve::cv_to_kv (line 55) ... ok
+test src/valve.rs - valve::k_to_kv (line 125) ... ok
+test src/valve.rs - valve::kv_to_cv (line 89) ... ok
+test src/valve.rs - valve::k_to_cv (line 200) ... ok
+test src/valve.rs - valve::kv_to_k (line 163) ... ok
+test src/orifice.rs - orifice::orifice_quarter_circle_coefficient (line 385) ... ok
+
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.60s; merged doctests compilation took 0.59s
+
+== cargo doc, warnings are errors
+    Checking ricemath-fluid-fittings v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work)
+ Documenting ricemath-fluid-fittings v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work)
+    Checking ricemath-fluid-fittings-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work/capi)
+ Documenting ricemath-fluid-fittings-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work/capi)
+ Documenting ricemath-fluid-fittings-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.83s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work/target/doc/ricemath_fluid_fittings/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-fittings v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.83s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: C99 smoke test
+100 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-fittings v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work)
+   Compiling ricemath-fluid-fittings-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work/capi)
+    Finished `release` profile [optimized] target(s) in 4.54s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
