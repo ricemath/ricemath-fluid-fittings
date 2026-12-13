@@ -1982,3 +1982,72 @@ All checks passed!
    Compiling once_cell v1.21.4
    Compiling pyo3 v0.30.1
    Compiling ricemath-fluid-fittings v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work)
+   Compiling pyrmathfluidfittings-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 15.50s
+   Compiling pyrmathfluidfittings-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 3.83s
+     Running tests/pyo3_buffers.rs (python/pyo3/target/release/build/pyrmathfluidfittings-pyo3/5cf0202517087e2b/out/pyo3_buffers-5cf0202517087e2b)
+
+running 2 tests
+test slice_inputs_through_the_buffer_protocol ... ok
+test gil_is_released_around_pure_math ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/pyo3_errors.rs (python/pyo3/target/release/build/pyrmathfluidfittings-pyo3/d5f8f5693bda2ef8/out/pyo3_errors-d5f8f5693bda2ef8)
+
+running 2 tests
+test error_classes_match_the_ctypes_layer ... ok
+test each_rust_error_maps_to_the_ctypes_class_for_its_status ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/pyo3_import_switch.rs (python/pyo3/target/release/build/pyrmathfluidfittings-pyo3/1ed561db6475e258/out/pyo3_import_switch-1ed561db6475e258)
+
+running 1 test
+test package_imports_pyo3_when_present_else_ctypes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/pyo3_package.rs (python/pyo3/target/release/build/pyrmathfluidfittings-pyo3/ffa0a3178d33333d/out/pyo3_package-ffa0a3178d33333d)
+
+running 4 tests
+test pyo3_package_manifest_is_pinned_and_linted ... ok
+test no_unsafe_and_no_numpy_crate ... ok
+test compiled_module_imports_by_its_full_name ... ok
+test pyo3_package_is_outside_the_root_workspace ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/pyo3_parity.rs (python/pyo3/target/release/build/pyrmathfluidfittings-pyo3/36f2f313cc7cf6e0/out/pyo3_parity-36f2f313cc7cf6e0)
+
+running 3 tests
+test f64_and_f32_forms_match_the_ctypes_package ... ok
+test stubs_match_the_compiled_module ... ok
+test public_names_have_equal_signatures_and_error_classes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+     Running tests/pyo3_wheel.rs (python/pyo3/target/release/build/pyrmathfluidfittings-pyo3/2105311c0c388cb9/out/pyo3_wheel-2105311c0c388cb9)
+
+running 6 tests
+test fixture_replay_through_pyo3_has_equal_bits ... ignored, needs the fresh virtual environment of the gate wheel step (PYRMATH_WHEEL_PYTHON)
+test installed_wheel_uses_the_compiled_module ... ignored, needs the fresh virtual environment of the gate wheel step (PYRMATH_WHEEL_PYTHON)
+test wheel_holds_pyo3_module_and_ctypes_layer ... ignored, needs the wheel of the gate wheel step (PYRMATH_WHEEL)
+test pyproject_builds_with_maturin_pyo3_abi3 ... ok
+test docs_describe_the_compiled_module ... ok
+test wheels_workflow_builds_with_maturin_action_without_publish ... ok
+
+test result: ok. 3 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== Python: wheel build (maturin, pyo3 abi3), fresh venv install, compiled-module check and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyrmathfluidfittings-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122707-d181c71f6aee47e9a9c9af9f55c2eb45/demand-1a38be5fcf6d4238ae92b34a6aa2dd42-20261213-170712/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 10.23s
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathfluidfittings-0.1.1-cp311-abi3-linux_x86_64.whl
