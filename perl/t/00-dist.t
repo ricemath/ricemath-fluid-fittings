@@ -4,9 +4,10 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use File::Find ();
-use File::Spec ();
-use FindBin    ();
+use File::Find         ();
+use File::Spec         ();
+use FindBin            ();
+use ExtUtils::Manifest qw(maniread);
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 
@@ -28,10 +29,8 @@ File::Find::find(
     $root,
 );
 
-open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $!";
-my @lines = grep {length} map {s/\s+\z//xmsr} <$fh>;
-close $fh or croak "MANIFEST: $!";
-my %listed = map { $_ => 1 } @lines;
+my %listed = map { $_ => 1 } grep { $_ !~ $generated_re }
+    keys %{ maniread( File::Spec->catfile( $root, 'MANIFEST' ) ) };
 
 is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file of perl/ is in MANIFEST' );
 is( [ grep { !$on_disk{$_} } sort keys %listed ], [], 'every MANIFEST line exists' );
