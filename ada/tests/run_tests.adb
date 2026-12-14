@@ -59,15 +59,17 @@ procedure Run_Tests is
 
       generic
          with package N is new Numerics (<>);
-      procedure Check_Constants (Digits_Count : Positive);
+      procedure Check_Constants
+        (Digits_Count : Positive; Expected_Pi : N.Real);
 
-      procedure Check_Constants (Digits_Count : Positive) is
+      procedure Check_Constants (Digits_Count : Positive; Expected_Pi : N.Real)
+      is
          use N;
       begin
          Assert
            (Zero = 0.0 and One = 1.0 and Two = 2.0 and Half = 0.5,
             "exact constants");
-         Assert (Pi = Real (Long_Float'(3.141592653589793)), "pi");
+         Assert (Pi = Expected_Pi, "pi");
          Assert (Epsilon = 2.0**(1 - Mantissa_Digits), "epsilon");
          Assert (Max = Real'Last, "max");
          Assert (Mantissa_Digits = Digits_Count, "IEEE mantissa");
@@ -87,8 +89,8 @@ procedure Run_Tests is
            (False, No_Value, 0, 1, (No_Value, 0, 1, "r"));
       begin
          --  Both instances must retain the public Rust constants.
-         Check_F (24);
-         Check_D (53);
+         Check_F (24, Float (Long_Float'(3.141592653589793)));
+         Check_D (53, 3.141592653589793);
          Assert (Long_Float (Single.Value) = Double.Value, "result value");
          Assert (Display (Failed.Fault) = "no value: r", "result fault");
          for Tap in Taps loop

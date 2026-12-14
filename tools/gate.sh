@@ -271,12 +271,9 @@ function runGate(missing = '', failBuild = false, dirtyBuild = false) {
     stub('find', 'if [ -f ada/generated ]; then echo changed; else echo unchanged; fi');
     stub('sort', 'while IFS= read -r line; do printf \"%s\\n\" \"$line\"; done');
     stub('nice', 'shift 2\nexec "$@"');
-    for (const tool of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove']) {
-      if (tool !== missing) {
-        stub(tool, failBuild && tool === 'gprbuild' ? 'exit 77' :
-          `${dirtyBuild && tool === 'gprbuild' ? ': > ada/generated\n' : ''}echo '${tool}' "$@"`);
-      }
-    }
+    for (const tool of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove'].filter(t => t !== missing))
+      stub(tool, failBuild && tool === 'gprbuild' ? 'exit 77' :
+        `${dirtyBuild && tool === 'gprbuild' ? ': > ada/generated\n' : ''}echo '${tool}' "$@"`);
     stub('../target/ada/bin/run_tests', 'echo "AUnit stub"');
     return spawnSync('/bin/bash', [join(root, 'tools/gate.sh'), '--check-ada'], {
       encoding: 'utf8',
