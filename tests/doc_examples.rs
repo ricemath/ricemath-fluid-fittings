@@ -14,6 +14,16 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_fluid_fittings::Error> {
     Ok::<(), Error>(())
 }
 
+#[test]
+fn readme_quick_start_block_2() {
+    use ricemath_fluid_fittings::{Error, expansion_sudden};
+    let result = expansion_sudden(0.10_f64, 0.05);
+    assert!(matches!(
+        result,
+        Err(Error::InvalidInput { name: "d1", .. })
+    ));
+}
+
 // Given the README, when read in order, then installation and the example precede the task links and the index.
 #[test]
 fn readme_sections_and_root_function_index() {
@@ -26,14 +36,14 @@ fn readme_sections_and_root_function_index() {
         headings,
         [
             "## Install",
-            "## Example",
-            "## What you can calculate",
-            "## Function index",
-            "## Errors and input rules",
+            "## Quick start",
+            "## Functions",
+            "## Errors",
             "## Number types",
-            "## Accuracy and validation",
-            "## Other languages",
-            "## Citations and licence",
+            "## Accuracy",
+            "## Sources",
+            "## Release notes",
+            "## Help",
         ]
     );
     let root = include_str!("../src/lib.rs");
@@ -49,23 +59,42 @@ fn readme_sections_and_root_function_index() {
         };
         for name in names.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
             if !name.is_empty() {
-                assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+                assert!(
+                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    "missing {name}"
+                );
             }
         }
     }
-    assert_eq!(readme.matches("```rust\n").count(), 1);
-    let example = readme
-        .split_once("```rust\n")
-        .and_then(|(_, rest)| rest.split_once("```"))
-        .map(|(body, _)| body.trim());
-    let tested = include_str!("doc_examples.rs")
-        .split_once("-> Result<(), ricemath_fluid_fittings::Error> {\n")
-        .and_then(|(_, rest)| rest.split_once("\n}"))
-        .map(|(body, _)| body.trim());
-    assert_eq!(
-        example, tested,
-        "README example must match its executable test"
-    );
+    let quick_start = readme
+        .split_once("## Quick start\n")
+        .and_then(|(_, rest)| rest.split_once("\n## "))
+        .map_or("", |(body, _)| body);
+    let blocks: Vec<_> = quick_start
+        .split("```rust\n")
+        .skip(1)
+        .filter_map(|rest| rest.split_once("```"))
+        .map(|(body, _)| body.trim())
+        .collect();
+    assert_eq!(blocks.len(), 2);
+    let source = include_str!("doc_examples.rs");
+    for (block, test) in blocks
+        .iter()
+        .zip(["readme_quick_start_block_1", "readme_quick_start_block_2"])
+    {
+        let tested = source
+            .split_once(&format!(
+                "fn {test}() -> Result<(), ricemath_fluid_fittings::Error> {{\n"
+            ))
+            .or_else(|| source.split_once(&format!("fn {test}() {{\n")))
+            .and_then(|(_, rest)| rest.split_once("\n}"))
+            .map(|(body, _)| body.trim());
+        assert_eq!(
+            Some(*block),
+            tested,
+            "README example must match its executable test"
+        );
+    }
 }
 
 // Given package metadata, when checked for discovery limits, then descriptions and lists fit.
@@ -233,7 +262,10 @@ fn guide_index_covers_readme_tasks() {
     let (_, questions) = index
         .split_once("## Which function do I need?")
         .expect("guide index must map questions to pages");
-    for link in readme.split("](docs/guide/").skip(1) {
+    for link in readme
+        .split("](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/guide/")
+        .skip(1)
+    {
         let (target, _) = link.split_once(')').expect("closed task link");
         assert!(root.join("docs/guide").join(target).is_file(), "{target}");
         if target == "index.md" {
@@ -263,6 +295,22 @@ fn readme_and_guide_links_resolve() {
         for link in text.split("](").skip(1) {
             let (target, _) = link.split_once(')').expect("closed Markdown link");
             let path = target.split('#').next().expect("link path");
+            if page.ends_with("README.md") {
+                if path.is_empty() {
+                    continue;
+                }
+                let local = path
+                    .strip_prefix("https://github.com/ricemath/ricemath-fluid-fittings/blob/main/")
+                    .unwrap_or_else(|| {
+                        assert!(path.starts_with("https://"), "relative link: {target}");
+                        ""
+                    });
+                assert!(
+                    local.is_empty() || root.join(local).exists(),
+                    "missing file: {target}"
+                );
+                continue;
+            }
             let resolved = page
                 .parent()
                 .expect("page directory")
@@ -349,4 +397,147 @@ fn iso_5167_orifice_and_nozzle_flow_block_1() -> Result<(), ricemath_fluid_fitti
         Err(Error::InvalidInput { name: "d_o", .. })
     ));
     Ok::<(), Error>(())
+}
+
+// Given a README example call, when parsed, then it runs the function with the printed arguments.
+fn run_readme_call(call: &str) -> String {
+    use ricemath_fluid_fittings::*;
+    let (head, rest) = call.split_once('(').expect("call has arguments");
+    let name = head.split("::").next().expect("function name");
+    let inner = rest.strip_suffix(')').expect("closed call");
+    let args: Vec<&str> = inner
+        .split(',')
+        .map(str::trim)
+        .filter(|a| !a.is_empty())
+        .collect();
+    let f = |i: usize| -> f64 {
+        args[i]
+            .trim_end_matches("_f64")
+            .parse()
+            .expect("number argument")
+    };
+    match name {
+        "cv_to_kv" => format!("{:?}", cv_to_kv(f(0))),
+        "kv_to_cv" => format!("{:?}", kv_to_cv(f(0))),
+        "k_to_kv" => format!("{:?}", k_to_kv(f(0), f(1))),
+        "kv_to_k" => format!("{:?}", kv_to_k(f(0), f(1))),
+        "k_to_cv" => format!("{:?}", k_to_cv(f(0), f(1))),
+        "cv_to_k" => format!("{:?}", cv_to_k(f(0), f(1))),
+        "change_k_basis" => format!("{:?}", change_k_basis(f(0), f(1), f(2))),
+        "pressure_drop" => format!("{:?}", pressure_drop(f(0), f(1), f(2))),
+        "k_from_pressure_drop" => format!("{:?}", k_from_pressure_drop(f(0), f(1), f(2))),
+        "expansion_sudden" => format!("{:?}", expansion_sudden(f(0), f(1))),
+        "contraction_sudden" => format!("{:?}", contraction_sudden(f(0), f(1))),
+        "contraction_rounded" => format!("{:?}", contraction_rounded(f(0), f(1), f(2))),
+        "contraction_conical" => format!("{:?}", contraction_conical(f(0), f(1), f(2), f(3))),
+        "contraction_beveled" => format!("{:?}", contraction_beveled(f(0), f(1), f(2), f(3))),
+        "diffuser_conical" => format!("{:?}", diffuser_conical(f(0), f(1), f(2), f(3))),
+        "diffuser_curved" => format!("{:?}", diffuser_curved(f(0), f(1), f(2))),
+        "diffuser_pipe_reducer" => {
+            format!("{:?}", diffuser_pipe_reducer(f(0), f(1), f(2), f(3), f(4)))
+        }
+        "entrance_sharp" => format!("{:?}", entrance_sharp::<f64>()),
+        "entrance_rounded" => format!("{:?}", entrance_rounded(f(0), f(1))),
+        "entrance_angled" => format!("{:?}", entrance_angled(f(0))),
+        "entrance_beveled" => format!("{:?}", entrance_beveled(f(0), f(1), f(2))),
+        "entrance_beveled_orifice" => {
+            format!("{:?}", entrance_beveled_orifice(f(0), f(1), f(2), f(3)))
+        }
+        "entrance_distance" => format!("{:?}", entrance_distance(f(0), f(1))),
+        "exit_normal" => format!("{:?}", exit_normal::<f64>()),
+        "bend_rounded" => format!("{:?}", bend_rounded(f(0), f(1), f(2), f(3))),
+        "bend_miter" => format!("{:?}", bend_miter(f(0))),
+        other => run_readme_meter_call(other, &args),
+    }
+}
+
+// Given a README meter call, when parsed, then it runs the function with the printed arguments.
+fn run_readme_meter_call(name: &str, args: &[&str]) -> String {
+    use ricemath_fluid_fittings::*;
+    let f = |i: usize| -> f64 {
+        args[i]
+            .trim_end_matches("_f64")
+            .parse()
+            .expect("number argument")
+    };
+    let t = |i: usize| match args[i] {
+        "Taps::Corner" => Taps::Corner,
+        "Taps::Flange" => Taps::Flange,
+        "Taps::DAndHalfD" => Taps::DAndHalfD,
+        other => panic!("unknown taps {other}"),
+    };
+    let m = |i: usize| match args[i] {
+        "Meter::Orifice(Taps::Corner)" => Meter::Orifice(Taps::Corner),
+        "Meter::Isa1932Nozzle" => Meter::Isa1932Nozzle,
+        "Meter::LongRadiusNozzle" => Meter::LongRadiusNozzle,
+        "Meter::VenturiNozzle" => Meter::VenturiNozzle,
+        other => panic!("unknown meter {other}"),
+    };
+    match name {
+        "orifice_coefficient" => format!("{:?}", orifice_coefficient(f(0), f(1), f(2), t(3))),
+        "orifice_expansibility" => {
+            format!("{:?}", orifice_expansibility(f(0), f(1), f(2), f(3), f(4)))
+        }
+        "orifice_pressure_loss" => format!("{:?}", orifice_pressure_loss(f(0), f(1), f(2), f(3))),
+        "orifice_loss_coefficient" => format!("{:?}", orifice_loss_coefficient(f(0), f(1), f(2))),
+        "orifice_quarter_circle_coefficient" => {
+            format!("{:?}", orifice_quarter_circle_coefficient(f(0), f(1)))
+        }
+        "orifice_coefficient_from_loss" => {
+            format!("{:?}", orifice_coefficient_from_loss(f(0), f(1), f(2)))
+        }
+        "isa_1932_nozzle_coefficient" => {
+            format!("{:?}", isa_1932_nozzle_coefficient(f(0), f(1), f(2)))
+        }
+        "long_radius_nozzle_coefficient" => {
+            format!("{:?}", long_radius_nozzle_coefficient(f(0), f(1), f(2)))
+        }
+        "venturi_nozzle_coefficient" => format!("{:?}", venturi_nozzle_coefficient(f(0), f(1))),
+        "nozzle_expansibility" => {
+            format!("{:?}", nozzle_expansibility(f(0), f(1), f(2), f(3), f(4)))
+        }
+        "mass_flow" => format!("{:?}", mass_flow(m(0), f(1), f(2), f(3), f(4), f(5), f(6))),
+        "differential_pressure" => format!(
+            "{:?}",
+            differential_pressure(m(0), f(1), f(2), f(3), f(4), f(5), f(6))
+        ),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn readme_example_calls() -> Vec<(String, String, String)> {
+    let readme = include_str!("../README.md");
+    let lines: Vec<&str> = readme.lines().collect();
+    let mut section = String::new();
+    let mut found = Vec::new();
+    for (i, line) in lines.iter().enumerate() {
+        if let Some(name) = line.strip_prefix("### `") {
+            section = name.trim_end_matches('`').to_string();
+        }
+        let trimmed = line.trim();
+        if let Some(call) = trimmed
+            .strip_prefix("println!(\"{:?}\", ")
+            .and_then(|c| c.strip_suffix(");"))
+        {
+            assert_eq!(lines[i + 1].trim(), "```");
+            assert_eq!(lines[i + 3].trim(), "```text");
+            found.push((
+                section.clone(),
+                call.to_string(),
+                lines[i + 4].trim().to_string(),
+            ));
+        }
+    }
+    found
+}
+
+// Given each function section of the README, when its example call runs, then it prints the block after it.
+#[test]
+fn readme_function_examples_print_the_shown_result() {
+    let found = readme_example_calls();
+    assert_eq!(found.len(), 38);
+    for (section, call, shown) in found {
+        assert!(call.starts_with(&section), "{section}: {call}");
+        assert_eq!(run_readme_call(&call), shown, "{call}");
+    }
 }
