@@ -10,6 +10,10 @@ use FindBin    ();
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 
+my $metadata_re  = qr/(?:META|MYMETA)[.](?:yml|json)/xms;
+my $makefile_re  = qr/Makefile(?:[.]old)?/xms;
+my $generated_re = qr{\A(?:blib/|$makefile_re\z|$metadata_re\z|pm_to_blib\z)}xms;
+
 my %on_disk;
 File::Find::find(
     {   no_chdir => 1,
