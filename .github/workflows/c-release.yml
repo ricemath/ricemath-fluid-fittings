@@ -112,11 +112,7 @@ jobs:
       - name: Pack archives with sorted entries and fixed metadata
         run: |
           "$PYTHON" - <<'PY'
-          import gzip
-          import os
-          import tarfile
-          import time
-          import zipfile
+          import gzip, os, tarfile, time, zipfile
           from pathlib import Path
 
           root = Path(os.environ['ARCHIVE_ROOT'])

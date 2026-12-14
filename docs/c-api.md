@@ -39,7 +39,6 @@ Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-flu
 A `v<version>` or `c-v<version>` tag starts the release workflow.
 The tag version must match the root and C library `Cargo.toml` versions.
 A manual workflow run builds artifacts only.
-It does not create or update a release.
 
 Each archive has the name `ricemath-fluid-fittings-capi-<version>-<target>.tar.gz`.
 The Windows archive has the name `ricemath-fluid-fittings-capi-<version>-<target>.zip`.
@@ -52,13 +51,9 @@ The Windows archive has the name `ricemath-fluid-fittings-capi-<version>-<target
 | `aarch64-apple-darwin` | macOS, Apple silicon | `.dylib` and `.a` |
 | `x86_64-pc-windows-msvc` | Windows, Intel or AMD 64-bit, MSVC | `.dll` and `.dll.lib`; static `.lib` when produced |
 
-The top folder has the same name as the archive without its extension.
 It contains `include/ricemath_fluidfittings.h`, the libraries in `lib/`, and `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 The `.dll.lib` file is the import library for the Windows DLL.
-The libraries use the system runtime of the build host.
-Linux builds use Ubuntu 24.04.
-macOS builds use macOS 15.
-Use a compatible system runtime.
+Use a system runtime compatible with Ubuntu 24.04 or macOS 15 for those archives.
 
 Download all five archives and `SHA256SUMS.txt` from the same release.
 Run this command in the download folder with GNU `sha256sum`:
@@ -68,7 +63,6 @@ sha256sum -c SHA256SUMS.txt
 ```
 
 Each archive must show `OK`.
-A missing or changed archive makes the check fail.
 Extract the archive for your target after the check passes.
 Use its `include/` and `lib/` paths when you compile and link your program.
 
