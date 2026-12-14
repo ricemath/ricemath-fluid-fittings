@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { load } from "../../wasm/js/fluid-fittings.js";
+import { setEngine } from "../src/engine.ts";
+import * as fn from "../src/functions.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const doc = readFileSync(path.join(root, "docs/excel.md"), "utf8");
@@ -58,12 +62,58 @@ await test("Given functions.json, when the document is read, then it names every
 });
 
 await test("Given the document, when read, then it has its sections and no TODO", (): void => {
-  for (const title of ["Status", "Functions", "Errors", "How it works", "Build and sideload"]) {
+  for (const title of ["Install", "Quick start", "Functions", "Errors", "Number types"]) {
     assert.ok(doc.includes(`\n## ${title}\n`), `section ${title} is missing`);
   }
-  for (const title of ["Lint and tests", "Example"]) {
+  for (const title of ["Accuracy", "Release notes", "Help", "Technical notes"]) {
     assert.ok(doc.includes(`\n## ${title}\n`), `section ${title} is missing`);
+  }
+  for (const title of ["How it works", "Build and sideload", "Lint and tests", "Example"]) {
+    assert.ok(doc.includes(`\n### ${title}\n`), `section ${title} is missing`);
   }
   assert.ok(doc.includes("owner steps"));
+  assert.ok(doc.includes("<!-- user-page -->"));
   assert.ok(!doc.includes("TODO"));
+});
+
+await test("Given each function, when its section is read, then it has each part", (): void => {
+  const parts = ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"];
+  const ids = [...doc.matchAll(/^### `([A-Z0-9_]+)`$/gm)].map((m): string => m[1] ?? "");
+  assert.equal(ids.length, 38);
+  for (const id of ids) {
+    const start = doc.indexOf(`### \`${id}\`\n`);
+    const next = doc.indexOf("\n## ", start);
+    const body = doc.slice(start, next === -1 ? undefined : next);
+    for (const part of parts) {
+      assert.ok(body.includes(`- **${part}:**`), `${id} has no ${part}`);
+    }
+  }
+});
+
+await test("Given each example block, when the formula is replayed, then it equals the page", async (): Promise<void> => {
+  const module = process.env.RICEMATH_FLUID_FITTINGS_WASM;
+  assert.ok(module, "RICEMATH_FLUID_FITTINGS_WASM is not set");
+  setEngine(await load(await readFile(module)));
+  const table = fn as unknown as Record<string, (...x: number[]) => number>;
+  const found = [
+    ...doc.matchAll(/<!-- example-check -->\n```text\n(.*)\n```\n```text\n(.*)\n```\n/g),
+  ];
+  assert.ok(found.length >= 40, "too few example blocks");
+  for (const [, formula = "", expected = ""] of found) {
+    const parsed = /^=FLUIDFITTINGS\.(\w+)\((.*)\)$/.exec(formula);
+    assert.ok(parsed, `bad formula ${formula}`);
+    const run = table[(parsed[1] ?? "").toLowerCase()];
+    assert.ok(run, `no function for ${formula}`);
+    const text = parsed[2] ?? "";
+    const argv = text === "" ? [] : text.split(",").map(Number);
+    let shown: string;
+    try {
+      shown = String(Number(run(...argv).toPrecision(12)));
+    } catch (error) {
+      assert.ok(error instanceof Error);
+      assert.ok(expected.startsWith("#"), `${formula} failed: ${error.message}`);
+      shown = error.message.slice(0, expected.length);
+    }
+    assert.equal(shown, expected, `${formula} differs from the page`);
+  }
 });
