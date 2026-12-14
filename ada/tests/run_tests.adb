@@ -56,27 +56,25 @@ procedure Run_Tests is
       end Error_Text;
 
       generic
-         type Real is digits <>;
-      procedure Check (Actual, Expected : Real; Message : String);
+         with package N is new Numerics (<>);
+      procedure Check_Constants;
 
-      procedure Check (Actual, Expected : Real; Message : String) is
+      procedure Check_Constants is
+         use N;
       begin
-         Assert (Actual = Expected, Message);
-      end Check;
-
-      procedure Check_Count (Actual, Expected : Natural);
-
-      procedure Check_Count (Actual, Expected : Natural) is
-      begin
-         Assert (Actual = Expected, "mantissa");
-      end Check_Count;
+         Assert (Zero = 0.0 and One = 1.0 and Two = 2.0 and Half = 0.5,
+                 "exact constants");
+         Assert (Pi = Real (Long_Float'(3.141592653589793)), "pi");
+         Assert (Epsilon = 2.0**(1 - Mantissa_Digits), "epsilon");
+         Assert (Max = Real'Last, "max");
+      end Check_Constants;
 
       procedure Public_Data (T : in out Test) is
          pragma Unreferenced (T);
          package F renames Ricemath_Fluid_Fittings.Float_32;
          package D renames Ricemath_Fluid_Fittings.Float_64;
-         procedure Check_F is new Check (Float);
-         procedure Check_D is new Check (Long_Float);
+         procedure Check_F is new Check_Constants (F);
+         procedure Check_D is new Check_Constants (D);
          Single : constant F.Result :=
            (Success => True, Value => 0.5, others => <>);
          Double : constant D.Result :=
@@ -85,23 +83,11 @@ procedure Run_Tests is
            (False, No_Value, 0, 1, (No_Value, 0, 1, "r"));
       begin
          --  Both instances must retain the public Rust constants.
-         Check_F (F.Zero, 0.0, "Float zero");
-         Check_D (D.Zero, 0.0, "Double zero");
-         Check_F (F.One, 1.0, "Float one");
-         Check_D (D.One, 1.0, "Double one");
-         Check_F (F.Two, 2.0, "Float two");
-         Check_D (D.Two, 2.0, "Double two");
-         Check_F (F.Half, 0.5, "Float half");
-         Check_D (D.Half, 0.5, "Double half");
-         Check_F (F.Pi, Float (Long_Float'(3.141592653589793)), "Float pi");
-         Check_D (D.Pi, 3.141592653589793, "Double pi");
-         Check_F (F.Epsilon, 2.0**(-23), "Float epsilon");
-         Check_D (D.Epsilon, 2.0**(-52), "Double epsilon");
-         Check_F (F.Max, Float'Last, "Float max");
-         Check_D (D.Max, Long_Float'Last, "Double max");
-         Check_Count (F.Mantissa_Digits, 24);
-         Check_Count (D.Mantissa_Digits, 53);
-         Check_D (Long_Float (Single.Value), Double.Value, "result value");
+         Check_F;
+         Check_D;
+         Assert (F.Mantissa_Digits = 24 and D.Mantissa_Digits = 53,
+                 "IEEE mantissas");
+         Assert (Long_Float (Single.Value) = Double.Value, "result value");
          Assert (Display (Failed.Fault) = "no value: r", "result fault");
          for Tap in Taps loop
             Assert (Meter'(Orifice, Tap).Arrangement = Tap, "orifice taps");
