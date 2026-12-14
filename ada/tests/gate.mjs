@@ -18,6 +18,8 @@ function runGate(missing = '', failBuild = false) {
     mkdirSync(join(root, 'tools'));
     mkdirSync(join(root, 'target/ada/bin'), { recursive: true });
     copyFileSync(resolve('tools/gate.sh'), join(root, 'tools/gate.sh'));
+    stub('find', 'echo unchanged');
+    stub('sort', 'while IFS= read -r line; do printf \"%s\\n\" \"$line\"; done');
     stub('nice', 'shift 2\nexec "$@"');
     for (const tool of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove']) {
       if (tool !== missing) {
