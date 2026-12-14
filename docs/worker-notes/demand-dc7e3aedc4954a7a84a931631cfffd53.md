@@ -8,3 +8,4 @@ The cache redirect worked: Staticcheck, Go lint, race tests, and benchmarks pass
 The gate next stopped when the launcher Git shim returned no tar archive. I will use /usr/bin/git through PATH for the read-only git archive check and keep the cache redirect.
 The final gate run is passing Rust and lint checks again with the two environment adjustments. No release, tag, or remote write has been made.
 The gate passed 6265 Python binding tests and is building the PyO3 module. The release workflow changes need no further edits.
+Python wheel and Perl checks passed. The gate has reached MATLAB and Excel checks; release operations remain unexecuted.
