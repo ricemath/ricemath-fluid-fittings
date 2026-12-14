@@ -2,6 +2,7 @@ package fluidfittings
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -17,20 +18,13 @@ type pageExample struct {
 	want  string
 }
 
-func goTool(t *testing.T) string {
-	t.Helper()
-	if path, err := exec.LookPath("go"); err == nil {
-		return path
-	}
-	return "go"
-}
-
 func pageExamples(t *testing.T, text string) []pageExample {
 	t.Helper()
 	pair := regexp.MustCompile("(?s)```go\n(.*?)\n```\n\n```text\n(.*?)\n```")
 	head := regexp.MustCompile("(?m)^### `([A-Za-z0-9]+)`$")
-	var out []pageExample
-	for n, loc := range pair.FindAllStringSubmatchIndex(text, -1) {
+	found := pair.FindAllStringSubmatchIndex(text, -1)
+	out := make([]pageExample, 0, len(found))
+	for n, loc := range found {
 		label := fmt.Sprintf("quick start program %d", n+1)
 		for _, h := range head.FindAllStringSubmatchIndex(text[:loc[0]], -1) {
 			label = text[h[2]:h[3]]
@@ -54,7 +48,7 @@ func runPageProgram(t *testing.T, dir, source string) string {
 	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command(goTool(t), "run", ".")
+	cmd := exec.Command("go", "run", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off", "GOFLAGS=-mod=mod")
 	got, err := cmd.CombinedOutput()
@@ -129,7 +123,7 @@ func goDocsExports(t *testing.T) map[string]bool {
 		if strings.HasSuffix(file, "_test.go") {
 			continue
 		}
-		data, err := os.ReadFile(file)
+		data, err := fs.ReadFile(os.DirFS("."), file)
 		if err != nil {
 			t.Fatal(err)
 		}
