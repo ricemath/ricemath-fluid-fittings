@@ -1,17 +1,20 @@
-package Ricemath_Fluid_Fittings with SPARK_Mode => On is
+package Ricemath_Fluid_Fittings
+  with SPARK_Mode => On
+is
    Version : constant String := "0.1.1";
 
    type Error_Kind is (Invalid_Input, No_Value, No_Convergence);
    --  Length discriminants keep error values free of heap allocation.
    type Error
-     (Kind : Error_Kind;
-      Name_Length : Natural;
+     (Kind          : Error_Kind;
+      Name_Length   : Natural;
       Reason_Length : Natural)
    is record
       Reason : String (1 .. Reason_Length);
       case Kind is
          when Invalid_Input =>
             Name : String (1 .. Name_Length);
+
          when No_Value | No_Convergence =>
             null;
       end case;
@@ -24,7 +27,7 @@ package Ricemath_Fluid_Fittings with SPARK_Mode => On is
       case Kind is
          when Length_Mismatch =>
             Expected : Natural;
-            Found : Natural;
+            Found    : Natural;
       end case;
    end record;
 
@@ -37,6 +40,7 @@ package Ricemath_Fluid_Fittings with SPARK_Mode => On is
       case Kind is
          when Orifice =>
             Arrangement : Taps;
+
          when others =>
             null;
       end case;
