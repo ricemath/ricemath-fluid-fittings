@@ -269,3 +269,107 @@ test("release workflow publishes from a v tag with trusted publishing only", () 
     assert.match(line, /@[0-9a-f]{40} # v\d/, line);
   }
 });
+
+// Given the setup, when its commands run with stubs, then every gate input is prepared.
+function setupCommands(source = readFileSync('.github/workflows/gate-setup.sh', 'utf8'), locks = null) {
+  const bin = mkdtempSync(join(tmpdir(), 'gate-setup-bin-'));
+  for (const name of ['sudo', 'npm', 'python3', 'go', 'rustup', 'cargo']) {
+    stub(bin, name, `printf '%s' '${name}'; printf ' <%s>' "$@"; printf '\\n'`);
+  }
+  if (locks !== null) stub(bin, 'git', `printf '%s\\n' ${locks.map((lock) => `'${lock}'`).join(' ')}`);
+  // The setup normally changes to the repository relative to its own path.
+  const script = source.replace(/^cd .*$/m, '');
+  const result = spawnSync('/bin/bash', ['-c', script], {
+    env: { ...process.env, HOME: bin, PATH: `${bin}:${process.env.PATH}` },
+    encoding: 'utf8',
+    timeout: 5000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout;
+}
+
+const providers = {
+  'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+  mkoctfile: 'octave-dev', octave: 'octave', wine: 'wine',
+  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
+  mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit',
+  gofumpt: 'mvdan.cc/gofumpt', goimports: 'golang.org/x/tools/cmd/goimports',
+  staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
+  'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint',
+  tsc: 'typescript', eslint: 'eslint', prettier: 'prettier', ruff: 'ruff', maturin: 'maturin',
+};
+const runnerTools = new Set(['bash', 'git', 'perl', 'podchecker', 'prove', 'python3', 'rustup']);
+const gateSource = readFileSync(gate, 'utf8');
+const requiredTools = new Set([
+  ...TOOLS,
+  ...[...gateSource.matchAll(/(?:require_tool|command -v) ([\w+-]+)/g)].map((m) => m[1]),
+  ...[...gateSource.matchAll(/for tool in ([^;\n]+); do/g)].flatMap((m) => m[1].split(' ')),
+]);
+
+function checkSetupTool(commands, tool) {
+  if (runnerTools.has(tool)) return;
+  if (['cargo', 'node', 'go'].includes(tool)) {
+    for (const file of ['ci.yml', 'release.yml']) {
+      const workflow = readFileSync(`.github/workflows/${file}`, 'utf8');
+      const requirement = tool === 'cargo' ? /RUSTUP_TOOLCHAIN: 1\.100\.1/ :
+        tool === 'node' ? /node-version: ['"]?22\.22\.1['"]?/ : /go-version: ['"]1\.26\.11['"]/;
+      assert.match(workflow, requirement, `${file}: missing pinned ${tool}`);
+    }
+    return;
+  }
+  const provider = providers[tool];
+  assert.ok(provider, `no setup provider for gate tool ${tool}`);
+  assert.ok(commands.includes(`<${provider}>`) || commands.includes(`<${provider}@`) ||
+    commands.includes(`<${provider}==`), `setup does not install ${tool} (${provider})`);
+}
+
+test('setup covers each gate tool with an install or a runner tool', () => {
+  const commands = setupCommands();
+  for (const tool of requiredTools) checkSetupTool(commands, tool);
+});
+
+// Given a removed install, when coverage runs, then it fails and names the tool.
+for (const [tool, provider] of Object.entries(providers)) {
+  test(`setup coverage names removed ${tool}`, () => {
+    const source = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
+    const changed = source.replaceAll(provider, 'removed-provider');
+    assert.throws(() => checkSetupTool(setupCommands(changed), tool), (error) => error.message.includes(tool));
+  });
+}
+
+test('setup installs the Python wheel builder and venv support', () => {
+  const commands = setupCommands();
+  assert.ok(commands.includes('<maturin==1.16.0>'), 'missing pinned maturin');
+  assert.ok(commands.includes('<python3-venv>'), 'missing python3-venv');
+  for (const module of ['pytest', 'ruff', 'miss_hit']) {
+    assert.match(commands, new RegExp(`<${module}==\\d+\\.\\d+\\.\\d+>`), module);
+  }
+  for (const module of ['libffi-platypus-perl', 'libtest2-suite-perl']) {
+    assert.ok(commands.includes(`<${module}>`), module);
+  }
+  for (const pkg of ['@types/node', 'typescript', 'eslint', 'typescript-eslint', 'prettier']) {
+    assert.ok(commands.includes(`<${pkg}@`), pkg);
+  }
+});
+
+test('setup installs each gate Rust target', () => {
+  const commands = setupCommands();
+  const targets = gateSource.match(/for target in ([^;]+); do/)[1].split(' ');
+  for (const target of targets) assert.ok(commands.includes(`<${target}>`), target);
+});
+
+test('setup fetches every tracked Cargo.lock with its manifest and --locked', () => {
+  const locks = spawnSync('git', ['ls-files', 'Cargo.lock', '*/Cargo.lock'], { encoding: 'utf8' });
+  assert.equal(locks.status, 0, locks.stderr);
+  const commands = setupCommands();
+  for (const lock of locks.stdout.trim().split('\n')) {
+    const manifest = lock.replace(/Cargo.lock$/, 'Cargo.toml');
+    assert.ok(commands.includes(`cargo <fetch> <--locked> <--manifest-path> <${manifest}>`), manifest);
+  }
+});
+
+test('setup also fetches a new independent lockfile without a setup edit', () => {
+  const commands = setupCommands(undefined, ['Cargo.lock', 'python/pyo3/Cargo.lock', 'extra/Cargo.lock']);
+  assert.ok(commands.includes('cargo <fetch> <--locked> <--manifest-path> <extra/Cargo.toml>'));
+});
