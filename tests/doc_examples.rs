@@ -262,7 +262,10 @@ fn guide_index_covers_readme_tasks() {
     let (_, questions) = index
         .split_once("## Which function do I need?")
         .expect("guide index must map questions to pages");
-    for link in readme.split("](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/guide/").skip(1) {
+    for link in readme
+        .split("](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/guide/")
+        .skip(1)
+    {
         let (target, _) = link.split_once(')').expect("closed task link");
         assert!(root.join("docs/guide").join(target).is_file(), "{target}");
         if target == "index.md" {
@@ -443,28 +446,47 @@ fn run_readme_call(call: &str) -> String {
         "contraction_beveled" => format!("{:?}", contraction_beveled(f(0), f(1), f(2), f(3))),
         "diffuser_conical" => format!("{:?}", diffuser_conical(f(0), f(1), f(2), f(3))),
         "diffuser_curved" => format!("{:?}", diffuser_curved(f(0), f(1), f(2))),
-        "diffuser_pipe_reducer" => format!("{:?}", diffuser_pipe_reducer(f(0), f(1), f(2), f(3), f(4))),
+        "diffuser_pipe_reducer" => {
+            format!("{:?}", diffuser_pipe_reducer(f(0), f(1), f(2), f(3), f(4)))
+        }
         "entrance_sharp" => format!("{:?}", entrance_sharp::<f64>()),
         "entrance_rounded" => format!("{:?}", entrance_rounded(f(0), f(1))),
         "entrance_angled" => format!("{:?}", entrance_angled(f(0))),
         "entrance_beveled" => format!("{:?}", entrance_beveled(f(0), f(1), f(2))),
-        "entrance_beveled_orifice" => format!("{:?}", entrance_beveled_orifice(f(0), f(1), f(2), f(3))),
+        "entrance_beveled_orifice" => {
+            format!("{:?}", entrance_beveled_orifice(f(0), f(1), f(2), f(3)))
+        }
         "entrance_distance" => format!("{:?}", entrance_distance(f(0), f(1))),
         "exit_normal" => format!("{:?}", exit_normal::<f64>()),
         "bend_rounded" => format!("{:?}", bend_rounded(f(0), f(1), f(2), f(3))),
         "bend_miter" => format!("{:?}", bend_miter(f(0))),
         "orifice_coefficient" => format!("{:?}", orifice_coefficient(f(0), f(1), f(2), t(3))),
-        "orifice_expansibility" => format!("{:?}", orifice_expansibility(f(0), f(1), f(2), f(3), f(4))),
+        "orifice_expansibility" => {
+            format!("{:?}", orifice_expansibility(f(0), f(1), f(2), f(3), f(4)))
+        }
         "orifice_pressure_loss" => format!("{:?}", orifice_pressure_loss(f(0), f(1), f(2), f(3))),
         "orifice_loss_coefficient" => format!("{:?}", orifice_loss_coefficient(f(0), f(1), f(2))),
-        "orifice_quarter_circle_coefficient" => format!("{:?}", orifice_quarter_circle_coefficient(f(0), f(1))),
-        "orifice_coefficient_from_loss" => format!("{:?}", orifice_coefficient_from_loss(f(0), f(1), f(2))),
-        "isa_1932_nozzle_coefficient" => format!("{:?}", isa_1932_nozzle_coefficient(f(0), f(1), f(2))),
-        "long_radius_nozzle_coefficient" => format!("{:?}", long_radius_nozzle_coefficient(f(0), f(1), f(2))),
+        "orifice_quarter_circle_coefficient" => {
+            format!("{:?}", orifice_quarter_circle_coefficient(f(0), f(1)))
+        }
+        "orifice_coefficient_from_loss" => {
+            format!("{:?}", orifice_coefficient_from_loss(f(0), f(1), f(2)))
+        }
+        "isa_1932_nozzle_coefficient" => {
+            format!("{:?}", isa_1932_nozzle_coefficient(f(0), f(1), f(2)))
+        }
+        "long_radius_nozzle_coefficient" => {
+            format!("{:?}", long_radius_nozzle_coefficient(f(0), f(1), f(2)))
+        }
         "venturi_nozzle_coefficient" => format!("{:?}", venturi_nozzle_coefficient(f(0), f(1))),
-        "nozzle_expansibility" => format!("{:?}", nozzle_expansibility(f(0), f(1), f(2), f(3), f(4))),
+        "nozzle_expansibility" => {
+            format!("{:?}", nozzle_expansibility(f(0), f(1), f(2), f(3), f(4)))
+        }
         "mass_flow" => format!("{:?}", mass_flow(m(0), f(1), f(2), f(3), f(4), f(5), f(6))),
-        "differential_pressure" => format!("{:?}", differential_pressure(m(0), f(1), f(2), f(3), f(4), f(5), f(6))),
+        "differential_pressure" => format!(
+            "{:?}",
+            differential_pressure(m(0), f(1), f(2), f(3), f(4), f(5), f(6))
+        ),
         other => panic!("unknown function {other}"),
     }
 }
@@ -485,7 +507,11 @@ fn readme_example_calls() -> Vec<(String, String, String)> {
         {
             assert_eq!(lines[i + 1].trim(), "```");
             assert_eq!(lines[i + 3].trim(), "```text");
-            found.push((section.clone(), call.to_string(), lines[i + 4].trim().to_string()));
+            found.push((
+                section.clone(),
+                call.to_string(),
+                lines[i + 4].trim().to_string(),
+            ));
         }
     }
     found
