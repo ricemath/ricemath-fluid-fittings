@@ -19,3 +19,4 @@ Gate retry passed Go cross-builds but stopped at the existing standalone Go chec
 Confirmed the Git shim corrupts binary archive output; /usr/bin/git archive produces a readable tar. Retrying the unchanged gate with system Git first in PATH and the same writable caches. Only read-only Git operations are used.
 Final gate rerun is in progress using system Git and writable tool caches. No source changes have been needed after the passing focused release-contract checks.
 System-Git gate rerun passed the Rust, C, docs, and no_std sections again. Waiting for the remaining repository-wide binding checks; no new failure or code change.
+System Git fixed the standalone Go archive check, which now passes. Go cross-builds and WebAssembly fixture replay also pass; gate is running the fresh binding matrix checks.
