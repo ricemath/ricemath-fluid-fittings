@@ -1,5 +1,5 @@
 //! The lane kernels of the batch functions. The scalar kernel calls the scalar function for
-//! each lane. With the feature `simd` on x86_64, an AVX2 kernel runs when the processor has it.
+//! each lane. With the feature `simd` on `x86_64`, an AVX2 kernel runs when the processor has it.
 
 use crate::error::Error;
 use crate::float::Float;
@@ -22,7 +22,7 @@ pub(crate) enum Op {
 
 /// The name of the kernel in use: `"avx2"` or `"scalar"`.
 ///
-/// The AVX2 kernel needs the feature `simd`, an x86_64 processor with AVX2 (checked at run
+/// The AVX2 kernel needs the feature `simd`, an `x86_64` processor with AVX2 (checked at run
 /// time with `std`, at build time without it) and no call of `force_scalar_kernel`.
 ///
 /// # Usage
