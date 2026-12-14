@@ -9,14 +9,14 @@ with AUnit.Test_Fixtures;
 with Ricemath_Fluid_Fittings;
 
 procedure Run_Tests is
-   package Foundation_Tests is
+   package Checks is
       type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Version_Matches (T : in out Test);
       procedure Error_Text (T : in out Test);
       procedure Public_Data (T : in out Test);
-   end Foundation_Tests;
+   end Checks;
 
-   package body Foundation_Tests is
+   package body Checks is
       use AUnit.Assertions;
       use Ricemath_Fluid_Fittings;
 
@@ -102,22 +102,19 @@ procedure Run_Tests is
             = "slice length 0 differs from 12",
             "batch length");
       end Public_Data;
-   end Foundation_Tests;
+   end Checks;
 
-   package Caller is new AUnit.Test_Caller (Foundation_Tests.Test);
-
-   function Suite return AUnit.Test_Suites.Access_Test_Suite;
+   package Caller is new AUnit.Test_Caller (Checks.Test);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
       Result.Add_Test
-        (Caller.Create ("version", Foundation_Tests.Version_Matches'Access));
+        (Caller.Create ("version", Checks.Version_Matches'Access));
+      Result.Add_Test (Caller.Create ("error text", Checks.Error_Text'Access));
       Result.Add_Test
-        (Caller.Create ("error text", Foundation_Tests.Error_Text'Access));
-      Result.Add_Test
-        (Caller.Create ("public data", Foundation_Tests.Public_Data'Access));
+        (Caller.Create ("public data", Checks.Public_Data'Access));
       return Result;
    end Suite;
 
