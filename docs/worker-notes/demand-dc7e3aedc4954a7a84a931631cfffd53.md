@@ -34,3 +34,6 @@ Final offline gate continues with writable caches, system Git, and the original 
 Final offline gate continues with writable caches, system Git, and the original TypeScript-capable Node. No source changes or skipped checks.
 Final offline gate continues with writable caches, system Git, and the original TypeScript-capable Node. No source changes or skipped checks.
 Final offline gate continues with writable caches, system Git, and the original TypeScript-capable Node. No source changes or skipped checks.
+Final offline gate continues with writable caches, system Git, and the original TypeScript-capable Node. No source changes or skipped checks.
+Final gate stopped again; inspect the reported tool output before deciding the next step.
+Final gate passed Excel and XLL cross-build/lint, then Wine could not create its server directory under read-only /run/user/1000. Moving Wine runtime storage to a writable target/ directory for another unchanged gate run.
