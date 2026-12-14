@@ -14,3 +14,4 @@ The latest run passed the isolated Go archive check with system Git and retained
 The rerun passed all 6265 Python tests; wheel checks continue. Workflow and Rust test files are 16 lines shorter, with a further six-line documentation reduction.
 Wheel and Perl checks passed again. MATLAB and Excel checks are next; the correct Node executable remains selected.
 Excel tests passed; Wine failed on its read-only runtime directory. I will redirect XDG_RUNTIME_DIR to /tmp and rerun; combined license checks retain coverage and save space for these notes.
+- 2026-12-14T19:10:00Z launcher: no commit for 60 s; 788 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-dc7e3aedc4954a7a84a931631cfffd53.md.
