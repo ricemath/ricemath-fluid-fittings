@@ -221,6 +221,41 @@ PYPACKAGE
 }
 if [ "${1:-}" = "--check-crate-package" ]; then check_crate_package "${2:?directory}"; exit; fi
 
+# Ada tools are optional. All compiler and proof output stays outside ada/.
+check_ada() {
+  local build_dir="$PWD/target/ada"
+  step "Ada: build with warnings as errors"
+  if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
+  else
+    nice -n 10 gprbuild -p -j2 -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir"
+  fi
+  step "Ada: gnatformat --check"
+  if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
+  elif ! command -v gnatformat >/dev/null 2>&1; then echo "SKIPPED: gnatformat"
+  else
+    nice -n 10 gnatformat --check -w 79 --no-project ada/src/*.ad? ada/tests/*.ad?
+  fi
+  step "Ada: gnatcheck"
+  if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
+  elif ! command -v gnatcheck >/dev/null 2>&1; then echo "SKIPPED: gnatcheck"
+  else
+    nice -n 10 gnatcheck -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir" -U -rules -from=ada/gnatcheck.rules
+  fi
+  step "Ada: SPARK silver, level 2"
+  if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
+  elif ! command -v gnatprove >/dev/null 2>&1; then echo "SKIPPED: gnatprove"
+  else
+    nice -n 10 gnatprove -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir" -U --level=2 --mode=silver -j2 --checks-as-errors=on
+  fi
+  step "Ada: AUnit tests (Float and Long_Float)"
+  if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
+  else
+    nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr -XADA_BUILD_DIR="$build_dir"
+    "$build_dir/bin/run_tests"
+  fi
+}
+if [ "${1:-}" = "--check-ada" ]; then check_ada; printf '\nGATE GREEN\n'; exit; fi
+
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -389,6 +424,10 @@ git archive --format=tar HEAD go | tar -xf - -C "$go_alone"
   go mod tidy -diff
 )
 rm -rf "$go_alone"
+
+step "Ada: gate regression tests"
+node --test ada/tests/gate.mjs
+check_ada
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-fluid-fittings-wasm --target wasm32-unknown-unknown
