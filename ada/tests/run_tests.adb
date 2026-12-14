@@ -88,7 +88,6 @@ procedure Run_Tests is
          Failed : constant D.Result :=
            (False, No_Value, 0, 1, (No_Value, 0, 1, "r"));
       begin
-         --  Both instances must retain the public Rust constants.
          Check_F (24, Float (Long_Float'(3.141592653589793)));
          Check_D (53, 3.141592653589793);
          Assert (Long_Float (Single.Value) = Double.Value, "result value");
