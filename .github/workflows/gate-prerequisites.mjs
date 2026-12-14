@@ -422,3 +422,36 @@ for (const [name, before, after] of [
     assert.throws(() => checkInstallVersions(setupCommands(source.replaceAll(before, after))));
   });
 }
+
+const moduleProviders = {
+  'FFI::Platypus': 'libffi-platypus-perl',
+  'Test2::V0': 'libtest2-suite-perl',
+  pytest: 'pytest',
+  '@types/node': '@types/node',
+  'typescript-eslint': 'typescript-eslint',
+};
+function checkSetupModule(commands, name) {
+  const provider = moduleProviders[name];
+  assert.ok(provider, `no setup provider for gate module ${name}`);
+  assert.ok(commands.includes(`<${provider}>`) || commands.includes(`<${provider}@`) ||
+    commands.includes(`<${provider}==`), `setup does not install module ${name}`);
+}
+
+// Given module checks in the gate, when setup runs, then their packages are installed.
+test('setup covers each module required by the gate', () => {
+  const modules = [
+    ...[...gateSource.matchAll(/perl -M([\w:]+)/g)].map((match) => match[1]),
+    ...[...gateSource.matchAll(/python3 -c 'import (\w+)'/g)].map((match) => match[1]),
+    ...[...gateSource.matchAll(/required package ([\w@/-]+) is not installed/g)].map((match) => match[1]),
+  ];
+  assert.ok(modules.length > 0);
+  const commands = setupCommands();
+  for (const name of modules) checkSetupModule(commands, name);
+});
+for (const [name, provider] of Object.entries(moduleProviders)) {
+  test(`setup coverage names removed module ${name}`, () => {
+    const source = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
+    const changed = source.replaceAll(provider, 'removed-provider');
+    assert.throws(() => checkSetupModule(setupCommands(changed), name), (error) => error.message.includes(name));
+  });
+}
