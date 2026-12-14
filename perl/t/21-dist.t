@@ -63,7 +63,7 @@ my $validator = CPAN::Meta::Validator->new($metadata);
 ok( $validator->is_valid, 'META.json validates against the CPAN metadata specification' )
     or diag [ $validator->errors ];
 is( $metadata->{'meta-spec'}{version}, 2, 'metadata uses specification version 2' );
-is( $metadata->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author' );
+is( $metadata->{author}, ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author' );
 my %licenses = map { $_ => 1 } @{ $metadata->{license} };
 is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'metadata includes both licenses' );
 my $project = 'https://github.com/ricemath/ricemath-fluid-fittings';
