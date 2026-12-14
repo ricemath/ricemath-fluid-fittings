@@ -14,3 +14,4 @@ Full gate passed Rust/C/no_std/docs but stopped at Go staticcheck: its default c
 Gate retry is running with writable caches; all new Rust release-contract tests and Clippy are green. Waiting for the complete offline bindings gate to finish.
 Writable-cache rerun passed staticcheck and golangci-lint with zero issues. Remaining gate steps cover binding tests and examples; release workflow and archive contract checks are complete.
 Go race tests passed, including cgo. The gate is still running the remaining checks; no additional implementation changes are needed.
+Go benchmarks passed; offline gate is now cross-building the existing bindings. All authored files remain ready, with native C smoke, archive layout, metadata, checksums, pins, safety mutations, docs, and Clippy verified.
