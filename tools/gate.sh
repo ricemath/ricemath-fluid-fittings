@@ -256,7 +256,6 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
-
 // Given optional Ada tools, run only the real gate's Ada section with tool stubs.
 function runGate(missing = '', failBuild = false, dirtyBuild = false) {
   const root = mkdtempSync(join(tmpdir(), 'ada-gate-'));
@@ -266,10 +265,8 @@ function runGate(missing = '', failBuild = false, dirtyBuild = false) {
     chmodSync(path, 0o755);
   }
   try {
-    mkdirSync(join(root, 'bin'));
-    mkdirSync(join(root, 'tools'));
-    mkdirSync(join(root, 'ada'));
-    mkdirSync(join(root, 'target/ada/bin'), { recursive: true });
+    for (const dir of ['bin', 'tools', 'ada', 'target/ada/bin'])
+      mkdirSync(join(root, dir), { recursive: true });
     copyFileSync(resolve('tools/gate.sh'), join(root, 'tools/gate.sh'));
     stub('find', 'if [ -f ada/generated ]; then echo changed; else echo unchanged; fi');
     stub('sort', 'while IFS= read -r line; do printf \"%s\\n\" \"$line\"; done');
@@ -280,9 +277,7 @@ function runGate(missing = '', failBuild = false, dirtyBuild = false) {
           `${dirtyBuild && tool === 'gprbuild' ? ': > ada/generated\n' : ''}echo '${tool}' "$@"`);
       }
     }
-    const runner = join(root, 'target/ada/bin/run_tests');
-    writeFileSync(runner, '#!/bin/sh\necho "AUnit stub"\n');
-    chmodSync(runner, 0o755);
+    stub('../target/ada/bin/run_tests', 'echo "AUnit stub"');
     return spawnSync('/bin/bash', [join(root, 'tools/gate.sh'), '--check-ada'], {
       encoding: 'utf8',
       env: { HOME: root, PATH: join(root, 'bin'), RICEMATH_JS_TOOLS: root },
@@ -292,7 +287,6 @@ function runGate(missing = '', failBuild = false, dirtyBuild = false) {
     rmSync(root, { recursive: true, force: true });
   }
 }
-
 for (const missing of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', '']) {
   test(`Given missing tool '${missing}', available Ada steps run and the gate ends green`, () => {
     const result = runGate(missing);

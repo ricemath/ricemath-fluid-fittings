@@ -22,8 +22,7 @@ procedure Run_Tests is
 
       procedure Version_Matches (T : in out Test) is
          pragma Unreferenced (T);
-         File  : Ada.Text_IO.File_Type;
-         Found : Boolean := False;
+         File : Ada.Text_IO.File_Type;
       begin
          --  Given Cargo.toml, when Version is read, then the versions agree.
          Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "Cargo.toml");
@@ -31,14 +30,17 @@ procedure Run_Tests is
             declare
                Line : constant String := Ada.Text_IO.Get_Line (File);
             begin
-               if Line = "version = """ & Version & """" then
-                  Found := True;
-                  exit;
+               if Line'Length >= 10 and then Line (1 .. 10) = "version = " then
+                  Ada.Text_IO.Close (File);
+                  Assert
+                    (Line = "version = """ & Version & """",
+                     "Version differs from Cargo.toml");
+                  return;
                end if;
             end;
          end loop;
          Ada.Text_IO.Close (File);
-         Assert (Found, "Version differs from Cargo.toml");
+         Assert (False, "Cargo.toml has no version");
       end Version_Matches;
 
       procedure Error_Text (T : in out Test) is
