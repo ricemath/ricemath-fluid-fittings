@@ -7,6 +7,20 @@ use crate::float::Float;
 pub(super) const CHUNK: usize = 64;
 
 /// The name of the kernel in use. This build has the scalar kernel only.
+///
+/// # Usage
+///
+/// Use to see which kernel the batch functions run.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_fluid_fittings::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+///
+/// - [`expansion_sudden_batch`](crate::expansion_sudden_batch): a batch function.
 #[must_use]
 pub const fn batch_kernel() -> &'static str {
     "scalar"

@@ -56,6 +56,10 @@ fn same_len(n: usize, lens: &[usize]) -> Result<(), BatchError> {
 
 /// [`expansion_sudden`] for each lane of `d1` and `d2`.
 ///
+/// # Usage
+///
+/// Use for many lanes in one call. Each lane follows the rules of [`expansion_sudden`].
+///
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when `d2` or `out` has not the length of `d1`. The error of
@@ -70,6 +74,10 @@ fn same_len(n: usize, lens: &[usize]) -> Result<(), BatchError> {
 /// assert_eq!(out[0], Ok(0.5625));
 /// assert_eq!(out[1], Ok(0.0));
 /// ```
+///
+/// # See also
+///
+/// - [`expansion_sudden`]: the scalar function.
 pub fn expansion_sudden_batch<T: Float>(
     d1: &[T],
     d2: &[T],
@@ -81,6 +89,10 @@ pub fn expansion_sudden_batch<T: Float>(
 }
 
 /// [`change_k_basis`] for each lane of `k1`, `d1` and `d2`.
+///
+/// # Usage
+///
+/// Use for many lanes in one call. Each lane follows the rules of [`change_k_basis`].
 ///
 /// # Errors
 ///
@@ -95,6 +107,10 @@ pub fn expansion_sudden_batch<T: Float>(
 /// change_k_basis_batch(&[1.0_f64], &[1.0], &[1.0], &mut out).unwrap();
 /// assert_eq!(out[0], Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// - [`change_k_basis`]: the scalar function.
 pub fn change_k_basis_batch<T: Float>(
     k1: &[T],
     d1: &[T],
@@ -107,6 +123,10 @@ pub fn change_k_basis_batch<T: Float>(
 }
 
 /// [`pressure_drop`] for each lane of `k`, `rho` and `v`.
+///
+/// # Usage
+///
+/// Use for many lanes in one call. Each lane follows the rules of [`pressure_drop`].
 ///
 /// # Errors
 ///
@@ -121,6 +141,10 @@ pub fn change_k_basis_batch<T: Float>(
 /// pressure_drop_batch(&[2.0_f64], &[1000.0], &[3.0], &mut out).unwrap();
 /// assert_eq!(out[0], Ok(9000.0));
 /// ```
+///
+/// # See also
+///
+/// - [`pressure_drop`]: the scalar function.
 pub fn pressure_drop_batch<T: Float>(
     k: &[T],
     rho: &[T],
@@ -133,6 +157,10 @@ pub fn pressure_drop_batch<T: Float>(
 }
 
 /// [`k_from_pressure_drop`] for each lane of `dp`, `rho` and `v`.
+///
+/// # Usage
+///
+/// Use for many lanes in one call. Each lane follows the rules of [`k_from_pressure_drop`].
 ///
 /// # Errors
 ///
@@ -147,6 +175,10 @@ pub fn pressure_drop_batch<T: Float>(
 /// k_from_pressure_drop_batch(&[9000.0_f64], &[1000.0], &[3.0], &mut out).unwrap();
 /// assert_eq!(out[0], Ok(2.0));
 /// ```
+///
+/// # See also
+///
+/// - [`k_from_pressure_drop`]: the scalar function.
 pub fn k_from_pressure_drop_batch<T: Float>(
     dp: &[T],
     rho: &[T],
