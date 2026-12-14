@@ -28,3 +28,4 @@ All 746 Perl tests passed. MATLAB generated-file and lint checks passed; 6176-ro
 Gate reached Excel after all Python/Perl/MATLAB checks passed, then system Node lacked TypeScript support. The PATH change selected /usr/bin/node as well as Git. Narrowing the environment workaround to a Git-only temporary symlink, preserving the original Node installation.
 Original /usr/local/bin/node reports TypeScript stripping support. Final gate is rerunning with only Git overridden through a temporary symlink; writable caches remain in target/. No source changes or skipped checks.
 Final offline gate continues with writable caches, system Git, and the original TypeScript-capable Node. No source changes or skipped checks.
+Final offline gate continues with writable caches, system Git, and the original TypeScript-capable Node. No source changes or skipped checks.
