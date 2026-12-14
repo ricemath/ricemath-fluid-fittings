@@ -104,10 +104,11 @@ sub _checklib_path {
 }
 
 sub library {
-    my ($class) = @_;
-    my @names = $class->library_names;
+    my ($class)  = @_;
+    my @names    = $class->library_names;
     my $fallback = File::Spec->catfile( $root, 'target', 'release', $names[0] );
-    my ($variable) = grep { defined $ENV{$_} && $ENV{$_} ne q{} }
+    my ($variable)
+        = grep { defined $ENV{$_} && $ENV{$_} ne q{} }
         qw(RICEMATH_FLUIDFITTINGS_LIB RICEMATH_FLUID_FITTINGS_LIB);
     if ( defined $variable ) {
         my $explicit = $ENV{$variable};
@@ -115,7 +116,9 @@ sub library {
         Math::RiceMath::FluidFittings::Error::LibraryNotFound->throw(
             "C library not found: $variable=$explicit; file name $names[0]; see $release_url");
     }
-    my $share = [ map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-FluidFittings' ) } @INC ];
+    my $share
+        = [ map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-FluidFittings' ) }
+            @INC ];
     my $system = [
         _env_dirs('LD_LIBRARY_PATH'),
         _env_dirs('DYLD_LIBRARY_PATH'),
@@ -123,7 +126,8 @@ sub library {
         qw(/usr/local/lib /usr/lib /opt/homebrew/lib),
     ];
     my $found = _alien_path( \@names ) // _first_in( $share, \@names ) // _checklib_path()
-        // _first_in( $system, \@names ) // _first_in( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
+        // _first_in( $system,                                              \@names )
+        // _first_in( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
     return $found if defined $found;
     Math::RiceMath::FluidFittings::Error::LibraryNotFound->throw(
         "C library not found: set RICEMATH_FLUIDFITTINGS_LIB to $names[0]; fallback=$fallback; prebuilt archives: $release_url"

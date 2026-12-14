@@ -8,6 +8,10 @@ use Math::RiceMath::FluidFittings        ();
 use Math::RiceMath::FluidFittings::FFI   ();
 use Math::RiceMath::FluidFittings::Error ();
 
+plan skip_all => 'repository checkout required for replay results'
+    if !defined $ENV{RICEMATH_FLUID_FITTINGS_RESULTS}
+    && !-e "$FindBin::Bin/../../.git";
+
 my @names = qw(change_k_basis pressure_drop k_from_pressure_drop entrance_sharp exit_normal
     entrance_rounded entrance_angled entrance_beveled entrance_distance contraction_sudden
     contraction_rounded contraction_conical diffuser_conical bend_rounded bend_miter
@@ -25,11 +29,12 @@ for my $name (@Math::RiceMath::FluidFittings::EXPORT_OK) {
 }
 
 {
-    local $ENV{RICEMATH_FLUID_FITTINGS_LIB} = "$FindBin::Bin/no-such-library";
+    local $ENV{RICEMATH_FLUIDFITTINGS_LIB} = "$FindBin::Bin/no-such-library";
     my $missing = dies { Math::RiceMath::FluidFittings::entrance_sharp() };
     isa_ok( $missing, ['Math::RiceMath::FluidFittings::Error::LibraryNotFound'] );
     like( "$missing", qr/no-such-library/xms, 'missing explicit path' );
-    like( "$missing", qr/target.*release/xms, 'missing message names fallback' );
+    like( "$missing", qr{github[.]com/ricemath/ricemath-fluid-fittings/releases}xms,
+        'missing message names prebuilt archives' );
 }
 
 # Rust bits come from one run of wasm/examples/fixture_results.rs by the gate.

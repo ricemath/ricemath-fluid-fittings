@@ -7,6 +7,10 @@ use FindBin                              ();
 use Math::RiceMath::FluidFittings        ();
 use Math::RiceMath::FluidFittings::Error ();
 
+plan skip_all => 'repository checkout required for replay results'
+    if !defined $ENV{RICEMATH_FLUID_FITTINGS_RESULTS}
+    && !-e "$FindBin::Bin/../../.git";
+
 my %names = (
     0  => 'cv_to_kv',
     1  => 'kv_to_cv',
