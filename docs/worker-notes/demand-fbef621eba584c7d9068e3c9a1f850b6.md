@@ -4,3 +4,4 @@ I will strengthen the prerequisite test and run focused checks, then the full of
 Only workflow files will change unless the gate itself has a fault.
 I found the missing pyo3 fetch, maturin, and venv support. I will add setup coverage tests before fixing them.
 I added tests for setup coverage, removed installs, all tracked lockfiles, and a new independent package. The tests run before the setup fix.
+The first coverage run found the expected setup omissions. I added maturin 1.16.0, venv support, tracked-lockfile fetching, and exact Node and Rust selection in both gate workflows.

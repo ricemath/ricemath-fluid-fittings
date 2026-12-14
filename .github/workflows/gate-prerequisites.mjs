@@ -276,7 +276,12 @@ function setupCommands(source = readFileSync('.github/workflows/gate-setup.sh', 
   for (const name of ['sudo', 'npm', 'python3', 'go', 'rustup', 'cargo']) {
     stub(bin, name, `printf '%s' '${name}'; printf ' <%s>' "$@"; printf '\\n'`);
   }
-  if (locks !== null) stub(bin, 'git', `printf '%s\\n' ${locks.map((lock) => `'${lock}'`).join(' ')}`);
+  if (locks === null) {
+    const listed = spawnSync('git', ['ls-files', 'Cargo.lock', '*/Cargo.lock'], { encoding: 'utf8' });
+    assert.equal(listed.status, 0, listed.stderr);
+    locks = listed.stdout.trim().split('\n');
+  }
+  stub(bin, 'git', `printf '%s\\n' ${locks.map((lock) => `'${lock}'`).join(' ')}`);
   // The setup normally changes to the repository relative to its own path.
   const script = source.replace(/^cd .*$/m, '');
   const result = spawnSync('/bin/bash', ['-c', script], {
@@ -365,7 +370,7 @@ test('setup fetches every tracked Cargo.lock with its manifest and --locked', ()
   const commands = setupCommands();
   for (const lock of locks.stdout.trim().split('\n')) {
     const manifest = lock.replace(/Cargo.lock$/, 'Cargo.toml');
-    assert.ok(commands.includes(`cargo <fetch> <--locked> <--manifest-path> <${manifest}>`), manifest);
+    assert.ok(commands.includes(`cargo <fetch> <--locked> <--manifest-path> <${manifest}>`), `${manifest}: ${commands}`);
   }
 });
 
