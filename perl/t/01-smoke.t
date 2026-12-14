@@ -44,8 +44,8 @@ ok( version::is_strict($Math::RiceMath::FluidFittings::VERSION), 'strict version
 
 # Given a native library, when called, then results are right.
 my $path = eval { Math::RiceMath::FluidFittings::FFI->library };
-if ( !defined $path ) {
-    diag 'no native library found: live FFI calls skipped';
+if ( !defined $path || !eval { require FFI::Platypus; 1 } ) {
+    diag 'no native library or FFI::Platypus found: live FFI calls skipped';
 }
 else {
     is( Math::RiceMath::FluidFittings::cv_to_kv(10), float( 8.6, tolerance => 0.1 ), 'cv_to_kv' );
