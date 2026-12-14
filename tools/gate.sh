@@ -222,11 +222,12 @@ PYPACKAGE
 if [ "${1:-}" = "--check-crate-package" ]; then check_crate_package "${2:?directory}"; exit; fi
 
 # Ada tools are optional. All compiler and proof output stays outside ada/.
+ada_tool() { command -v "$1" >/dev/null 2>&1; }
 ada_run() {
   local tool=$1
   shift
-  if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
-  elif ! command -v "$tool" >/dev/null 2>&1; then echo "SKIPPED: $tool"
+  if ! ada_tool gprbuild; then echo "SKIPPED: gprbuild"
+  elif ! ada_tool "$tool"; then echo "SKIPPED: $tool"
   else nice -n 10 "$tool" "$@"
   fi
 }
@@ -243,7 +244,7 @@ check_ada() {
   ada_run gnatprove -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir" -U --level=2 --mode=silver -j2 --checks-as-errors=on
   step "Ada: AUnit tests (Float and Long_Float)"
   ada_run gprbuild -p -j2 -P ada/tests/tests.gpr -XADA_BUILD_DIR="$build_dir"
-  if command -v gprbuild >/dev/null 2>&1; then "$build_dir/bin/run_tests"; fi
+  if ada_tool gprbuild; then "$build_dir/bin/run_tests"; fi
   after=$(find ada -type f -exec cksum {} + | sort)
   [ "$before" = "$after" ] || fail "Ada build changed files under ada/"
 }
