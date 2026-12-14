@@ -224,8 +224,7 @@ if [ "${1:-}" = "--check-crate-package" ]; then check_crate_package "${2:?direct
 # Ada tools are optional. All compiler and proof output stays outside ada/.
 ada_tool() { command -v "$1" >/dev/null 2>&1; }
 ada_run() {
-  local tool=$1
-  shift
+  local tool=$1; shift
   if ! ada_tool gprbuild; then echo "SKIPPED: gprbuild"
   elif ! ada_tool "$tool"; then echo "SKIPPED: $tool"
   else nice -n 10 "$tool" "$@"
@@ -316,7 +315,6 @@ for (const [cause, failBuild, dirtyBuild, status] of [
 ADAGATE
 }
 if [ "${1:-}" = "--check-ada-gate" ]; then check_ada_gate; exit; fi
-
 if [ "${1:-}" = "--check-ada" ]; then check_ada; printf '\nGATE GREEN\n'; exit; fi
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
