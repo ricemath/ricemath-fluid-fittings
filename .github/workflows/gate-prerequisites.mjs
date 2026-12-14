@@ -378,3 +378,46 @@ test('setup also fetches a new independent lockfile without a setup edit', () =>
   const commands = setupCommands(undefined, ['Cargo.lock', 'python/pyo3/Cargo.lock', 'extra/Cargo.lock']);
   assert.ok(commands.includes('cargo <fetch> <--locked> <--manifest-path> <extra/Cargo.toml>'));
 });
+
+// Given apt setup, when inspected, then it updates and omits recommended packages.
+test('setup installs apt packages without recommendations', () => {
+  const commands = setupCommands().split('\n');
+  const update = commands.findIndex((line) => line === 'sudo <apt-get> <update>');
+  const install = commands.findIndex((line) => line.startsWith('sudo <apt-get> <install>'));
+  assert.ok(update >= 0 && install > update, 'apt-get update must precede install');
+  assert.ok(commands[install].includes('<--no-install-recommends>'), 'apt-get install needs --no-install-recommends');
+});
+
+function checkInstallVersions(commands) {
+  for (const line of commands.split('\n')) {
+    if (/^(?:sudo <npm>|npm).*<install>/.test(line)) {
+      const packages = [...line.matchAll(/<([^>]+)>/g)].map((match) => match[1]);
+      const start = packages.indexOf('--no-save') + 1 || packages.indexOf('--global') + 1;
+      for (const pkg of packages.slice(start)) {
+        assert.match(pkg, /^.+@\d+\.\d+\.\d+$/, `npm package needs a fixed version: ${pkg}`);
+      }
+    } else if (line.startsWith('python3 <-m> <pip> <install>')) {
+      for (const [, pkg] of line.matchAll(/<([^>-][^>]*)>/g)) {
+        if (['pip', 'install'].includes(pkg)) continue;
+        assert.match(pkg, /^.+==\d+\.\d+\.\d+$/, `pip package needs a fixed version: ${pkg}`);
+      }
+    } else if (line.startsWith('go <install>')) {
+      assert.match(line, /^go <install> <.+@v\d+\.\d+\.\d+>$/, 'Go tool needs a fixed version');
+    }
+  }
+}
+
+// Given installed packages, when their commands run with stubs, then versions are exact.
+test('setup pins every npm, pip and Go install', () => {
+  checkInstallVersions(setupCommands());
+});
+for (const [name, before, after] of [
+  ['npm', 'typescript@5.9.3', 'typescript@latest'],
+  ['pip', 'pytest==9.2.0', 'pytest'],
+  ['Go', 'gofumpt@v0.8.0', 'gofumpt@latest'],
+]) {
+  test(`setup rejects an unpinned ${name} install`, () => {
+    const source = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
+    assert.throws(() => checkInstallVersions(setupCommands(source.replaceAll(before, after))));
+  });
+}
