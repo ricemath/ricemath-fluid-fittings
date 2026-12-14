@@ -13,3 +13,4 @@ Full gate passed Rust/C/no_std/docs but stopped at Go staticcheck: its default c
 - 2026-12-14T18:36:26Z launcher: no commit for 60 s; 485 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-dc7e3aedc4954a7a84a931631cfffd53.md.
 Gate retry is running with writable caches; all new Rust release-contract tests and Clippy are green. Waiting for the complete offline bindings gate to finish.
 Writable-cache rerun passed staticcheck and golangci-lint with zero issues. Remaining gate steps cover binding tests and examples; release workflow and archive contract checks are complete.
+Go race tests passed, including cgo. The gate is still running the remaining checks; no additional implementation changes are needed.
