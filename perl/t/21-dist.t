@@ -11,6 +11,8 @@ use File::Spec ();
 use File::Temp qw(tempdir);
 use FindBin    ();
 
+plan skip_all => 'repository checkout required'
+    if !-e "$FindBin::Bin/../../.git";
 my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path;
 plan skip_all => 'make is not installed; distribution checks need make' if !$make;
@@ -47,7 +49,7 @@ chdir $temp or croak "chdir temporary dist: $!";
     }
     alarm 0;
 }
-my @archives = glob 'Math-RiceMath-FluidFittings-*.tar.gz';
+my @archives = glob 'Math-RiceMath-FluidFittings-v0.1.1.tar.gz';
 is( scalar @archives, 1, 'make dist creates one tarball' );
 ok( @archives && -s $archives[0], 'distribution tarball is nonempty' );
 for my $path ( 'examples/example.pl', 't/20-docs.t', 't/21-dist.t' ) {

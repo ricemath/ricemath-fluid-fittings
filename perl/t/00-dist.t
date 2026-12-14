@@ -17,6 +17,7 @@ File::Find::find(
             return if -d $_;
             my $rel = File::Spec->abs2rel( $_, $root );
             $rel =~ s{\\}{/}gxms;
+            return if $rel =~ m{\A (?: META[.](?:yml|json) | MYMETA[.].* | Makefile | pm_to_blib | blib(?:/.*)? | MANIFEST[.]bak ) \z}xms;
             $on_disk{$rel} = 1;
         },
     },
@@ -32,16 +33,21 @@ is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file of perl/ is in
 is( [ grep { !$on_disk{$_} } sort keys %listed ], [], 'every MANIFEST line exists' );
 
 my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
-open my $cfh, '<', $cargo or croak "Cargo.toml: $!";
 my $version;
-while ( my $line = <$cfh> ) {
-    if ( $line =~ m{\A version \s* = \s* "([^"]+)"}xms ) { $version = $1; last }
+if ( -f $cargo ) {
+    open my $cfh, '<', $cargo or croak "Cargo.toml: $!";
+    while ( my $line = <$cfh> ) {
+        if ( $line =~ m{\A version \s* = \s* "([^"]+)"}xms ) { $version = $1; last }
+    }
+    close $cfh or croak "Cargo.toml: $!";
 }
-close $cfh or croak "Cargo.toml: $!";
 
 require Math::RiceMath::FluidFittings;
-ok( defined $version, 'Cargo.toml has a version' );
-is( $Math::RiceMath::FluidFittings::VERSION, $version, '$VERSION equals the Cargo.toml version' );
+if ( -f $cargo ) {
+    ok( defined $version, 'Cargo.toml has a version' );
+    is( $Math::RiceMath::FluidFittings::VERSION =~ s/\A v//xmsr,
+        $version, '$VERSION equals the Cargo.toml version' );
+}
 ok( Math::RiceMath::FluidFittings->can('import'), 'the module loads' );
 
 done_testing;

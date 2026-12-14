@@ -6,6 +6,10 @@ use FindBin ();
 use lib "$FindBin::Bin/lib";
 use Replay ();
 
+plan skip_all => 'repository checkout required for replay results'
+    if !defined $ENV{RICEMATH_FLUID_FITTINGS_RESULTS}
+    && !-e "$FindBin::Bin/../../.git";
+
 # Given native rows, when replayed, then status, result bits, and field match.
 my ( $rows,        $declared ) = Replay::read_rows();
 my ( $differences, %seen )     = (0);
