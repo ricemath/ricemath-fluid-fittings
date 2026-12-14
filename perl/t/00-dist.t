@@ -17,7 +17,7 @@ File::Find::find(
             return if -d $_;
             my $rel = File::Spec->abs2rel( $_, $root );
             $rel =~ s{\\}{/}gxms;
-            return if $rel =~ m{\A (?: META[.](?:yml|json) | MYMETA[.].* | Makefile | pm_to_blib | blib(?:/.*)? | MANIFEST[.]bak ) \z}xms;
+            return if $rel =~ $generated_re;
             $on_disk{$rel} = 1;
         },
     },
