@@ -293,33 +293,23 @@ function runGate(missing = '', failBuild = false, dirtyBuild = false) {
   }
 }
 
-test('Given no gprbuild, each Ada step skips and the gate ends green', () => {
-  const result = runGate('gprbuild');
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout.match(/^SKIPPED: gprbuild$/gm)?.length, 5);
-  assert.match(result.stdout, /GATE GREEN\n$/);
-});
-
-for (const tool of ['gnatformat', 'gnatcheck', 'gnatprove']) {
-  test(`Given no ${tool}, only that step skips`, () => {
-    const result = runGate(tool);
+for (const missing of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', '']) {
+  test(`Given missing tool '${missing}', available Ada steps run and the gate ends green`, () => {
+    const result = runGate(missing);
     assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual(result.stdout.match(/^SKIPPED: .*$/gm), [`SKIPPED: ${tool}`]);
-    assert.match(result.stdout, /AUnit stub/);
+    const skipped = result.stdout.match(/^SKIPPED: .*$/gm) ?? [];
+    const expected = missing === 'gprbuild' ? Array(5).fill('SKIPPED: gprbuild') :
+      missing ? [`SKIPPED: ${missing}`] : [];
+    assert.deepEqual(skipped, expected);
     assert.match(result.stdout, /GATE GREEN\n$/);
+    if (missing !== 'gprbuild') assert.match(result.stdout, /AUnit stub/);
+    if (!missing) {
+      assert.match(result.stdout, /gnatformat --check/);
+      assert.match(result.stdout, /gnatcheck .*gnatcheck.rules/);
+      assert.match(result.stdout, /gnatprove .*--level=2 --mode=silver/);
+    }
   });
 }
-
-test('Given all tools, build, lint, silver proof, and AUnit run', () => {
-  const result = runGate();
-  assert.equal(result.status, 0, result.stderr);
-  assert.doesNotMatch(result.stdout, /SKIPPED/);
-  assert.match(result.stdout, /gnatformat --check/);
-  assert.match(result.stdout, /gnatcheck .*gnatcheck.rules/);
-  assert.match(result.stdout, /gnatprove .*--level=2 --mode=silver/);
-  assert.match(result.stdout, /AUnit stub/);
-});
-
 for (const [cause, failBuild, dirtyBuild, status] of [
   ['compiler failure', true, false, 77],
   ['build output under ada', false, true, 1],
