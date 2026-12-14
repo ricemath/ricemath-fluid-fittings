@@ -70,9 +70,13 @@ fn given_workflow_when_checked_then_triggers_targets_and_archives_are_present()
     }
     assert!(text.contains("permissions:\n  contents: read\n"));
     assert!(text.contains("fail-fast: false"));
-    for target in TARGETS {
-        assert!(text.contains(target), "missing target: {target}");
-    }
+    let matrix = text.split("    defaults:\n").next().unwrap();
+    let targets: Vec<_> = matrix
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("- target: "))
+        .collect();
+    assert_eq!(targets, TARGETS);
+
     for expected in [
         "cargo build --offline --locked --release",
         "-p ricemath-fluid-fittings-capi",
@@ -80,7 +84,7 @@ fn given_workflow_when_checked_then_triggers_targets_and_archives_are_present()
         "LICENSE-MIT",
         "LICENSE-APACHE",
         "NOTICE",
-        "SHA256SUMS.txt",
+        "sha256sum *.tar.gz *.zip > SHA256SUMS.txt",
         "sha256sum -c SHA256SUMS.txt",
         "gh release view",
         "gh release create",
@@ -91,6 +95,9 @@ fn given_workflow_when_checked_then_triggers_targets_and_archives_are_present()
         "capi/tests/smoke.c",
         "tomllib",
         "GITHUB_REF_NAME",
+        "test \"$tag_version\" = \"$version\"",
+        "test \"$capi_version\" = \"$version\"",
+        "test \"${#files[@]}\" -eq \"${#expected[@]}\"",
     ] {
         assert!(
             text.contains(expected),
