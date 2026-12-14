@@ -73,7 +73,7 @@ macro_rules! kernel {
             op: Op,
             ins: [&[T]; 3],
             out: &mut [Result<T, Error>],
-            f: fn(T, T, T) -> Result<T, Error>,
+            f: &dyn Fn(T, T, T) -> Result<T, Error>,
         ) {
             let [a, b, c] = ins;
             let to_arr = |s: &[T]| -> [$t; $n] {

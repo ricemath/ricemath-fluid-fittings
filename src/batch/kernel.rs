@@ -56,7 +56,7 @@ pub(super) fn run2<T: Float>(
     f: fn(T, T) -> Result<T, Error>,
 ) {
     #[cfg(all(feature = "simd", target_arch = "x86_64"))]
-    if crate::simd::run(op, [a, b, b], out, |p, q, _| f(p, q)) {
+    if crate::simd::run(op, [a, b, b], out, &|p, q, _| f(p, q)) {
         return;
     }
     let _ = op;
@@ -81,7 +81,7 @@ pub(super) fn run3<T: Float>(
     f: fn(T, T, T) -> Result<T, Error>,
 ) {
     #[cfg(all(feature = "simd", target_arch = "x86_64"))]
-    if crate::simd::run(op, [a, b, c], out, f) {
+    if crate::simd::run(op, [a, b, c], out, &f) {
         return;
     }
     let _ = op;

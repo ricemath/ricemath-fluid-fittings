@@ -69,7 +69,7 @@ pub(crate) fn run<T: Float>(
     op: Op,
     ins: [&[T]; 3],
     out: &mut [Result<T, Error>],
-    f: fn(T, T, T) -> Result<T, Error>,
+    f: &dyn Fn(T, T, T) -> Result<T, Error>,
 ) -> bool {
     if !active() {
         return false;
