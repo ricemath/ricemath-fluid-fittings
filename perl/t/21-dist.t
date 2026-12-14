@@ -3,14 +3,16 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use Cwd        qw(getcwd);
-use File::Copy qw(copy);
-use File::Find ();
-use File::Path qw(make_path);
-use File::Spec ();
-use File::Temp qw(tempdir);
-use FindBin    ();
-use CPAN::Meta ();
+use Cwd          qw(getcwd);
+use File::Copy   qw(copy);
+use File::Find   ();
+use File::Path   qw(make_path);
+use File::Spec   ();
+use File::Temp   qw(tempdir);
+use FindBin      ();
+use CPAN::Meta   ();
+use Archive::Tar ();
+use JSON::PP     qw(decode_json);
 
 plan skip_all => 'repository checkout required'
     if !-e "$FindBin::Bin/../../.git";
@@ -52,7 +54,12 @@ chdir $temp or croak "chdir temporary dist: $!";
 }
 
 # Given a built distribution, when metadata is validated, then CPAN v2 fields are complete.
-my $meta = CPAN::Meta->load_file('META.json');
+my @archives = glob 'Math-RiceMath-FluidFittings-v0.1.1.tar.gz';
+is( scalar @archives, 1, 'make dist creates one tarball' );
+ok( @archives && -s $archives[0], 'distribution tarball is nonempty' );
+my $archive = Archive::Tar->new( $archives[0], 1 );
+my $meta    = CPAN::Meta->new(
+    decode_json( $archive->get_content('Math-RiceMath-FluidFittings-v0.1.1/META.json') ) );
 ok( $meta->validate, 'META.json validates against the CPAN metadata specification' );
 my $metadata = $meta->as_struct;
 is( $metadata->{'meta-spec'}{version}, 2, 'metadata uses specification version 2' );
