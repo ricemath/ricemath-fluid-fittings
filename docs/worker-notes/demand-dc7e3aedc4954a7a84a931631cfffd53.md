@@ -3,3 +3,4 @@ Read the repository plan, provenance, gate, C API, and workflow conventions firs
 Start with Rust checks that fail before the workflow exists, including unsafe release and pin mutations.
 Document archives and checksum verification, then run focused checks and the full offline gate.
 Read gate and existing workflows: gate rejects macos-14, so use macos-15 for both macOS targets; preserve all five requested target triples. Existing workspace tests cover capi integration tests.
+Initial Rust contract tests failed as required: absent workflow and missing archive docs. Added workflow with all five targets, offline builds after dependency preparation, staged-library smoke checks, deterministic archive metadata, version validation, and checksums. Added archive documentation; running focused checks next.

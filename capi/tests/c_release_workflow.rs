@@ -26,38 +26,45 @@ fn release_is_tag_only(text: &str) -> bool {
         return false;
     };
     let job = release.split("    steps:\n").next().unwrap();
-    let guards: Vec<_> = job.lines().filter(|line| line.trim().starts_with("if:")).collect();
+    let guards: Vec<_> = job
+        .lines()
+        .filter(|line| line.trim().starts_with("if:"))
+        .collect();
     guards == [RELEASE_GUARD]
         && job.lines().any(|line| line == "    needs: build")
         && job.contains("      contents: write")
         && !build.contains("contents: write")
         && !build.contains("gh release")
-        && !release.contains("\n  ")
-            // Indented job fields and steps are allowed, another job is not.
-            .then_some(())
-            .is_some_and(|()| release.lines().any(|line| {
-                line.starts_with("  ") && !line.starts_with("   ") && !line.trim().is_empty()
-            }))
+        && !release.lines().any(|line| {
+            line.starts_with("  ") && !line.starts_with("   ") && !line.trim().is_empty()
+        })
 }
 
 fn actions_are_pinned(text: &str) -> bool {
-    let actions: Vec<_> = text.lines().filter_map(|line| {
-        line.trim().trim_start_matches("- ").strip_prefix("uses:")
-    }).collect();
-    !actions.is_empty() && actions.iter().all(|action| {
-        let Some((_, revision)) = action.trim().split_once('@') else {
-            return false;
-        };
-        let sha = revision.split_whitespace().next().unwrap_or_default();
-        sha.len() == 40 && sha.bytes().all(|byte| byte.is_ascii_hexdigit())
-    })
+    let actions: Vec<_> = text
+        .lines()
+        .filter_map(|line| line.trim().trim_start_matches("- ").strip_prefix("uses:"))
+        .collect();
+    !actions.is_empty()
+        && actions.iter().all(|action| {
+            let Some((_, revision)) = action.trim().split_once('@') else {
+                return false;
+            };
+            let sha = revision.split_whitespace().next().unwrap_or_default();
+            sha.len() == 40 && sha.bytes().all(|byte| byte.is_ascii_hexdigit())
+        })
 }
 
 #[test]
 fn given_workflow_when_checked_then_triggers_targets_and_archives_are_present() {
     let text = workflow();
     let triggers = text.split("\npermissions:").next().unwrap();
-    for expected in ["on:", "  push:", "    tags: ['v*', 'c-v*']", "  workflow_dispatch:"] {
+    for expected in [
+        "on:",
+        "  push:",
+        "    tags: ['v*', 'c-v*']",
+        "  workflow_dispatch:",
+    ] {
         assert!(triggers.contains(expected), "missing trigger: {expected}");
     }
     assert!(text.contains("permissions:\n  contents: read\n"));
@@ -66,14 +73,28 @@ fn given_workflow_when_checked_then_triggers_targets_and_archives_are_present() 
         assert!(text.contains(target), "missing target: {target}");
     }
     for expected in [
-        "cargo build --offline --locked --release", "-p ricemath-fluid-fittings-capi",
-        "ricemath_fluidfittings.h", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE",
-        "SHA256SUMS.txt", "sha256sum -c SHA256SUMS.txt", "gh release view",
-        "gh release create", "gh release upload", "--clobber",
-        "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}", "merge-multiple: true",
-        "capi/tests/smoke.c", "tomllib", "GITHUB_REF_NAME",
+        "cargo build --offline --locked --release",
+        "-p ricemath-fluid-fittings-capi",
+        "ricemath_fluidfittings.h",
+        "LICENSE-MIT",
+        "LICENSE-APACHE",
+        "NOTICE",
+        "SHA256SUMS.txt",
+        "sha256sum -c SHA256SUMS.txt",
+        "gh release view",
+        "gh release create",
+        "gh release upload",
+        "--clobber",
+        "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+        "merge-multiple: true",
+        "capi/tests/smoke.c",
+        "tomllib",
+        "GITHUB_REF_NAME",
     ] {
-        assert!(text.contains(expected), "missing archive contract: {expected}");
+        assert!(
+            text.contains(expected),
+            "missing archive contract: {expected}"
+        );
     }
     assert!(actions_are_pinned(&text));
     assert!(release_is_tag_only(&text));
@@ -92,9 +113,14 @@ fn given_manual_release_or_missing_pin_when_checked_then_rejected() {
         assert!(!release_is_tag_only(&text.replace(RELEASE_GUARD, guard)));
     }
     assert!(actions_are_pinned(&text));
-    for line in text.lines().filter(|line| line.trim().starts_with("uses:") || line.trim().starts_with("- uses:")) {
+    for line in text
+        .lines()
+        .filter(|line| line.trim().starts_with("uses:") || line.trim().starts_with("- uses:"))
+    {
         let action = line.split('@').next().unwrap();
-        assert!(!actions_are_pinned(&text.replace(line, &format!("{action}@v1"))));
+        assert!(!actions_are_pinned(
+            &text.replace(line, &format!("{action}@v1"))
+        ));
         assert!(!actions_are_pinned(&text.replace(line, action)));
     }
 }
@@ -103,11 +129,17 @@ fn given_manual_release_or_missing_pin_when_checked_then_rejected() {
 fn given_c_api_document_when_read_then_archives_and_verification_are_explained() {
     let text = read("docs/c-api.md");
     for expected in [
-        "## Prebuilt archives", "https://github.com/ricemath/ricemath-fluid-fittings/releases",
-        "ricemath-fluid-fittings-capi-<version>-<target>", ".tar.gz", ".zip",
+        "## Prebuilt archives",
+        "https://github.com/ricemath/ricemath-fluid-fittings/releases",
+        "ricemath-fluid-fittings-capi-<version>-<target>",
+        ".tar.gz",
+        ".zip",
         "sha256sum -c SHA256SUMS.txt",
     ] {
-        assert!(text.contains(expected), "missing archive documentation: {expected}");
+        assert!(
+            text.contains(expected),
+            "missing archive documentation: {expected}"
+        );
     }
     for target in TARGETS {
         assert!(text.contains(target));

@@ -8,7 +8,7 @@ The C library has one function for each of these calculations, in double precisi
 
 ## Install
 
-The C library is in this repository only. It is in no package registry. Build it from a checkout. You need a Rust toolchain and a C compiler.
+The C library is in no package registry. To build it from a checkout, you need a Rust toolchain and a C compiler.
 
 ```sh
 cargo build --release -p ricemath-fluid-fittings-capi
@@ -32,6 +32,45 @@ Compile and link with the shared library. Set `LD_LIBRARY_PATH` to run the progr
 cc -std=c99 -I capi/include prog.c -L target/release -lricemath_fluid_fittings_capi -lm
 LD_LIBRARY_PATH=target/release ./a.out
 ```
+
+## Prebuilt archives
+
+Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-fluid-fittings/releases).
+A `v<version>` or `c-v<version>` tag starts the release workflow.
+The tag version must match the root and C library `Cargo.toml` versions.
+A manual workflow run builds artifacts only.
+It does not create or update a release.
+
+Each archive has the name `ricemath-fluid-fittings-capi-<version>-<target>.tar.gz`.
+The Windows archive has the name `ricemath-fluid-fittings-capi-<version>-<target>.zip`.
+
+| Target | System | Libraries |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | Linux, Intel or AMD 64-bit, glibc | `.so` and `.a` |
+| `aarch64-unknown-linux-gnu` | Linux, Arm 64-bit, glibc | `.so` and `.a` |
+| `x86_64-apple-darwin` | macOS, Intel 64-bit | `.dylib` and `.a` |
+| `aarch64-apple-darwin` | macOS, Apple silicon | `.dylib` and `.a` |
+| `x86_64-pc-windows-msvc` | Windows, Intel or AMD 64-bit, MSVC | `.dll` and `.dll.lib`; static `.lib` when produced |
+
+The top folder has the same name as the archive without its extension.
+It contains `include/ricemath_fluidfittings.h`, the libraries in `lib/`, and `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+The `.dll.lib` file is the import library for the Windows DLL.
+The libraries use the system runtime of the build host.
+Linux builds use Ubuntu 24.04.
+macOS builds use macOS 15.
+Use a compatible system runtime.
+
+Download all five archives and `SHA256SUMS.txt` from the same release.
+Run this command in the download folder with GNU `sha256sum`:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK`.
+A missing or changed archive makes the check fail.
+Extract the archive for your target after the check passes.
+Use its `include/` and `lib/` paths when you compile and link your program.
 
 ## Quick start
 
