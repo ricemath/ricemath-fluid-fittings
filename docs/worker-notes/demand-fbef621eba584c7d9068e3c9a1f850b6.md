@@ -6,3 +6,5 @@ I found the missing pyo3 fetch, maturin, and venv support. I will add setup cove
 I added tests for setup coverage, removed installs, all tracked lockfiles, and a new independent package. The tests run before the setup fix.
 The first coverage run found the expected setup omissions. I added maturin 1.16.0, venv support, tracked-lockfile fetching, and exact Node and Rust selection in both gate workflows.
 The focused tests pass after isolating the setup stubs from command wrappers. Ubuntu 24.04 package version metadata is absent here; I will request it instead of inventing version pins.
+All 97 prerequisite tests pass. Shell syntax and Node syntax checks pass. The full offline gate is running with no gate or library edits.
+The workflow selects Rust 1.100.1 and Node 22.22.1. Setup keeps the existing pinned Go, npm, and Python tools and adds maturin 1.16.0. Apt version pins still need Ubuntu 24.04 metadata.
