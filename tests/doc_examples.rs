@@ -415,19 +415,6 @@ fn run_readme_call(call: &str) -> String {
             .parse()
             .expect("number argument")
     };
-    let t = |i: usize| match args[i] {
-        "Taps::Corner" => Taps::Corner,
-        "Taps::Flange" => Taps::Flange,
-        "Taps::DAndHalfD" => Taps::DAndHalfD,
-        other => panic!("unknown taps {other}"),
-    };
-    let m = |i: usize| match args[i] {
-        "Meter::Orifice(Taps::Corner)" => Meter::Orifice(Taps::Corner),
-        "Meter::Isa1932Nozzle" => Meter::Isa1932Nozzle,
-        "Meter::LongRadiusNozzle" => Meter::LongRadiusNozzle,
-        "Meter::VenturiNozzle" => Meter::VenturiNozzle,
-        other => panic!("unknown meter {other}"),
-    };
     match name {
         "cv_to_kv" => format!("{:?}", cv_to_kv(f(0))),
         "kv_to_cv" => format!("{:?}", kv_to_cv(f(0))),
