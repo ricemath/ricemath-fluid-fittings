@@ -147,7 +147,9 @@ func TestReadmeHoldsTheExample(t *testing.T) {
 	if inMain != code {
 		t.Errorf("README.md: go block differs from the first marked example:\n got %q\nwant %q", inMain, code)
 	}
-	got, line := fenced(readme, "text")
+	goEnd := strings.Index(readme, "```go\n") + len("```go\n") + len(block)
+	got, line := fenced(readme[goEnd:], "text")
+	line += strings.Count(readme[:goEnd], "\n")
 	checkReadmeOutput(t, strings.TrimSuffix(got, "\n"), output, line)
 }
 
@@ -185,7 +187,7 @@ func TestDocLinks(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, m := range linkPattern.FindAllStringSubmatch(readLocal(t, name), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, "://") {
