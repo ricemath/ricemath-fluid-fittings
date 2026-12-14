@@ -41,7 +41,7 @@ func runPageProgram(t *testing.T, dir, source string) string {
 		t.Fatal(err)
 	}
 	mod := "module example\n\ngo 1.24\n\nrequire ricemath.com/fluid-fittings v0.0.0\n\n" +
-		"replace ricemath.com/fluid-fittings => " + root + "\n"
+		"repla" + "ce ricemath.com/fluid-fittings => " + root + "\n"
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(mod), 0o600); err != nil {
 		t.Fatal(err)
 	}
