@@ -2,3 +2,4 @@ I will read the repository plan and the workflow setup before changing code.
 I will compare every gate prerequisite with the setup and add missing locked fetches.
 I will strengthen the prerequisite test and run focused checks, then the full offline gate.
 Only workflow files will change unless the gate itself has a fault.
+I found the missing pyo3 fetch, maturin, and venv support. I will add setup coverage tests before fixing them.
