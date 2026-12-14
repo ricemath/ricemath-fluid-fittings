@@ -19,7 +19,7 @@ procedure Run_Tests is
    package body Foundation_Tests is
       use AUnit.Assertions;
       use Ricemath_Fluid_Fittings;
-   
+
       procedure Version_Matches (T : in out Test) is
          pragma Unreferenced (T);
          File  : Ada.Text_IO.File_Type;
@@ -40,7 +40,7 @@ procedure Run_Tests is
          Ada.Text_IO.Close (File);
          Assert (Found, "Version differs from Cargo.toml");
       end Version_Matches;
-   
+
       procedure Error_Text (T : in out Test) is
          pragma Unreferenced (T);
          Invalid   : constant Error := (Invalid_Input, 1, 1, "r", "d");
@@ -54,23 +54,23 @@ procedure Run_Tests is
          Assert (Display (Iteration) = "no convergence: r", "no convergence");
          Assert (Display (Empty) = "invalid input : ", "empty strings");
       end Error_Text;
-   
+
       generic
          type Real is digits <>;
       procedure Check (Actual, Expected : Real; Message : String);
-   
+
       procedure Check (Actual, Expected : Real; Message : String) is
       begin
          Assert (Actual = Expected, Message);
       end Check;
-   
+
       procedure Check_Count (Actual, Expected : Natural);
-   
+
       procedure Check_Count (Actual, Expected : Natural) is
       begin
          Assert (Actual = Expected, "mantissa");
       end Check_Count;
-   
+
       procedure Public_Data (T : in out Test) is
          pragma Unreferenced (T);
          package F renames Ricemath_Fluid_Fittings.Float_32;
