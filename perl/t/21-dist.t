@@ -10,6 +10,7 @@ use File::Path qw(make_path);
 use File::Spec ();
 use File::Temp qw(tempdir);
 use FindBin    ();
+use CPAN::Meta ();
 
 plan skip_all => 'repository checkout required'
     if !-e "$FindBin::Bin/../../.git";
@@ -49,9 +50,26 @@ chdir $temp or croak "chdir temporary dist: $!";
     }
     alarm 0;
 }
+
+# Given a built distribution, when metadata is validated, then CPAN v2 fields are complete.
+my $meta = CPAN::Meta->load_file('META.json');
+ok( $meta->validate, 'META.json validates against the CPAN metadata specification' );
+my $metadata = $meta->as_struct;
+is( $metadata->{'meta-spec'}{version}, 2, 'metadata uses specification version 2' );
+is( $metadata->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author' );
+is( $metadata->{license}, [qw(mit apache_2_0)], 'metadata includes both licenses' );
+my $project = 'https://github.com/ricemath/ricemath-fluid-fittings';
+is( $metadata->{resources},
+    {   homepage   => "$project/blob/HEAD/docs/perl.md",
+        repository => { type => 'git', url => "$project.git", web => $project },
+        bugtracker => { web  => "$project/issues" },
+    },
+    'metadata provides homepage, repository and issue tracker'
+);
 my @archives = glob 'Math-RiceMath-FluidFittings-v0.1.1.tar.gz';
 is( scalar @archives, 1, 'make dist creates one tarball' );
 ok( @archives && -s $archives[0], 'distribution tarball is nonempty' );
+
 for my $path ( 'examples/example.pl', 't/20-docs.t', 't/21-dist.t' ) {
     open my $fh, '<', 'MANIFEST' or croak "MANIFEST: $!";
     my $manifest = do { local $/ = undef; <$fh> };
