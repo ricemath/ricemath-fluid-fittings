@@ -26,3 +26,4 @@ Native Python extension tests passed and the abi3 wheel built. Gate is checking 
 Fresh wheel installation and fixture replay passed. Perl syntax, documentation, lint, and formatting checks passed; runtime tests are in progress.
 All 746 Perl tests passed. MATLAB generated-file and lint checks passed; 6176-row replay reported zero differences. Gate is now checking the Excel bindings.
 Gate reached Excel after all Python/Perl/MATLAB checks passed, then system Node lacked TypeScript support. The PATH change selected /usr/bin/node as well as Git. Narrowing the environment workaround to a Git-only temporary symlink, preserving the original Node installation.
+Original /usr/local/bin/node reports TypeScript stripping support. Final gate is rerunning with only Git overridden through a temporary symlink; writable caches remain in target/. No source changes or skipped checks.
