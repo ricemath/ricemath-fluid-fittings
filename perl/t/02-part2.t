@@ -33,8 +33,11 @@ for my $name (@Math::RiceMath::FluidFittings::EXPORT_OK) {
     my $missing = dies { Math::RiceMath::FluidFittings::entrance_sharp() };
     isa_ok( $missing, ['Math::RiceMath::FluidFittings::Error::LibraryNotFound'] );
     like( "$missing", qr/no-such-library/xms, 'missing explicit path' );
-    like( "$missing", qr{github[.]com/ricemath/ricemath-fluid-fittings/releases}xms,
-        'missing message names prebuilt archives' );
+    like(
+        "$missing",
+        qr{github[.]com/ricemath/ricemath-fluid-fittings/releases}xms,
+        'missing message names prebuilt archives'
+    );
 }
 
 # Rust bits come from one run of wasm/examples/fixture_results.rs by the gate.
