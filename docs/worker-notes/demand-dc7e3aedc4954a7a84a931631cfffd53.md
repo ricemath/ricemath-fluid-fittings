@@ -20,3 +20,4 @@ WebAssembly replay and all Python tests passed in the latest run. Wheel validati
 Wheel validation passed; Perl lint and tests are running. I will verify the final line count after the gate finishes.
 - 2026-12-14T19:13:35Z launcher: no commit for 61 s; 1003 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-dc7e3aedc4954a7a84a931631cfffd53.md.
 MATLAB replay and all 41 Excel tests passed. The gate is at the final XLL checks with Wine runtime redirected to /tmp.
+Finished: line-budget correction and focused tests pass. Full gate passed through Excel and XLL lint, but Wine still requires read-only /run/user/1000/wine despite the runtime override; GATE GREEN remains blocked by this sandbox.
