@@ -45,7 +45,7 @@ impl fmt::Display for BatchError {
 }
 
 #[cfg(feature = "std")]
-impl std::error::Error for BatchError {}
+impl core::error::Error for BatchError {}
 
 fn same_len(n: usize, lens: &[usize]) -> Result<(), BatchError> {
     match lens.iter().find(|&&l| l != n) {

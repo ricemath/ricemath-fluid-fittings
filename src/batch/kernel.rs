@@ -33,10 +33,13 @@ pub(super) fn run2<T: Float>(
     out: &mut [Result<T, Error>],
     f: fn(T, T) -> Result<T, Error>,
 ) {
-    for (i, chunk) in out.chunks_mut(CHUNK).enumerate() {
-        let base = i * CHUNK;
-        for (j, slot) in chunk.iter_mut().enumerate() {
-            *slot = f(a[base + j], b[base + j]);
+    let chunks = out
+        .chunks_mut(CHUNK)
+        .zip(a.chunks(CHUNK))
+        .zip(b.chunks(CHUNK));
+    for ((o, x), y) in chunks {
+        for ((slot, &p), &q) in o.iter_mut().zip(x).zip(y) {
+            *slot = f(p, q);
         }
     }
 }
@@ -49,10 +52,13 @@ pub(super) fn run3<T: Float>(
     out: &mut [Result<T, Error>],
     f: fn(T, T, T) -> Result<T, Error>,
 ) {
-    for (i, chunk) in out.chunks_mut(CHUNK).enumerate() {
-        let base = i * CHUNK;
-        for (j, slot) in chunk.iter_mut().enumerate() {
-            *slot = f(a[base + j], b[base + j], c[base + j]);
+    let chunks = out
+        .chunks_mut(CHUNK)
+        .zip(a.chunks(CHUNK))
+        .zip(b.chunks(CHUNK));
+    for (((o, x), y), z) in chunks.zip(c.chunks(CHUNK)) {
+        for (((slot, &p), &q), &r) in o.iter_mut().zip(x).zip(y).zip(z) {
+            *slot = f(p, q, r);
         }
     }
 }
