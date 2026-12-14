@@ -51,6 +51,9 @@ jobs:
           rustup toolchain install 1.100.1 --profile minimal
           rustup target add "$TARGET"
           cargo fetch --locked --target "$TARGET"
+      - name: Set the macOS library install name
+        if: runner.os == 'macOS'
+        run: echo 'RUSTFLAGS=-C link-arg=-Wl,-install_name,@rpath/libricemath_fluid_fittings_capi.dylib' >> "$GITHUB_ENV"
       - name: Build offline
         run: cargo build --offline --locked --release --target "$TARGET" -p ricemath-fluid-fittings-capi
       - name: Stage the libraries and header
@@ -72,7 +75,9 @@ jobs:
           flags=()
           system_libs=()
           if [[ "$TARGET" == *apple* ]]; then
-            flags=(-arch "${TARGET%%-*}")
+            arch=x86_64
+            if [ "$TARGET" = aarch64-apple-darwin ]; then arch=arm64; fi
+            flags=(-arch "$arch")
           else
             system_libs=(-ldl -lpthread -lm)
           fi

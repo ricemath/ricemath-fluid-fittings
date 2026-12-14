@@ -11,12 +11,12 @@ const TARGETS: [&str; 5] = [
     "x86_64-pc-windows-msvc",
 ];
 
-fn read(relative: &str) -> String {
+fn read(relative: &str) -> std::io::Result<String> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-    fs::read_to_string(root.join(relative)).unwrap()
+    fs::read_to_string(root.join(relative))
 }
 
-fn workflow() -> String {
+fn workflow() -> std::io::Result<String> {
     read(".github/workflows/c-release.yml")
 }
 
@@ -25,7 +25,7 @@ fn release_is_tag_only(text: &str) -> bool {
     let Some((build, release)) = text.split_once("\n  release:\n") else {
         return false;
     };
-    let job = release.split("    steps:\n").next().unwrap();
+    let job = release.split("    steps:\n").next().unwrap_or_default();
     let guards: Vec<_> = job
         .lines()
         .filter(|line| line.trim().starts_with("if:"))
@@ -56,8 +56,9 @@ fn actions_are_pinned(text: &str) -> bool {
 }
 
 #[test]
-fn given_workflow_when_checked_then_triggers_targets_and_archives_are_present() {
-    let text = workflow();
+fn given_workflow_when_checked_then_triggers_targets_and_archives_are_present()
+-> std::io::Result<()> {
+    let text = workflow()?;
     let triggers = text.split("\npermissions:").next().unwrap();
     for expected in [
         "on:",
@@ -98,11 +99,12 @@ fn given_workflow_when_checked_then_triggers_targets_and_archives_are_present() 
     }
     assert!(actions_are_pinned(&text));
     assert!(release_is_tag_only(&text));
+    Ok(())
 }
 
 #[test]
-fn given_manual_release_or_missing_pin_when_checked_then_rejected() {
-    let text = workflow();
+fn given_manual_release_or_missing_pin_when_checked_then_rejected() -> std::io::Result<()> {
+    let text = workflow()?;
     assert!(release_is_tag_only(&text));
     for guard in [
         "    if: github.event_name == 'workflow_dispatch'",
@@ -123,11 +125,13 @@ fn given_manual_release_or_missing_pin_when_checked_then_rejected() {
         ));
         assert!(!actions_are_pinned(&text.replace(line, action)));
     }
+    Ok(())
 }
 
 #[test]
-fn given_c_api_document_when_read_then_archives_and_verification_are_explained() {
-    let text = read("docs/c-api.md");
+fn given_c_api_document_when_read_then_archives_and_verification_are_explained()
+-> std::io::Result<()> {
+    let text = read("docs/c-api.md")?;
     for expected in [
         "## Prebuilt archives",
         "https://github.com/ricemath/ricemath-fluid-fittings/releases",
@@ -144,4 +148,5 @@ fn given_c_api_document_when_read_then_archives_and_verification_are_explained()
     for target in TARGETS {
         assert!(text.contains(target));
     }
+    Ok(())
 }
