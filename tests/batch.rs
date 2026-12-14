@@ -9,6 +9,7 @@ use ricemath_fluid_fittings::{
 };
 
 type R<T> = Result<T, Error>;
+type Batch3<T> = fn(&[T], &[T], &[T], &mut [R<T>]) -> Result<(), BatchError>;
 
 fn same<T: Float>(a: R<T>, b: R<T>) -> bool {
     match (a, b) {
@@ -21,11 +22,7 @@ fn blank<T: Float>(n: usize) -> Vec<R<T>> {
     vec![Err(Error::NoValue { reason: "blank" }); n]
 }
 
-fn one3<T: Float>(
-    s: fn(T, T, T) -> R<T>,
-    b: fn(&[T], &[T], &[T], &mut [R<T>]) -> Result<(), BatchError>,
-    a: &[T],
-) -> R<T> {
+fn one3<T: Float>(s: fn(T, T, T) -> R<T>, b: Batch3<T>, a: &[T]) -> R<T> {
     let mut out = blank::<T>(1);
     b(&a[..1], &a[1..2], &a[2..3], &mut out).unwrap();
     assert!(same(out[0], s(a[0], a[1], a[2])));
@@ -64,7 +61,7 @@ fn fixture_rows_f32() {
 fn lanes<T: Float>(n: usize, bad: usize) -> (Vec<T>, Vec<T>, Vec<T>) {
     let mk = |s: f64| -> Vec<T> {
         (0..n)
-            .map(|i| T::from_f64(s + 0.37 * (i % 17) as f64))
+            .map(|i| T::from_f64(s + 0.37 * f64::from(u8::try_from(i % 17).unwrap_or(0))))
             .collect()
     };
     let (mut k, rho, mut v) = (mk(1.0), mk(900.0), mk(0.5));
