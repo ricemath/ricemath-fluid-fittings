@@ -18,6 +18,9 @@ use crate::error::Error;
 mod kernel;
 mod lanes;
 
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+pub use crate::simd::force_scalar_kernel;
+pub(crate) use kernel::Op;
 pub use kernel::batch_kernel;
 pub use lanes::{
     change_k_basis_batch, expansion_sudden_batch, k_from_pressure_drop_batch, pressure_drop_batch,

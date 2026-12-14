@@ -135,7 +135,85 @@ fn length_errors_write_nothing() {
     );
 }
 
+#[cfg(not(all(feature = "simd", target_arch = "x86_64")))]
 #[test]
 fn kernel_is_scalar() {
     assert_eq!(batch_kernel(), "scalar");
+}
+
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+mod simd {
+    use super::*;
+    use ricemath_fluid_fittings::force_scalar_kernel;
+
+    // Given a processor with AVX2 and the feature, the kernel is "avx2".
+    #[test]
+    fn kernel_follows_the_processor() {
+        let want = if is_x86_feature_detected!("avx2") {
+            "avx2"
+        } else {
+            "scalar"
+        };
+        assert_eq!(batch_kernel(), want);
+    }
+
+    // The cases of this file run with the kernel of the processor, then with the scalar kernel.
+    #[test]
+    fn cases_with_both_kernels() {
+        for forced in [false, true] {
+            force_scalar_kernel(forced);
+            assert_eq!(
+                batch_kernel() == "scalar",
+                forced || !is_x86_feature_detected!("avx2")
+            );
+            fixtures::<f64>();
+            fixtures::<f32>();
+            counts::<f64>();
+            counts::<f32>();
+        }
+        force_scalar_kernel(false);
+    }
+
+    // Edge lanes: zero, signs, tiny and huge values, and results that overflow.
+    #[test]
+    fn edge_lanes_have_scalar_bits() {
+        let v = [
+            0.0,
+            -0.0,
+            1.0,
+            -1.0,
+            1e-310,
+            1e300,
+            f64::MAX,
+            f64::NAN,
+            f64::INFINITY,
+            0.1,
+            3.0,
+        ];
+        for n in [1, 4, 5, 8, 11] {
+            let pick =
+                |s: usize| -> Vec<f64> { (0..n).map(|i| v[(i * 3 + s) % v.len()]).collect() };
+            let (a, b, c) = (pick(0), pick(1), pick(2));
+            let mut out = blank::<f64>(n);
+            pressure_drop_batch(&a, &b, &c, &mut out).unwrap();
+            for i in 0..n {
+                assert!(same(out[i], pressure_drop(a[i], b[i], c[i])), "{n} {i}");
+            }
+            k_from_pressure_drop_batch(&a, &b, &c, &mut out).unwrap();
+            for i in 0..n {
+                assert!(
+                    same(out[i], k_from_pressure_drop(a[i], b[i], c[i])),
+                    "{n} {i}"
+                );
+            }
+            change_k_basis_batch(&a, &b, &c, &mut out).unwrap();
+            for i in 0..n {
+                assert!(same(out[i], change_k_basis(a[i], b[i], c[i])), "{n} {i}");
+            }
+            expansion_sudden_batch(&a, &b, &mut out).unwrap();
+            for i in 0..n {
+                assert!(same(out[i], expansion_sudden(a[i], b[i])), "{n} {i}");
+            }
+        }
+    }
 }

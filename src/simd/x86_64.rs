@@ -8,11 +8,11 @@ use crate::batch::Op;
 use crate::error::Error;
 use crate::float::Float;
 use core::arch::x86_64::{
-    _CMP_GE_OQ, _CMP_GT_OQ, _CMP_LE_OQ, _mm256_add_pd, _mm256_add_ps, _mm256_and_pd,
-    _mm256_and_ps, _mm256_andnot_pd, _mm256_andnot_ps, _mm256_cmp_pd, _mm256_cmp_ps,
-    _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps, _mm256_movemask_pd,
-    _mm256_movemask_ps, _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps,
-    _mm256_storeu_pd, _mm256_storeu_ps, _mm256_sub_pd, _mm256_sub_ps,
+    _CMP_GE_OQ, _CMP_GT_OQ, _CMP_LE_OQ, _mm256_add_pd, _mm256_add_ps, _mm256_and_pd, _mm256_and_ps,
+    _mm256_andnot_pd, _mm256_andnot_ps, _mm256_cmp_pd, _mm256_cmp_ps, _mm256_div_pd, _mm256_div_ps,
+    _mm256_loadu_pd, _mm256_loadu_ps, _mm256_movemask_pd, _mm256_movemask_ps, _mm256_mul_pd,
+    _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_storeu_pd, _mm256_storeu_ps,
+    _mm256_sub_pd, _mm256_sub_ps,
 };
 
 /// Makes the kernel, its safe wrapper and the driver for one lane type.
@@ -77,16 +77,31 @@ macro_rules! kernel {
         ) {
             let [a, b, c] = ins;
             let to_arr = |s: &[T]| -> [$t; $n] {
-                core::array::from_fn(|i| s.get(i).map_or(0.0, |v| <$t as Float>::from_f64(v.to_f64())))
+                core::array::from_fn(|i| {
+                    s.get(i)
+                        .map_or(0.0, |v| <$t as Float>::from_f64(v.to_f64()))
+                })
             };
-            let chunks = out.chunks_mut($n).zip(a.chunks($n)).zip(b.chunks($n)).zip(c.chunks($n));
+            let chunks = out
+                .chunks_mut($n)
+                .zip(a.chunks($n))
+                .zip(b.chunks($n))
+                .zip(c.chunks($n));
             for (((o, x), y), z) in chunks {
                 let mut r = [0.0; $n];
                 let full = o.len() == $n;
-                let mut bits = if full { $wrap(op, &to_arr(x), &to_arr(y), &to_arr(z), &mut r) } else { 0 };
+                let mut bits = if full {
+                    $wrap(op, &to_arr(x), &to_arr(y), &to_arr(z), &mut r)
+                } else {
+                    0
+                };
                 let lanes = o.iter_mut().zip(x).zip(y).zip(z).zip(r);
                 for ((((slot, &p), &q), &s), v) in lanes {
-                    *slot = if bits & 1 == 1 { Ok(T::from_f64(<$t as Float>::to_f64(v))) } else { f(p, q, s) };
+                    *slot = if bits & 1 == 1 {
+                        Ok(T::from_f64(<$t as Float>::to_f64(v)))
+                    } else {
+                        f(p, q, s)
+                    };
                     bits >>= 1;
                 }
             }
@@ -94,9 +109,39 @@ macro_rules! kernel {
     };
 }
 
-kernel!(f64, 4, k_f64, w_f64, drive_f64, _mm256_loadu_pd, _mm256_storeu_pd, _mm256_set1_pd,
-    _mm256_add_pd, _mm256_sub_pd, _mm256_mul_pd, _mm256_div_pd, _mm256_cmp_pd, _mm256_and_pd,
-    _mm256_andnot_pd, _mm256_movemask_pd);
-kernel!(f32, 8, k_f32, w_f32, drive_f32, _mm256_loadu_ps, _mm256_storeu_ps, _mm256_set1_ps,
-    _mm256_add_ps, _mm256_sub_ps, _mm256_mul_ps, _mm256_div_ps, _mm256_cmp_ps, _mm256_and_ps,
-    _mm256_andnot_ps, _mm256_movemask_ps);
+kernel!(
+    f64,
+    4,
+    k_f64,
+    w_f64,
+    drive_f64,
+    _mm256_loadu_pd,
+    _mm256_storeu_pd,
+    _mm256_set1_pd,
+    _mm256_add_pd,
+    _mm256_sub_pd,
+    _mm256_mul_pd,
+    _mm256_div_pd,
+    _mm256_cmp_pd,
+    _mm256_and_pd,
+    _mm256_andnot_pd,
+    _mm256_movemask_pd
+);
+kernel!(
+    f32,
+    8,
+    k_f32,
+    w_f32,
+    drive_f32,
+    _mm256_loadu_ps,
+    _mm256_storeu_ps,
+    _mm256_set1_ps,
+    _mm256_add_ps,
+    _mm256_sub_ps,
+    _mm256_mul_ps,
+    _mm256_div_ps,
+    _mm256_cmp_ps,
+    _mm256_and_ps,
+    _mm256_andnot_ps,
+    _mm256_movemask_ps
+);
