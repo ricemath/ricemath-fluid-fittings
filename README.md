@@ -1598,6 +1598,10 @@ The author did not read the books and standards. The crate uses their equations 
 [PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/PROVENANCE.md) lists each source, what was read, and the table of citations.
 [NOTICE](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/NOTICE) records third-party use.
 
+Not in this language: batch_kernel, change_k_basis_batch, expansion_sudden_batch, k_from_pressure_drop_batch, pressure_drop_batch
+
+The batch functions are in the Rust library only.
+
 ## Release notes
 
 Newest first. These notes list what a Rust user can see. Read the [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md).

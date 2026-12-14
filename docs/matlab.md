@@ -1503,6 +1503,10 @@ Each row gives the largest error that was found, in units of the machine epsilon
 The largest error is 27.98 for f64 and 17.93 for f32. Both are for `differential_pressure`.
 The MATLAB and Octave package replays every row of the Rust core and gets equal bits. These checks show that the code matches the formulas. They do not show how accurate a measurement is.
 
+Not in this language: batch_kernel, change_k_basis_batch, expansion_sudden_batch, k_from_pressure_drop_batch, pressure_drop_batch
+
+The batch functions are in the Rust library only.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md).

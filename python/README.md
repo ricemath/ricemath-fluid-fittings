@@ -1454,6 +1454,10 @@ The [validation report](https://github.com/ricemath/ricemath-fluid-fittings/blob
 
 These numbers compare calculations with formulas. They do not compare predictions with measurements. The library claims no measurement accuracy.
 
+Not in this language: batch_kernel, change_k_basis_batch, expansion_sudden_batch, k_from_pressure_drop_batch, pressure_drop_batch
+
+The batch functions are in the Rust library only.
+
 ## Release notes
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md) has all notes.
