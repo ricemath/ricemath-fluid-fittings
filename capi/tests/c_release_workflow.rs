@@ -95,10 +95,7 @@ fn given_workflow_when_checked_then_triggers_targets_and_archives_are_present()
         "test \"$capi_version\" = \"$version\"",
         "test \"${#files[@]}\" -eq \"${#expected[@]}\"",
     ] {
-        assert!(
-            text.contains(expected),
-            "missing archive contract: {expected}"
-        );
+        assert!(text.contains(expected), "missing: {expected}");
     }
     assert!(actions_are_pinned(&text));
     assert!(release_is_tag_only(&text));
@@ -141,10 +138,7 @@ fn given_c_api_document_when_read_then_archives_and_verification_are_explained()
         ".zip",
         "sha256sum -c SHA256SUMS.txt",
     ] {
-        assert!(
-            text.contains(expected),
-            "missing archive documentation: {expected}"
-        );
+        assert!(text.contains(expected), "missing: {expected}");
     }
     for target in TARGETS {
         assert!(text.contains(target));
