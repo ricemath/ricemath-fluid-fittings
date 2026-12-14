@@ -17,3 +17,4 @@ Go race tests passed, including cgo. The gate is still running the remaining che
 Go benchmarks passed; offline gate is now cross-building the existing bindings. All authored files remain ready, with native C smoke, archive layout, metadata, checksums, pins, safety mutations, docs, and Clippy verified.
 Gate retry passed Go cross-builds but stopped at the existing standalone Go check: git archive HEAD go piped non-tar data to tar. Investigating sandbox command behavior before deciding whether the full gate can finish here; no code regression is indicated.
 Confirmed the Git shim corrupts binary archive output; /usr/bin/git archive produces a readable tar. Retrying the unchanged gate with system Git first in PATH and the same writable caches. Only read-only Git operations are used.
+Final gate rerun is in progress using system Git and writable tool caches. No source changes have been needed after the passing focused release-contract checks.
