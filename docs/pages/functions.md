@@ -637,3 +637,68 @@ These functions link the flow in a pipe to the pressure difference across a mete
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### expansion_sudden_batch
+
+**In plain words:** Runs `expansion_sudden` for many pairs of diameters in one call. You need it for lists of inputs.
+
+**Inputs:**
+- `d1`, `d2`: Slices of equal length, and an output slice of the same length.
+
+**Result:** One result for each lane, with the bits of the scalar function.
+
+**It fails when:** A slice has a different length (nothing is written). A bad lane gives its own error in the output.
+
+**Method:** Each lane calls the scalar function. The scalar kernel is in use.
+
+### change_k_basis_batch
+
+**In plain words:** Runs `change_k_basis` for many lanes in one call.
+
+**Inputs:**
+- `k1`, `d1`, `d2`: Slices of equal length, and an output slice of the same length.
+
+**Result:** One result for each lane.
+
+**It fails when:** A slice has a different length (nothing is written). A bad lane gives its own error in the output.
+
+**Method:** Each lane calls the scalar function. The scalar kernel is in use.
+
+### pressure_drop_batch
+
+**In plain words:** Runs `pressure_drop` for many lanes in one call.
+
+**Inputs:**
+- `k`, `rho`, `v`: Slices of equal length, and an output slice of the same length.
+
+**Result:** One result for each lane.
+
+**It fails when:** A slice has a different length (nothing is written). A bad lane gives its own error in the output.
+
+**Method:** Each lane calls the scalar function. The scalar kernel is in use.
+
+### k_from_pressure_drop_batch
+
+**In plain words:** Runs `k_from_pressure_drop` for many lanes in one call.
+
+**Inputs:**
+- `dp`, `rho`, `v`: Slices of equal length, and an output slice of the same length.
+
+**Result:** One result for each lane.
+
+**It fails when:** A slice has a different length (nothing is written). A bad lane gives its own error in the output.
+
+**Method:** Each lane calls the scalar function. The scalar kernel is in use.
+
+### batch_kernel
+
+**In plain words:** Tells you which kernel the batch functions use.
+
+**Inputs:**
+- none
+
+**Result:** The text `scalar`.
+
+**It fails when:** It does not fail.
+
+**Method:** Each lane calls the scalar function. The scalar kernel is in use.

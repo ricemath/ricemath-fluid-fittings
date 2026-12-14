@@ -1412,6 +1412,10 @@ The largest error is 27.98 for `f64` and 17.93 for `f32`. The unit is machine ep
 The WebAssembly module gives the same bits as the Rust code for every row of the checks.
 These values compare calculations with formulas. They do not compare predictions with measurements.
 
+Not in this language: batch_kernel, change_k_basis_batch, expansion_sudden_batch, k_from_pressure_drop_batch, pressure_drop_batch
+
+The batch functions are in the Rust library only.
+
 ## Release notes
 
 Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md) has all changes.

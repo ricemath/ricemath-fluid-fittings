@@ -1370,6 +1370,10 @@ These numbers show how well the code matches the formulas. They do not show how 
 
 The Perl module returns the same bits as the Rust code, so these numbers hold for Perl.
 
+Not in this language: batch_kernel, change_k_basis_batch, expansion_sudden_batch, k_from_pressure_drop_batch, pressure_drop_batch
+
+The batch functions are in the Rust library only.
+
 ## Release notes
 
 Newest first. These notes list what a Perl user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md).

@@ -1371,6 +1371,10 @@ A failed call shows an Excel error with a hover message. The hover message is th
 
 The [validation report](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/validation-report.json) compares the results of the Rust core with an independent reference. It covers 32 functions: 2,905 f64 rows and 2,857 f32 rows. Each row gives the largest error that was found, in units of the machine epsilon of the type (the smallest relative step of that type). The largest error is 27.98 for f64 and 17.93 for f32. Both are for `differential_pressure`. The add-in test replays the rows of the Rust core through the WebAssembly module and the add-in code. These checks show that the code matches the formulas. They do not show how accurate a measurement is.
 
+Not in this language: batch_kernel, change_k_basis_batch, expansion_sudden_batch, k_from_pressure_drop_batch, pressure_drop_batch
+
+The batch functions are in the Rust library only.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md).
