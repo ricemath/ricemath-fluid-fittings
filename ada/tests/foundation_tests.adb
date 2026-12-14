@@ -43,10 +43,28 @@ package body Foundation_Tests is
       Assert (Display (Empty) = "invalid input : ", "empty strings");
    end Error_Text;
 
+   generic
+      type Real is digits <>;
+   procedure Check (Actual, Expected : Real; Message : String);
+
+   procedure Check (Actual, Expected : Real; Message : String) is
+   begin
+      Assert (Actual = Expected, Message);
+   end Check;
+
+   procedure Check_Count (Actual, Expected : Natural);
+
+   procedure Check_Count (Actual, Expected : Natural) is
+   begin
+      Assert (Actual = Expected, "mantissa");
+   end Check_Count;
+
    procedure Public_Data (T : in out Test) is
       pragma Unreferenced (T);
       package F renames Ricemath_Fluid_Fittings.Float_32;
       package D renames Ricemath_Fluid_Fittings.Float_64;
+      procedure Check_F is new Check (Float);
+      procedure Check_D is new Check (Long_Float);
       Single : constant F.Result :=
         (Success => True, Value => 0.5, others => <>);
       Double : constant D.Result :=
@@ -54,21 +72,32 @@ package body Foundation_Tests is
       Failed : constant D.Result :=
         (False, No_Value, 0, 1, (No_Value, 0, 1, "r"));
    begin
-      --  Given both instances, when constants are read, then Rust values agree.
-      Assert (F.Zero = 0.0 and F.One = 1.0 and F.Two = 2.0, "Float units");
-      Assert (D.Zero = 0.0 and D.One = 1.0 and D.Two = 2.0, "Double units");
-      Assert (F.Half = 0.5 and D.Half = 0.5, "half");
-      Assert (F.Pi = Float (Long_Float'(3.141592653589793)), "Float pi");
-      Assert (D.Pi = 3.141592653589793, "Double pi");
-      Assert (F.Epsilon = 2.0**(-23), "Float epsilon");
-      Assert (D.Epsilon = 2.0**(-52), "Double epsilon");
-      Assert (F.Max = Float'Last and D.Max = Long_Float'Last, "max");
-      Assert (F.Mantissa_Digits = 24 and D.Mantissa_Digits = 53, "mantissa");
-      Assert (Long_Float (Single.Value) = Double.Value, "result value");
+      --  Both instances must retain the public Rust constants.
+      Check_F (F.Zero, 0.0, "Float zero");
+      Check_D (D.Zero, 0.0, "Double zero");
+      Check_F (F.One, 1.0, "Float one");
+      Check_D (D.One, 1.0, "Double one");
+      Check_F (F.Two, 2.0, "Float two");
+      Check_D (D.Two, 2.0, "Double two");
+      Check_F (F.Half, 0.5, "Float half");
+      Check_D (D.Half, 0.5, "Double half");
+      Check_F (F.Pi, Float (Long_Float'(3.141592653589793)), "Float pi");
+      Check_D (D.Pi, 3.141592653589793, "Double pi");
+      Check_F (F.Epsilon, 2.0**(-23), "Float epsilon");
+      Check_D (D.Epsilon, 2.0**(-52), "Double epsilon");
+      Check_F (F.Max, Float'Last, "Float max");
+      Check_D (D.Max, Long_Float'Last, "Double max");
+      Check_Count (F.Mantissa_Digits, 24);
+      Check_Count (D.Mantissa_Digits, 53);
+      Check_D (Long_Float (Single.Value), Double.Value, "result value");
       Assert (Display (Failed.Fault) = "no value: r", "result fault");
       for Tap in Taps loop
          Assert (Meter'(Orifice, Tap).Arrangement = Tap, "orifice taps");
       end loop;
       Assert (Meter_Kind'Pos (Venturi_Nozzle) = 3, "meter kinds");
+      Assert
+        (Display (Batch_Error'(Length_Mismatch, 12, 0))
+         = "slice length 0 differs from 12",
+         "batch length");
    end Public_Data;
 end Foundation_Tests;
