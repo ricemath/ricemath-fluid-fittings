@@ -10,3 +10,4 @@ The final gate run is passing Rust and lint checks again with the two environmen
 The gate passed 6265 Python binding tests and is building the PyO3 module. The release workflow changes need no further edits.
 Python wheel and Perl checks passed. The gate has reached MATLAB and Excel checks; release operations remain unexecuted.
 The system PATH selected a Node without TypeScript support, so Excel tests failed. I will select only system Git via a temporary symlink; I also shortened assertion messages to keep notes within the line budget.
+The latest run passed the isolated Go archive check with system Git and retained the TypeScript-capable Node. Focused release tests pass after shortening messages.
