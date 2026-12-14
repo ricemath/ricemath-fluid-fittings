@@ -48,10 +48,10 @@ package body Foundation_Tests is
       pragma Unreferenced (T);
       package F renames Ricemath_Fluid_Fittings.Float_32;
       package D renames Ricemath_Fluid_Fittings.Float_64;
-      Single : constant F.Result := (Success => True, Value => 0.5);
-      Double : constant D.Result := (Success => True, Value => 0.5);
+      Single : constant F.Result := (Success => True, Value => 0.5, others => <>);
+      Double : constant D.Result := (Success => True, Value => 0.5, others => <>);
       Failed : constant D.Result :=
-        (Success => False, Fault => (No_Value, 0, 1, "r"));
+        (False, No_Value, 0, 1, (No_Value, 0, 1, "r"));
    begin
       --  Given both instances, when constants are read, then Rust values agree.
       Assert (F.Zero = 0.0 and F.One = 1.0 and F.Two = 2.0, "Float units");
@@ -63,7 +63,7 @@ package body Foundation_Tests is
       Assert (D.Epsilon = 2.0 ** (-52), "Double epsilon");
       Assert (F.Max = Float'Last and D.Max = Long_Float'Last, "max");
       Assert (F.Mantissa_Digits = 24 and D.Mantissa_Digits = 53, "mantissa");
-      Assert (Single.Value = Double.Value, "result value");
+      Assert (Long_Float (Single.Value) = Double.Value, "result value");
       Assert (Display (Failed.Fault) = "no value: r", "result fault");
       for Tap in Taps loop
          Assert (Meter'(Orifice, Tap).Arrangement = Tap, "orifice taps");

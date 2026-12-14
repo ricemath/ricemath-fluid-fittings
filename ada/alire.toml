@@ -1,0 +1,8 @@
+name = "ricemath_fluid_fittings"
+description = "Pipe fitting loss coefficients and differential pressure meters"
+version = "0.1.1"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_fluid_fittings.gpr"]
+
+[configuration]
+disabled = true
