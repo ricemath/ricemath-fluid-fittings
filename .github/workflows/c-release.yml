@@ -42,6 +42,7 @@ jobs:
       TARGET: ${{ matrix.target }}
       SHARED: ${{ matrix.shared }}
       STATIC: ${{ matrix.static }}
+      PYTHON: ${{ runner.os == 'Windows' && 'python' || 'python3' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,7 +59,7 @@ jobs:
         run: cargo build --offline --locked --release --target "$TARGET" -p ricemath-fluid-fittings-capi
       - name: Stage the libraries and header
         run: |
-          version=$(python -c "import tomllib; print(tomllib.load(open('capi/Cargo.toml', 'rb'))['package']['version'])")
+          version=$("$PYTHON" -c "import tomllib; print(tomllib.load(open('capi/Cargo.toml', 'rb'))['package']['version'])")
           root="ricemath-fluid-fittings-capi-$version-$TARGET"
           echo "ARCHIVE_ROOT=$root" >> "$GITHUB_ENV"
           echo "SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)" >> "$GITHUB_ENV"
@@ -110,7 +111,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'C smoke check failed' }
       - name: Pack archives with sorted entries and fixed metadata
         run: |
-          python - <<'PY'
+          "$PYTHON" - <<'PY'
           import gzip
           import os
           import tarfile
