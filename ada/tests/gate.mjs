@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
 // Given optional Ada tools, run only the real gate's Ada section with tool stubs.
-function runGate(missing = '', failBuild = false) {
+function runGate(missing = '', failBuild = false, dirtyBuild = false) {
   const root = mkdtempSync(join(tmpdir(), 'ada-gate-'));
   function stub(name, body) {
     const path = join(root, 'bin', name);
@@ -16,14 +16,16 @@ function runGate(missing = '', failBuild = false) {
   try {
     mkdirSync(join(root, 'bin'));
     mkdirSync(join(root, 'tools'));
+    mkdirSync(join(root, 'ada'));
     mkdirSync(join(root, 'target/ada/bin'), { recursive: true });
     copyFileSync(resolve('tools/gate.sh'), join(root, 'tools/gate.sh'));
-    stub('find', 'echo unchanged');
+    stub('find', 'if [ -f ada/generated ]; then echo changed; else echo unchanged; fi');
     stub('sort', 'while IFS= read -r line; do printf \"%s\\n\" \"$line\"; done');
     stub('nice', 'shift 2\nexec "$@"');
     for (const tool of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove']) {
       if (tool !== missing) {
-        stub(tool, failBuild && tool === 'gprbuild' ? 'exit 77' : `echo '${tool}' "$@"`);
+        stub(tool, failBuild && tool === 'gprbuild' ? 'exit 77' :
+          `${dirtyBuild && tool === 'gprbuild' ? ': > ada/generated\n' : ''}echo '${tool}' "$@"`);
       }
     }
     const runner = join(root, 'target/ada/bin/run_tests');
@@ -69,5 +71,13 @@ test('Given all tools, build, lint, silver proof, and AUnit run', () => {
 test('Given a compiler failure, the gate fails', () => {
   const result = runGate('', true);
   assert.equal(result.status, 77, result.stderr);
+  assert.doesNotMatch(result.stdout, /GATE GREEN/);
+});
+
+// Given a misplaced build artifact, the gate rejects the changed source tree.
+test('Given build output under ada, the gate fails', () => {
+  const result = runGate('', false, true);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /Ada build changed files under ada/);
   assert.doesNotMatch(result.stdout, /GATE GREEN/);
 });
