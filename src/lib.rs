@@ -59,10 +59,7 @@ pub mod nozzle;
 pub mod orifice;
 pub mod valve;
 
-pub use batch::{
-    BatchError, batch_kernel, change_k_basis_batch, expansion_sudden_batch,
-    k_from_pressure_drop_batch, pressure_drop_batch,
-};
+pub use batch::*;
 pub use error::Error;
 pub use float::Float;
 pub use meter::{Meter, Taps};
