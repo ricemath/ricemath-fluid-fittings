@@ -18,3 +18,4 @@ Go benchmarks passed; offline gate is now cross-building the existing bindings. 
 Gate retry passed Go cross-builds but stopped at the existing standalone Go check: git archive HEAD go piped non-tar data to tar. Investigating sandbox command behavior before deciding whether the full gate can finish here; no code regression is indicated.
 Confirmed the Git shim corrupts binary archive output; /usr/bin/git archive produces a readable tar. Retrying the unchanged gate with system Git first in PATH and the same writable caches. Only read-only Git operations are used.
 Final gate rerun is in progress using system Git and writable tool caches. No source changes have been needed after the passing focused release-contract checks.
+System-Git gate rerun passed the Rust, C, docs, and no_std sections again. Waiting for the remaining repository-wide binding checks; no new failure or code change.
