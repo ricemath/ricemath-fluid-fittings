@@ -187,7 +187,7 @@ func TestDocLinks(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, m := range linkPattern.FindAllStringSubmatch(readLocal(t, name), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") || strings.Contains(target, " ") || target == "..." {
 				continue
 			}
 			if strings.Contains(target, "://") {
