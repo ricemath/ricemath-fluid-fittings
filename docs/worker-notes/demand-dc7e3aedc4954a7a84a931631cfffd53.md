@@ -13,3 +13,4 @@ The system PATH selected a Node without TypeScript support, so Excel tests faile
 The latest run passed the isolated Go archive check with system Git and retained the TypeScript-capable Node. Focused release tests pass after shortening messages.
 The rerun passed all 6265 Python tests; wheel checks continue. Workflow and Rust test files are 16 lines shorter, with a further six-line documentation reduction.
 Wheel and Perl checks passed again. MATLAB and Excel checks are next; the correct Node executable remains selected.
+Excel tests passed; Wine failed on its read-only runtime directory. I will redirect XDG_RUNTIME_DIR to /tmp and rerun; combined license checks retain coverage and save space for these notes.
