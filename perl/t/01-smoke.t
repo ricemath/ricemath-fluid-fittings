@@ -17,12 +17,12 @@ ok( version::is_strict($Math::RiceMath::FluidFittings::VERSION), 'strict version
         [ 'ricemath_fluid_fittings_capi.dll', 'libricemath_fluid_fittings_capi.dll' ],
         'windows names'
     );
-    $^O = 'darwin';
+    local $^O = 'darwin';
     is( [ Math::RiceMath::FluidFittings::FFI->library_names ],
         ['libricemath_fluid_fittings_capi.dylib'],
         'macos name'
     );
-    $^O = 'linux';
+    local $^O = 'linux';
     is( [ Math::RiceMath::FluidFittings::FFI->library_names ],
         ['libricemath_fluid_fittings_capi.so'],
         'linux name'
@@ -32,13 +32,10 @@ ok( version::is_strict($Math::RiceMath::FluidFittings::VERSION), 'strict version
 # Given a missing explicit path, when loading, then LibraryNotFound names the variable.
 {
     local $ENV{RICEMATH_FLUIDFITTINGS_LIB} = '/nonexistent/ricemath-missing-library';
-    my $error = dies { Math::RiceMath::FluidFittings::FFI->library };
+    my $release_url = 'https://github.com/ricemath/ricemath-fluid-fittings/releases';
+    my $error       = dies { Math::RiceMath::FluidFittings::FFI->library };
     like( "$error", qr/RICEMATH_FLUIDFITTINGS_LIB/xms, 'names the variable' );
-    like(
-        "$error",
-        qr{https://github[.]com/ricemath/ricemath-fluid-fittings/releases}xms,
-        'names the release URL'
-    );
+    like( "$error", qr/\Q$release_url\E/xms,           'names the release URL' );
     isa_ok( $error, ['Math::RiceMath::FluidFittings::Error::LibraryNotFound'] );
 }
 
