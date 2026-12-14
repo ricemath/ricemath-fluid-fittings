@@ -67,7 +67,6 @@ is
       Max             : constant Real := Real'Last;
       Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
 
-      --  A failed result contains an error value and has no numeric value.
       type Result
         (Success       : Boolean := True;
          Fault_Kind    : Error_Kind := No_Value;

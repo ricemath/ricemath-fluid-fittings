@@ -24,7 +24,6 @@ procedure Run_Tests is
          pragma Unreferenced (T);
          File : Ada.Text_IO.File_Type;
       begin
-         --  Given Cargo.toml, when Version is read, then the versions agree.
          Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "Cargo.toml");
          while not Ada.Text_IO.End_Of_File (File) loop
             declare
@@ -50,7 +49,6 @@ procedure Run_Tests is
          Iteration : constant Error := (No_Convergence, 0, 1, "r");
          Empty     : constant Error := (Invalid_Input, 0, 0, "", "");
       begin
-         --  Given each Rust variant, when displayed, then its text is exact.
          Assert (Display (Invalid) = "invalid input d: r", "invalid input");
          Assert (Display (Overflow) = "no value: r", "no value");
          Assert (Display (Iteration) = "no convergence: r", "no convergence");
