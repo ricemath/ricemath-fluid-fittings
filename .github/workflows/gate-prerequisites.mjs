@@ -392,7 +392,8 @@ function checkInstallVersions(commands) {
   for (const line of commands.split('\n')) {
     if (/^(?:sudo <npm>|npm).*<install>/.test(line)) {
       const packages = [...line.matchAll(/<([^>]+)>/g)].map((match) => match[1]);
-      const start = packages.indexOf('--no-save') + 1 || packages.indexOf('--global') + 1;
+      const option = packages.includes('--no-save') ? '--no-save' : '--global';
+      const start = packages.indexOf(option) + 1;
       for (const pkg of packages.slice(start)) {
         assert.match(pkg, /^.+@\d+\.\d+\.\d+$/, `npm package needs a fixed version: ${pkg}`);
       }
