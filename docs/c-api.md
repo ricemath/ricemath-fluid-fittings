@@ -51,7 +51,7 @@ The Windows archive has the name `ricemath-fluid-fittings-capi-<version>-<target
 | `aarch64-apple-darwin` | macOS, Apple silicon | `.dylib` and `.a` |
 | `x86_64-pc-windows-msvc` | Windows, Intel or AMD 64-bit, MSVC | `.dll` and `.dll.lib`; static `.lib` when produced |
 
-It contains `include/ricemath_fluidfittings.h`, the libraries in `lib/`, and `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+Each archive contains `include/ricemath_fluidfittings.h`, the libraries in `lib/`, and `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 The `.dll.lib` file is the import library for the Windows DLL.
 Use a system runtime compatible with Ubuntu 24.04 or macOS 15 for those archives.
 
