@@ -62,7 +62,6 @@ The function returns `Error::InvalidInput`, and `name` says which argument is wr
         result,
         Err(Error::InvalidInput { name: "d1", .. })
     ));
-    Ok::<(), Error>(())
 ```
 
 ## Functions

@@ -86,6 +86,7 @@ fn readme_sections_and_root_function_index() {
             .split_once(&format!(
                 "fn {test}() -> Result<(), ricemath_fluid_fittings::Error> {{\n"
             ))
+            .or_else(|| source.split_once(&format!("fn {test}() {{\n")))
             .and_then(|(_, rest)| rest.split_once("\n}"))
             .map(|(body, _)| body.trim());
         assert_eq!(
