@@ -11,6 +11,9 @@ import tomllib
 from collections.abc import Iterator
 from pathlib import Path
 
+FORBID_LINE = '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]'
+FORBID_UNSAFE = r"^#!\[cfg_attr\(not\(feature = \"simd\"\), forbid\(unsafe_code\)\)\]$"
+
 CONFIGS = {
     ".cargo/config.toml": ('[env]\nCLIPPY_CONF_DIR = { value = "tools/lint", relative = true }\n'),
     "tools/lint/clippy.toml": (
@@ -241,7 +244,7 @@ def check_cargo(root: Path) -> list[str]:
                 name = path.relative_to(root).as_posix()
                 faults.append(f"check_lints: {name}: expected only [lints] workspace = true")
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
-    if not re.search(r"^#!\[forbid\(unsafe_code\)\]$", lib, re.MULTILINE):
+    if not re.search(FORBID_UNSAFE, lib, re.MULTILINE):
         faults.append("check_lints: src/lib.rs: missing forbid(unsafe_code)")
     return faults
 
@@ -384,7 +387,7 @@ def self_test() -> list[str]:
                     "src/lint_probe.rs",
                     lambda text: text + '#[expect(dead_code, unused_imports, reason = "x")]\n',
                 ),
-                ("src/lib.rs", lambda text: text.replace("#![forbid(unsafe_code)]", "")),
+                ("src/lib.rs", lambda text: text.replace(FORBID_LINE, "")),
                 (
                     "tools/lint/clippy.toml",
                     lambda text: text.replace("threshold = 20", "threshold = 21"),
