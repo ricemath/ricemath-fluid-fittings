@@ -15,14 +15,13 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_fluid_fittings::Error> {
 }
 
 #[test]
-fn readme_quick_start_block_2() -> Result<(), ricemath_fluid_fittings::Error> {
+fn readme_quick_start_block_2() {
     use ricemath_fluid_fittings::{Error, expansion_sudden};
     let result = expansion_sudden(0.10_f64, 0.05);
     assert!(matches!(
         result,
         Err(Error::InvalidInput { name: "d1", .. })
     ));
-    Ok::<(), Error>(())
 }
 
 // Given the README, when read in order, then installation and the example precede the task links and the index.
@@ -460,6 +459,33 @@ fn run_readme_call(call: &str) -> String {
         "exit_normal" => format!("{:?}", exit_normal::<f64>()),
         "bend_rounded" => format!("{:?}", bend_rounded(f(0), f(1), f(2), f(3))),
         "bend_miter" => format!("{:?}", bend_miter(f(0))),
+        other => run_readme_meter_call(other, &args),
+    }
+}
+
+// Given a README meter call, when parsed, then it runs the function with the printed arguments.
+fn run_readme_meter_call(name: &str, args: &[&str]) -> String {
+    use ricemath_fluid_fittings::*;
+    let f = |i: usize| -> f64 {
+        args[i]
+            .trim_end_matches("_f64")
+            .parse()
+            .expect("number argument")
+    };
+    let t = |i: usize| match args[i] {
+        "Taps::Corner" => Taps::Corner,
+        "Taps::Flange" => Taps::Flange,
+        "Taps::DAndHalfD" => Taps::DAndHalfD,
+        other => panic!("unknown taps {other}"),
+    };
+    let m = |i: usize| match args[i] {
+        "Meter::Orifice(Taps::Corner)" => Meter::Orifice(Taps::Corner),
+        "Meter::Isa1932Nozzle" => Meter::Isa1932Nozzle,
+        "Meter::LongRadiusNozzle" => Meter::LongRadiusNozzle,
+        "Meter::VenturiNozzle" => Meter::VenturiNozzle,
+        other => panic!("unknown meter {other}"),
+    };
+    match name {
         "orifice_coefficient" => format!("{:?}", orifice_coefficient(f(0), f(1), f(2), t(3))),
         "orifice_expansibility" => {
             format!("{:?}", orifice_expansibility(f(0), f(1), f(2), f(3), f(4)))
