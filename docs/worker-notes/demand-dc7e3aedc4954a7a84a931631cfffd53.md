@@ -6,3 +6,4 @@ The gate passed workflow checks, formatting, Clippy, and lint checks; workspace 
 The gate stopped at Staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME under /tmp; no source fix is needed.
 The cache redirect worked: Staticcheck, Go lint, race tests, and benchmarks passed. The gate is now checking the remaining bindings and cross builds.
 The gate next stopped when the launcher Git shim returned no tar archive. I will use /usr/bin/git through PATH for the read-only git archive check and keep the cache redirect.
+The final gate run is passing Rust and lint checks again with the two environment adjustments. No release, tag, or remote write has been made.
