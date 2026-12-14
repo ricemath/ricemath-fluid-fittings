@@ -62,8 +62,9 @@ procedure Run_Tests is
       procedure Check_Constants is
          use N;
       begin
-         Assert (Zero = 0.0 and One = 1.0 and Two = 2.0 and Half = 0.5,
-                 "exact constants");
+         Assert
+           (Zero = 0.0 and One = 1.0 and Two = 2.0 and Half = 0.5,
+            "exact constants");
          Assert (Pi = Real (Long_Float'(3.141592653589793)), "pi");
          Assert (Epsilon = 2.0**(1 - Mantissa_Digits), "epsilon");
          Assert (Max = Real'Last, "max");
@@ -85,8 +86,9 @@ procedure Run_Tests is
          --  Both instances must retain the public Rust constants.
          Check_F;
          Check_D;
-         Assert (F.Mantissa_Digits = 24 and D.Mantissa_Digits = 53,
-                 "IEEE mantissas");
+         Assert
+           (F.Mantissa_Digits = 24 and D.Mantissa_Digits = 53,
+            "IEEE mantissas");
          Assert (Long_Float (Single.Value) = Double.Value, "result value");
          Assert (Display (Failed.Fault) = "no value: r", "result fault");
          for Tap in Taps loop

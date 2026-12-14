@@ -221,41 +221,29 @@ PYPACKAGE
 }
 if [ "${1:-}" = "--check-crate-package" ]; then check_crate_package "${2:?directory}"; exit; fi
 
-# Optional Ada tools do not belong to the required-tool setup inventory.
-ada_tool() { command -v "$1" >/dev/null 2>&1; }
 # Ada tools are optional. All compiler and proof output stays outside ada/.
+ada_run() {
+  local tool=$1
+  shift
+  if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
+  elif ! command -v "$tool" >/dev/null 2>&1; then echo "SKIPPED: $tool"
+  else nice -n 10 "$tool" "$@"
+  fi
+}
 check_ada() {
   local build_dir="$PWD/target/ada" before after
   before=$(find ada -type f -exec cksum {} + | sort)
   step "Ada: build with warnings as errors"
-  if ! ada_tool gprbuild; then echo "SKIPPED: gprbuild"
-  else
-    nice -n 10 gprbuild -p -j2 -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir"
-  fi
+  ada_run gprbuild -p -j2 -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir"
   step "Ada: gnatformat --check"
-  if ! ada_tool gprbuild; then echo "SKIPPED: gprbuild"
-  elif ! ada_tool gnatformat; then echo "SKIPPED: gnatformat"
-  else
-    nice -n 10 gnatformat --check -w 79 --no-project ada/src/*.ad? ada/tests/*.ad?
-  fi
+  ada_run gnatformat --check -w 79 --no-project ada/src/*.ad? ada/tests/*.ad?
   step "Ada: gnatcheck"
-  if ! ada_tool gprbuild; then echo "SKIPPED: gprbuild"
-  elif ! ada_tool gnatcheck; then echo "SKIPPED: gnatcheck"
-  else
-    nice -n 10 gnatcheck -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir" -U -rules -from=ada/gnatcheck.rules
-  fi
+  ada_run gnatcheck -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir" -U -rules -from=ada/gnatcheck.rules
   step "Ada: SPARK silver, level 2"
-  if ! ada_tool gprbuild; then echo "SKIPPED: gprbuild"
-  elif ! ada_tool gnatprove; then echo "SKIPPED: gnatprove"
-  else
-    nice -n 10 gnatprove -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir" -U --level=2 --mode=silver -j2 --checks-as-errors=on
-  fi
+  ada_run gnatprove -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir" -U --level=2 --mode=silver -j2 --checks-as-errors=on
   step "Ada: AUnit tests (Float and Long_Float)"
-  if ! ada_tool gprbuild; then echo "SKIPPED: gprbuild"
-  else
-    nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr -XADA_BUILD_DIR="$build_dir"
-    "$build_dir/bin/run_tests"
-  fi
+  ada_run gprbuild -p -j2 -P ada/tests/tests.gpr -XADA_BUILD_DIR="$build_dir"
+  if command -v gprbuild >/dev/null 2>&1; then "$build_dir/bin/run_tests"; fi
   after=$(find ada -type f -exec cksum {} + | sort)
   [ "$before" = "$after" ] || fail "Ada build changed files under ada/"
 }
@@ -332,19 +320,17 @@ test('Given all tools, build, lint, silver proof, and AUnit run', () => {
   assert.match(result.stdout, /AUnit stub/);
 });
 
-test('Given a compiler failure, the gate fails', () => {
-  const result = runGate('', true);
-  assert.equal(result.status, 77, result.stderr);
-  assert.doesNotMatch(result.stdout, /GATE GREEN/);
-});
-
-// Given a misplaced build artifact, the gate rejects the changed source tree.
-test('Given build output under ada, the gate fails', () => {
-  const result = runGate('', false, true);
-  assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /Ada build changed files under ada/);
-  assert.doesNotMatch(result.stdout, /GATE GREEN/);
-});
+for (const [cause, failBuild, dirtyBuild, status] of [
+  ['compiler failure', true, false, 77],
+  ['build output under ada', false, true, 1],
+]) {
+  test(`Given ${cause}, the gate fails`, () => {
+    const result = runGate('', failBuild, dirtyBuild);
+    assert.equal(result.status, status, result.stderr);
+    if (dirtyBuild) assert.match(result.stderr, /Ada build changed files under ada/);
+    assert.doesNotMatch(result.stdout, /GATE GREEN/);
+  });
+}
 ADAGATE
 }
 if [ "${1:-}" = "--check-ada-gate" ]; then check_ada_gate; exit; fi
