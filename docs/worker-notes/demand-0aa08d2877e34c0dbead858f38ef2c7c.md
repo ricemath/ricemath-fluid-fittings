@@ -15,3 +15,4 @@ Standard Rust tests and the validation report passed. The gate is building and t
 The no_std tests and doctests passed. The gate is now checking SIMD and fallback behavior.
 Host SIMD checks passed. Waiting for the ARM64 cross-build and QEMU checks in the required full gate.
 ARM64 and C library checks passed. The gate has reached the language wrapper checks.
+The gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME under /tmp; no repository configuration change is needed.
