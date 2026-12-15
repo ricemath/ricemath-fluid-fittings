@@ -33,6 +33,10 @@ is
    function Parse (Text : String; Line : Positive) return Row;
    procedure Read (Path : String; Visit : not null access procedure (R : Row));
 
+   generic
+      with package N is new Ricemath_Fluid_Fittings.Numerics (<>);
+   function Input (A : Numeric) return N.Real;
+
    type Replay_Report is record
       Rows, Error_Rows, X_Rows : Natural := 0;
    end record;

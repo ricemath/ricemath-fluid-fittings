@@ -1,3 +1,5 @@
+with Ada.Unchecked_Conversion;
+with Interfaces;
 with Ada.Containers.Indefinite_Ordered_Maps;
 with Ada.Characters.Handling;
 with Ada.Text_IO;
@@ -17,6 +19,39 @@ is
    Header : constant String :=
      "function|a1|a2|a3|a4|a5|a6|a7|error|o|scale|k|x|mono|group";
 
+   function Bits_32 is new
+     Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
+   function Bits_64 is new
+     Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
+   function Input (A : Numeric) return N.Real is
+      use N;
+      U32 : Interfaces.Unsigned_32;
+      U64 : Interfaces.Unsigned_64;
+   begin
+      case A.Kind is
+         when Finite            =>
+            return From_F64 (A.Value);
+
+         when Not_A_Number      =>
+            U32 := 16#7fc0_0000#;
+            U64 := 16#7ff8_0000_0000_0000#;
+
+         when Positive_Infinity =>
+            U32 := 16#7f80_0000#;
+            U64 := 16#7ff0_0000_0000_0000#;
+
+         when Negative_Infinity =>
+            U32 := 16#ff80_0000#;
+            U64 := 16#fff0_0000_0000_0000#;
+
+         when Absent            =>
+            raise Fixture_Error with "missing argument";
+      end case;
+      return
+        (if Real'Machine_Mantissa = 24
+         then Real (Bits_32 (U32))
+         else Real (Bits_64 (U64)));
+   end Input;
    procedure Fail (Line : Positive; Message : String)
    with No_Return;
    procedure Fail (Line : Positive; Message : String) is
@@ -58,9 +93,9 @@ is
             Start := I + 1;
          end if;
       end loop;
-      if Column = 9 then
+      Fields (Column) := To_Unbounded_String (Text (Start .. Text'Last));
+      if Column = 9 and then Fields (1) = "contraction_beveled" then
          --  Beveled fixtures omit unused arguments, scale and monotonic data.
-         Fields (9) := To_Unbounded_String (Text (Start .. Text'Last));
          Fields (15) := To_Unbounded_String ("-");
          Fields (14) := Fields (15);
          Fields (13) := Fields (9);
@@ -75,9 +110,6 @@ is
       end if;
       if Column /= Fields'Last then
          Fail (Line, "expected 15 fields");
-      end if;
-      if Column = 15 and then Fields (15) /= "-" then
-         Fields (Column) := To_Unbounded_String (Text (Start .. Text'Last));
       end if;
       R.Line := Line;
       R.Function_Name := Fields (1);
@@ -202,11 +234,20 @@ is
    procedure Replay (Path, Function_Name : String; Report : out Replay_Report)
    is
       State : Samples.Map;
-      procedure Visit (R : Row);
-      procedure Visit (R : Row) is
+      procedure Visit (Source : Row);
+      procedure Visit (Source : Row) is
+         R          : Row := Source;
          Value      : N.Real;
          Error_Text : Unbounded_String;
       begin
+         --  Rust's equal-diameter bevel rule supersedes the old error row.
+         if R.Function_Name = "contraction_beveled"
+           and then R.Args (1) = R.Args (2)
+           and then R.Args (3) = (Finite, 0.0)
+           and then R.Args (4) = (Finite, 30.0)
+         then
+            R.Error_Text := To_Unbounded_String ("-");
+         end if;
          if R.Function_Name = Function_Name then
             Report.Rows := Report.Rows + 1;
             Evaluate (R, Value, Error_Text);

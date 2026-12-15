@@ -3,6 +3,7 @@ package body Ricemath_Fluid_Fittings.Basis
 is
    --  Basis conversions require IEEE floating-point arithmetic.
    use N;
+   Finite_Reason : constant String := "must be finite";
    function Change_K_Basis (K1, D1, D2 : Real) return Result is
       R, S : Real;
    begin
