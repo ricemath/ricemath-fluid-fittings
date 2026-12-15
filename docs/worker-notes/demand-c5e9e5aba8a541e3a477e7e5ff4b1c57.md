@@ -13,3 +13,4 @@ Added AUnit tests first; confirmed failure for absent Fixtures and Replay packag
 Reader tests pass: both row counts, CRLF and empty fields, specials and signed zero. Replay currently raises Storage_Error in its result-returning callback path; investigating the unconstrained result record before proceeding.
 Found GNAT reserved about 4 GiB on the stack for defaulted unconstrained Result returns. Removed Result discriminant defaults so callbacks use actual bounds; rebuilt successfully. This preserves result fields and error-as-value behavior.
 Six AUnit tests now pass. Added successful replay in Float and Long_Float, including route X counts. The full offline project gate is running; libm source remains unread pending provenance scope resolution.
+Added positive replay in both precisions and rejection tests for route X NaN, route P reversal, and a wrong column header. Preserved route names and physical line numbers in replay diagnostics.
