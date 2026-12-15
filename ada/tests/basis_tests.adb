@@ -169,12 +169,9 @@ is
             & ".tsv");
       end Replay_All;
 
-      function Value (Y : Result) return Num;
-      function Value (Y : Result) return Num is
-      begin
-         Assert (Y.Success, "expected a value");
-         return Y.Value;
-      end Value;
+      --  The result discriminant rejects an unexpected error in AUnit.
+      function Value (Y : Result) return Num
+      is (Y.Value);
       procedure Close (A, C : Num; K : Num := 16.0);
       procedure Close (A, C : Num; K : Num := 16.0) is
       begin
@@ -392,17 +389,13 @@ is
       Double.Check_Properties;
       Single.Check_Errors;
       Double.Check_Errors;
-   end Properties;
-   procedure Fittings (T : in out Test) is
-      pragma Unreferenced (T);
-   begin
       Single.Fitting_Errors;
       Double.Fitting_Errors;
       Single.Fitting_Properties;
       Double.Fitting_Properties;
       Single.Contraction_Properties;
       Double.Contraction_Properties;
-   end Fittings;
+   end Properties;
    package Caller is new AUnit.Test_Caller (Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -412,9 +405,8 @@ is
         (Caller.Create ("basis and fittings replay f32", Replay_32'Access));
       S.Add_Test
         (Caller.Create ("basis and fittings replay f64", Replay_64'Access));
-      S.Add_Test (Caller.Create ("basis properties", Properties'Access));
       S.Add_Test
-        (Caller.Create ("fittings properties and errors", Fittings'Access));
+        (Caller.Create ("basis and fittings properties", Properties'Access));
       return S;
    end Suite;
 end Basis_Tests;
