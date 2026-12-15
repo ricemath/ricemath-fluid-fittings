@@ -17,3 +17,4 @@ Host SIMD checks passed. Waiting for the ARM64 cross-build and QEMU checks in th
 ARM64 and C library checks passed. The gate has reached the language wrapper checks.
 The gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME under /tmp; no repository configuration change is needed.
 The gate retry uses a writable temporary cache. All task-specific documentation and packaging tests remain green.
+The gate retry continues through its cached core checks without failures.
