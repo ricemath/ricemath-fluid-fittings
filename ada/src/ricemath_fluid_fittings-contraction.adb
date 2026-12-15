@@ -4,7 +4,6 @@ is
    --  Contraction formulas require IEEE arithmetic and elementary functions.
    use N;
    function F (X : Long_Float) return Real renames From_F64;
-   function Diameters (D1, D2 : Real) return Result;
    function Diameters (D1, D2 : Real) return Result is
    begin
       if not Is_Finite (D2) or else D2 <= Zero then
@@ -18,7 +17,6 @@ is
       end if;
       return Checked (Zero);
    end Diameters;
-   function Om (D1, D2 : Real; Power : Positive) return Real;
    function Om (D1, D2 : Real; Power : Positive) return Real is
       Beta : constant Real := D2 / D1;
       Gap  : constant Real := (D1 - D2) / D1;

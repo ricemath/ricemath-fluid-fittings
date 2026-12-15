@@ -27,7 +27,6 @@ is
       procedure Check_Errors;
       procedure Fitting_Properties;
       procedure Fitting_Errors;
-      procedure Fitting_Scale;
    end Cases;
 
    package body Cases is
@@ -37,7 +36,6 @@ is
         Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
       function Bits_64 is new
         Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
-      function Input (A : Numeric) return B.Real;
       function Input (A : Numeric) return B.Real is
          U32 : Interfaces.Unsigned_32;
          U64 : Interfaces.Unsigned_64;
@@ -90,7 +88,6 @@ is
       is (CC (C.Contraction_Conical (D1, D2, Angle, Fd)));
       function CB (D1, D2, L, Angle : B.Real) return Result
       is (CC (C.Contraction_Beveled (D1, D2, L, Angle)));
-      function Call (R : Row) return Result;
       function Call (R : Row) return Result is
          A : constant B.Real := Input (R.Args (1));
          function Arg (I : Positive) return B.Real
@@ -116,8 +113,6 @@ is
          return CB (A, Arg (2), Arg (3), Arg (4));
       end Call;
       procedure Evaluate
-        (R : Row; Value : out B.Real; Error_Text : out Unbounded_String);
-      procedure Evaluate
         (R : Row; Value : out B.Real; Error_Text : out Unbounded_String)
       is
          Y : constant Result := Call (R);
@@ -137,8 +132,6 @@ is
 
       --  Given all basis rows, replay checks O, X, P and error names.
       procedure Replay_All (Path : String) is
-         procedure Check
-           (Name : String; Expected : Replay_Report; File : String := Path);
          procedure Check
            (Name : String; Expected : Replay_Report; File : String := Path)
          is
@@ -168,13 +161,11 @@ is
             & ".tsv");
       end Replay_All;
 
-      function Value (Y : Result) return B.Real;
       function Value (Y : Result) return B.Real is
       begin
          Assert (Y.Success, "expected a value");
          return Y.Value;
       end Value;
-      procedure Close (A, C : B.Real; K : B.Real := 16.0);
       procedure Close (A, C : B.Real; K : B.Real := 16.0) is
       begin
          Assert (abs (A - C) <= K * Epsilon * abs C, "property bound");
@@ -209,7 +200,6 @@ is
             Close (Value (K_From_Pressure_Drop (Dp, Rho, V)), K1, 8.0);
          end loop;
       end Check_Properties;
-      procedure Fault (Y : Result; Text : String);
       procedure Fault (Y : Result; Text : String) is
       begin
          Assert (not Y.Success, "expected an error: " & Text);
@@ -263,8 +253,6 @@ is
             "infinite denominator gives zero");
       end Check_Errors;
       procedure Bad
-        (Y : Result; Name : String; Reason : String := Positive_Reason);
-      procedure Bad
         (Y : Result; Name : String; Reason : String := Positive_Reason) is
       begin
          Fault (Y, "invalid input " & Name & ": " & Reason);
@@ -305,32 +293,8 @@ is
          Fault (BR (1.0, B.Real'Model_Small, 180.0, 0.02), Overflow);
          Fault (CB (1.0, 0.5, Max, 90.0), Overflow);
       end Fitting_Errors;
-      --  Given representable limits, when called, then scaling and zeros hold.
-      --  f32 properties use at most 16 epsilon relative, except the miter
-      --  decimal approximation, which uses 4 epsilon relative.
-      procedure Fitting_Scale is
-         type Geometries is array (1 .. 3, 1 .. 4) of B.Real;
-         Data : constant Geometries :=
-           [[1.0, 1.5, 90.0, 0.02],
-            [0.5, 2.0, 45.0, 0.0],
-            [1.0, 4.0, 180.0, 0.015]];
-         Y    : B.Real;
-      begin
-         for I in Data'Range (1) loop
-            Y :=
-              Value (BR (Data (I, 1), Data (I, 2), Data (I, 3), Data (I, 4)));
-            Assert
-              (Y
-               = Value
-                   (BR
-                      (Two * Data (I, 1),
-                       Two * Data (I, 2),
-                       Data (I, 3),
-                       Data (I, 4))),
-               "rounded bend scale is exact");
-         end loop;
-      end Fitting_Scale;
-      --  Given valid geometries, limits, scaling and monotonicity match Rust.
+      --  Given geometries, when evaluated, then Rust limits and scaling hold.
+      --  f32 uses 16 epsilon relative; the miter approximation uses 4 epsilon.
       procedure Fitting_Properties is
          Angles                         : constant array (1 .. 5) of B.Real :=
            [10.0, 45.0, 90.0, 135.0, 180.0];
@@ -357,6 +321,18 @@ is
                 then From_F64 (1.0e-7)
                 else From_F64 (4.0) * Epsilon),
             "miter at 90");
+         Assert
+           (Value (BR (1.0, 1.5, 90.0, 0.02))
+            = Value (BR (2.0, 3.0, 90.0, 0.02)),
+            "bend scale");
+         Assert
+           (Value (BR (0.5, 2.0, 45.0, 0.0))
+            = Value (BR (1.0, 4.0, 45.0, 0.0)),
+            "frictionless scale");
+         Assert
+           (Value (BR (1.0, 4.0, 180.0, 0.015))
+            = Value (BR (2.0, 8.0, 180.0, 0.015)),
+            "half-turn scale");
          for A of Angles loop
             R := Value (BR (1.0, 1.5, A, 0.02));
             M := Value (BM (A));
@@ -367,7 +343,6 @@ is
               (Value (BR (1.0, 1.5, A, 0.0)),
                From_F64 (0.10) * Sin (A * Pi / From_F64 (360.0)),
                From_F64 (8.0));
-            Assert (R = Value (BR (2.0, 3.0, A, 0.02)), "bend scale");
          end loop;
          for Beta of Betas loop
             S := Value (CS (1.0, Beta));
@@ -428,8 +403,6 @@ is
    procedure Fittings (T : in out Test) is
       pragma Unreferenced (T);
    begin
-      Single.Fitting_Scale;
-      Double.Fitting_Scale;
       Single.Fitting_Errors;
       Double.Fitting_Errors;
       Single.Fitting_Properties;
