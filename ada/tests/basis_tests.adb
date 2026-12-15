@@ -1,5 +1,7 @@
 with Ada.Unchecked_Conversion;
 with Interfaces;
+with Ricemath_Fluid_Fittings.Diffuser;
+with Ricemath_Fluid_Fittings.Entrance;
 with Ricemath_Fluid_Fittings.Bend;
 with Ricemath_Fluid_Fittings.Contraction;
 with Ada.Strings.Unbounded;
@@ -28,6 +30,7 @@ is
       procedure Fitting_Properties;
       procedure Contraction_Properties;
       procedure Fitting_Errors;
+      procedure Entrance_Diffuser_Properties;
    end Cases;
 
    package body Cases is
@@ -70,6 +73,8 @@ is
 
       package F is new Bend (Num);
       package C is new Contraction (Num);
+      package D is new Diffuser (Num);
+      package E is new Entrance (Num);
       generic
          with package Source is new Numerics (Num);
       function Convert (Y : Source.Result) return Result;
@@ -79,6 +84,8 @@ is
           else (False, Y.Fault_Kind, Y.Name_Length, Y.Reason_Length, Y.Fault));
       function CF is new Convert (F.N);
       function CC is new Convert (C.N);
+      function CD is new Convert (D.N);
+      function CE is new Convert (E.N);
       function BM (A : Num) return Result
       is (CF (F.Bend_Miter (A)));
       function BR (D, R, A, Fd : Num) return Result
@@ -93,11 +100,36 @@ is
       is (CC (C.Contraction_Beveled (D1, D2, L, Angle)));
       function Call (R : Row) return Result;
       function Call (R : Row) return Result is
-         A : constant Num := Input (R.Args (1));
+         A : constant Num :=
+           (if R.Args (1).Kind = Absent then Zero else Input (R.Args (1)));
          function Arg (I : Positive) return Num
          is (Input (R.Args (I)));
       begin
-         if R.Function_Name = "change_k_basis" then
+         if R.Function_Name = "entrance_sharp" then
+            return Checked (E.Entrance_Sharp);
+         elsif R.Function_Name = "exit_normal" then
+            return Checked (E.Exit_Normal);
+         elsif R.Function_Name = "entrance_rounded" then
+            return CE (E.Entrance_Rounded (A, Arg (2)));
+         elsif R.Function_Name = "entrance_angled" then
+            return CE (E.Entrance_Angled (A));
+         elsif R.Function_Name = "entrance_beveled" then
+            return CE (E.Entrance_Beveled (A, Arg (2), Arg (3)));
+         elsif R.Function_Name = "entrance_beveled_orifice" then
+            return
+              CE (E.Entrance_Beveled_Orifice (A, Arg (2), Arg (3), Arg (4)));
+         elsif R.Function_Name = "entrance_distance" then
+            return CE (E.Entrance_Distance (A, Arg (2)));
+         elsif R.Function_Name = "diffuser_conical" then
+            return CD (D.Diffuser_Conical (A, Arg (2), Arg (3), Arg (4)));
+         elsif R.Function_Name = "diffuser_curved" then
+            return CD (D.Diffuser_Curved (A, Arg (2), Arg (3)));
+         elsif R.Function_Name = "diffuser_pipe_reducer" then
+            return
+              CD
+                (D.Diffuser_Pipe_Reducer
+                   (A, Arg (2), Arg (3), Arg (4), Arg (5)));
+         elsif R.Function_Name = "change_k_basis" then
             return Change_K_Basis (A, Arg (2), Arg (3));
          elsif R.Function_Name = "pressure_drop" then
             return Pressure_Drop (A, Arg (2), Arg (3));
@@ -148,6 +180,34 @@ is
             Assert (Report = Expected, Name & " replay counts");
          end Check;
       begin
+         Check ("entrance_sharp", (1, 0, 1));
+         Check ("exit_normal", (1, 0, 1));
+         Check ("entrance_rounded", (35, 9, 26));
+         Check ("entrance_angled", (14, 6, 8));
+         Check ("entrance_beveled", (127, 15, 112));
+         Check ("entrance_distance", (29, 9, 20));
+         Check
+           ("diffuser_conical",
+            (if Num'Machine_Mantissa = 24
+             then (197, 21, 176)
+             else (219, 21, 198)));
+         declare
+            Suffix : constant String :=
+              (if Num'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
+         begin
+            Check
+              ("entrance_beveled_orifice",
+               (66, 6, 60),
+               "tests/data/entrance_orifice" & Suffix);
+            Check
+              ("diffuser_curved",
+               (28, 4, 0),
+               "tests/data/diffuser_more" & Suffix);
+            Check
+              ("diffuser_pipe_reducer",
+               (16, 4, 0),
+               "tests/data/diffuser_more" & Suffix);
+         end;
          Check ("change_k_basis", (62, 14, 48));
          Check ("pressure_drop", (36, 12, 24));
          Check ("k_from_pressure_drop", (32, 14, 0));
@@ -359,6 +419,45 @@ is
                "equal cone");
          end loop;
       end Contraction_Properties;
+      procedure Entrance_Diffuser_Properties is
+         Ratios : constant array (1 .. 5) of Num := [0.2, 0.4, 0.6, 0.8, 0.95];
+         Angles : constant array (1 .. 5) of Num :=
+           [0.0, 10.0, 45.0, 80.0, 90.0];
+         Prev   : Num := Max;
+      begin
+         Assert
+           (E.Entrance_Sharp = From_F64 (0.57) and E.Exit_Normal = One,
+            "entrance constants");
+         for B of Ratios loop
+            Assert
+              (D.Diffuser_Conical (B, 1.0, 10.0, 0.0).Value < Prev,
+               "diffuser ratio fall");
+            Prev := D.Diffuser_Conical (B, 1.0, 10.0, 0.0).Value;
+            for A of Angles loop
+               Close
+                 (D.Diffuser_Curved (B, 1.0, A * B).Value,
+                  D.Diffuser_Curved (2.0 * B, 2.0, 2.0 * A * B).Value,
+                  4.0);
+               Assert
+                 (D.Diffuser_Conical (0.4, 0.4, A + 1.0, 0.02).Value = Zero,
+                  "conical equal diameters");
+            end loop;
+            if B >= Half then
+               Close
+                 (D.Diffuser_Conical (B, 1.0, 180.0, 0.02).Value,
+                  From_F64 (1.005) * ((One - B) * (One + B))**2);
+            end if;
+         end loop;
+         Assert
+           (D.Diffuser_Curved (0.5, 1.0, Max).Fault.Kind = No_Value,
+            "curved overflow");
+         Assert
+           (E.Entrance_Beveled_Orifice (1.0, From_F64 (1.0e-30), Max, 45.0)
+              .Fault
+              .Kind
+            = No_Value,
+            "orifice overflow");
+      end Entrance_Diffuser_Properties;
    end Cases;
    package Single is new Cases (Basis_Float_32);
    package Double is new Cases (Basis_Float_64);
@@ -371,6 +470,8 @@ is
    procedure Properties (T : in out Test) is
       pragma Unreferenced (T);
    begin
+      Single.Entrance_Diffuser_Properties;
+      Double.Entrance_Diffuser_Properties;
       Single.Check_Properties;
       Double.Check_Properties;
       Single.Check_Errors;
