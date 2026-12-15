@@ -158,22 +158,14 @@ procedure Run_Tests is
                   = 1,
                   "missing line number");
          end Reject;
+         Text : Unbounded_String := To_Unbounded_String ("bad");
       begin
          Reject ("");
-         Reject ("bad");
-         declare
-            Invalid : Numeric;
-         begin
-            Invalid := Number ("?", 42);
-            Assert (False, "accepted " & Invalid.Kind'Image);
-         exception
-            when E : Fixture_Error =>
-               Assert
-                 (Ada.Strings.Fixed.Index
-                    (Ada.Exceptions.Exception_Message (E), "line 42:")
-                  = 1,
-                  "numeric line");
-         end;
+         Reject (To_String (Text));
+         for I in 1 .. 14 loop
+            Append (Text, ASCII.HT & "?");
+         end loop;
+         Reject (To_String (Text));
       end Bad_Rows;
 
       --  Given replay bounds, valid rows pass and corrupt rows fail.
@@ -191,7 +183,7 @@ procedure Run_Tests is
             Value := R.Oracle;
             Error_Text := R.Error_Text;
             if Corrupt then
-               Error_Text := To_Unbounded_String ("InvalidInput:wrong");
+               Value := Value + 1.0;
             end if;
          end Evaluate;
          procedure Run is new
@@ -203,7 +195,7 @@ procedure Run_Tests is
          Corrupt := True;
          begin
             Run ("tests/fixtures/values.tsv", "cv_to_kv", Report);
-            Assert (False, "accepted wrong error");
+            Assert (False, "accepted broken route O");
          exception
             when Fixture_Error =>
                null;

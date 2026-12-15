@@ -1,3 +1,4 @@
+with Ada.Containers.Indefinite_Ordered_Maps;
 with Ada.Characters.Handling;
 with Ada.Text_IO;
 with Ada.Strings.Fixed;
@@ -7,6 +8,11 @@ package body Fixture_Support
   with SPARK_Mode => Off
 is
    --  Fixture tests use host floating-point arithmetic and file I/O.
+   type Sample is record
+      Y, Bound : Long_Float;
+   end record;
+   package Samples is new
+     Ada.Containers.Indefinite_Ordered_Maps (String, Sample);
    Tab    : constant Character := ASCII.HT;
    Header : constant String :=
      "function|a1|a2|a3|a4|a5|a6|a7|error|o|scale|k|x|mono|group";
@@ -38,9 +44,6 @@ is
          Fail (Line, "bad number '" & Field & "'");
    end Number;
 
-   function Required (Field : String; Line : Positive) return Long_Float
-   is (Number (Field, Line).Value);
-
    function Parse (Text : String; Line : Positive) return Row is
       Fields : array (1 .. 15) of Unbounded_String;
       Start  : Positive := Text'First;
@@ -68,9 +71,9 @@ is
       end loop;
       R.Error_Text := Fields (9);
       if R.Error_Text = "-" then
-         R.Oracle := Required (To_String (Fields (10)), Line);
-         R.Scale := Required (To_String (Fields (11)), Line);
-         R.K := Required (To_String (Fields (12)), Line);
+         R.Oracle := Number (To_String (Fields (10)), Line).Value;
+         R.Scale := Number (To_String (Fields (11)), Line).Value;
+         R.K := Number (To_String (Fields (12)), Line).Value;
       end if;
       R.X := Number (To_String (Fields (13)), Line);
       R.Mono := Fields (14);
@@ -128,7 +131,9 @@ is
    end Read;
 
    procedure Check
-     (R : Row; Y, Epsilon : Long_Float; State : in out Replay_State)
+     (R : Row; Y, Epsilon : Long_Float; State : in out Samples.Map);
+   procedure Check
+     (R : Row; Y, Epsilon : Long_Float; State : in out Samples.Map)
    is
       Bound : constant Long_Float := R.K * (Epsilon * R.Scale);
       Group : constant String := To_String (R.Group);
@@ -146,9 +151,9 @@ is
          Fail (R.Line, "route X");
       end if;
       if R.Mono /= "-" then
-         if State.Last.Contains (Group) then
+         if State.Contains (Group) then
             declare
-               Previous : constant Sample := State.Last.Element (Group);
+               Previous : constant Sample := State.Element (Group);
             begin
                if not ((if R.Mono = "up"
                         then Previous.Y - Y
@@ -159,12 +164,12 @@ is
                end if;
             end;
          end if;
-         State.Last.Include (Group, (Y, Bound));
+         State.Include (Group, (Y, Bound));
       end if;
    end Check;
    procedure Replay (Path, Function_Name : String; Report : out Replay_Report)
    is
-      State : Replay_State;
+      State : Samples.Map;
       procedure Visit (R : Row);
       procedure Visit (R : Row) is
          Value      : N.Real;

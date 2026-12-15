@@ -1,4 +1,3 @@
-with Ada.Containers.Indefinite_Ordered_Maps;
 with Ada.Strings.Unbounded;
 with Ricemath_Fluid_Fittings;
 
@@ -34,9 +33,6 @@ is
    function Parse (Text : String; Line : Positive) return Row;
    procedure Read (Path : String; Visit : not null access procedure (R : Row));
 
-   type Replay_State is private;
-   procedure Check
-     (R : Row; Y, Epsilon : Long_Float; State : in out Replay_State);
    type Replay_Report is record
       Rows, Error_Rows, X_Rows : Natural := 0;
    end record;
@@ -48,13 +44,4 @@ is
         procedure Evaluate
           (R : Row; Value : out N.Real; Error_Text : out Unbounded_String);
    procedure Replay (Path, Function_Name : String; Report : out Replay_Report);
-private
-   type Sample is record
-      Y, Bound : Long_Float;
-   end record;
-   package Samples is new
-     Ada.Containers.Indefinite_Ordered_Maps (String, Sample);
-   type Replay_State is record
-      Last : Samples.Map;
-   end record;
 end Fixture_Support;
