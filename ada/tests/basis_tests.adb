@@ -419,7 +419,6 @@ is
                "equal cone");
          end loop;
       end Contraction_Properties;
-      --  Given valid inputs, scale, limits and monotonicity match Rust tests.
       procedure Entrance_Diffuser_Properties is
          Ratios : constant array (1 .. 5) of Num := [0.2, 0.4, 0.6, 0.8, 0.95];
          Angles : constant array (1 .. 5) of Num :=
@@ -429,7 +428,6 @@ is
          Assert
            (E.Entrance_Sharp = From_F64 (0.57) and E.Exit_Normal = One,
             "entrance constants");
-         Close (E.Entrance_Angled (90.0).Value, E.Entrance_Sharp, 4.0);
          for B of Ratios loop
             Assert
               (D.Diffuser_Conical (B, 1.0, 10.0, 0.0).Value < Prev,

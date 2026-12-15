@@ -4,9 +4,9 @@ package Ricemath_Fluid_Fittings.Diffuser with SPARK_Mode => Off is
    --  Diffuser formulas need IEEE arithmetic and elementary functions.
    package N is new Numerics (Real);
    --  All K use inlet velocity; lengths share a unit; angles use degrees.
-   --  Invalid_Input: finite positive d1, d2, d1<=d2, then other inputs.
-   --  No_Value: nonfinite result. om(n)=((d2-d1)/d2)*sum(b^i), b=d1/d2.
-   --  e=om(2)^2, h=angle*pi/360, fr=fd*om(4)/(8*sin(h)).
+   --  Invalid_Input: finite 0<d1<=d2, then others; No_Value: nonfinite K.
+   --  om(n)=((d2-d1)/d2)*sum(b^i), b=d1/d2; e=om(2)^2;
+   --  h=angle*pi/360, fr=fd*om(4)/(8*sin(h)).
    --  K=8.30*tan(h)^1.75*e+fr for angle<=20; otherwise g*e+fr
    --  through 60 degrees, then g*e. For 20<angle<=60:
    --  g=1.366*sqrt(sin((angle-15)*pi/90))-0.170, minus

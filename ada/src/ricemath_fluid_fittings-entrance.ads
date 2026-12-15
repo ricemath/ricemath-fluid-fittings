@@ -3,8 +3,7 @@ generic
 package Ricemath_Fluid_Fittings.Entrance with SPARK_Mode => Off is
    --  Entrance formulas need IEEE arithmetic and elementary functions.
    package N is new Numerics (Real);
-   --  K is dimensionless, on pipe velocity (or d_o velocity for orifice).
-   --  Common lengths; degrees. No_Value: nonfinite result.
+   --  K uses pipe (or d_o) velocity; common lengths; degrees; No_Value: K.
    function Entrance_Sharp return Real; --  K=0.57; no inputs or errors.
    --  r=rc/d; s=0.30*(1-r)/(1+sqrt(r))+0.70*(1-r); l1=0.622*s^4;
    --  K=0.0696*(1-0.569*r)*(1+l1)^2+l1^2; r>1: K=0.03.
