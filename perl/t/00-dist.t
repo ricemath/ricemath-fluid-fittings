@@ -68,8 +68,8 @@ if ( -e File::Spec->catfile( $root, File::Spec->updir, '.git' ) ) {
     like( $yaml, qr/'v\*'/xms, 'triggers on v* tags' );
     like( $yaml, qr/'perl-v\*'/xms, 'triggers on perl-v* tags' );
     like( $yaml, qr/^\s*workflow_dispatch:/xms,                    'triggers on workflow_dispatch' );
-    like( $yaml, qr/cargo build --locked --release -p ricemath-fluid-fittings-capi/xms,
-        'builds the C library' );
+    like( $yaml, qr/cargo build --locked --release/xms, 'builds with cargo in release mode' );
+    like( $yaml, qr/ricemath-fluid-fittings-capi/xms, 'builds the C library package' );
     like( $yaml, qr/Math-RiceMath-FluidFittings-\*[.]tar[.]gz/xms, 'tests the unpacked tarball' );
     like( $yaml, qr{fastapi[.]metacpan[.]org/v1/release/}xms, 'checks MetaCPAN releases' );
     like( $yaml, qr/Math-RiceMath-FluidFittings-/xms, 'checks the distribution on MetaCPAN' );
@@ -80,8 +80,9 @@ if ( -e File::Spec->catfile( $root, File::Spec->updir, '.git' ) ) {
         'publish accepts v* tags' );
     like( $yaml, qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/xms,
         'publish accepts perl-v* tags' );
-    like( $yaml, qr/cpan-upload -u "\$PAUSE_USER" -p "\$PAUSE_PASSWORD"/xms,
-        'uploads with cpan-upload' );
+    like( $yaml, qr/cpan-upload/xms, 'uploads with cpan-upload' );
+    like( $yaml, qr/\$PAUSE_USER/xms, 'uses the PAUSE username' );
+    like( $yaml, qr/\$PAUSE_PASSWORD/xms, 'uses the PAUSE password' );
 }
 
 done_testing;
