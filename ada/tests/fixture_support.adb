@@ -13,8 +13,10 @@ is
    end record;
    package Samples is new
      Ada.Containers.Indefinite_Ordered_Maps (String, Sample);
-   Tab    : constant Character := ASCII.HT;
-   Header : constant String :=
+   Tab     : constant Character := ASCII.HT;
+   Tab_Map : constant Ada.Strings.Maps.Character_Mapping :=
+     Ada.Strings.Maps.To_Mapping ("|", String'(1 => Tab));
+   Header  : constant String :=
      "function|a1|a2|a3|a4|a5|a6|a7|error|o|scale|k|x|mono|group";
 
    procedure Fail (Line : Positive; Message : String)
@@ -61,16 +63,15 @@ is
       Fields (Column) := To_Unbounded_String (Text (Start .. Text'Last));
       if Column = 9 and then Fields (1) = "contraction_beveled" then
          --  Beveled fixtures omit unused arguments, scale and monotonic data.
-         Fields (15) := To_Unbounded_String ("-");
-         Fields (14) := Fields (15);
-         Fields (13) := Fields (9);
-         Fields (12) := Fields (8);
-         Fields (11) := Fields (7);
-         Fields (10) := Fields (7);
-         Fields (9) := Fields (6);
-         for I in 6 .. 8 loop
-            Fields (I) := Fields (15);
-         end loop;
+         Fields (9 .. 15) :=
+           [Fields (6),
+            Fields (7),
+            Fields (7),
+            Fields (8),
+            Fields (9),
+            To_Unbounded_String ("-"),
+            To_Unbounded_String ("-")];
+         Fields (6 .. 8) := [others => To_Unbounded_String ("-")];
          Column := 15;
       end if;
       if Column /= Fields'Last then
@@ -118,13 +119,9 @@ is
             elsif not Have_Header then
                if Clean
                  /= Ada.Strings.Fixed.Translate
-                      ("function|a1|a2|a3|a4|error|o|k|x",
-                       Ada.Strings.Maps.To_Mapping ("|", String'(1 => Tab)))
+                      ("function|a1|a2|a3|a4|error|o|k|x", Tab_Map)
                  and then Clean
-                          /= Ada.Strings.Fixed.Translate
-                               (Header,
-                                Ada.Strings.Maps.To_Mapping
-                                  ("|", String'(1 => Tab)))
+                          /= Ada.Strings.Fixed.Translate (Header, Tab_Map)
                then
                   Fail (Line, "invalid column header");
                end if;
@@ -193,10 +190,11 @@ is
       begin
          --  Rust's equal-diameter bevel rule supersedes the old error row.
          if R.Function_Name = "contraction_beveled"
-           and then R.Args (1) = (Finite, 1.0)
-           and then R.Args (2) = (Finite, 1.0)
-           and then R.Args (3) = (Finite, 0.0)
-           and then R.Args (4) = (Finite, 30.0)
+           and then R.Args (1 .. 4)
+                    = [(Finite, 1.0),
+                       (Finite, 1.0),
+                       (Finite, 0.0),
+                       (Finite, 30.0)]
          then
             R.Error_Text := To_Unbounded_String ("-");
          end if;

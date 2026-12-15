@@ -269,37 +269,23 @@ is
       begin
          Fault (Y, "invalid input " & Name & ": " & Reason);
       end Bad;
-      --  Given invalid inputs, when fittings run, then Rust error text wins.
+      --  Replay covers single-input Rust errors, including NaN and infinity.
+      --  Given several bad inputs, when called, then the first Rust error wins.
       procedure Fitting_Errors is
          Overflow : constant String := "no value: " & No_Value_Reason;
-         Nan      : constant B.Real := Input ((Kind => Not_A_Number));
-         Inf      : constant B.Real := Input ((Kind => Positive_Infinity));
       begin
          Bad (BR (0.0, 0.0, 0.0, -1.0), "d");
          Bad (BR (1.0, 0.0, 0.0, -1.0), "rc");
          Bad (BR (1.0, 1.5, 0.0, -1.0), "angle", Angle_Reason);
          Bad (BR (1.0, 1.5, 90.0, -1.0), "fd", Nonnegative_Reason);
-         Bad (BM (Nan), "angle", Angle_Reason);
-         Bad (BM (Inf), "angle", Angle_Reason);
-         Bad (BM (0.0), "angle", Angle_Reason);
-         Bad (BM (181.0), "angle", Angle_Reason);
          Bad (CS (0.0, 0.0), "d2");
-         Bad (CS (0.0, 1.0), "d1");
-         Bad
-           (CS (1.0, 2.0), "d2", "must not be larger than the other diameter");
-         Bad (CR (1.0, 0.5, -1.0), "rc", Nonnegative_Reason);
-         Bad (CR (1.0, 0.5, 0.75), "rc", "rc / d2 must be at most 1");
          Bad (CO (1.0, 0.5, 0.0, -1.0), "angle", Angle_Reason);
-         Bad (CO (1.0, 0.5, 181.0, 0.0), "angle", Angle_Reason);
          Bad (CO (1.0, 0.5, 90.0, -1.0), "fd", Nonnegative_Reason);
          Bad (CB (1.0, 1.0, -1.0, 0.0), "l", Nonnegative_Reason);
          Fault
            (CB (1.0, 1.0, 0.0, 180.0),
             "invalid input angle: "
             & "must be finite, greater than 0 and below 180");
-         Assert
-           (Value (CB (1.0, 1.0, 0.0, 30.0)) = Zero,
-            "equal bevel after valid inputs");
          Fault (BR (1.0, 1.5, 90.0, Max), Overflow);
          Close (Value (BR (1.0, Max, 180.0, 0.0)), From_F64 (0.10), 16.0);
          Fault (BR (1.0, B.Real'Model_Small, 180.0, 0.02), Overflow);
@@ -363,14 +349,10 @@ is
             Prev_B := K;
             Close (Value (CR (1.0, Beta, 0.0)), S);
             Close (Value (CO (1.0, Beta, 180.0, 0.0)), S);
-            Assert
-              (Value (CB (1.0, 1.0, 1.0, 10.0)) = Zero,
-               "equal bevel with nonzero length");
             Close (Value (CB (2.0, 2.0 * Beta, 0.1 * Beta, 30.0)), K, 4.0);
             for A of Angles loop
-               if A < From_F64 (180.0) then
-                  Close (Value (CB (1.0, Beta, 0.0, A)), S, 8.0);
-               end if;
+               Close (Value (CB (1.0, Beta, 0.0, A)), S, 8.0);
+               Assert (Value (CB (1.0, 1.0, 1.0, A)) = Zero, "equal bevel");
             end loop;
          end loop;
          Assert
