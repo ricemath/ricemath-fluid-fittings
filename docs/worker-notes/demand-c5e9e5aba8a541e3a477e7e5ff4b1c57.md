@@ -33,3 +33,4 @@ Full gate reached Excel tests after successful MATLAB replay (6176 rows, zero di
 Found /usr/local/bin/node with TypeScript stripping enabled. Restarting full gate with /usr/local/bin before /usr/bin, retaining real Git and writable task-local caches; no tool or project file edits.
 - 2026-12-15T00:22:52Z launcher: no commit for 60 s; 1365 s elapsed. Files changed so far: ada/src/ricemath_fluid_fittings.ads, ada/tests/fixtures.adb, ada/tests/fixtures.ads, ada/tests/replay.adb, ada/tests/replay.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-c5e9e5aba8a541e3a477e7e5ff4b1c57.md.
 Final environment-corrected gate again passed Go and Ada, including all nine AUnit tests and 17 SPARK checks. It has advanced to binding tests. Waiting for the required whole-gate result.
+Final gate passed Python and wheel validation and reached Perl checks. Waiting for the remaining language checks with the corrected Node path.
