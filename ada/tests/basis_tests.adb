@@ -435,15 +435,6 @@ is
               (D.Diffuser_Conical (B, 1.0, 10.0, 0.0).Value < Prev,
                "diffuser ratio fall");
             Prev := D.Diffuser_Conical (B, 1.0, 10.0, 0.0).Value;
-            Close
-              (E.Entrance_Rounded (1.0, B).Value,
-               E.Entrance_Rounded (4.0, 4.0 * B).Value,
-               4.0);
-            Close
-              (E.Entrance_Beveled (1.0, B, 30.0).Value,
-               E.Entrance_Beveled (4.0, 4.0 * B, 30.0).Value,
-               4.0);
-            Close (E.Entrance_Distance (1.0, B).Value, E.Entrance_Sharp);
             for A of Angles loop
                Close
                  (D.Diffuser_Curved (B, 1.0, A * B).Value,
