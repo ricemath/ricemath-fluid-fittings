@@ -3,43 +3,6 @@ package body Ricemath_Fluid_Fittings.Basis
 is
    --  Basis conversions require IEEE floating-point arithmetic.
    use N;
-   Nonnegative_Reason : constant String := "must be finite and at least 0";
-   Positive_Reason    : constant String := "must be finite and greater than 0";
-   Finite_Reason      : constant String := "must be finite";
-
-   function Invalid (Name, Reason : String) return Result;
-   function Invalid (Name, Reason : String) return Result is
-   begin
-      return
-        (False,
-         Invalid_Input,
-         Name'Length,
-         Reason'Length,
-         (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
-   end Invalid;
-
-   function No_Result return Result;
-   function No_Result return Result is
-      Reason : constant String :=
-        "the result is not a finite value of the type";
-   begin
-      return
-        (False,
-         No_Value,
-         0,
-         Reason'Length,
-         (No_Value, 0, Reason'Length, Reason));
-   end No_Result;
-
-   function Checked (X : Real) return Result;
-   function Checked (X : Real) return Result is
-   begin
-      if not Is_Finite (X) then
-         return No_Result;
-      end if;
-      return (True, No_Value, 0, 0, X);
-   end Checked;
-
    function Change_K_Basis (K1, D1, D2 : Real) return Result is
       R, S : Real;
    begin
