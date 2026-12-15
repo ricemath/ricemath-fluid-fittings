@@ -1,5 +1,7 @@
 with Ada.Unchecked_Conversion;
 with Interfaces;
+with Ricemath_Fluid_Fittings.Diffuser;
+with Ricemath_Fluid_Fittings.Entrance;
 with Ricemath_Fluid_Fittings.Bend;
 with Ricemath_Fluid_Fittings.Contraction;
 with Ada.Strings.Unbounded;
@@ -70,6 +72,8 @@ is
 
       package F is new Bend (Num);
       package C is new Contraction (Num);
+      package D is new Diffuser (Num);
+      package E is new Entrance (Num);
       generic
          with package Source is new Numerics (Num);
       function Convert (Y : Source.Result) return Result;
@@ -79,6 +83,8 @@ is
           else (False, Y.Fault_Kind, Y.Name_Length, Y.Reason_Length, Y.Fault));
       function CF is new Convert (F.N);
       function CC is new Convert (C.N);
+      function CD is new Convert (D.N);
+      function CE is new Convert (E.N);
       function BM (A : Num) return Result
       is (CF (F.Bend_Miter (A)));
       function BR (D, R, A, Fd : Num) return Result
@@ -93,11 +99,33 @@ is
       is (CC (C.Contraction_Beveled (D1, D2, L, Angle)));
       function Call (R : Row) return Result;
       function Call (R : Row) return Result is
-         A : constant Num := Input (R.Args (1));
+         A : constant Num :=
+           (if R.Args (1).Kind = Absent then Zero else Input (R.Args (1)));
          function Arg (I : Positive) return Num
          is (Input (R.Args (I)));
       begin
-         if R.Function_Name = "change_k_basis" then
+         if R.Function_Name = "entrance_sharp" then
+            return Checked (E.Entrance_Sharp);
+         elsif R.Function_Name = "exit_normal" then
+            return Checked (E.Exit_Normal);
+         elsif R.Function_Name = "entrance_rounded" then
+            return CE (E.Entrance_Rounded (A, Arg (2)));
+         elsif R.Function_Name = "entrance_angled" then
+            return CE (E.Entrance_Angled (A));
+         elsif R.Function_Name = "entrance_beveled" then
+            return CE (E.Entrance_Beveled (A, Arg (2), Arg (3)));
+         elsif R.Function_Name = "entrance_beveled_orifice" then
+            return CE (E.Entrance_Beveled_Orifice (A, Arg (2), Arg (3), Arg (4)));
+         elsif R.Function_Name = "entrance_distance" then
+            return CE (E.Entrance_Distance (A, Arg (2)));
+         elsif R.Function_Name = "diffuser_conical" then
+            return CD (D.Diffuser_Conical (A, Arg (2), Arg (3), Arg (4)));
+         elsif R.Function_Name = "diffuser_curved" then
+            return CD (D.Diffuser_Curved (A, Arg (2), Arg (3)));
+         elsif R.Function_Name = "diffuser_pipe_reducer" then
+            return CD (D.Diffuser_Pipe_Reducer
+              (A, Arg (2), Arg (3), Arg (4), Arg (5)));
+         elsif R.Function_Name = "change_k_basis" then
             return Change_K_Basis (A, Arg (2), Arg (3));
          elsif R.Function_Name = "pressure_drop" then
             return Pressure_Drop (A, Arg (2), Arg (3));
@@ -148,6 +176,14 @@ is
             Assert (Report = Expected, Name & " replay counts");
          end Check;
       begin
+         Check ("entrance_sharp", (1, 0, 1));
+         Check ("exit_normal", (1, 0, 1));
+         Check ("entrance_rounded", (35, 9, 26));
+         Check ("entrance_angled", (14, 6, 8));
+         Check ("entrance_beveled", (127, 15, 112));
+         Check ("entrance_distance", (29, 9, 20));
+         Check ("diffuser_conical", (if Num'Machine_Mantissa = 24
+           then (197, 21, 176) else (219, 21, 198)));
          Check ("change_k_basis", (62, 14, 48));
          Check ("pressure_drop", (36, 12, 24));
          Check ("k_from_pressure_drop", (32, 14, 0));
