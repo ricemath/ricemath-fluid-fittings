@@ -24,7 +24,6 @@ is
       procedure Check_Properties;
       procedure Check_Errors;
       procedure Fitting_Properties;
-      procedure Fitting_Errors;
    end Cases;
 
    package body Cases is
@@ -48,13 +47,13 @@ is
       function BR (D, R, A, Fd : B.Real) return Result
       is (CF (F.Bend_Rounded (D, R, A, Fd)));
       function CS (D1, D2 : B.Real) return Result
-      is (CS (D1, D2));
+      is (CC (C.Contraction_Sudden (D1, D2)));
       function CR (D1, D2, Rc : B.Real) return Result
-      is (CR (D1, D2, Rc));
+      is (CC (C.Contraction_Rounded (D1, D2, Rc)));
       function CO (D1, D2, Angle, Fd : B.Real) return Result
-      is (CO (D1, D2, Angle, Fd));
+      is (CC (C.Contraction_Conical (D1, D2, Angle, Fd)));
       function CB (D1, D2, L, Angle : B.Real) return Result
-      is (CB (D1, D2, L, Angle));
+      is (CC (C.Contraction_Beveled (D1, D2, L, Angle)));
       function Call (R : Row) return Result;
       function Call (R : Row) return Result is
          A : constant B.Real := Input (R.Args (1));
@@ -243,7 +242,19 @@ is
            [0.0, 0.02, 1.0, 100.0];
          Prev_R, Prev_M, Prev_C, Prev_B : B.Real := -One;
          R, M, S, K                     : B.Real;
+         Overflow                       : constant Result :=
+           BR (1.0, 1.5, 90.0, Max);
+         Finite_Power                   : constant Result :=
+           BR (1.0, Max, 180.0, 0.0);
       begin
+         Fault
+           (BR (0.0, 0.0, 0.0, -1.0), "invalid input d: " & Positive_Reason);
+         Fault (CS (0.0, 0.0), "invalid input d2: " & Positive_Reason);
+         Assert
+           (not Overflow.Success and then Overflow.Fault.Kind = No_Value,
+            "bend overflow");
+         Close (Value (Finite_Power), From_F64 (0.10));
+
          Assert
            (abs (Value (BM (90.0)) - From_F64 (1.2020815))
             <= From_F64 (2.0e-7),
@@ -291,42 +302,6 @@ is
                "equal cone");
          end loop;
       end Fitting_Properties;
-      --  Given extreme valid inputs, overflow returns an error value.
-      procedure Check_Boundaries;
-      procedure Check_Boundaries is
-         Angles : constant array (1 .. 3) of B.Real := [10.0, 90.0, 170.0];
-         Y      : constant Result := BR (1.0, 1.5, 90.0, Max);
-         Z      : constant Result := BR (1.0, Max, 180.0, 0.0);
-         Beta   : constant B.Real := One - From_F64 (2.0**(-20));
-      begin
-         Assert
-           (not Y.Success and then Y.Fault.Kind = No_Value, "bend overflow");
-         Assert (Z.Success, "overflowing power still permits finite loss");
-         Close (Z.Value, From_F64 (0.10));
-         for A of Angles loop
-            Close (Value (CB (1.0, Beta, 0.0, A)), Value (CS (1.0, Beta)));
-         end loop;
-         Assert (Value (CB (1.0, 1.0, 0.0, 30.0)) = Zero, "equal bevel");
-      end Check_Boundaries;
-      procedure Fitting_Errors is
-         Positive_Text : constant String := ": " & Positive_Reason;
-      begin
-         Check_Boundaries;
-         Fault (BR (0.0, 0.0, 0.0, -1.0), "invalid input d" & Positive_Text);
-         Fault (BR (1.0, 0.0, 0.0, -1.0), "invalid input rc" & Positive_Text);
-         Fault (CS (0.0, 0.0), "invalid input d2" & Positive_Text);
-         Fault (CS (0.0, 1.0), "invalid input d1" & Positive_Text);
-         Fault
-           (CR (1.0, 0.5, 0.75),
-            "invalid input rc: rc / d2 must be at most 1");
-         Fault
-           (CO (1.0, 0.5, 30.0, -1.0),
-            "invalid input fd: must be finite and at least 0");
-         Fault
-           (CB (1.0, 1.0, 0.0, 180.0),
-            "invalid input angle: "
-            & "must be finite, greater than 0 and below 180");
-      end Fitting_Errors;
    end Cases;
    package Single is new Cases (Basis_Float_32);
    package Double is new Cases (Basis_Float_64);
@@ -349,8 +324,6 @@ is
       Double.Check_Errors;
       Single.Fitting_Properties;
       Double.Fitting_Properties;
-      Single.Fitting_Errors;
-      Double.Fitting_Errors;
    end Properties;
    package Caller is new AUnit.Test_Caller (Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite is

@@ -25,32 +25,26 @@ is
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
    function Input (A : Numeric) return N.Real is
       use N;
-      U32 : Interfaces.Unsigned_32;
-      U64 : Interfaces.Unsigned_64;
+      U32 :
+        constant array (Not_A_Number .. Negative_Infinity)
+        of Interfaces.Unsigned_32 :=
+          [16#7fc0_0000#, 16#7f80_0000#, 16#ff80_0000#];
+      U64 :
+        constant array (Not_A_Number .. Negative_Infinity)
+        of Interfaces.Unsigned_64 :=
+          [16#7ff8_0000_0000_0000#,
+           16#7ff0_0000_0000_0000#,
+           16#fff0_0000_0000_0000#];
    begin
-      case A.Kind is
-         when Finite            =>
-            return From_F64 (A.Value);
-
-         when Not_A_Number      =>
-            U32 := 16#7fc0_0000#;
-            U64 := 16#7ff8_0000_0000_0000#;
-
-         when Positive_Infinity =>
-            U32 := 16#7f80_0000#;
-            U64 := 16#7ff0_0000_0000_0000#;
-
-         when Negative_Infinity =>
-            U32 := 16#ff80_0000#;
-            U64 := 16#fff0_0000_0000_0000#;
-
-         when Absent            =>
-            raise Fixture_Error with "missing argument";
-      end case;
+      if A.Kind = Finite then
+         return From_F64 (A.Value);
+      elsif A.Kind = Absent then
+         raise Fixture_Error with "missing argument";
+      end if;
       return
         (if Real'Machine_Mantissa = 24
-         then Real (Bits_32 (U32))
-         else Real (Bits_64 (U64)));
+         then Real (Bits_32 (U32 (A.Kind)))
+         else Real (Bits_64 (U64 (A.Kind))));
    end Input;
    procedure Fail (Line : Positive; Message : String)
    with No_Return;
