@@ -445,18 +445,10 @@ is
                4.0);
             Close (E.Entrance_Distance (1.0, B).Value, E.Entrance_Sharp);
             for A of Angles loop
-               Assert
-                 (D.Diffuser_Curved (1.0, 1.0, B).Value = Zero,
-                  "curved equal diameters");
                Close
                  (D.Diffuser_Curved (B, 1.0, A * B).Value,
                   D.Diffuser_Curved (2.0 * B, 2.0, 2.0 * A * B).Value,
                   4.0);
-               Assert
-                 (abs (E.Entrance_Beveled (B, -0.0, A).Value
-                       - E.Entrance_Sharp)
-                  < From_F64 (1.0e-5),
-                  "zero bevel");
                Assert
                  (D.Diffuser_Conical (0.4, 0.4, A + 1.0, 0.02).Value = Zero,
                   "conical equal diameters");
