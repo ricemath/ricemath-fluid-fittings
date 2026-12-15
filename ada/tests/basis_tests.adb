@@ -31,64 +31,6 @@ is
       procedure Contraction_Properties;
       procedure Fitting_Errors;
       procedure Entrance_Diffuser_Properties;
-      --  Given valid inputs, scale, limits and monotonicity match Rust tests.
-      procedure Entrance_Diffuser_Properties is
-         Ratios : constant array (1 .. 5) of Num := [0.2, 0.4, 0.6, 0.8, 0.95];
-         Angles : constant array (1 .. 5) of Num :=
-           [0.0, 10.0, 45.0, 80.0, 90.0];
-         Prev   : Num := Max;
-      begin
-         Assert
-           (E.Entrance_Sharp = From_F64 (0.57) and E.Exit_Normal = One,
-            "entrance constants");
-         Close (E.Entrance_Angled (90.0).Value, E.Entrance_Sharp, 4.0);
-         for B of Ratios loop
-            Assert
-              (D.Diffuser_Conical (B, 1.0, 10.0, 0.0).Value < Prev,
-               "diffuser ratio fall");
-            Prev := D.Diffuser_Conical (B, 1.0, 10.0, 0.0).Value;
-            Close
-              (E.Entrance_Rounded (1.0, B).Value,
-               E.Entrance_Rounded (4.0, 4.0 * B).Value,
-               4.0);
-            Close
-              (E.Entrance_Beveled (1.0, B, 30.0).Value,
-               E.Entrance_Beveled (4.0, 4.0 * B, 30.0).Value,
-               4.0);
-            Close (E.Entrance_Distance (1.0, B).Value, E.Entrance_Sharp);
-            for A of Angles loop
-               Assert
-                 (D.Diffuser_Curved (1.0, 1.0, B).Value = Zero,
-                  "curved equal diameters");
-               Close
-                 (D.Diffuser_Curved (B, 1.0, A * B).Value,
-                  D.Diffuser_Curved (2.0 * B, 2.0, 2.0 * A * B).Value,
-                  4.0);
-               Assert
-                 (abs (E.Entrance_Beveled (B, -0.0, A).Value
-                       - E.Entrance_Sharp)
-                  < From_F64 (1.0e-5),
-                  "zero bevel");
-               Assert
-                 (D.Diffuser_Conical (0.4, 0.4, A + 1.0, 0.02).Value = Zero,
-                  "conical equal diameters");
-            end loop;
-            if B >= Half then
-               Close
-                 (D.Diffuser_Conical (B, 1.0, 180.0, 0.02).Value,
-                  From_F64 (1.005) * ((One - B) * (One + B))**2);
-            end if;
-         end loop;
-         Assert
-           (D.Diffuser_Curved (0.5, 1.0, Max).Fault.Kind = No_Value,
-            "curved overflow");
-         Assert
-           (E.Entrance_Beveled_Orifice (1.0, From_F64 (1.0e-30), Max, 45.0)
-              .Fault
-              .Kind
-            = No_Value,
-            "orifice overflow");
-      end Entrance_Diffuser_Properties;
    end Cases;
 
    package body Cases is
@@ -477,6 +419,64 @@ is
                "equal cone");
          end loop;
       end Contraction_Properties;
+      --  Given valid inputs, scale, limits and monotonicity match Rust tests.
+      procedure Entrance_Diffuser_Properties is
+         Ratios : constant array (1 .. 5) of Num := [0.2, 0.4, 0.6, 0.8, 0.95];
+         Angles : constant array (1 .. 5) of Num :=
+           [0.0, 10.0, 45.0, 80.0, 90.0];
+         Prev   : Num := Max;
+      begin
+         Assert
+           (E.Entrance_Sharp = From_F64 (0.57) and E.Exit_Normal = One,
+            "entrance constants");
+         Close (E.Entrance_Angled (90.0).Value, E.Entrance_Sharp, 4.0);
+         for B of Ratios loop
+            Assert
+              (D.Diffuser_Conical (B, 1.0, 10.0, 0.0).Value < Prev,
+               "diffuser ratio fall");
+            Prev := D.Diffuser_Conical (B, 1.0, 10.0, 0.0).Value;
+            Close
+              (E.Entrance_Rounded (1.0, B).Value,
+               E.Entrance_Rounded (4.0, 4.0 * B).Value,
+               4.0);
+            Close
+              (E.Entrance_Beveled (1.0, B, 30.0).Value,
+               E.Entrance_Beveled (4.0, 4.0 * B, 30.0).Value,
+               4.0);
+            Close (E.Entrance_Distance (1.0, B).Value, E.Entrance_Sharp);
+            for A of Angles loop
+               Assert
+                 (D.Diffuser_Curved (1.0, 1.0, B).Value = Zero,
+                  "curved equal diameters");
+               Close
+                 (D.Diffuser_Curved (B, 1.0, A * B).Value,
+                  D.Diffuser_Curved (2.0 * B, 2.0, 2.0 * A * B).Value,
+                  4.0);
+               Assert
+                 (abs (E.Entrance_Beveled (B, -0.0, A).Value
+                       - E.Entrance_Sharp)
+                  < From_F64 (1.0e-5),
+                  "zero bevel");
+               Assert
+                 (D.Diffuser_Conical (0.4, 0.4, A + 1.0, 0.02).Value = Zero,
+                  "conical equal diameters");
+            end loop;
+            if B >= Half then
+               Close
+                 (D.Diffuser_Conical (B, 1.0, 180.0, 0.02).Value,
+                  From_F64 (1.005) * ((One - B) * (One + B))**2);
+            end if;
+         end loop;
+         Assert
+           (D.Diffuser_Curved (0.5, 1.0, Max).Fault.Kind = No_Value,
+            "curved overflow");
+         Assert
+           (E.Entrance_Beveled_Orifice (1.0, From_F64 (1.0e-30), Max, 45.0)
+              .Fault
+              .Kind
+            = No_Value,
+            "orifice overflow");
+      end Entrance_Diffuser_Properties;
    end Cases;
    package Single is new Cases (Basis_Float_32);
    package Double is new Cases (Basis_Float_64);

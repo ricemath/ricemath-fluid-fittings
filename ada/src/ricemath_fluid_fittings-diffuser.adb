@@ -67,54 +67,46 @@ is
          else F (1.205) - F (0.20) * Root);
       return Checked (G * E);
    end Diffuser_Conical;
-   function Diffuser_Curved (D1, D2, L : Real) return Result
-   is (declare
-         Check : constant Result := Diameters (D1, D2);
-       begin
-         (if not Check.Success
-          then Check
-          elsif not Is_Finite (L) or else L < Zero
-          then Invalid ("l", Nonnegative_Reason)
-          else
-            (declare
-               T   : constant Real := L / D1;
-               T2  : constant Real := T * T;
-               Phi : constant Real :=
-                 F (1.01)
-                 - F (0.624) * T
-                 + F (0.30) * T2
-                 - F (0.074) * T2 * T
-                 + F (0.0070) * T2 * T2;
-             begin
-               Checked
-                 (Phi
-                  * (F (1.43) - F (1.3) * (D1 / D2) * (D1 / D2))
-                  * Om (D1, D2, 2)
-                  * Om (D1, D2, 2)))));
-   function Diffuser_Pipe_Reducer (D1, D2, L, Fd1, Fd2 : Real) return Result
-   is (declare
-         Check : constant Result := Diameters (D1, D2);
-       begin
-         (if not Check.Success
-          then Check
-          elsif D1 = D2
-          then Invalid ("d1", "must be smaller than the other diameter")
-          elsif not Is_Finite (L) or else L <= Zero
-          then Invalid ("l", Positive_Reason)
-          elsif not Is_Finite (Fd1) or else Fd1 < Zero
-          then Invalid ("fd1", Nonnegative_Reason)
-          elsif not Is_Finite (Fd2) or else Fd2 < Zero
-          then Invalid ("fd2", Nonnegative_Reason)
-          else
-            (declare
-               Z  : constant Real := (D2 - D1) / (F (1.2) * L);
-               B2 : constant Real := (D1 / D2) * (D1 / D2);
-             begin
-               Checked
-                 (F (0.20)
-                  * Fd1
-                  * L
-                  / D1
-                  + Fd1 * F (1.2) * L * Sqrt (One + Z * Z) / (F (8.0) * D2)
-                  + F (0.20) * Fd2 * (L / D2) * B2 * B2))));
+   function Diffuser_Curved (D1, D2, L : Real) return Result is
+      Check            : constant Result := Diameters (D1, D2);
+      T, T2, Phi, B, O : Real;
+   begin
+      if not Check.Success then
+         return Check;
+      elsif not Is_Finite (L) or else L < Zero then
+         return Invalid ("l", Nonnegative_Reason);
+      end if;
+      T := L / D1;
+      T2 := T * T;
+      Phi :=
+        F (1.01)
+        - F (0.624) * T
+        + F (0.30) * T2
+        - F (0.074) * T2 * T
+        + F (0.0070) * T2 * T2;
+      B := D1 / D2;
+      O := Om (D1, D2, 2);
+      return Checked (Phi * (F (1.43) - F (1.3) * B * B) * O * O);
+   end Diffuser_Curved;
+   function Diffuser_Pipe_Reducer (D1, D2, L, Fd1, Fd2 : Real) return Result is
+      Check                 : constant Result := Diameters (D1, D2);
+      Z, B2, Lead, Friction : Real;
+   begin
+      if not Check.Success then
+         return Check;
+      elsif D1 = D2 then
+         return Invalid ("d1", "must be smaller than the other diameter");
+      elsif not Is_Finite (L) or else L <= Zero then
+         return Invalid ("l", Positive_Reason);
+      elsif not Is_Finite (Fd1) or else Fd1 < Zero then
+         return Invalid ("fd1", Nonnegative_Reason);
+      elsif not Is_Finite (Fd2) or else Fd2 < Zero then
+         return Invalid ("fd2", Nonnegative_Reason);
+      end if;
+      Z := (D2 - D1) / (F (1.2) * L);
+      B2 := (D1 / D2) * (D1 / D2);
+      Lead := F (0.20) * Fd1 * L / D1;
+      Friction := Fd1 * F (1.2) * L * Sqrt (One + Z * Z) / (F (8.0) * D2);
+      return Checked (Lead + Friction + F (0.20) * Fd2 * (L / D2) * B2 * B2);
+   end Diffuser_Pipe_Reducer;
 end Ricemath_Fluid_Fittings.Diffuser;
