@@ -78,20 +78,13 @@ is
       function Is_Finite (Value : Real) return Boolean
       is (Value'Valid and then Value >= -Max and then Value <= Max);
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-      function Sqrt (Value : Real) return Real
-      is (Math.Sqrt (Value));
-      function Exp (Value : Real) return Real
-      is (Math.Exp (Value));
-      function Ln (Value : Real) return Real
-      is (Math.Log (Value));
-      function Powf (Value, Power : Real) return Real
-      is (Math."**" (Value, Power));
-      function Sin (Value : Real) return Real
-      is (Math.Sin (Value));
-      function Cos (Value : Real) return Real
-      is (Math.Cos (Value));
-      function Tan (Value : Real) return Real
-      is (Math.Tan (Value));
+      function Sqrt (Value : Real) return Real renames Math.Sqrt;
+      function Exp (Value : Real) return Real renames Math.Exp;
+      function Ln (Value : Real) return Real renames Math.Log;
+      function Powf (Value, Power : Real) return Real renames Math."**";
+      function Sin (Value : Real) return Real renames Math.Sin;
+      function Cos (Value : Real) return Real renames Math.Cos;
+      function Tan (Value : Real) return Real renames Math.Tan;
 
       --  Correct rounding in exp(x) and 1+x before subtracting near zero.
       function Exp_M1 (Value : Real) return Real

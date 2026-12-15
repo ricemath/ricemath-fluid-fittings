@@ -7,7 +7,6 @@ package body Fixture_Support
   with SPARK_Mode => Off
 is
    --  Fixture tests use host floating-point arithmetic and file I/O.
-   use Ada.Strings.Unbounded;
    Tab    : constant Character := ASCII.HT;
    Header : constant String :=
      "function|a1|a2|a3|a4|a5|a6|a7|error|o|scale|k|x|mono|group";
@@ -66,9 +65,6 @@ is
       R.Function_Name := Fields (1);
       for I in R.Args'Range loop
          R.Args (I) := Number (To_String (Fields (I + 1)), Line);
-         if R.Args (I).Kind /= Absent then
-            R.Argument_Count := R.Argument_Count + 1;
-         end if;
       end loop;
       R.Error_Text := Fields (9);
       if R.Error_Text = "-" then
@@ -131,17 +127,11 @@ is
          raise;
    end Read;
 
-   procedure Reset (State : in out Replay_State) is
-   begin
-      State.Last.Clear;
-   end Reset;
-
    procedure Check
      (R : Row; Y, Epsilon : Long_Float; State : in out Replay_State)
    is
       Bound : constant Long_Float := R.K * (Epsilon * R.Scale);
       Group : constant String := To_String (R.Group);
-      Step  : Long_Float;
    begin
       if not (abs (Y - R.Oracle) <= Bound) then
          Fail (R.Line, "route O");
@@ -160,11 +150,10 @@ is
             declare
                Previous : constant Sample := State.Last.Element (Group);
             begin
-               Step := Y - Previous.Y;
-               if R.Mono /= "up" then
-                  Step := -Step;
-               end if;
-               if not (-Step <= 2.0 * Long_Float'Max (Bound, Previous.Bound))
+               if not ((if R.Mono = "up"
+                        then Previous.Y - Y
+                        else Y - Previous.Y)
+                       <= 2.0 * Long_Float'Max (Bound, Previous.Bound))
                then
                   Fail (R.Line, "route P");
                end if;
