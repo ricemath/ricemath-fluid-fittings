@@ -2,3 +2,5 @@ Implement the SIMD part 2 packet within its allowed file set.
 Read the plan, provenance, scalar batch kernels, and lint gate before changes.
 Add AVX2 kernels with scalar bit equivalence and feature-gated runtime dispatch.
 Prove dispatch, fallback, and unsafe policy with Rust tests, then run the project gate.
+
+Started with failing feature test; scalar API has four eligible kernels. Added AVX2 arithmetic and runtime dispatch; next tighten lint policy and run focused tests.

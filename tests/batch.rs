@@ -139,7 +139,8 @@ fn length_errors_write_nothing() {
 fn kernel_matches_runtime_dispatch() {
     let expected = "scalar";
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
-    if std::is_x86_feature_detected!("avx2") && std::env::var_os("RICEMATH_FORCE_SCALAR").is_none() {
+    if std::is_x86_feature_detected!("avx2") && std::env::var_os("RICEMATH_FORCE_SCALAR").is_none()
+    {
         assert_eq!(batch_kernel(), "avx2");
         return;
     }

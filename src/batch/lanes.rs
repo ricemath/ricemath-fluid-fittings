@@ -77,7 +77,7 @@ pub fn change_k_basis_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     same_len(k1.len(), &[d1.len(), d2.len(), out.len()])?;
-    kernel::run3(k1, d1, d2, out, change_k_basis::<T>);
+    kernel::run3(k1, d1, d2, out, change_k_basis::<T>, 1);
     Ok(())
 }
 
@@ -111,7 +111,7 @@ pub fn pressure_drop_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     same_len(k.len(), &[rho.len(), v.len(), out.len()])?;
-    kernel::run3(k, rho, v, out, pressure_drop::<T>);
+    kernel::run3(k, rho, v, out, pressure_drop::<T>, 2);
     Ok(())
 }
 
@@ -145,6 +145,6 @@ pub fn k_from_pressure_drop_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     same_len(dp.len(), &[rho.len(), v.len(), out.len()])?;
-    kernel::run3(dp, rho, v, out, k_from_pressure_drop::<T>);
+    kernel::run3(dp, rho, v, out, k_from_pressure_drop::<T>, 2);
     Ok(())
 }
