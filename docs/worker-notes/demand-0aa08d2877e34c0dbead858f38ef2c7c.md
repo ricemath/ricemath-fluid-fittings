@@ -4,3 +4,4 @@ I will verify the synopsis, CPAN tarball behavior, formatting, and the project g
 Added the standalone test first; checking the old POD exposes the missing sections and non-runnable synopsis.
 The initial test failed as expected. Replaced main POD with all CPAN sections and domain/result/error/example notes for all function pairs.
 Review caught an example extraction error; fixed all examples and added execution of all 38 calls to prevent recurrence. The project gate is running.
+Added function-example execution as a helper to keep the standalone test within the Perl complexity lint. Native library build is in progress for live checks.

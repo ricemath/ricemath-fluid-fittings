@@ -23,6 +23,25 @@ sub read_text {
     return $text;
 }
 
+# Given function examples, when run together, then each call is valid Perl.
+sub check_examples {
+    my ($pod) = @_;
+    my @examples = $pod =~ m{^    my \$value = ([^\n]+)}xmsg;
+    is( scalar @examples, 38, 'each calculation has a usage example' );
+    my ( $example_fh, $example_path ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
+    print {$example_fh} "use strict; use warnings;\n",
+        'use Math::RiceMath::FluidFittings qw(',
+        join( q{ }, @Math::RiceMath::FluidFittings::EXPORT_OK ), ");\n",
+        join( "\n", map {"{ my \$value = $_ }"} @examples )
+        or croak "write examples: $!";
+    close $example_fh or croak "close examples: $!";
+    alarm 10;
+    my $status = system $^X, "-I$lib", $example_path;
+    alarm 0;
+    is( $status, 0, 'all function examples run successfully' );
+    return;
+}
+
 # Given installed modules, when parsed, then all POD has no errors or warnings.
 my @modules;
 File::Find::find(
@@ -99,20 +118,7 @@ SKIP: {
     ok( $success, 'synopsis exits zero' );
     like( $output // q{}, qr/\S/xms, 'synopsis prints results' );
 
-    # Given function examples, when run together, then each call is valid Perl.
-    my @examples = $pod =~ m{^    my \$value = ([^\n]+)}xmsg;
-    is( scalar @examples, 38, 'each calculation has a usage example' );
-    my ( $example_fh, $example_path ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
-    print {$example_fh} "use strict; use warnings;\n",
-        'use Math::RiceMath::FluidFittings qw(',
-        join( q{ }, @Math::RiceMath::FluidFittings::EXPORT_OK ), ");\n",
-        join( "\n", map {"{ my \$value = $_ }"} @examples )
-        or croak "write examples: $!";
-    close $example_fh or croak "close examples: $!";
-    alarm 10;
-    my $status = system $^X, "-I$lib", $example_path;
-    alarm 0;
-    is( $status, 0, 'all function examples run successfully' );
+    check_examples($pod);
 }
 
 # Given Changes, when read, then it names the current module version.
