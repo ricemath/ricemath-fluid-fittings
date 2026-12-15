@@ -26,6 +26,7 @@ is
       procedure Check_Properties;
       procedure Check_Errors;
       procedure Fitting_Properties;
+      procedure Fitting_Errors;
    end Cases;
 
    package body Cases is
@@ -261,6 +262,47 @@ is
            (Value (K_From_Pressure_Drop (1.0, Max, Max)) = Zero,
             "infinite denominator gives zero");
       end Check_Errors;
+      --  Given invalid inputs, when fittings run, then Rust error text wins.
+      procedure Fitting_Errors is
+         Overflow : constant String := "no value: " & No_Value_Reason;
+         Nan : constant B.Real := Input ((Kind => Not_A_Number));
+         Inf : constant B.Real := Input ((Kind => Positive_Infinity));
+      begin
+         Fault (BR (0.0, 0.0, 0.0, -1.0),
+                "invalid input d: " & Positive_Reason);
+         Fault (BR (1.0, 0.0, 0.0, -1.0),
+                "invalid input rc: " & Positive_Reason);
+         Fault (BR (1.0, 1.5, 0.0, -1.0),
+                "invalid input angle: " & Angle_Reason);
+         Fault (BR (1.0, 1.5, 90.0, -1.0),
+                "invalid input fd: " & Nonnegative_Reason);
+         Fault (BM (Nan), "invalid input angle: " & Angle_Reason);
+         Fault (BM (Inf), "invalid input angle: " & Angle_Reason);
+         Fault (BM (0.0), "invalid input angle: " & Angle_Reason);
+         Fault (BM (181.0), "invalid input angle: " & Angle_Reason);
+         Fault (CS (0.0, 0.0), "invalid input d2: " & Positive_Reason);
+         Fault (CS (0.0, 1.0), "invalid input d1: " & Positive_Reason);
+         Fault (CS (1.0, 2.0),
+                "invalid input d2: must not be larger than the other diameter");
+         Fault (CR (1.0, 0.5, -1.0),
+                "invalid input rc: " & Nonnegative_Reason);
+         Fault (CR (1.0, 0.5, 0.75),
+                "invalid input rc: rc / d2 must be at most 1");
+         Fault (CO (1.0, 0.5, 0.0, -1.0),
+                "invalid input angle: " & Angle_Reason);
+         Fault (CO (1.0, 0.5, 181.0, 0.0),
+                "invalid input angle: " & Angle_Reason);
+         Fault (CO (1.0, 0.5, 90.0, -1.0),
+                "invalid input fd: " & Nonnegative_Reason);
+         Fault (CB (1.0, 1.0, -1.0, 0.0),
+                "invalid input l: " & Nonnegative_Reason);
+         Fault (CB (1.0, 1.0, 0.0, 180.0),
+                "invalid input angle: must be finite, greater than 0 and below 180");
+         Assert (Value (CB (1.0, 1.0, 0.0, 30.0)) = Zero,
+                 "equal bevel after valid inputs");
+         Fault (BR (1.0, B.Real'Model_Small, 180.0, 0.02), Overflow);
+         Fault (CB (1.0, 0.5, Max, 90.0), Overflow);
+      end Fitting_Errors;
       procedure Close (A, D : B.Real);
       procedure Close (A, D : B.Real) is
       begin
@@ -356,6 +398,8 @@ is
       Double.Check_Properties;
       Single.Check_Errors;
       Double.Check_Errors;
+      Single.Fitting_Errors;
+      Double.Fitting_Errors;
       Single.Fitting_Properties;
       Double.Fitting_Properties;
    end Properties;
