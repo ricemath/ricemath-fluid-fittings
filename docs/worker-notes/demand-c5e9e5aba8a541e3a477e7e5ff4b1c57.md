@@ -26,3 +26,4 @@ Full gate next failed because the injected git shim did not produce the tar arch
 System Git resolved the standalone Go archive failure. Full gate passed final Ada checks: nine AUnit tests, formatting, and all 17 SPARK checks; gnatcheck skipped because absent. Gate is now checking WebAssembly and remaining bindings.
 Full gate passed WebAssembly fixture replay (6176 equal-bit rows) and the SVERIF binding matrices. Python package tests are running. No source edits since the nine-test AUnit suite passed.
 Python ctypes tests passed (6265 tests). Gate is building the pyo3 binding. Remaining task work is the library Float helpers and libm ports, with Rust-bit tests; none of those helpers are claimed complete.
+Python ctypes and pyo3 tests passed. Full gate is validating the locally built wheel. Source and tests remain unchanged; no publishing command was run.
