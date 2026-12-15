@@ -8,7 +8,8 @@ use crate::batch::Op;
 pub(crate) fn available() -> bool {
     #[cfg(all(feature = "std", target_arch = "x86_64"))]
     {
-        std::is_x86_feature_detected!("avx2") && std::env::var_os("RICEMATH_FORCE_SCALAR").is_none()
+        // The build-time test hook keeps dispatch free of allocation.
+        std::is_x86_feature_detected!("avx2") && option_env!("RICEMATH_FORCE_SCALAR").is_none()
     }
     #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
     {

@@ -14,3 +14,5 @@ All seven SIMD batch tests pass, including edge products. Clippy found only a te
 AVX2, forced scalar, and no_std batch tests pass. Feature clippy passes. Replaced numeric operation selectors with a shared enum to prevent miswiring. Added short release and spec notes.
 
 Optimized AVX2 batch tests pass. First gate caught an extra spec test key; changed the batch notes to schema-compatible comments, verified check_specs, and restarted the full gate.
+
+Review found that an environment lookup would allocate. Changed the force-scalar test hook to option_env at build time; runtime feature detection remains allocation-free.
