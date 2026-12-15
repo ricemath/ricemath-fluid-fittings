@@ -60,7 +60,7 @@ fn readme_sections_and_root_function_index() {
         for name in names.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
             if !name.is_empty() {
                 assert!(
-                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    readme.contains(&format!("- [`{name}`](#{name}): returns ")),
                     "missing {name}"
                 );
             }
