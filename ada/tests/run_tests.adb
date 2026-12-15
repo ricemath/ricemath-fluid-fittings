@@ -24,6 +24,7 @@ procedure Run_Tests is
       procedure Reader_Errors (T : in out Test);
       procedure Replay_Rules (T : in out Test);
       procedure Replay_Values (T : in out Test);
+      procedure Replay_Edges (T : in out Test);
    end Checks;
 
    package body Checks is
@@ -205,6 +206,62 @@ procedure Run_Tests is
          Check_D ("tests/fixtures/values.tsv");
       end Replay_Values;
 
+      procedure Replay_Edges (T : in out Test) is
+         pragma Unreferenced (T);
+         package R is new Replay (Float_64);
+         Data  : Fixtures.Table := Fixtures.Read ("tests/fixtures/values.tsv");
+         Item  : Fixtures.Row := Data.Rows.First_Element;
+         Calls : Natural := 0;
+         function Oracle (Args : R.Arguments) return Float_64.Result;
+         function Oracle (Args : R.Arguments) return Float_64.Result is
+            pragma Unreferenced (Args);
+         begin
+            Calls := Calls + 1;
+            return
+              (True,
+               No_Value,
+               0,
+               0,
+               Fixtures.Number (Data.Rows (Calls).Values (10)).Value);
+         end Oracle;
+         procedure Reject (Reason : String);
+         procedure Reject (Reason : String) is
+         begin
+            Calls := 0;
+            declare
+               Stats : constant R.Report :=
+                 R.Run (Data, "cv_to_kv", Oracle'Access);
+            begin
+               Assert (Stats.Rows = 0, "bad replay accepted");
+            end;
+         exception
+            when E : R.Replay_Error =>
+               Assert
+                 (Ada.Strings.Fixed.Index
+                    (Ada.Exceptions.Exception_Message (E), Reason)
+                  > 0,
+                  "wrong replay failure: "
+                  & Ada.Exceptions.Exception_Message (E));
+         end Reject;
+         O     : constant Long_Float :=
+           Fixtures.Number (Item.Values (10)).Value;
+      begin
+         --  Given bad X or P data, when replayed, then each route rejects it.
+         Data.Rows.Clear;
+         Item.Values.Replace_Element (13, "nan");
+         Data.Rows.Append (Item);
+         Reject ("route X");
+         Data.Rows.Clear;
+         Item.Values.Replace_Element (13, "-");
+         Data.Rows.Append (Item);
+         Item.Values.Replace_Element (10, Long_Float'Image (O / 2.0));
+         Item.Values.Replace_Element (11, Long_Float'Image (O / 2.0));
+         Data.Rows.Append (Item);
+         Reject ("route P");
+         Data.Columns.Replace_Element (2, "wrong");
+         Reject ("column line");
+      end Replay_Edges;
+
       generic
          with package N is new Numerics (<>);
       procedure Check_Constants
@@ -270,6 +327,8 @@ procedure Run_Tests is
         (Caller.Create ("replay rules", Checks.Replay_Rules'Access));
       Result.Add_Test
         (Caller.Create ("replay values", Checks.Replay_Values'Access));
+      Result.Add_Test
+        (Caller.Create ("replay edge cases", Checks.Replay_Edges'Access));
       return Result;
    end Suite;
 
