@@ -1,0 +1,90 @@
+name: cpan
+
+on:
+  push:
+    tags: ['v*', 'perl-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-fluid-fittings-capi
+      - name: Install Perl build modules
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build the CPAN tarball
+        working-directory: perl
+        run: |
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Unpack and test the tarball outside the repository
+        env:
+          RICEMATH_FLUIDFITTINGS_LIB: ${{ github.workspace }}/target/release/libricemath_fluid_fittings_capi.so
+        run: |
+          unpack_dir="$(mktemp -d)"
+          tar -xzf perl/Math-RiceMath-FluidFittings-*.tar.gz -C "$unpack_dir"
+          cd "$unpack_dir"/Math-RiceMath-FluidFittings-*/
+          perl Makefile.PL
+          make test
+      - name: Upload the tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4.6.2
+        with:
+          name: cpan-tarball
+          path: perl/Math-RiceMath-FluidFittings-*.tar.gz
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download the tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v4.3.0
+        with:
+          name: cpan-tarball
+          path: dist
+      - name: Check the tag matches the tarball version
+        id: version
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          tag_ver="${REF_NAME#perl-}"
+          tag_ver="${tag_ver#v}"
+          tarball="$(ls dist/Math-RiceMath-FluidFittings-*.tar.gz)"
+          file_ver="$(basename "$tarball" .tar.gz)"
+          file_ver="${file_ver#Math-RiceMath-FluidFittings-}"
+          if [ "$tag_ver" != "$file_ver" ]; then
+            echo "Tag version $tag_ver does not match tarball version $file_ver" >&2
+            exit 1
+          fi
+          echo "ver=$tag_ver" >> "$GITHUB_OUTPUT"
+      - name: Check MetaCPAN for an existing release
+        id: duplicate
+        env:
+          VER: ${{ steps.version.outputs.ver }}
+        run: |
+          url="https://fastapi.metacpan.org/v1/release/Math-RiceMath-FluidFittings-${VER}"
+          code="$(curl -s -o /dev/null -w '%{http_code}' "$url")"
+          if [ "$code" = "200" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release ${VER} already exists on MetaCPAN. Skipping upload."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "MetaCPAN has no release ${VER} (HTTP ${code})."
+          fi
+      - name: Install CPAN::Uploader
+        if: steps.duplicate.outputs.exists != 'true'
+        run: cpanm --notest CPAN::Uploader
+      - name: Upload to PAUSE
+        if: steps.duplicate.outputs.exists != 'true'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-FluidFittings-*.tar.gz

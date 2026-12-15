@@ -2,7 +2,7 @@
 //!
 //! Each lane has the same bits, or the same [`Error`], as the scalar function for that
 //! element. The input slices and the output slice must have one length. When they do not, the
-//! function returns [`BatchError::LengthMismatch`] and writes nothing. The `simd` feature enables AVX2 with runtime detection under `std`.
+//! function returns [`BatchError::LengthMismatch`] and writes nothing. The `simd` feature enables NEON on ARM64 and AVX2 with runtime detection under `std`.
 //!
 //! Chosen: `expansion_sudden`, `change_k_basis`, `pressure_drop` and `k_from_pressure_drop`
 //! (a fixed sequence of multiply, divide and subtract). Left out: the valve conversions (one
