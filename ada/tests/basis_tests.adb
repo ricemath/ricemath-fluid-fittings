@@ -518,6 +518,12 @@ is
       procedure Expansion_Nozzle_Errors is
       begin
          Fault
+           (CX (X.Expansion_Sudden (One, Input ((Kind => Not_A_Number)))),
+            "invalid input d2: must be finite and greater than 0");
+         Fault
+           (CZ (Z.Isa_1932_Nozzle_Coefficient (Zero, Zero, Zero)),
+            "invalid input d_o: must be finite and greater than 0");
+         Fault
            (CX (X.Expansion_Sudden (Two, One)),
             "invalid input d1: must not be larger than the other diameter");
          Fault
@@ -538,26 +544,33 @@ is
       end Expansion_Nozzle_Errors;
       --  Given valid inputs, when evaluated, then Rust properties hold.
       procedure Expansion_Nozzle_Properties is
-         Diameters            : constant array (1 .. 6) of Num :=
+         Diameters                : constant array (1 .. 6) of Num :=
            [0.3, 0.9, 0.999999, 0.5, 0.25, 0.8];
-         Pressures            : constant array (1 .. 3) of Num :=
+         Pressures                : constant array (1 .. 3) of Num :=
            [0.999, 0.9, 0.8];
-         Reynolds             : constant array (1 .. 4) of Num :=
+         Reynolds                 : constant array (1 .. 4) of Num :=
            [2.0e4, 1.0e5, 1.0e6, 1.0e7];
-         K, B2, Want, Current : Num;
-         Previous             : Num := One;
-         Isa, Long_C          : Num := Zero;
+         K, B2, Want, Current, D2 : Num;
+         Previous                 : Num := One;
+         Isa, Long_C              : Num := Zero;
       begin
          Assert
            (X.Expansion_Sudden (0.2, 0.2).Value = Zero
             and X.Expansion_Sudden (7.0, 7.0).Value = Zero,
             "equal expansion");
          Close (X.Expansion_Sudden (From_F64 (1.0e-9), One).Value, One, 4.0);
-         for D1 of Diameters loop
-            K := X.Expansion_Sudden (D1, One).Value;
-            Close (X.Expansion_Sudden (8.0 * D1, 8.0).Value, K, Zero);
-            Close
-              (X.Expansion_Sudden (D1 / 1024.0, One / 1024.0).Value, K, Zero);
+         for I in 1 .. 3 loop
+            declare
+               D1 : constant Num := Diameters (I);
+            begin
+               D2 := (if I = 1 then From_F64 (0.7) else One);
+               K := X.Expansion_Sudden (D1, D2).Value;
+               Close (X.Expansion_Sudden (8.0 * D1, 8.0 * D2).Value, K, Zero);
+               Close
+                 (X.Expansion_Sudden (D1 / 1024.0, D2 / 1024.0).Value,
+                  K,
+                  Zero);
+            end;
          end loop;
          for I in 4 .. 6 loop
             declare
