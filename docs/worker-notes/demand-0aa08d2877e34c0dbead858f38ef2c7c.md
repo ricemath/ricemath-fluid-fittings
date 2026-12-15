@@ -9,3 +9,4 @@ Live checks found the local Perl dependency path was missing from my focused com
 The focused native POD test passes 95 checks in under one second of CPU time. Checking an isolated tarball with make test while the complete gate continues.
 The isolated CPAN tarball passed make test (108 checks, including t/22-pod.t). Confirmed executable module code is byte-for-byte unchanged from the supplied dependency head.
 All authorized changes are written and focused checks pass. Waiting for the complete gate; no further implementation changes are planned.
+The gate remains in its cargo test build; Perl-focused and isolated distribution checks are already green.
