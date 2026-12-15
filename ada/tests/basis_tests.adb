@@ -99,7 +99,7 @@ is
       function CQ is new Convert (O.N);
       function Call_Orifice (R : Row) return Result;
       function Call_Orifice (R : Row) return Result is
-         A : constant Num := Input (R.Args (1));
+         A    : constant Num := Input (R.Args (1));
          function Arg (I : Positive) return Num
          is (Input (R.Args (I)));
          Name : constant String := To_String (R.Function_Name);
@@ -613,8 +613,7 @@ is
          Cs_2     : constant array (1 .. 3) of Num := [0.6, 0.75, 1.0];
       begin
          Assert
-           (O.Orifice_Expansibility (0.1, 0.05, 1.0e5, 1.0e5, 1.4).Value
-            = One,
+           (O.Orifice_Expansibility (0.1, 0.05, 1.0e5, 1.0e5, 1.4).Value = One,
             "equal pressure");
          for Ratio of Ratios loop
             Y :=

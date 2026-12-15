@@ -25,8 +25,7 @@ is
 
    function Reader_Harris
      (D, D_O, Re_D : Real; Arrangement : Taps) return Real;
-   function Reader_Harris
-     (D, D_O, Re_D : Real; Arrangement : Taps) return Real
+   function Reader_Harris (D, D_O, Re_D : Real; Arrangement : Taps) return Real
    is
       B      : constant Real := D_O / D;
       Square : constant Real := B * B;
@@ -45,7 +44,8 @@ is
       A_Term : constant Real := Powf (F (19_000.0) * B / Re_D, F (0.8));
       M2     : constant Real := Two * L2 / ((D - D_O) / D);
       Tap    : constant Real :=
-        F (0.043) + F (0.080) * Exp (-F (10.0) * L1)
+        F (0.043)
+        + F (0.080) * Exp (-F (10.0) * L1)
         - F (0.123) * Exp (-F (7.0) * L1);
       Total  : Real := F (0.5961) + F (0.0261) * Square - F (0.216) * Eighth;
    begin
@@ -62,8 +62,7 @@ is
         - F (0.031) * (M2 - F (0.8) * Powf (M2, F (1.1))) * Powf (B, F (1.3));
       if D < F (0.07112) then
          Total :=
-           Total
-           + F (0.011) * (F (0.75) - B) * (F (2.8) - D / F (0.0254));
+           Total + F (0.011) * (F (0.75) - B) * (F (2.8) - D / F (0.0254));
       end if;
       return Total;
    end Reader_Harris;
@@ -81,9 +80,10 @@ is
       declare
          R : constant Result := Positive ("re_d", Re_D);
       begin
-         return (if R.Success
-                 then Checked (Reader_Harris (D, D_O, Re_D, Arrangement))
-                 else R);
+         return
+           (if R.Success
+            then Checked (Reader_Harris (D, D_O, Re_D, Arrangement))
+            else R);
       end;
    end Orifice_Coefficient;
 
@@ -129,7 +129,7 @@ is
    end Root;
 
    function Orifice_Pressure_Loss (D, D_O, C, Dp : Real) return Result is
-      Check : constant Result := Ratio (D, D_O);
+      Check      : constant Result := Ratio (D, D_O);
       Cb, Gap, Q : Real;
    begin
       if not Check.Success then
@@ -144,7 +144,7 @@ is
    end Orifice_Pressure_Loss;
 
    function Orifice_Loss_Coefficient (D, D_O, C : Real) return Result is
-      Check : constant Result := Ratio (D, D_O);
+      Check         : constant Result := Ratio (D, D_O);
       Cb, Gap, Q, G : Real;
    begin
       if not Check.Success then
@@ -170,7 +170,8 @@ is
       begin
          return
            Checked
-             (((F (1.5084) * B - F (1.16158)) * B + F (0.3309)) * B
+             (((F (1.5084) * B - F (1.16158)) * B + F (0.3309))
+              * B
               + F (0.73823));
       end;
    end Orifice_Quarter_Circle_Coefficient;
@@ -191,8 +192,7 @@ is
          Fourth : constant Real := Square * Square;
       begin
          return
-           Checked
-             (Sqrt (Gap4 (B, D, D_O) / (Fourth * (K + Two * Sqrt (K)))));
+           Checked (Sqrt (Gap4 (B, D, D_O) / (Fourth * (K + Two * Sqrt (K)))));
       end;
    end Orifice_Coefficient_From_Loss;
 end Ricemath_Fluid_Fittings.Orifice_Plate;
