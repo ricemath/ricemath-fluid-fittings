@@ -13,3 +13,4 @@ The gate remains in its cargo test build; Perl-focused and isolated distribution
 The full gate has moved through compilation into Rust test execution; no failures reported so far.
 Standard Rust tests and the validation report passed. The gate is building and testing no_std mode.
 The no_std tests and doctests passed. The gate is now checking SIMD and fallback behavior.
+Host SIMD checks passed. Waiting for the ARM64 cross-build and QEMU checks in the required full gate.
