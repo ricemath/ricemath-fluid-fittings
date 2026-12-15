@@ -33,12 +33,13 @@ is
    package body Cases is
       use B;
       use N;
+      subtype Num is B.Real;
       function Bits_32 is new
         Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
       function Bits_64 is new
         Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
-      function Input (A : Numeric) return B.Real;
-      function Input (A : Numeric) return B.Real is
+      function Input (A : Numeric) return Num;
+      function Input (A : Numeric) return Num is
          U32 : Interfaces.Unsigned_32;
          U64 : Interfaces.Unsigned_64;
       begin
@@ -61,16 +62,16 @@ is
             when Absent            =>
                raise Fixture_Error with "missing basis argument";
          end case;
-         if B.Real'Machine_Mantissa = 24 then
-            return B.Real (Bits_32 (U32));
+         if Num'Machine_Mantissa = 24 then
+            return Num (Bits_32 (U32));
          end if;
-         return B.Real (Bits_64 (U64));
+         return Num (Bits_64 (U64));
       end Input;
 
-      package F is new Bend (B.Real);
-      package C is new Contraction (B.Real);
+      package F is new Bend (Num);
+      package C is new Contraction (Num);
       generic
-         with package Source is new Numerics (B.Real);
+         with package Source is new Numerics (Num);
       function Convert (Y : Source.Result) return Result;
       function Convert (Y : Source.Result) return Result
       is (if Y.Success
@@ -78,22 +79,22 @@ is
           else (False, Y.Fault_Kind, Y.Name_Length, Y.Reason_Length, Y.Fault));
       function CF is new Convert (F.N);
       function CC is new Convert (C.N);
-      function BM (A : B.Real) return Result
+      function BM (A : Num) return Result
       is (CF (F.Bend_Miter (A)));
-      function BR (D, R, A, Fd : B.Real) return Result
+      function BR (D, R, A, Fd : Num) return Result
       is (CF (F.Bend_Rounded (D, R, A, Fd)));
-      function CS (D1, D2 : B.Real) return Result
+      function CS (D1, D2 : Num) return Result
       is (CC (C.Contraction_Sudden (D1, D2)));
-      function CR (D1, D2, Rc : B.Real) return Result
+      function CR (D1, D2, Rc : Num) return Result
       is (CC (C.Contraction_Rounded (D1, D2, Rc)));
-      function CO (D1, D2, Angle, Fd : B.Real) return Result
+      function CO (D1, D2, Angle, Fd : Num) return Result
       is (CC (C.Contraction_Conical (D1, D2, Angle, Fd)));
-      function CB (D1, D2, L, Angle : B.Real) return Result
+      function CB (D1, D2, L, Angle : Num) return Result
       is (CC (C.Contraction_Beveled (D1, D2, L, Angle)));
       function Call (R : Row) return Result;
       function Call (R : Row) return Result is
-         A : constant B.Real := Input (R.Args (1));
-         function Arg (I : Positive) return B.Real
+         A : constant Num := Input (R.Args (1));
+         function Arg (I : Positive) return Num
          is (Input (R.Args (I)));
       begin
          if R.Function_Name = "change_k_basis" then
@@ -116,9 +117,9 @@ is
          return CB (A, Arg (2), Arg (3), Arg (4));
       end Call;
       procedure Evaluate
-        (R : Row; Value : out B.Real; Error_Text : out Unbounded_String);
+        (R : Row; Value : out Num; Error_Text : out Unbounded_String);
       procedure Evaluate
-        (R : Row; Value : out B.Real; Error_Text : out Unbounded_String)
+        (R : Row; Value : out Num; Error_Text : out Unbounded_String)
       is
          Y : constant Result := Call (R);
       begin
@@ -155,7 +156,7 @@ is
          Check ("bend_miter", (16, 6, 10));
          Check
            ("contraction_sudden",
-            (if B.Real'Machine_Mantissa = 24
+            (if Num'Machine_Mantissa = 24
              then (31, 11, 20)
              else (33, 11, 21)));
          Check ("contraction_rounded", (65, 16, 49));
@@ -164,18 +165,18 @@ is
            ("contraction_beveled",
             (54, 5, 47),
             "tests/data/contraction_beveled"
-            & (if B.Real'Machine_Mantissa = 24 then "_f32" else "")
+            & (if Num'Machine_Mantissa = 24 then "_f32" else "")
             & ".tsv");
       end Replay_All;
 
-      function Value (Y : Result) return B.Real;
-      function Value (Y : Result) return B.Real is
+      function Value (Y : Result) return Num;
+      function Value (Y : Result) return Num is
       begin
          Assert (Y.Success, "expected a value");
          return Y.Value;
       end Value;
-      procedure Close (A, C : B.Real; K : B.Real := 16.0);
-      procedure Close (A, C : B.Real; K : B.Real := 16.0) is
+      procedure Close (A, C : Num; K : Num := 16.0);
+      procedure Close (A, C : Num; K : Num := 16.0) is
       begin
          Assert (abs (A - C) <= K * Epsilon * abs C, "property bound");
       end Close;
@@ -187,7 +188,7 @@ is
            [[0.5, 0.1, 0.05], [2.0, 0.025, 0.3], [12.0, 1.0, 1.25]];
          Inverse_Data                   : constant Triples (1 .. 3, 1 .. 3) :=
            [[0.3, 1.2, 15.0], [4.0, 998.2, -0.4], [1.0e-3, 850.0, 3.0]];
-         K1, D1, D2, K2, V2, Rho, V, Dp : B.Real;
+         K1, D1, D2, K2, V2, Rho, V, Dp : Num;
       begin
          for I in Basis_Data'Range (1) loop
             K1 := From_F64 (Basis_Data (I, 1));
@@ -251,7 +252,7 @@ is
          Fault (Change_K_Basis (Max, One, Two), Overflow);
          Fault (Pressure_Drop (Max, Two, One), Overflow);
          Fault (K_From_Pressure_Drop (Max, One, One), Overflow);
-         Fault (K_From_Pressure_Drop (One, One, B.Real'Model_Small), Overflow);
+         Fault (K_From_Pressure_Drop (One, One, Num'Model_Small), Overflow);
          Assert
            (Value (Pressure_Drop (1.0, 1.0, -0.0)) = Zero,
             "zero velocity gives zero pressure");
@@ -270,7 +271,7 @@ is
          Fault (Y, "invalid input " & Name & ": " & Reason);
       end Bad;
       --  Replay covers single-input Rust errors, including NaN and infinity.
-      --  Given several bad inputs, when called, then the first Rust error wins.
+      --  Given several bad inputs, calls return the first Rust error.
       procedure Fitting_Errors is
          Overflow : constant String := "no value: " & No_Value_Reason;
       begin
@@ -288,16 +289,16 @@ is
             & "must be finite, greater than 0 and below 180");
          Fault (BR (1.0, 1.5, 90.0, Max), Overflow);
          Close (Value (BR (1.0, Max, 180.0, 0.0)), From_F64 (0.10), 16.0);
-         Fault (BR (1.0, B.Real'Model_Small, 180.0, 0.02), Overflow);
+         Fault (BR (1.0, Num'Model_Small, 180.0, 0.02), Overflow);
          Fault (CB (1.0, 0.5, Max, 90.0), Overflow);
       end Fitting_Errors;
       --  Given geometries, when evaluated, then Rust limits and scaling hold.
       --  f32 uses 16 epsilon relative; the miter approximation uses 4 epsilon.
       procedure Fitting_Properties is
-         Angles         : constant array (1 .. 5) of B.Real :=
+         Angles         : constant array (1 .. 5) of Num :=
            [10.0, 45.0, 90.0, 135.0, 180.0];
-         Prev_R, Prev_M : B.Real := -One;
-         R, M           : B.Real;
+         Prev_R, Prev_M : Num := -One;
+         R, M           : Num;
       begin
          Assert
            (abs (Value (BM (90.0)) - From_F64 (1.2020815))
@@ -331,14 +332,14 @@ is
          end loop;
       end Fitting_Properties;
       procedure Contraction_Properties is
-         Angles         : constant array (1 .. 5) of B.Real :=
+         Angles         : constant array (1 .. 5) of Num :=
            [10.0, 45.0, 90.0, 135.0, 170.0];
-         Betas          : constant array (1 .. 9) of B.Real :=
+         Betas          : constant array (1 .. 9) of Num :=
            [0.1, 0.2, 0.3, 0.5, 0.7, 0.8, 0.9, 0.99, One - Two**(-20)];
-         Factors        : constant array (1 .. 4) of B.Real :=
+         Factors        : constant array (1 .. 4) of Num :=
            [0.0, 0.02, 1.0, 100.0];
-         Prev_C, Prev_B : B.Real := -One;
-         S, K           : B.Real;
+         Prev_C, Prev_B : Num := -One;
+         S, K           : Num;
       begin
          for Beta of Betas loop
             S := Value (CS (1.0, Beta));
