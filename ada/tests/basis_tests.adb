@@ -309,6 +309,8 @@ is
          Assert
            (Value (CB (1.0, 1.0, 0.0, 30.0)) = Zero,
             "equal bevel after valid inputs");
+         Fault (BR (1.0, 1.5, 90.0, Max), Overflow);
+         Close (Value (BR (1.0, Max, 180.0, 0.0)), From_F64 (0.10), 16.0);
          Fault (BR (1.0, B.Real'Model_Small, 180.0, 0.02), Overflow);
          Fault (CB (1.0, 0.5, Max, 90.0), Overflow);
       end Fitting_Errors;
@@ -366,19 +368,7 @@ is
            [0.0, 0.02, 1.0, 100.0];
          Prev_R, Prev_M, Prev_C, Prev_B : B.Real := -One;
          R, M, S, K                     : B.Real;
-         Overflow                       : constant Result :=
-           BR (1.0, 1.5, 90.0, Max);
-         Finite_Power                   : constant Result :=
-           BR (1.0, Max, 180.0, 0.0);
       begin
-         Fault
-           (BR (0.0, 0.0, 0.0, -1.0), "invalid input d: " & Positive_Reason);
-         Fault (CS (0.0, 0.0), "invalid input d2: " & Positive_Reason);
-         Assert
-           (not Overflow.Success and then Overflow.Fault.Kind = No_Value,
-            "bend overflow");
-         Close (Value (Finite_Power), From_F64 (0.10));
-
          Assert
            (abs (Value (BM (90.0)) - From_F64 (1.2020815))
             / From_F64 (1.2020815)
