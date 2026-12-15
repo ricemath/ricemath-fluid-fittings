@@ -1,5 +1,6 @@
 with Ricemath_Fluid_Fittings.Expansion;
 with Ricemath_Fluid_Fittings.Nozzle;
+with Ricemath_Fluid_Fittings.Orifice_Plate;
 with Ada.Unchecked_Conversion;
 with Interfaces;
 with Ricemath_Fluid_Fittings.Diffuser;
@@ -34,6 +35,7 @@ is
       procedure Fitting_Errors;
       procedure Entrance_Diffuser_Properties;
       procedure Expansion_Nozzle_Properties;
+      procedure Orifice_Properties;
    end Cases;
 
    package body Cases is
@@ -80,6 +82,7 @@ is
       package E is new Entrance (Num);
       package X is new Expansion (Num);
       package Z is new Nozzle (Num);
+      package O is new Orifice_Plate (Num);
       generic
          with package Source is new Numerics (Num);
       function Convert (Y : Source.Result) return Result;
@@ -93,6 +96,39 @@ is
       function CE is new Convert (E.N);
       function CX is new Convert (X.N);
       function CZ is new Convert (Z.N);
+      function CQ is new Convert (O.N);
+      function Call_Orifice (R : Row) return Result;
+      function Call_Orifice (R : Row) return Result is
+         A    : constant Num := Input (R.Args (1));
+         function Arg (I : Positive) return Num
+         is (Input (R.Args (I)));
+         Name : constant String := To_String (R.Function_Name);
+      begin
+         if Name = "orifice_coefficient" then
+            --  The fourth fixture input is the tap code 0, 1 or 2.
+            return
+              CQ
+                (O.Orifice_Coefficient
+                   (A,
+                    Arg (2),
+                    Arg (3),
+                    Taps'Val (Integer (R.Args (4).Value))));
+         elsif Name = "orifice_expansibility" then
+            return
+              CQ
+                (O.Orifice_Expansibility
+                   (A, Arg (2), Arg (3), Arg (4), Arg (5)));
+         elsif Name = "orifice_pressure_loss" then
+            return CQ (O.Orifice_Pressure_Loss (A, Arg (2), Arg (3), Arg (4)));
+         elsif Name = "orifice_loss_coefficient" then
+            return CQ (O.Orifice_Loss_Coefficient (A, Arg (2), Arg (3)));
+         elsif Name = "orifice_quarter_circle_coefficient" then
+            return CQ (O.Orifice_Quarter_Circle_Coefficient (A, Arg (2)));
+         elsif Name = "orifice_coefficient_from_loss" then
+            return CQ (O.Orifice_Coefficient_From_Loss (A, Arg (2), Arg (3)));
+         end if;
+         raise Fixture_Error with "unknown orifice function";
+      end Call_Orifice;
       function BM (A : Num) return Result
       is (CF (F.Bend_Miter (A)));
       function BR (D, R, A, Fd : Num) return Result
@@ -135,7 +171,9 @@ is
          function Arg (I : Positive) return Num
          is (Input (R.Args (I)));
       begin
-         if R.Function_Name = "expansion_sudden"
+         if Head (R.Function_Name, 8) = "orifice_" then
+            return Call_Orifice (R);
+         elsif R.Function_Name = "expansion_sudden"
            or R.Function_Name = "isa_1932_nozzle_coefficient"
            or R.Function_Name = "long_radius_nozzle_coefficient"
            or R.Function_Name = "venturi_nozzle_coefficient"
@@ -234,7 +272,29 @@ is
                 then (81, 27, 54)
                 else (90, 27, 54)));
          end Check_Expansion_Nozzle;
+         --  Given orifice fixture rows, when replayed, then all rows pass.
+         procedure Check_Orifice (Name : String; Data : String := "");
+         procedure Check_Orifice (Name : String; Data : String := "") is
+            Report : Replay_Report;
+         begin
+            Replay_One
+              ((if Data = ""
+                then Path
+                else
+                  "tests/data/orifice_more"
+                  & (if Num'Machine_Mantissa = 24 then "_f32" else "")
+                  & ".tsv"),
+               Name,
+               Report);
+            Assert (Report.Rows > 10 and Report.Error_Rows > 0, Name);
+         end Check_Orifice;
       begin
+         Check_Orifice ("orifice_coefficient");
+         Check_Orifice ("orifice_expansibility");
+         Check_Orifice ("orifice_pressure_loss");
+         Check_Orifice ("orifice_loss_coefficient");
+         Check_Orifice ("orifice_quarter_circle_coefficient", "more");
+         Check_Orifice ("orifice_coefficient_from_loss", "more");
          Check_Expansion_Nozzle;
          Check ("entrance_sharp", (1, 0, 1));
          Check ("exit_normal", (1, 0, 1));
@@ -542,6 +602,60 @@ is
            (CZ (Z.Nozzle_Expansibility (One, Half, One, Two, One)),
             "invalid input p2: must not be larger than p1");
       end Expansion_Nozzle_Errors;
+      --  Given valid inputs, when evaluated, then the Rust orifice tests hold.
+      procedure Orifice_Properties is
+         Previous : Num := One;
+         Y, Back  : Num;
+         Ratios   : constant array (1 .. 3) of Num := [0.99, 0.9, 0.8];
+         Betas    : constant array (1 .. 3) of Num := [0.2, 0.5, 0.75];
+         Cs       : constant array (1 .. 2) of Num := [0.6, 0.62];
+         Betas_2  : constant array (1 .. 2) of Num := [0.3, 0.6];
+         Cs_2     : constant array (1 .. 3) of Num := [0.6, 0.75, 1.0];
+      begin
+         Assert
+           (O.Orifice_Expansibility (0.1, 0.05, 1.0e5, 1.0e5, 1.4).Value = One,
+            "equal pressure");
+         for Ratio of Ratios loop
+            Y :=
+              O.Orifice_Expansibility (0.1, 0.05, 1.0e5, Ratio * 1.0e5, 1.4)
+                .Value;
+            Assert (Y < Previous, "expansibility trend");
+            Previous := Y;
+         end loop;
+         for Beta of Betas loop
+            for C of Cs loop
+               Y := O.Orifice_Pressure_Loss (0.1, Beta * 0.1, C, 1000.0).Value;
+               Assert (Y >= Zero and Y <= 1000.0, "pressure loss bound");
+            end loop;
+         end loop;
+         Assert
+           (O.Orifice_Loss_Coefficient (0.1, 0.1, One).Value = Zero,
+            "equal diameter loss");
+         for Beta of Betas_2 loop
+            for C of Cs_2 loop
+               Y := O.Orifice_Loss_Coefficient (One, Beta, C).Value;
+               Back := O.Orifice_Coefficient_From_Loss (One, Beta, Y).Value;
+               Close (Back, C, 32.0);
+            end loop;
+         end loop;
+         Fault
+           (CQ (O.Orifice_Coefficient (One, One, 1.0e5, Corner)),
+            "invalid input d_o: must be smaller than the pipe diameter");
+         Fault
+           (CQ (O.Orifice_Coefficient (One, Half, Zero, Flange)),
+            "invalid input re_d: must be finite and greater than 0");
+         Fault
+           (CQ (O.Orifice_Expansibility (One, Half, One, Two, One)),
+            "invalid input p2: must not be larger than the upstream pressure");
+         Fault
+           (CQ (O.Orifice_Pressure_Loss (One, Half, One, -One)),
+            "invalid input dp: must be finite and at least 0");
+         Close
+           (O.Orifice_Quarter_Circle_Coefficient (One, Half).Value,
+            From_F64
+              (0.73823 + 0.5 * (0.3309 + 0.5 * (1.5084 * 0.5 - 1.16158))),
+            4.0);
+      end Orifice_Properties;
       --  Given valid inputs, when evaluated, then Rust properties hold.
       procedure Expansion_Nozzle_Properties is
          Diameters                : constant array (1 .. 6) of Num :=
@@ -623,6 +737,8 @@ is
    procedure Properties (T : in out Test) is
       pragma Unreferenced (T);
    begin
+      Single.Orifice_Properties;
+      Double.Orifice_Properties;
       Single.Expansion_Nozzle_Properties;
       Double.Expansion_Nozzle_Properties;
       Single.Entrance_Diffuser_Properties;
