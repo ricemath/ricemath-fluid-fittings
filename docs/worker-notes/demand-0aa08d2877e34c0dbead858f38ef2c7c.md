@@ -29,3 +29,4 @@ The Git command wrapper corrupts archive bytes only on a pipe. A shell adapter s
 The spool adapter did not fix the wrapper pipeline. Verified that invoking /usr/bin/git for the read-only archive operation produces a valid stream; use that narrow adapter for the next gate run.
 The gate is running with a writable cache and a system-Git adapter limited to read-only archive creation. No repository gate changes were made.
 The latest gate retry continues without core failures; waiting for it to reach the repaired standalone archive check.
+The repaired archive path passed the standalone Go checks. The gate progressed to Ada verification; its optional gnatcheck tool is skipped by the declared gate.
