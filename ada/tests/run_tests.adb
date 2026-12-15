@@ -118,7 +118,8 @@ procedure Run_Tests is
       Result.Add_Test
         (Caller.Create ("public data", Checks.Public_Data'Access));
       Result.Add_Test
-        (Fixture_Caller.Create ("fixture reader", Fixture_Tests.Reader'Access));
+        (Fixture_Caller.Create
+           ("fixture reader", Fixture_Tests.Reader'Access));
       Result.Add_Test
         (Fixture_Caller.Create ("bad rows", Fixture_Tests.Bad_Rows'Access));
       Result.Add_Test

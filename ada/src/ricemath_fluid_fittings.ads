@@ -67,6 +67,24 @@ is
       Max             : constant Real := Real'Last;
       Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
 
+      function From_F64 (Value : Long_Float) return Real
+      is (Real (Value));
+      function To_F64 (Value : Real) return Long_Float
+      is (Long_Float (Value));
+      function Absolute (Value : Real) return Real
+      is (abs Value);
+      function Is_Finite (Value : Real) return Boolean
+      is (Value'Valid and then Value >= -Max and then Value <= Max);
+      function Sqrt (Value : Real) return Real;
+      function Exp (Value : Real) return Real;
+      function Exp_M1 (Value : Real) return Real;
+      function Ln (Value : Real) return Real;
+      function Ln_1p (Value : Real) return Real;
+      function Powf (Value, Power : Real) return Real;
+      function Sin (Value : Real) return Real;
+      function Cos (Value : Real) return Real;
+      function Tan (Value : Real) return Real;
+
       type Result
         (Success       : Boolean := True;
          Fault_Kind    : Error_Kind := No_Value;

@@ -1,5 +1,5 @@
 with Ada.Exceptions;
-with Ada.Text_IO;
+with Ada.Strings.Unbounded;
 with AUnit.Assertions;
 with Fixture_Support;
 with Ricemath_Fluid_Fittings;
@@ -7,6 +7,7 @@ with Ricemath_Fluid_Fittings;
 package body Fixture_Tests is
    use AUnit.Assertions;
    use Fixture_Support;
+   use Ada.Strings.Unbounded;
 
    --  Given both fixture files, reading gives the Go reader's row counts.
    procedure Reader (T : in out Test) is
@@ -42,7 +43,8 @@ package body Fixture_Tests is
             Assert
               (Ada.Exceptions.Exception_Message (E)'Length >= 7
                and then Ada.Exceptions.Exception_Message (E) (1 .. 7)
-                        = "line 42", "missing line number");
+                        = "line 42",
+               "missing line number");
       end Reject;
    begin
       Reject ("bad");
@@ -93,7 +95,7 @@ package body Fixture_Tests is
       procedure Visit (R : Row) is
       begin
          if R.Error_Text = "-" then
-            Check (R, R.Oracle, 2.0 ** (-52), State);
+            Check (R, R.Oracle, 2.0**(-52), State);
             Count := Count + 1;
          end if;
       end Visit;
