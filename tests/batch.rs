@@ -75,7 +75,7 @@ fn lanes<T: Float>(n: usize, bad: usize) -> (Vec<T>, Vec<T>, Vec<T>) {
 }
 
 fn counts<T: Float>() {
-    for n in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
+    for n in [0, 1, 2, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let (k, rho, v) = lanes::<T>(n, n / 2);
         let mut out = blank::<T>(n);
         pressure_drop_batch(&k, &rho, &v, &mut out).unwrap();
@@ -144,6 +144,11 @@ fn kernel_matches_runtime_dispatch() {
         assert_eq!(batch_kernel(), "avx2");
         return;
     }
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    if option_env!("RICEMATH_FORCE_SCALAR").is_none() {
+        assert_eq!(batch_kernel(), "neon");
+        return;
+    }
     assert_eq!(batch_kernel(), expected);
 }
 
@@ -185,4 +190,18 @@ fn edges<T: Float>() {
 fn vector_edges_match_scalar() {
     edges::<f64>();
     edges::<f32>();
+}
+
+// Given ARM64 with simd, when dispatch runs, then NEON handles both lane types.
+#[cfg(all(feature = "simd", target_arch = "aarch64"))]
+#[test]
+fn neon_dispatch_and_lane_boundaries() {
+    let expected = if option_env!("RICEMATH_FORCE_SCALAR").is_some() {
+        "scalar"
+    } else {
+        "neon"
+    };
+    assert_eq!(batch_kernel(), expected);
+    counts::<f64>();
+    counts::<f32>();
 }

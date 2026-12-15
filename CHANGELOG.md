@@ -4,6 +4,9 @@
 
 Changes after the last release:
 
+- ARM64 NEON batch kernels for `f64` and `f32` with scalar result bits and errors.
+  The gate requires ARM64 cross tools and tests the kernels under QEMU.
+
 - Optional `simd` feature: AVX2 batch kernels with runtime dispatch and scalar fallback.
   Each lane keeps the scalar result bits and errors.
 
