@@ -1,4 +1,5 @@
 with Ada.Exceptions;
+with Ada.Text_IO;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with AUnit.Assertions;
@@ -30,7 +31,68 @@ package body Fixture_Tests is
       Assert (Number ("inf", 1).Kind = Positive_Infinity, "inf");
       Assert (Number ("-inf", 1).Kind = Negative_Infinity, "-inf");
       Assert (Number ("-", 1).Kind = Absent, "absent");
+      Assert (Number ("+inf", 1).Kind = Positive_Infinity, "signed inf");
+      Assert (Number ("1.25", 1).Value = 1.25, "decimal");
    end Reader;
+
+   procedure Check_File_Errors;
+   procedure Check_File_Errors is
+      use Ada.Text_IO;
+      Source, File : File_Type;
+      Header, Data : Unbounded_String;
+      Seen         : Natural := 0;
+      procedure Visit (R : Row);
+      procedure Visit (R : Row) is
+      begin
+         Seen := Seen + 1;
+         Assert (R.Line = 3, "physical line includes comments and header");
+      end Visit;
+   begin
+      Open (Source, In_File, "tests/fixtures/values.tsv");
+      loop
+         declare
+            Text : constant String := Get_Line (Source);
+         begin
+            if Text (Text'First) /= '#' then
+               Header := To_Unbounded_String (Text);
+               Data := To_Unbounded_String (Get_Line (Source));
+               exit;
+            end if;
+         end;
+      end loop;
+      Close (Source);
+      Create (File, Out_File, "target/ada/reader-case.tsv");
+      Put_Line (File, "# comment" & ASCII.CR);
+      Put_Line (File, To_String (Header) & ASCII.CR);
+      Put_Line (File, To_String (Data) & ASCII.CR);
+      Close (File);
+      Read ("target/ada/reader-case.tsv", Visit'Access);
+      Assert (Seen = 1, "CRLF and comments");
+      Create (File, Out_File, "target/ada/reader-case.tsv");
+      Put_Line (File, To_String (Header));
+      Put_Line (File, "bad row");
+      Close (File);
+      begin
+         Read ("target/ada/reader-case.tsv", Visit'Access);
+         Assert (False, "bad file accepted");
+      exception
+         when E : Fixture_Error =>
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "line 2:")
+               = 1,
+               "file error line");
+      end;
+      Create (File, Out_File, "target/ada/reader-case.tsv");
+      Close (File);
+      begin
+         Read ("target/ada/reader-case.tsv", Visit'Access);
+         Assert (False, "empty file accepted");
+      exception
+         when Fixture_Error =>
+            null;
+      end;
+   end Check_File_Errors;
 
    --  Given a bad row, parsing fails and identifies its physical line.
    procedure Bad_Rows (T : in out Test) is
@@ -50,6 +112,7 @@ package body Fixture_Tests is
                "missing line number");
       end Reject;
    begin
+      Check_File_Errors;
       Reject ("bad");
       declare
          Invalid : Numeric;
@@ -105,7 +168,8 @@ package body Fixture_Tests is
    procedure Check_Dispatch;
 
    procedure Check_Dispatch is
-      Report : Replay_Report;
+      Report  : Replay_Report;
+      Corrupt : Boolean := False;
       procedure Exit_Value
         (R : Row; Value : out N.Real; Error_Text : out Unbounded_String);
       procedure Exit_Value
@@ -116,6 +180,18 @@ package body Fixture_Tests is
          Value := N.One;
          Error_Text := To_Unbounded_String ("-");
       end Exit_Value;
+      procedure Echo
+        (R : Row; Value : out N.Real; Error_Text : out Unbounded_String);
+      procedure Echo
+        (R : Row; Value : out N.Real; Error_Text : out Unbounded_String) is
+      begin
+         Value := N.From_F64 (R.Oracle);
+         Error_Text := R.Error_Text;
+         if Corrupt and R.Error_Text /= "-" then
+            Error_Text := To_Unbounded_String ("InvalidInput:wrong");
+         end if;
+      end Echo;
+      procedure Mock is new Replay (N, Echo);
       procedure Run is new Replay (N, Exit_Value);
    begin
       Run
@@ -125,6 +201,16 @@ package body Fixture_Tests is
          "exit_normal",
          Report);
       Assert (Report.Rows > 0 and Report.Error_Rows = 0, "replay dispatch");
+      Mock ("tests/fixtures/values.tsv", "cv_to_kv", Report);
+      Assert (Report.Error_Rows > 0 and Report.X_Rows > 0, "error and X rows");
+      Corrupt := True;
+      begin
+         Mock ("tests/fixtures/values.tsv", "cv_to_kv", Report);
+         Assert (False, "wrong error argument accepted");
+      exception
+         when Fixture_Error =>
+            null;
+      end;
       begin
          Run ("tests/fixtures/values.tsv", "absent", Report);
          Assert (False, "missing function accepted");

@@ -7,6 +7,7 @@ package Fixture_Support is
    --  Test support uses host double arithmetic for fixture comparisons.
    type Number_Kind is
      (Finite, Not_A_Number, Positive_Infinity, Negative_Infinity, Absent);
+   --  Tags preserve IEEE special inputs without invalid Ada scalar values.
    type Numeric (Kind : Number_Kind := Absent) is record
       case Kind is
          when Finite =>
@@ -39,6 +40,8 @@ package Fixture_Support is
    type Replay_Report is record
       Rows, Error_Rows, X_Rows : Natural := 0;
    end record;
+   --  Evaluate supplies "-" on success, or the fixture error kind and name.
+   --  Each replay has fresh monotonic state and filters by function name.
    generic
       with package N is new Ricemath_Fluid_Fittings.Numerics (<>);
       with
