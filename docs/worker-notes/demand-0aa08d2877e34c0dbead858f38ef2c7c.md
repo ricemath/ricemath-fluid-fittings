@@ -8,3 +8,5 @@ Final formatting checks pass; the task diff is 375 added lines including current
 The core tests and doctests passed; the gate is running SIMD checks. Verified 376 total added lines before this progress note and no executable module changes.
 The gate stopped at staticcheck because its default cache is read-only; rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp.
 - 2026-12-15T09:34:06Z launcher: no commit for 60 s; 274 s elapsed. Files changed so far: docs/worker-notes/demand-0aa08d2877e34c0dbead858f38ef2c7c.md, perl/MANIFEST, perl/lib/Math/RiceMath/FluidFittings.pm, perl/t/22-pod.t.
+The gate retry uses writable temporary caches; no source change was needed for the cache failure.
+The retry has passed the core tests and reached SIMD checks; waiting for the Perl suite and unpacked CPAN tarball validation.
