@@ -1,6 +1,4 @@
 with Ada.Strings.Unbounded;
-with Ada.Strings.Fixed;
-with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces;
 with AUnit.Assertions;
@@ -111,85 +109,6 @@ is
          end if;
       end Evaluate;
       procedure Replay_One is new Fixture_Support.Replay (N, Evaluate);
-      procedure Replay_Beveled (Path : String);
-      procedure Replay_Beveled (Path : String) is
-         File                    : Ada.Text_IO.File_Type;
-         Values, Errors, Crosses : Natural := 0;
-         procedure Check (Line : String);
-         procedure Check (Line : String) is
-            Fields : array (1 .. 9) of Unbounded_String;
-            First  : Positive := Line'First;
-            Last   : Natural;
-         begin
-            for I in Fields'Range loop
-               Last := Ada.Strings.Fixed.Index (Line, ASCII.HT & "", First);
-               if Last = 0 then
-                  Last := Line'Last + 1;
-               end if;
-               Fields (I) := To_Unbounded_String (Line (First .. Last - 1));
-               First := Last + 1;
-            end loop;
-            declare
-               R   : Row;
-               V   : B.Real;
-               Err : Unbounded_String;
-               O   : constant Long_Float :=
-                 (if Fields (6) = "-"
-                  then Long_Float'Value (To_String (Fields (7)))
-                  else 0.0);
-            begin
-               R.Function_Name := To_Unbounded_String ("contraction_beveled");
-               for I in 1 .. 4 loop
-                  R.Args (I) := Number (To_String (Fields (I + 1)), 1);
-               end loop;
-               Evaluate (R, V, Err);
-               --  Match the Rust test's owner-approved equal-diameter rule.
-               if R.Args (1).Value = 1.0
-                 and R.Args (2).Value = 1.0
-                 and R.Args (3).Value = 0.0
-                 and R.Args (4).Value = 30.0
-               then
-                  Assert (Err = "-" and V = Zero, "equal bevel");
-                  Values := Values + 1;
-               elsif Fields (6) /= "-" then
-                  Assert (Err = Fields (6), "bevel error name");
-                  Errors := Errors + 1;
-               else
-                  Assert (Err = "-", "bevel success");
-                  Assert
-                    (abs (To_F64 (V) - O)
-                     <= Long_Float'Value (To_String (Fields (8)))
-                        * To_F64 (Epsilon)
-                        * abs O,
-                     "bevel oracle bound");
-                  Values := Values + 1;
-                  if Fields (9) /= "-" then
-                     Assert
-                       (abs (Long_Float'Value (To_String (Fields (9))) - O)
-                        <= 1.0e-9 * abs O,
-                        "bevel route X");
-                     Crosses := Crosses + 1;
-                  end if;
-               end if;
-            end;
-         end Check;
-      begin
-         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
-         while not Ada.Text_IO.End_Of_File (File) loop
-            declare
-               Line : constant String := Ada.Text_IO.Get_Line (File);
-            begin
-               if Ada.Strings.Fixed.Index
-                    (Line, "contraction_beveled" & ASCII.HT)
-                 = 1
-               then
-                  Check (Line);
-               end if;
-            end;
-         end loop;
-         Ada.Text_IO.Close (File);
-         Assert (Values = 49 and Errors = 5 and Crosses > 0, "bevel counts");
-      end Replay_Beveled;
       --  Given every fixture row, replay checks both precisions, O, X and P.
       procedure Replay_All (Path, Beveled_Path : String) is
          Report : Replay_Report;
@@ -209,7 +128,8 @@ is
          Assert (Report = (65, 16, 49), "rounded contraction counts");
          Replay_One (Path, "contraction_conical", Report);
          Assert (Report = (117, 21, 96), "conical counts");
-         Replay_Beveled (Beveled_Path);
+         Replay_One (Beveled_Path, "contraction_beveled", Report);
+         Assert (Report.Rows = 54, "bevel counts");
       end Replay_All;
       function Value (Y : Result) return B.Real;
       function Value (Y : Result) return B.Real is

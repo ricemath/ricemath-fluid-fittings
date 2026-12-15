@@ -58,10 +58,27 @@ is
             Start := I + 1;
          end if;
       end loop;
+      if Column = 9 then
+         --  Beveled fixtures omit unused arguments, scale and monotonic data.
+         Fields (9) := To_Unbounded_String (Text (Start .. Text'Last));
+         Fields (15) := To_Unbounded_String ("-");
+         Fields (14) := Fields (15);
+         Fields (13) := Fields (9);
+         Fields (12) := Fields (8);
+         Fields (11) := Fields (7);
+         Fields (10) := Fields (7);
+         Fields (9) := Fields (6);
+         for I in 6 .. 8 loop
+            Fields (I) := Fields (15);
+         end loop;
+         Column := 15;
+      end if;
       if Column /= Fields'Last then
          Fail (Line, "expected 15 fields");
       end if;
-      Fields (Column) := To_Unbounded_String (Text (Start .. Text'Last));
+      if Column = 15 and then Fields (15) /= "-" then
+         Fields (Column) := To_Unbounded_String (Text (Start .. Text'Last));
+      end if;
       R.Line := Line;
       R.Function_Name := Fields (1);
       for I in R.Args'Range loop
@@ -103,9 +120,28 @@ is
                null;
             elsif not Have_Header then
                if Clean
-                 /= Ada.Strings.Fixed.Translate
-                      (Header,
-                       Ada.Strings.Maps.To_Mapping ("|", String'(1 => Tab)))
+                 /= "function"
+                    & Tab
+                    & "a1"
+                    & Tab
+                    & "a2"
+                    & Tab
+                    & "a3"
+                    & Tab
+                    & "a4"
+                    & Tab
+                    & "error"
+                    & Tab
+                    & "o"
+                    & Tab
+                    & "k"
+                    & Tab
+                    & "x"
+                 and then Clean
+                          /= Ada.Strings.Fixed.Translate
+                               (Header,
+                                Ada.Strings.Maps.To_Mapping
+                                  ("|", String'(1 => Tab)))
                then
                   Fail (Line, "invalid column header");
                end if;

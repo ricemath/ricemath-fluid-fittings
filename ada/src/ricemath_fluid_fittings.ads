@@ -120,20 +120,27 @@ is
                Fault : Error (Fault_Kind, Name_Length, Reason_Length);
          end case;
       end record;
-      Positive_Reason : constant String := "must be finite and greater than 0";
+      Positive_Reason    : constant String :=
+        "must be finite and greater than 0";
       Nonnegative_Reason : constant String := "must be finite and at least 0";
-      Angle_Reason : constant String :=
+      Angle_Reason       : constant String :=
         "must be finite, greater than 0 and at most 180";
-      function Invalid (Name, Reason : String) return Result is
-        (False, Invalid_Input, Name'Length, Reason'Length,
-         (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
-      No_Value_Reason : constant String :=
+      function Invalid (Name, Reason : String) return Result
+      is (False,
+          Invalid_Input,
+          Name'Length,
+          Reason'Length,
+          (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
+      No_Value_Reason    : constant String :=
         "the result is not a finite value of the type";
-      function No_Result return Result is
-        (False, No_Value, 0, No_Value_Reason'Length,
-         (No_Value, 0, No_Value_Reason'Length, No_Value_Reason));
-      function Checked (X : Real) return Result is
-        (if Is_Finite (X) then (True, No_Value, 0, 0, X) else No_Result);
+      function No_Result return Result
+      is (False,
+          No_Value,
+          0,
+          No_Value_Reason'Length,
+          (No_Value, 0, No_Value_Reason'Length, No_Value_Reason));
+      function Checked (X : Real) return Result
+      is (if Is_Finite (X) then (True, No_Value, 0, 0, X) else No_Result);
    end Numerics;
 
    package Float_32 is new Numerics (Float);
