@@ -5,3 +5,5 @@ The existing implementation repeats the same error explanation in each function 
 Consolidated POD paragraphs and removed the extra function-example execution helper; all required POD checks and SYNOPSIS execution pass (93 assertions).
 Confirmed executable module code is byte-for-byte unchanged; the full gate is running, including the standalone tarball checks.
 Final formatting checks pass; the task diff is 375 added lines including current notes, below the 400-line cap. The full gate has reached the language-binding checks.
+The core tests and doctests passed; the gate is running SIMD checks. Verified 376 total added lines before this progress note and no executable module changes.
+The gate stopped at staticcheck because its default cache is read-only; rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp.
