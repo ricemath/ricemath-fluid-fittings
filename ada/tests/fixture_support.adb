@@ -25,7 +25,6 @@ is
       raise Fixture_Error
         with "line " & Image (2 .. Image'Last) & ": " & Message;
    end Fail;
-
    function Number (Field : String; Line : Positive) return Numeric is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Field);
    begin
@@ -43,7 +42,6 @@ is
       when Constraint_Error =>
          Fail (Line, "bad number '" & Field & "'");
    end Number;
-
    function Parse (Text : String; Line : Positive) return Row is
       Fields : array (1 .. 15) of Unbounded_String;
       Start  : Positive := Text'First;
@@ -83,7 +81,6 @@ is
       when Constraint_Error =>
          Fail (Line, "expected finite number");
    end Parse;
-
    procedure Read (Path : String; Visit : not null access procedure (R : Row))
    is
       use Ada.Text_IO;
@@ -105,10 +102,10 @@ is
             if Clean'Length > 0 and then Clean (Clean'First) = '#' then
                null;
             elsif not Have_Header then
-               if Ada.Strings.Fixed.Translate
-                    (Clean,
-                     Ada.Strings.Maps.To_Mapping (String'(1 => Tab), "|"))
-                 /= Header
+               if Clean
+                 /= Ada.Strings.Fixed.Translate
+                      (Header,
+                       Ada.Strings.Maps.To_Mapping ("|", String'(1 => Tab)))
                then
                   Fail (Line, "invalid column header");
                end if;
@@ -129,7 +126,6 @@ is
          end if;
          raise;
    end Read;
-
    procedure Check
      (R : Row; Y, Epsilon : Long_Float; State : in out Samples.Map);
    procedure Check
