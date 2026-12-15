@@ -18,3 +18,4 @@ The retry continues through the full gate with temporary caches; focused POD ass
 The full gate passed Go tests but stopped when git archive produced input tar could not unpack. Run the affected Perl suite and standalone tarball checks directly.
 All 872 assertions in the Perl suite pass. A direct git archive now yields a valid tar file; checking the original pipe before retrying the full gate.
 Standalone CPAN tarball make test passes (106 assertions, including t/22-pod.t). The full gate is blocked by the reproducible git archive-to-tar pipe failure in this environment.
+- 2026-12-15T09:41:41Z launcher: no commit for 60 s; 729 s elapsed. Files changed so far: docs/worker-notes/demand-0aa08d2877e34c0dbead858f38ef2c7c.md, perl/MANIFEST, perl/lib/Math/RiceMath/FluidFittings.pm, perl/t/22-pod.t.
