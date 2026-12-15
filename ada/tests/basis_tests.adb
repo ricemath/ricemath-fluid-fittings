@@ -3,7 +3,6 @@ with Ada.Unchecked_Conversion;
 with Interfaces;
 with AUnit.Assertions;
 with AUnit.Test_Caller;
-with AUnit.Test_Fixtures;
 with Fixture_Support;
 with Ricemath_Fluid_Fittings.Basis;
 with Ricemath_Fluid_Fittings.Basis_Float_32;
@@ -17,11 +16,6 @@ is
    use Ada.Strings.Unbounded;
    use Ricemath_Fluid_Fittings;
    use Fixture_Support;
-
-   type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
-   procedure Replay_32 (T : in out Test);
-   procedure Replay_64 (T : in out Test);
-   procedure Properties (T : in out Test);
 
    generic
       with package B is new Basis (<>);
@@ -37,8 +31,8 @@ is
         Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
       function Bits_64 is new
         Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
-      function Input (A : Numeric) return Real;
-      function Input (A : Numeric) return Real is
+      function Input (A : Numeric) return B.Real;
+      function Input (A : Numeric) return B.Real is
          U32 : Interfaces.Unsigned_32;
          U64 : Interfaces.Unsigned_64;
       begin
@@ -61,20 +55,20 @@ is
             when Absent            =>
                raise Fixture_Error with "missing basis argument";
          end case;
-         if Real'Machine_Mantissa = 24 then
-            return Real (Bits_32 (U32));
+         if B.Real'Machine_Mantissa = 24 then
+            return B.Real (Bits_32 (U32));
          end if;
-         return Real (Bits_64 (U64));
+         return B.Real (Bits_64 (U64));
       end Input;
 
       procedure Evaluate
-        (R : Row; Value : out Real; Error_Text : out Unbounded_String);
+        (R : Row; Value : out B.Real; Error_Text : out Unbounded_String);
       procedure Evaluate
-        (R : Row; Value : out Real; Error_Text : out Unbounded_String)
+        (R : Row; Value : out B.Real; Error_Text : out Unbounded_String)
       is
-         A : constant Real := Input (R.Args (1));
-         C : constant Real := Input (R.Args (2));
-         D : constant Real := Input (R.Args (3));
+         A : constant B.Real := Input (R.Args (1));
+         C : constant B.Real := Input (R.Args (2));
+         D : constant B.Real := Input (R.Args (3));
          Y : constant Result :=
            (if R.Function_Name = "change_k_basis"
             then Change_K_Basis (A, C, D)
@@ -107,14 +101,14 @@ is
          Assert (Report = (32, 14, 0), "inverse replay counts");
       end Replay_All;
 
-      function Value (Y : Result) return Real;
-      function Value (Y : Result) return Real is
+      function Value (Y : Result) return B.Real;
+      function Value (Y : Result) return B.Real is
       begin
          Assert (Y.Success, "expected a value");
          return Y.Value;
       end Value;
-      procedure Close (A, C, K : Real);
-      procedure Close (A, C, K : Real) is
+      procedure Close (A, C, K : B.Real);
+      procedure Close (A, C, K : B.Real) is
       begin
          Assert (abs (A - C) <= K * Epsilon * abs C, "property bound");
       end Close;
@@ -123,10 +117,10 @@ is
          type Triples is
            array (Positive range <>, Positive range <>) of Long_Float;
          Basis_Data                     : constant Triples (1 .. 3, 1 .. 3) :=
-           ((0.5, 0.1, 0.05), (2.0, 0.025, 0.3), (12.0, 1.0, 1.25));
+           [[0.5, 0.1, 0.05], [2.0, 0.025, 0.3], [12.0, 1.0, 1.25]];
          Inverse_Data                   : constant Triples (1 .. 3, 1 .. 3) :=
-           ((0.3, 1.2, 15.0), (4.0, 998.2, -0.4), (1.0e-3, 850.0, 3.0));
-         K1, D1, D2, K2, V2, Rho, V, Dp : Real;
+           [[0.3, 1.2, 15.0], [4.0, 998.2, -0.4], [1.0e-3, 850.0, 3.0]];
+         K1, D1, D2, K2, V2, Rho, V, Dp : B.Real;
       begin
          for I in Basis_Data'Range (1) loop
             K1 := From_F64 (Basis_Data (I, 1));
