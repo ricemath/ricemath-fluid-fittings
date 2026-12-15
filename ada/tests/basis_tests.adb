@@ -27,7 +27,7 @@ is
       procedure Check_Errors;
       procedure Fitting_Properties;
       procedure Fitting_Errors;
-      procedure Fitting_Limits;
+      procedure Fitting_Scale;
    end Cases;
 
    package body Cases is
@@ -107,13 +107,13 @@ is
          elsif R.Function_Name = "bend_rounded" then
             return BR (A, Arg (2), Arg (3), Arg (4));
          elsif R.Function_Name = "contraction_sudden" then
-            return CC (C.Contraction_Sudden (A, Arg (2)));
+            return CS (A, Arg (2));
          elsif R.Function_Name = "contraction_rounded" then
-            return CC (C.Contraction_Rounded (A, Arg (2), Arg (3)));
+            return CR (A, Arg (2), Arg (3));
          elsif R.Function_Name = "contraction_conical" then
-            return CC (C.Contraction_Conical (A, Arg (2), Arg (3), Arg (4)));
+            return CO (A, Arg (2), Arg (3), Arg (4));
          end if;
-         return CC (C.Contraction_Beveled (A, Arg (2), Arg (3), Arg (4)));
+         return CB (A, Arg (2), Arg (3), Arg (4));
       end Call;
       procedure Evaluate
         (R : Row; Value : out B.Real; Error_Text : out Unbounded_String);
@@ -137,36 +137,35 @@ is
 
       --  Given all basis rows, replay checks O, X, P and error names.
       procedure Replay_All (Path : String) is
-         Report : Replay_Report;
+         procedure Check
+           (Name : String; Expected : Replay_Report; File : String := Path);
+         procedure Check
+           (Name : String; Expected : Replay_Report; File : String := Path)
+         is
+            Report : Replay_Report;
+         begin
+            Replay_One (File, Name, Report);
+            Assert (Report = Expected, Name & " replay counts");
+         end Check;
       begin
-         Replay_One (Path, "change_k_basis", Report);
-         Assert (Report = (62, 14, 48), "basis replay counts");
-         Replay_One (Path, "pressure_drop", Report);
-         Assert (Report = (36, 12, 24), "pressure replay counts");
-         Replay_One (Path, "k_from_pressure_drop", Report);
-         Assert (Report = (32, 14, 0), "inverse replay counts");
-         Replay_One (Path, "bend_rounded", Report);
-         Assert (Report = (213, 21, 192), "rounded bend counts");
-         Replay_One (Path, "bend_miter", Report);
-         Assert (Report = (16, 6, 10), "miter counts");
-         Replay_One (Path, "contraction_sudden", Report);
-         Assert
-           (Report
-            = (if B.Real'Machine_Mantissa = 24
-               then Replay_Report'(31, 11, 20)
-               else Replay_Report'(33, 11, 21)),
-            "sudden counts");
-         Replay_One (Path, "contraction_rounded", Report);
-         Assert (Report = (65, 16, 49), "rounded contraction counts");
-         Replay_One (Path, "contraction_conical", Report);
-         Assert (Report = (117, 21, 96), "conical counts");
-         Replay_One
-           (("tests/data/contraction_beveled"
-             & (if B.Real'Machine_Mantissa = 24 then "_f32" else "")
-             & ".tsv"),
-            "contraction_beveled",
-            Report);
-         Assert (Report = (54, 5, 47), "bevel counts");
+         Check ("change_k_basis", (62, 14, 48));
+         Check ("pressure_drop", (36, 12, 24));
+         Check ("k_from_pressure_drop", (32, 14, 0));
+         Check ("bend_rounded", (213, 21, 192));
+         Check ("bend_miter", (16, 6, 10));
+         Check
+           ("contraction_sudden",
+            (if B.Real'Machine_Mantissa = 24
+             then (31, 11, 20)
+             else (33, 11, 21)));
+         Check ("contraction_rounded", (65, 16, 49));
+         Check ("contraction_conical", (117, 21, 96));
+         Check
+           ("contraction_beveled",
+            (54, 5, 47),
+            "tests/data/contraction_beveled"
+            & (if B.Real'Machine_Mantissa = 24 then "_f32" else "")
+            & ".tsv");
       end Replay_All;
 
       function Value (Y : Result) return B.Real;
@@ -175,8 +174,8 @@ is
          Assert (Y.Success, "expected a value");
          return Y.Value;
       end Value;
-      procedure Close (A, C, K : B.Real);
-      procedure Close (A, C, K : B.Real) is
+      procedure Close (A, C : B.Real; K : B.Real := 16.0);
+      procedure Close (A, C : B.Real; K : B.Real := 16.0) is
       begin
          Assert (abs (A - C) <= K * Epsilon * abs C, "property bound");
       end Close;
@@ -263,45 +262,37 @@ is
            (Value (K_From_Pressure_Drop (1.0, Max, Max)) = Zero,
             "infinite denominator gives zero");
       end Check_Errors;
+      procedure Bad
+        (Y : Result; Name : String; Reason : String := Positive_Reason);
+      procedure Bad
+        (Y : Result; Name : String; Reason : String := Positive_Reason) is
+      begin
+         Fault (Y, "invalid input " & Name & ": " & Reason);
+      end Bad;
       --  Given invalid inputs, when fittings run, then Rust error text wins.
       procedure Fitting_Errors is
          Overflow : constant String := "no value: " & No_Value_Reason;
          Nan      : constant B.Real := Input ((Kind => Not_A_Number));
          Inf      : constant B.Real := Input ((Kind => Positive_Infinity));
       begin
-         Fault
-           (BR (0.0, 0.0, 0.0, -1.0), "invalid input d: " & Positive_Reason);
-         Fault
-           (BR (1.0, 0.0, 0.0, -1.0), "invalid input rc: " & Positive_Reason);
-         Fault
-           (BR (1.0, 1.5, 0.0, -1.0), "invalid input angle: " & Angle_Reason);
-         Fault
-           (BR (1.0, 1.5, 90.0, -1.0),
-            "invalid input fd: " & Nonnegative_Reason);
-         Fault (BM (Nan), "invalid input angle: " & Angle_Reason);
-         Fault (BM (Inf), "invalid input angle: " & Angle_Reason);
-         Fault (BM (0.0), "invalid input angle: " & Angle_Reason);
-         Fault (BM (181.0), "invalid input angle: " & Angle_Reason);
-         Fault (CS (0.0, 0.0), "invalid input d2: " & Positive_Reason);
-         Fault (CS (0.0, 1.0), "invalid input d1: " & Positive_Reason);
-         Fault
-           (CS (1.0, 2.0),
-            "invalid input d2: must not be larger than the other diameter");
-         Fault
-           (CR (1.0, 0.5, -1.0), "invalid input rc: " & Nonnegative_Reason);
-         Fault
-           (CR (1.0, 0.5, 0.75),
-            "invalid input rc: rc / d2 must be at most 1");
-         Fault
-           (CO (1.0, 0.5, 0.0, -1.0), "invalid input angle: " & Angle_Reason);
-         Fault
-           (CO (1.0, 0.5, 181.0, 0.0), "invalid input angle: " & Angle_Reason);
-         Fault
-           (CO (1.0, 0.5, 90.0, -1.0),
-            "invalid input fd: " & Nonnegative_Reason);
-         Fault
-           (CB (1.0, 1.0, -1.0, 0.0),
-            "invalid input l: " & Nonnegative_Reason);
+         Bad (BR (0.0, 0.0, 0.0, -1.0), "d");
+         Bad (BR (1.0, 0.0, 0.0, -1.0), "rc");
+         Bad (BR (1.0, 1.5, 0.0, -1.0), "angle", Angle_Reason);
+         Bad (BR (1.0, 1.5, 90.0, -1.0), "fd", Nonnegative_Reason);
+         Bad (BM (Nan), "angle", Angle_Reason);
+         Bad (BM (Inf), "angle", Angle_Reason);
+         Bad (BM (0.0), "angle", Angle_Reason);
+         Bad (BM (181.0), "angle", Angle_Reason);
+         Bad (CS (0.0, 0.0), "d2");
+         Bad (CS (0.0, 1.0), "d1");
+         Bad
+           (CS (1.0, 2.0), "d2", "must not be larger than the other diameter");
+         Bad (CR (1.0, 0.5, -1.0), "rc", Nonnegative_Reason);
+         Bad (CR (1.0, 0.5, 0.75), "rc", "rc / d2 must be at most 1");
+         Bad (CO (1.0, 0.5, 0.0, -1.0), "angle", Angle_Reason);
+         Bad (CO (1.0, 0.5, 181.0, 0.0), "angle", Angle_Reason);
+         Bad (CO (1.0, 0.5, 90.0, -1.0), "fd", Nonnegative_Reason);
+         Bad (CB (1.0, 1.0, -1.0, 0.0), "l", Nonnegative_Reason);
          Fault
            (CB (1.0, 1.0, 0.0, 180.0),
             "invalid input angle: "
@@ -317,28 +308,14 @@ is
       --  Given representable limits, when called, then scaling and zeros hold.
       --  f32 properties use at most 16 epsilon relative, except the miter
       --  decimal approximation, which uses 4 epsilon relative.
-      procedure Fitting_Limits is
-         Betas  : constant array (1 .. 4) of B.Real :=
-           [0.2, 0.5, 0.8, One - Two**(-20)];
-         Angles : constant array (1 .. 3) of B.Real := [10.0, 90.0, 170.0];
+      procedure Fitting_Scale is
          type Geometries is array (1 .. 3, 1 .. 4) of B.Real;
-         Data   : constant Geometries :=
+         Data : constant Geometries :=
            [[1.0, 1.5, 90.0, 0.02],
             [0.5, 2.0, 45.0, 0.0],
             [1.0, 4.0, 180.0, 0.015]];
-         S, Y   : B.Real;
+         Y    : B.Real;
       begin
-         for Beta of Betas loop
-            S := Value (CS (1.0, Beta));
-            Close (Value (CR (1.0, Beta, 0.0)), S, 16.0);
-            Close (Value (CO (1.0, Beta, 180.0, 0.0)), S, 16.0);
-            for Angle of Angles loop
-               Close (Value (CB (1.0, Beta, 0.0, Angle)), S, 8.0);
-               Assert
-                 (Value (CB (1.0, 1.0, 1.0, Angle)) = Zero,
-                  "equal bevel with nonzero length");
-            end loop;
-         end loop;
          for I in Data'Range (1) loop
             Y :=
               Value (BR (Data (I, 1), Data (I, 2), Data (I, 3), Data (I, 4)));
@@ -352,18 +329,22 @@ is
                        Data (I, 4))),
                "rounded bend scale is exact");
          end loop;
-      end Fitting_Limits;
-      procedure Close (A, D : B.Real);
-      procedure Close (A, D : B.Real) is
-      begin
-         Close (A, D, 16.0);
-      end Close;
+      end Fitting_Scale;
       --  Given valid geometries, limits, scaling and monotonicity match Rust.
       procedure Fitting_Properties is
          Angles                         : constant array (1 .. 5) of B.Real :=
            [10.0, 45.0, 90.0, 135.0, 180.0];
-         Betas                          : constant array (1 .. 6) of B.Real :=
-           [0.1, 0.3, 0.5, 0.7, 0.9, 0.99];
+         Betas                          : constant array (1 .. 10) of B.Real :=
+           [0.1,
+            0.2,
+            0.3,
+            0.5,
+            0.7,
+            0.8,
+            0.9,
+            0.99,
+            One - Two**(-20),
+            One - Epsilon];
          Factors                        : constant array (1 .. 4) of B.Real :=
            [0.0, 0.02, 1.0, 100.0];
          Prev_R, Prev_M, Prev_C, Prev_B : B.Real := -One;
@@ -397,6 +378,9 @@ is
             Prev_B := K;
             Close (Value (CR (1.0, Beta, 0.0)), S);
             Close (Value (CO (1.0, Beta, 180.0, 0.0)), S);
+            Assert
+              (Value (CB (1.0, 1.0, 1.0, 10.0)) = Zero,
+               "equal bevel with nonzero length");
             Close (Value (CB (2.0, 2.0 * Beta, 0.1 * Beta, 30.0)), K, 4.0);
             for A of Angles loop
                if A < From_F64 (180.0) then
@@ -444,8 +428,8 @@ is
    procedure Fittings (T : in out Test) is
       pragma Unreferenced (T);
    begin
-      Single.Fitting_Limits;
-      Double.Fitting_Limits;
+      Single.Fitting_Scale;
+      Double.Fitting_Scale;
       Single.Fitting_Errors;
       Double.Fitting_Errors;
       Single.Fitting_Properties;
