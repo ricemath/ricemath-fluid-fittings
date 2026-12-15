@@ -230,6 +230,8 @@ is
            [10.0, 45.0, 90.0, 135.0, 180.0];
          Betas                          : constant array (1 .. 6) of B.Real :=
            [0.1, 0.3, 0.5, 0.7, 0.9, 0.99];
+         Factors                        : constant array (1 .. 4) of B.Real :=
+           [0.0, 0.02, 1.0, 100.0];
          Prev_R, Prev_M, Prev_C, Prev_B : B.Real := -One;
          R, M, S, K                     : B.Real;
       begin
@@ -277,7 +279,7 @@ is
            (CV (C.Contraction_Rounded (2.5, 2.5, 0.0)) = Zero
             and CV (C.Contraction_Rounded (2.5, 2.5, 2.5)) = Zero,
             "equal rounded");
-         for F of Betas loop
+         for F of Factors loop
             Assert
               (CV (C.Contraction_Conical (1.0, 1.0, 30.0, F)) = Zero
                and CV (C.Contraction_Conical (0.4, 0.4, 180.0, F)) = Zero,
@@ -290,10 +292,32 @@ is
          Assert (not Y.Success, "expected error");
          Assert (Display (Y.Fault) = "invalid input " & Text, "error text");
       end Fault;
+      --  Given extreme valid inputs, overflow returns an error value.
+      procedure Check_Boundaries;
+      procedure Check_Boundaries is
+         Angles : constant array (1 .. 3) of B.Real := [10.0, 90.0, 170.0];
+         Y      : constant Result := Bend_Rounded (1.0, 1.5, 90.0, Max);
+         Z      : constant Result := Bend_Rounded (1.0, Max, 180.0, 0.0);
+         Beta   : constant B.Real := One - From_F64 (2.0**(-20));
+      begin
+         Assert
+           (not Y.Success and then Y.Fault.Kind = No_Value, "bend overflow");
+         Assert (Z.Success, "overflowing power still permits finite loss");
+         Close (Z.Value, From_F64 (0.10));
+         for A of Angles loop
+            Close
+              (CV (C.Contraction_Beveled (1.0, Beta, 0.0, A)),
+               CV (C.Contraction_Sudden (1.0, Beta)));
+         end loop;
+         Assert
+           (CV (C.Contraction_Beveled (1.0, 1.0, 0.0, 30.0)) = Zero,
+            "equal bevel");
+      end Check_Boundaries;
       procedure Check_Errors is
          Positive_Text : constant String :=
            ": must be finite and greater than 0";
       begin
+         Check_Boundaries;
          Fault (Bend_Rounded (0.0, 0.0, 0.0, -1.0), "d" & Positive_Text);
          Fault (Bend_Rounded (1.0, 0.0, 0.0, -1.0), "rc" & Positive_Text);
          Fault
