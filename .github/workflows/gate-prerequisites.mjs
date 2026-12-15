@@ -318,6 +318,7 @@ function setupCommands(source = readFileSync('.github/workflows/gate-setup.sh', 
 }
 
 const providers = {
+  'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu', 'qemu-aarch64': 'qemu-user',
   'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
   mkoctfile: 'octave-dev', octave: 'octave', wine: 'wine',
