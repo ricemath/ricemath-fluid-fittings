@@ -56,11 +56,12 @@ fn pyo3_package_is_outside_the_root_workspace() -> Result<(), String> {
             "exclude = [\"python/pyo3\"]"
         ]
     );
-    // The only change of the root manifest: the last committed version without the entry is
-    // the current one without the entry line (a version bump does not count as a change).
+    // Compare with the historical manifest, except for the workspace entry, the SIMD
+    // feature, the repository URL and the version.
     let blank_version = |text: &str| -> String {
         text.lines()
             .filter(|l| !l.starts_with("repository = "))
+            .filter(|l| *l != "simd = []")
             .map(|l| {
                 if l.starts_with("version = ") {
                     "version = _"

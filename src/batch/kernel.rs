@@ -1,12 +1,9 @@
-//! The scalar lane kernels of the batch functions: each lane calls the scalar function.
+//! Batch dispatch and scalar tails. Scalar functions define each lane.
 
 use crate::error::Error;
 use crate::float::Float;
 
-/// The widest chunk of lanes that a kernel handles in one step.
-pub(super) const CHUNK: usize = 64;
-
-/// The name of the kernel in use. This build has the scalar kernel only.
+/// The name of the kernel in use. AVX2 needs the `simd` and `std` features and an AVX2 processor.
 ///
 /// # Usage
 ///
@@ -15,50 +12,64 @@ pub(super) const CHUNK: usize = 64;
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_fluid_fittings::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_fluid_fittings::batch_kernel()));
 /// ```
 ///
 /// # See also
 ///
 /// - [`expansion_sudden_batch`](crate::expansion_sudden_batch): a batch function.
 #[must_use]
-pub const fn batch_kernel() -> &'static str {
+pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    if crate::simd::available() {
+        return "avx2";
+    }
     "scalar"
 }
 
-/// Runs a function of two arguments over the lanes, `CHUNK` lanes at a time.
+/// Runs a function of two arguments over the lanes, with scalar tails.
 pub(super) fn run2<T: Float>(
     a: &[T],
     b: &[T],
     out: &mut [Result<T, Error>],
     f: fn(T, T) -> Result<T, Error>,
 ) {
+    #[cfg(feature = "simd")]
+    let done = crate::simd::run(a, b, b, out, super::Op::Expansion);
+    #[cfg(not(feature = "simd"))]
+    let done = 0;
     let chunks = out
-        .chunks_mut(CHUNK)
-        .zip(a.chunks(CHUNK))
-        .zip(b.chunks(CHUNK));
-    for ((o, x), y) in chunks {
-        for ((slot, &p), &q) in o.iter_mut().zip(x).zip(y) {
-            *slot = f(p, q);
-        }
+        .iter_mut()
+        .skip(done)
+        .zip(a.iter().skip(done))
+        .zip(b.iter().skip(done));
+    for ((slot, &p), &q) in chunks {
+        *slot = f(p, q);
     }
 }
 
-/// Runs a function of three arguments over the lanes, `CHUNK` lanes at a time.
+/// Runs a function of three arguments over the lanes, with scalar tails.
 pub(super) fn run3<T: Float>(
     a: &[T],
     b: &[T],
     c: &[T],
     out: &mut [Result<T, Error>],
     f: fn(T, T, T) -> Result<T, Error>,
+    operation: super::Op,
 ) {
+    #[cfg(feature = "simd")]
+    let done = crate::simd::run(a, b, c, out, operation);
+    #[cfg(not(feature = "simd"))]
+    let done = {
+        let _ = operation;
+        0
+    };
     let chunks = out
-        .chunks_mut(CHUNK)
-        .zip(a.chunks(CHUNK))
-        .zip(b.chunks(CHUNK));
-    for (((o, x), y), z) in chunks.zip(c.chunks(CHUNK)) {
-        for (((slot, &p), &q), &r) in o.iter_mut().zip(x).zip(y).zip(z) {
-            *slot = f(p, q, r);
-        }
+        .iter_mut()
+        .skip(done)
+        .zip(a.iter().skip(done))
+        .zip(b.iter().skip(done));
+    for (((slot, &p), &q), &r) in chunks.zip(c.iter().skip(done)) {
+        *slot = f(p, q, r);
     }
 }
