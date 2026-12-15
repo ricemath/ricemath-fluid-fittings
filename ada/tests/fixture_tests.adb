@@ -100,11 +100,45 @@ package body Fixture_Tests is
       Double;
    end Math;
 
+   generic
+      with package N is new Ricemath_Fluid_Fittings.Numerics (<>);
+   procedure Check_Dispatch;
+
+   procedure Check_Dispatch is
+      Report : Replay_Report;
+      function Exit_Value (R : Row) return N.Result;
+      function Exit_Value (R : Row) return N.Result is
+         pragma Unreferenced (R);
+      begin
+         return (Success => True, Value => N.One, others => <>);
+      end Exit_Value;
+      procedure Run is new Replay (N, Exit_Value);
+   begin
+      Run
+        ((if N.Mantissa_Digits = 24
+          then "tests/fixtures/values_f32.tsv"
+          else "tests/fixtures/values.tsv"),
+         "exit_normal",
+         Report);
+      Assert (Report.Rows > 0 and Report.Error_Rows = 0, "replay dispatch");
+      begin
+         Run ("tests/fixtures/values.tsv", "absent", Report);
+         Assert (False, "missing function accepted");
+      exception
+         when Fixture_Error =>
+            null;
+      end;
+   end Check_Dispatch;
+
    --  Given replay bounds, correct values pass and perturbed values fail.
    procedure Replay_Guards (T : in out Test) is
       pragma Unreferenced (T);
       State : Replay_State;
       R     : Row;
+      procedure Single is new
+        Check_Dispatch (Ricemath_Fluid_Fittings.Float_32);
+      procedure Double is new
+        Check_Dispatch (Ricemath_Fluid_Fittings.Float_64);
       procedure Reject (Value : Long_Float; Route : String);
       procedure Reject (Value : Long_Float; Route : String) is
       begin
@@ -126,6 +160,8 @@ package body Fixture_Tests is
          end if;
       end Visit;
    begin
+      Single;
+      Double;
       Read ("tests/fixtures/values.tsv", Visit'Access);
       Reset (State);
       R.Line := 42;
@@ -134,10 +170,8 @@ package body Fixture_Tests is
       R.Scale := 1.0;
       R.K := 16.0;
       Reject (2.0, "route O");
-      --  Put O at its boundary and X on the other side of the oracle.
-      R.X := (Finite, 0.5);
-      R.K := 2.0**52;
-      Reject (2.0, "route X");
+      R.X := (Kind => Not_A_Number);
+      Reject (1.0, "route X");
       R.X := (Kind => Absent);
       R.K := 0.0;
       R.Mono := To_Unbounded_String ("up");

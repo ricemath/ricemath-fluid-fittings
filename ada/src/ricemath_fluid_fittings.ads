@@ -99,7 +99,7 @@ is
       is (declare
             U : constant Real := Exp (Value);
           begin
-            (if U = One
+            (if abs Value <= Epsilon / Two or else U = One
              then Value
              elsif abs Value > Half
              then U - One

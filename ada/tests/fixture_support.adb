@@ -173,6 +173,9 @@ package body Fixture_Support is
       if not (abs (Y - R.Oracle) <= Bound) then
          Fail (R.Line, "route O");
       end if;
+      if R.X.Kind not in Finite | Absent then
+         Fail (R.Line, "route X");
+      end if;
       if R.X.Kind = Finite
         and then not (abs (Y - R.X.Value)
                       <= Bound + abs (R.X.Value - R.Oracle))
