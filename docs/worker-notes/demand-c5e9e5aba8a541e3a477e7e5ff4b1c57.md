@@ -36,3 +36,4 @@ Final environment-corrected gate again passed Go and Ada, including all nine AUn
 Final gate passed Python and wheel validation and reached Perl checks. Waiting for the remaining language checks with the corrected Node path.
 - 2026-12-15T00:25:24Z launcher: no commit for 60 s; 1517 s elapsed. Files changed so far: ada/src/ricemath_fluid_fittings.ads, ada/tests/fixtures.adb, ada/tests/fixtures.ads, ada/tests/replay.adb, ada/tests/replay.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-c5e9e5aba8a541e3a477e7e5ff4b1c57.md.
 Correct Node resolved the Excel environment failure: all 41 Excel tests passed. Gate is running XLL checks. No source changes were needed for the gate environment fixes.
+Full gate passed XLL cross-build and lint but Wine failed to create its server directory under read-only /run/user/1000. Checking whether a private writable runtime directory lets the existing harness run.
