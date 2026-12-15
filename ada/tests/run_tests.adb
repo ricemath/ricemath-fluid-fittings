@@ -23,6 +23,7 @@ procedure Run_Tests is
       procedure Fixture_Tables (T : in out Test);
       procedure Reader_Errors (T : in out Test);
       procedure Replay_Rules (T : in out Test);
+      procedure Replay_Values (T : in out Test);
    end Checks;
 
    package body Checks is
@@ -174,6 +175,38 @@ procedure Run_Tests is
 
       generic
          with package N is new Numerics (<>);
+      procedure Check_Replay (Path : String);
+
+      procedure Check_Replay (Path : String) is
+         package R is new Replay (N);
+         Data  : constant Fixtures.Table := Fixtures.Read (Path);
+         function One (Args : R.Arguments) return N.Result;
+         function One (Args : R.Arguments) return N.Result is
+            pragma Unreferenced (Args);
+         begin
+            return (True, No_Value, 0, 0, N.One);
+         end One;
+         Stats : constant R.Report := R.Run (Data, "exit_normal", One'Access);
+      begin
+         --  Given exact fixture values, when replayed, then O/X/P pass.
+         Assert
+           (Stats.Rows > 0 and Stats.Error_Rows = 0,
+            "successful replay must count rows");
+         Assert (Stats.X_Rows > 0, "route X must run");
+         Assert (Stats.Worst = 0.0, "exact value has no error");
+      end Check_Replay;
+
+      procedure Replay_Values (T : in out Test) is
+         pragma Unreferenced (T);
+         procedure Check_F is new Check_Replay (Float_32);
+         procedure Check_D is new Check_Replay (Float_64);
+      begin
+         Check_F ("tests/fixtures/values_f32.tsv");
+         Check_D ("tests/fixtures/values.tsv");
+      end Replay_Values;
+
+      generic
+         with package N is new Numerics (<>);
       procedure Check_Constants
         (Digits_Count : Positive; Expected_Pi : N.Real);
 
@@ -235,6 +268,8 @@ procedure Run_Tests is
         (Caller.Create ("fixture errors", Checks.Reader_Errors'Access));
       Result.Add_Test
         (Caller.Create ("replay rules", Checks.Replay_Rules'Access));
+      Result.Add_Test
+        (Caller.Create ("replay values", Checks.Replay_Values'Access));
       return Result;
    end Suite;
 
