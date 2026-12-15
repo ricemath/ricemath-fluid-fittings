@@ -1,4 +1,5 @@
 with Ada.Exceptions;
+with Ada.Text_IO;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with AUnit.Assertions;
@@ -160,9 +161,13 @@ package body Fixture_Tests is
          end if;
       end Visit;
    begin
+      Ada.Text_IO.Put_Line ("dispatch single");
       Single;
+      Ada.Text_IO.Put_Line ("dispatch double");
       Double;
+      Ada.Text_IO.Put_Line ("oracle check");
       Read ("tests/fixtures/values.tsv", Visit'Access);
+      Ada.Text_IO.Put_Line ("negative checks");
       Reset (State);
       R.Line := 42;
       R.Mono := To_Unbounded_String ("-");
