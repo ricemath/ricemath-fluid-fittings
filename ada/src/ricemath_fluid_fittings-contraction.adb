@@ -15,13 +15,12 @@ is
    function Om (D1, D2 : Real; Power : Positive) return Real;
    function Om (D1, D2 : Real; Power : Positive) return Real is
       Beta : constant Real := D2 / D1;
-      Gap  : constant Real := (D1 - D2) / D1;
       Sum  : Real := One;
    begin
       for I in 1 .. Power - 1 loop
          Sum := Sum * Beta + One;
       end loop;
-      return Gap * Sum;
+      return ((D1 - D2) / D1) * Sum;
    end Om;
    function M (D1, D2 : Real) return Real
    is (F (0.215) * Om (D1, D2, 2) + F (0.785) * Om (D1, D2, 5));

@@ -8,6 +8,6 @@ is
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 private
    type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
-   procedure Replay_32 (T : in out Test);
+   procedure Replay_Both (T : in out Test);
    procedure Properties (T : in out Test);
 end Basis_Tests;

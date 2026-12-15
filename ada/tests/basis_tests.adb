@@ -364,12 +364,12 @@ is
    end Cases;
    package Single is new Cases (Basis_Float_32);
    package Double is new Cases (Basis_Float_64);
-   procedure Replay_32 (T : in out Test) is
+   procedure Replay_Both (T : in out Test) is
       pragma Unreferenced (T);
    begin
       Single.Replay_All ("tests/fixtures/values_f32.tsv");
       Double.Replay_All ("tests/fixtures/values.tsv");
-   end Replay_32;
+   end Replay_Both;
    procedure Properties (T : in out Test) is
       pragma Unreferenced (T);
    begin
@@ -391,7 +391,7 @@ is
    begin
       S.Add_Test
         (Caller.Create
-           ("basis and fittings replay f32 and f64", Replay_32'Access));
+           ("basis and fittings replay f32 and f64", Replay_Both'Access));
       S.Add_Test
         (Caller.Create ("basis and fittings properties", Properties'Access));
       return S;

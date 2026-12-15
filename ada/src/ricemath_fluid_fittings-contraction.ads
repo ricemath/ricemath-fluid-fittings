@@ -3,7 +3,7 @@ generic
 package Ricemath_Fluid_Fittings.Contraction with SPARK_Mode => Off is
    --  Contraction formulas require IEEE arithmetic and elementary functions.
    package N is new Numerics (Real);
-   --  All K use outlet velocity; lengths share a unit; degrees; Darcy fd.
+   --  K is dimensionless: outlet velocity; common lengths; degrees; Darcy fd.
    --  Invalid_Input: finite positive d2, then d1, then d2 <= d1.
    --  No_Value: nonfinite K. Further checks follow the diameter checks.
    --  b=d2/d1, om(n)=((d1-d2)/d1)*(1+b+...+b^(n-1)),
