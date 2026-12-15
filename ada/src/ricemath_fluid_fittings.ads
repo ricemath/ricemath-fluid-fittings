@@ -67,11 +67,12 @@ is
       Max             : constant Real := Real'Last;
       Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
 
+      --  No defaults: function results must use their actual storage size.
       type Result
-        (Success       : Boolean := True;
-         Fault_Kind    : Error_Kind := No_Value;
-         Name_Length   : Natural := 0;
-         Reason_Length : Natural := 0)
+        (Success       : Boolean;
+         Fault_Kind    : Error_Kind;
+         Name_Length   : Natural;
+         Reason_Length : Natural)
       is record
          case Success is
             when True =>
