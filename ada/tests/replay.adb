@@ -1,5 +1,6 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Strings.Unbounded;
+with Ada.Exceptions;
 
 package body Replay is
    use Ada.Strings.Unbounded;
@@ -140,25 +141,60 @@ package body Replay is
       Stats : Report;
       Last  : History.Vector;
    begin
-      if Natural (Data.Columns.Length) /= 15
-        or else Fixtures.Column (Data, "function") /= 1
-        or else Fixtures.Column (Data, "error") /= 9
-        or else Fixtures.Column (Data, "group") /= 15
-      then
-         raise Replay_Error with "column line";
-      end if;
+      declare
+         Expected : constant Fixtures.Fields.Vector :=
+           Fixtures.Parse
+             ("function"
+              & ASCII.HT
+              & "a1"
+              & ASCII.HT
+              & "a2"
+              & ASCII.HT
+              & "a3"
+              & ASCII.HT
+              & "a4"
+              & ASCII.HT
+              & "a5"
+              & ASCII.HT
+              & "a6"
+              & ASCII.HT
+              & "a7"
+              & ASCII.HT
+              & "error"
+              & ASCII.HT
+              & "o"
+              & ASCII.HT
+              & "scale"
+              & ASCII.HT
+              & "k"
+              & ASCII.HT
+              & "x"
+              & ASCII.HT
+              & "mono"
+              & ASCII.HT
+              & "group")
+             .Columns;
+         use type Fixtures.Fields.Vector;
+      begin
+         if Data.Columns /= Expected then
+            raise Replay_Error with "column line";
+         end if;
+      end;
       for Item of Data.Rows loop
          if Item.Values (1) = Name then
             begin
                Check_Row (Item, Call, Last, Stats);
             exception
-               when Replay_Error | Fixtures.Fixture_Error | Constraint_Error =>
+               when
+                 E : Replay_Error | Fixtures.Fixture_Error | Constraint_Error
+               =>
                   raise Replay_Error
                     with
                       Name
                       & ": line"
                       & Positive'Image (Item.Line)
-                      & ": failed row";
+                      & ": "
+                      & Ada.Exceptions.Exception_Message (E);
             end;
          end if;
       end loop;
