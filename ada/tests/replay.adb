@@ -1,16 +1,20 @@
-with Ada.Containers.Indefinite_Vectors;
-with Ada.Strings.Unbounded;
+with Ada.Containers.Indefinite_Hashed_Maps;
+with Ada.Strings.Hash;
+with Ada.Strings.Fixed;
+with Ada.Strings.Maps;
 with Ada.Exceptions;
 
 package body Replay is
-   use Ada.Strings.Unbounded;
    use Ricemath_Fluid_Fittings;
    type Previous is record
-      Group        : Unbounded_String;
       Value, Bound : Long_Float;
    end record;
    package History is new
-     Ada.Containers.Indefinite_Vectors (Positive, Previous);
+     Ada.Containers.Indefinite_Hashed_Maps
+       (String,
+        Previous,
+        Ada.Strings.Hash,
+        "=");
 
    function Within (Got, Expected, Bound : Long_Float) return Boolean
    is (Fixtures.Is_Finite (Got)
@@ -52,25 +56,20 @@ package body Replay is
          end if;
       end if;
       if Fields (14) /= "-" then
-         for Prior of Last loop
-            if To_String (Prior.Group) = Fields (15) then
-               declare
-                  Step : constant Long_Float :=
-                    (if Fields (14) = "up"
-                     then Y - Prior.Value
-                     else Prior.Value - Y);
-               begin
-                  if not (-Step <= 2.0 * Long_Float'Max (Bound, Prior.Bound))
-                  then
-                     raise Replay_Error with "route P";
-                  end if;
-                  Prior.Value := Y;
-                  Prior.Bound := Bound;
-                  return;
-               end;
-            end if;
-         end loop;
-         Last.Append (Previous'(To_Unbounded_String (Fields (15)), Y, Bound));
+         if Last.Contains (Fields (15)) then
+            declare
+               Prior : constant Previous := Last.Element (Fields (15));
+               Step  : constant Long_Float :=
+                 (if Fields (14) = "up"
+                  then Y - Prior.Value
+                  else Prior.Value - Y);
+            begin
+               if not (-Step <= 2.0 * Long_Float'Max (Bound, Prior.Bound)) then
+                  raise Replay_Error with "route P";
+               end if;
+            end;
+         end if;
+         Last.Include (Fields (15), (Y, Bound));
       end if;
    end Check_Routes;
 
@@ -99,13 +98,13 @@ package body Replay is
          Want : constant String := Item.Values (9);
       begin
          Stats.Rows := Stats.Rows + 1;
-         if Want /= "-" then
+         if not Got.Success then
             Stats.Error_Rows := Stats.Error_Rows + 1;
             if not Error_Matches (Want, Got) then
                raise Replay_Error with "error mismatch";
             end if;
-         elsif not Got.Success then
-            raise Replay_Error with "unexpected error";
+         elsif Want /= "-" then
+            raise Replay_Error with "unexpected value";
          else
             Check_Routes (Item.Values, Long_Float (Got.Value), Last, Stats);
          end if;
@@ -122,37 +121,10 @@ package body Replay is
       Last  : History.Vector;
    begin
       declare
-         Tab    : constant Character := ASCII.HT;
          Header : constant String :=
-           "function"
-           & Tab
-           & "a1"
-           & Tab
-           & "a2"
-           & Tab
-           & "a3"
-           & Tab
-           & "a4"
-           & Tab
-           & "a5"
-           & Tab
-           & "a6"
-           & Tab
-           & "a7"
-           & Tab
-           & "error"
-           & Tab
-           & "o"
-           & Tab
-           & "scale"
-           & Tab
-           & "k"
-           & Tab
-           & "x"
-           & Tab
-           & "mono"
-           & Tab
-           & "group";
+           Ada.Strings.Fixed.Translate
+             ("function a1 a2 a3 a4 a5 a6 a7 error o scale k x mono group",
+              Ada.Strings.Maps.To_Mapping (" ", (1 => ASCII.HT)));
          use type Fixtures.Fields.Vector;
       begin
          if Data.Columns /= Fixtures.Parse (Header).Columns then

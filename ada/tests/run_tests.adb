@@ -105,7 +105,7 @@ procedure Run_Tests is
 
       procedure Check_Replay (Path : String; Expected : Natural) is
          package R is new Replay (N);
-         Data  : Fixtures.Table := Fixtures.Read (Path);
+         Data  : constant Fixtures.Table := Fixtures.Read (Path);
          Wrong : Boolean := False;
          function One (Args : R.Arguments) return N.Result;
          function One (Args : R.Arguments) return N.Result is

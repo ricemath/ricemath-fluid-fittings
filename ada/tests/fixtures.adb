@@ -35,13 +35,13 @@ package body Fixtures is
          raise Fixture_Error with "bad number: " & Text;
    end Number;
 
-   function Split (Line : String) return Fields.Vector;
-   function Split (Line : String) return Fields.Vector is
+   function Split (Line : String; Separator : Character) return Fields.Vector
+   is
       Result : Fields.Vector;
       First  : Positive := Line'First;
    begin
       for I in Line'Range loop
-         if Line (I) = ASCII.HT then
+         if Line (I) = Separator then
             Result.Append (Line (First .. I - 1));
             First := I + 1;
          end if;
@@ -50,7 +50,6 @@ package body Fixtures is
       return Result;
    end Split;
 
-   procedure Add_Line (Data : in out Table; Text : String; Line : Positive);
    procedure Add_Line (Data : in out Table; Text : String; Line : Positive) is
       Last : Natural := Text'Last;
    begin
@@ -61,7 +60,8 @@ package body Fixtures is
          return;
       end if;
       declare
-         Values : constant Fields.Vector := Split (Text (Text'First .. Last));
+         Values : constant Fields.Vector :=
+           Split (Text (Text'First .. Last), ASCII.HT);
       begin
          if Data.Columns.Is_Empty then
             Data.Columns := Values;
@@ -76,22 +76,19 @@ package body Fixtures is
 
    function Parse (Text : String) return Table is
       Data  : Table;
-      First : Positive := Text'First;
-      Line  : Positive := 1;
+      Lines : constant Fields.Vector := Split (Text, ASCII.LF);
    begin
-      for I in Text'Range loop
-         if Text (I) = ASCII.LF then
-            Add_Line (Data, Text (First .. I - 1), Line);
-            First := I + 1;
-            Line := Line + 1;
+      for I in Lines.First_Index .. Lines.Last_Index loop
+         if I /= Lines.Last_Index or else Lines (I) /= "" then
+            Add_Line (Data, Lines (I), I);
          end if;
       end loop;
-      if First <= Text'Last then
-         Add_Line (Data, Text (First .. Text'Last), Line);
-      end if;
       if Data.Columns.Is_Empty then
          raise Fixture_Error
-           with "line" & Positive'Image (Line) & ": missing column header";
+           with
+             "line"
+             & Positive'Image (Lines.Last_Index)
+             & ": missing column header";
       end if;
       return Data;
    end Parse;
