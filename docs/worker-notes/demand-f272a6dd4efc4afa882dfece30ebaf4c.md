@@ -26,3 +26,5 @@ SIMD gate matrix, documentation, microcontroller builds, and C smoke tests pass.
 Gate stopped at Go staticcheck because its default cache is outside writable roots. Rerun the unchanged gate with XDG_CACHE_HOME under /tmp to make the tool cache writable.
 
 Gate rerun uses a writable tool cache; implementation is unchanged. Waiting for the complete multilingual gate result.
+
+Gate verification continues with the writable cache; no source changes.
