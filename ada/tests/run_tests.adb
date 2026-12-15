@@ -292,8 +292,7 @@ procedure Run_Tests is
          --  Given an error row, when replayed, then its kind and name match.
          Data.Columns := Source.Columns;
          for Item of Source.Rows loop
-            if Ada.Strings.Fixed.Index (Item.Values (9), "InvalidInput:")
-              = Item.Values (9)'First
+            if Ada.Strings.Fixed.Index (Item.Values (9), "InvalidInput:") > 0
             then
                Data.Rows.Append (Item);
                exit;
