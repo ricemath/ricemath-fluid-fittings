@@ -33,3 +33,4 @@ The repaired archive path passed the standalone Go checks. The gate progressed t
 The gate passed Ada and continued to the Python extension build and checks. The task-specific files remain unchanged after focused validation.
 The gate reached Perl validation after Python passed. Perl syntax checks, including the new test, are green; perlcritic and distribution checks are running.
 The full gate passed Perl lint, replay and standalone tarball tests, then stopped at Wine because /run/user/1000 is read-only. Retrying with XDG_RUNTIME_DIR in /tmp, plus the prior cache/archive repairs; system find also preserves the gate NUL-delimited file stream.
+The final-environment retry is running with writable cache/runtime folders. All task-specific checks passed in the prior full run before its Wine environment failure.
