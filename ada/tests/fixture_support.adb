@@ -76,7 +76,8 @@ is
                To_Unbounded_String ("-")];
             if Fields (9) /= "-"
               and then Ada.Strings.Fixed.Index
-                (To_String (Fields (9)), "InvalidInput:") /= 1
+                         (To_String (Fields (9)), "InvalidInput:")
+                       /= 1
             then
                Fields (9) :=
                  To_Unbounded_String ("InvalidInput:") & Fields (9);
