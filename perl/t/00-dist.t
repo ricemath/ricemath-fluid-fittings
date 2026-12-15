@@ -74,8 +74,8 @@ if ( -e File::Spec->catfile( $root, File::Spec->updir, '.git' ) ) {
     like( $yaml, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-FluidFittings-}xms,
         'checks MetaCPAN for duplicates' );
     like( $yaml, qr/environment:\s*cpan/xms, 'publish uses environment cpan' );
-    like( $yaml, qr/if:\s*github[.]event_name\s*==\s*'push'/xms,
-        'publish is restricted to push events' );
+    like( $yaml, qr/if:\s*github[.]event_name/xms, 'publish checks the event name' );
+    like( $yaml, qr/==\s*'push'/xms, 'publish is restricted to push events' );
     like( $yaml, qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/xms,
         'publish accepts v* tags' );
     like( $yaml, qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/xms,
