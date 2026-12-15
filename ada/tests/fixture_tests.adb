@@ -106,11 +106,15 @@ package body Fixture_Tests is
 
    procedure Check_Dispatch is
       Report : Replay_Report;
-      function Exit_Value (R : Row) return N.Result;
-      function Exit_Value (R : Row) return N.Result is
+      procedure Exit_Value
+        (R : Row; Value : out N.Real; Error_Text : out Unbounded_String);
+      procedure Exit_Value
+        (R : Row; Value : out N.Real; Error_Text : out Unbounded_String)
+      is
          pragma Unreferenced (R);
       begin
-         return (Success => True, Value => N.One, others => <>);
+         Value := N.One;
+         Error_Text := To_Unbounded_String ("-");
       end Exit_Value;
       procedure Run is new Replay (N, Exit_Value);
    begin

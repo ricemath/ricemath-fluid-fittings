@@ -41,7 +41,11 @@ package Fixture_Support is
    end record;
    generic
       with package N is new Ricemath_Fluid_Fittings.Numerics (<>);
-      with function Evaluate (R : Row) return N.Result;
+      with
+        procedure Evaluate
+          (R          : Row;
+           Value      : out N.Real;
+           Error_Text : out Ada.Strings.Unbounded.Unbounded_String);
    procedure Replay (Path, Function_Name : String; Report : out Replay_Report);
 private
    type Sample is record
