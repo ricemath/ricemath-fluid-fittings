@@ -80,6 +80,7 @@ is
       package E is new Entrance (Num);
       package X is new Expansion (Num);
       package Z is new Nozzle (Num);
+      package O is new Orifice (Num);
       generic
          with package Source is new Numerics (Num);
       function Convert (Y : Source.Result) return Result;
