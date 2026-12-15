@@ -9,7 +9,7 @@ import (
 
 var licenceFiles = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 
-// TestLicenceFilesPresent checks that each licence file is in the module
+// TestLicenceFilesPresent checks that each license file is in the module
 // folder and is not empty.
 func TestLicenceFilesPresent(t *testing.T) {
 	for _, name := range licenceFiles {

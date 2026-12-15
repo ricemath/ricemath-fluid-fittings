@@ -14,15 +14,16 @@ const WASM =
   process.env.RICEMATH_FLUID_FITTINGS_WASM ?? join(ROOT, 'target', 'wasm', 'ricemath_fluid_fittings_wasm.wasm');
 const OLD_NAME = 'ricemath-fluid-fittings' + '-rust';
 const SECTIONS = [
-  '# @ricemath/fluid-fittings',
+  '# @ricemath/fluid-fittings, for JavaScript and TypeScript',
   '## Install',
-  '## Example (Node)',
-  '## Example (browser)',
+  '## Quick start',
   '## Functions',
   '## Errors',
-  '## Numbers and accuracy',
-  '## Documentation',
-  '## Licence',
+  '## Number types',
+  '## Accuracy',
+  '## Release notes',
+  '## Help',
+  '## Technical notes',
 ];
 
 /** @param {string} text @returns {string[]} */
@@ -46,7 +47,7 @@ const problems = (text) => {
   const bad = [];
   text.split('\n').forEach((line, i) => {
     if (line.includes(OLD_NAME)) bad.push(`line ${i + 1} names the old repository: ${line}`);
-    for (const l of linksOf(line)) if (!l.startsWith('https://')) bad.push(`line ${i + 1} link is not https: ${l}`);
+    for (const l of linksOf(line)) if (!l.startsWith('https://') && !l.startsWith('#')) bad.push(`line ${i + 1} link is not https: ${l}`);
   });
   const heads = headingsOf(text);
   if (JSON.stringify(heads) !== JSON.stringify(SECTIONS)) bad.push(`sections are ${JSON.stringify(heads)}`);
@@ -55,13 +56,34 @@ const problems = (text) => {
 
 const readme = readFileSync(join(JS, 'README.md'), 'utf8');
 
-test('first Node example runs on the built package and prints the commented output', () => {
-  const start = readme.indexOf('## Example (Node)');
-  const m = /```js\n([\s\S]*?)```/.exec(readme.slice(start));
-  assert.ok(m, 'no js block in the Node example');
-  const code = m[1];
-  const expected = [...code.matchAll(/\/\/ prints: (.*)$/gm)].map((x) => x[1]);
-  assert.ok(expected.length >= 2, 'the example needs expected output in comments');
+/** Pairs each js block with the text block that follows it directly.
+ * @param {string} text @returns {{ section: string, code: string, expected: string[] }[]} */
+const pairsOf = (text) => {
+  const lines = text.split('\n');
+  /** @type {{ lang: string, body: string, section: string }[]} */
+  const blocks = [];
+  let section = '';
+  for (let i = 0; i < lines.length; i++) {
+    if (/^## /.test(lines[i])) section = lines[i];
+    const open = /^```(\w*)$/.exec(lines[i]);
+    if (!open) continue;
+    const start = i + 1;
+    while (lines[i + 1] !== '```') i++;
+    i++;
+    blocks.push({ lang: open[1], body: lines.slice(start, i + 1).join('\n').replace(/\n?```$/, ''), section });
+  }
+  /** @type {{ section: string, code: string, expected: string[] }[]} */
+  const out = [];
+  blocks.forEach((b, i) => {
+    const next = blocks[i + 1];
+    if (b.lang === 'js' && next && next.lang === 'text') out.push({ section: b.section, code: b.body, expected: next.body.split('\n') });
+  });
+  return out;
+};
+
+/** Runs a program in a folder that holds the package, like node_modules after npm install.
+ * @param {string} code @returns {string[]} */
+const runInPackage = (code) => {
   const dir = mkdtempSync(join(tmpdir(), 'fluid-fittings-readme-'));
   try {
     const pkg = join(dir, 'node_modules', '@ricemath', 'fluid-fittings');
@@ -69,10 +91,33 @@ test('first Node example runs on the built package and prints the commented outp
     for (const f of ['package.json', 'fluid-fittings.js', 'fluid-fittings.d.ts']) copyFileSync(join(JS, f), join(pkg, f));
     copyFileSync(WASM, join(pkg, 'fluid-fittings.wasm'));
     writeFileSync(join(dir, 'example.mjs'), code);
-    const out = execFileSync('node', ['example.mjs'], { cwd: dir, encoding: 'utf8' });
-    assert.deepEqual(out.trim().split('\n'), expected);
+    return execFileSync('node', ['example.mjs'], { cwd: dir, encoding: 'utf8' }).trimEnd().split('\n');
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+test('each Quick start program runs on the built package and prints the block after it', () => {
+  const quick = pairsOf(readme).filter((p) => p.section === '## Quick start');
+  assert.equal(quick.length, 2, 'one program with a result and one with an error');
+  for (const p of quick) assert.deepEqual(runInPackage(p.code), p.expected);
+});
+
+test('each function example runs and prints the block after it', () => {
+  const pairs = pairsOf(readme).filter((p) => p.section === '## Functions');
+  const names = [...readme.matchAll(/^### `(\w+)`$/gm)].map((x) => x[1]);
+  assert.ok(names.length >= 38, `only ${names.length} function sections`);
+  assert.equal(pairs.length, names.length, 'one example for each function section');
+  const body = pairs.map((p) => `{\n${p.code}\n}`).join('\n');
+  const program = `import { load } from '@ricemath/fluid-fittings';\nconst m = await load();\n${body}\n`;
+  assert.deepEqual(runInPackage(program), pairs.flatMap((p) => p.expected));
+});
+
+test('each function section has all its parts', () => {
+  const parts = ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method'];
+  for (const sec of readme.split(/^### /m).slice(1)) {
+    const body = sec.split(/^## /m)[0];
+    for (const p of parts) assert.ok(body.includes(`- **${p}:**`), `${sec.split('\n')[0]} has no ${p}`);
   }
 });
 

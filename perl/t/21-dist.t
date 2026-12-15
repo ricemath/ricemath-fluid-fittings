@@ -3,14 +3,19 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use Cwd        qw(getcwd);
-use File::Copy qw(copy);
-use File::Find ();
-use File::Path qw(make_path);
-use File::Spec ();
-use File::Temp qw(tempdir);
-use FindBin    ();
+use Cwd                   qw(getcwd);
+use File::Copy            qw(copy);
+use File::Find            ();
+use File::Path            qw(make_path);
+use File::Spec            ();
+use File::Temp            qw(tempdir);
+use FindBin               ();
+use CPAN::Meta::Validator ();
+use Archive::Tar          ();
+use JSON::PP              qw(decode_json);
 
+plan skip_all => 'repository checkout required'
+    if !-e "$FindBin::Bin/../../.git";
 my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path;
 plan skip_all => 'make is not installed; distribution checks need make' if !$make;
@@ -47,9 +52,29 @@ chdir $temp or croak "chdir temporary dist: $!";
     }
     alarm 0;
 }
-my @archives = glob 'Math-RiceMath-FluidFittings-*.tar.gz';
+
+# Given a built distribution, when metadata is validated, then CPAN v2 fields are complete.
+my @archives = glob 'Math-RiceMath-FluidFittings-v0.1.2.tar.gz';
 is( scalar @archives, 1, 'make dist creates one tarball' );
 ok( @archives && -s $archives[0], 'distribution tarball is nonempty' );
+my $archive  = Archive::Tar->new( $archives[0], 1 );
+my $metadata = decode_json( $archive->get_content('Math-RiceMath-FluidFittings-v0.1.2/META.json') );
+my $validator = CPAN::Meta::Validator->new($metadata);
+ok( $validator->is_valid, 'META.json validates against the CPAN metadata specification' )
+    or diag [ $validator->errors ];
+is( $metadata->{'meta-spec'}{version}, 2, 'metadata uses specification version 2' );
+is( $metadata->{author}, ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author' );
+my %licenses = map { $_ => 1 } @{ $metadata->{license} };
+is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'metadata includes both licenses' );
+my $project = 'https://github.com/ricemath/ricemath-fluid-fittings';
+is( $metadata->{resources},
+    {   homepage   => "$project/blob/HEAD/docs/perl.md",
+        repository => { type => 'git', url => "$project.git", web => $project },
+        bugtracker => { web  => "$project/issues" },
+    },
+    'metadata provides homepage, repository and issue tracker'
+);
+
 for my $path ( 'examples/example.pl', 't/20-docs.t', 't/21-dist.t' ) {
     open my $fh, '<', 'MANIFEST' or croak "MANIFEST: $!";
     my $manifest = do { local $/ = undef; <$fh> };

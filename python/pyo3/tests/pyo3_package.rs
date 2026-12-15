@@ -60,7 +60,12 @@ fn pyo3_package_is_outside_the_root_workspace() -> Result<(), String> {
     // the current one without the entry line (a version bump does not count as a change).
     let blank_version = |text: &str| -> String {
         text.lines()
-            .filter(|l| !l.starts_with("repository = "))
+            // The release removes the publish guard (owner order 2026-12-14), so it does not count either.
+            .filter(|l| {
+                !l.starts_with("repository = ")
+                    && !l.starts_with("publish = ")
+                    && !l.starts_with("# Guard: refuses `cargo publish`.")
+            })
             .map(|l| {
                 if l.starts_with("version = ") {
                     "version = _"

@@ -221,6 +221,102 @@ PYPACKAGE
 }
 if [ "${1:-}" = "--check-crate-package" ]; then check_crate_package "${2:?directory}"; exit; fi
 
+# Ada tools are optional. All compiler and proof output stays outside ada/.
+ada_tool() { command -v "$1" >/dev/null 2>&1; }
+ada_run() {
+  local tool=$1; shift
+  if ! ada_tool gprbuild; then echo "SKIPPED: gprbuild"
+  elif ! ada_tool "$tool"; then echo "SKIPPED: $tool"
+  else nice -n 10 "$tool" "$@"
+  fi
+}
+check_ada() {
+  local build_dir="$PWD/target/ada" before after
+  before=$(find ada -type f -exec cksum {} + | sort)
+  step "Ada: build with warnings as errors"
+  ada_run gprbuild -p -j2 -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir"
+  step "Ada: gnatformat --check"
+  ada_run gnatformat --check -w 79 --no-project ada/src/*.ad? ada/tests/*.ad?
+  step "Ada: gnatcheck"
+  ada_run gnatcheck -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir" -U -rules -from=ada/gnatcheck.rules
+  step "Ada: SPARK silver, level 2"
+  ada_run gnatprove -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir" -U --level=2 --mode=silver -j2 --checks-as-errors=on
+  step "Ada: AUnit tests (Float and Long_Float)"
+  ada_run gprbuild -p -j2 -P ada/tests/tests.gpr -XADA_BUILD_DIR="$build_dir"
+  if ada_tool gprbuild; then "$build_dir/bin/run_tests"; fi
+  after=$(find ada -type f -exec cksum {} + | sort)
+  [ "$before" = "$after" ] || fail "Ada build changed files under ada/"
+}
+
+check_ada_gate() {
+  node --input-type=module <<'ADAGATE'
+import assert from 'node:assert/strict';
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import test from 'node:test';
+// Given optional Ada tools, run only the real gate's Ada section with tool stubs.
+function runGate(missing = '', failBuild = false, dirtyBuild = false) {
+  const root = mkdtempSync(join(tmpdir(), 'ada-gate-'));
+  function stub(name, body) {
+    const path = join(root, 'bin', name);
+    writeFileSync(path, `#!/bin/sh\n${body}\n`);
+    chmodSync(path, 0o755);
+  }
+  try {
+    for (const dir of ['bin', 'tools', 'ada', 'target/ada/bin'])
+      mkdirSync(join(root, dir), { recursive: true });
+    copyFileSync(resolve('tools/gate.sh'), join(root, 'tools/gate.sh'));
+    stub('find', 'if [ -f ada/generated ]; then echo changed; else echo unchanged; fi');
+    stub('sort', 'while IFS= read -r line; do printf \"%s\\n\" \"$line\"; done');
+    stub('nice', 'shift 2\nexec "$@"');
+    for (const tool of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove'].filter(t => t !== missing))
+      stub(tool, failBuild && tool === 'gprbuild' ? 'exit 77' :
+        `${dirtyBuild && tool === 'gprbuild' ? ': > ada/generated\n' : ''}echo '${tool}' "$@"`);
+    stub('../target/ada/bin/run_tests', 'echo "AUnit stub"');
+    return spawnSync('/bin/bash', [join(root, 'tools/gate.sh'), '--check-ada'], {
+      encoding: 'utf8',
+      env: { HOME: root, PATH: join(root, 'bin'), RICEMATH_JS_TOOLS: root },
+      timeout: 5000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+for (const missing of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', '']) {
+  test(`Given missing tool '${missing}', available Ada steps run and the gate ends green`, () => {
+    const result = runGate(missing);
+    assert.equal(result.status, 0, result.stderr);
+    const skipped = result.stdout.match(/^SKIPPED: .*$/gm) ?? [];
+    const expected = missing === 'gprbuild' ? Array(5).fill('SKIPPED: gprbuild') :
+      missing ? [`SKIPPED: ${missing}`] : [];
+    assert.deepEqual(skipped, expected);
+    assert.match(result.stdout, /GATE GREEN\n$/);
+    if (missing !== 'gprbuild') assert.match(result.stdout, /AUnit stub/);
+    if (!missing) {
+      assert.match(result.stdout, /gnatformat --check/);
+      assert.match(result.stdout, /gnatcheck .*gnatcheck.rules/);
+      assert.match(result.stdout, /gnatprove .*--level=2 --mode=silver/);
+    }
+  });
+}
+for (const [cause, failBuild, dirtyBuild, status] of [
+  ['compiler failure', true, false, 77],
+  ['build output under ada', false, true, 1],
+]) {
+  test(`Given ${cause}, the gate fails`, () => {
+    const result = runGate('', failBuild, dirtyBuild);
+    assert.equal(result.status, status, result.stderr);
+    if (dirtyBuild) assert.match(result.stderr, /Ada build changed files under ada/);
+    assert.doesNotMatch(result.stdout, /GATE GREEN/);
+  });
+}
+ADAGATE
+}
+if [ "${1:-}" = "--check-ada-gate" ]; then check_ada_gate; exit; fi
+if [ "${1:-}" = "--check-ada" ]; then check_ada; printf '\nGATE GREEN\n'; exit; fi
+
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -260,6 +356,10 @@ python3 -I tools/check_versions.py --self-test
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
+
+step "user pages: plain words, footer and banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
@@ -386,6 +486,10 @@ git archive --format=tar HEAD go | tar -xf - -C "$go_alone"
 )
 rm -rf "$go_alone"
 
+step "Ada: gate regression tests"
+check_ada_gate
+check_ada
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-fluid-fittings-wasm --target wasm32-unknown-unknown
 mkdir -p target/wasm
@@ -421,8 +525,8 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 mkdir -p target/wheels
 find target/wheels -maxdepth 1 -name 'pyrmathfluidfittings-*.whl' -delete
 (cd python && maturin build --release --locked --offline --compatibility linux --out ../target/wheels)
-wheels=(target/wheels/pyrmathfluidfittings-0.1.1-cp311-abi3-*.whl)
-[ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathfluidfittings-0.1.1-cp311-abi3-*.whl"
+wheels=(target/wheels/pyrmathfluidfittings-0.1.2-cp311-abi3-*.whl)
+[ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathfluidfittings-0.1.2-cp311-abi3-*.whl"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${wheels[0]}"
 PYRMATH_WHEEL="$PWD/${wheels[0]}" PYRMATH_WHEEL_PYTHON="$PWD/target/wheel-venv/bin/python" cargo test --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --test pyo3_wheel -- --ignored
@@ -460,6 +564,15 @@ cargo build --offline --locked $J --release -p ricemath-fluid-fittings-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-fluid-fittings-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_FLUID_FITTINGS_LIB="$PWD/target/release/libricemath_fluid_fittings_capi.so" RICEMATH_FLUID_FITTINGS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball smoke test outside the repository"
+repo_root=$PWD
+perl_build=$(mktemp -d)
+perl_unpack=$(mktemp -d)
+cp -R perl/. "$perl_build/"
+(cd "$perl_build" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$perl_build/Math-RiceMath-FluidFittings-v0.1.2.tar.gz" -C "$perl_unpack"
+(cd "$perl_unpack/Math-RiceMath-FluidFittings-v0.1.2" && perl Makefile.PL && RICEMATH_FLUIDFITTINGS_LIB="$repo_root/target/release/libricemath_fluid_fittings_capi.so" make test)
 
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS
