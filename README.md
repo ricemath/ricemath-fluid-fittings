@@ -48,7 +48,7 @@ Import the functions that you need:
 use ricemath_fluid_fittings::{Error, expansion_sudden, pressure_drop};
 ```
 
-The other languages are in the Languages line above. Python (`pip install pyrmathfluidfittings`) and JavaScript (`npm install @ricemath/fluid-fittings`) have packages. Perl is on CPAN: run `cpanm Math::RiceMath::FluidFittings`. See [docs/perl.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/perl.md) for the C library that it needs. Go, C, MATLAB and Octave, and Excel are in the repository only: build them from a checkout. `go get` does not work yet.
+The other languages are in the Languages line above. Python (`pip install pyrmathfluidfittings`) and JavaScript (`npm install @ricemath/fluid-fittings`) have packages. Perl is on CPAN: run `cpanm Math::RiceMath::FluidFittings`. See [docs/perl.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/perl.md) for the C library that it needs. Go, C, MATLAB and Octave, and Excel are in the repository only: build them from a checkout. `go get` does not work yet. The Ada library has its own page: [docs/ada.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/ada.md).
 
 ## Quick start
 

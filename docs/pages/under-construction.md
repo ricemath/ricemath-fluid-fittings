@@ -14,9 +14,6 @@ Under construction. R users can call the library from R code. The package will g
 
 Under construction. Java users will call the library from Java code. The package will give the same functions as the Rust crate. Until it is ready, use the [C page](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/c-api.md).
 
-@@ADA@@
-Under construction. Ada users will call the library from Ada code. The package will give the same functions as the Rust crate. Until it is ready, use the [C page](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/c-api.md).
-
 <a id="kotlin"></a>
 
 ## Kotlin
