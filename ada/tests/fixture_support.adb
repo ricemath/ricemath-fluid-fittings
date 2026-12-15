@@ -193,7 +193,8 @@ is
       begin
          --  Rust's equal-diameter bevel rule supersedes the old error row.
          if R.Function_Name = "contraction_beveled"
-           and then R.Args (1) = R.Args (2)
+           and then R.Args (1) = (Finite, 1.0)
+           and then R.Args (2) = (Finite, 1.0)
            and then R.Args (3) = (Finite, 0.0)
            and then R.Args (4) = (Finite, 30.0)
          then
