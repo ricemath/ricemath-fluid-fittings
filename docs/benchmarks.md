@@ -37,8 +37,10 @@ The SIMD column comes from a separate run with the same inputs.
 | `k_from_pressure_drop_batch` | f64 | 1000 | 15495.38 | 16849.18 | 17638.05 |
 | `k_from_pressure_drop_batch` | f64 | 100000 | 1794926.50 | 1784612.00 | 1386095.60 |
 
-AVX2 was slower than the scalar batch in every case in this run.
-Several f32 cases took about twice as long. There was no speed gain.
+AVX2 was slower than the scalar batch in 23 of the 24 cases in this run.
+For `k_from_pressure_drop_batch` with f64 and 100000 elements, it was about
+1.29 times as fast. Several f32 cases took about twice as long.
+The gain was limited to one case.
 The kernels still check each lane and store a `Result` for each element.
 SIMD arithmetic alone does not ensure a faster batch call.
 CPU load and clock changes can affect these short measurements.
