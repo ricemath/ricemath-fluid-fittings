@@ -9,7 +9,6 @@ mod aarch64;
 use crate::batch::Op;
 #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 use crate::error::{check_finite, check_non_negative, check_positive, ratio, value};
-#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 use crate::{Error, Float};
 
 pub(crate) fn available() -> bool {
@@ -28,11 +27,11 @@ pub(crate) fn available() -> bool {
     }
 }
 
-pub(crate) fn run<T: crate::Float>(
+pub(crate) fn run<T: Float>(
     a: &[T],
     b: &[T],
     c: &[T],
-    out: &mut [Result<T, crate::Error>],
+    out: &mut [Result<T, Error>],
     op: Op,
 ) -> usize {
     #[cfg(target_arch = "x86_64")]
