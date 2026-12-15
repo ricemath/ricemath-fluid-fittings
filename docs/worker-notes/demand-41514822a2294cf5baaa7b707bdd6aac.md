@@ -22,3 +22,4 @@ Go race/cross-build/standalone checks, WebAssembly replay, and 6,265 Python ctyp
 Final rerun Python extension tests passed; wheel-installation checks are running. No new code or fixture changes.
 Final rerun wheel-installation and Perl checks passed. MATLAB checks are running, followed by Excel with the TypeScript-capable Node binary.
 Final rerun MATLAB checks and all 41 Excel tests passed, including native-bit replay. Windows XLL build/tests remain in the gate.
+All gate stages through XLL compilation and lint passed. The final Wine harness failed because /run/user/1000 is read-only. Retrying Wine with a private writable runtime directory under /tmp before the final gate rerun.
