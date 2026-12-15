@@ -37,7 +37,7 @@ is
       if not Is_Finite (X) then
          return No_Result;
       end if;
-      return (Success => True, Value => X, others => <>);
+      return (True, No_Value, 0, 0, X);
    end Checked;
 
    function Change_K_Basis (K1, D1, D2 : Real) return Result is

@@ -100,10 +100,8 @@ procedure Run_Tests is
          package D renames Ricemath_Fluid_Fittings.Float_64;
          procedure Check_F is new Check_Constants (F);
          procedure Check_D is new Check_Constants (D);
-         Single : constant F.Result :=
-           (Success => True, Value => 0.5, others => <>);
-         Double : constant D.Result :=
-           (Success => True, Value => 0.5, others => <>);
+         Single : constant F.Result := (True, No_Value, 0, 0, 0.5);
+         Double : constant D.Result := (True, No_Value, 0, 0, 0.5);
          Failed : constant D.Result :=
            (False, No_Value, 0, 1, (No_Value, 0, 1, "r"));
       begin
