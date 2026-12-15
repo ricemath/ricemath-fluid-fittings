@@ -13,6 +13,7 @@ package body Fixture_Tests is
    procedure Reader (T : in out Test) is
       pragma Unreferenced (T);
       Count : Natural := 0;
+      procedure Visit (R : Row);
       procedure Visit (R : Row) is
       begin
          Count := Count + 1;
@@ -33,6 +34,7 @@ package body Fixture_Tests is
    --  Given a bad row, parsing fails and identifies its physical line.
    procedure Bad_Rows (T : in out Test) is
       pragma Unreferenced (T);
+      procedure Reject (Text : String);
       procedure Reject (Text : String) is
          R : Row;
       begin
@@ -92,6 +94,7 @@ package body Fixture_Tests is
       pragma Unreferenced (T);
       State : Replay_State;
       Count : Natural := 0;
+      procedure Visit (R : Row);
       procedure Visit (R : Row) is
       begin
          if R.Error_Text = "-" then

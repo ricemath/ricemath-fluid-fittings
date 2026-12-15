@@ -62,6 +62,7 @@ package body Fixture_Support is
          Fail (Line, "bad number '" & Field & "'");
    end Number;
 
+   function Required (Field : String; Line : Positive) return Long_Float;
    function Required (Field : String; Line : Positive) return Long_Float is
       N : constant Numeric := Number (Field, Line);
    begin
@@ -116,6 +117,7 @@ package body Fixture_Support is
       File        : Ada.Text_IO.File_Type;
       Line        : Natural := 0;
       Have_Header : Boolean := False;
+      procedure Consume (Text : String);
       procedure Consume (Text : String) is
       begin
          if Text'Length > 0 and then Text (Text'First) = '#' then
