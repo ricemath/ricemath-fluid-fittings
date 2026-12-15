@@ -64,24 +64,26 @@ if ( -e File::Spec->catfile( $root, File::Spec->updir, '.git' ) ) {
         close $wfh or croak "cpan.yml: $!";
         $text;
     };
-    like( $yaml, qr/^\s*tags:/xms, 'has a tag trigger' );
-    like( $yaml, qr/'v\*'/xms, 'triggers on v* tags' );
-    like( $yaml, qr/'perl-v\*'/xms, 'triggers on perl-v* tags' );
-    like( $yaml, qr/^\s*workflow_dispatch:/xms,                    'triggers on workflow_dispatch' );
-    like( $yaml, qr/cargo\s+build/xms, 'builds with cargo in release mode' );
+    like( $yaml, qr/^\s*tags:/xms,                    'has a tag trigger' );
+    like( $yaml, qr/'v\*'/xms,                        'triggers on v* tags' );
+    like( $yaml, qr/'perl-v\*'/xms,                   'triggers on perl-v* tags' );
+    like( $yaml, qr/^\s*workflow_dispatch:/xms,       'triggers on workflow_dispatch' );
+    like( $yaml, qr/cargo\s+build/xms,                'builds with cargo in release mode' );
     like( $yaml, qr/ricemath-fluid-fittings-capi/xms, 'builds the C library package' );
     like( $yaml, qr/Math-RiceMath-FluidFittings-\*[.]tar[.]gz/xms, 'tests the unpacked tarball' );
-    like( $yaml, qr{fastapi[.]metacpan[.]org/v1/release/}xms, 'checks MetaCPAN releases' );
+    like( $yaml, qr{fastapi[.]metacpan[.]org/v1/release/}xms,      'checks MetaCPAN releases' );
     like( $yaml, qr/Math-RiceMath-FluidFittings-/xms, 'checks the distribution on MetaCPAN' );
-    like( $yaml, qr/environment:\s*cpan/xms, 'publish uses environment cpan' );
-    like( $yaml, qr/if:\s*github[.]event_name/xms, 'publish checks the event name' );
-    like( $yaml, qr/==\s*'push'/xms, 'publish is restricted to push events' );
-    like( $yaml, qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/xms,
-        'publish accepts v* tags' );
-    like( $yaml, qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/xms,
-        'publish accepts perl-v* tags' );
-    like( $yaml, qr/cpan-upload/xms, 'uploads with cpan-upload' );
-    like( $yaml, qr/\$PAUSE_USER/xms, 'uses the PAUSE username' );
+    like( $yaml, qr/environment:\s*cpan/xms,          'publish uses environment cpan' );
+    like( $yaml, qr/if:\s*github[.]event_name/xms,    'publish checks the event name' );
+    like( $yaml, qr/==\s*'push'/xms,                  'publish is restricted to push events' );
+    like( $yaml, qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/xms, 'publish accepts v* tags' );
+    like(
+        $yaml,
+        qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/xms,
+        'publish accepts perl-v* tags'
+    );
+    like( $yaml, qr/cpan-upload/xms,      'uploads with cpan-upload' );
+    like( $yaml, qr/\$PAUSE_USER/xms,     'uses the PAUSE username' );
     like( $yaml, qr/\$PAUSE_PASSWORD/xms, 'uses the PAUSE password' );
 }
 
