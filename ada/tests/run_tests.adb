@@ -1,3 +1,4 @@
+with Fitting_Tests;
 with Basis_Tests;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
@@ -220,6 +221,7 @@ procedure Run_Tests is
       Result.Add_Test
         (Caller.Create ("replay guards", Checks.Replay_Guards'Access));
       Result.Add_Test (Basis_Tests.Suite);
+      Result.Add_Test (Fitting_Tests.Suite);
       return Result;
    end Suite;
 
