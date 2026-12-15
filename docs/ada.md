@@ -142,7 +142,9 @@ It prints this text:
 
 <!-- expected output of ada/examples/guide.adb -->
 ```text
-TO BE FILLED
+Cv_To_Kv (10) = 8.6498
+Mass_Flow = 7.7674 kg/s
+FILL3
 ```
 
 ## Functions
