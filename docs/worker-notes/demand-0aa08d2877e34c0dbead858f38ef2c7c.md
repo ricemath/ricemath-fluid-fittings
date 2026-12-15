@@ -31,3 +31,4 @@ The gate is running with a writable cache and a system-Git adapter limited to re
 The latest gate retry continues without core failures; waiting for it to reach the repaired standalone archive check.
 The repaired archive path passed the standalone Go checks. The gate progressed to Ada verification; its optional gnatcheck tool is skipped by the declared gate.
 The gate passed Ada and continued to the Python extension build and checks. The task-specific files remain unchanged after focused validation.
+The gate reached Perl validation after Python passed. Perl syntax checks, including the new test, are green; perlcritic and distribution checks are running.
