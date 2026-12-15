@@ -21,3 +21,4 @@ Final environment-adjusted gate rerun passed Rust/C checks and Go lint again. Wa
 Go race/cross-build/standalone checks, WebAssembly replay, and 6,265 Python ctypes tests passed in the final rerun. Python package checks are continuing.
 Final rerun Python extension tests passed; wheel-installation checks are running. No new code or fixture changes.
 Final rerun wheel-installation and Perl checks passed. MATLAB checks are running, followed by Excel with the TypeScript-capable Node binary.
+Final rerun MATLAB checks and all 41 Excel tests passed, including native-bit replay. Windows XLL build/tests remain in the gate.
