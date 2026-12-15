@@ -14,3 +14,4 @@ The full gate has moved through compilation into Rust test execution; no failure
 Standard Rust tests and the validation report passed. The gate is building and testing no_std mode.
 The no_std tests and doctests passed. The gate is now checking SIMD and fallback behavior.
 Host SIMD checks passed. Waiting for the ARM64 cross-build and QEMU checks in the required full gate.
+ARM64 and C library checks passed. The gate has reached the language wrapper checks.
