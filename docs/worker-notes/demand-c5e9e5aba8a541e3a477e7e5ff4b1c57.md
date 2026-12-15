@@ -20,3 +20,5 @@ The final reader/replay suite now includes nine tests. No fixture, generator, Go
 Error-row test exposed preserved String slice lower bounds: fixed its prefix search and name slicing to use field First rather than assuming index 1. This is test logic; the replay matcher already uses the correct bounds.
 Full gate has passed Rust checks, C checks, Go lint, and Go race tests with writable caches. It is checking remaining language bindings. libm port remains the sole unwritten task component because its source is not yet permitted by provenance.
 All nine AUnit tests pass in 0.25 seconds. Awaiting the full gate after its Go cross-build step; no further code changes are planned.
+The full gate passed Go cross builds but stopped at its standalone Go module check: tar reported that its input was not an archive. Investigating this environment failure without changing tools/gate.sh or other task-external code.
+Full gate next failed because the injected git shim did not produce the tar archive for its read-only git archive step. Retrying with /usr/bin first in PATH, using system git for that read-only archive and preserving all repository code.
