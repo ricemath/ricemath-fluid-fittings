@@ -17,3 +17,4 @@ Python extension lint/build and API parity, buffer, and error tests passed. A wh
 Installed-wheel tests passed, including bit-identical fixture replay. Perl syntax and lint checks passed; remaining gate integration checks continue.
 Perl suite (761 tests) and standalone tarball smoke tests passed. MATLAB lint/build/replay passed with zero differences across 6,176 rows and 940 status-coded rows. Gate is checking Excel next.
 The gate reached Excel tests but /usr/bin/node lacks TypeScript support. The original /usr/local/bin/node reports TypeScript strip support. Rerunning with /usr/local/bin retained alongside system Git and writable caches; no repository changes for these environment issues.
+Final environment-adjusted gate rerun passed Rust/C checks and Go lint again. Waiting for integration checks; only the two local names changed in code.
