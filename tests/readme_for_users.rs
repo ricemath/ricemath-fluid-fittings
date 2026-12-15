@@ -94,13 +94,18 @@ fn release_notes_and_footer() {
     assert!(heading_position("## Help") < README.lines().position(|l| l == "---"));
 }
 
-// Given the README, when searched, then no progress table remains and the old sections are gone.
+// Given the README, when searched, then no progress table or input table remains, inputs are lists and no long signature is on one line.
 #[test]
 fn no_progress_table_and_no_old_sections() {
     assert!(!README.contains("## Other languages"));
     assert!(!README.contains("not yet published"));
     assert!(!README.contains("| Part | Work | Status |"));
     assert!(!README.contains("Status: complete"));
+    assert!(!README.contains("| Name | Type | Unit | Meaning | Limits |"));
+    assert!(README.contains("- `cv` (`T`, unit US gallons per minute at 1 psi): US flow coefficient. Limits: more than 0."));
+    assert!(!README
+        .lines()
+        .any(|l| l.trim().starts_with("pub fn ") && l.trim().len() > 72));
 }
 
 // Given the README, when searched, then it has the cargo add install command and the version line.
@@ -108,16 +113,6 @@ fn no_progress_table_and_no_old_sections() {
 fn install_commands_present() {
     assert!(README.contains("cargo add ricemath-fluid-fittings"));
     assert!(README.contains("ricemath-fluid-fittings = \"0.1\""));
-}
-
-// Given the README, when searched, then no input table remains and no long signature is on one line.
-#[test]
-fn inputs_are_lists_and_long_signatures_are_split() {
-    assert!(!README.contains("| Name | Type | Unit | Meaning | Limits |"));
-    assert!(README.contains("- `cv` (`T`, unit US gallons per minute at 1 psi): US flow coefficient. Limits: more than 0."));
-    assert!(!README
-        .lines()
-        .any(|l| l.trim().starts_with("pub fn ") && l.trim().len() > 72));
 }
 
 // Given the README, when searched, then no text about work on the repository remains.
