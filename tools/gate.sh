@@ -413,6 +413,9 @@ cmp target/validation-report.json docs/validation-report.json
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
+step "SIMD: benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
 step "SIMD: AVX2 and forced scalar batch tests, no_std fallback, lint checks"
 cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
 cargo test --offline --locked $J --features simd

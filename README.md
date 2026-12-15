@@ -5,7 +5,7 @@
 This library is a set of small calculations for pipes. Water, oil, air and other fluids flow through pipes. A pipe is not always straight and smooth. It has bends, valves, and places where it gets wider or narrower. Each of these parts takes some pressure away from the flow. This library tells you how much. A plant designer, a plumber or a student uses it to choose a pump or a pipe size. For example, you have a bend with a known turn angle and radius, and you want to know how much pressure it takes. You call `bend_rounded` with the pipe size, the radius and the angle, and it gives you a number that you use in your pressure sum. The library also helps you read a flow meter. You give it the pressure difference that the meter shows, and it gives you the flow.
 
 - `no_std` support, with no allocation.
-- No unsafe code (`#![forbid(unsafe_code)]`).
+- Without `simd`, unsafe code is forbidden (`#![forbid(unsafe_code)]`).
 - Each function works with `f32` and `f64`.
 - The same bits on every platform: all transcendental math uses `libm`.
 - One dependency only: `libm`.
@@ -23,8 +23,24 @@ ricemath-fluid-fittings = "0.1"
 ```
 
 - The crate needs Rust 1.85 or newer (edition 2024).
-- It has no platform-specific code. It gives the same results on every platform that Rust supports.
+- It gives the same results on every platform that Rust supports.
 - For `no_std`, set `default-features = false` on the dependency.
+
+For batches, turn on the optional `simd` feature. It is off by default:
+
+```toml
+ricemath-fluid-fittings = { version = "0.1", features = ["simd"] }
+```
+
+The four batch functions are `expansion_sudden_batch`, `change_k_basis_batch`,
+`pressure_drop_batch`, and `k_from_pressure_drop_batch`. Each accepts input slices
+and an output slice of `Result` values. All slices must have the same length.
+With `simd`, ARM64 uses NEON. On x86-64, `std` detects AVX2 at runtime.
+Other targets use scalar code. The x86-64 build without `std` also uses scalar code.
+Each result has the same bits as the scalar function for that element.
+Errors also match the scalar function. The kernels keep the scalar operation order
+and do not use fused multiply-add. Use `batch_kernel()` to check the selected kernel.
+See [the measured timings and repeat commands](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/benchmarks.md).
 
 Import the functions that you need:
 
