@@ -245,30 +245,54 @@ test("crates.io package step fails when cargo fails", () => {
   assert.match(result.stderr, /cargo package --list failed/);
 });
 
-// Given the release workflow, when read, then it publishes only from a tag with OIDC in one job.
-test("release workflow publishes from a v tag with trusted publishing only", () => {
-  const workflow = readFileSync(".github/workflows/release.yml", "utf8");
+// Given the release workflow, when checked, then only the publish step uses the organization secret.
+function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule/);
-  assert.doesNotMatch(workflow, /secrets\./);
-  assert.match(workflow, /^# This file has never run\./);
-  const publish = workflow.slice(workflow.indexOf("\n  publish-crate:"));
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
+  const publish = workflow.match(/^  publish-crate:\n(?:(?!^  \S)[\s\S])*/m)?.[0] ?? "";
   const check = workflow.slice(workflow.indexOf("\n  check:"), workflow.indexOf("\n  publish-crate:"));
-  assert.equal((workflow.match(/id-token: write/g) ?? []).length, 1);
-  assert.match(publish, /id-token: write/);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
+  assert.match(publish, /^    permissions:\n      contents: read$/m);
   assert.match(check, /run: nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /run: cargo publish --dry-run --locked/);
-  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
-  assert.equal((publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 2);
+  assert.match(publish, /^        id: exists$/m);
+  assert.match(publish, /https:\/\/index\.crates\.io\/ri\/ce\/ricemath-fluid-fittings/);
+  assert.match(publish, /echo "found=true" >> "\$GITHUB_OUTPUT"/);
+  assert.match(publish, /echo "found=false" >> "\$GITHUB_OUTPUT"/);
+  const steps = publish.split(/^      - /m).slice(1);
+  const publishSteps = steps.filter((step) => /^        run: cargo publish --locked$/m.test(step));
+  assert.equal(publishSteps.length, 1);
+  assert.match(publishSteps[0], /^if: steps\.exists\.outputs\.found == 'false'$/m);
+  assert.match(publishSteps[0], /        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
   for (const line of workflow.split("\n").filter((l) => /^\s*-?\s*uses:/.test(l))) {
     assert.match(line, /@[0-9a-f]{40} # v\d/, line);
   }
+}
+
+test("release workflow publishes from a v tag with the organization token only", () => {
+  checkReleaseWorkflow(readFileSync(".github/workflows/release.yml", "utf8"));
 });
+
+// Given a misplaced token, when checked, then job and second-step secret use both fail.
+for (const location of ["job", "second step"]) {
+  test(`release workflow rejects a token at ${location} level`, () => {
+    const workflow = readFileSync(".github/workflows/release.yml", "utf8");
+    const token = "          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n";
+    const misplaced = location === "job"
+      ? "    env:\n" + token.slice(4)
+      : "      - run: echo misplaced\n        env:\n" + token;
+    const changed = workflow.replace("        env:\n" + token, "")
+      .replace("  publish-crate:\n", "  publish-crate:\n" + (location === "job" ? misplaced : ""));
+    const invalid = location === "job" ? changed : changed + misplaced;
+    assert.notEqual(invalid, workflow);
+    assert.throws(() => checkReleaseWorkflow(invalid), { name: "AssertionError" });
+  });
+}
 
 // Given the setup, when its commands run with stubs, then every gate input is prepared.
 function setupCommands(source = readFileSync('.github/workflows/gate-setup.sh', 'utf8'), locks = null) {
