@@ -1,4 +1,5 @@
 with Basis_Tests;
+with Meter_Tests;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
@@ -220,6 +221,7 @@ procedure Run_Tests is
       Result.Add_Test
         (Caller.Create ("replay guards", Checks.Replay_Guards'Access));
       Result.Add_Test (Basis_Tests.Suite);
+      Result.Add_Test (Meter_Tests.Suite);
       return Result;
    end Suite;
 
