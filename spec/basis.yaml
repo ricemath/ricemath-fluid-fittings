@@ -29,10 +29,6 @@ validation:
   - route: P
     what: "the same pressure drop from K1 at v1 and K2 at v2 = v1 (d1/d2)^2; the round trip of the basis; k_from_pressure_drop inverts pressure_drop; the mono column"
     test: tests/basis.rs
+# tests/batch.rs replays fixtures in AVX2 vectors and scalar tails with equal bits.
+# The simd feature uses runtime detection; no_std and forced scalar use scalar kernels.
 types: [f32, f64]
-
-batch_validation:
-  feature: simd
-  method: "AVX2 uses the scalar operation order, with scalar tails; no_std uses scalar kernels"
-  test: tests/batch.rs
-  checks: "fixture replay in full vectors, signed zero, overflow, invalid inputs and vector boundaries; forced scalar replay"

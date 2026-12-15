@@ -18,6 +18,15 @@ use crate::error::Error;
 mod kernel;
 mod lanes;
 
+#[derive(Clone, Copy)]
+pub(crate) enum Op {
+    #[cfg(feature = "simd")]
+    Expansion,
+    Basis,
+    Pressure,
+    Inverse,
+}
+
 pub use kernel::batch_kernel;
 pub use lanes::{
     change_k_basis_batch, expansion_sudden_batch, k_from_pressure_drop_batch, pressure_drop_batch,

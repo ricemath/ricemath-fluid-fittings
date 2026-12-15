@@ -35,7 +35,7 @@ pub(super) fn run2<T: Float>(
     f: fn(T, T) -> Result<T, Error>,
 ) {
     #[cfg(feature = "simd")]
-    let done = crate::simd::run(a, b, b, out, crate::simd::Op::Expansion);
+    let done = crate::simd::run(a, b, b, out, super::Op::Expansion);
     #[cfg(not(feature = "simd"))]
     let done = 0;
     let chunks = out
@@ -55,10 +55,10 @@ pub(super) fn run3<T: Float>(
     c: &[T],
     out: &mut [Result<T, Error>],
     f: fn(T, T, T) -> Result<T, Error>,
-    operation: u8,
+    operation: super::Op,
 ) {
     #[cfg(feature = "simd")]
-    let done = crate::simd::run(a, b, c, out, crate::simd::Op::from_code(operation));
+    let done = crate::simd::run(a, b, c, out, operation);
     #[cfg(not(feature = "simd"))]
     let done = {
         let _ = operation;

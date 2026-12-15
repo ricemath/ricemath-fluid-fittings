@@ -10,3 +10,5 @@ AVX2 kernels now compile behind simd; added strict feature-gated unsafe policy a
 Corrected inverse-pressure operation selection after focused tests caught it. Fixture replay now covers full vectors and tails; exhaustive edge products cover both float types. Full gate is running.
 
 All seven SIMD batch tests pass, including edge products. Clippy found only a test type-complexity issue; factored a scalar function alias. Waiting for full gate build and fallback test runs.
+
+AVX2, forced scalar, and no_std batch tests pass. Feature clippy passes. Replaced numeric operation selectors with a shared enum to prevent miswiring. Added short release and spec notes.

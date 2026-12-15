@@ -3,23 +3,7 @@
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 
-#[derive(Clone, Copy)]
-pub(crate) enum Op {
-    Expansion,
-    Basis,
-    Pressure,
-    Inverse,
-}
-
-impl Op {
-    pub(crate) fn from_code(code: u8) -> Self {
-        match code {
-            1 => Self::Basis,
-            2 => Self::Pressure,
-            _ => Self::Inverse,
-        }
-    }
-}
+use crate::batch::Op;
 
 pub(crate) fn available() -> bool {
     #[cfg(all(feature = "std", target_arch = "x86_64"))]
