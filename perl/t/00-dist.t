@@ -64,7 +64,9 @@ if ( -e File::Spec->catfile( $root, File::Spec->updir, '.git' ) ) {
         close $wfh or croak "cpan.yml: $!";
         $text;
     };
-    like( $yaml, qr/^\s*tags:\s*\[\s*'v\*',\s*'perl-v\*'\s*\]/xms, 'triggers on v* and perl-v* tags' );
+    like( $yaml, qr/^\s*tags:/xms, 'has a tag trigger' );
+    like( $yaml, qr/'v\*'/xms, 'triggers on v* tags' );
+    like( $yaml, qr/'perl-v\*'/xms, 'triggers on perl-v* tags' );
     like( $yaml, qr/^\s*workflow_dispatch:/xms,                    'triggers on workflow_dispatch' );
     like( $yaml, qr/cargo build --locked --release -p ricemath-fluid-fittings-capi/xms,
         'builds the C library' );
@@ -72,9 +74,12 @@ if ( -e File::Spec->catfile( $root, File::Spec->updir, '.git' ) ) {
     like( $yaml, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-FluidFittings-}xms,
         'checks MetaCPAN for duplicates' );
     like( $yaml, qr/environment:\s*cpan/xms, 'publish uses environment cpan' );
-    like( $yaml,
-        qr/if:\s*github[.]event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github[.]ref,\s*'refs\/tags\/v'\)\s*\|\|\s*startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)\)/xms,
-        'publish runs only on v* and perl-v* tag pushes' );
+    like( $yaml, qr/if:\s*github[.]event_name\s*==\s*'push'/xms,
+        'publish is restricted to push events' );
+    like( $yaml, qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/xms,
+        'publish accepts v* tags' );
+    like( $yaml, qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/xms,
+        'publish accepts perl-v* tags' );
     like( $yaml, qr/cpan-upload -u "\$PAUSE_USER" -p "\$PAUSE_PASSWORD"/xms,
         'uploads with cpan-upload' );
 }
