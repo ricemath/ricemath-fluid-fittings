@@ -124,7 +124,8 @@ fn measure<T: Float>(precision: &str) -> Result<(), Box<dyn core::error::Error>>
                 },
                 iterations,
             );
-            batch(&a, &b, &c, &mut out)?;
+            batch(&a, &b, &c, &mut out)
+                .map_err(|error| std::io::Error::other(error.to_string()))?;
             // Byte-equivalent success values and equal errors before timing the batch.
             for (actual, expected) in out.iter().zip(&expected) {
                 match (actual, expected) {
