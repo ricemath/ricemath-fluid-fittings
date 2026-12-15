@@ -35,7 +35,7 @@ is
       package F is new Bend (B.Real);
       package C is new Contraction (B.Real);
       generic
-         with package Source is new Numerics (<>);
+         with package Source is new Numerics (B.Real);
       function Convert (Y : Source.Result) return Result;
       function Convert (Y : Source.Result) return Result
       is (if Y.Success
@@ -53,7 +53,13 @@ is
          function Arg (I : Positive) return B.Real
          is (Input (R.Args (I)));
       begin
-         if R.Function_Name = "bend_miter" then
+         if R.Function_Name = "change_k_basis" then
+            return Change_K_Basis (A, Arg (2), Arg (3));
+         elsif R.Function_Name = "pressure_drop" then
+            return Pressure_Drop (A, Arg (2), Arg (3));
+         elsif R.Function_Name = "k_from_pressure_drop" then
+            return K_From_Pressure_Drop (A, Arg (2), Arg (3));
+         elsif R.Function_Name = "bend_miter" then
             return Bend_Miter (A);
          elsif R.Function_Name = "bend_rounded" then
             return Bend_Rounded (A, Arg (2), Arg (3), Arg (4));
@@ -71,17 +77,7 @@ is
       procedure Evaluate
         (R : Row; Value : out B.Real; Error_Text : out Unbounded_String)
       is
-         A : constant B.Real := Input (R.Args (1));
-         C : constant B.Real := Input (R.Args (2));
-         D : constant B.Real := Input (R.Args (3));
-         Y : constant Result :=
-           (if R.Function_Name = "change_k_basis"
-            then Change_K_Basis (A, C, D)
-            elsif R.Function_Name = "pressure_drop"
-            then Pressure_Drop (A, C, D)
-            elsif R.Function_Name = "k_from_pressure_drop"
-            then K_From_Pressure_Drop (A, C, D)
-            else Call (R));
+         Y : constant Result := Call (R);
       begin
          Value := Zero;
          if Y.Success then
@@ -339,7 +335,8 @@ is
             "invalid input fd: must be finite and at least 0");
          Fault
            (CC (C.Contraction_Beveled (1.0, 1.0, 0.0, 180.0)),
-            "invalid input angle: must be finite, greater than 0 and below 180");
+            "invalid input angle: "
+            & "must be finite, greater than 0 and below 180");
       end Fitting_Errors;
    end Cases;
    package Single is new Cases (Basis_Float_32);

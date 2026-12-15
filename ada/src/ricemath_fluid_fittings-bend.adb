@@ -5,6 +5,7 @@ package body Ricemath_Fluid_Fittings.Bend
 is
    --  Bend formulas require IEEE arithmetic and elementary functions.
    use N;
+   function F (X : Long_Float) return Real renames From_F64;
    function Bend_Rounded (D, Rc, Angle, Fd : Real) return Result is
       R, A, S : Real;
    begin
@@ -14,9 +15,7 @@ is
       if not Is_Finite (Rc) or else Rc <= Zero then
          return Invalid ("rc", Positive_Reason);
       end if;
-      if not Is_Finite (Angle)
-        or else Angle <= Zero
-        or else Angle > From_F64 (180.0)
+      if not Is_Finite (Angle) or else Angle <= Zero or else Angle > F (180.0)
       then
          return Invalid ("angle", Angle_Reason);
       end if;
@@ -24,18 +23,15 @@ is
          return Invalid ("fd", Nonnegative_Reason);
       end if;
       R := Rc / D;
-      A := Angle * Pi / From_F64 (180.0);
+      A := Angle * Pi / F (180.0);
       S := Sin (A / Two);
       return
         Checked
           (Fd
            * A
            * R
-           + (From_F64 (0.10) + From_F64 (2.4) * Fd) * S
-           + From_F64 (6.6)
-             * Fd
-             * (Sqrt (S) + S)
-             / Powf (R, Angle / From_F64 (45.0)));
+           + (F (0.10) + F (2.4) * Fd) * S
+           + F (6.6) * Fd * (Sqrt (S) + S) / Powf (R, Angle / F (45.0)));
    exception
       when Constraint_Error | Ada.Numerics.Argument_Error =>
          return No_Result;
@@ -44,14 +40,12 @@ is
    function Bend_Miter (Angle : Real) return Result is
       S : Real;
    begin
-      if not Is_Finite (Angle)
-        or else Angle <= Zero
-        or else Angle > From_F64 (180.0)
+      if not Is_Finite (Angle) or else Angle <= Zero or else Angle > F (180.0)
       then
          return Invalid ("angle", Angle_Reason);
       end if;
-      S := Sin (Angle * Pi / From_F64 (360.0));
-      return Checked (From_F64 (0.42) * S + From_F64 (2.56) * (S * S * S));
+      S := Sin (Angle * Pi / F (360.0));
+      return Checked (F (0.42) * S + F (2.56) * (S * S * S));
    exception
       when Constraint_Error | Ada.Numerics.Argument_Error =>
          return No_Result;

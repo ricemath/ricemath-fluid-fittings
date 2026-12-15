@@ -5,6 +5,7 @@ package body Ricemath_Fluid_Fittings.Contraction
 is
    --  Contraction formulas require IEEE arithmetic and elementary functions.
    use N;
+   function F (X : Long_Float) return Real renames From_F64;
    function Diameters (D1, D2 : Real) return Result;
    function Diameters (D1, D2 : Real) return Result is
    begin
@@ -31,7 +32,7 @@ is
       return Gap * Sum;
    end Om;
    function M (D1, D2 : Real) return Real
-   is (From_F64 (0.215) * Om (D1, D2, 2) + From_F64 (0.785) * Om (D1, D2, 5));
+   is (F (0.215) * Om (D1, D2, 2) + F (0.785) * Om (D1, D2, 5));
    function K_Of (Lead, Om5, L1 : Real) return Real
    is (declare
          Lam : constant Real := One + L1;
@@ -45,11 +46,7 @@ is
          return Check;
       end if;
       return
-        Checked
-          (K_Of
-             (From_F64 (0.0696),
-              Om (D1, D2, 5),
-              From_F64 (0.622) * M (D1, D2)));
+        Checked (K_Of (F (0.0696), Om (D1, D2, 5), F (0.622) * M (D1, D2)));
    exception
       when Constraint_Error | Ada.Numerics.Argument_Error =>
          return No_Result;
@@ -72,12 +69,12 @@ is
       R := Rc / D2;
       Gap := One - R;
       Q := Gap / (One + Sqrt (R));
-      S := From_F64 (0.30) * Q + From_F64 (0.70) * Gap;
+      S := F (0.30) * Q + F (0.70) * Gap;
       S2 := S * S;
-      L1 := From_F64 (0.622) * (S2 * S2) * M (D1, D2);
+      L1 := F (0.622) * (S2 * S2) * M (D1, D2);
       W := (D1 - D2) / D1 + (D2 / D1) * Q;
-      Factor := One - From_F64 (0.569) * R;
-      Lead := From_F64 (0.0696) * Factor * W;
+      Factor := One - F (0.569) * R;
+      Lead := F (0.0696) * Factor * W;
       return Checked (K_Of (Lead, Om (D1, D2, 5), L1));
    exception
       when Constraint_Error | Ada.Numerics.Argument_Error =>
@@ -91,23 +88,17 @@ is
       if not Check.Success then
          return Check;
       end if;
-      if not Is_Finite (Angle)
-        or else Angle <= Zero
-        or else Angle > From_F64 (180.0)
+      if not Is_Finite (Angle) or else Angle <= Zero or else Angle > F (180.0)
       then
          return Invalid ("angle", Angle_Reason);
       end if;
       if not Is_Finite (Fd) or else Fd < Zero then
          return Invalid ("fd", Nonnegative_Reason);
       end if;
-      Sh := Sin (Angle * Pi / From_F64 (360.0));
-      L1 :=
-        From_F64 (0.622)
-        * Powf (Angle / From_F64 (180.0), From_F64 (0.8))
-        * M (D1, D2);
-      Friction := Fd * Om (D1, D2, 4) / (From_F64 (8.0) * Sh);
-      return
-        Checked (K_Of (From_F64 (0.0696) * Sh, Om (D1, D2, 5), L1) + Friction);
+      Sh := Sin (Angle * Pi / F (360.0));
+      L1 := F (0.622) * Powf (Angle / F (180.0), F (0.8)) * M (D1, D2);
+      Friction := Fd * Om (D1, D2, 4) / (F (8.0) * Sh);
+      return Checked (K_Of (F (0.0696) * Sh, Om (D1, D2, 5), L1) + Friction);
    exception
       when Constraint_Error | Ada.Numerics.Argument_Error =>
          return No_Result;
@@ -123,9 +114,7 @@ is
       if not Is_Finite (L) or else L < Zero then
          return Invalid ("l", Nonnegative_Reason);
       end if;
-      if not Is_Finite (Angle)
-        or else Angle <= Zero
-        or else Angle >= From_F64 (180.0)
+      if not Is_Finite (Angle) or else Angle <= Zero or else Angle >= F (180.0)
       then
          return
            Invalid ("angle", "must be finite, greater than 0 and below 180");
@@ -133,11 +122,11 @@ is
       if D2 = D1 then
          return Checked (Zero);
       end if;
-      H := Angle * Pi / From_F64 (360.0);
+      H := Angle * Pi / F (360.0);
       Cb := (L / D2) * Two * (D2 / D1) * Tan (H) / ((D1 - D2) / D1);
-      Power := Powf (Angle / From_F64 (180.0), From_F64 (0.8));
-      L1 := From_F64 (0.622) * (One + Cb * (Power - One)) * M (D1, D2);
-      Lead := From_F64 (0.0696) * (One + Cb * (Sin (H) - One));
+      Power := Powf (Angle / F (180.0), F (0.8));
+      L1 := F (0.622) * (One + Cb * (Power - One)) * M (D1, D2);
+      Lead := F (0.0696) * (One + Cb * (Sin (H) - One));
       return Checked (K_Of (Lead, Om (D1, D2, 5), L1));
    exception
       when Constraint_Error | Ada.Numerics.Argument_Error =>
