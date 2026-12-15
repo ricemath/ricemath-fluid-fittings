@@ -6,7 +6,10 @@ with AUnit.Assertions;
 with Fixture_Support;
 with Ricemath_Fluid_Fittings;
 
-package body Fixture_Tests is
+package body Fixture_Tests
+  with SPARK_Mode => Off
+is
+   --  Fixture tests use host floating-point arithmetic and file I/O.
    use AUnit.Assertions;
    use Fixture_Support;
    use Ada.Strings.Unbounded;

@@ -1,7 +1,10 @@
 with Ada.Characters.Handling;
 with Ada.Text_IO;
 
-package body Fixture_Support is
+package body Fixture_Support
+  with SPARK_Mode => Off
+is
+   --  Fixture tests use host floating-point arithmetic and file I/O.
    use Ada.Strings.Unbounded;
    Tab    : constant Character := ASCII.HT;
    Header : constant String :=

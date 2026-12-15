@@ -3,7 +3,10 @@ with Ada.Strings.Hash;
 with Ada.Strings.Unbounded;
 with Ricemath_Fluid_Fittings;
 
-package Fixture_Support is
+package Fixture_Support
+  with SPARK_Mode => Off
+is
+   --  Fixture tests use host floating-point arithmetic and file I/O.
    --  Test support uses host double arithmetic for fixture comparisons.
    type Number_Kind is
      (Finite, Not_A_Number, Positive_Infinity, Negative_Infinity, Absent);
