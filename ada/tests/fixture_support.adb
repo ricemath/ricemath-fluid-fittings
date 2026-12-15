@@ -212,7 +212,7 @@ package body Fixture_Support is
          end if;
          Report.Rows := Report.Rows + 1;
          declare
-            Got : constant N.Result := Evaluate (R);
+            Got : N.Result renames Evaluate (R);
          begin
             if R.Error_Text = "-" then
                if not Got.Success then
