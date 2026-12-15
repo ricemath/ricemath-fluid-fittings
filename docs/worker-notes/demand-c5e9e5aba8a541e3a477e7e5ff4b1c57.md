@@ -19,3 +19,4 @@ Added matching and mismatching error replay checks. The new test initially selec
 The final reader/replay suite now includes nine tests. No fixture, generator, Go, Rust, gate, or plan file was changed. The only library change removes Result defaults to prevent oversized callback return storage.
 Error-row test exposed preserved String slice lower bounds: fixed its prefix search and name slicing to use field First rather than assuming index 1. This is test logic; the replay matcher already uses the correct bounds.
 Full gate has passed Rust checks, C checks, Go lint, and Go race tests with writable caches. It is checking remaining language bindings. libm port remains the sole unwritten task component because its source is not yet permitted by provenance.
+All nine AUnit tests pass in 0.25 seconds. Awaiting the full gate after its Go cross-build step; no further code changes are planned.
