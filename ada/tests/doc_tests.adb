@@ -151,7 +151,32 @@ is
       return False;
    end Has_Heading;
 
-   --  Given each public subprogram of the library, the page names it.
+   procedure Check_Module
+     (Doc : Lines.Vector; Module : String; Count : in out Natural);
+
+   procedure Check_Module
+     (Doc : Lines.Vector; Module : String; Count : in out Natural) is
+   begin
+      for Line of Read ("ada/src/ricemath_fluid_fittings-" & Module & ".ads")
+      loop
+         if Line'Length > 12 and then Line (1 .. 12) = "   function " then
+            declare
+               Rest : constant String := Line (13 .. Line'Last);
+               Stop : constant Natural :=
+                 Ada.Strings.Fixed.Index (Rest, " ");
+               Name : constant String :=
+                 (if Stop = 0 then Rest else Rest (Rest'First .. Stop - 1));
+            begin
+               Count := Count + 1;
+               Assert
+                 (Has_Heading (Doc, Name),
+                  Page & " has no ### section for " & Name);
+            end;
+         end if;
+      end loop;
+   end Check_Module;
+
+   --  Given each public function of the library, the page names it.
    procedure Every_Function (T : in out Test) is
       pragma Unreferenced (T);
       Doc   : constant Lines.Vector := Read (Page);
@@ -170,30 +195,6 @@ is
       end loop;
       Assert (Count = 38, "found" & Count'Image & " public functions");
    end Every_Function;
-
-   procedure Check_Module
-     (Doc : Lines.Vector; Module : String; Count : in out Natural) is
-   begin
-         for Line of Read
-           ("ada/src/ricemath_fluid_fittings-" & Module & ".ads")
-         loop
-            if Line'Length > 12 and then Line (1 .. 12) = "   function "
-            then
-               declare
-                  Rest : constant String := Line (13 .. Line'Last);
-                  Stop : constant Natural :=
-                    Ada.Strings.Fixed.Index (Rest, " ");
-                  Name : constant String :=
-                    (if Stop = 0 then Rest else Rest (Rest'First .. Stop - 1));
-               begin
-                  Count := Count + 1;
-                  Assert
-                    (Has_Heading (Doc, Name),
-                     Page & " has no ### section for " & Name);
-               end;
-            end if;
-         end loop;
-   end Check_Module;
 
    package Caller is new AUnit.Test_Caller (Test);
 
