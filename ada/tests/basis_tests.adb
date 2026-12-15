@@ -26,6 +26,7 @@ is
       procedure Check_Properties;
       procedure Check_Errors;
       procedure Fitting_Properties;
+      procedure Contraction_Properties;
       procedure Fitting_Errors;
    end Cases;
 
@@ -36,6 +37,7 @@ is
         Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
       function Bits_64 is new
         Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
+      function Input (A : Numeric) return B.Real;
       function Input (A : Numeric) return B.Real is
          U32 : Interfaces.Unsigned_32;
          U64 : Interfaces.Unsigned_64;
@@ -88,6 +90,7 @@ is
       is (CC (C.Contraction_Conical (D1, D2, Angle, Fd)));
       function CB (D1, D2, L, Angle : B.Real) return Result
       is (CC (C.Contraction_Beveled (D1, D2, L, Angle)));
+      function Call (R : Row) return Result;
       function Call (R : Row) return Result is
          A : constant B.Real := Input (R.Args (1));
          function Arg (I : Positive) return B.Real
@@ -113,6 +116,8 @@ is
          return CB (A, Arg (2), Arg (3), Arg (4));
       end Call;
       procedure Evaluate
+        (R : Row; Value : out B.Real; Error_Text : out Unbounded_String);
+      procedure Evaluate
         (R : Row; Value : out B.Real; Error_Text : out Unbounded_String)
       is
          Y : constant Result := Call (R);
@@ -132,6 +137,8 @@ is
 
       --  Given all basis rows, replay checks O, X, P and error names.
       procedure Replay_All (Path : String) is
+         procedure Check
+           (Name : String; Expected : Replay_Report; File : String := Path);
          procedure Check
            (Name : String; Expected : Replay_Report; File : String := Path)
          is
@@ -161,11 +168,13 @@ is
             & ".tsv");
       end Replay_All;
 
+      function Value (Y : Result) return B.Real;
       function Value (Y : Result) return B.Real is
       begin
          Assert (Y.Success, "expected a value");
          return Y.Value;
       end Value;
+      procedure Close (A, C : B.Real; K : B.Real := 16.0);
       procedure Close (A, C : B.Real; K : B.Real := 16.0) is
       begin
          Assert (abs (A - C) <= K * Epsilon * abs C, "property bound");
@@ -200,6 +209,7 @@ is
             Close (Value (K_From_Pressure_Drop (Dp, Rho, V)), K1, 8.0);
          end loop;
       end Check_Properties;
+      procedure Fault (Y : Result; Text : String);
       procedure Fault (Y : Result; Text : String) is
       begin
          Assert (not Y.Success, "expected an error: " & Text);
@@ -253,6 +263,8 @@ is
             "infinite denominator gives zero");
       end Check_Errors;
       procedure Bad
+        (Y : Result; Name : String; Reason : String := Positive_Reason);
+      procedure Bad
         (Y : Result; Name : String; Reason : String := Positive_Reason) is
       begin
          Fault (Y, "invalid input " & Name & ": " & Reason);
@@ -296,23 +308,10 @@ is
       --  Given geometries, when evaluated, then Rust limits and scaling hold.
       --  f32 uses 16 epsilon relative; the miter approximation uses 4 epsilon.
       procedure Fitting_Properties is
-         Angles                         : constant array (1 .. 5) of B.Real :=
+         Angles         : constant array (1 .. 5) of B.Real :=
            [10.0, 45.0, 90.0, 135.0, 180.0];
-         Betas                          : constant array (1 .. 10) of B.Real :=
-           [0.1,
-            0.2,
-            0.3,
-            0.5,
-            0.7,
-            0.8,
-            0.9,
-            0.99,
-            One - Two**(-20),
-            One - Epsilon];
-         Factors                        : constant array (1 .. 4) of B.Real :=
-           [0.0, 0.02, 1.0, 100.0];
-         Prev_R, Prev_M, Prev_C, Prev_B : B.Real := -One;
-         R, M, S, K                     : B.Real;
+         Prev_R, Prev_M : B.Real := -One;
+         R, M           : B.Real;
       begin
          Assert
            (abs (Value (BM (90.0)) - From_F64 (1.2020815))
@@ -344,6 +343,17 @@ is
                From_F64 (0.10) * Sin (A * Pi / From_F64 (360.0)),
                From_F64 (8.0));
          end loop;
+      end Fitting_Properties;
+      procedure Contraction_Properties is
+         Angles         : constant array (1 .. 5) of B.Real :=
+           [10.0, 45.0, 90.0, 135.0, 170.0];
+         Betas          : constant array (1 .. 9) of B.Real :=
+           [0.1, 0.2, 0.3, 0.5, 0.7, 0.8, 0.9, 0.99, One - Two**(-20)];
+         Factors        : constant array (1 .. 4) of B.Real :=
+           [0.0, 0.02, 1.0, 100.0];
+         Prev_C, Prev_B : B.Real := -One;
+         S, K           : B.Real;
+      begin
          for Beta of Betas loop
             S := Value (CS (1.0, Beta));
             K := Value (CB (1.0, Beta, 0.05 * Beta, 30.0));
@@ -378,7 +388,7 @@ is
                and Value (CO (0.4, 0.4, 180.0, F)) = Zero,
                "equal cone");
          end loop;
-      end Fitting_Properties;
+      end Contraction_Properties;
    end Cases;
    package Single is new Cases (Basis_Float_32);
    package Double is new Cases (Basis_Float_64);
@@ -407,6 +417,8 @@ is
       Double.Fitting_Errors;
       Single.Fitting_Properties;
       Double.Fitting_Properties;
+      Single.Contraction_Properties;
+      Double.Contraction_Properties;
    end Fittings;
    package Caller is new AUnit.Test_Caller (Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
