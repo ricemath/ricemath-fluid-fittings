@@ -98,7 +98,8 @@ is
       elsif not Is_Finite (P2) or else P2 <= Zero then
          return Invalid ("p2", Positive_Reason);
       elsif P2 > P1 then
-         return Invalid ("p2", "must not be larger than the upstream pressure");
+         return
+           Invalid ("p2", "must not be larger than the upstream pressure");
       elsif not Is_Finite (Kappa) or else Kappa <= Zero then
          return Invalid ("kappa", Positive_Reason);
       end if;
@@ -117,6 +118,7 @@ is
    end Orifice_Expansibility;
 
    --  Q=sqrt(1-b^4+(c*b^2)^2) and Cb=c*b^2 in the stable form.
+   function Root (D, D_O, C : Real; Cb : out Real; Gap : out Real) return Real;
    function Root (D, D_O, C : Real; Cb : out Real; Gap : out Real) return Real
    is
       B : constant Real := D_O / D;

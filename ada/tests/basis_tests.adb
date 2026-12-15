@@ -1,6 +1,6 @@
 with Ricemath_Fluid_Fittings.Expansion;
 with Ricemath_Fluid_Fittings.Nozzle;
-with Ricemath_Fluid_Fittings.Orifice;
+with Ricemath_Fluid_Fittings.Orifice_Plate;
 with Ada.Unchecked_Conversion;
 with Interfaces;
 with Ricemath_Fluid_Fittings.Diffuser;
@@ -82,7 +82,7 @@ is
       package E is new Entrance (Num);
       package X is new Expansion (Num);
       package Z is new Nozzle (Num);
-      package O is new Orifice (Num);
+      package O is new Orifice_Plate (Num);
       generic
          with package Source is new Numerics (Num);
       function Convert (Y : Source.Result) return Result;
@@ -115,7 +115,9 @@ is
                     Taps'Val (Integer (R.Args (4).Value))));
          elsif Name = "orifice_expansibility" then
             return
-              CQ (O.Orifice_Expansibility (A, Arg (2), Arg (3), Arg (4), Arg (5)));
+              CQ
+                (O.Orifice_Expansibility
+                   (A, Arg (2), Arg (3), Arg (4), Arg (5)));
          elsif Name = "orifice_pressure_loss" then
             return CQ (O.Orifice_Pressure_Loss (A, Arg (2), Arg (3), Arg (4)));
          elsif Name = "orifice_loss_coefficient" then
@@ -604,18 +606,25 @@ is
       procedure Orifice_Properties is
          Previous : Num := One;
          Y, Back  : Num;
+         Ratios   : constant array (1 .. 3) of Num := [0.99, 0.9, 0.8];
+         Betas    : constant array (1 .. 3) of Num := [0.2, 0.5, 0.75];
+         Cs       : constant array (1 .. 2) of Num := [0.6, 0.62];
+         Betas_2  : constant array (1 .. 2) of Num := [0.3, 0.6];
+         Cs_2     : constant array (1 .. 3) of Num := [0.6, 0.75, 1.0];
       begin
          Assert
            (O.Orifice_Expansibility (0.1, 0.05, 1.0e5, 1.0e5, 1.4).Value
             = One,
             "equal pressure");
-         for Ratio of [Num'(0.99), 0.9, 0.8] loop
-            Y := O.Orifice_Expansibility (0.1, 0.05, 1.0e5, Ratio * 1.0e5, 1.4).Value;
+         for Ratio of Ratios loop
+            Y :=
+              O.Orifice_Expansibility (0.1, 0.05, 1.0e5, Ratio * 1.0e5, 1.4)
+                .Value;
             Assert (Y < Previous, "expansibility trend");
             Previous := Y;
          end loop;
-         for Beta of [Num'(0.2), 0.5, 0.75] loop
-            for C of [Num'(0.6), 0.62] loop
+         for Beta of Betas loop
+            for C of Cs loop
                Y := O.Orifice_Pressure_Loss (0.1, Beta * 0.1, C, 1000.0).Value;
                Assert (Y >= Zero and Y <= 1000.0, "pressure loss bound");
             end loop;
@@ -623,8 +632,8 @@ is
          Assert
            (O.Orifice_Loss_Coefficient (0.1, 0.1, One).Value = Zero,
             "equal diameter loss");
-         for Beta of [Num'(0.3), 0.6] loop
-            for C of [Num'(0.6), 0.75, One] loop
+         for Beta of Betas_2 loop
+            for C of Cs_2 loop
                Y := O.Orifice_Loss_Coefficient (One, Beta, C).Value;
                Back := O.Orifice_Coefficient_From_Loss (One, Beta, Y).Value;
                Close (Back, C, 32.0);
@@ -644,7 +653,8 @@ is
             "invalid input dp: must be finite and at least 0");
          Close
            (O.Orifice_Quarter_Circle_Coefficient (One, Half).Value,
-            From_F64 (0.7382300 + 0.5 * (0.3309 + 0.5 * (1.5084 * 0.5 - 1.16158))),
+            From_F64
+              (0.73823 + 0.5 * (0.3309 + 0.5 * (1.5084 * 0.5 - 1.16158))),
             4.0);
       end Orifice_Properties;
       --  Given valid inputs, when evaluated, then Rust properties hold.
