@@ -6,8 +6,12 @@ with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
 with Fixture_Support;
 with Ricemath_Fluid_Fittings.Basis;
+with Ricemath_Fluid_Fittings.Basis_Float_32;
+with Ricemath_Fluid_Fittings.Basis_Float_64;
 
-package body Basis_Tests with SPARK_Mode => Off is
+package body Basis_Tests
+  with SPARK_Mode => Off
+is
    --  Tests use IEEE special values and host floating-point arithmetic.
    use AUnit.Assertions;
    use Ada.Strings.Unbounded;
@@ -20,7 +24,7 @@ package body Basis_Tests with SPARK_Mode => Off is
    procedure Properties (T : in out Test);
 
    generic
-      with package B is new Basis.Functions (<>);
+      with package B is new Basis (<>);
    package Cases is
       procedure Replay_All (Path : String);
       procedure Check_Properties;
@@ -29,28 +33,32 @@ package body Basis_Tests with SPARK_Mode => Off is
    package body Cases is
       use B;
       use N;
-      function Bits_32 is new Ada.Unchecked_Conversion
-        (Interfaces.Unsigned_32, Float);
-      function Bits_64 is new Ada.Unchecked_Conversion
-        (Interfaces.Unsigned_64, Long_Float);
+      function Bits_32 is new
+        Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
+      function Bits_64 is new
+        Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
       function Input (A : Numeric) return Real;
       function Input (A : Numeric) return Real is
          U32 : Interfaces.Unsigned_32;
          U64 : Interfaces.Unsigned_64;
       begin
          case A.Kind is
-            when Finite =>
+            when Finite            =>
                return From_F64 (A.Value);
-            when Not_A_Number =>
+
+            when Not_A_Number      =>
                U32 := 16#7fc0_0000#;
                U64 := 16#7ff8_0000_0000_0000#;
+
             when Positive_Infinity =>
                U32 := 16#7f80_0000#;
                U64 := 16#7ff0_0000_0000_0000#;
+
             when Negative_Infinity =>
                U32 := 16#ff80_0000#;
                U64 := 16#fff0_0000_0000_0000#;
-            when Absent =>
+
+            when Absent            =>
                raise Fixture_Error with "missing basis argument";
          end case;
          if Real'Machine_Mantissa = 24 then
@@ -68,9 +76,10 @@ package body Basis_Tests with SPARK_Mode => Off is
          C : constant Real := Input (R.Args (2));
          D : constant Real := Input (R.Args (3));
          Y : constant Result :=
-           (if R.Function_Name = "change_k_basis" then Change_K_Basis (A, C, D)
-            elsif R.Function_Name = "pressure_drop" then
-              Pressure_Drop (A, C, D)
+           (if R.Function_Name = "change_k_basis"
+            then Change_K_Basis (A, C, D)
+            elsif R.Function_Name = "pressure_drop"
+            then Pressure_Drop (A, C, D)
             else K_From_Pressure_Drop (A, C, D));
       begin
          Value := Zero;
@@ -78,8 +87,7 @@ package body Basis_Tests with SPARK_Mode => Off is
             Value := Y.Value;
             Error_Text := To_Unbounded_String ("-");
          elsif Y.Fault.Kind = Invalid_Input then
-            Error_Text := To_Unbounded_String
-              ("InvalidInput:" & Y.Fault.Name);
+            Error_Text := To_Unbounded_String ("InvalidInput:" & Y.Fault.Name);
          else
             Assert (Y.Fault.Kind = No_Value, "unexpected error kind");
             Error_Text := To_Unbounded_String ("NoValue");
@@ -112,10 +120,11 @@ package body Basis_Tests with SPARK_Mode => Off is
       end Close;
       --  Given fixed flow, changing the basis preserves loss and round trips.
       procedure Check_Properties is
-         type Triples is array (Positive range <>, Positive range <>) of Long_Float;
-         Basis_Data : constant Triples (1 .. 3, 1 .. 3) :=
+         type Triples is
+           array (Positive range <>, Positive range <>) of Long_Float;
+         Basis_Data                     : constant Triples (1 .. 3, 1 .. 3) :=
            ((0.5, 0.1, 0.05), (2.0, 0.025, 0.3), (12.0, 1.0, 1.25));
-         Inverse_Data : constant Triples (1 .. 3, 1 .. 3) :=
+         Inverse_Data                   : constant Triples (1 .. 3, 1 .. 3) :=
            ((0.3, 1.2, 15.0), (4.0, 998.2, -0.4), (1.0e-3, 850.0, 3.0));
          K1, D1, D2, K2, V2, Rho, V, Dp : Real;
       begin
@@ -125,8 +134,10 @@ package body Basis_Tests with SPARK_Mode => Off is
             D2 := From_F64 (Basis_Data (I, 3));
             V2 := From_F64 (2.5) * (D1 / D2) * (D1 / D2);
             K2 := Value (Change_K_Basis (K1, D1, D2));
-            Close (Value (Pressure_Drop (K2, 998.0, V2)),
-                   Value (Pressure_Drop (K1, 998.0, 2.5)), 16.0);
+            Close
+              (Value (Pressure_Drop (K2, 998.0, V2)),
+               Value (Pressure_Drop (K1, 998.0, 2.5)),
+               16.0);
             Close (Value (Change_K_Basis (K2, D2, D1)), K1, 16.0);
          end loop;
          for I in Inverse_Data'Range (1) loop
@@ -138,8 +149,8 @@ package body Basis_Tests with SPARK_Mode => Off is
          end loop;
       end Check_Properties;
    end Cases;
-   package Single is new Cases (Basis.Float_32);
-   package Double is new Cases (Basis.Float_64);
+   package Single is new Cases (Basis_Float_32);
+   package Double is new Cases (Basis_Float_64);
    procedure Replay_32 (T : in out Test) is
       pragma Unreferenced (T);
    begin
