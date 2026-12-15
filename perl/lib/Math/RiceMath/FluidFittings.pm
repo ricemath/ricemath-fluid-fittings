@@ -167,7 +167,7 @@ Returns: The metric flow coefficient Kv, in cubic metres per hour at 1 bar.
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = cv_to_kv(10) = %.12g\n", cv_to_kv(10);
+    my $value = cv_to_kv(10);
 
 =head2 kv_to_cv(kv) / kv_to_cv_f32(kv)
 
@@ -179,7 +179,7 @@ Returns: The US flow coefficient Cv.
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = kv_to_cv(10) = %.12g\n", kv_to_cv(10);
+    my $value = kv_to_cv(10);
 
 =head2 k_to_kv(k, d) / k_to_kv_f32(k, d)
 
@@ -191,7 +191,7 @@ Returns: The metric flow coefficient Kv.
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = k_to_kv(2, 0.1) = %.12g\n", k_to_kv(2, 0.1);
+    my $value = k_to_kv(2, 0.1);
 
 =head2 kv_to_k(kv, d) / kv_to_k_f32(kv, d)
 
@@ -203,7 +203,7 @@ Returns: The loss coefficient K (no unit).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = kv_to_k(50, 0.1) = %.12g\n", kv_to_k(50, 0.1);
+    my $value = kv_to_k(50, 0.1);
 
 =head2 k_to_cv(k, d) / k_to_cv_f32(k, d)
 
@@ -215,7 +215,7 @@ Returns: The US flow coefficient Cv.
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = k_to_cv(2, 0.1) = %.12g\n", k_to_cv(2, 0.1);
+    my $value = k_to_cv(2, 0.1);
 
 =head2 cv_to_k(cv, d) / cv_to_k_f32(cv, d)
 
@@ -227,7 +227,7 @@ Returns: The loss coefficient K (no unit).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = cv_to_k(50, 0.1) = %.12g\n", cv_to_k(50, 0.1);
+    my $value = cv_to_k(50, 0.1);
 
 =head2 change_k_basis(k1, d1, d2) / change_k_basis_f32(k1, d1, d2)
 
@@ -239,7 +239,7 @@ Returns: The loss coefficient K for the new pipe (no unit).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = change_k_basis(0.5, 0.05, 0.1) = %.12g\n", change_k_basis(0.5, 0.05, 0.1);
+    my $value = change_k_basis(0.5, 0.05, 0.1);
 
 =head2 pressure_drop(k, rho, v) / pressure_drop_f32(k, rho, v)
 
@@ -251,7 +251,7 @@ Returns: The pressure drop in pascals (Pa).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = pressure_drop(2, 1000, 3) = %.12g\n", pressure_drop(2, 1000, 3);
+    my $value = pressure_drop(2, 1000, 3);
 
 =head2 k_from_pressure_drop(dp, rho, v) / k_from_pressure_drop_f32(dp, rho, v)
 
@@ -263,7 +263,7 @@ Returns: The loss coefficient K (no unit).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = k_from_pressure_drop(9000, 1000, 3) = %.12g\n", k_from_pressure_drop(9000, 1000, 3);
+    my $value = k_from_pressure_drop(9000, 1000, 3);
 
 =head2 expansion_sudden(d1, d2) / expansion_sudden_f32(d1, d2)
 
@@ -275,7 +275,7 @@ Returns: The loss coefficient K (no unit), for the speed in the small pipe.
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = expansion_sudden(0.05, 0.1) = %.12g\n", expansion_sudden(0.05, 0.1);
+    my $value = expansion_sudden(0.05, 0.1);
 
 =head2 contraction_sudden(d1, d2) / contraction_sudden_f32(d1, d2)
 
@@ -287,7 +287,7 @@ Returns: The loss coefficient K (no unit), for the speed in the small pipe.
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = contraction_sudden(0.1, 0.05) = %.12g\n", contraction_sudden(0.1, 0.05);
+    my $value = contraction_sudden(0.1, 0.05);
 
 =head2 contraction_rounded(d1, d2, rc) / contraction_rounded_f32(d1, d2, rc)
 
@@ -299,7 +299,7 @@ Returns: The loss coefficient K (no unit), for the speed in the small pipe.
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = contraction_rounded(0.1, 0.05, 0.01) = %.12g\n", contraction_rounded(0.1, 0.05, 0.01);
+    my $value = contraction_rounded(0.1, 0.05, 0.01);
 
 =head2 contraction_conical(d1, d2, angle, fd) / contraction_conical_f32(d1, d2, angle, fd)
 
@@ -311,7 +311,7 @@ Returns: The loss coefficient K (no unit), for the speed in the small pipe.
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = contraction_conical(0.1, 0.05, 30, 0.02) = %.12g\n", contraction_conical(0.1, 0.05, 30, 0.02);
+    my $value = contraction_conical(0.1, 0.05, 30, 0.02);
 
 =head2 contraction_beveled(d1, d2, l, angle) / contraction_beveled_f32(d1, d2, l, angle)
 
@@ -323,7 +323,7 @@ Returns: The loss coefficient K (no unit), for the speed in the small pipe. It i
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = contraction_beveled(0.1, 0.05, 0.02, 30) = %.12g\n", contraction_beveled(0.1, 0.05, 0.02, 30);
+    my $value = contraction_beveled(0.1, 0.05, 0.02, 30);
 
 =head2 diffuser_conical(d1, d2, angle, fd) / diffuser_conical_f32(d1, d2, angle, fd)
 
@@ -335,7 +335,7 @@ Returns: The loss coefficient K (no unit), for the speed in the small pipe.
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = diffuser_conical(0.05, 0.1, 10, 0.02) = %.12g\n", diffuser_conical(0.05, 0.1, 10, 0.02);
+    my $value = diffuser_conical(0.05, 0.1, 10, 0.02);
 
 =head2 diffuser_curved(d1, d2, l) / diffuser_curved_f32(d1, d2, l)
 
@@ -347,7 +347,7 @@ Returns: The loss coefficient K (no unit), for the speed in the small pipe.
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = diffuser_curved(0.05, 0.1, 0.3) = %.12g\n", diffuser_curved(0.05, 0.1, 0.3);
+    my $value = diffuser_curved(0.05, 0.1, 0.3);
 
 =head2 diffuser_pipe_reducer(d1, d2, l, fd1, fd2) / diffuser_pipe_reducer_f32(d1, d2, l, fd1, fd2)
 
@@ -359,7 +359,7 @@ Returns: The loss coefficient K (no unit), for the speed in the small pipe.
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = diffuser_pipe_reducer(0.05, 0.1, 0.3, 0.02, 0.02) = %.12g\n", diffuser_pipe_reducer(0.05, 0.1, 0.3, 0.02, 0.02);
+    my $value = diffuser_pipe_reducer(0.05, 0.1, 0.3, 0.02, 0.02);
 
 =head2 entrance_sharp() / entrance_sharp_f32()
 
@@ -371,7 +371,7 @@ Returns: The loss coefficient K (no unit). It is 0.5.
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = entrance_sharp() = %.12g\n", entrance_sharp();
+    my $value = entrance_sharp();
 
 =head2 entrance_rounded(d, rc) / entrance_rounded_f32(d, rc)
 
@@ -383,7 +383,7 @@ Returns: The loss coefficient K (no unit).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = entrance_rounded(0.1, 0.02) = %.12g\n", entrance_rounded(0.1, 0.02);
+    my $value = entrance_rounded(0.1, 0.02);
 
 =head2 entrance_angled(angle) / entrance_angled_f32(angle)
 
@@ -395,7 +395,7 @@ Returns: The loss coefficient K (no unit).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = entrance_angled(30) = %.12g\n", entrance_angled(30);
+    my $value = entrance_angled(30);
 
 =head2 entrance_beveled(d, l, angle) / entrance_beveled_f32(d, l, angle)
 
@@ -407,7 +407,7 @@ Returns: The loss coefficient K (no unit).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = entrance_beveled(0.1, 0.02, 30) = %.12g\n", entrance_beveled(0.1, 0.02, 30);
+    my $value = entrance_beveled(0.1, 0.02, 30);
 
 =head2 entrance_beveled_orifice(d, d_o, l, angle) / entrance_beveled_orifice_f32(d, d_o, l, angle)
 
@@ -419,7 +419,7 @@ Returns: The loss coefficient K (no unit).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = entrance_beveled_orifice(0.1, 0.05, 0.02, 30) = %.12g\n", entrance_beveled_orifice(0.1, 0.05, 0.02, 30);
+    my $value = entrance_beveled_orifice(0.1, 0.05, 0.02, 30);
 
 =head2 entrance_distance(d, t) / entrance_distance_f32(d, t)
 
@@ -431,7 +431,7 @@ Returns: The loss coefficient K (no unit).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = entrance_distance(0.1, 0.01) = %.12g\n", entrance_distance(0.1, 0.01);
+    my $value = entrance_distance(0.1, 0.01);
 
 =head2 exit_normal() / exit_normal_f32()
 
@@ -443,7 +443,7 @@ Returns: The loss coefficient K (no unit). It is 1.
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = exit_normal() = %.12g\n", exit_normal();
+    my $value = exit_normal();
 
 =head2 bend_rounded(d, rc, angle, fd) / bend_rounded_f32(d, rc, angle, fd)
 
@@ -455,7 +455,7 @@ Returns: The loss coefficient K (no unit).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = bend_rounded(0.1, 0.15, 90, 0.02) = %.12g\n", bend_rounded(0.1, 0.15, 90, 0.02);
+    my $value = bend_rounded(0.1, 0.15, 90, 0.02);
 
 =head2 bend_miter(angle) / bend_miter_f32(angle)
 
@@ -467,7 +467,7 @@ Returns: The loss coefficient K (no unit).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = bend_miter(90) = %.12g\n", bend_miter(90);
+    my $value = bend_miter(90);
 
 =head2 orifice_coefficient(d, d_o, re_d, taps) / orifice_coefficient_f32(d, d_o, re_d, taps)
 
@@ -479,7 +479,7 @@ Returns: The discharge coefficient (no unit).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = orifice_coefficient(0.1, 0.05, 100000, 0) = %.12g\n", orifice_coefficient(0.1, 0.05, 100000, 0);
+    my $value = orifice_coefficient(0.1, 0.05, 100000, 0);
 
 =head2 orifice_expansibility(d, d_o, p1, p2, kappa) / orifice_expansibility_f32(d, d_o, p1, p2, kappa)
 
@@ -491,7 +491,7 @@ Returns: The expansibility factor (no unit).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = orifice_expansibility(0.1, 0.05, 200000, 190000, 1.4) = %.12g\n", orifice_expansibility(0.1, 0.05, 200000, 190000, 1.4);
+    my $value = orifice_expansibility(0.1, 0.05, 200000, 190000, 1.4);
 
 =head2 orifice_pressure_loss(d, d_o, c, dp) / orifice_pressure_loss_f32(d, d_o, c, dp)
 
@@ -503,7 +503,7 @@ Returns: The permanent pressure loss in pascals (Pa).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = orifice_pressure_loss(0.1, 0.05, 0.6, 5000) = %.12g\n", orifice_pressure_loss(0.1, 0.05, 0.6, 5000);
+    my $value = orifice_pressure_loss(0.1, 0.05, 0.6, 5000);
 
 =head2 orifice_loss_coefficient(d, d_o, c) / orifice_loss_coefficient_f32(d, d_o, c)
 
@@ -515,7 +515,7 @@ Returns: The loss coefficient K (no unit), for the speed in the pipe.
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = orifice_loss_coefficient(0.1, 0.05, 0.6) = %.12g\n", orifice_loss_coefficient(0.1, 0.05, 0.6);
+    my $value = orifice_loss_coefficient(0.1, 0.05, 0.6);
 
 =head2 orifice_quarter_circle_coefficient(d, d_o) / orifice_quarter_circle_coefficient_f32(d, d_o)
 
@@ -527,7 +527,7 @@ Returns: The discharge coefficient (no unit). The function does not check the ra
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = orifice_quarter_circle_coefficient(0.1, 0.05) = %.12g\n", orifice_quarter_circle_coefficient(0.1, 0.05);
+    my $value = orifice_quarter_circle_coefficient(0.1, 0.05);
 
 =head2 orifice_coefficient_from_loss(d, d_o, k) / orifice_coefficient_from_loss_f32(d, d_o, k)
 
@@ -539,7 +539,7 @@ Returns: The discharge coefficient (no unit).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = orifice_coefficient_from_loss(0.1, 0.05, 10) = %.12g\n", orifice_coefficient_from_loss(0.1, 0.05, 10);
+    my $value = orifice_coefficient_from_loss(0.1, 0.05, 10);
 
 =head2 isa_1932_nozzle_coefficient(d, d_o, re_d) / isa_1932_nozzle_coefficient_f32(d, d_o, re_d)
 
@@ -551,7 +551,7 @@ Returns: The discharge coefficient (no unit). The function does not check the ra
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = isa_1932_nozzle_coefficient(0.1, 0.05, 100000) = %.12g\n", isa_1932_nozzle_coefficient(0.1, 0.05, 100000);
+    my $value = isa_1932_nozzle_coefficient(0.1, 0.05, 100000);
 
 =head2 long_radius_nozzle_coefficient(d, d_o, re_d) / long_radius_nozzle_coefficient_f32(d, d_o, re_d)
 
@@ -563,7 +563,7 @@ Returns: The discharge coefficient (no unit). The function does not check the ra
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = long_radius_nozzle_coefficient(0.1, 0.05, 100000) = %.12g\n", long_radius_nozzle_coefficient(0.1, 0.05, 100000);
+    my $value = long_radius_nozzle_coefficient(0.1, 0.05, 100000);
 
 =head2 venturi_nozzle_coefficient(d, d_o) / venturi_nozzle_coefficient_f32(d, d_o)
 
@@ -575,7 +575,7 @@ Returns: The discharge coefficient (no unit). The function does not check the ra
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = venturi_nozzle_coefficient(0.1, 0.05) = %.12g\n", venturi_nozzle_coefficient(0.1, 0.05);
+    my $value = venturi_nozzle_coefficient(0.1, 0.05);
 
 =head2 nozzle_expansibility(d, d_o, p1, p2, kappa) / nozzle_expansibility_f32(d, d_o, p1, p2, kappa)
 
@@ -587,7 +587,7 @@ Returns: The expansibility factor (no unit).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = nozzle_expansibility(0.1, 0.05, 200000, 190000, 1.4) = %.12g\n", nozzle_expansibility(0.1, 0.05, 200000, 190000, 1.4);
+    my $value = nozzle_expansibility(0.1, 0.05, 200000, 190000, 1.4);
 
 =head2 mass_flow(meter, d, d_o, dp, rho, mu, epsilon) / mass_flow_f32(meter, d, d_o, dp, rho, mu, epsilon)
 
@@ -599,7 +599,7 @@ Returns: The mass flow in kilograms per second (kg/s).
 
 Errors: C<InvalidInput>, C<NoConvergence>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision. NoConvergence means the solution did not settle in 100 steps.
 
-    my $value = mass_flow(0, 0.1, 0.05, 100, 1000, 0.001, 1) = %.12g\n", mass_flow(0, 0.1, 0.05, 100, 1000, 0.001, 1);
+    my $value = mass_flow(0, 0.1, 0.05, 100, 1000, 0.001, 1);
 
 =head2 differential_pressure(meter, d, d_o, qm, rho, mu, epsilon) / differential_pressure_f32(meter, d, d_o, qm, rho, mu, epsilon)
 
@@ -611,7 +611,7 @@ Returns: The pressure difference in pascals (Pa).
 
 Errors: C<InvalidInput>, C<NoValue>. InvalidInput means an input breaks the rules above. NoValue means the result is not finite in the chosen precision.
 
-    my $value = differential_pressure(0, 0.1, 0.05, 0.5, 1000, 0.001, 1) = %.12g\n", differential_pressure(0, 0.1, 0.05, 0.5, 1000, 0.001, 1);
+    my $value = differential_pressure(0, 0.1, 0.05, 0.5, 1000, 0.001, 1);
 
 =head1 ERRORS
 
