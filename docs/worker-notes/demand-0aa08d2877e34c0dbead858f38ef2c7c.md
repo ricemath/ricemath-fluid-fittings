@@ -17,3 +17,4 @@ The retry has passed the core tests and reached SIMD checks; waiting for the Per
 The retry continues through the full gate with temporary caches; focused POD assertions remain green.
 The full gate passed Go tests but stopped when git archive produced input tar could not unpack. Run the affected Perl suite and standalone tarball checks directly.
 All 872 assertions in the Perl suite pass. A direct git archive now yields a valid tar file; checking the original pipe before retrying the full gate.
+Standalone CPAN tarball make test passes (106 assertions, including t/22-pod.t). The full gate is blocked by the reproducible git archive-to-tar pipe failure in this environment.
