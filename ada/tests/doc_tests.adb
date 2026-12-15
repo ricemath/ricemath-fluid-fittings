@@ -60,7 +60,8 @@ is
          Fence : constant String := Doc (Index);
       begin
          Assert
-           (Fence'Length >= 3 and then Fence (Fence'First .. Fence'First + 2) = "```",
+           (Fence'Length >= 3
+            and then Fence (Fence'First .. Fence'First + 2) = "```",
             Page & ": no fence after marker");
       end;
       First := Index + 1;
