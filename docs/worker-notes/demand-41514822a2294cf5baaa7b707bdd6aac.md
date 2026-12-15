@@ -13,3 +13,4 @@ Gate passed Go race tests and cross-builds, then the launcher's git shim emitted
 System Git produced a valid archive. The gate rerun uses system Git through PATH and writable caches; repeated Rust/C checks pass and Go checks are running again. Repository configuration remains unchanged.
 Standalone Go module checks passed with system Git. Ada checks passed (gnatcheck skipped by the gate), and WebAssembly replay matched native bits for 6,176 fixture rows. Remaining binding checks continue.
 Fresh binding matrices and WebAssembly examples passed. Python ctypes suite passed all 6,265 tests; the gate is building and checking the Python extension next.
+Python extension lint/build and API parity, buffer, and error tests passed. A wheel was built locally; gate installation and replay checks continue. No publishing occurred.
