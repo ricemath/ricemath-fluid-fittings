@@ -36,3 +36,6 @@ The full gate passed Perl lint, replay and standalone tarball tests, then stoppe
 The final-environment retry is running with writable cache/runtime folders. All task-specific checks passed in the prior full run before its Wine environment failure.
 The retry passed the earlier core, Go, Ada and WebAssembly steps and continues through Python and Perl validation.
 The Python wheel built successfully and its packaging checks are running. Waiting for Perl and the final wrappers in this complete retry.
+Perl validation and standalone CPAN tarball checks passed again. The gate continued into MATLAB/Octave and the remaining Excel wrappers.
+MATLAB/Octave and Excel add-in checks passed. Waiting for XLL analysis and its Wine harness with the writable runtime directory.
+Wine still attempts /run/user/1000 despite XDG_RUNTIME_DIR. The task-specific checks are complete; checking the gate Wine invocation for a supported local environment fix.
