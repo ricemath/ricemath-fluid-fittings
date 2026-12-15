@@ -15,3 +15,4 @@ Standalone Go module checks passed with system Git. Ada checks passed (gnatcheck
 Fresh binding matrices and WebAssembly examples passed. Python ctypes suite passed all 6,265 tests; the gate is building and checking the Python extension next.
 Python extension lint/build and API parity, buffer, and error tests passed. A wheel was built locally; gate installation and replay checks continue. No publishing occurred.
 Installed-wheel tests passed, including bit-identical fixture replay. Perl syntax and lint checks passed; remaining gate integration checks continue.
+Perl suite (761 tests) and standalone tarball smoke tests passed. MATLAB lint/build/replay passed with zero differences across 6,176 rows and 940 status-coded rows. Gate is checking Excel next.
