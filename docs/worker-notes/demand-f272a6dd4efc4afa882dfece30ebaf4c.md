@@ -18,3 +18,7 @@ Optimized AVX2 batch tests pass. First gate caught an extra spec test key; chang
 Review found that an environment lookup would allocate. Changed the force-scalar test hook to option_env at build time; runtime feature detection remains allocation-free.
 
 Final diff review: 363 added lines, three new files including these notes, no fixture or dependency changes. Forced scalar passes with the allocation-free build-time hook; gate continues through default and no_std checks.
+
+Default and no_std full suites pass, including all lint regression mutations. Gate is now checking the SIMD matrix; optimized batch tests are rerunning after the test-hook change.
+
+SIMD gate matrix, documentation, microcontroller builds, and C smoke tests pass. Full gate continues through bindings and examples; no further implementation changes are needed.
