@@ -21,3 +21,4 @@ The launcher git shim corrupts binary archive output. Checking system git for th
 Gate verification continues with writable caches and system git for read-only archive output.
 Gate verification continues with writable caches and system git for read-only archive output.
 Gate verification continues with writable caches and system git for read-only archive output.
+Gate verification continues with writable caches and system git for read-only archive output.
