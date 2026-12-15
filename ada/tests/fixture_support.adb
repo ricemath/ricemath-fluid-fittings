@@ -197,4 +197,52 @@ package body Fixture_Support is
          State.Last.Include (Group, (Y, Bound));
       end if;
    end Check;
+   procedure Replay (Path, Function_Name : String; Report : out Replay_Report)
+   is
+      use Ricemath_Fluid_Fittings;
+      State : Replay_State;
+      procedure Visit (R : Row);
+      procedure Visit (R : Row) is
+      begin
+         if R.Function_Name /= Function_Name then
+            return;
+         end if;
+         Report.Rows := Report.Rows + 1;
+         declare
+            Got : constant N.Result := Evaluate (R);
+         begin
+            if R.Error_Text = "-" then
+               if not Got.Success then
+                  Fail (R.Line, "unexpected error");
+               end if;
+               Check (R, N.To_F64 (Got.Value), N.To_F64 (N.Epsilon), State);
+               if R.X.Kind /= Absent then
+                  Report.X_Rows := Report.X_Rows + 1;
+               end if;
+            else
+               Report.Error_Rows := Report.Error_Rows + 1;
+               if Got.Success then
+                  Fail (R.Line, "expected error");
+               end if;
+               declare
+                  Want : constant String :=
+                    (case Got.Fault.Kind is
+                       when Invalid_Input  => "InvalidInput:" & Got.Fault.Name,
+                       when No_Value       => "NoValue",
+                       when No_Convergence => "NoConvergence");
+               begin
+                  if R.Error_Text /= Want then
+                     Fail (R.Line, "wrong error kind or argument");
+                  end if;
+               end;
+            end if;
+         end;
+      end Visit;
+   begin
+      Report := (others => 0);
+      Read (Path, Visit'Access);
+      if Report.Rows = 0 then
+         Fail (1, "no rows for " & Function_Name);
+      end if;
+   end Replay;
 end Fixture_Support;

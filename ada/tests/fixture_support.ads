@@ -1,6 +1,7 @@
 with Ada.Containers.Indefinite_Hashed_Maps;
 with Ada.Strings.Hash;
 with Ada.Strings.Unbounded;
+with Ricemath_Fluid_Fittings;
 
 package Fixture_Support is
    --  Test support uses host double arithmetic for fixture comparisons.
@@ -35,6 +36,13 @@ package Fixture_Support is
    procedure Check
      (R : Row; Y, Epsilon : Long_Float; State : in out Replay_State);
    procedure Reset (State : in out Replay_State);
+   type Replay_Report is record
+      Rows, Error_Rows, X_Rows : Natural := 0;
+   end record;
+   generic
+      with package N is new Ricemath_Fluid_Fittings.Numerics (<>);
+      with function Evaluate (R : Row) return N.Result;
+   procedure Replay (Path, Function_Name : String; Report : out Replay_Report);
 private
    type Sample is record
       Y, Bound : Long_Float;

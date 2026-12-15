@@ -1,4 +1,5 @@
 with Ada.Exceptions;
+with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with AUnit.Assertions;
 with Fixture_Support;
@@ -50,6 +51,15 @@ package body Fixture_Tests is
       end Reject;
    begin
       Reject ("bad");
+      declare
+         Invalid : Numeric;
+      begin
+         Invalid := Number ("", 42);
+         Assert (False, "empty number accepted " & Invalid.Kind'Image);
+      exception
+         when Fixture_Error =>
+            null;
+      end;
       Reject ("a" & ASCII.HT & "b");
       Reject ("function" & ASCII.HT & "bad" & ASCII.HT & "-");
    end Bad_Rows;
@@ -67,6 +77,7 @@ package body Fixture_Tests is
       Assert (Ln (One) = Zero and Exp (Zero) = One, "log and exp");
       Assert (Exp_M1 (Zero) = Zero and Ln_1p (Zero) = Zero, "zero");
       Assert (Sin (Zero) = Zero and Cos (Zero) = One, "sin and cos");
+      Assert (From_F64 (0.5) = Half and To_F64 (Half) = 0.5, "conversion");
       Assert (Tan (Zero) = Zero and Absolute (-2.5) = 2.5, "tan and abs");
       Assert (Is_Finite (Max) and Is_Finite (Zero), "finite");
       Assert (Exp_M1 (Tiny) = Tiny, "small expm1 retains bits");
@@ -93,17 +104,49 @@ package body Fixture_Tests is
    procedure Replay_Guards (T : in out Test) is
       pragma Unreferenced (T);
       State : Replay_State;
-      Count : Natural := 0;
-      procedure Visit (R : Row);
-      procedure Visit (R : Row) is
+      R     : Row;
+      procedure Reject (Value : Long_Float; Route : String);
+      procedure Reject (Value : Long_Float; Route : String) is
       begin
-         if R.Error_Text = "-" then
-            Check (R, R.Oracle, 2.0**(-52), State);
-            Count := Count + 1;
+         Check (R, Value, 2.0**(-52), State);
+         Assert (False, "accepted broken " & Route);
+      exception
+         when E : Fixture_Error =>
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), Route)
+               > 0,
+               "wrong failing route");
+      end Reject;
+      procedure Visit (Item : Row);
+      procedure Visit (Item : Row) is
+      begin
+         if Item.Error_Text = "-" then
+            Check (Item, Item.Oracle, 2.0**(-52), State);
          end if;
       end Visit;
    begin
       Read ("tests/fixtures/values.tsv", Visit'Access);
-      Assert (Count > 0, "no numerical rows replayed");
+      Reset (State);
+      R.Line := 42;
+      R.Mono := To_Unbounded_String ("-");
+      R.Oracle := 1.0;
+      R.Scale := 1.0;
+      R.K := 16.0;
+      Reject (2.0, "route O");
+      --  Put O at its boundary and X on the other side of the oracle.
+      R.X := (Finite, 0.5);
+      R.K := 2.0**52;
+      Reject (2.0, "route X");
+      R.X := (Kind => Absent);
+      R.K := 0.0;
+      R.Mono := To_Unbounded_String ("up");
+      R.Group := To_Unbounded_String ("test");
+      Check (R, 1.0, 2.0**(-52), State);
+      R.Oracle := 0.0;
+      R.Scale := 0.0;
+      Reject (0.0, "route P");
+      Reset (State);
+      Reject (Long_Float'Succ (0.0), "route O");
    end Replay_Guards;
 end Fixture_Tests;
