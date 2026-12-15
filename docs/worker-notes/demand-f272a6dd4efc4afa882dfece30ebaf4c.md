@@ -19,3 +19,4 @@ Gate verification continues with the writable cache; no source changes.
 Go lint, race tests, and cross builds pass with the writable cache. Gate stopped at standalone Go copy: git archive did not produce a tar stream. Checking the local git command.
 The launcher git shim corrupts binary archive output. Checking system git for the read-only archive step; no git writes or repository changes are needed.
 Gate verification continues with writable caches and system git for read-only archive output.
+Gate verification continues with writable caches and system git for read-only archive output.
