@@ -72,6 +72,35 @@ is
             when 4      => (Kind => Long_Radius_Nozzle),
             when others => (Kind => Venturi_Nozzle));
 
+      function Lift_Flow (Y : FL.N.Result) return N.Result
+      is (if Y.Success
+          then (True, No_Value, 0, 0, Y.Value)
+          else
+            (False, Y.Fault_Kind, Y.Name_Length, Y.Reason_Length, Y.Fault));
+      function Lift_Valve (Y : VA.N.Result) return N.Result
+      is (if Y.Success
+          then (True, No_Value, 0, 0, Y.Value)
+          else
+            (False, Y.Fault_Kind, Y.Name_Length, Y.Reason_Length, Y.Fault));
+      function MF
+        (M : Meter; D, D_O, Dp, Rho, Mu, Eps : Num) return N.Result
+      is (Lift_Flow (FL.Mass_Flow (M, D, D_O, Dp, Rho, Mu, Eps)));
+      function DPF
+        (M : Meter; D, D_O, Qm, Rho, Mu, Eps : Num) return N.Result
+      is (Lift_Flow (FL.Differential_Pressure (M, D, D_O, Qm, Rho, Mu, Eps)));
+      function V_Cv_To_Kv (X : Num) return N.Result
+      is (Lift_Valve (VA.Cv_To_Kv (X)));
+      function V_Kv_To_Cv (X : Num) return N.Result
+      is (Lift_Valve (VA.Kv_To_Cv (X)));
+      function V_K_To_Kv (X, Y : Num) return N.Result
+      is (Lift_Valve (VA.K_To_Kv (X, Y)));
+      function V_Kv_To_K (X, Y : Num) return N.Result
+      is (Lift_Valve (VA.Kv_To_K (X, Y)));
+      function V_K_To_Cv (X, Y : Num) return N.Result
+      is (Lift_Valve (VA.K_To_Cv (X, Y)));
+      function V_Cv_To_K (X, Y : Num) return N.Result
+      is (Lift_Valve (VA.Cv_To_K (X, Y)));
+
       function Call (R : Row) return N.Result;
       function Call (R : Row) return N.Result is
          Name : constant String := To_String (R.Function_Name);
@@ -79,16 +108,6 @@ is
          is (Input (R.Args (I)));
          function Flow_Meter return Meter
          is (Meter_Of (R.Args (1).Value));
-         function Lift_Flow (Y : FL.N.Result) return N.Result
-         is (if Y.Success
-             then (True, No_Value, 0, 0, Y.Value)
-             else
-               (False, Y.Fault_Kind, Y.Name_Length, Y.Reason_Length, Y.Fault));
-         function Lift_Valve (Y : VA.N.Result) return N.Result
-         is (if Y.Success
-             then (True, No_Value, 0, 0, Y.Value)
-             else
-               (False, Y.Fault_Kind, Y.Name_Length, Y.Reason_Length, Y.Fault));
       begin
          if Name = "mass_flow" then
             return
@@ -199,12 +218,12 @@ is
             for Dp of Dps loop
                declare
                   Q : constant N.Result :=
-                    FL.Mass_Flow (M, 0.1, 0.05, Dp, 998.0, 1.0e-3, 1.0);
+                    MF (M, 0.1, 0.05, Dp, 998.0, 1.0e-3, 1.0);
                begin
                   Assert (Q.Success, "mass flow");
                   declare
                      P : constant N.Result :=
-                       FL.Differential_Pressure
+                       DPF
                          (M, 0.1, 0.05, Q.Value, 998.0, 1.0e-3, 1.0);
                   begin
                      Assert (P.Success and then Close (P.Value, Dp, Tight), "round trip");
@@ -216,7 +235,7 @@ is
             for Dp of Dps loop
                declare
                   Q : constant N.Result :=
-                    FL.Mass_Flow (M, 0.1, 0.05, Dp, 998.0, 1.0e-3, 1.0);
+                    MF (M, 0.1, 0.05, Dp, 998.0, 1.0e-3, 1.0);
                begin
                   Assert (Q.Value > Last, "flow rises");
                   Last := Q.Value;
@@ -225,23 +244,23 @@ is
             --  Given invalid inputs, the first bad argument is named.
             for Eps of Nums'[0.0, 1.5] loop
                Expect
-                 (FL.Mass_Flow (M, 0.1, 0.05, 100.0, 998.0, 1.0e-3, Eps),
+                 (MF (M, 0.1, 0.05, 100.0, 998.0, 1.0e-3, Eps),
                   "epsilon", "epsilon");
                Expect
-                 (FL.Differential_Pressure
+                 (DPF
                     (M, 0.1, 0.05, 100.0, 998.0, 1.0e-3, Eps),
                   "epsilon", "epsilon");
             end loop;
             for D_O of Nums'[0.1, 0.2] loop
                Expect
-                 (FL.Mass_Flow (M, 0.1, D_O, 100.0, 998.0, 1.0e-3, 1.0),
+                 (MF (M, 0.1, D_O, 100.0, 998.0, 1.0e-3, 1.0),
                   "d_o", "d_o");
             end loop;
             Expect
-              (FL.Mass_Flow (M, 0.1, 0.05, 100.0, 998.0, 0.0, 1.0),
+              (MF (M, 0.1, 0.05, 100.0, 998.0, 0.0, 1.0),
                "mu", "mu");
             Expect
-              (FL.Differential_Pressure (M, 0.1, 0.05, 0.0, 998.0, 1.0e-3, 1.0),
+              (DPF (M, 0.1, 0.05, 0.0, 998.0, 1.0e-3, 1.0),
                "qm", "qm");
          end loop;
          --  Given a venturi nozzle, when pressure quadruples, flow doubles.
@@ -249,36 +268,36 @@ is
             declare
                V : constant Meter := (Kind => Venturi_Nozzle);
                A : constant N.Result :=
-                 FL.Mass_Flow (V, 0.1, 0.05, Dp, 998.0, 1.0e-3, 1.0);
+                 MF (V, 0.1, 0.05, Dp, 998.0, 1.0e-3, 1.0);
                B : constant N.Result :=
-                 FL.Mass_Flow (V, 0.1, 0.05, 4.0 * Dp, 998.0, 1.0e-3, 1.0);
+                 MF (V, 0.1, 0.05, 4.0 * Dp, 998.0, 1.0e-3, 1.0);
             begin
                Assert (Close (B.Value, 2.0 * A.Value, 16.0 * Epsilon), "sqrt scaling");
             end;
          end loop;
          --  Given valve constants, they match the Rust constants.
          Assert
-           (abs (To_F64 (VA.Cv_To_Kv (1.0).Value) - 0.864_977_655_442_301_8)
+           (abs (To_F64 (V_Cv_To_Kv (1.0).Value) - 0.864_977_655_442_301_8)
             < (if Num'Machine_Mantissa = 24 then 1.0e-6 else 1.0e-15),
             "kv per cv");
          --  Given a valve K and d, conversions round trip and scale.
          for K of Nums'[0.5, 2.0, 30.0] loop
             declare
-               Kv : constant N.Result := VA.K_To_Kv (K, 0.05);
-               Cv : constant N.Result := VA.K_To_Cv (K, 0.05);
+               Kv : constant N.Result := V_K_To_Kv (K, 0.05);
+               Cv : constant N.Result := V_K_To_Cv (K, 0.05);
             begin
-               Assert (Close (VA.Kv_To_K (Kv.Value, 0.05).Value, K, 16.0 * Epsilon), "kv_to_k");
-               Assert (Close (VA.Cv_To_K (Cv.Value, 0.05).Value, K, 32.0 * Epsilon), "cv_to_k");
-               Assert (Close (VA.Kv_To_Cv (Kv.Value).Value, Cv.Value, 8.0 * Epsilon), "kv_to_cv");
+               Assert (Close (V_Kv_To_K (Kv.Value, 0.05).Value, K, 16.0 * Epsilon), "kv_to_k");
+               Assert (Close (V_Cv_To_K (Cv.Value, 0.05).Value, K, 32.0 * Epsilon), "cv_to_k");
+               Assert (Close (V_Kv_To_Cv (Kv.Value).Value, Cv.Value, 8.0 * Epsilon), "kv_to_cv");
             end;
          end loop;
          Assert
-           (Close (VA.K_To_Kv (2.0, 0.2).Value, 4.0 * VA.K_To_Kv (2.0, 0.1).Value, 8.0 * Epsilon),
+           (Close (V_K_To_Kv (2.0, 0.2).Value, 4.0 * V_K_To_Kv (2.0, 0.1).Value, 8.0 * Epsilon),
             "kv grows with d squared");
-         Expect (VA.Cv_To_Kv (0.0), "cv", "cv");
-         Expect (VA.K_To_Kv (1.0, -1.0), "d", "d");
-         Expect (VA.Kv_To_K (0.0, 1.0), "kv", "kv");
-         Expect (VA.Cv_To_K (1.0, 0.0), "d", "cv_to_k d");
+         Expect (V_Cv_To_Kv (0.0), "cv", "cv");
+         Expect (V_K_To_Kv (1.0, -1.0), "d", "d");
+         Expect (V_Kv_To_K (0.0, 1.0), "kv", "kv");
+         Expect (V_Cv_To_K (1.0, 0.0), "d", "cv_to_k d");
       end Check_Properties;
    end Cases;
 
