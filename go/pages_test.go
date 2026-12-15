@@ -42,11 +42,11 @@ func runPageProgram(t *testing.T, dir, source string) string {
 	}
 	mod := "module example\n\ngo 1.24\n\nrequire ricemath.com/fluid-fittings v0.0.0\n\n" +
 		"repla" + "ce ricemath.com/fluid-fittings => " + root + "\n"
-	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(mod), 0o600); err != nil {
-		t.Fatal(err)
+	if writeErr := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(mod), 0o600); writeErr != nil {
+		t.Fatal(writeErr)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600); err != nil {
-		t.Fatal(err)
+	if writeErr := os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600); writeErr != nil {
+		t.Fatal(writeErr)
 	}
 	cmd := exec.Command("go", "run", ".")
 	cmd.Dir = dir
