@@ -5,7 +5,9 @@ with AUnit.Assertions;
 with Fixture_Support;
 with Ricemath_Fluid_Fittings;
 
-package body Fixture_Tests with SPARK_Mode => Off is
+package body Fixture_Tests
+  with SPARK_Mode => Off
+is
    --  Tests compare host floating-point values and read fixture files.
    use AUnit.Assertions;
    use Fixture_Support;
@@ -15,6 +17,7 @@ package body Fixture_Tests with SPARK_Mode => Off is
    procedure Reader (T : in out Test) is
       pragma Unreferenced (T);
       Count : Natural := 0;
+      procedure Visit (R : Row);
       procedure Visit (R : Row) is
       begin
          Count := Count + 1;
@@ -35,6 +38,7 @@ package body Fixture_Tests with SPARK_Mode => Off is
    --  Given malformed rows, parsing reports the physical line.
    procedure Bad_Rows (T : in out Test) is
       pragma Unreferenced (T);
+      procedure Reject (Text : String);
       procedure Reject (Text : String) is
          R : Row;
       begin
@@ -42,10 +46,13 @@ package body Fixture_Tests with SPARK_Mode => Off is
          Assert (False, "accepted bad row" & R.Line'Image);
       exception
          when E : Fixture_Error =>
-            Assert (Ada.Strings.Fixed.Index
-              (Ada.Exceptions.Exception_Message (E), "line 42:") = 1,
-              "missing line number");
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "line 42:")
+               = 1,
+               "missing line number");
       end Reject;
+      procedure Visit (R : Row);
       procedure Visit (R : Row) is
          Text : Unbounded_String := R.Function_Name;
       begin
@@ -76,8 +83,8 @@ package body Fixture_Tests with SPARK_Mode => Off is
       Assert (Exp_M1 (Epsilon / Two) = Epsilon / Two, "tiny expm1");
       Assert (Ln_1p (Epsilon / Two) = Epsilon / Two, "tiny log1p");
       Assert (abs (Ln_1p (0.5) - Ln (1.5)) <= 16.0 * Epsilon, "log1p");
-      Assert (abs (Exp_M1 (-0.5) - Exp (-0.5) + One)
-              <= 16.0 * Epsilon, "expm1");
+      Assert
+        (abs (Exp_M1 (-0.5) - Exp (-0.5) + One) <= 16.0 * Epsilon, "expm1");
    end Check_Math;
    procedure Math (T : in out Test) is
       pragma Unreferenced (T);
@@ -91,10 +98,12 @@ package body Fixture_Tests with SPARK_Mode => Off is
    --  Given replay bounds, valid rows pass and corrupt rows fail.
    procedure Replay_Guards (T : in out Test) is
       pragma Unreferenced (T);
-      State : Replay_State;
+      State   : Replay_State;
       Corrupt : Boolean := False;
-      procedure Evaluate (R : Row; Value : out Long_Float;
-                          Error_Text : out Unbounded_String) is
+      procedure Evaluate
+        (R : Row; Value : out Long_Float; Error_Text : out Unbounded_String);
+      procedure Evaluate
+        (R : Row; Value : out Long_Float; Error_Text : out Unbounded_String) is
       begin
          Value := R.Oracle;
          Error_Text := R.Error_Text;
@@ -102,19 +111,23 @@ package body Fixture_Tests with SPARK_Mode => Off is
             Error_Text := To_Unbounded_String ("InvalidInput:wrong");
          end if;
       end Evaluate;
-      procedure Run is new Replay
-        (Ricemath_Fluid_Fittings.Float_64, Evaluate);
-      Report : Replay_Report;
+      procedure Run is new Replay (Ricemath_Fluid_Fittings.Float_64, Evaluate);
+      Report  : Replay_Report;
+      procedure Visit (R : Row);
       procedure Visit (R : Row) is
       begin
          if R.Error_Text = "-" then
             Check (R, R.Oracle, 2.0**(-52), State);
             begin
-               Check (R, R.Oracle + Long_Float'Max (1.0, abs R.Oracle),
-                      2.0**(-52), State);
+               Check
+                 (R,
+                  R.Oracle + Long_Float'Max (1.0, abs R.Oracle),
+                  2.0**(-52),
+                  State);
                Assert (False, "accepted broken route O");
             exception
-               when Fixture_Error => null;
+               when Fixture_Error =>
+                  null;
             end;
          end if;
       end Visit;
@@ -127,7 +140,8 @@ package body Fixture_Tests with SPARK_Mode => Off is
          Run ("tests/fixtures/values.tsv", "cv_to_kv", Report);
          Assert (False, "accepted wrong error");
       exception
-         when Fixture_Error => null;
+         when Fixture_Error =>
+            null;
       end;
    end Replay_Guards;
 end Fixture_Tests;

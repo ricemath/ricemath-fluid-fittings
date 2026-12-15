@@ -1,5 +1,7 @@
 with Ada.Characters.Handling;
 with Ada.Text_IO;
+with Ada.Strings.Fixed;
+with Ada.Strings.Maps;
 
 package body Fixture_Support
   with SPARK_Mode => Off
@@ -8,35 +10,7 @@ is
    use Ada.Strings.Unbounded;
    Tab    : constant Character := ASCII.HT;
    Header : constant String :=
-     "function"
-     & Tab
-     & "a1"
-     & Tab
-     & "a2"
-     & Tab
-     & "a3"
-     & Tab
-     & "a4"
-     & Tab
-     & "a5"
-     & Tab
-     & "a6"
-     & Tab
-     & "a7"
-     & Tab
-     & "error"
-     & Tab
-     & "o"
-     & Tab
-     & "scale"
-     & Tab
-     & "k"
-     & Tab
-     & "x"
-     & Tab
-     & "mono"
-     & Tab
-     & "group";
+     "function|a1|a2|a3|a4|a5|a6|a7|error|o|scale|k|x|mono|group";
 
    procedure Fail (Line : Positive; Message : String)
    with No_Return;
@@ -65,15 +39,8 @@ is
          Fail (Line, "bad number '" & Field & "'");
    end Number;
 
-   function Required (Field : String; Line : Positive) return Long_Float;
-   function Required (Field : String; Line : Positive) return Long_Float is
-      N : constant Numeric := Number (Field, Line);
-   begin
-      if N.Kind /= Finite then
-         Fail (Line, "expected finite number");
-      end if;
-      return N.Value;
-   end Required;
+   function Required (Field : String; Line : Positive) return Long_Float
+   is (Number (Field, Line).Value);
 
    function Parse (Text : String; Line : Positive) return Row is
       Fields : array (1 .. 15) of Unbounded_String;
@@ -113,50 +80,53 @@ is
       R.Mono := Fields (14);
       R.Group := Fields (15);
       return R;
+   exception
+      when Constraint_Error =>
+         Fail (Line, "expected finite number");
    end Parse;
 
    procedure Read (Path : String; Visit : not null access procedure (R : Row))
    is
-      File        : Ada.Text_IO.File_Type;
+      use Ada.Text_IO;
+      File        : File_Type;
       Line        : Natural := 0;
       Have_Header : Boolean := False;
-      procedure Consume (Text : String);
-      procedure Consume (Text : String) is
-      begin
-         if Text'Length > 0 and then Text (Text'First) = '#' then
-            return;
-         end if;
-         if not Have_Header then
-            if Text /= Header then
-               Fail (Line, "invalid column header");
-            end if;
-            Have_Header := True;
-         else
-            Visit (Parse (Text, Line));
-         end if;
-      end Consume;
    begin
-      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
-      while not Ada.Text_IO.End_Of_File (File) loop
+      Open (File, In_File, Path);
+      while not End_Of_File (File) loop
          declare
-            Text : constant String := Ada.Text_IO.Get_Line (File);
+            Text  : constant String := Get_Line (File);
+            Last  : constant Natural :=
+              Text'Last
+              - Boolean'Pos
+                  (Text'Length > 0 and then Text (Text'Last) = ASCII.CR);
+            Clean : constant String := Text (Text'First .. Last);
          begin
             Line := Line + 1;
-            if Text'Length > 0 and then Text (Text'Last) = ASCII.CR then
-               Consume (Text (Text'First .. Text'Last - 1));
+            if Clean'Length > 0 and then Clean (Clean'First) = '#' then
+               null;
+            elsif not Have_Header then
+               if Ada.Strings.Fixed.Translate
+                    (Clean,
+                     Ada.Strings.Maps.To_Mapping (String'(1 => Tab), "|"))
+                 /= Header
+               then
+                  Fail (Line, "invalid column header");
+               end if;
+               Have_Header := True;
             else
-               Consume (Text);
+               Visit (Parse (Clean, Line));
             end if;
          end;
       end loop;
-      Ada.Text_IO.Close (File);
+      Close (File);
       if not Have_Header then
          Fail (Positive'Max (1, Line), "missing header");
       end if;
    exception
       when others =>
-         if Ada.Text_IO.Is_Open (File) then
-            Ada.Text_IO.Close (File);
+         if Is_Open (File) then
+            Close (File);
          end if;
          raise;
    end Read;
@@ -208,31 +178,23 @@ is
       State : Replay_State;
       procedure Visit (R : Row);
       procedure Visit (R : Row) is
+         Value      : N.Real;
+         Error_Text : Unbounded_String;
       begin
-         if R.Function_Name /= Function_Name then
-            return;
-         end if;
-         Report.Rows := Report.Rows + 1;
-         declare
-            Value      : N.Real;
-            Error_Text : Unbounded_String;
-         begin
+         if R.Function_Name = Function_Name then
+            Report.Rows := Report.Rows + 1;
             Evaluate (R, Value, Error_Text);
-            if R.Error_Text = "-" then
-               if Error_Text /= "-" then
-                  Fail (R.Line, "unexpected error");
-               end if;
+            if R.Error_Text /= Error_Text then
+               Fail (R.Line, "wrong error kind or argument");
+            elsif R.Error_Text = "-" then
                Check (R, N.To_F64 (Value), N.To_F64 (N.Epsilon), State);
                if R.X.Kind /= Absent then
                   Report.X_Rows := Report.X_Rows + 1;
                end if;
             else
                Report.Error_Rows := Report.Error_Rows + 1;
-               if R.Error_Text /= Error_Text then
-                  Fail (R.Line, "wrong error kind or argument");
-               end if;
             end if;
-         end;
+         end if;
       end Visit;
    begin
       Report := (others => 0);
