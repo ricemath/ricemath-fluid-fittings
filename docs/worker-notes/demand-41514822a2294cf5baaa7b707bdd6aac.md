@@ -7,3 +7,4 @@ Go formatting and vet passed; golangci-lint reports 0 issues (with nonfatal cach
 All focused Go checks passed, including the README example tests. Full workspace tests and doctests passed; the validation report matches. The gate is now building and testing no_std mode.
 The gate passed no_std tests/builds and C smoke checks, then staticcheck failed on read-only cache writes and reported a stale source path from another checkout. Rerunning the gate with isolated writable caches under /tmp; no repository configuration changes.
 Gate rerun with writable caches has again passed lint, workspace tests, fixture checks, and no_std tests. Waiting for the Go and remaining binding checks; the two-name fix is complete.
+Writable caches resolved the staticcheck failure. The full gate now passes Go staticcheck and golangci-lint (0 issues) and is running race tests and later binding checks.
