@@ -26,7 +26,7 @@ sub read_text {
 # Given function examples, when run together, then each call is valid Perl.
 sub check_examples {
     my ($pod) = @_;
-    my @examples = $pod =~ m{^    my \$value = ([^\n]+)}xmsg;
+    my @examples = $pod =~ m{^[ ]{4}my\s+\$value\s*=\s* ([^\n]+)}xmsg;
     is( scalar @examples, 38, 'each calculation has a usage example' );
     my ( $example_fh, $example_path ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
     print {$example_fh} "use strict; use warnings;\n",
@@ -88,7 +88,7 @@ for my $name (@Math::RiceMath::FluidFittings::EXPORT_OK) {
 # Given SYNOPSIS, when run by Perl, then it prints calculated results and exits zero.
 my ($synopsis) = $pod =~ m{^=head1\s+SYNOPSIS\n(.*?)(?=^=head1)}xms;
 $synopsis //= q{};
-my $code = join q{}, map {s/^    //xmsr} grep {/^    /xms} split /(?<=\n)/xms, $synopsis;
+my $code = join q{}, map {s/^[ ]{4}//xmsr} grep {/^[ ]{4}/xms} split /(?<=\n)/xms, $synopsis;
 like( $code, qr/use\s+strict\s*;/xms,                           'synopsis enables strict' );
 like( $code, qr/use\s+warnings\s*;/xms,                         'synopsis enables warnings' );
 like( $code, qr/use\s+Math::RiceMath::FluidFittings\s+qw\(/xms, 'synopsis imports functions' );
