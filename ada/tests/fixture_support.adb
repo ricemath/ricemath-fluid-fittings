@@ -119,7 +119,7 @@ is
       R.Error_Text := Fields (9);
       if R.Error_Text = "-" then
          R.Oracle := Number (To_String (Fields (10)), Line).Value;
-         R.Scale := Number (To_String (Fields (11)), Line).Value;
+         R.Scale := abs Number (To_String (Fields (11)), Line).Value;
          R.K := Number (To_String (Fields (12)), Line).Value;
       end if;
       R.X := Number (To_String (Fields (13)), Line);
