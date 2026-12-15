@@ -60,10 +60,24 @@ my %documented;
 while ( $pod =~ m{^=head2\s+([^\n]+)\n(.*?)(?=^=head[12]|^=cut|\z)}xmsg ) {
     my ( $heading, $body ) = ( $1, $2 );
     next if $body !~ /\S/xms;
-    $documented{$_} = 1 for $heading =~ /\b([a-z][a-z0-9_]*)\s*\(/xmsg;
+    $documented{$_} = $body for $heading =~ /\b([a-z][a-z0-9_]*)\s*\(/xmsg;
 }
 for my $name (@Math::RiceMath::FluidFittings::EXPORT_OK) {
     ok( $documented{$name}, "$name has a nonempty head2 entry" );
+    my $body = $documented{$name} // q{};
+    like( $body, qr/Inputs:/xms,        "$name documents inputs" );
+    like( $body, qr/Returns:/xms,       "$name documents its result" );
+    like( $body, qr/Errors:/xms,        "$name documents errors" );
+    like( $body, qr/^[ ]{4}.*\w+\(/xms, "$name has a usage example" );
+}
+
+# Given constant functions, when documented, then no native domain errors are claimed.
+for my $name (qw(entrance_sharp exit_normal)) {
+    unlike(
+        $documented{$name},
+        qr/ C< (?: InvalidInput | NoValue ) > /xms,
+        "$name does not claim native domain or range errors"
+    );
 }
 
 # Given SYNOPSIS, when run by Perl, then it prints calculated results and exits zero.
