@@ -292,7 +292,11 @@ procedure Run_Tests is
          --  Given an error row, when replayed, then its kind and name match.
          Data.Columns := Source.Columns;
          for Item of Source.Rows loop
-            if Item.Values (1) = "cv_to_kv" and Item.Values (9) /= "-" then
+            if Item.Values (1) = "cv_to_kv"
+              and then Ada.Strings.Fixed.Index
+                         (Item.Values (9), "InvalidInput:")
+                       = 1
+            then
                Data.Rows.Append (Item);
                exit;
             end if;
@@ -315,7 +319,8 @@ procedure Run_Tests is
               (Ada.Strings.Fixed.Index
                  (Ada.Exceptions.Exception_Message (E), "error mismatch")
                > 0,
-               "wrong error diagnostic");
+               "wrong error diagnostic: "
+               & Ada.Exceptions.Exception_Message (E));
       end Replay_Errors;
 
       generic
