@@ -1,7 +1,9 @@
 with AUnit.Test_Suites;
 with AUnit.Test_Fixtures;
 
-package Fitting_Tests with SPARK_Mode => Off is
+package Fitting_Tests
+  with SPARK_Mode => Off
+is
    --  Tests use IEEE arithmetic and fixture I/O.
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 private
