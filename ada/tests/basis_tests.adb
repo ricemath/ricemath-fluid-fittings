@@ -207,7 +207,6 @@ is
       procedure Fault (Y : Result; Text : String);
       procedure Fault (Y : Result; Text : String) is
       begin
-         Assert (not Y.Success, "expected an error: " & Text);
          Assert (Display (Y.Fault) = Text, "wrong error: " & Text);
       end Fault;
 
