@@ -43,10 +43,18 @@ is
           else (False, Y.Fault_Kind, Y.Name_Length, Y.Reason_Length, Y.Fault));
       function CF is new Convert (F.N);
       function CC is new Convert (C.N);
-      function Bend_Miter (A : B.Real) return Result
+      function BM (A : B.Real) return Result
       is (CF (F.Bend_Miter (A)));
-      function Bend_Rounded (D, R, A, Fd : B.Real) return Result
+      function BR (D, R, A, Fd : B.Real) return Result
       is (CF (F.Bend_Rounded (D, R, A, Fd)));
+      function CS (D1, D2 : B.Real) return Result
+      is (CS (D1, D2));
+      function CR (D1, D2, Rc : B.Real) return Result
+      is (CR (D1, D2, Rc));
+      function CO (D1, D2, Angle, Fd : B.Real) return Result
+      is (CO (D1, D2, Angle, Fd));
+      function CB (D1, D2, L, Angle : B.Real) return Result
+      is (CB (D1, D2, L, Angle));
       function Call (R : Row) return Result;
       function Call (R : Row) return Result is
          A : constant B.Real := Input (R.Args (1));
@@ -60,9 +68,9 @@ is
          elsif R.Function_Name = "k_from_pressure_drop" then
             return K_From_Pressure_Drop (A, Arg (2), Arg (3));
          elsif R.Function_Name = "bend_miter" then
-            return Bend_Miter (A);
+            return BM (A);
          elsif R.Function_Name = "bend_rounded" then
-            return Bend_Rounded (A, Arg (2), Arg (3), Arg (4));
+            return BR (A, Arg (2), Arg (3), Arg (4));
          elsif R.Function_Name = "contraction_sudden" then
             return CC (C.Contraction_Sudden (A, Arg (2)));
          elsif R.Function_Name = "contraction_rounded" then
@@ -225,8 +233,6 @@ is
       begin
          Close (A, D, 16.0);
       end Close;
-      function CV (Y : C.N.Result) return B.Real
-      is (Value (CC (Y)));
       --  Given valid geometries, limits, scaling and monotonicity match Rust.
       procedure Fitting_Properties is
          Angles                         : constant array (1 .. 5) of B.Real :=
@@ -239,53 +245,49 @@ is
          R, M, S, K                     : B.Real;
       begin
          Assert
-           (abs (Value (Bend_Miter (90.0)) - From_F64 (1.2020815))
+           (abs (Value (BM (90.0)) - From_F64 (1.2020815))
             <= From_F64 (2.0e-7),
             "miter at 90");
          for A of Angles loop
-            R := Value (Bend_Rounded (1.0, 1.5, A, 0.02));
-            M := Value (Bend_Miter (A));
+            R := Value (BR (1.0, 1.5, A, 0.02));
+            M := Value (BM (A));
             Assert (R > Prev_R and M > Prev_M, "bend angle rise");
             Prev_R := R;
             Prev_M := M;
             Close
-              (Value (Bend_Rounded (1.0, 1.5, A, 0.0)),
+              (Value (BR (1.0, 1.5, A, 0.0)),
                From_F64 (0.10) * Sin (A * Pi / From_F64 (360.0)));
-            Assert
-              (R = Value (Bend_Rounded (2.0, 3.0, A, 0.02)), "bend scale");
+            Assert (R = Value (BR (2.0, 3.0, A, 0.02)), "bend scale");
          end loop;
          for Beta of Betas loop
-            S := CV (C.Contraction_Sudden (1.0, Beta));
-            K := CV (C.Contraction_Beveled (1.0, Beta, 0.05 * Beta, 30.0));
+            S := Value (CS (1.0, Beta));
+            K := Value (CB (1.0, Beta, 0.05 * Beta, 30.0));
             Assert (Prev_C < Zero or S < Prev_C, "sudden beta fall");
             Assert (Prev_B < Zero or K < Prev_B, "bevel beta fall");
             Prev_C := S;
             Prev_B := K;
-            Close (CV (C.Contraction_Rounded (1.0, Beta, 0.0)), S);
-            Close (CV (C.Contraction_Conical (1.0, Beta, 180.0, 0.0)), S);
-            Close
-              (CV (C.Contraction_Beveled (2.0, 2.0 * Beta, 0.1 * Beta, 30.0)),
-               K);
+            Close (Value (CR (1.0, Beta, 0.0)), S);
+            Close (Value (CO (1.0, Beta, 180.0, 0.0)), S);
+            Close (Value (CB (2.0, 2.0 * Beta, 0.1 * Beta, 30.0)), K);
             for A of Angles loop
                if A < From_F64 (180.0) then
-                  Close (CV (C.Contraction_Beveled (1.0, Beta, 0.0, A)), S);
+                  Close (Value (CB (1.0, Beta, 0.0, A)), S);
                end if;
             end loop;
          end loop;
          Assert
-           (abs (CV (C.Contraction_Sudden (1.0, From_F64 (1.0e-6)))
-                 - From_F64 (0.5700))
+           (abs (Value (CS (1.0, From_F64 (1.0e-6))) - From_F64 (0.5700))
             < From_F64 (1.0e-5),
             "sharp limit");
-         Assert (CV (C.Contraction_Sudden (1.0, 1.0)) = Zero, "equal sudden");
+         Assert (Value (CS (1.0, 1.0)) = Zero, "equal sudden");
          Assert
-           (CV (C.Contraction_Rounded (2.5, 2.5, 0.0)) = Zero
-            and CV (C.Contraction_Rounded (2.5, 2.5, 2.5)) = Zero,
+           (Value (CR (2.5, 2.5, 0.0)) = Zero
+            and Value (CR (2.5, 2.5, 2.5)) = Zero,
             "equal rounded");
          for F of Factors loop
             Assert
-              (CV (C.Contraction_Conical (1.0, 1.0, 30.0, F)) = Zero
-               and CV (C.Contraction_Conical (0.4, 0.4, 180.0, F)) = Zero,
+              (Value (CO (1.0, 1.0, 30.0, F)) = Zero
+               and Value (CO (0.4, 0.4, 180.0, F)) = Zero,
                "equal cone");
          end loop;
       end Fitting_Properties;
@@ -293,8 +295,8 @@ is
       procedure Check_Boundaries;
       procedure Check_Boundaries is
          Angles : constant array (1 .. 3) of B.Real := [10.0, 90.0, 170.0];
-         Y      : constant Result := Bend_Rounded (1.0, 1.5, 90.0, Max);
-         Z      : constant Result := Bend_Rounded (1.0, Max, 180.0, 0.0);
+         Y      : constant Result := BR (1.0, 1.5, 90.0, Max);
+         Z      : constant Result := BR (1.0, Max, 180.0, 0.0);
          Beta   : constant B.Real := One - From_F64 (2.0**(-20));
       begin
          Assert
@@ -302,39 +304,26 @@ is
          Assert (Z.Success, "overflowing power still permits finite loss");
          Close (Z.Value, From_F64 (0.10));
          for A of Angles loop
-            Close
-              (CV (C.Contraction_Beveled (1.0, Beta, 0.0, A)),
-               CV (C.Contraction_Sudden (1.0, Beta)));
+            Close (Value (CB (1.0, Beta, 0.0, A)), Value (CS (1.0, Beta)));
          end loop;
-         Assert
-           (CV (C.Contraction_Beveled (1.0, 1.0, 0.0, 30.0)) = Zero,
-            "equal bevel");
+         Assert (Value (CB (1.0, 1.0, 0.0, 30.0)) = Zero, "equal bevel");
       end Check_Boundaries;
       procedure Fitting_Errors is
-         Positive_Text : constant String :=
-           ": must be finite and greater than 0";
+         Positive_Text : constant String := ": " & Positive_Reason;
       begin
          Check_Boundaries;
+         Fault (BR (0.0, 0.0, 0.0, -1.0), "invalid input d" & Positive_Text);
+         Fault (BR (1.0, 0.0, 0.0, -1.0), "invalid input rc" & Positive_Text);
+         Fault (CS (0.0, 0.0), "invalid input d2" & Positive_Text);
+         Fault (CS (0.0, 1.0), "invalid input d1" & Positive_Text);
          Fault
-           (Bend_Rounded (0.0, 0.0, 0.0, -1.0),
-            "invalid input d" & Positive_Text);
-         Fault
-           (Bend_Rounded (1.0, 0.0, 0.0, -1.0),
-            "invalid input rc" & Positive_Text);
-         Fault
-           (CC (C.Contraction_Sudden (0.0, 0.0)),
-            "invalid input d2" & Positive_Text);
-         Fault
-           (CC (C.Contraction_Sudden (0.0, 1.0)),
-            "invalid input d1" & Positive_Text);
-         Fault
-           (CC (C.Contraction_Rounded (1.0, 0.5, 0.75)),
+           (CR (1.0, 0.5, 0.75),
             "invalid input rc: rc / d2 must be at most 1");
          Fault
-           (CC (C.Contraction_Conical (1.0, 0.5, 30.0, -1.0)),
+           (CO (1.0, 0.5, 30.0, -1.0),
             "invalid input fd: must be finite and at least 0");
          Fault
-           (CC (C.Contraction_Beveled (1.0, 1.0, 0.0, 180.0)),
+           (CB (1.0, 1.0, 0.0, 180.0),
             "invalid input angle: "
             & "must be finite, greater than 0 and below 180");
       end Fitting_Errors;

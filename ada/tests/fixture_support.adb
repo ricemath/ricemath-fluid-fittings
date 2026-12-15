@@ -152,23 +152,9 @@ is
                null;
             elsif not Have_Header then
                if Clean
-                 /= "function"
-                    & Tab
-                    & "a1"
-                    & Tab
-                    & "a2"
-                    & Tab
-                    & "a3"
-                    & Tab
-                    & "a4"
-                    & Tab
-                    & "error"
-                    & Tab
-                    & "o"
-                    & Tab
-                    & "k"
-                    & Tab
-                    & "x"
+                 /= Ada.Strings.Fixed.Translate
+                      ("function|a1|a2|a3|a4|error|o|k|x",
+                       Ada.Strings.Maps.To_Mapping ("|", String'(1 => Tab)))
                  and then Clean
                           /= Ada.Strings.Fixed.Translate
                                (Header,
