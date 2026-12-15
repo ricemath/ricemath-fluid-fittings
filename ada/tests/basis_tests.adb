@@ -22,6 +22,7 @@ is
    package Cases is
       procedure Replay_All (Path : String);
       procedure Check_Properties;
+      procedure Check_Errors;
    end Cases;
 
    package body Cases is
@@ -142,6 +143,59 @@ is
             Close (Value (K_From_Pressure_Drop (Dp, Rho, V)), K1, 8.0);
          end loop;
       end Check_Properties;
+      procedure Fault (Y : Result; Text : String);
+      procedure Fault (Y : Result; Text : String) is
+      begin
+         Assert (not Y.Success, "expected an error: " & Text);
+         Assert (Display (Y.Fault) = Text, "wrong error: " & Text);
+      end Fault;
+
+      --  Given bad inputs or overflow, calls return the first Rust error.
+      procedure Check_Errors is
+         Overflow : constant String :=
+           "no value: the result is not a finite value of the type";
+      begin
+         Fault
+           (Change_K_Basis (-1.0, 0.0, 0.0),
+            "invalid input k1: must be finite and at least 0");
+         Fault
+           (Change_K_Basis (1.0, 0.0, 0.0),
+            "invalid input d1: must be finite and greater than 0");
+         Fault
+           (Change_K_Basis (1.0, 1.0, -1.0),
+            "invalid input d2: must be finite and greater than 0");
+         Fault
+           (Pressure_Drop (-1.0, 0.0, 0.0),
+            "invalid input k: must be finite and at least 0");
+         Fault
+           (Pressure_Drop (1.0, 0.0, 0.0),
+            "invalid input rho: must be finite and greater than 0");
+         Fault
+           (K_From_Pressure_Drop (-1.0, 0.0, 0.0),
+            "invalid input dp: must be finite and at least 0");
+         Fault
+           (K_From_Pressure_Drop (1.0, 0.0, 0.0),
+            "invalid input rho: must be finite and greater than 0");
+         Fault
+           (K_From_Pressure_Drop (0.0, 1.0, -0.0),
+            "invalid input v: must not be 0");
+         Fault
+           (Pressure_Drop (1.0, 1.0, Input ((Kind => Not_A_Number))),
+            "invalid input v: must be finite");
+         Fault (Change_K_Basis (Max, One, Two), Overflow);
+         Fault (Pressure_Drop (Max, Two, One), Overflow);
+         Fault (K_From_Pressure_Drop (Max, One, One), Overflow);
+         Fault (K_From_Pressure_Drop (One, One, B.Real'Model_Small), Overflow);
+         Assert
+           (Value (Pressure_Drop (1.0, 1.0, -0.0)) = Zero,
+            "zero velocity gives zero pressure");
+         Assert
+           (Value (Change_K_Basis (-0.0, 1.0, 2.0)) = Zero,
+            "negative zero coefficient is valid");
+         Assert
+           (Value (K_From_Pressure_Drop (1.0, Max, Max)) = Zero,
+            "infinite denominator gives zero");
+      end Check_Errors;
    end Cases;
    package Single is new Cases (Basis_Float_32);
    package Double is new Cases (Basis_Float_64);
@@ -160,6 +214,8 @@ is
    begin
       Single.Check_Properties;
       Double.Check_Properties;
+      Single.Check_Errors;
+      Double.Check_Errors;
    end Properties;
    package Caller is new AUnit.Test_Caller (Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
