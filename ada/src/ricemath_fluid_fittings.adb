@@ -1,7 +1,6 @@
 package body Ricemath_Fluid_Fittings
-  with SPARK_Mode => Off
+  with SPARK_Mode => On
 is
-   --  The spec contains generic floating-point arithmetic.
    function Display (Fault : Error) return String
    is (case Fault.Kind is
          when Invalid_Input  =>

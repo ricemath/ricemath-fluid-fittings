@@ -1,9 +1,8 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 
 package Ricemath_Fluid_Fittings
-  with SPARK_Mode => Off
+  with SPARK_Mode => On
 is
-   --  Generic numerical operations use target floating-point arithmetic.
    Version : constant String := "0.1.1";
 
    type Error_Kind is (Invalid_Input, No_Value, No_Convergence);
