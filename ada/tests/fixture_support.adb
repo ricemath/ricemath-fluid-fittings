@@ -1,5 +1,3 @@
-with Ada.Unchecked_Conversion;
-with Interfaces;
 with Ada.Containers.Indefinite_Ordered_Maps;
 with Ada.Characters.Handling;
 with Ada.Text_IO;
@@ -19,33 +17,6 @@ is
    Header : constant String :=
      "function|a1|a2|a3|a4|a5|a6|a7|error|o|scale|k|x|mono|group";
 
-   function Bits_32 is new
-     Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
-   function Bits_64 is new
-     Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
-   function Input (A : Numeric) return N.Real is
-      use N;
-      U32 :
-        constant array (Not_A_Number .. Negative_Infinity)
-        of Interfaces.Unsigned_32 :=
-          [16#7fc0_0000#, 16#7f80_0000#, 16#ff80_0000#];
-      U64 :
-        constant array (Not_A_Number .. Negative_Infinity)
-        of Interfaces.Unsigned_64 :=
-          [16#7ff8_0000_0000_0000#,
-           16#7ff0_0000_0000_0000#,
-           16#fff0_0000_0000_0000#];
-   begin
-      if A.Kind = Finite then
-         return From_F64 (A.Value);
-      elsif A.Kind = Absent then
-         raise Fixture_Error with "missing argument";
-      end if;
-      return
-        (if Real'Machine_Mantissa = 24
-         then Real (Bits_32 (U32 (A.Kind)))
-         else Real (Bits_64 (U64 (A.Kind))));
-   end Input;
    procedure Fail (Line : Positive; Message : String)
    with No_Return;
    procedure Fail (Line : Positive; Message : String) is

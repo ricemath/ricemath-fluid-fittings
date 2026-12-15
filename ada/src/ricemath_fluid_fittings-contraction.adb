@@ -1,5 +1,3 @@
-with Ada.Numerics;
-
 package body Ricemath_Fluid_Fittings.Contraction
   with SPARK_Mode => Off
 is
@@ -47,9 +45,6 @@ is
       end if;
       return
         Checked (K_Of (F (0.0696), Om (D1, D2, 5), F (0.622) * M (D1, D2)));
-   exception
-      when Constraint_Error | Ada.Numerics.Argument_Error =>
-         return No_Result;
    end Contraction_Sudden;
 
    function Contraction_Rounded (D1, D2, Rc : Real) return Result is
@@ -76,9 +71,6 @@ is
       Factor := One - F (0.569) * R;
       Lead := F (0.0696) * Factor * W;
       return Checked (K_Of (Lead, Om (D1, D2, 5), L1));
-   exception
-      when Constraint_Error | Ada.Numerics.Argument_Error =>
-         return No_Result;
    end Contraction_Rounded;
 
    function Contraction_Conical (D1, D2, Angle, Fd : Real) return Result is
@@ -99,9 +91,6 @@ is
       L1 := F (0.622) * Powf (Angle / F (180.0), F (0.8)) * M (D1, D2);
       Friction := Fd * Om (D1, D2, 4) / (F (8.0) * Sh);
       return Checked (K_Of (F (0.0696) * Sh, Om (D1, D2, 5), L1) + Friction);
-   exception
-      when Constraint_Error | Ada.Numerics.Argument_Error =>
-         return No_Result;
    end Contraction_Conical;
 
    function Contraction_Beveled (D1, D2, L, Angle : Real) return Result is
@@ -128,8 +117,5 @@ is
       L1 := F (0.622) * (One + Cb * (Power - One)) * M (D1, D2);
       Lead := F (0.0696) * (One + Cb * (Sin (H) - One));
       return Checked (K_Of (Lead, Om (D1, D2, 5), L1));
-   exception
-      when Constraint_Error | Ada.Numerics.Argument_Error =>
-         return No_Result;
    end Contraction_Beveled;
 end Ricemath_Fluid_Fittings.Contraction;

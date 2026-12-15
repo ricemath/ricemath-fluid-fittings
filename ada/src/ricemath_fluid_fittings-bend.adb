@@ -1,5 +1,3 @@
-with Ada.Numerics;
-
 package body Ricemath_Fluid_Fittings.Bend
   with SPARK_Mode => Off
 is
@@ -32,9 +30,6 @@ is
            * R
            + (F (0.10) + F (2.4) * Fd) * S
            + F (6.6) * Fd * (Sqrt (S) + S) / Powf (R, Angle / F (45.0)));
-   exception
-      when Constraint_Error | Ada.Numerics.Argument_Error =>
-         return No_Result;
    end Bend_Rounded;
 
    function Bend_Miter (Angle : Real) return Result is
@@ -46,8 +41,5 @@ is
       end if;
       S := Sin (Angle * Pi / F (360.0));
       return Checked (F (0.42) * S + F (2.56) * (S * S * S));
-   exception
-      when Constraint_Error | Ada.Numerics.Argument_Error =>
-         return No_Result;
    end Bend_Miter;
 end Ricemath_Fluid_Fittings.Bend;

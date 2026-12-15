@@ -1,3 +1,5 @@
+with Ada.Unchecked_Conversion;
+with Interfaces;
 with Ricemath_Fluid_Fittings.Bend;
 with Ricemath_Fluid_Fittings.Contraction;
 with Ada.Strings.Unbounded;
@@ -29,7 +31,39 @@ is
    package body Cases is
       use B;
       use N;
-      function Input is new Fixture_Support.Input (N);
+      function Bits_32 is new
+        Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
+      function Bits_64 is new
+        Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
+      function Input (A : Numeric) return B.Real;
+      function Input (A : Numeric) return B.Real is
+         U32 : Interfaces.Unsigned_32;
+         U64 : Interfaces.Unsigned_64;
+      begin
+         case A.Kind is
+            when Finite            =>
+               return From_F64 (A.Value);
+
+            when Not_A_Number      =>
+               U32 := 16#7fc0_0000#;
+               U64 := 16#7ff8_0000_0000_0000#;
+
+            when Positive_Infinity =>
+               U32 := 16#7f80_0000#;
+               U64 := 16#7ff0_0000_0000_0000#;
+
+            when Negative_Infinity =>
+               U32 := 16#ff80_0000#;
+               U64 := 16#fff0_0000_0000_0000#;
+
+            when Absent            =>
+               raise Fixture_Error with "missing basis argument";
+         end case;
+         if B.Real'Machine_Mantissa = 24 then
+            return B.Real (Bits_32 (U32));
+         end if;
+         return B.Real (Bits_64 (U64));
+      end Input;
 
       package F is new Bend (B.Real);
       package C is new Contraction (B.Real);
