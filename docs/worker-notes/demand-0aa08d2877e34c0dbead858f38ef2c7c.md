@@ -15,3 +15,5 @@ The retry has passed the core tests and reached SIMD checks; waiting for the Per
 - 2026-12-15T09:37:38Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: docs/worker-notes/demand-0aa08d2877e34c0dbead858f38ef2c7c.md, perl/MANIFEST, perl/lib/Math/RiceMath/FluidFittings.pm, perl/t/22-pod.t.
 - 2026-12-15T09:38:39Z launcher: no commit for 60 s; 547 s elapsed. Files changed so far: docs/worker-notes/demand-0aa08d2877e34c0dbead858f38ef2c7c.md, perl/MANIFEST, perl/lib/Math/RiceMath/FluidFittings.pm, perl/t/22-pod.t.
 The retry continues through the full gate with temporary caches; focused POD assertions remain green.
+The full gate passed Go tests but stopped when git archive produced input tar could not unpack. Run the affected Perl suite and standalone tarball checks directly.
+All 872 assertions in the Perl suite pass. A direct git archive now yields a valid tar file; checking the original pipe before retrying the full gate.
