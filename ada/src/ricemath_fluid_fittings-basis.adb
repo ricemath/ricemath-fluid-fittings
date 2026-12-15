@@ -5,20 +5,20 @@ is
    use N;
    Finite_Reason : constant String := "must be finite";
    function Change_K_Basis (K1, D1, D2 : Real) return Result is
-      R, S : Real;
    begin
-      if not Is_Finite (K1) or else K1 < Zero then
-         return Invalid ("k1", Nonnegative_Reason);
-      end if;
-      if not Is_Finite (D1) or else D1 <= Zero then
-         return Invalid ("d1", Positive_Reason);
-      end if;
-      if not Is_Finite (D2) or else D2 <= Zero then
-         return Invalid ("d2", Positive_Reason);
-      end if;
-      R := D2 / D1;
-      S := R * R;
-      return Checked (K1 * (S * S));
+      return
+        (if not Is_Finite (K1) or else K1 < Zero
+         then Invalid ("k1", Nonnegative_Reason)
+         elsif not Is_Finite (D1) or else D1 <= Zero
+         then Invalid ("d1", Positive_Reason)
+         elsif not Is_Finite (D2) or else D2 <= Zero
+         then Invalid ("d2", Positive_Reason)
+         else
+           (declare
+              R : constant Real := D2 / D1;
+              S : constant Real := R * R;
+            begin
+              Checked (K1 * (S * S))));
    exception
       when Constraint_Error =>
          return No_Result;

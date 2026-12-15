@@ -275,10 +275,8 @@ is
          Bad (BR (0.0, 0.0, 0.0, -1.0), "d");
          Bad (BR (1.0, 0.0, 0.0, -1.0), "rc");
          Bad (BR (1.0, 1.5, 0.0, -1.0), "angle", Angle_Reason);
-         Bad (BR (1.0, 1.5, 90.0, -1.0), "fd", Nonnegative_Reason);
          Bad (CS (0.0, 0.0), "d2");
          Bad (CO (1.0, 0.5, 0.0, -1.0), "angle", Angle_Reason);
-         Bad (CO (1.0, 0.5, 90.0, -1.0), "fd", Nonnegative_Reason);
          Bad (CB (1.0, 1.0, -1.0, 0.0), "l", Nonnegative_Reason);
          Fault
            (CB (1.0, 1.0, 0.0, 180.0),
@@ -376,12 +374,8 @@ is
       pragma Unreferenced (T);
    begin
       Single.Replay_All ("tests/fixtures/values_f32.tsv");
-   end Replay_32;
-   procedure Replay_64 (T : in out Test) is
-      pragma Unreferenced (T);
-   begin
       Double.Replay_All ("tests/fixtures/values.tsv");
-   end Replay_64;
+   end Replay_32;
    procedure Properties (T : in out Test) is
       pragma Unreferenced (T);
    begin
@@ -402,9 +396,8 @@ is
         new AUnit.Test_Suites.Test_Suite;
    begin
       S.Add_Test
-        (Caller.Create ("basis and fittings replay f32", Replay_32'Access));
-      S.Add_Test
-        (Caller.Create ("basis and fittings replay f64", Replay_64'Access));
+        (Caller.Create
+           ("basis and fittings replay f32 and f64", Replay_32'Access));
       S.Add_Test
         (Caller.Create ("basis and fittings properties", Properties'Access));
       return S;

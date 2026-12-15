@@ -9,6 +9,5 @@ is
 private
    type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
    procedure Replay_32 (T : in out Test);
-   procedure Replay_64 (T : in out Test);
    procedure Properties (T : in out Test);
 end Basis_Tests;
