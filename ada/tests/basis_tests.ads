@@ -11,4 +11,5 @@ private
    procedure Replay_32 (T : in out Test);
    procedure Replay_64 (T : in out Test);
    procedure Properties (T : in out Test);
+   procedure Fittings (T : in out Test);
 end Basis_Tests;

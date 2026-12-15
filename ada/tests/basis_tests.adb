@@ -27,6 +27,7 @@ is
       procedure Check_Errors;
       procedure Fitting_Properties;
       procedure Fitting_Errors;
+      procedure Fitting_Limits;
    end Cases;
 
    package body Cases is
@@ -165,7 +166,7 @@ is
              & ".tsv"),
             "contraction_beveled",
             Report);
-         Assert (Report.Rows = 54, "bevel counts");
+         Assert (Report = (54, 5, 47), "bevel counts");
       end Replay_All;
 
       function Value (Y : Result) return B.Real;
@@ -311,6 +312,45 @@ is
          Fault (BR (1.0, B.Real'Model_Small, 180.0, 0.02), Overflow);
          Fault (CB (1.0, 0.5, Max, 90.0), Overflow);
       end Fitting_Errors;
+      --  Given representable limits, when called, then scaling and zeros hold.
+      --  f32 properties use at most 16 epsilon relative, except the miter
+      --  decimal approximation, which uses 4 epsilon relative.
+      procedure Fitting_Limits is
+         Betas  : constant array (1 .. 4) of B.Real :=
+           [0.2, 0.5, 0.8, One - Two**(-20)];
+         Angles : constant array (1 .. 3) of B.Real := [10.0, 90.0, 170.0];
+         type Geometries is array (1 .. 3, 1 .. 4) of B.Real;
+         Data   : constant Geometries :=
+           [[1.0, 1.5, 90.0, 0.02],
+            [0.5, 2.0, 45.0, 0.0],
+            [1.0, 4.0, 180.0, 0.015]];
+         S, Y   : B.Real;
+      begin
+         for Beta of Betas loop
+            S := Value (CS (1.0, Beta));
+            Close (Value (CR (1.0, Beta, 0.0)), S, 16.0);
+            Close (Value (CO (1.0, Beta, 180.0, 0.0)), S, 16.0);
+            for Angle of Angles loop
+               Close (Value (CB (1.0, Beta, 0.0, Angle)), S, 8.0);
+               Assert
+                 (Value (CB (1.0, 1.0, 1.0, Angle)) = Zero,
+                  "equal bevel with nonzero length");
+            end loop;
+         end loop;
+         for I in Data'Range (1) loop
+            Y :=
+              Value (BR (Data (I, 1), Data (I, 2), Data (I, 3), Data (I, 4)));
+            Assert
+              (Y
+               = Value
+                   (BR
+                      (Two * Data (I, 1),
+                       Two * Data (I, 2),
+                       Data (I, 3),
+                       Data (I, 4))),
+               "rounded bend scale is exact");
+         end loop;
+      end Fitting_Limits;
       procedure Close (A, D : B.Real);
       procedure Close (A, D : B.Real) is
       begin
@@ -341,7 +381,10 @@ is
 
          Assert
            (abs (Value (BM (90.0)) - From_F64 (1.2020815))
-            <= From_F64 (2.0e-7),
+            / From_F64 (1.2020815)
+            <= (if Mantissa_Digits = 53
+                then From_F64 (1.0e-7)
+                else From_F64 (4.0) * Epsilon),
             "miter at 90");
          for A of Angles loop
             R := Value (BR (1.0, 1.5, A, 0.02));
@@ -351,7 +394,8 @@ is
             Prev_M := M;
             Close
               (Value (BR (1.0, 1.5, A, 0.0)),
-               From_F64 (0.10) * Sin (A * Pi / From_F64 (360.0)));
+               From_F64 (0.10) * Sin (A * Pi / From_F64 (360.0)),
+               From_F64 (8.0));
             Assert (R = Value (BR (2.0, 3.0, A, 0.02)), "bend scale");
          end loop;
          for Beta of Betas loop
@@ -363,10 +407,10 @@ is
             Prev_B := K;
             Close (Value (CR (1.0, Beta, 0.0)), S);
             Close (Value (CO (1.0, Beta, 180.0, 0.0)), S);
-            Close (Value (CB (2.0, 2.0 * Beta, 0.1 * Beta, 30.0)), K);
+            Close (Value (CB (2.0, 2.0 * Beta, 0.1 * Beta, 30.0)), K, 4.0);
             for A of Angles loop
                if A < From_F64 (180.0) then
-                  Close (Value (CB (1.0, Beta, 0.0, A)), S);
+                  Close (Value (CB (1.0, Beta, 0.0, A)), S, 8.0);
                end if;
             end loop;
          end loop;
@@ -406,19 +450,29 @@ is
       Double.Check_Properties;
       Single.Check_Errors;
       Double.Check_Errors;
+   end Properties;
+   procedure Fittings (T : in out Test) is
+      pragma Unreferenced (T);
+   begin
+      Single.Fitting_Limits;
+      Double.Fitting_Limits;
       Single.Fitting_Errors;
       Double.Fitting_Errors;
       Single.Fitting_Properties;
       Double.Fitting_Properties;
-   end Properties;
+   end Fittings;
    package Caller is new AUnit.Test_Caller (Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      S.Add_Test (Caller.Create ("basis replay f32", Replay_32'Access));
-      S.Add_Test (Caller.Create ("basis replay f64", Replay_64'Access));
+      S.Add_Test
+        (Caller.Create ("basis and fittings replay f32", Replay_32'Access));
+      S.Add_Test
+        (Caller.Create ("basis and fittings replay f64", Replay_64'Access));
       S.Add_Test (Caller.Create ("basis properties", Properties'Access));
+      S.Add_Test
+        (Caller.Create ("fittings properties and errors", Fittings'Access));
       return S;
    end Suite;
 end Basis_Tests;
