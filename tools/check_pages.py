@@ -19,7 +19,7 @@ ENTRIES = (
     ("R (under construction)", f"{UC}#r"),
     ("Perl", "docs/perl.md"),
     ("Java (under construction)", f"{UC}#java"),
-    ("Ada (under construction)", f"{UC}#ada"),
+    ("Ada", "docs/ada.md"),
     ("Kotlin (under construction)", f"{UC}#kotlin"),
     ("Fortran (under construction)", f"{UC}#fortran"),
     ("MATLAB and Octave", "docs/matlab.md"),
