@@ -23,3 +23,5 @@ Gate verification continues with writable caches and system git for read-only ar
 Gate verification continues with writable caches and system git for read-only archive output.
 Gate verification continues with writable caches and system git for read-only archive output.
 Gate verification continues with writable caches and system git for read-only archive output.
+Full gate reached PyO3 tests and found a frozen root Cargo.toml snapshot that rejects the required simd feature. The test is outside this task file scope; inspect the exact assertion before deciding the authorized response.
+Stopped with SIMD code and tests complete: full gate needs approval to update the out-of-scope PyO3 historical-manifest test. Recorded the exact scope question in NEEDS_OWNER.json.
