@@ -3,7 +3,7 @@
 use crate::error::Error;
 use crate::float::Float;
 
-/// The name of the kernel in use. AVX2 needs the `simd` and `std` features and an AVX2 processor.
+/// The kernel in use. NEON needs `simd` on ARM64. AVX2 also needs `std` and an AVX2 processor.
 ///
 /// # Usage
 ///
@@ -12,7 +12,7 @@ use crate::float::Float;
 /// # Examples
 ///
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_fluid_fittings::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_fluid_fittings::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -22,7 +22,11 @@ use crate::float::Float;
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::available() {
-        return "avx2";
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
     }
     "scalar"
 }

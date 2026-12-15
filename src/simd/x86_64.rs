@@ -1,45 +1,12 @@
 //! AVX2 arithmetic in scalar operation order. No fused operations.
 
-use super::Op;
-use crate::error::{check_finite, check_non_negative, check_positive, ratio, value};
+use super::{Op, finish};
 use crate::{Error, Float};
 use core::arch::x86_64::{
     _mm256_add_pd, _mm256_add_ps, _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps,
     _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_storeu_pd,
     _mm256_storeu_ps, _mm256_sub_pd, _mm256_sub_ps,
 };
-
-fn finish<T: Float>(op: Op, a: T, b: T, c: T, result: T) -> Result<T, Error> {
-    match op {
-        Op::Expansion => {
-            ratio("d1", a, "d2", b)?;
-        }
-        Op::Basis => {
-            check_non_negative("k1", a)?;
-            check_positive("d1", b)?;
-            check_positive("d2", c)?;
-        }
-        Op::Pressure | Op::Inverse => {
-            check_non_negative(
-                if matches!(op, Op::Pressure) {
-                    "k"
-                } else {
-                    "dp"
-                },
-                a,
-            )?;
-            check_positive("rho", b)?;
-            check_finite("v", c)?;
-            if matches!(op, Op::Inverse) && c.abs() <= T::ZERO {
-                return Err(Error::InvalidInput {
-                    name: "v",
-                    reason: "must not be 0",
-                });
-            }
-        }
-    }
-    value(result)
-}
 
 macro_rules! kernel {
     ($name:ident, $ty:ty, $n:literal, $load:ident, $store:ident,
