@@ -56,8 +56,13 @@ is
       end loop;
       Assert (Index < Natural (Doc.Length), Page & " has no " & Marker);
       Index := Index + 1;
-      Assert (Doc (Index)'Length >= 3, Page & ": no fence after marker");
-      Assert (Doc (Index) (1 .. 3) = "```", Page & ": no fence after marker");
+      declare
+         Fence : constant String := Doc (Index);
+      begin
+         Assert
+           (Fence'Length >= 3 and then Fence (Fence'First .. Fence'First + 2) = "```",
+            Page & ": no fence after marker");
+      end;
       First := Index + 1;
       Index := Index + 1;
       while Index <= Natural (Doc.Length) and then Doc (Index) /= "```" loop
