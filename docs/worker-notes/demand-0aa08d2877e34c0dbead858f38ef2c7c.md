@@ -26,3 +26,4 @@ Go tests, race checks and benchmarks passed. Waiting for cross-build and remaini
 The cache issue is resolved. The gate next stopped in the pre-existing standalone Go-copy step with a tar archive error; investigating the invocation before retrying.
 Read-only probes show git archive creates a valid archive when written to a file; checking the exact pipeline before rerunning the unchanged gate.
 The Git command wrapper corrupts archive bytes only on a pipe. A shell adapter spools read-only git archive output to a temporary file before streaming it; the archive pipeline now validates. Retrying the unmodified gate with this environment repair.
+The spool adapter did not fix the wrapper pipeline. Verified that invoking /usr/bin/git for the read-only archive operation produces a valid stream; use that narrow adapter for the next gate run.
