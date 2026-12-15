@@ -1,3 +1,5 @@
+with Ricemath_Fluid_Fittings.Expansion;
+with Ricemath_Fluid_Fittings.Nozzle;
 with Ada.Unchecked_Conversion;
 with Interfaces;
 with Ricemath_Fluid_Fittings.Diffuser;
@@ -31,6 +33,7 @@ is
       procedure Contraction_Properties;
       procedure Fitting_Errors;
       procedure Entrance_Diffuser_Properties;
+      procedure Expansion_Nozzle_Properties;
    end Cases;
 
    package body Cases is
@@ -75,6 +78,8 @@ is
       package C is new Contraction (Num);
       package D is new Diffuser (Num);
       package E is new Entrance (Num);
+      package X is new Expansion (Num);
+      package Z is new Nozzle (Num);
       generic
          with package Source is new Numerics (Num);
       function Convert (Y : Source.Result) return Result;
@@ -86,6 +91,8 @@ is
       function CC is new Convert (C.N);
       function CD is new Convert (D.N);
       function CE is new Convert (E.N);
+      function CX is new Convert (X.N);
+      function CZ is new Convert (Z.N);
       function BM (A : Num) return Result
       is (CF (F.Bend_Miter (A)));
       function BR (D, R, A, Fd : Num) return Result
@@ -105,7 +112,18 @@ is
          function Arg (I : Positive) return Num
          is (Input (R.Args (I)));
       begin
-         if R.Function_Name = "entrance_sharp" then
+         if R.Function_Name = "expansion_sudden" then
+            return CX (X.Expansion_Sudden (A, Arg (2)));
+         elsif R.Function_Name = "isa_1932_nozzle_coefficient" then
+            return CZ (Z.Isa_1932_Nozzle_Coefficient (A, Arg (2), Arg (3)));
+         elsif R.Function_Name = "long_radius_nozzle_coefficient" then
+            return CZ (Z.Long_Radius_Nozzle_Coefficient (A, Arg (2), Arg (3)));
+         elsif R.Function_Name = "venturi_nozzle_coefficient" then
+            return CZ (Z.Venturi_Nozzle_Coefficient (A, Arg (2)));
+         elsif R.Function_Name = "nozzle_expansibility" then
+            return CZ (Z.Nozzle_Expansibility
+              (A, Arg (2), Arg (3), Arg (4), Arg (5)));
+         elsif R.Function_Name = "entrance_sharp" then
             return Checked (E.Entrance_Sharp);
          elsif R.Function_Name = "exit_normal" then
             return Checked (E.Exit_Normal);
@@ -180,6 +198,16 @@ is
             Assert (Report = Expected, Name & " replay counts");
          end Check;
       begin
+         --  Given fixture rows, when replayed, then O/X/P and errors pass.
+         Check ("expansion_sudden",
+           (if Num'Machine_Mantissa = 24 then (41, 11, 30)
+            else (44, 11, 32)));
+         Check ("isa_1932_nozzle_coefficient", (64, 16, 48));
+         Check ("long_radius_nozzle_coefficient", (63, 15, 48));
+         Check ("venturi_nozzle_coefficient", (26, 11, 15));
+         Check ("nozzle_expansibility",
+           (if Num'Machine_Mantissa = 24 then (81, 27, 54)
+            else (90, 27, 54)));
          Check ("entrance_sharp", (1, 0, 1));
          Check ("exit_normal", (1, 0, 1));
          Check ("entrance_rounded", (35, 9, 26));
@@ -458,6 +486,64 @@ is
             = No_Value,
             "orifice overflow");
       end Entrance_Diffuser_Properties;
+      --  Given valid inputs, when evaluated, then Rust properties hold.
+      procedure Expansion_Nozzle_Properties is
+         Diameters : constant array (1 .. 6) of Num :=
+           [0.3, 0.9, 0.999999, 0.5, 0.25, 0.8];
+         Pressures : constant array (1 .. 3) of Num := [0.999, 0.9, 0.8];
+         Reynolds : constant array (1 .. 4) of Num :=
+           [2.0e4, 1.0e5, 1.0e6, 1.0e7];
+         K, B2, Want, Current : Num;
+         Previous : Num := One;
+         Isa, Long_C : Num := Zero;
+      begin
+         Assert (X.Expansion_Sudden (0.2, 0.2).Value = Zero
+           and X.Expansion_Sudden (7.0, 7.0).Value = Zero, "equal expansion");
+         Close (X.Expansion_Sudden (From_F64 (1.0e-9), One).Value, One, 4.0);
+         for D1 of Diameters loop
+            K := X.Expansion_Sudden (D1, One).Value;
+            Close (X.Expansion_Sudden (8.0 * D1, 8.0).Value, K, Zero);
+            Close (X.Expansion_Sudden (D1 / 1024.0, One / 1024.0).Value,
+              K, Zero);
+            B2 := D1 * D1;
+            Want := (One / B2 - One) * (One / B2 - One);
+            Close (Change_K_Basis (K, D1, One).Value, Want, 32.0);
+         end loop;
+         Assert (Z.Nozzle_Expansibility (0.1, 0.05, One, One, 1.4).Value
+           = One, "equal pressures");
+         for P of Pressures loop
+            Current := Z.Nozzle_Expansibility (0.1, 0.05, One, P, 1.4).Value;
+            Assert (Current > Zero and Current < Previous, "pressure fall");
+            Previous := Current;
+         end loop;
+         if Num'Machine_Mantissa = 53 then
+            Current := Z.Nozzle_Expansibility
+              (0.1, 0.05, One, From_F64 (1.0 - 1.0e-10), 1.4).Value;
+            Assert (abs (Current - One) <= From_F64 (1.0e-9), "near equal");
+         end if;
+         for Re of Reynolds loop
+            Current := Z.Isa_1932_Nozzle_Coefficient (One, Half, Re).Value;
+            Assert (Current > Isa, "ISA rises with Reynolds");
+            Isa := Current;
+            Current := Z.Long_Radius_Nozzle_Coefficient (One, Half, Re).Value;
+            Assert (Current > Long_C, "long radius rises with Reynolds");
+            Long_C := Current;
+         end loop;
+         Close (Z.Venturi_Nozzle_Coefficient (One, Half).Value,
+           Z.Venturi_Nozzle_Coefficient (Two, One).Value, Zero);
+         Fault (CX (X.Expansion_Sudden (Two, One)),
+           "invalid input d1: must not be larger than the other diameter");
+         Fault (CZ (Z.Isa_1932_Nozzle_Coefficient (One, One, Zero)),
+           "invalid input d_o: must be smaller than the pipe diameter");
+         Fault (CZ (Z.Long_Radius_Nozzle_Coefficient (One, Two, Zero)),
+           "invalid input d_o: must not be larger than the other diameter");
+         Fault (CZ (Z.Venturi_Nozzle_Coefficient (One, One)),
+           "invalid input d_o: must be smaller than the pipe diameter");
+         Fault (CZ (Z.Nozzle_Expansibility (One, Half, One, Half, One)),
+           "invalid input kappa: must be finite and greater than 1");
+         Fault (CZ (Z.Nozzle_Expansibility (One, Half, One, Two, One)),
+           "invalid input p2: must not be larger than p1");
+      end Expansion_Nozzle_Properties;
    end Cases;
    package Single is new Cases (Basis_Float_32);
    package Double is new Cases (Basis_Float_64);
@@ -470,6 +556,8 @@ is
    procedure Properties (T : in out Test) is
       pragma Unreferenced (T);
    begin
+      Single.Expansion_Nozzle_Properties;
+      Double.Expansion_Nozzle_Properties;
       Single.Entrance_Diffuser_Properties;
       Double.Entrance_Diffuser_Properties;
       Single.Check_Properties;
