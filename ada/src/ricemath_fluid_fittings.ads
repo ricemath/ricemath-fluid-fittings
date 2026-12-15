@@ -1,3 +1,5 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+
 package Ricemath_Fluid_Fittings
   with SPARK_Mode => On
 is
@@ -66,6 +68,43 @@ is
       Epsilon         : constant Real := Real'Model_Epsilon;
       Max             : constant Real := Real'Last;
       Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
+
+      function From_F64 (Value : Long_Float) return Real
+      is (Real (Value));
+      function To_F64 (Value : Real) return Long_Float
+      is (Long_Float (Value));
+      function Absolute (Value : Real) return Real
+      is (abs Value);
+      function Is_Finite (Value : Real) return Boolean
+      is (Value'Valid and then Value >= -Max and then Value <= Max);
+      package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
+      function Sqrt (Value : Real) return Real renames Math.Sqrt;
+      function Exp (Value : Real) return Real renames Math.Exp;
+      function Ln (Value : Real) return Real renames Math.Log;
+      function Powf (Value, Power : Real) return Real renames Math."**";
+      function Sin (Value : Real) return Real renames Math.Sin;
+      function Cos (Value : Real) return Real renames Math.Cos;
+      function Tan (Value : Real) return Real renames Math.Tan;
+
+      --  Correct rounding in exp(x) and 1+x before subtracting near zero.
+      function Exp_M1 (Value : Real) return Real
+      is (declare
+            U : constant Real := Exp (Value);
+          begin
+            (if abs Value <= Epsilon / Two or else U = One
+             then Value
+             elsif abs Value > Half
+             then U - One
+             else (U - One) * (Value / Ln (U))));
+      function Ln_1p (Value : Real) return Real
+      is (declare
+            U : constant Real := One + Value;
+          begin
+            (if U = One
+             then Value
+             elsif abs Value <= Half
+             then Ln (U) * (Value / (U - One))
+             else Ln (U)));
 
       type Result
         (Success       : Boolean := True;
