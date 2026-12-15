@@ -2,9 +2,9 @@
 
 use core::hint::black_box;
 use ricemath_fluid_fittings::{
-    BatchError, Error, Float, batch_kernel, change_k_basis, change_k_basis_batch,
-    expansion_sudden, expansion_sudden_batch, k_from_pressure_drop, k_from_pressure_drop_batch,
-    pressure_drop, pressure_drop_batch,
+    BatchError, Error, Float, batch_kernel, change_k_basis, change_k_basis_batch, expansion_sudden,
+    expansion_sudden_batch, k_from_pressure_drop, k_from_pressure_drop_batch, pressure_drop,
+    pressure_drop_batch,
 };
 use std::{io::Write, time::Instant};
 
@@ -27,12 +27,15 @@ fn benchmark_table_has_all_measurements() -> Result<(), Box<dyn std::error::Erro
     for name in FUNCTIONS {
         for precision in ["f32", "f64"] {
             for size in ["64", "1000", "100000"] {
-                let matching: Vec<_> = rows.iter().filter(|row| {
-                    let cells: Vec<_> = row.split('|').map(str::trim).collect();
-                    cells.get(1) == Some(&format!("`{name}`").as_str())
-                        && cells.get(2) == Some(&precision)
-                        && cells.get(3) == Some(&size)
-                }).collect();
+                let matching: Vec<_> = rows
+                    .iter()
+                    .filter(|row| {
+                        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+                        cells.get(1) == Some(&format!("`{name}`").as_str())
+                            && cells.get(2) == Some(&precision)
+                            && cells.get(3) == Some(&size)
+                    })
+                    .collect();
                 assert_eq!(matching.len(), 1, "{name} {precision} {size}");
                 for row in matching {
                     let cells: Vec<_> = row.split('|').map(str::trim).collect();
@@ -67,7 +70,10 @@ fn expansion<T: Float>(a: T, b: T, _: T) -> Result<T, Error> {
 }
 
 fn expansion_batch<T: Float>(
-    a: &[T], b: &[T], _: &[T], out: &mut [Result<T, Error>],
+    a: &[T],
+    b: &[T],
+    _: &[T],
+    out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     expansion_sudden_batch(a, b, out)
 }
@@ -96,32 +102,49 @@ fn measure<T: Float>(precision: &str) -> Result<(), Box<dyn std::error::Error>> 
     let mut stdout = std::io::stdout().lock();
     for (name, (scalar, batch)) in FUNCTIONS.iter().zip(functions) {
         for size in [64_u32, 1000, 100_000] {
-            let a: Vec<_> = (0..size).map(|i| T::from_f64(0.1 + f64::from(i % 31) * 0.01)).collect();
+            let a: Vec<_> = (0..size)
+                .map(|i| T::from_f64(0.1 + f64::from(i % 31) * 0.01))
+                .collect();
             let b = vec![T::from_f64(1.0); usize::try_from(size)?];
             let c = vec![T::from_f64(2.0); b.len()];
             let mut out = vec![Ok(T::ZERO); b.len()];
             let mut expected = out.clone();
             let iterations = (1_000_000 / size).max(10);
-            let scalar_ns = time(|| {
-                for (((&a, &b), &c), out) in black_box(&a).iter()
-                    .zip(black_box(&b)).zip(black_box(&c)).zip(&mut expected) {
-                    *out = scalar(a, b, c);
-                }
-                black_box(&expected);
-            }, iterations);
+            let scalar_ns = time(
+                || {
+                    for (((&a, &b), &c), out) in black_box(&a)
+                        .iter()
+                        .zip(black_box(&b))
+                        .zip(black_box(&c))
+                        .zip(&mut expected)
+                    {
+                        *out = scalar(a, b, c);
+                    }
+                    black_box(&expected);
+                },
+                iterations,
+            );
             batch(&a, &b, &c, &mut out)?;
             // Byte-equivalent success values and equal errors before timing the batch.
             for (actual, expected) in out.iter().zip(&expected) {
                 match (actual, expected) {
-                    (Ok(actual), Ok(expected)) => assert_eq!(actual.to_bits_u64(), expected.to_bits_u64()),
+                    (Ok(actual), Ok(expected)) => {
+                        assert_eq!(actual.to_f64().to_bits(), expected.to_f64().to_bits())
+                    }
                     _ => assert_eq!(actual, expected),
                 }
             }
-            let batch_ns = time(|| {
-                black_box(batch(black_box(&a), black_box(&b), black_box(&c), &mut out)).ok();
-                black_box(&out);
-            }, iterations);
-            writeln!(stdout, "| `{name}` | {precision} | {size} | {scalar_ns:.2} | {batch_ns:.2} |")?;
+            let batch_ns = time(
+                || {
+                    black_box(batch(black_box(&a), black_box(&b), black_box(&c), &mut out)).ok();
+                    black_box(&out);
+                },
+                iterations,
+            );
+            writeln!(
+                stdout,
+                "| `{name}` | {precision} | {size} | {scalar_ns:.2} | {batch_ns:.2} |"
+            )?;
         }
     }
     Ok(())
