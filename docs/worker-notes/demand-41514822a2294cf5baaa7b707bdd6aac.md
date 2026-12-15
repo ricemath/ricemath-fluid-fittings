@@ -9,3 +9,4 @@ The gate passed no_std tests/builds and C smoke checks, then staticcheck failed 
 Gate rerun with writable caches has again passed lint, workspace tests, fixture checks, and no_std tests. Waiting for the Go and remaining binding checks; the two-name fix is complete.
 Writable caches resolved the staticcheck failure. The full gate now passes Go staticcheck and golangci-lint (0 issues) and is running race tests and later binding checks.
 Go race-detector tests and one-shot benchmarks passed. Gate cross-platform Go builds are running; no additional code changes are needed.
+Gate passed Go race tests and cross-builds, then the launcher's git shim emitted a non-tar response for git archive. Checking read-only system Git and rerunning with a tool PATH that uses it; no gate or repository settings are changed.
