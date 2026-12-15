@@ -28,3 +28,5 @@ Full gate passed WebAssembly fixture replay (6176 equal-bit rows) and the SVERIF
 Python ctypes tests passed (6265 tests). Gate is building the pyo3 binding. Remaining task work is the library Float helpers and libm ports, with Rust-bit tests; none of those helpers are claimed complete.
 Python ctypes and pyo3 tests passed. Full gate is validating the locally built wheel. Source and tests remain unchanged; no publishing command was run.
 - 2026-12-15T00:20:51Z launcher: no commit for 60 s; 1244 s elapsed. Files changed so far: ada/src/ricemath_fluid_fittings.ads, ada/tests/fixtures.adb, ada/tests/fixtures.ads, ada/tests/replay.adb, ada/tests/replay.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-c5e9e5aba8a541e3a477e7e5ff4b1c57.md.
+Wheel install/replay checks and all 746 Perl tests passed. Gate passed MATLAB generation and lint and is running Octave checks. No further task code edits.
+Full gate reached Excel tests after successful MATLAB replay (6176 rows, zero differences), then failed because system Node lacks TypeScript support. Checking available Node executables; this is an environment issue, not an Ada failure.
