@@ -16,23 +16,14 @@ package body Fixtures is
    function Is_Finite (Value : Long_Float) return Boolean
    is ((Bits (Value) and 16#7ff0_0000_0000_0000#) /= 16#7ff0_0000_0000_0000#);
 
-   function Number (Text : String) return Optional_Number is
+   function Number (Text : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
-      if Lower = "-" then
-         return (Present => False);
-      elsif Lower = "nan" then
-         return (True, Value (16#7ff8_0000_0000_0000#));
-      elsif Lower = "inf" or Lower = "+inf" then
-         return (True, Value (16#7ff0_0000_0000_0000#));
-      elsif Lower = "-inf" then
-         return (True, Value (16#fff0_0000_0000_0000#));
-      else
-         return (True, Long_Float'Value (Text));
-      end if;
-   exception
-      when Constraint_Error =>
-         raise Fixture_Error with "bad number: " & Text;
+      return (if Lower = "nan" then Value (16#7ff8_0000_0000_0000#)
+              elsif Lower = "inf" or Lower = "+inf"
+              then Value (16#7ff0_0000_0000_0000#)
+              elsif Lower = "-inf" then Value (16#fff0_0000_0000_0000#)
+              else Long_Float'Value (Text));
    end Number;
 
    function Split (Line : String; Separator : Character) return Fields.Vector

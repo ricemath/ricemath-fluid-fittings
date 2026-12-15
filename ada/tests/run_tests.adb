@@ -73,17 +73,15 @@ procedure Run_Tests is
          use type Interfaces.Unsigned_64;
       begin
          Assert (Data.Rows.First_Element.Values.First_Element = "", "empty");
-         Assert (not Number ("-").Present, "absent");
-         Assert (Number ("1e-3").Value = 0.001, "exponent");
+         Assert (Data.Rows.First_Element.Values.Last_Element = "-", "absent");
+         Assert (Number ("1e-3") = 0.001, "exponent");
          Assert
-           (Bits (Number ("-0.0").Value) = 16#8000_0000_0000_0000#,
-            "signed zero");
+           (Bits (Number ("-0.0")) = 16#8000_0000_0000_0000#, "signed zero");
+         Assert (Bits (Number ("inf")) = 16#7ff0_0000_0000_0000#, "infinity");
          Assert
-           (Bits (Number ("inf").Value) = 16#7ff0_0000_0000_0000#, "infinity");
-         Assert
-           (Bits (Number ("-inf").Value) = 16#fff0_0000_0000_0000#,
+           (Bits (Number ("-inf")) = 16#fff0_0000_0000_0000#,
             "negative infinity");
-         Assert (not Is_Finite (Number ("NaN").Value), "NaN");
+         Assert (not Is_Finite (Number ("NaN")), "NaN");
          declare
             Bad : constant Table := Parse ("a" & ASCII.LF & "1" & ASCII.HT);
          begin
@@ -125,8 +123,7 @@ procedure Run_Tests is
          Assert (R.Within (1.0, 0.0, 1.0), "inclusive bound");
          Assert (not R.Within (1.0, 0.0, 0.0), "zero scale");
          Assert
-           (not R.Within (Fixtures.Number ("nan").Value, 0.0, 1.0),
-            "NaN fails");
+           (not R.Within (Fixtures.Number ("nan"), 0.0, 1.0), "NaN fails");
          Wrong := True;
          Stats := R.Run (Data, "exit_normal", One'Access);
          Assert (False, "wrong result accepted");

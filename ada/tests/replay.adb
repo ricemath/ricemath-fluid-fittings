@@ -35,13 +35,13 @@ package body Replay is
       Last   : in out History.Map;
       Stats  : in out Report)
    is
-      O     : constant Long_Float := Fixtures.Number (Fields (10)).Value;
-      Scale : constant Long_Float := Fixtures.Number (Fields (11)).Value;
-      K     : constant Long_Float := Fixtures.Number (Fields (12)).Value;
+      O     : constant Long_Float := Fixtures.Number (Fields (10));
+      Scale : constant Long_Float := Fixtures.Number (Fields (11));
+      K     : constant Long_Float := Fixtures.Number (Fields (12));
       Unit  : constant Long_Float := Long_Float (N.Epsilon) * Scale;
       Bound : constant Long_Float := K * Unit;
-      X     : constant Fixtures.Optional_Number :=
-        Fixtures.Number (Fields (13));
+      X     : constant Long_Float :=
+        (if Fields (13) = "-" then 0.0 else Fixtures.Number (Fields (13)));
    begin
       if not Within (Y, O, Bound) then
          raise Replay_Error with "route O";
@@ -49,9 +49,9 @@ package body Replay is
       if Unit > 0.0 then
          Stats.Worst := Long_Float'Max (Stats.Worst, abs (Y - O) / Unit);
       end if;
-      if X.Present then
+      if Fields (13) /= "-" then
          Stats.X_Rows := Stats.X_Rows + 1;
-         if not Within (Y, X.Value, Bound + abs (X.Value - O)) then
+         if not Within (Y, X, Bound + abs (X - O)) then
             raise Replay_Error with "route X";
          end if;
       end if;
@@ -83,15 +83,10 @@ package body Replay is
       Count : Natural := 0;
    begin
       for I in 2 .. 8 loop
-         declare
-            Num : constant Fixtures.Optional_Number :=
-              Fixtures.Number (Item.Values (I));
-         begin
-            if Num.Present then
-               Count := Count + 1;
-               Args (Count) := N.Real (Num.Value);
-            end if;
-         end;
+         if Item.Values (I) /= "-" then
+            Count := Count + 1;
+            Args (Count) := N.Real (Fixtures.Number (Item.Values (I)));
+         end if;
       end loop;
       declare
          Got  : constant N.Result := Call (Args (1 .. Count));
@@ -119,18 +114,15 @@ package body Replay is
    is
       Stats : Report;
       Last  : History.Map;
-   begin
-      declare
-         Header : constant String :=
+      Header : constant String :=
            Ada.Strings.Fixed.Translate
              ("function a1 a2 a3 a4 a5 a6 a7 error o scale k x mono group",
               Ada.Strings.Maps.To_Mapping (" ", (1 => ASCII.HT)));
-         use type Fixtures.Fields.Vector;
-      begin
-         if Data.Columns /= Fixtures.Parse (Header).Columns then
-            raise Replay_Error with "column line";
-         end if;
-      end;
+      use type Fixtures.Fields.Vector;
+   begin
+      if Data.Columns /= Fixtures.Parse (Header).Columns then
+         raise Replay_Error with "column line";
+      end if;
       for Item of Data.Rows loop
          if Item.Values (1) = Name then
             begin

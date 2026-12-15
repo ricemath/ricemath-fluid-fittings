@@ -21,15 +21,6 @@ is
    function Parse (Text : String) return Table;
    function Read (Path : String) return Table;
 
-   type Optional_Number (Present : Boolean := False) is record
-      case Present is
-         when True =>
-            Value : Long_Float;
-
-         when False =>
-            null;
-      end case;
-   end record;
-   function Number (Text : String) return Optional_Number;
+   function Number (Text : String) return Long_Float;
    function Is_Finite (Value : Long_Float) return Boolean;
 end Fixtures;
