@@ -11,3 +11,4 @@ Writable caches resolved the staticcheck failure. The full gate now passes Go st
 Go race-detector tests and one-shot benchmarks passed. Gate cross-platform Go builds are running; no additional code changes are needed.
 Gate passed Go race tests and cross-builds, then the launcher's git shim emitted a non-tar response for git archive. Checking read-only system Git and rerunning with a tool PATH that uses it; no gate or repository settings are changed.
 System Git produced a valid archive. The gate rerun uses system Git through PATH and writable caches; repeated Rust/C checks pass and Go checks are running again. Repository configuration remains unchanged.
+Standalone Go module checks passed with system Git. Ada checks passed (gnatcheck skipped by the gate), and WebAssembly replay matched native bits for 6,176 fixture rows. Remaining binding checks continue.
