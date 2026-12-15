@@ -1,4 +1,4 @@
-package body Ricemath_Fluid_Fittings.Orifice
+package body Ricemath_Fluid_Fittings.Orifice_Plate
   with SPARK_Mode => Off
 is
    --  Orifice formulas use IEEE arithmetic and elementary functions.
@@ -17,12 +17,16 @@ is
        elsif D_O > D
        then Invalid ("d_o", "must not be larger than the other diameter")
        else Checked (D_O / D));
-   Smaller_Reason : constant String := "must be smaller than the pipe diameter";
+   Smaller_Reason : constant String :=
+     "must be smaller than the pipe diameter";
    --  1-b^4 as (1-b)(1+b+b^2+b^3), Horner, with 1-b=(d-d_o)/d.
    function Gap4 (B, D, D_O : Real) return Real
    is (((D - D_O) / D) * (((One * B + One) * B + One) * B + One));
 
-   function Reader_Harris (D, D_O, Re_D : Real; Arrangement : Taps) return Real
+   function Reader_Harris
+     (D, D_O, Re_D : Real; Arrangement : Taps) return Real;
+   function Reader_Harris
+     (D, D_O, Re_D : Real; Arrangement : Taps) return Real
    is
       B      : constant Real := D_O / D;
       Square : constant Real := B * B;
@@ -189,4 +193,4 @@ is
              (Sqrt (Gap4 (B, D, D_O) / (Fourth * (K + Two * Sqrt (K)))));
       end;
    end Orifice_Coefficient_From_Loss;
-end Ricemath_Fluid_Fittings.Orifice;
+end Ricemath_Fluid_Fittings.Orifice_Plate;

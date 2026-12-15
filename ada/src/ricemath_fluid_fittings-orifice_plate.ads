@@ -1,6 +1,6 @@
 generic
    type Real is digits <>;
-package Ricemath_Fluid_Fittings.Orifice with SPARK_Mode => Off is
+package Ricemath_Fluid_Fittings.Orifice_Plate with SPARK_Mode => Off is
    --  Orifice formulas use IEEE arithmetic and elementary functions.
    package N is new Numerics (Real);
    --  b=d_o/d. Lengths in m, pressures in Pa, re_d the pipe Reynolds number.
@@ -30,4 +30,4 @@ package Ricemath_Fluid_Fittings.Orifice with SPARK_Mode => Off is
    --  C=sqrt((1-b^4)/(b^4*(k+2*sqrt(k)))), the inverse of the loss K.
    --  Errors: diameter rules, d_o < d, then finite positive k.
    function Orifice_Coefficient_From_Loss (D, D_O, K : Real) return N.Result;
-end Ricemath_Fluid_Fittings.Orifice;
+end Ricemath_Fluid_Fittings.Orifice_Plate;
