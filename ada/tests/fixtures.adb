@@ -99,5 +99,4 @@ package body Fixtures is
          end if;
          raise;
    end Read;
-
 end Fixtures;

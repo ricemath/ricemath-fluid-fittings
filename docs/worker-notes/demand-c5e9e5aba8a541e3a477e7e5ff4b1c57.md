@@ -9,3 +9,4 @@ Focused Ada gate passes: five AUnit cases (including both precisions) and all 17
 Full gate is running. Kept argument parsing inside the replay exception boundary so malformed numbers retain line diagnostics; final retained change remains under 400 net added lines.
 Full gate reached Go lint, then staticcheck could not write its external cache. Rerun uses a writable cache under target/ without configuration changes.
 - 2026-12-15T00:34:38Z launcher: no commit for 60 s; 426 s elapsed. Files changed so far: ada/src/ricemath_fluid_fittings.ads, ada/tests/fixtures.adb, ada/tests/fixtures.ads, ada/tests/replay.adb, ada/tests/replay.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-c5e9e5aba8a541e3a477e7e5ff4b1c57.md.
+About five minutes remain in the stated run window. Go checks passed; the archive stage failed once but a direct archive now validates. One final full gate rerun is in progress; libm still needs the recorded provenance scope decision.
