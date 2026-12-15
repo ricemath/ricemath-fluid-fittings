@@ -11,3 +11,4 @@ The gate stopped at staticcheck because its default cache is read-only; rerun wi
 The gate retry uses writable temporary caches; no source change was needed for the cache failure.
 The retry has passed the core tests and reached SIMD checks; waiting for the Perl suite and unpacked CPAN tarball validation.
 - 2026-12-15T09:35:37Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: docs/worker-notes/demand-0aa08d2877e34c0dbead858f38ef2c7c.md, perl/MANIFEST, perl/lib/Math/RiceMath/FluidFittings.pm, perl/t/22-pod.t.
+- 2026-12-15T09:36:38Z launcher: no commit for 60 s; 426 s elapsed. Files changed so far: docs/worker-notes/demand-0aa08d2877e34c0dbead858f38ef2c7c.md, perl/MANIFEST, perl/lib/Math/RiceMath/FluidFittings.pm, perl/t/22-pod.t.
