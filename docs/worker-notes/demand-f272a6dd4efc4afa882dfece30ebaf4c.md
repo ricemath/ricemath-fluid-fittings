@@ -16,3 +16,5 @@ AVX2, forced scalar, and no_std batch tests pass. Feature clippy passes. Replace
 Optimized AVX2 batch tests pass. First gate caught an extra spec test key; changed the batch notes to schema-compatible comments, verified check_specs, and restarted the full gate.
 
 Review found that an environment lookup would allocate. Changed the force-scalar test hook to option_env at build time; runtime feature detection remains allocation-free.
+
+Final diff review: 363 added lines, three new files including these notes, no fixture or dependency changes. Forced scalar passes with the allocation-free build-time hook; gate continues through default and no_std checks.
