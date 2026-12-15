@@ -273,7 +273,7 @@ procedure Run_Tests is
          function Fault (Args : R.Arguments) return Float_64.Result is
             pragma Unreferenced (Args);
             Want : constant String := Data.Rows.First_Element.Values (9);
-            Name : constant String := Want (14 .. Want'Last);
+            Name : constant String := Want (Want'First + 13 .. Want'Last);
          begin
             return
               (False,
@@ -292,10 +292,8 @@ procedure Run_Tests is
          --  Given an error row, when replayed, then its kind and name match.
          Data.Columns := Source.Columns;
          for Item of Source.Rows loop
-            if Item.Values (1) = "cv_to_kv"
-              and then Ada.Strings.Fixed.Index
-                         (Item.Values (9), "InvalidInput:")
-                       = 1
+            if Ada.Strings.Fixed.Index (Item.Values (9), "InvalidInput:")
+              = Item.Values (9)'First
             then
                Data.Rows.Append (Item);
                exit;
@@ -303,13 +301,13 @@ procedure Run_Tests is
          end loop;
          declare
             Stats : constant R.Report :=
-              R.Run (Data, "cv_to_kv", Fault'Access);
+              R.Run (Data, Data.Rows.First_Element.Values (1), Fault'Access);
          begin
             Assert (Stats.Rows = 1 and Stats.Error_Rows = 1, "error count");
          end;
          declare
             Stats : constant R.Report :=
-              R.Run (Data, "cv_to_kv", Wrong'Access);
+              R.Run (Data, Data.Rows.First_Element.Values (1), Wrong'Access);
          begin
             Assert (Stats.Rows = 0, "wrong error accepted");
          end;
