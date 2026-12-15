@@ -22,3 +22,5 @@ The repeated core and no_std checks remain green; waiting for the wrapper gates 
 - 2026-12-15T09:15:42Z launcher: no commit for 60 s; 952 s elapsed. Files changed so far: docs/worker-notes/demand-0aa08d2877e34c0dbead858f38ef2c7c.md, perl/MANIFEST, perl/lib/Math/RiceMath/FluidFittings.pm, perl/t/22-pod.t.
 The retry reached Go static analysis using the temporary cache; the prior cache permission error has not recurred.
 Go static analysis passed with zero issues. The gate is running Go race-detector tests and benchmarks.
+Go tests, race checks and benchmarks passed. Waiting for cross-build and remaining wrapper checks.
+The cache issue is resolved. The gate next stopped in the pre-existing standalone Go-copy step with a tar archive error; investigating the invocation before retrying.
