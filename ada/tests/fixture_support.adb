@@ -61,7 +61,7 @@ is
          end if;
       end loop;
       Fields (Column) := To_Unbounded_String (Text (Start .. Text'Last));
-      if Column in 9 .. 10 then
+      if Column in 8 .. 10 then
          declare
             Last : constant Positive := Column;
             Tail : constant Positive := Last - 3;

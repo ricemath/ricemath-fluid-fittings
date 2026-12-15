@@ -1,6 +1,6 @@
 # ricemath-fluid-fittings
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#vb)
 
 This library is a set of small calculations for pipes. Water, oil, air and other fluids flow through pipes. A pipe is not always straight and smooth. It has bends, valves, and places where it gets wider or narrower. Each of these parts takes some pressure away from the flow. This library tells you how much. A plant designer, a plumber or a student uses it to choose a pump or a pipe size. For example, you have a bend with a known turn angle and radius, and you want to know how much pressure it takes. You call `bend_rounded` with the pipe size, the radius and the angle, and it gives you a number that you use in your pressure sum. The library also helps you read a flow meter. You give it the pressure difference that the meter shows, and it gives you the flow.
 
@@ -48,7 +48,7 @@ Import the functions that you need:
 use ricemath_fluid_fittings::{Error, expansion_sudden, pressure_drop};
 ```
 
-The other languages are in the Languages line above. Python (`pip install pyrmathfluidfittings`) and JavaScript (`npm install @ricemath/fluid-fittings`) have packages. Perl is on CPAN: run `cpanm Math::RiceMath::FluidFittings`. See [docs/perl.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/perl.md) for the C library that it needs. Go, C, MATLAB and Octave, and Excel are in the repository only: build them from a checkout. `go get` does not work yet.
+The other languages are in the Languages line above. Python (`pip install pyrmathfluidfittings`) and JavaScript (`npm install @ricemath/fluid-fittings`) have packages. Perl is on CPAN: run `cpanm Math::RiceMath::FluidFittings`. See [docs/perl.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/perl.md) for the C library that it needs. Go, C, MATLAB and Octave, and Excel are in the repository only: build them from a checkout. `go get` does not work yet. The Ada library has its own page: [docs/ada.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/ada.md).
 
 ## Quick start
 
@@ -155,9 +155,7 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `cv` | `T` | US gallons per minute at 1 psi | US flow coefficient | more than 0 |
+  - `cv` (`T`, unit US gallons per minute at 1 psi): US flow coefficient. Limits: more than 0.
 
 - **Result:** `Result<T, Error>`. The metric flow coefficient Kv, in cubic metres per hour at 1 bar.
 - **Errors:**
@@ -190,9 +188,7 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `kv` | `T` | cubic metres per hour at 1 bar | metric flow coefficient | more than 0 |
+  - `kv` (`T`, unit cubic metres per hour at 1 bar): metric flow coefficient. Limits: more than 0.
 
 - **Result:** `Result<T, Error>`. The US flow coefficient Cv.
 - **Errors:**
@@ -225,10 +221,8 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `k` | `T` | no unit | loss coefficient | more than 0 |
-  | `d` | `T` | metres | inside diameter of the pipe | more than 0 |
+  - `k` (`T`, no unit): loss coefficient. Limits: more than 0.
+  - `d` (`T`, unit metres): inside diameter of the pipe. Limits: more than 0.
 
 - **Result:** `Result<T, Error>`. The metric flow coefficient Kv.
 - **Errors:**
@@ -261,10 +255,8 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `kv` | `T` | cubic metres per hour at 1 bar | metric flow coefficient | more than 0 |
-  | `d` | `T` | metres | inside diameter of the pipe | more than 0 |
+  - `kv` (`T`, unit cubic metres per hour at 1 bar): metric flow coefficient. Limits: more than 0.
+  - `d` (`T`, unit metres): inside diameter of the pipe. Limits: more than 0.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit).
 - **Errors:**
@@ -297,10 +289,8 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `k` | `T` | no unit | loss coefficient | more than 0 |
-  | `d` | `T` | metres | inside diameter of the pipe | more than 0 |
+  - `k` (`T`, no unit): loss coefficient. Limits: more than 0.
+  - `d` (`T`, unit metres): inside diameter of the pipe. Limits: more than 0.
 
 - **Result:** `Result<T, Error>`. The US flow coefficient Cv.
 - **Errors:**
@@ -333,10 +323,8 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `cv` | `T` | US gallons per minute at 1 psi | US flow coefficient | more than 0 |
-  | `d` | `T` | metres | inside diameter of the pipe | more than 0 |
+  - `cv` (`T`, unit US gallons per minute at 1 psi): US flow coefficient. Limits: more than 0.
+  - `d` (`T`, unit metres): inside diameter of the pipe. Limits: more than 0.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit).
 - **Errors:**
@@ -369,11 +357,9 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `k1` | `T` | no unit | loss coefficient for the old pipe | 0 or more |
-  | `d1` | `T` | any one length unit | old pipe diameter | more than 0 |
-  | `d2` | `T` | same unit | new pipe diameter | more than 0 |
+  - `k1` (`T`, no unit): loss coefficient for the old pipe. Limits: 0 or more.
+  - `d1` (`T`, unit any one length unit): old pipe diameter. Limits: more than 0.
+  - `d2` (`T`, unit same unit): new pipe diameter. Limits: more than 0.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K for the new pipe (no unit).
 - **Errors:**
@@ -406,11 +392,9 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `k` | `T` | no unit | loss coefficient | 0 or more |
-  | `rho` | `T` | kg/m^3 | fluid density | more than 0 |
-  | `v` | `T` | m/s | fluid speed in the pipe | any finite number |
+  - `k` (`T`, no unit): loss coefficient. Limits: 0 or more.
+  - `rho` (`T`, unit kg/m^3): fluid density. Limits: more than 0.
+  - `v` (`T`, unit m/s): fluid speed in the pipe. Limits: any finite number.
 
 - **Result:** `Result<T, Error>`. The pressure drop in pascals (Pa).
 - **Errors:**
@@ -438,16 +422,18 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn k_from_pressure_drop<T: Float>(dp: T, rho: T, v: T) -> Result<T, Error>
+  pub fn k_from_pressure_drop<T: Float>(
+      dp: T,
+      rho: T,
+      v: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `dp` | `T` | Pa | measured pressure drop | 0 or more |
-  | `rho` | `T` | kg/m^3 | fluid density | more than 0 |
-  | `v` | `T` | m/s | fluid speed | not 0 |
+  - `dp` (`T`, unit Pa): measured pressure drop. Limits: 0 or more.
+  - `rho` (`T`, unit kg/m^3): fluid density. Limits: more than 0.
+  - `v` (`T`, unit m/s): fluid speed. Limits: not 0.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit).
 - **Errors:**
@@ -480,10 +466,8 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d1` | `T` | any one length unit | small pipe diameter | more than 0 |
-  | `d2` | `T` | same unit | large pipe diameter | more than 0 and not less than `d1` |
+  - `d1` (`T`, unit any one length unit): small pipe diameter. Limits: more than 0.
+  - `d2` (`T`, unit same unit): large pipe diameter. Limits: more than 0 and not less than `d1`.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit), for the speed in the small pipe.
 - **Errors:**
@@ -516,10 +500,8 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d1` | `T` | any one length unit | large pipe diameter | more than 0 |
-  | `d2` | `T` | same unit | small pipe diameter | more than 0 and not more than `d1` |
+  - `d1` (`T`, unit any one length unit): large pipe diameter. Limits: more than 0.
+  - `d2` (`T`, unit same unit): small pipe diameter. Limits: more than 0 and not more than `d1`.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit), for the speed in the small pipe.
 - **Errors:**
@@ -547,16 +529,18 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn contraction_rounded<T: Float>(d1: T, d2: T, rc: T) -> Result<T, Error>
+  pub fn contraction_rounded<T: Float>(
+      d1: T,
+      d2: T,
+      rc: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d1` | `T` | any one length unit | large pipe diameter | more than 0 |
-  | `d2` | `T` | same unit | small pipe diameter | more than 0 and not more than `d1` |
-  | `rc` | `T` | same unit | radius of the rounded edge | from 0 to `d2` |
+  - `d1` (`T`, unit any one length unit): large pipe diameter. Limits: more than 0.
+  - `d2` (`T`, unit same unit): small pipe diameter. Limits: more than 0 and not more than `d1`.
+  - `rc` (`T`, unit same unit): radius of the rounded edge. Limits: from 0 to `d2`.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit), for the speed in the small pipe.
 - **Errors:**
@@ -584,17 +568,20 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Error>
+  pub fn contraction_conical<T: Float>(
+      d1: T,
+      d2: T,
+      angle: T,
+      fd: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d1` | `T` | any one length unit | large pipe diameter | more than 0 |
-  | `d2` | `T` | same unit | small pipe diameter | more than 0 and not more than `d1` |
-  | `angle` | `T` | degrees | full angle of the cone | more than 0 and up to 180 |
-  | `fd` | `T` | no unit | Darcy friction factor that you give | 0 or more |
+  - `d1` (`T`, unit any one length unit): large pipe diameter. Limits: more than 0.
+  - `d2` (`T`, unit same unit): small pipe diameter. Limits: more than 0 and not more than `d1`.
+  - `angle` (`T`, unit degrees): full angle of the cone. Limits: more than 0 and up to 180.
+  - `fd` (`T`, no unit): Darcy friction factor that you give. Limits: 0 or more.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit), for the speed in the small pipe.
 - **Errors:**
@@ -622,17 +609,20 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn contraction_beveled<T: Float>(d1: T, d2: T, l: T, angle: T) -> Result<T, Error>
+  pub fn contraction_beveled<T: Float>(
+      d1: T,
+      d2: T,
+      l: T,
+      angle: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d1` | `T` | any one length unit | large pipe diameter | more than 0 |
-  | `d2` | `T` | same unit | small pipe diameter | more than 0 and not more than `d1` |
-  | `l` | `T` | same unit | length of the bevel | 0 or more |
-  | `angle` | `T` | degrees | full angle of the bevel | more than 0 and below 180 |
+  - `d1` (`T`, unit any one length unit): large pipe diameter. Limits: more than 0.
+  - `d2` (`T`, unit same unit): small pipe diameter. Limits: more than 0 and not more than `d1`.
+  - `l` (`T`, unit same unit): length of the bevel. Limits: 0 or more.
+  - `angle` (`T`, unit degrees): full angle of the bevel. Limits: more than 0 and below 180.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit), for the speed in the small pipe. It is 0 when `d1` equals `d2`.
 - **Errors:**
@@ -660,17 +650,20 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn diffuser_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Error>
+  pub fn diffuser_conical<T: Float>(
+      d1: T,
+      d2: T,
+      angle: T,
+      fd: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d1` | `T` | any one length unit | small pipe diameter | more than 0 |
-  | `d2` | `T` | same unit | large pipe diameter | more than 0 and not less than `d1` |
-  | `angle` | `T` | degrees | full angle of the cone | more than 0 and up to 180 |
-  | `fd` | `T` | no unit | Darcy friction factor that you give | 0 or more |
+  - `d1` (`T`, unit any one length unit): small pipe diameter. Limits: more than 0.
+  - `d2` (`T`, unit same unit): large pipe diameter. Limits: more than 0 and not less than `d1`.
+  - `angle` (`T`, unit degrees): full angle of the cone. Limits: more than 0 and up to 180.
+  - `fd` (`T`, no unit): Darcy friction factor that you give. Limits: 0 or more.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit), for the speed in the small pipe.
 - **Errors:**
@@ -703,11 +696,9 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d1` | `T` | any one length unit | small pipe diameter | more than 0 |
-  | `d2` | `T` | same unit | large pipe diameter | more than 0 and not less than `d1` |
-  | `l` | `T` | same unit | length of the widening | 0 or more |
+  - `d1` (`T`, unit any one length unit): small pipe diameter. Limits: more than 0.
+  - `d2` (`T`, unit same unit): large pipe diameter. Limits: more than 0 and not less than `d1`.
+  - `l` (`T`, unit same unit): length of the widening. Limits: 0 or more.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit), for the speed in the small pipe.
 - **Errors:**
@@ -735,18 +726,22 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn diffuser_pipe_reducer<T: Float>(d1: T, d2: T, l: T, fd1: T, fd2: T) -> Result<T, Error>
+  pub fn diffuser_pipe_reducer<T: Float>(
+      d1: T,
+      d2: T,
+      l: T,
+      fd1: T,
+      fd2: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d1` | `T` | any one length unit | small pipe diameter | more than 0 |
-  | `d2` | `T` | same unit | large pipe diameter | more than `d1` |
-  | `l` | `T` | same unit | length of the reducer | more than 0 |
-  | `fd1` | `T` | no unit | Darcy friction factor at the small end | 0 or more |
-  | `fd2` | `T` | no unit | Darcy friction factor at the large end | 0 or more |
+  - `d1` (`T`, unit any one length unit): small pipe diameter. Limits: more than 0.
+  - `d2` (`T`, unit same unit): large pipe diameter. Limits: more than `d1`.
+  - `l` (`T`, unit same unit): length of the reducer. Limits: more than 0.
+  - `fd1` (`T`, no unit): Darcy friction factor at the small end. Limits: 0 or more.
+  - `fd2` (`T`, no unit): Darcy friction factor at the large end. Limits: 0 or more.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit), for the speed in the small pipe.
 - **Errors:**
@@ -811,10 +806,8 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d` | `T` | any one length unit | pipe diameter | more than 0 |
-  | `rc` | `T` | same unit | radius of the rounded edge | 0 or more; a radius larger than `d` gives the value 0.03 |
+  - `d` (`T`, unit any one length unit): pipe diameter. Limits: more than 0.
+  - `rc` (`T`, unit same unit): radius of the rounded edge. Limits: 0 or more; a radius larger than `d` gives the value 0.03.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit).
 - **Errors:**
@@ -847,9 +840,7 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `angle` | `T` | degrees | angle of the cut | more than 0 and up to 90 |
+  - `angle` (`T`, unit degrees): angle of the cut. Limits: more than 0 and up to 90.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit).
 - **Errors:**
@@ -877,16 +868,18 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error>
+  pub fn entrance_beveled<T: Float>(
+      d: T,
+      l: T,
+      angle: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d` | `T` | any one length unit | pipe diameter | more than 0 |
-  | `l` | `T` | same unit | length of the bevel | 0 or more |
-  | `angle` | `T` | degrees | angle of the bevel | from 0 to 90 |
+  - `d` (`T`, unit any one length unit): pipe diameter. Limits: more than 0.
+  - `l` (`T`, unit same unit): length of the bevel. Limits: 0 or more.
+  - `angle` (`T`, unit degrees): angle of the bevel. Limits: from 0 to 90.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit).
 - **Errors:**
@@ -914,17 +907,20 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn entrance_beveled_orifice<T: Float>(d: T, d_o: T, l: T, angle: T) -> Result<T, Error>
+  pub fn entrance_beveled_orifice<T: Float>(
+      d: T,
+      d_o: T,
+      l: T,
+      angle: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d` | `T` | any one length unit | pipe diameter | more than 0 |
-  | `d_o` | `T` | same unit | hole diameter | more than 0 and not more than `d` |
-  | `l` | `T` | same unit | length of the bevel | 0 or more |
-  | `angle` | `T` | degrees | angle of the bevel | from 0 to 90 |
+  - `d` (`T`, unit any one length unit): pipe diameter. Limits: more than 0.
+  - `d_o` (`T`, unit same unit): hole diameter. Limits: more than 0 and not more than `d`.
+  - `l` (`T`, unit same unit): length of the bevel. Limits: 0 or more.
+  - `angle` (`T`, unit degrees): angle of the bevel. Limits: from 0 to 90.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit).
 - **Errors:**
@@ -957,10 +953,8 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d` | `T` | any one length unit | pipe diameter | more than 0 |
-  | `t` | `T` | same unit | distance that the pipe sticks into the tank | 0 or more |
+  - `d` (`T`, unit any one length unit): pipe diameter. Limits: more than 0.
+  - `t` (`T`, unit same unit): distance that the pipe sticks into the tank. Limits: 0 or more.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit).
 - **Errors:**
@@ -1020,17 +1014,20 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn bend_rounded<T: Float>(d: T, rc: T, angle: T, fd: T) -> Result<T, Error>
+  pub fn bend_rounded<T: Float>(
+      d: T,
+      rc: T,
+      angle: T,
+      fd: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d` | `T` | any one length unit | pipe diameter | more than 0 |
-  | `rc` | `T` | same unit | radius of the bend | more than 0 |
-  | `angle` | `T` | degrees | turn angle of the bend | more than 0 and up to 180 |
-  | `fd` | `T` | no unit | Darcy friction factor that you give | 0 or more |
+  - `d` (`T`, unit any one length unit): pipe diameter. Limits: more than 0.
+  - `rc` (`T`, unit same unit): radius of the bend. Limits: more than 0.
+  - `angle` (`T`, unit degrees): turn angle of the bend. Limits: more than 0 and up to 180.
+  - `fd` (`T`, no unit): Darcy friction factor that you give. Limits: 0 or more.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit).
 - **Errors:**
@@ -1063,9 +1060,7 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `angle` | `T` | degrees | turn angle of the bend | more than 0 and up to 180 |
+  - `angle` (`T`, unit degrees): turn angle of the bend. Limits: more than 0 and up to 180.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit).
 - **Errors:**
@@ -1093,17 +1088,20 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn orifice_coefficient<T: Float>(d: T, d_o: T, re_d: T, taps: Taps) -> Result<T, Error>
+  pub fn orifice_coefficient<T: Float>(
+      d: T,
+      d_o: T,
+      re_d: T,
+      taps: Taps,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d` | `T` | metres | pipe diameter | more than 0 |
-  | `d_o` | `T` | metres | hole diameter | more than 0 and less than `d` |
-  | `re_d` | `T` | no unit | Reynolds number of the pipe flow | more than 0 |
-  | `taps` | `Taps` | - | where the pressure taps are (`Corner`, `Flange` or `DAndHalfD`) | - |
+  - `d` (`T`, unit metres): pipe diameter. Limits: more than 0.
+  - `d_o` (`T`, unit metres): hole diameter. Limits: more than 0 and less than `d`.
+  - `re_d` (`T`, no unit): Reynolds number of the pipe flow. Limits: more than 0.
+  - `taps` (`Taps`, no unit): where the pressure taps are (`Corner`, `Flange` or `DAndHalfD`).
 
   Enum `Taps` (non-exhaustive) says where the pressure taps of an orifice plate are:
 
@@ -1137,18 +1135,22 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn orifice_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> Result<T, Error>
+  pub fn orifice_expansibility<T: Float>(
+      d: T,
+      d_o: T,
+      p1: T,
+      p2: T,
+      kappa: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d` | `T` | any one length unit | pipe diameter | more than 0 |
-  | `d_o` | `T` | same unit | hole diameter | more than 0 and not more than `d` |
-  | `p1` | `T` | any one pressure unit | pressure before the plate | more than 0 |
-  | `p2` | `T` | same unit | pressure after the plate | more than 0 and not more than `p1` |
-  | `kappa` | `T` | no unit | isentropic exponent of the gas | more than 0 |
+  - `d` (`T`, unit any one length unit): pipe diameter. Limits: more than 0.
+  - `d_o` (`T`, unit same unit): hole diameter. Limits: more than 0 and not more than `d`.
+  - `p1` (`T`, unit any one pressure unit): pressure before the plate. Limits: more than 0.
+  - `p2` (`T`, unit same unit): pressure after the plate. Limits: more than 0 and not more than `p1`.
+  - `kappa` (`T`, no unit): isentropic exponent of the gas. Limits: more than 0.
 
 - **Result:** `Result<T, Error>`. The expansibility factor (no unit).
 - **Errors:**
@@ -1176,17 +1178,20 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn orifice_pressure_loss<T: Float>(d: T, d_o: T, c: T, dp: T) -> Result<T, Error>
+  pub fn orifice_pressure_loss<T: Float>(
+      d: T,
+      d_o: T,
+      c: T,
+      dp: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d` | `T` | metres | pipe diameter | more than 0 |
-  | `d_o` | `T` | metres | hole diameter | more than 0 and not more than `d` |
-  | `c` | `T` | no unit | discharge coefficient | more than 0 |
-  | `dp` | `T` | Pa | measured pressure difference | 0 or more |
+  - `d` (`T`, unit metres): pipe diameter. Limits: more than 0.
+  - `d_o` (`T`, unit metres): hole diameter. Limits: more than 0 and not more than `d`.
+  - `c` (`T`, no unit): discharge coefficient. Limits: more than 0.
+  - `dp` (`T`, unit Pa): measured pressure difference. Limits: 0 or more.
 
 - **Result:** `Result<T, Error>`. The permanent pressure loss in pascals (Pa).
 - **Errors:**
@@ -1214,16 +1219,18 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error>
+  pub fn orifice_loss_coefficient<T: Float>(
+      d: T,
+      d_o: T,
+      c: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d` | `T` | any one length unit | pipe diameter | more than 0 |
-  | `d_o` | `T` | same unit | hole diameter | more than 0 and not more than `d` |
-  | `c` | `T` | no unit | discharge coefficient | more than 0 |
+  - `d` (`T`, unit any one length unit): pipe diameter. Limits: more than 0.
+  - `d_o` (`T`, unit same unit): hole diameter. Limits: more than 0 and not more than `d`.
+  - `c` (`T`, no unit): discharge coefficient. Limits: more than 0.
 
 - **Result:** `Result<T, Error>`. The loss coefficient K (no unit), for the speed in the pipe.
 - **Errors:**
@@ -1251,15 +1258,16 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error>
+  pub fn orifice_quarter_circle_coefficient<T: Float>(
+      d: T,
+      d_o: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d` | `T` | metres | pipe diameter | more than 0 |
-  | `d_o` | `T` | metres | hole diameter | more than 0 and less than `d` |
+  - `d` (`T`, unit metres): pipe diameter. Limits: more than 0.
+  - `d_o` (`T`, unit metres): hole diameter. Limits: more than 0 and less than `d`.
 
 - **Result:** `Result<T, Error>`. The discharge coefficient (no unit). The function does not check the range of use.
 - **Errors:**
@@ -1287,16 +1295,18 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn orifice_coefficient_from_loss<T: Float>(d: T, d_o: T, k: T) -> Result<T, Error>
+  pub fn orifice_coefficient_from_loss<T: Float>(
+      d: T,
+      d_o: T,
+      k: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d` | `T` | any one length unit | pipe diameter | more than 0 |
-  | `d_o` | `T` | same unit | hole diameter | more than 0 and less than `d` |
-  | `k` | `T` | no unit | loss coefficient | more than 0 |
+  - `d` (`T`, unit any one length unit): pipe diameter. Limits: more than 0.
+  - `d_o` (`T`, unit same unit): hole diameter. Limits: more than 0 and less than `d`.
+  - `k` (`T`, no unit): loss coefficient. Limits: more than 0.
 
 - **Result:** `Result<T, Error>`. The discharge coefficient (no unit).
 - **Errors:**
@@ -1324,16 +1334,18 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn isa_1932_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T, Error>
+  pub fn isa_1932_nozzle_coefficient<T: Float>(
+      d: T,
+      d_o: T,
+      re_d: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d` | `T` | any one length unit | pipe diameter | more than 0 |
-  | `d_o` | `T` | same unit | throat diameter | more than 0 and not more than `d` |
-  | `re_d` | `T` | no unit | Reynolds number of the pipe flow | more than 0 |
+  - `d` (`T`, unit any one length unit): pipe diameter. Limits: more than 0.
+  - `d_o` (`T`, unit same unit): throat diameter. Limits: more than 0 and not more than `d`.
+  - `re_d` (`T`, no unit): Reynolds number of the pipe flow. Limits: more than 0.
 
 - **Result:** `Result<T, Error>`. The discharge coefficient (no unit). The function does not check the range of use of the standard.
 - **Errors:**
@@ -1361,16 +1373,18 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn long_radius_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T, Error>
+  pub fn long_radius_nozzle_coefficient<T: Float>(
+      d: T,
+      d_o: T,
+      re_d: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d` | `T` | any one length unit | pipe diameter | more than 0 |
-  | `d_o` | `T` | same unit | throat diameter | more than 0 and not more than `d` |
-  | `re_d` | `T` | no unit | Reynolds number of the pipe flow | more than 0 |
+  - `d` (`T`, unit any one length unit): pipe diameter. Limits: more than 0.
+  - `d_o` (`T`, unit same unit): throat diameter. Limits: more than 0 and not more than `d`.
+  - `re_d` (`T`, no unit): Reynolds number of the pipe flow. Limits: more than 0.
 
 - **Result:** `Result<T, Error>`. The discharge coefficient (no unit). The function does not check the range of use of the standard.
 - **Errors:**
@@ -1398,15 +1412,16 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn venturi_nozzle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error>
+  pub fn venturi_nozzle_coefficient<T: Float>(
+      d: T,
+      d_o: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d` | `T` | any one length unit | pipe diameter | more than 0 |
-  | `d_o` | `T` | same unit | throat diameter | more than 0 and less than `d` |
+  - `d` (`T`, unit any one length unit): pipe diameter. Limits: more than 0.
+  - `d_o` (`T`, unit same unit): throat diameter. Limits: more than 0 and less than `d`.
 
 - **Result:** `Result<T, Error>`. The discharge coefficient (no unit). The function does not check the range of use of the standard.
 - **Errors:**
@@ -1434,18 +1449,22 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn nozzle_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> Result<T, Error>
+  pub fn nozzle_expansibility<T: Float>(
+      d: T,
+      d_o: T,
+      p1: T,
+      p2: T,
+      kappa: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d` | `T` | any one length unit | pipe diameter | more than 0 |
-  | `d_o` | `T` | same unit | throat diameter | more than 0 and less than `d` |
-  | `p1` | `T` | any one pressure unit | pressure before the nozzle | more than 0 |
-  | `p2` | `T` | same unit | pressure after the nozzle | more than 0 and not more than `p1` |
-  | `kappa` | `T` | no unit | isentropic exponent of the gas | more than 1 |
+  - `d` (`T`, unit any one length unit): pipe diameter. Limits: more than 0.
+  - `d_o` (`T`, unit same unit): throat diameter. Limits: more than 0 and less than `d`.
+  - `p1` (`T`, unit any one pressure unit): pressure before the nozzle. Limits: more than 0.
+  - `p2` (`T`, unit same unit): pressure after the nozzle. Limits: more than 0 and not more than `p1`.
+  - `kappa` (`T`, no unit): isentropic exponent of the gas. Limits: more than 1.
 
 - **Result:** `Result<T, Error>`. The expansibility factor (no unit).
 - **Errors:**
@@ -1473,20 +1492,26 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn mass_flow<T: Float>(meter: Meter, d: T, d_o: T, dp: T, rho: T, mu: T, epsilon: T) -> Result<T, Error>
+  pub fn mass_flow<T: Float>(
+      meter: Meter,
+      d: T,
+      d_o: T,
+      dp: T,
+      rho: T,
+      mu: T,
+      epsilon: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `meter` | `Meter` | - | the kind of meter | - |
-  | `d` | `T` | metres | pipe diameter | more than 0 |
-  | `d_o` | `T` | metres | throat or hole diameter | more than 0 and less than `d` |
-  | `dp` | `T` | Pa | measured pressure difference | more than 0 |
-  | `rho` | `T` | kg/m^3 | fluid density before the meter | more than 0 |
-  | `mu` | `T` | Pa s | dynamic viscosity | more than 0 |
-  | `epsilon` | `T` | no unit | expansion factor | more than 0 and up to 1 (use 1 for a liquid) |
+  - `meter` (`Meter`, no unit): the kind of meter.
+  - `d` (`T`, unit metres): pipe diameter. Limits: more than 0.
+  - `d_o` (`T`, unit metres): throat or hole diameter. Limits: more than 0 and less than `d`.
+  - `dp` (`T`, unit Pa): measured pressure difference. Limits: more than 0.
+  - `rho` (`T`, unit kg/m^3): fluid density before the meter. Limits: more than 0.
+  - `mu` (`T`, unit Pa s): dynamic viscosity. Limits: more than 0.
+  - `epsilon` (`T`, no unit): expansion factor. Limits: more than 0 and up to 1 (use 1 for a liquid).
 
   Enum `Meter` (non-exhaustive) says what kind of meter you use:
 
@@ -1522,20 +1547,26 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 - **Call:** `T` is `f32` or `f64`.
 
   ```rust
-  pub fn differential_pressure<T: Float>(meter: Meter, d: T, d_o: T, qm: T, rho: T, mu: T, epsilon: T) -> Result<T, Error>
+  pub fn differential_pressure<T: Float>(
+      meter: Meter,
+      d: T,
+      d_o: T,
+      qm: T,
+      rho: T,
+      mu: T,
+      epsilon: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `meter` | `Meter` | - | the kind of meter | - |
-  | `d` | `T` | metres | pipe diameter | more than 0 |
-  | `d_o` | `T` | metres | throat or hole diameter | more than 0 and less than `d` |
-  | `qm` | `T` | kg/s | mass flow | more than 0 |
-  | `rho` | `T` | kg/m^3 | fluid density before the meter | more than 0 |
-  | `mu` | `T` | Pa s | dynamic viscosity | more than 0 |
-  | `epsilon` | `T` | no unit | expansion factor | more than 0 and up to 1 (use 1 for a liquid) |
+  - `meter` (`Meter`, no unit): the kind of meter.
+  - `d` (`T`, unit metres): pipe diameter. Limits: more than 0.
+  - `d_o` (`T`, unit metres): throat or hole diameter. Limits: more than 0 and less than `d`.
+  - `qm` (`T`, unit kg/s): mass flow. Limits: more than 0.
+  - `rho` (`T`, unit kg/m^3): fluid density before the meter. Limits: more than 0.
+  - `mu` (`T`, unit Pa s): dynamic viscosity. Limits: more than 0.
+  - `epsilon` (`T`, no unit): expansion factor. Limits: more than 0 and up to 1 (use 1 for a liquid).
 
 - **Result:** `Result<T, Error>`. The pressure difference in pascals (Pa).
 - **Errors:**
