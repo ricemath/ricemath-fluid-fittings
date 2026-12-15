@@ -25,6 +25,7 @@ procedure Run_Tests is
       procedure Replay_Rules (T : in out Test);
       procedure Replay_Values (T : in out Test);
       procedure Replay_Edges (T : in out Test);
+      procedure Replay_Errors (T : in out Test);
    end Checks;
 
    package body Checks is
@@ -262,6 +263,61 @@ procedure Run_Tests is
          Reject ("column line");
       end Replay_Edges;
 
+      procedure Replay_Errors (T : in out Test) is
+         pragma Unreferenced (T);
+         package R is new Replay (Float_64);
+         Source : constant Fixtures.Table :=
+           Fixtures.Read ("tests/fixtures/values.tsv");
+         Data   : Fixtures.Table;
+         function Fault (Args : R.Arguments) return Float_64.Result;
+         function Fault (Args : R.Arguments) return Float_64.Result is
+            pragma Unreferenced (Args);
+            Want : constant String := Data.Rows.First_Element.Values (9);
+            Name : constant String := Want (14 .. Want'Last);
+         begin
+            return
+              (False,
+               Invalid_Input,
+               Name'Length,
+               1,
+               (Invalid_Input, Name'Length, 1, "r", Name));
+         end Fault;
+         function Wrong (Args : R.Arguments) return Float_64.Result;
+         function Wrong (Args : R.Arguments) return Float_64.Result is
+            pragma Unreferenced (Args);
+         begin
+            return (False, No_Value, 0, 0, (No_Value, 0, 0, ""));
+         end Wrong;
+      begin
+         --  Given an error row, when replayed, then its kind and name match.
+         Data.Columns := Source.Columns;
+         for Item of Source.Rows loop
+            if Item.Values (1) = "cv_to_kv" and Item.Values (9) /= "-" then
+               Data.Rows.Append (Item);
+               exit;
+            end if;
+         end loop;
+         declare
+            Stats : constant R.Report :=
+              R.Run (Data, "cv_to_kv", Fault'Access);
+         begin
+            Assert (Stats.Rows = 1 and Stats.Error_Rows = 1, "error count");
+         end;
+         declare
+            Stats : constant R.Report :=
+              R.Run (Data, "cv_to_kv", Wrong'Access);
+         begin
+            Assert (Stats.Rows = 0, "wrong error accepted");
+         end;
+      exception
+         when E : R.Replay_Error =>
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "error mismatch")
+               > 0,
+               "wrong error diagnostic");
+      end Replay_Errors;
+
       generic
          with package N is new Numerics (<>);
       procedure Check_Constants
@@ -329,6 +385,8 @@ procedure Run_Tests is
         (Caller.Create ("replay values", Checks.Replay_Values'Access));
       Result.Add_Test
         (Caller.Create ("replay edge cases", Checks.Replay_Edges'Access));
+      Result.Add_Test
+        (Caller.Create ("replay errors", Checks.Replay_Errors'Access));
       return Result;
    end Suite;
 

@@ -14,3 +14,4 @@ Reader tests pass: both row counts, CRLF and empty fields, specials and signed z
 Found GNAT reserved about 4 GiB on the stack for defaulted unconstrained Result returns. Removed Result discriminant defaults so callbacks use actual bounds; rebuilt successfully. This preserves result fields and error-as-value behavior.
 Six AUnit tests now pass. Added successful replay in Float and Long_Float, including route X counts. The full offline project gate is running; libm source remains unread pending provenance scope resolution.
 Added positive replay in both precisions and rejection tests for route X NaN, route P reversal, and a wrong column header. Preserved route names and physical line numbers in replay diagnostics.
+Ada gate ended GATE GREEN: formatter passed, all 17 SPARK checks proved, eight AUnit tests passed; gnatcheck is unavailable and skipped. Full gate failed on staticcheck's read-only external cache; retrying with task-local cache environment variables.
