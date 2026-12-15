@@ -20,3 +20,4 @@ Go lint, race tests, and cross builds pass with the writable cache. Gate stopped
 The launcher git shim corrupts binary archive output. Checking system git for the read-only archive step; no git writes or repository changes are needed.
 Gate verification continues with writable caches and system git for read-only archive output.
 Gate verification continues with writable caches and system git for read-only archive output.
+Gate verification continues with writable caches and system git for read-only archive output.
