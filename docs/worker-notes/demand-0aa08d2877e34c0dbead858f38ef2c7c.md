@@ -18,3 +18,4 @@ ARM64 and C library checks passed. The gate has reached the language wrapper che
 The gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME under /tmp; no repository configuration change is needed.
 The gate retry uses a writable temporary cache. All task-specific documentation and packaging tests remain green.
 The gate retry continues through its cached core checks without failures.
+The repeated core and no_std checks remain green; waiting for the wrapper gates to finish.
