@@ -97,6 +97,48 @@ is
       end;
    end Check_File_Errors;
 
+   procedure Check_Row_Syntax;
+   procedure Check_Row_Syntax is
+      File         : Ada.Text_IO.File_Type;
+      Data         : Unbounded_String;
+      R            : Row;
+      Tab_Position : Natural;
+   begin
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/fixtures/values.tsv");
+      loop
+         declare
+            Text : constant String := Ada.Text_IO.Get_Line (File);
+         begin
+            if Text (Text'First) /= '#' then
+               Data := To_Unbounded_String (Ada.Text_IO.Get_Line (File));
+               exit;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Tab_Position :=
+        Ada.Strings.Fixed.Index
+          (To_String (Data), String'(1 => ASCII.HT), Ada.Strings.Backward);
+      Delete (Data, Tab_Position + 1, Length (Data));
+      R := Parse (To_String (Data), 42);
+      Assert (Length (R.Group) = 0, "trailing empty field was lost");
+      Tab_Position :=
+        Ada.Strings.Fixed.Index (To_String (Data), String'(1 => ASCII.HT));
+      Replace_Element (Data, Tab_Position + 1, '?');
+      begin
+         R := Parse (To_String (Data), 42);
+         Assert (False, "bad numeric field accepted");
+      exception
+         when E : Fixture_Error =>
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "line 42:")
+               = 1,
+               "numeric error line");
+      end;
+   end Check_Row_Syntax;
+
    --  Given a bad row, parsing fails and identifies its physical line.
    procedure Bad_Rows (T : in out Test) is
       pragma Unreferenced (T);
@@ -116,6 +158,7 @@ is
       end Reject;
    begin
       Check_File_Errors;
+      Check_Row_Syntax;
       Reject ("bad");
       declare
          Invalid : Numeric;
