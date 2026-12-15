@@ -110,6 +110,16 @@ fn install_commands_present() {
     assert!(README.contains("ricemath-fluid-fittings = \"0.1\""));
 }
 
+// Given the README, when searched, then no input table remains and no long signature is on one line.
+#[test]
+fn inputs_are_lists_and_long_signatures_are_split() {
+    assert!(!README.contains("| Name | Type | Unit | Meaning | Limits |"));
+    assert!(README.contains("- `cv` (`T`, unit US gallons per minute at 1 psi): US flow coefficient. Limits: more than 0."));
+    assert!(!README
+        .lines()
+        .any(|l| l.trim().starts_with("pub fn ") && l.trim().len() > 72));
+}
+
 // Given the README, when searched, then no text about work on the repository remains.
 #[test]
 fn no_repository_work_text() {
