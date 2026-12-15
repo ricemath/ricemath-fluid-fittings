@@ -144,7 +144,7 @@ It prints this text:
 ```text
 Cv_To_Kv (10) = 8.6498
 Mass_Flow = 7.7674 kg/s
-FILL3
+Cv_To_Kv (0) failed: invalid input cv: must be finite and greater than 0
 ```
 
 ## Functions
