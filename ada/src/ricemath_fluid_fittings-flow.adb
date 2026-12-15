@@ -54,14 +54,14 @@ is
 
    function Coefficient (Instrument : Meter; D, D_O, Re : Real) return Result
    is (case Instrument.Kind is
-         when Orifice =>
+         when Orifice            =>
            From_Orifice
              (O.Orifice_Coefficient (D, D_O, Re, Instrument.Arrangement)),
-         when Isa_1932_Nozzle =>
+         when Isa_1932_Nozzle    =>
            From_Nozzle (Z.Isa_1932_Nozzle_Coefficient (D, D_O, Re)),
          when Long_Radius_Nozzle =>
            From_Nozzle (Z.Long_Radius_Nozzle_Coefficient (D, D_O, Re)),
-         when Venturi_Nozzle =>
+         when Venturi_Nozzle     =>
            From_Nozzle (Z.Venturi_Nozzle_Coefficient (D, D_O)));
 
    function Reynolds (Q, D, Mu : Real) return Real

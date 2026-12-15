@@ -64,7 +64,7 @@ is
          return Num (Bits_64 (U64));
       end Input;
 
-      --  Meter codes: 0-2 orifice with taps, 3 ISA 1932, 4 long radius, 5 venturi.
+      --  Codes: 0-2 orifice taps, 3 ISA 1932, 4 long radius, 5 venturi.
       function Meter_Of (Code : Long_Float) return Meter
       is (case Integer (Code) is
             when 0 .. 2 => (Orifice, Taps'Val (Integer (Code))),
@@ -75,18 +75,14 @@ is
       function Lift_Flow (Y : FL.N.Result) return N.Result
       is (if Y.Success
           then (True, No_Value, 0, 0, Y.Value)
-          else
-            (False, Y.Fault_Kind, Y.Name_Length, Y.Reason_Length, Y.Fault));
+          else (False, Y.Fault_Kind, Y.Name_Length, Y.Reason_Length, Y.Fault));
       function Lift_Valve (Y : VA.N.Result) return N.Result
       is (if Y.Success
           then (True, No_Value, 0, 0, Y.Value)
-          else
-            (False, Y.Fault_Kind, Y.Name_Length, Y.Reason_Length, Y.Fault));
-      function MF
-        (M : Meter; D, D_O, Dp, Rho, Mu, Eps : Num) return N.Result
+          else (False, Y.Fault_Kind, Y.Name_Length, Y.Reason_Length, Y.Fault));
+      function MF (M : Meter; D, D_O, Dp, Rho, Mu, Eps : Num) return N.Result
       is (Lift_Flow (FL.Mass_Flow (M, D, D_O, Dp, Rho, Mu, Eps)));
-      function DPF
-        (M : Meter; D, D_O, Qm, Rho, Mu, Eps : Num) return N.Result
+      function DPF (M : Meter; D, D_O, Qm, Rho, Mu, Eps : Num) return N.Result
       is (Lift_Flow (FL.Differential_Pressure (M, D, D_O, Qm, Rho, Mu, Eps)));
       function V_Cv_To_Kv (X : Num) return N.Result
       is (Lift_Valve (VA.Cv_To_Kv (X)));
@@ -209,9 +205,10 @@ is
             (Kind => Isa_1932_Nozzle),
             (Kind => Long_Radius_Nozzle),
             (Kind => Venturi_Nozzle)];
-         Tight : constant Num := (if Num'Machine_Mantissa = 24 then 1.0e-4 else 1.0e-12);
-         Dps   : constant array (1 .. 3) of Num := [1.0e2, 1.0e4, 1.0e5];
-         Last  : Num;
+         Tight  : constant Num :=
+           (if Num'Machine_Mantissa = 24 then 1.0e-4 else 1.0e-12);
+         Dps    : constant array (1 .. 3) of Num := [1.0e2, 1.0e4, 1.0e5];
+         Last   : Num;
       begin
          --  Given water and beta 0.5, pressure recovered from flow agrees.
          for M of Meters loop
@@ -223,10 +220,11 @@ is
                   Assert (Q.Success, "mass flow");
                   declare
                      P : constant N.Result :=
-                       DPF
-                         (M, 0.1, 0.05, Q.Value, 998.0, 1.0e-3, 1.0);
+                       DPF (M, 0.1, 0.05, Q.Value, 998.0, 1.0e-3, 1.0);
                   begin
-                     Assert (P.Success and then Close (P.Value, Dp, Tight), "round trip");
+                     Assert
+                       (P.Success and then Close (P.Value, Dp, Tight),
+                        "round trip");
                   end;
                end;
             end loop;
@@ -245,23 +243,19 @@ is
             for Eps of Nums'[0.0, 1.5] loop
                Expect
                  (MF (M, 0.1, 0.05, 100.0, 998.0, 1.0e-3, Eps),
-                  "epsilon", "epsilon");
+                  "epsilon",
+                  "epsilon");
                Expect
-                 (DPF
-                    (M, 0.1, 0.05, 100.0, 998.0, 1.0e-3, Eps),
-                  "epsilon", "epsilon");
+                 (DPF (M, 0.1, 0.05, 100.0, 998.0, 1.0e-3, Eps),
+                  "epsilon",
+                  "epsilon");
             end loop;
             for D_O of Nums'[0.1, 0.2] loop
                Expect
-                 (MF (M, 0.1, D_O, 100.0, 998.0, 1.0e-3, 1.0),
-                  "d_o", "d_o");
+                 (MF (M, 0.1, D_O, 100.0, 998.0, 1.0e-3, 1.0), "d_o", "d_o");
             end loop;
-            Expect
-              (MF (M, 0.1, 0.05, 100.0, 998.0, 0.0, 1.0),
-               "mu", "mu");
-            Expect
-              (DPF (M, 0.1, 0.05, 0.0, 998.0, 1.0e-3, 1.0),
-               "qm", "qm");
+            Expect (MF (M, 0.1, 0.05, 100.0, 998.0, 0.0, 1.0), "mu", "mu");
+            Expect (DPF (M, 0.1, 0.05, 0.0, 998.0, 1.0e-3, 1.0), "qm", "qm");
          end loop;
          --  Given a venturi nozzle, when pressure quadruples, flow doubles.
          for Dp of Dps loop
@@ -272,7 +266,9 @@ is
                B : constant N.Result :=
                  MF (V, 0.1, 0.05, 4.0 * Dp, 998.0, 1.0e-3, 1.0);
             begin
-               Assert (Close (B.Value, 2.0 * A.Value, 16.0 * Epsilon), "sqrt scaling");
+               Assert
+                 (Close (B.Value, 2.0 * A.Value, 16.0 * Epsilon),
+                  "sqrt scaling");
             end;
          end loop;
          --  Given valve constants, they match the Rust constants.
@@ -286,13 +282,22 @@ is
                Kv : constant N.Result := V_K_To_Kv (K, 0.05);
                Cv : constant N.Result := V_K_To_Cv (K, 0.05);
             begin
-               Assert (Close (V_Kv_To_K (Kv.Value, 0.05).Value, K, 16.0 * Epsilon), "kv_to_k");
-               Assert (Close (V_Cv_To_K (Cv.Value, 0.05).Value, K, 32.0 * Epsilon), "cv_to_k");
-               Assert (Close (V_Kv_To_Cv (Kv.Value).Value, Cv.Value, 8.0 * Epsilon), "kv_to_cv");
+               Assert
+                 (Close (V_Kv_To_K (Kv.Value, 0.05).Value, K, 16.0 * Epsilon),
+                  "kv_to_k");
+               Assert
+                 (Close (V_Cv_To_K (Cv.Value, 0.05).Value, K, 32.0 * Epsilon),
+                  "cv_to_k");
+               Assert
+                 (Close (V_Kv_To_Cv (Kv.Value).Value, Cv.Value, 8.0 * Epsilon),
+                  "kv_to_cv");
             end;
          end loop;
          Assert
-           (Close (V_K_To_Kv (2.0, 0.2).Value, 4.0 * V_K_To_Kv (2.0, 0.1).Value, 8.0 * Epsilon),
+           (Close
+              (V_K_To_Kv (2.0, 0.2).Value,
+               4.0 * V_K_To_Kv (2.0, 0.1).Value,
+               8.0 * Epsilon),
             "kv grows with d squared");
          Expect (V_Cv_To_Kv (0.0), "cv", "cv");
          Expect (V_K_To_Kv (1.0, -1.0), "d", "d");
@@ -325,7 +330,8 @@ is
         new AUnit.Test_Suites.Test_Suite;
    begin
       S.Add_Test
-        (Caller.Create ("flow and valve replay f32 and f64", Replay_Both'Access));
+        (Caller.Create
+           ("flow and valve replay f32 and f64", Replay_Both'Access));
       S.Add_Test
         (Caller.Create ("flow and valve properties", Properties'Access));
       return S;

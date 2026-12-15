@@ -18,9 +18,7 @@ is
      Run (0.453_592_37) * Run (9.806_65) / (Run (0.0254) * Run (0.0254));
    Kv_Per_Cv : constant Real :=
      Real
-       (Run (60.0)
-        * Gallon_M3
-        * Double_Math.Sqrt (Run (100_000.0) / Psi_Pa));
+       (Run (60.0) * Gallon_M3 * Double_Math.Sqrt (Run (100_000.0) / Psi_Pa));
    Kv_Area   : constant Real := Real (Run (900.0) * Pi_64);
 
    function Positive (Name : String; X : Real) return Result
