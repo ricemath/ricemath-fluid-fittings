@@ -6,6 +6,8 @@ use Test2::V0;
 use FindBin                       ();
 use Math::RiceMath::FluidFittings ();
 
+plan skip_all => 'repository checkout required'
+    if !-e "$FindBin::Bin/../../.git";
 my $root = "$FindBin::Bin/../..";
 
 sub read_text {

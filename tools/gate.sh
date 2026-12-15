@@ -565,6 +565,15 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-fluid-fittings-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_FLUID_FITTINGS_LIB="$PWD/target/release/libricemath_fluid_fittings_capi.so" RICEMATH_FLUID_FITTINGS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball smoke test outside the repository"
+repo_root=$PWD
+perl_build=$(mktemp -d)
+perl_unpack=$(mktemp -d)
+cp -R perl/. "$perl_build/"
+(cd "$perl_build" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$perl_build/Math-RiceMath-FluidFittings-v0.1.1.tar.gz" -C "$perl_unpack"
+(cd "$perl_unpack/Math-RiceMath-FluidFittings-v0.1.1" && perl Makefile.PL && RICEMATH_FLUIDFITTINGS_LIB="$repo_root/target/release/libricemath_fluid_fittings_capi.so" make test)
+
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check
