@@ -4,3 +4,4 @@ Will run the Go checks and the declared project gate, recording outcomes here.
 Renamed the two block-local write errors to writeErr; arithmetic, calls, and error handling are unchanged. No baseline entry exists for this Go file, so no baseline edit applies. Go checks and the full gate are running.
 Go formatting and vet passed; golangci-lint reports 0 issues (with nonfatal cache-write warnings from the sandbox). The gate passed fixture integrity, specs, Rust clippy, and lint standard v1; remaining gate checks continue.
 - 2026-12-15T03:59:57Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-41514822a2294cf5baaa7b707bdd6aac.md, go/pages_test.go.
+All focused Go checks passed, including the README example tests. Full workspace tests and doctests passed; the validation report matches. The gate is now building and testing no_std mode.
