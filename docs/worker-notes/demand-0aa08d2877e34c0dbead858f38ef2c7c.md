@@ -20,3 +20,4 @@ The gate retry uses a writable temporary cache. All task-specific documentation 
 The gate retry continues through its cached core checks without failures.
 The repeated core and no_std checks remain green; waiting for the wrapper gates to finish.
 - 2026-12-15T09:15:42Z launcher: no commit for 60 s; 952 s elapsed. Files changed so far: docs/worker-notes/demand-0aa08d2877e34c0dbead858f38ef2c7c.md, perl/MANIFEST, perl/lib/Math/RiceMath/FluidFittings.pm, perl/t/22-pod.t.
+The retry reached Go static analysis using the temporary cache; the prior cache permission error has not recurred.
