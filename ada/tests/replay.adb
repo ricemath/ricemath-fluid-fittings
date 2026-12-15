@@ -32,7 +32,7 @@ package body Replay is
    procedure Check_Routes
      (Fields : Fixtures.Fields.Vector;
       Y      : Long_Float;
-      Last   : in out History.Vector;
+      Last   : in out History.Map;
       Stats  : in out Report)
    is
       O     : constant Long_Float := Fixtures.Number (Fields (10)).Value;
@@ -76,7 +76,7 @@ package body Replay is
    procedure Check_Row
      (Item  : Fixtures.Row;
       Call  : not null access function (Args : Arguments) return N.Result;
-      Last  : in out History.Vector;
+      Last  : in out History.Map;
       Stats : in out Report)
    is
       Args  : Arguments (1 .. 7);
@@ -118,7 +118,7 @@ package body Replay is
       return Report
    is
       Stats : Report;
-      Last  : History.Vector;
+      Last  : History.Map;
    begin
       declare
          Header : constant String :=

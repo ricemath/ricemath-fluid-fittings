@@ -117,8 +117,6 @@ procedure Run_Tests is
       begin
          --  Given shared fixtures, reading gives Go's row counts.
          Assert (Natural (Data.Rows.Length) = Expected, Path);
-         Assert (Fixtures.Column (Data, "group") = 15, "last column");
-         Assert (Fixtures.Column (Data, "missing") = 0, "missing column");
          --  Given exact values, replay passes O, X and P in both types.
          Stats := R.Run (Data, "exit_normal", One'Access);
          Assert (Stats.Rows > 0 and Stats.Error_Rows = 0, "row counts");

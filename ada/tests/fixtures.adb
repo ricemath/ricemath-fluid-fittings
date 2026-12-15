@@ -50,38 +50,34 @@ package body Fixtures is
       return Result;
    end Split;
 
-   procedure Add_Line (Data : in out Table; Text : String; Line : Positive) is
-      Last : Natural := Text'Last;
-   begin
-      if Last >= Text'First and then Text (Last) = ASCII.CR then
-         Last := Last - 1;
-      end if;
-      if Last >= Text'First and then Text (Text'First) = '#' then
-         return;
-      end if;
-      declare
-         Values : constant Fields.Vector :=
-           Split (Text (Text'First .. Last), ASCII.HT);
-      begin
-         if Data.Columns.Is_Empty then
-            Data.Columns := Values;
-         elsif Values.Length /= Data.Columns.Length then
-            raise Fixture_Error
-              with "line" & Positive'Image (Line) & ": inconsistent row width";
-         else
-            Data.Rows.Append (Row'(Line, Values));
-         end if;
-      end;
-   end Add_Line;
-
    function Parse (Text : String) return Table is
       Data  : Table;
       Lines : constant Fields.Vector := Split (Text, ASCII.LF);
    begin
       for I in Lines.First_Index .. Lines.Last_Index loop
-         if I /= Lines.Last_Index or else Lines (I) /= "" then
-            Add_Line (Data, Lines (I), I);
-         end if;
+         declare
+            Line   : constant String := Lines (I);
+            Last   : constant Natural :=
+              Line'Last
+              - (if Line'Length > 0 and then Line (Line'Last) = ASCII.CR
+                 then 1
+                 else 0);
+            Values : constant Fields.Vector :=
+              Split (Line (Line'First .. Last), ASCII.HT);
+         begin
+            if (Line'Length > 0 and then Line (Line'First) = '#')
+              or else (I = Lines.Last_Index and then Line = "")
+            then
+               null;
+            elsif Data.Columns.Is_Empty then
+               Data.Columns := Values;
+            elsif Values.Length /= Data.Columns.Length then
+               raise Fixture_Error
+                 with "line" & Positive'Image (I) & ": inconsistent row width";
+            else
+               Data.Rows.Append (Row'(I, Values));
+            end if;
+         end;
       end loop;
       if Data.Columns.Is_Empty then
          raise Fixture_Error
@@ -112,13 +108,4 @@ package body Fixtures is
          raise;
    end Read;
 
-   function Column (Data : Table; Name : String) return Natural is
-   begin
-      for I in Data.Columns.First_Index .. Data.Columns.Last_Index loop
-         if Data.Columns (I) = Name then
-            return I;
-         end if;
-      end loop;
-      return 0;
-   end Column;
 end Fixtures;

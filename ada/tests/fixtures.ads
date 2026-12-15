@@ -20,7 +20,6 @@ is
    Fixture_Error : exception;
    function Parse (Text : String) return Table;
    function Read (Path : String) return Table;
-   function Column (Data : Table; Name : String) return Natural;
 
    type Optional_Number (Present : Boolean := False) is record
       case Present is
