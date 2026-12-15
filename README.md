@@ -90,46 +90,44 @@ Fitting lengths can use any one consistent unit. Metres work for all functions.
 Valve conversions and ISO 5167 meter equations require diameters in metres.
 Kv and Cv use water at 1000 kg/m³. Each K uses the velocity basis that its note names.
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`cv_to_kv`](#cv_to_kv) | Kv (m³/h at 1 bar) | Cv (US gal/min at 1 psi) | Exact water-flow unit definitions. |
-| [`kv_to_cv`](#kv_to_cv) | Cv (US gal/min at 1 psi) | Kv (m³/h at 1 bar) | Exact water-flow unit definitions. |
-| [`k_to_kv`](#k_to_kv) | Kv (m³/h at 1 bar) | K (dimensionless), pipe diameter (m) | Exact definitions; water density 1000 kg/m³. |
-| [`kv_to_k`](#kv_to_k) | K (dimensionless) | Kv (m³/h at 1 bar), pipe diameter (m) | Pipe velocity basis; exact definitions. |
-| [`k_to_cv`](#k_to_cv) | Cv (US gal/min at 1 psi) | K (dimensionless), pipe diameter (m) | Exact definitions; water density 1000 kg/m³. |
-| [`cv_to_k`](#cv_to_k) | K (dimensionless) | Cv (US gal/min at 1 psi), pipe diameter (m) | Pipe velocity basis; exact definitions. |
-| [`change_k_basis`](#change_k_basis) | K (dimensionless) | K1 (dimensionless), d1, d2 (m) | K2 = K1 (d2/d1)^4. |
-| [`pressure_drop`](#pressure_drop) | Pressure drop (Pa) | K (dimensionless), density (kg/m³), velocity (m/s) | dp = K rho v² / 2. |
-| [`k_from_pressure_drop`](#k_from_pressure_drop) | K (dimensionless) | dp (Pa), density (kg/m³), velocity (m/s) | Velocity must be nonzero. |
-| [`expansion_sudden`](#expansion_sudden) | K (dimensionless) | Inlet d1, outlet d2 (m) | Borda-Carnot; inlet velocity basis. |
-| [`contraction_sudden`](#contraction_sudden) | K (dimensionless) | Inlet d1, outlet d2 (m) | Rennels and Hudson; outlet velocity basis. |
-| [`contraction_rounded`](#contraction_rounded) | K (dimensionless) | Inlet d1, outlet d2, rounding radius (m) | Rennels and Hudson; outlet velocity basis. |
-| [`contraction_conical`](#contraction_conical) | K (dimensionless) | Inlet d1, outlet d2 (m), full cone angle (degrees), Darcy factor (dimensionless) | Rennels and Hudson; outlet velocity basis. |
-| [`contraction_beveled`](#contraction_beveled) | K (dimensionless) | Inlet d1, outlet d2, bevel length (m), bevel angle (degrees) | Rennels and Hudson; outlet velocity basis. |
-| [`diffuser_conical`](#diffuser_conical) | K (dimensionless) | Inlet d1, outlet d2 (m), full cone angle (degrees), Darcy factor (dimensionless) | Rennels and Hudson; inlet velocity basis. |
-| [`diffuser_curved`](#diffuser_curved) | K (dimensionless) | Inlet d1, outlet d2, length (m) | Curved-wall expansion; inlet velocity basis. |
-| [`diffuser_pipe_reducer`](#diffuser_pipe_reducer) | K (dimensionless) | Inlet d1, outlet d2, length (m), Darcy factors fd1, fd2 (dimensionless) | Pipe reducer expansion; inlet velocity basis. |
-| [`entrance_sharp`](#entrance_sharp) | K (dimensionless) | None; select f32 or f64 | Sharp-edged entrance; pipe velocity basis; infallible. |
-| [`entrance_rounded`](#entrance_rounded) | K (dimensionless) | Pipe diameter, rounding radius (m) | Rennels and Hudson; pipe velocity basis. |
-| [`entrance_angled`](#entrance_angled) | K (dimensionless) | Entrance angle (degrees) | Idelchik; pipe velocity basis. |
-| [`entrance_beveled`](#entrance_beveled) | K (dimensionless) | Pipe diameter, bevel length (m), bevel angle (degrees) | Rennels and Hudson; pipe velocity basis. |
-| [`entrance_beveled_orifice`](#entrance_beveled_orifice) | K (dimensionless) | Pipe diameter, orifice diameter, bevel length (m), bevel angle (degrees) | Beveled entrance to an orifice; pipe velocity basis. |
-| [`entrance_distance`](#entrance_distance) | K (dimensionless) | Pipe diameter, wall thickness (m) | Re-entrant entrance; pipe velocity basis. |
-| [`exit_normal`](#exit_normal) | K (dimensionless) | None; select f32 or f64 | Normal pipe exit; pipe velocity basis; infallible. |
-| [`bend_rounded`](#bend_rounded) | K (dimensionless) | Pipe diameter, bend radius (m), bend angle (degrees), Darcy factor (dimensionless) | Rennels and Hudson; pipe velocity basis. |
-| [`bend_miter`](#bend_miter) | K (dimensionless) | Bend angle (degrees) | Rennels and Hudson; pipe velocity basis. |
-| [`orifice_coefficient`](#orifice_coefficient) | Discharge coefficient (dimensionless) | Pipe/bore diameters (m), pipe Reynolds number (dimensionless), taps | ISO 5167-2; Reader-Harris/Gallagher. |
-| [`orifice_expansibility`](#orifice_expansibility) | Expansibility factor (dimensionless) | Pipe/bore diameters (m), upstream/downstream absolute pressures (Pa), isentropic exponent (dimensionless) | ISO 5167-2; 2003 equation. |
-| [`orifice_pressure_loss`](#orifice_pressure_loss) | Permanent pressure loss (Pa) | Pipe/bore diameters (m), discharge coefficient (dimensionless), differential pressure (Pa) | Permanent loss differs from meter differential pressure. |
-| [`orifice_loss_coefficient`](#orifice_loss_coefficient) | K (dimensionless) | Pipe/bore diameters (m), discharge coefficient (dimensionless) | Permanent loss; pipe velocity basis. |
-| [`orifice_quarter_circle_coefficient`](#orifice_quarter_circle_coefficient) | Discharge coefficient (dimensionless) | Pipe/bore diameters (m) | Quarter-circle orifice. |
-| [`orifice_coefficient_from_loss`](#orifice_coefficient_from_loss) | Discharge coefficient (dimensionless) | Pipe/bore diameters (m), K (dimensionless) | Inverse of the permanent loss coefficient. |
-| [`isa_1932_nozzle_coefficient`](#isa_1932_nozzle_coefficient) | Discharge coefficient (dimensionless) | Pipe/bore diameters (m), pipe Reynolds number (dimensionless) | ISO 5167-3; ISA 1932 nozzle. |
-| [`long_radius_nozzle_coefficient`](#long_radius_nozzle_coefficient) | Discharge coefficient (dimensionless) | Pipe/bore diameters (m), pipe Reynolds number (dimensionless) | ISO 5167-3; long radius nozzle. |
-| [`venturi_nozzle_coefficient`](#venturi_nozzle_coefficient) | Discharge coefficient (dimensionless) | Pipe/bore diameters (m) | ISO 5167-3; Venturi nozzle. |
-| [`nozzle_expansibility`](#nozzle_expansibility) | Expansibility factor (dimensionless) | Pipe/bore diameters (m), upstream/downstream absolute pressures (Pa), isentropic exponent (dimensionless) | ISO 5167-3; compressible flow correction. |
-| [`mass_flow`](#mass_flow) | Mass flow (kg/s) | Meter, pipe/bore diameters (m), dp (Pa), density (kg/m³), viscosity (Pa·s), expansibility (dimensionless) | Fixed point iteration on Reynolds number. |
-| [`differential_pressure`](#differential_pressure) | Differential pressure (Pa) | Meter, pipe/bore diameters (m), mass flow (kg/s), density (kg/m³), viscosity (Pa·s), expansibility (dimensionless) | Direct inversion at the flow Reynolds number. |
+- [`cv_to_kv`](#cv_to_kv): returns Kv (m³/h at 1 bar); inputs Cv (US gal/min at 1 psi). Exact water-flow unit definitions.
+- [`kv_to_cv`](#kv_to_cv): returns Cv (US gal/min at 1 psi); inputs Kv (m³/h at 1 bar). Exact water-flow unit definitions.
+- [`k_to_kv`](#k_to_kv): returns Kv (m³/h at 1 bar); inputs K (dimensionless), pipe diameter (m). Exact definitions; water density 1000 kg/m³.
+- [`kv_to_k`](#kv_to_k): returns K (dimensionless); inputs Kv (m³/h at 1 bar), pipe diameter (m). Pipe velocity basis; exact definitions.
+- [`k_to_cv`](#k_to_cv): returns Cv (US gal/min at 1 psi); inputs K (dimensionless), pipe diameter (m). Exact definitions; water density 1000 kg/m³.
+- [`cv_to_k`](#cv_to_k): returns K (dimensionless); inputs Cv (US gal/min at 1 psi), pipe diameter (m). Pipe velocity basis; exact definitions.
+- [`change_k_basis`](#change_k_basis): returns K (dimensionless); inputs K1 (dimensionless), d1, d2 (m). K2 = K1 (d2/d1)^4.
+- [`pressure_drop`](#pressure_drop): returns Pressure drop (Pa); inputs K (dimensionless), density (kg/m³), velocity (m/s). dp = K rho v² / 2.
+- [`k_from_pressure_drop`](#k_from_pressure_drop): returns K (dimensionless); inputs dp (Pa), density (kg/m³), velocity (m/s). Velocity must be nonzero.
+- [`expansion_sudden`](#expansion_sudden): returns K (dimensionless); inputs Inlet d1, outlet d2 (m). Borda-Carnot; inlet velocity basis.
+- [`contraction_sudden`](#contraction_sudden): returns K (dimensionless); inputs Inlet d1, outlet d2 (m). Rennels and Hudson; outlet velocity basis.
+- [`contraction_rounded`](#contraction_rounded): returns K (dimensionless); inputs Inlet d1, outlet d2, rounding radius (m). Rennels and Hudson; outlet velocity basis.
+- [`contraction_conical`](#contraction_conical): returns K (dimensionless); inputs Inlet d1, outlet d2 (m), full cone angle (degrees), Darcy factor (dimensionless). Rennels and Hudson; outlet velocity basis.
+- [`contraction_beveled`](#contraction_beveled): returns K (dimensionless); inputs Inlet d1, outlet d2, bevel length (m), bevel angle (degrees). Rennels and Hudson; outlet velocity basis.
+- [`diffuser_conical`](#diffuser_conical): returns K (dimensionless); inputs Inlet d1, outlet d2 (m), full cone angle (degrees), Darcy factor (dimensionless). Rennels and Hudson; inlet velocity basis.
+- [`diffuser_curved`](#diffuser_curved): returns K (dimensionless); inputs Inlet d1, outlet d2, length (m). Curved-wall expansion; inlet velocity basis.
+- [`diffuser_pipe_reducer`](#diffuser_pipe_reducer): returns K (dimensionless); inputs Inlet d1, outlet d2, length (m), Darcy factors fd1, fd2 (dimensionless). Pipe reducer expansion; inlet velocity basis.
+- [`entrance_sharp`](#entrance_sharp): returns K (dimensionless); inputs None; select f32 or f64. Sharp-edged entrance; pipe velocity basis; infallible.
+- [`entrance_rounded`](#entrance_rounded): returns K (dimensionless); inputs Pipe diameter, rounding radius (m). Rennels and Hudson; pipe velocity basis.
+- [`entrance_angled`](#entrance_angled): returns K (dimensionless); inputs Entrance angle (degrees). Idelchik; pipe velocity basis.
+- [`entrance_beveled`](#entrance_beveled): returns K (dimensionless); inputs Pipe diameter, bevel length (m), bevel angle (degrees). Rennels and Hudson; pipe velocity basis.
+- [`entrance_beveled_orifice`](#entrance_beveled_orifice): returns K (dimensionless); inputs Pipe diameter, orifice diameter, bevel length (m), bevel angle (degrees). Beveled entrance to an orifice; pipe velocity basis.
+- [`entrance_distance`](#entrance_distance): returns K (dimensionless); inputs Pipe diameter, wall thickness (m). Re-entrant entrance; pipe velocity basis.
+- [`exit_normal`](#exit_normal): returns K (dimensionless); inputs None; select f32 or f64. Normal pipe exit; pipe velocity basis; infallible.
+- [`bend_rounded`](#bend_rounded): returns K (dimensionless); inputs Pipe diameter, bend radius (m), bend angle (degrees), Darcy factor (dimensionless). Rennels and Hudson; pipe velocity basis.
+- [`bend_miter`](#bend_miter): returns K (dimensionless); inputs Bend angle (degrees). Rennels and Hudson; pipe velocity basis.
+- [`orifice_coefficient`](#orifice_coefficient): returns Discharge coefficient (dimensionless); inputs Pipe/bore diameters (m), pipe Reynolds number (dimensionless), taps. ISO 5167-2; Reader-Harris/Gallagher.
+- [`orifice_expansibility`](#orifice_expansibility): returns Expansibility factor (dimensionless); inputs Pipe/bore diameters (m), upstream/downstream absolute pressures (Pa), isentropic exponent (dimensionless). ISO 5167-2; 2003 equation.
+- [`orifice_pressure_loss`](#orifice_pressure_loss): returns Permanent pressure loss (Pa); inputs Pipe/bore diameters (m), discharge coefficient (dimensionless), differential pressure (Pa). Permanent loss differs from meter differential pressure.
+- [`orifice_loss_coefficient`](#orifice_loss_coefficient): returns K (dimensionless); inputs Pipe/bore diameters (m), discharge coefficient (dimensionless). Permanent loss; pipe velocity basis.
+- [`orifice_quarter_circle_coefficient`](#orifice_quarter_circle_coefficient): returns Discharge coefficient (dimensionless); inputs Pipe/bore diameters (m). Quarter-circle orifice.
+- [`orifice_coefficient_from_loss`](#orifice_coefficient_from_loss): returns Discharge coefficient (dimensionless); inputs Pipe/bore diameters (m), K (dimensionless). Inverse of the permanent loss coefficient.
+- [`isa_1932_nozzle_coefficient`](#isa_1932_nozzle_coefficient): returns Discharge coefficient (dimensionless); inputs Pipe/bore diameters (m), pipe Reynolds number (dimensionless). ISO 5167-3; ISA 1932 nozzle.
+- [`long_radius_nozzle_coefficient`](#long_radius_nozzle_coefficient): returns Discharge coefficient (dimensionless); inputs Pipe/bore diameters (m), pipe Reynolds number (dimensionless). ISO 5167-3; long radius nozzle.
+- [`venturi_nozzle_coefficient`](#venturi_nozzle_coefficient): returns Discharge coefficient (dimensionless); inputs Pipe/bore diameters (m). ISO 5167-3; Venturi nozzle.
+- [`nozzle_expansibility`](#nozzle_expansibility): returns Expansibility factor (dimensionless); inputs Pipe/bore diameters (m), upstream/downstream absolute pressures (Pa), isentropic exponent (dimensionless). ISO 5167-3; compressible flow correction.
+- [`mass_flow`](#mass_flow): returns Mass flow (kg/s); inputs Meter, pipe/bore diameters (m), dp (Pa), density (kg/m³), viscosity (Pa·s), expansibility (dimensionless). Fixed point iteration on Reynolds number.
+- [`differential_pressure`](#differential_pressure): returns Differential pressure (Pa); inputs Meter, pipe/bore diameters (m), mass flow (kg/s), density (kg/m³), viscosity (Pa·s), expansibility (dimensionless). Direct inversion at the flow Reynolds number.
 
 Task guides:
 
