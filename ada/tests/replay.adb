@@ -17,29 +17,14 @@ package body Replay is
        and then Fixtures.Is_Finite (Expected)
        and then abs (Got - Expected) <= Bound);
 
-   function Error_Matches (Want : String; Got : N.Result) return Boolean;
-   function Error_Matches (Want : String; Got : N.Result) return Boolean is
-   begin
-      if Got.Success then
-         return False;
-      elsif Want = "NoValue" then
-         return Got.Fault.Kind = No_Value;
-      elsif Want = "NoConvergence" then
-         return Got.Fault.Kind = No_Convergence;
-      else
-         return
-           Want'Length >= 13
-           and then Want (Want'First .. Want'First + 12) = "InvalidInput:"
-           and then Got.Fault.Kind = Invalid_Input
-           and then Got.Fault.Name = Want (Want'First + 13 .. Want'Last);
-      end if;
-   end Error_Matches;
+   function Error_Matches (Want : String; Got : N.Result) return Boolean
+   is (not Got.Success
+       and then (case Got.Fault.Kind is
+                   when No_Value       => Want = "NoValue",
+                   when No_Convergence => Want = "NoConvergence",
+                   when Invalid_Input  =>
+                     Want = "InvalidInput:" & Got.Fault.Name));
 
-   procedure Check_Routes
-     (Fields : Fixtures.Fields.Vector;
-      Y      : Long_Float;
-      Last   : in out History.Vector;
-      Stats  : in out Report);
    procedure Check_Routes
      (Fields : Fixtures.Fields.Vector;
       Y      : Long_Float;
@@ -93,11 +78,6 @@ package body Replay is
      (Item  : Fixtures.Row;
       Call  : not null access function (Args : Arguments) return N.Result;
       Last  : in out History.Vector;
-      Stats : in out Report);
-   procedure Check_Row
-     (Item  : Fixtures.Row;
-      Call  : not null access function (Args : Arguments) return N.Result;
-      Last  : in out History.Vector;
       Stats : in out Report)
    is
       Args  : Arguments (1 .. 7);
@@ -142,41 +122,40 @@ package body Replay is
       Last  : History.Vector;
    begin
       declare
-         Expected : constant Fixtures.Fields.Vector :=
-           Fixtures.Parse
-             ("function"
-              & ASCII.HT
-              & "a1"
-              & ASCII.HT
-              & "a2"
-              & ASCII.HT
-              & "a3"
-              & ASCII.HT
-              & "a4"
-              & ASCII.HT
-              & "a5"
-              & ASCII.HT
-              & "a6"
-              & ASCII.HT
-              & "a7"
-              & ASCII.HT
-              & "error"
-              & ASCII.HT
-              & "o"
-              & ASCII.HT
-              & "scale"
-              & ASCII.HT
-              & "k"
-              & ASCII.HT
-              & "x"
-              & ASCII.HT
-              & "mono"
-              & ASCII.HT
-              & "group")
-             .Columns;
+         Tab    : constant Character := ASCII.HT;
+         Header : constant String :=
+           "function"
+           & Tab
+           & "a1"
+           & Tab
+           & "a2"
+           & Tab
+           & "a3"
+           & Tab
+           & "a4"
+           & Tab
+           & "a5"
+           & Tab
+           & "a6"
+           & Tab
+           & "a7"
+           & Tab
+           & "error"
+           & Tab
+           & "o"
+           & Tab
+           & "scale"
+           & Tab
+           & "k"
+           & Tab
+           & "x"
+           & Tab
+           & "mono"
+           & Tab
+           & "group";
          use type Fixtures.Fields.Vector;
       begin
-         if Data.Columns /= Expected then
+         if Data.Columns /= Fixtures.Parse (Header).Columns then
             raise Replay_Error with "column line";
          end if;
       end;

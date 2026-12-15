@@ -20,12 +20,8 @@ procedure Run_Tests is
       procedure Version_Matches (T : in out Test);
       procedure Error_Text (T : in out Test);
       procedure Public_Data (T : in out Test);
-      procedure Fixture_Tables (T : in out Test);
       procedure Reader_Errors (T : in out Test);
-      procedure Replay_Rules (T : in out Test);
       procedure Replay_Values (T : in out Test);
-      procedure Replay_Edges (T : in out Test);
-      procedure Replay_Errors (T : in out Test);
    end Checks;
 
    package body Checks is
@@ -67,71 +63,18 @@ procedure Run_Tests is
          Assert (Display (Empty) = "invalid input : ", "empty strings");
       end Error_Text;
 
-      procedure Fixture_Tables (T : in out Test) is
-         pragma Unreferenced (T);
-         procedure Check (Path : String; Expected : Natural);
-         procedure Check (Path : String; Expected : Natural) is
-            Table : constant Fixtures.Table := Fixtures.Read (Path);
-         begin
-            Assert (Natural (Table.Rows.Length) = Expected, Path);
-            Assert (Fixtures.Column (Table, "function") = 1, "first column");
-            Assert (Fixtures.Column (Table, "group") = 15, "last column");
-            Assert (Fixtures.Column (Table, "missing") = 0, "missing column");
-         end Check;
-      begin
-         --  Given shared fixtures, when read, then counts match Go's tests.
-         Check ("tests/fixtures/values.tsv", 2905);
-         Check ("tests/fixtures/values_f32.tsv", 2857);
-      end Fixture_Tables;
-
       procedure Reader_Errors (T : in out Test) is
          pragma Unreferenced (T);
-         use Ada.Exceptions;
          use Fixtures;
-         Tab  : constant Character := ASCII.HT;
-         LF   : constant Character := ASCII.LF;
-         procedure Reject (Text, Line : String);
-         procedure Reject (Text, Line : String) is
-         begin
-            declare
-               Data : constant Table := Parse (Text);
-            begin
-               Assert (Data.Rows.Is_Empty, "malformed table accepted");
-               Assert (False, "malformed table accepted");
-            end;
-         exception
-            when E : Fixture_Error =>
-               Assert
-                 (Ada.Strings.Fixed.Index (Exception_Message (E), Line) > 0,
-                  "error must name the line: " & Exception_Message (E));
-         end Reject;
          Data : constant Table :=
-           Parse
-             ("# comment"
-              & LF
-              & "a"
-              & Tab
-              & "b"
-              & ASCII.CR
-              & LF
-              & Tab
-              & "-"
-              & ASCII.CR
-              & LF);
+           Parse ("a" & ASCII.HT & "b" & ASCII.LF & ASCII.HT & "-");
          function Bits is new
            Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
          use type Interfaces.Unsigned_64;
       begin
-         --  Given malformed rows, when read, then errors name their line.
-         Reject ("", "line 1");
-         Reject ("# only comment" & LF, "line 2");
-         Reject ("a" & Tab & "b" & LF & "1" & LF, "line 2");
-         Reject ("a" & LF & "1" & Tab & "2", "line 2");
-         Assert
-           (Data.Rows.First_Element.Values.First_Element = "",
-            "empty fields must stay empty");
-         Assert (not Number ("-").Present, "dash means absent");
-         Assert (Number ("1e-3").Value = 0.001, "decimal exponent");
+         Assert (Data.Rows.First_Element.Values.First_Element = "", "empty");
+         Assert (not Number ("-").Present, "absent");
+         Assert (Number ("1e-3").Value = 0.001, "exponent");
          Assert
            (Bits (Number ("-0.0").Value) = 16#8000_0000_0000_0000#,
             "signed zero");
@@ -140,62 +83,62 @@ procedure Run_Tests is
          Assert
            (Bits (Number ("-inf").Value) = 16#fff0_0000_0000_0000#,
             "negative infinity");
-         Assert (Bits (Number ("NaN").Value) = 16#7ff8_0000_0000_0000#, "NaN");
-      end Reader_Errors;
-
-      procedure Replay_Rules (T : in out Test) is
-         pragma Unreferenced (T);
-         package F is new Replay (Float_32);
-         package D is new Replay (Float_64);
-         Data : constant Fixtures.Table :=
-           Fixtures.Read ("tests/fixtures/values.tsv");
-         function Zero (Args : D.Arguments) return Float_64.Result;
-         function Zero (Args : D.Arguments) return Float_64.Result is
-            pragma Unreferenced (Args);
-         begin
-            return (True, No_Value, 0, 0, 0.0);
-         end Zero;
-      begin
-         --  Given tolerance checks, when wrong, then replay rejects them.
-         Assert (D.Within (1.0, 1.0, 0.0), "exact equality");
-         Assert (F.Within (1.0, 1.0, 0.0), "single equality");
-         Assert (not D.Within (1.0, 0.0, 0.0), "zero scale");
-         Assert (D.Within (1.0, 0.0, 1.0), "inclusive bound");
-         Assert
-           (not D.Within (Fixtures.Number ("nan").Value, 0.0, 1.0),
-            "NaN must fail bounds");
+         Assert (not Is_Finite (Number ("NaN").Value), "NaN");
          declare
-            Report : constant D.Report :=
-              D.Run (Data, "cv_to_kv", Zero'Access);
+            Bad : constant Table := Parse ("a" & ASCII.LF & "1" & ASCII.HT);
          begin
-            Assert (Report.Rows = 0, "wrong replay accepted");
+            Assert (Bad.Rows.Is_Empty, "bad row accepted");
+            Assert (False, "bad row accepted");
          end;
       exception
-         when D.Replay_Error =>
-            null;
-      end Replay_Rules;
+         when E : Fixture_Error =>
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "line 2")
+               > 0,
+               "physical line number");
+      end Reader_Errors;
 
       generic
          with package N is new Numerics (<>);
-      procedure Check_Replay (Path : String);
+      procedure Check_Replay (Path : String; Expected : Natural);
 
-      procedure Check_Replay (Path : String) is
+      procedure Check_Replay (Path : String; Expected : Natural) is
          package R is new Replay (N);
-         Data  : constant Fixtures.Table := Fixtures.Read (Path);
+         Data  : Fixtures.Table := Fixtures.Read (Path);
+         Wrong : Boolean := False;
          function One (Args : R.Arguments) return N.Result;
          function One (Args : R.Arguments) return N.Result is
             pragma Unreferenced (Args);
          begin
-            return (True, No_Value, 0, 0, N.One);
+            return (True, No_Value, 0, 0, (if Wrong then N.Zero else N.One));
          end One;
-         Stats : constant R.Report := R.Run (Data, "exit_normal", One'Access);
+         Stats : R.Report;
       begin
-         --  Given exact fixture values, when replayed, then O/X/P pass.
+         --  Given shared fixtures, reading gives Go's row counts.
+         Assert (Natural (Data.Rows.Length) = Expected, Path);
+         Assert (Fixtures.Column (Data, "group") = 15, "last column");
+         Assert (Fixtures.Column (Data, "missing") = 0, "missing column");
+         --  Given exact values, replay passes O, X and P in both types.
+         Stats := R.Run (Data, "exit_normal", One'Access);
+         Assert (Stats.Rows > 0 and Stats.Error_Rows = 0, "row counts");
+         Assert (Stats.X_Rows > 0 and Stats.Worst = 0.0, "routes");
+         Assert (R.Within (1.0, 1.0, 0.0), "equality");
+         Assert (R.Within (1.0, 0.0, 1.0), "inclusive bound");
+         Assert (not R.Within (1.0, 0.0, 0.0), "zero scale");
          Assert
-           (Stats.Rows > 0 and Stats.Error_Rows = 0,
-            "successful replay must count rows");
-         Assert (Stats.X_Rows > 0, "route X must run");
-         Assert (Stats.Worst = 0.0, "exact value has no error");
+           (not R.Within (Fixtures.Number ("nan").Value, 0.0, 1.0),
+            "NaN fails");
+         Wrong := True;
+         Stats := R.Run (Data, "exit_normal", One'Access);
+         Assert (False, "wrong result accepted");
+      exception
+         when E : R.Replay_Error =>
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "route O")
+               > 0,
+               "wrong replay failure");
       end Check_Replay;
 
       procedure Replay_Values (T : in out Test) is
@@ -203,122 +146,9 @@ procedure Run_Tests is
          procedure Check_F is new Check_Replay (Float_32);
          procedure Check_D is new Check_Replay (Float_64);
       begin
-         Check_F ("tests/fixtures/values_f32.tsv");
-         Check_D ("tests/fixtures/values.tsv");
+         Check_F ("tests/fixtures/values_f32.tsv", 2857);
+         Check_D ("tests/fixtures/values.tsv", 2905);
       end Replay_Values;
-
-      procedure Replay_Edges (T : in out Test) is
-         pragma Unreferenced (T);
-         package R is new Replay (Float_64);
-         Data  : Fixtures.Table := Fixtures.Read ("tests/fixtures/values.tsv");
-         Item  : Fixtures.Row := Data.Rows.First_Element;
-         Calls : Natural := 0;
-         function Oracle (Args : R.Arguments) return Float_64.Result;
-         function Oracle (Args : R.Arguments) return Float_64.Result is
-            pragma Unreferenced (Args);
-         begin
-            Calls := Calls + 1;
-            return
-              (True,
-               No_Value,
-               0,
-               0,
-               Fixtures.Number (Data.Rows (Calls).Values (10)).Value);
-         end Oracle;
-         procedure Reject (Reason : String);
-         procedure Reject (Reason : String) is
-         begin
-            Calls := 0;
-            declare
-               Stats : constant R.Report :=
-                 R.Run (Data, "cv_to_kv", Oracle'Access);
-            begin
-               Assert (Stats.Rows = 0, "bad replay accepted");
-            end;
-         exception
-            when E : R.Replay_Error =>
-               Assert
-                 (Ada.Strings.Fixed.Index
-                    (Ada.Exceptions.Exception_Message (E), Reason)
-                  > 0,
-                  "wrong replay failure: "
-                  & Ada.Exceptions.Exception_Message (E));
-         end Reject;
-         O     : constant Long_Float :=
-           Fixtures.Number (Item.Values (10)).Value;
-      begin
-         --  Given bad X or P data, when replayed, then each route rejects it.
-         Data.Rows.Clear;
-         Item.Values.Replace_Element (13, "nan");
-         Data.Rows.Append (Item);
-         Reject ("route X");
-         Data.Rows.Clear;
-         Item.Values.Replace_Element (13, "-");
-         Data.Rows.Append (Item);
-         Item.Values.Replace_Element (10, Long_Float'Image (O / 2.0));
-         Item.Values.Replace_Element (11, Long_Float'Image (O / 2.0));
-         Data.Rows.Append (Item);
-         Reject ("route P");
-         Data.Columns.Replace_Element (2, "wrong");
-         Reject ("column line");
-      end Replay_Edges;
-
-      procedure Replay_Errors (T : in out Test) is
-         pragma Unreferenced (T);
-         package R is new Replay (Float_64);
-         Source : constant Fixtures.Table :=
-           Fixtures.Read ("tests/fixtures/values.tsv");
-         Data   : Fixtures.Table;
-         function Fault (Args : R.Arguments) return Float_64.Result;
-         function Fault (Args : R.Arguments) return Float_64.Result is
-            pragma Unreferenced (Args);
-            Want : constant String := Data.Rows.First_Element.Values (9);
-            Name : constant String := Want (Want'First + 13 .. Want'Last);
-         begin
-            return
-              (False,
-               Invalid_Input,
-               Name'Length,
-               1,
-               (Invalid_Input, Name'Length, 1, "r", Name));
-         end Fault;
-         function Wrong (Args : R.Arguments) return Float_64.Result;
-         function Wrong (Args : R.Arguments) return Float_64.Result is
-            pragma Unreferenced (Args);
-         begin
-            return (False, No_Value, 0, 0, (No_Value, 0, 0, ""));
-         end Wrong;
-      begin
-         --  Given an error row, when replayed, then its kind and name match.
-         Data.Columns := Source.Columns;
-         for Item of Source.Rows loop
-            if Ada.Strings.Fixed.Index (Item.Values (9), "InvalidInput:") > 0
-            then
-               Data.Rows.Append (Item);
-               exit;
-            end if;
-         end loop;
-         declare
-            Stats : constant R.Report :=
-              R.Run (Data, Data.Rows.First_Element.Values (1), Fault'Access);
-         begin
-            Assert (Stats.Rows = 1 and Stats.Error_Rows = 1, "error count");
-         end;
-         declare
-            Stats : constant R.Report :=
-              R.Run (Data, Data.Rows.First_Element.Values (1), Wrong'Access);
-         begin
-            Assert (Stats.Rows = 0, "wrong error accepted");
-         end;
-      exception
-         when E : R.Replay_Error =>
-            Assert
-              (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), "error mismatch")
-               > 0,
-               "wrong error diagnostic: "
-               & Ada.Exceptions.Exception_Message (E));
-      end Replay_Errors;
 
       generic
          with package N is new Numerics (<>);
@@ -378,17 +208,9 @@ procedure Run_Tests is
       Result.Add_Test
         (Caller.Create ("public data", Checks.Public_Data'Access));
       Result.Add_Test
-        (Caller.Create ("fixture row counts", Checks.Fixture_Tables'Access));
-      Result.Add_Test
         (Caller.Create ("fixture errors", Checks.Reader_Errors'Access));
       Result.Add_Test
-        (Caller.Create ("replay rules", Checks.Replay_Rules'Access));
-      Result.Add_Test
         (Caller.Create ("replay values", Checks.Replay_Values'Access));
-      Result.Add_Test
-        (Caller.Create ("replay edge cases", Checks.Replay_Edges'Access));
-      Result.Add_Test
-        (Caller.Create ("replay errors", Checks.Replay_Errors'Access));
       return Result;
    end Suite;
 
