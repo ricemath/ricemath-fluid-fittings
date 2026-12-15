@@ -16,3 +16,4 @@ Fresh binding matrices and WebAssembly examples passed. Python ctypes suite pass
 Python extension lint/build and API parity, buffer, and error tests passed. A wheel was built locally; gate installation and replay checks continue. No publishing occurred.
 Installed-wheel tests passed, including bit-identical fixture replay. Perl syntax and lint checks passed; remaining gate integration checks continue.
 Perl suite (761 tests) and standalone tarball smoke tests passed. MATLAB lint/build/replay passed with zero differences across 6,176 rows and 940 status-coded rows. Gate is checking Excel next.
+The gate reached Excel tests but /usr/bin/node lacks TypeScript support. The original /usr/local/bin/node reports TypeScript strip support. Rerunning with /usr/local/bin retained alongside system Git and writable caches; no repository changes for these environment issues.
