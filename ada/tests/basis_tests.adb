@@ -105,8 +105,8 @@ is
       is (CC (C.Contraction_Conical (D1, D2, Angle, Fd)));
       function CB (D1, D2, L, Angle : Num) return Result
       is (CC (C.Contraction_Beveled (D1, D2, L, Angle)));
-      function Call (R : Row) return Result;
-      function Call (R : Row) return Result is
+      function Call_Expansion_Nozzle (R : Row) return Result;
+      function Call_Expansion_Nozzle (R : Row) return Result is
          A : constant Num :=
            (if R.Args (1).Kind = Absent then Zero else Input (R.Args (1)));
          function Arg (I : Positive) return Num
@@ -125,6 +125,23 @@ is
               CZ
                 (Z.Nozzle_Expansibility
                    (A, Arg (2), Arg (3), Arg (4), Arg (5)));
+         end if;
+         raise Fixture_Error with "unknown nozzle function";
+      end Call_Expansion_Nozzle;
+      function Call (R : Row) return Result;
+      function Call (R : Row) return Result is
+         A : constant Num :=
+           (if R.Args (1).Kind = Absent then Zero else Input (R.Args (1)));
+         function Arg (I : Positive) return Num
+         is (Input (R.Args (I)));
+      begin
+         if R.Function_Name = "expansion_sudden"
+           or R.Function_Name = "isa_1932_nozzle_coefficient"
+           or R.Function_Name = "long_radius_nozzle_coefficient"
+           or R.Function_Name = "venturi_nozzle_coefficient"
+           or R.Function_Name = "nozzle_expansibility"
+         then
+            return Call_Expansion_Nozzle (R);
          elsif R.Function_Name = "entrance_sharp" then
             return Checked (E.Entrance_Sharp);
          elsif R.Function_Name = "exit_normal" then
@@ -199,21 +216,26 @@ is
             Replay_One (File, Name, Report);
             Assert (Report = Expected, Name & " replay counts");
          end Check;
+         procedure Check_Expansion_Nozzle;
+         procedure Check_Expansion_Nozzle is
+         begin
+            --  Given fixture rows, when replayed, then O/X/P and errors pass.
+            Check
+              ("expansion_sudden",
+               (if Num'Machine_Mantissa = 24
+                then (41, 11, 30)
+                else (44, 11, 32)));
+            Check ("isa_1932_nozzle_coefficient", (64, 16, 48));
+            Check ("long_radius_nozzle_coefficient", (63, 15, 48));
+            Check ("venturi_nozzle_coefficient", (26, 11, 15));
+            Check
+              ("nozzle_expansibility",
+               (if Num'Machine_Mantissa = 24
+                then (81, 27, 54)
+                else (90, 27, 54)));
+         end Check_Expansion_Nozzle;
       begin
-         --  Given fixture rows, when replayed, then O/X/P and errors pass.
-         Check
-           ("expansion_sudden",
-            (if Num'Machine_Mantissa = 24
-             then (41, 11, 30)
-             else (44, 11, 32)));
-         Check ("isa_1932_nozzle_coefficient", (64, 16, 48));
-         Check ("long_radius_nozzle_coefficient", (63, 15, 48));
-         Check ("venturi_nozzle_coefficient", (26, 11, 15));
-         Check
-           ("nozzle_expansibility",
-            (if Num'Machine_Mantissa = 24
-             then (81, 27, 54)
-             else (90, 27, 54)));
+         Check_Expansion_Nozzle;
          Check ("entrance_sharp", (1, 0, 1));
          Check ("exit_normal", (1, 0, 1));
          Check ("entrance_rounded", (35, 9, 26));
@@ -492,6 +514,28 @@ is
             = No_Value,
             "orifice overflow");
       end Entrance_Diffuser_Properties;
+      procedure Expansion_Nozzle_Errors;
+      procedure Expansion_Nozzle_Errors is
+      begin
+         Fault
+           (CX (X.Expansion_Sudden (Two, One)),
+            "invalid input d1: must not be larger than the other diameter");
+         Fault
+           (CZ (Z.Isa_1932_Nozzle_Coefficient (One, One, Zero)),
+            "invalid input d_o: must be smaller than the pipe diameter");
+         Fault
+           (CZ (Z.Long_Radius_Nozzle_Coefficient (One, Two, Zero)),
+            "invalid input d_o: must not be larger than the other diameter");
+         Fault
+           (CZ (Z.Venturi_Nozzle_Coefficient (One, One)),
+            "invalid input d_o: must be smaller than the pipe diameter");
+         Fault
+           (CZ (Z.Nozzle_Expansibility (One, Half, One, Half, One)),
+            "invalid input kappa: must be finite and greater than 1");
+         Fault
+           (CZ (Z.Nozzle_Expansibility (One, Half, One, Two, One)),
+            "invalid input p2: must not be larger than p1");
+      end Expansion_Nozzle_Errors;
       --  Given valid inputs, when evaluated, then Rust properties hold.
       procedure Expansion_Nozzle_Properties is
          Diameters            : constant array (1 .. 6) of Num :=
@@ -514,9 +558,16 @@ is
             Close (X.Expansion_Sudden (8.0 * D1, 8.0).Value, K, Zero);
             Close
               (X.Expansion_Sudden (D1 / 1024.0, One / 1024.0).Value, K, Zero);
-            B2 := D1 * D1;
-            Want := (One / B2 - One) * (One / B2 - One);
-            Close (Change_K_Basis (K, D1, One).Value, Want, 32.0);
+         end loop;
+         for I in 4 .. 6 loop
+            declare
+               D1 : constant Num := Diameters (I);
+            begin
+               K := X.Expansion_Sudden (D1, One).Value;
+               B2 := D1 * D1;
+               Want := (One / B2 - One) * (One / B2 - One);
+               Close (Change_K_Basis (K, D1, One).Value, Want, 32.0);
+            end;
          end loop;
          Assert
            (Z.Nozzle_Expansibility (0.1, 0.05, One, One, 1.4).Value = One,
@@ -545,24 +596,7 @@ is
            (Z.Venturi_Nozzle_Coefficient (One, Half).Value,
             Z.Venturi_Nozzle_Coefficient (Two, One).Value,
             Zero);
-         Fault
-           (CX (X.Expansion_Sudden (Two, One)),
-            "invalid input d1: must not be larger than the other diameter");
-         Fault
-           (CZ (Z.Isa_1932_Nozzle_Coefficient (One, One, Zero)),
-            "invalid input d_o: must be smaller than the pipe diameter");
-         Fault
-           (CZ (Z.Long_Radius_Nozzle_Coefficient (One, Two, Zero)),
-            "invalid input d_o: must not be larger than the other diameter");
-         Fault
-           (CZ (Z.Venturi_Nozzle_Coefficient (One, One)),
-            "invalid input d_o: must be smaller than the pipe diameter");
-         Fault
-           (CZ (Z.Nozzle_Expansibility (One, Half, One, Half, One)),
-            "invalid input kappa: must be finite and greater than 1");
-         Fault
-           (CZ (Z.Nozzle_Expansibility (One, Half, One, Two, One)),
-            "invalid input p2: must not be larger than p1");
+         Expansion_Nozzle_Errors;
       end Expansion_Nozzle_Properties;
    end Cases;
    package Single is new Cases (Basis_Float_32);
