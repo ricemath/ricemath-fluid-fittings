@@ -4,6 +4,9 @@
 
 Changes after the last release:
 
+- Optional `simd` feature: AVX2 batch kernels with runtime dispatch and scalar fallback.
+  Each lane keeps the scalar result bits and errors.
+
 - Go package files in `go/` (build from a checkout; `go get` does not work yet).
 - Plain-language pages for the library and for every function in `docs/pages/`.
 

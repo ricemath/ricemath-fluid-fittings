@@ -1,4 +1,4 @@
-//! The batch functions: length checks, then the scalar lane kernel.
+//! The batch functions: length checks, then the selected lane kernel.
 
 use super::{BatchError, kernel};
 use crate::basis::{change_k_basis, k_from_pressure_drop, pressure_drop};
@@ -77,7 +77,7 @@ pub fn change_k_basis_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     same_len(k1.len(), &[d1.len(), d2.len(), out.len()])?;
-    kernel::run3(k1, d1, d2, out, change_k_basis::<T>);
+    kernel::run3(k1, d1, d2, out, change_k_basis::<T>, super::Op::Basis);
     Ok(())
 }
 
@@ -111,7 +111,7 @@ pub fn pressure_drop_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     same_len(k.len(), &[rho.len(), v.len(), out.len()])?;
-    kernel::run3(k, rho, v, out, pressure_drop::<T>);
+    kernel::run3(k, rho, v, out, pressure_drop::<T>, super::Op::Pressure);
     Ok(())
 }
 
@@ -145,6 +145,13 @@ pub fn k_from_pressure_drop_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     same_len(dp.len(), &[rho.len(), v.len(), out.len()])?;
-    kernel::run3(dp, rho, v, out, k_from_pressure_drop::<T>);
+    kernel::run3(
+        dp,
+        rho,
+        v,
+        out,
+        k_from_pressure_drop::<T>,
+        super::Op::Inverse,
+    );
     Ok(())
 }
