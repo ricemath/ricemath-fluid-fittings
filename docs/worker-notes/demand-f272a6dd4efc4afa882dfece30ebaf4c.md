@@ -28,3 +28,5 @@ Gate stopped at Go staticcheck because its default cache is outside writable roo
 Gate rerun uses a writable tool cache; implementation is unchanged. Waiting for the complete multilingual gate result.
 
 Gate verification continues with the writable cache; no source changes.
+
+Gate verification continues with the writable cache; no source changes.
