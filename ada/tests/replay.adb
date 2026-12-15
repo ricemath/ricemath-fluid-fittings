@@ -33,6 +33,11 @@ package body Replay is
      (Fields : Fixtures.Fields.Vector;
       Y      : Long_Float;
       Last   : in out History.Map;
+      Stats  : in out Report);
+   procedure Check_Routes
+     (Fields : Fixtures.Fields.Vector;
+      Y      : Long_Float;
+      Last   : in out History.Map;
       Stats  : in out Report)
    is
       O     : constant Long_Float := Fixtures.Number (Fields (10));
@@ -77,6 +82,11 @@ package body Replay is
      (Item  : Fixtures.Row;
       Call  : not null access function (Args : Arguments) return N.Result;
       Last  : in out History.Map;
+      Stats : in out Report);
+   procedure Check_Row
+     (Item  : Fixtures.Row;
+      Call  : not null access function (Args : Arguments) return N.Result;
+      Last  : in out History.Map;
       Stats : in out Report)
    is
       Args  : Arguments (1 .. 7);
@@ -112,12 +122,12 @@ package body Replay is
       Call : not null access function (Args : Arguments) return N.Result)
       return Report
    is
-      Stats : Report;
-      Last  : History.Map;
+      Stats  : Report;
+      Last   : History.Map;
       Header : constant String :=
-           Ada.Strings.Fixed.Translate
-             ("function a1 a2 a3 a4 a5 a6 a7 error o scale k x mono group",
-              Ada.Strings.Maps.To_Mapping (" ", (1 => ASCII.HT)));
+        Ada.Strings.Fixed.Translate
+          ("function a1 a2 a3 a4 a5 a6 a7 error o scale k x mono group",
+           Ada.Strings.Maps.To_Mapping (" ", [1 => ASCII.HT]));
       use type Fixtures.Fields.Vector;
    begin
       if Data.Columns /= Fixtures.Parse (Header).Columns then

@@ -19,13 +19,17 @@ package body Fixtures is
    function Number (Text : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
-      return (if Lower = "nan" then Value (16#7ff8_0000_0000_0000#)
-              elsif Lower = "inf" or Lower = "+inf"
-              then Value (16#7ff0_0000_0000_0000#)
-              elsif Lower = "-inf" then Value (16#fff0_0000_0000_0000#)
-              else Long_Float'Value (Text));
+      return
+        (if Lower = "nan"
+         then Value (16#7ff8_0000_0000_0000#)
+         elsif Lower = "inf" or Lower = "+inf"
+         then Value (16#7ff0_0000_0000_0000#)
+         elsif Lower = "-inf"
+         then Value (16#fff0_0000_0000_0000#)
+         else Long_Float'Value (Text));
    end Number;
 
+   function Split (Line : String; Separator : Character) return Fields.Vector;
    function Split (Line : String; Separator : Character) return Fields.Vector
    is
       Result : Fields.Vector;
