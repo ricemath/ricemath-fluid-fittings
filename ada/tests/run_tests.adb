@@ -3,8 +3,6 @@ with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Fixtures;
 with Replay;
-with Interfaces;
-with Ada.Unchecked_Conversion;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Caller;
@@ -68,18 +66,17 @@ procedure Run_Tests is
          use Fixtures;
          Data : constant Table :=
            Parse ("a" & ASCII.HT & "b" & ASCII.LF & ASCII.HT & "-");
-         function Bits is new
-           Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
-         use type Interfaces.Unsigned_64;
       begin
          Assert (Data.Rows.First_Element.Values.First_Element = "", "empty");
          Assert (Data.Rows.First_Element.Values.Last_Element = "-", "absent");
          Assert (Number ("1e-3") = 0.001, "exponent");
          Assert
-           (Bits (Number ("-0.0")) = 16#8000_0000_0000_0000#, "signed zero");
-         Assert (Bits (Number ("inf")) = 16#7ff0_0000_0000_0000#, "infinity");
+           (Long_Float'Copy_Sign (1.0, Number ("-0.0")) = -1.0, "signed zero");
          Assert
-           (Bits (Number ("-inf")) = 16#fff0_0000_0000_0000#,
+           (not Is_Finite (Number ("inf")) and Number ("inf") > 0.0,
+            "infinity");
+         Assert
+           (not Is_Finite (Number ("-inf")) and Number ("-inf") < 0.0,
             "negative infinity");
          Assert (not Is_Finite (Number ("NaN")), "NaN");
          declare

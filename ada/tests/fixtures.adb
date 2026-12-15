@@ -76,10 +76,7 @@ package body Fixtures is
       end loop;
       if Data.Columns.Is_Empty then
          raise Fixture_Error
-           with
-             "line"
-             & Positive'Image (Lines.Last_Index)
-             & ": missing column header";
+           with "line" & Positive'Image (Lines.Last_Index) & ": no header";
       end if;
       return Data;
    end Parse;

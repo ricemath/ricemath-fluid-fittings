@@ -78,17 +78,8 @@ package body Replay is
       end if;
    end Check_Routes;
 
-   procedure Check_Row
-     (Item  : Fixtures.Row;
-      Call  : not null access function (Args : Arguments) return N.Result;
-      Last  : in out History.Map;
-      Stats : in out Report);
-   procedure Check_Row
-     (Item  : Fixtures.Row;
-      Call  : not null access function (Args : Arguments) return N.Result;
-      Last  : in out History.Map;
-      Stats : in out Report)
-   is
+   function Arguments_Of (Item : Fixtures.Row) return Arguments;
+   function Arguments_Of (Item : Fixtures.Row) return Arguments is
       Args  : Arguments (1 .. 7);
       Count : Natural := 0;
    begin
@@ -98,23 +89,8 @@ package body Replay is
             Args (Count) := N.Real (Fixtures.Number (Item.Values (I)));
          end if;
       end loop;
-      declare
-         Got  : constant N.Result := Call (Args (1 .. Count));
-         Want : constant String := Item.Values (9);
-      begin
-         Stats.Rows := Stats.Rows + 1;
-         if not Got.Success then
-            Stats.Error_Rows := Stats.Error_Rows + 1;
-            if not Error_Matches (Want, Got) then
-               raise Replay_Error with "error mismatch";
-            end if;
-         elsif Want /= "-" then
-            raise Replay_Error with "unexpected value";
-         else
-            Check_Routes (Item.Values, Long_Float (Got.Value), Last, Stats);
-         end if;
-      end;
-   end Check_Row;
+      return Args (1 .. Count);
+   end Arguments_Of;
 
    function Run
      (Data : Fixtures.Table;
@@ -135,16 +111,29 @@ package body Replay is
       end if;
       for Item of Data.Rows loop
          if Item.Values (1) = Name then
+            declare
+               Got  : constant N.Result := Call (Arguments_Of (Item));
+               Want : constant String := Item.Values (9);
             begin
-               Check_Row (Item, Call, Last, Stats);
+               Stats.Rows := Stats.Rows + 1;
+               if not Got.Success then
+                  Stats.Error_Rows := Stats.Error_Rows + 1;
+                  if not Error_Matches (Want, Got) then
+                     raise Replay_Error with "error mismatch";
+                  end if;
+               elsif Want /= "-" then
+                  raise Replay_Error with "unexpected value";
+               else
+                  Check_Routes
+                    (Item.Values, Long_Float (Got.Value), Last, Stats);
+               end if;
             exception
                when
                  E : Replay_Error | Fixtures.Fixture_Error | Constraint_Error
                =>
                   raise Replay_Error
                     with
-                      Name
-                      & ": line"
+                      "line"
                       & Positive'Image (Item.Line)
                       & ": "
                       & Ada.Exceptions.Exception_Message (E);
