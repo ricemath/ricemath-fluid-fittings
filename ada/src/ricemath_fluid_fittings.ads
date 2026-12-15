@@ -1,6 +1,9 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+
 package Ricemath_Fluid_Fittings
-  with SPARK_Mode => On
+  with SPARK_Mode => Off
 is
+   --  Generic numerical operations use target floating-point arithmetic.
    Version : constant String := "0.1.1";
 
    type Error_Kind is (Invalid_Input, No_Value, No_Convergence);
@@ -75,15 +78,41 @@ is
       is (abs Value);
       function Is_Finite (Value : Real) return Boolean
       is (Value'Valid and then Value >= -Max and then Value <= Max);
-      function Sqrt (Value : Real) return Real;
-      function Exp (Value : Real) return Real;
-      function Exp_M1 (Value : Real) return Real;
-      function Ln (Value : Real) return Real;
-      function Ln_1p (Value : Real) return Real;
-      function Powf (Value, Power : Real) return Real;
-      function Sin (Value : Real) return Real;
-      function Cos (Value : Real) return Real;
-      function Tan (Value : Real) return Real;
+      package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
+      function Sqrt (Value : Real) return Real
+      is (Math.Sqrt (Value));
+      function Exp (Value : Real) return Real
+      is (Math.Exp (Value));
+      function Ln (Value : Real) return Real
+      is (Math.Log (Value));
+      function Powf (Value, Power : Real) return Real
+      is (Math."**" (Value, Power));
+      function Sin (Value : Real) return Real
+      is (Math.Sin (Value));
+      function Cos (Value : Real) return Real
+      is (Math.Cos (Value));
+      function Tan (Value : Real) return Real
+      is (Math.Tan (Value));
+
+      --  Correct rounding in exp(x) and 1+x before subtracting near zero.
+      function Exp_M1 (Value : Real) return Real
+      is (declare
+            U : constant Real := Exp (Value);
+          begin
+            (if U = One
+             then Value
+             elsif abs Value > Half
+             then U - One
+             else (U - One) * (Value / Ln (U))));
+      function Ln_1p (Value : Real) return Real
+      is (declare
+            U : constant Real := One + Value;
+          begin
+            (if U = One
+             then Value
+             elsif abs Value <= Half
+             then Ln (U) * (Value / (U - One))
+             else Ln (U)));
 
       type Result
         (Success       : Boolean := True;
