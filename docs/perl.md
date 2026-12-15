@@ -8,7 +8,17 @@ This page is for the Perl module `Math::RiceMath::FluidFittings`, version 0.1.1.
 
 ## Install
 
-The Perl module is not on CPAN. It is in the `perl/` folder of the repository. It calls the C library, so you build that library from a checkout:
+The Perl module is on CPAN: [Math::RiceMath::FluidFittings](https://metacpan.org/pod/Math::RiceMath::FluidFittings). It calls the C library, so you need that library too.
+
+Option 1: install the module with `cpanm`:
+
+```sh
+cpanm Math::RiceMath::FluidFittings
+```
+
+Then get the prebuilt C library from the releases page, `https://github.com/ricemath/ricemath-fluid-fittings/releases`. Set `RICEMATH_FLUIDFITTINGS_LIB` to the full path of `libricemath_fluid_fittings_capi.so` (`.dylib` on macOS). You can also install the library in a system folder.
+
+Option 2: build from a checkout of the repository. The `perl/` folder holds the module source:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-fluid-fittings.git
