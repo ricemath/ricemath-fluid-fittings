@@ -112,7 +112,7 @@ procedure Run_Tests is
       begin
          --  Given shared fixtures, reading gives Go's row counts.
          Assert (Natural (Data.Rows.Length) = Expected, Path);
-         --  Given exact values, replay passes O, X and P in both types.
+         --  Given exact values, replay accepts both float types.
          Stats := R.Run (Data, "exit_normal", One'Access);
          Assert (Stats.Rows > 0 and Stats.Error_Rows = 0, "row counts");
          Assert (Stats.X_Rows > 0 and Stats.Worst = 0.0, "routes");
