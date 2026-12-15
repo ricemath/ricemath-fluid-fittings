@@ -7,14 +7,14 @@ with Interfaces;
 package body Fixtures is
    use Ada.Strings.Unbounded;
    use type Interfaces.Unsigned_64;
-   function Bits is new Ada.Unchecked_Conversion
-     (Long_Float, Interfaces.Unsigned_64);
-   function Value is new Ada.Unchecked_Conversion
-     (Interfaces.Unsigned_64, Long_Float);
+   use type Ada.Containers.Count_Type;
+   function Bits is new
+     Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
+   function Value is new
+     Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
 
-   function Is_Finite (Value : Long_Float) return Boolean is
-     ((Bits (Value) and 16#7ff0_0000_0000_0000#)
-      /= 16#7ff0_0000_0000_0000#);
+   function Is_Finite (Value : Long_Float) return Boolean
+   is ((Bits (Value) and 16#7ff0_0000_0000_0000#) /= 16#7ff0_0000_0000_0000#);
 
    function Number (Text : String) return Optional_Number is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
@@ -35,6 +35,7 @@ package body Fixtures is
          raise Fixture_Error with "bad number: " & Text;
    end Number;
 
+   function Split (Line : String) return Fields.Vector;
    function Split (Line : String) return Fields.Vector is
       Result : Fields.Vector;
       First  : Positive := Line'First;
@@ -49,6 +50,7 @@ package body Fixtures is
       return Result;
    end Split;
 
+   procedure Add_Line (Data : in out Table; Text : String; Line : Positive);
    procedure Add_Line (Data : in out Table; Text : String; Line : Positive) is
       Last : Natural := Text'Last;
    begin
@@ -64,8 +66,8 @@ package body Fixtures is
          if Data.Columns.Is_Empty then
             Data.Columns := Values;
          elsif Values.Length /= Data.Columns.Length then
-            raise Fixture_Error with "line" & Positive'Image (Line)
-              & ": inconsistent row width";
+            raise Fixture_Error
+              with "line" & Positive'Image (Line) & ": inconsistent row width";
          else
             Data.Rows.Append (Row'(Line, Values));
          end if;
@@ -88,8 +90,8 @@ package body Fixtures is
          Add_Line (Data, Text (First .. Text'Last), Line);
       end if;
       if Data.Columns.Is_Empty then
-         raise Fixture_Error with "line" & Positive'Image (Line)
-           & ": missing column header";
+         raise Fixture_Error
+           with "line" & Positive'Image (Line) & ": missing column header";
       end if;
       return Data;
    end Parse;

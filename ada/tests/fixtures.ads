@@ -2,7 +2,10 @@ with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
 
 --  Test-only reader. It keeps empty fields and reports physical line numbers.
-package Fixtures with SPARK_Mode => Off is
+
+package Fixtures
+  with SPARK_Mode => Off
+is
    --  Text parsing and IEEE special values are outside SPARK.
    package Fields is new Ada.Containers.Indefinite_Vectors (Positive, String);
    type Row is record
@@ -21,8 +24,11 @@ package Fixtures with SPARK_Mode => Off is
 
    type Optional_Number (Present : Boolean := False) is record
       case Present is
-         when True => Value : Long_Float;
-         when False => null;
+         when True =>
+            Value : Long_Float;
+
+         when False =>
+            null;
       end case;
    end record;
    function Number (Text : String) return Optional_Number;

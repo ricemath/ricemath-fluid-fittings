@@ -4,18 +4,19 @@ with Ada.Strings.Unbounded;
 package body Replay is
    use Ada.Strings.Unbounded;
    use Ricemath_Fluid_Fittings;
-   use type N.Real;
    type Previous is record
-      Group : Unbounded_String;
+      Group        : Unbounded_String;
       Value, Bound : Long_Float;
    end record;
-   package History is new Ada.Containers.Indefinite_Vectors
-     (Positive, Previous);
+   package History is new
+     Ada.Containers.Indefinite_Vectors (Positive, Previous);
 
-   function Within (Got, Expected, Bound : Long_Float) return Boolean is
-     (Fixtures.Is_Finite (Got) and then Fixtures.Is_Finite (Expected)
-      and then abs (Got - Expected) <= Bound);
+   function Within (Got, Expected, Bound : Long_Float) return Boolean
+   is (Fixtures.Is_Finite (Got)
+       and then Fixtures.Is_Finite (Expected)
+       and then abs (Got - Expected) <= Bound);
 
+   function Error_Matches (Want : String; Got : N.Result) return Boolean;
    function Error_Matches (Want : String; Got : N.Result) return Boolean is
    begin
       if Got.Success then
@@ -25,7 +26,8 @@ package body Replay is
       elsif Want = "NoConvergence" then
          return Got.Fault.Kind = No_Convergence;
       else
-         return Want'Length >= 13
+         return
+           Want'Length >= 13
            and then Want (Want'First .. Want'First + 12) = "InvalidInput:"
            and then Got.Fault.Kind = Invalid_Input
            and then Got.Fault.Name = Want (Want'First + 13 .. Want'Last);
@@ -33,14 +35,23 @@ package body Replay is
    end Error_Matches;
 
    procedure Check_Routes
-     (Fields : Fixtures.Fields.Vector; Y : Long_Float;
-      Last : in out History.Vector; Stats : in out Report) is
+     (Fields : Fixtures.Fields.Vector;
+      Y      : Long_Float;
+      Last   : in out History.Vector;
+      Stats  : in out Report);
+   procedure Check_Routes
+     (Fields : Fixtures.Fields.Vector;
+      Y      : Long_Float;
+      Last   : in out History.Vector;
+      Stats  : in out Report)
+   is
       O     : constant Long_Float := Fixtures.Number (Fields (10)).Value;
       Scale : constant Long_Float := Fixtures.Number (Fields (11)).Value;
       K     : constant Long_Float := Fixtures.Number (Fields (12)).Value;
       Unit  : constant Long_Float := Long_Float (N.Epsilon) * Scale;
       Bound : constant Long_Float := K * Unit;
-      X     : constant Fixtures.Optional_Number := Fixtures.Number (Fields (13));
+      X     : constant Fixtures.Optional_Number :=
+        Fixtures.Number (Fields (13));
    begin
       if not Within (Y, O, Bound) then
          raise Replay_Error with "route O";
@@ -59,10 +70,12 @@ package body Replay is
             if To_String (Prior.Group) = Fields (15) then
                declare
                   Step : constant Long_Float :=
-                    (if Fields (14) = "up" then Y - Prior.Value
+                    (if Fields (14) = "up"
+                     then Y - Prior.Value
                      else Prior.Value - Y);
                begin
-                  if not (-Step <= 2.0 * Long_Float'Max (Bound, Prior.Bound)) then
+                  if not (-Step <= 2.0 * Long_Float'Max (Bound, Prior.Bound))
+                  then
                      raise Replay_Error with "route P";
                   end if;
                   Prior.Value := Y;
@@ -76,10 +89,17 @@ package body Replay is
    end Check_Routes;
 
    procedure Check_Row
-     (Item : Fixtures.Row;
-      Call : not null access function (Args : Arguments) return N.Result;
-      Last : in out History.Vector; Stats : in out Report) is
-      Args : Arguments (1 .. 7);
+     (Item  : Fixtures.Row;
+      Call  : not null access function (Args : Arguments) return N.Result;
+      Last  : in out History.Vector;
+      Stats : in out Report);
+   procedure Check_Row
+     (Item  : Fixtures.Row;
+      Call  : not null access function (Args : Arguments) return N.Result;
+      Last  : in out History.Vector;
+      Stats : in out Report)
+   is
+      Args  : Arguments (1 .. 7);
       Count : Natural := 0;
    begin
       for I in 2 .. 8 loop
@@ -94,7 +114,7 @@ package body Replay is
          end;
       end loop;
       declare
-         Got : constant N.Result := Call (Args (1 .. Count));
+         Got  : constant N.Result := Call (Args (1 .. Count));
          Want : constant String := Item.Values (9);
       begin
          Stats.Rows := Stats.Rows + 1;
@@ -112,13 +132,13 @@ package body Replay is
    end Check_Row;
 
    function Run
-     (Data : Fixtures.Table; Name : String;
+     (Data : Fixtures.Table;
+      Name : String;
       Call : not null access function (Args : Arguments) return N.Result)
-      return Report is
+      return Report
+   is
       Stats : Report;
       Last  : History.Vector;
-      Header : constant String := "function" & ASCII.HT & "a1";
-      pragma Unreferenced (Header);
    begin
       if Natural (Data.Columns.Length) /= 15
         or else Fixtures.Column (Data, "function") /= 1
@@ -133,8 +153,12 @@ package body Replay is
                Check_Row (Item, Call, Last, Stats);
             exception
                when Replay_Error | Fixtures.Fixture_Error | Constraint_Error =>
-                  raise Replay_Error with Name & ": line"
-                    & Positive'Image (Item.Line) & ": failed row";
+                  raise Replay_Error
+                    with
+                      Name
+                      & ": line"
+                      & Positive'Image (Item.Line)
+                      & ": failed row";
             end;
          end if;
       end loop;
