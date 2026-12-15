@@ -8,3 +8,5 @@ Started with failing feature test; scalar API has four eligible kernels. Added A
 AVX2 kernels now compile behind simd; added strict feature-gated unsafe policy and four regression mutations. Focused bit-equivalence tests are running.
 
 Corrected inverse-pressure operation selection after focused tests caught it. Fixture replay now covers full vectors and tails; exhaustive edge products cover both float types. Full gate is running.
+
+All seven SIMD batch tests pass, including edge products. Clippy found only a test type-complexity issue; factored a scalar function alias. Waiting for full gate build and fallback test runs.

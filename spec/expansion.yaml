@@ -28,3 +28,9 @@ validation:
     what: "equal diameters give 0; a tiny ratio gives 1; only the ratio counts; the downstream basis (1/beta^2 - 1)^2; the plain form is rejected (tests/replay_guard.rs); the mono column"
     test: tests/expansion.rs
 types: [f32, f64]
+
+batch_validation:
+  feature: simd
+  method: "AVX2 uses the scalar operation order, with scalar tails; no_std uses scalar kernels"
+  test: tests/batch.rs
+  checks: "fixture replay in full vectors, signed zero, overflow, invalid inputs and vector boundaries; forced scalar replay"
