@@ -74,7 +74,7 @@ fn lanes<T: Float>(n: usize, bad: usize) -> (Vec<T>, Vec<T>, Vec<T>) {
 }
 
 fn counts<T: Float>() {
-    for n in [0, 1, 63, 64, 65, 200] {
+    for n in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let (k, rho, v) = lanes::<T>(n, n / 2);
         let mut out = blank::<T>(n);
         pressure_drop_batch(&k, &rho, &v, &mut out).unwrap();
@@ -136,6 +136,12 @@ fn length_errors_write_nothing() {
 }
 
 #[test]
-fn kernel_is_scalar() {
-    assert_eq!(batch_kernel(), "scalar");
+fn kernel_matches_runtime_dispatch() {
+    let expected = "scalar";
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if std::is_x86_feature_detected!("avx2") && std::env::var_os("RICEMATH_FORCE_SCALAR").is_none() {
+        assert_eq!(batch_kernel(), "avx2");
+        return;
+    }
+    assert_eq!(batch_kernel(), expected);
 }
