@@ -263,7 +263,6 @@ is
       begin
          Fault (Y, "invalid input " & Name & ": " & Reason);
       end Bad;
-      --  Replay covers single-input Rust errors, including NaN and infinity.
       procedure Fitting_Errors is
          Overflow : constant String := "no value: " & No_Value_Reason;
       begin
@@ -282,7 +281,7 @@ is
          Fault (BR (1.0, Num'Model_Small, 180.0, 0.02), Overflow);
          Fault (CB (1.0, 0.5, Max, 90.0), Overflow);
       end Fitting_Errors;
-      --  f32 uses 16 epsilon relative; the miter approximation uses 4 epsilon.
+      --  f32: 16 epsilon (miter: 4). Replay covers single-input Rust errors.
       procedure Fitting_Properties is
          Angles         : constant array (1 .. 5) of Num :=
            [10.0, 45.0, 90.0, 135.0, 180.0];
