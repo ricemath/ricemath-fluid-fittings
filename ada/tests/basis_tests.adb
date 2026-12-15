@@ -136,7 +136,6 @@ is
       end Evaluate;
       procedure Replay_One is new Fixture_Support.Replay (N, Evaluate);
 
-      --  Given all basis rows, replay checks O, X, P and error names.
       procedure Replay_All (Path : String) is
          procedure Check
            (Name : String; Expected : Replay_Report; File : String := Path);
@@ -169,7 +168,6 @@ is
             & ".tsv");
       end Replay_All;
 
-      --  The result discriminant rejects an unexpected error in AUnit.
       function Value (Y : Result) return Num
       is (Y.Value);
       procedure Close (A, C : Num; K : Num := 16.0);
@@ -177,7 +175,6 @@ is
       begin
          Assert (abs (A - C) <= K * Epsilon * abs C, "property bound");
       end Close;
-      --  Given fixed flow, changing the basis preserves loss and round trips.
       procedure Check_Properties is
          type Triples is
            array (Positive range <>, Positive range <>) of Long_Float;
@@ -214,7 +211,6 @@ is
          Assert (Display (Y.Fault) = Text, "wrong error: " & Text);
       end Fault;
 
-      --  Given bad inputs or overflow, calls return the first Rust error.
       procedure Check_Errors is
          Overflow : constant String :=
            "no value: the result is not a finite value of the type";
@@ -268,7 +264,6 @@ is
          Fault (Y, "invalid input " & Name & ": " & Reason);
       end Bad;
       --  Replay covers single-input Rust errors, including NaN and infinity.
-      --  Given several bad inputs, calls return the first Rust error.
       procedure Fitting_Errors is
          Overflow : constant String := "no value: " & No_Value_Reason;
       begin
@@ -287,7 +282,6 @@ is
          Fault (BR (1.0, Num'Model_Small, 180.0, 0.02), Overflow);
          Fault (CB (1.0, 0.5, Max, 90.0), Overflow);
       end Fitting_Errors;
-      --  Given geometries, when evaluated, then Rust limits and scaling hold.
       --  f32 uses 16 epsilon relative; the miter approximation uses 4 epsilon.
       procedure Fitting_Properties is
          Angles         : constant array (1 .. 5) of Num :=
