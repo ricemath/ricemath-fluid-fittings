@@ -23,17 +23,17 @@ fn blank<T: Float>(n: usize) -> Vec<R<T>> {
 }
 
 fn one3<T: Float>(s: fn(T, T, T) -> R<T>, b: Batch3<T>, a: &[T]) -> R<T> {
-    let mut out = blank::<T>(1);
-    b(&a[..1], &a[1..2], &a[2..3], &mut out).unwrap();
-    assert!(same(out[0], s(a[0], a[1], a[2])));
+    let mut out = blank::<T>(9);
+    b(&[a[0]; 9], &[a[1]; 9], &[a[2]; 9], &mut out).unwrap();
+    assert!(out.iter().all(|&v| same(v, s(a[0], a[1], a[2]))));
     out[0]
 }
 
 fn fixtures<T: Float>() {
     let rows = common::replay::<T, _>("expansion_sudden", |a| {
-        let mut out = blank::<T>(1);
-        expansion_sudden_batch(&a[..1], &a[1..2], &mut out).unwrap();
-        assert!(same(out[0], expansion_sudden(a[0], a[1])));
+        let mut out = blank::<T>(9);
+        expansion_sudden_batch(&[a[0]; 9], &[a[1]; 9], &mut out).unwrap();
+        assert!(out.iter().all(|&v| same(v, expansion_sudden(a[0], a[1]))));
         out[0]
     });
     assert!(rows.counts().0 > 0);
@@ -145,4 +145,44 @@ fn kernel_matches_runtime_dispatch() {
         return;
     }
     assert_eq!(batch_kernel(), expected);
+}
+
+fn edges<T: Float>() {
+    let values = [
+        T::ZERO,
+        -T::ZERO,
+        T::ONE,
+        T::ONE - T::EPSILON,
+        T::MAX,
+        T::EPSILON,
+        T::ONE / T::MAX,
+        -T::ONE,
+        T::from_f64(f64::NAN),
+        T::from_f64(f64::INFINITY),
+    ];
+    let functions: [(fn(T, T, T) -> R<T>, Batch3<T>); 3] = [
+        (change_k_basis, change_k_basis_batch),
+        (pressure_drop, pressure_drop_batch),
+        (k_from_pressure_drop, k_from_pressure_drop_batch),
+    ];
+    for &x in &values {
+        for &y in &values {
+            for &z in &values {
+                for (scalar, batch) in functions {
+                    let mut out = blank::<T>(9);
+                    batch(&[x; 9], &[y; 9], &[z; 9], &mut out).unwrap();
+                    assert!(out.iter().all(|&r| same(r, scalar(x, y, z))));
+                }
+            }
+            let mut out = blank::<T>(9);
+            expansion_sudden_batch(&[x; 9], &[y; 9], &mut out).unwrap();
+            assert!(out.iter().all(|&r| same(r, expansion_sudden(x, y))));
+        }
+    }
+}
+
+#[test]
+fn vector_edges_match_scalar() {
+    edges::<f64>();
+    edges::<f32>();
 }

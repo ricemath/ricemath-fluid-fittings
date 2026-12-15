@@ -1,4 +1,4 @@
-//! The scalar lane kernels of the batch functions: each lane calls the scalar function.
+//! Batch dispatch and scalar tails. Scalar functions define each lane.
 
 use crate::error::Error;
 use crate::float::Float;
@@ -27,7 +27,7 @@ pub fn batch_kernel() -> &'static str {
     "scalar"
 }
 
-/// Runs a function of two arguments over the lanes, `CHUNK` lanes at a time.
+/// Runs a function of two arguments over the lanes, with scalar tails.
 pub(super) fn run2<T: Float>(
     a: &[T],
     b: &[T],
@@ -48,7 +48,7 @@ pub(super) fn run2<T: Float>(
     }
 }
 
-/// Runs a function of three arguments over the lanes, `CHUNK` lanes at a time.
+/// Runs a function of three arguments over the lanes, with scalar tails.
 pub(super) fn run3<T: Float>(
     a: &[T],
     b: &[T],
