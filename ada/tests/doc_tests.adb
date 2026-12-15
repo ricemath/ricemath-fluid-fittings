@@ -11,7 +11,7 @@ is
    --  Tests read docs/ada.md and the sources, and use host text I/O.
    use AUnit.Assertions;
 
-   Page : constant String := "docs/ada.md";
+   Page          : constant String := "docs/ada.md";
    Code_Marker   : constant String :=
      "<!-- source of ada/examples/guide.adb -->";
    Output_Marker : constant String :=
@@ -162,8 +162,7 @@ is
          if Line'Length > 12 and then Line (1 .. 12) = "   function " then
             declare
                Rest : constant String := Line (13 .. Line'Last);
-               Stop : constant Natural :=
-                 Ada.Strings.Fixed.Index (Rest, " ");
+               Stop : constant Natural := Ada.Strings.Fixed.Index (Rest, " ");
                Name : constant String :=
                  (if Stop = 0 then Rest else Rest (Rest'First .. Stop - 1));
             begin
