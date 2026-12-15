@@ -6,3 +6,5 @@ Prove dispatch, fallback, and unsafe policy with Rust tests, then run the projec
 Started with failing feature test; scalar API has four eligible kernels. Added AVX2 arithmetic and runtime dispatch; next tighten lint policy and run focused tests.
 
 AVX2 kernels now compile behind simd; added strict feature-gated unsafe policy and four regression mutations. Focused bit-equivalence tests are running.
+
+Corrected inverse-pressure operation selection after focused tests caught it. Fixture replay now covers full vectors and tails; exhaustive edge products cover both float types. Full gate is running.

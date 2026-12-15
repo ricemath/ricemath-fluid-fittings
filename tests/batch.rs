@@ -9,6 +9,7 @@ use ricemath_fluid_fittings::{
 };
 
 type R<T> = Result<T, Error>;
+type Scalar3<T> = fn(T, T, T) -> R<T>;
 type Batch3<T> = fn(&[T], &[T], &[T], &mut [R<T>]) -> Result<(), BatchError>;
 
 fn same<T: Float>(a: R<T>, b: R<T>) -> bool {
@@ -160,7 +161,7 @@ fn edges<T: Float>() {
         T::from_f64(f64::NAN),
         T::from_f64(f64::INFINITY),
     ];
-    let functions: [(fn(T, T, T) -> R<T>, Batch3<T>); 3] = [
+    let functions: [(Scalar3<T>, Batch3<T>); 3] = [
         (change_k_basis, change_k_basis_batch),
         (pressure_drop, pressure_drop_batch),
         (k_from_pressure_drop, k_from_pressure_drop_batch),
