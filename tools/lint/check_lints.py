@@ -223,6 +223,28 @@ async def run_ruff(executable: str, paths: list[str], root: Path) -> tuple[int, 
     return process.returncode or 0, out.decode(), err.decode()
 
 
+UNSAFE_FORBID = '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]'
+UNSAFE_DENY = '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
+SIMD_MODULE = """#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;"""
+
+
+def unsafe_policy(lib: str) -> list[str]:
+    """Require the feature gate and the sole module-level unsafe exception."""
+    expected = UNSAFE_FORBID + "\n" + UNSAFE_DENY
+    attributes = [a for a in rust_attributes(lib) if re.search(r"\bunsafe_code\b", a)]
+    if expected not in lib or lib.count(SIMD_MODULE) != 1 or len(attributes) != 3:
+        return ["check_lints: src/lib.rs: expected feature-gated SIMD unsafe policy"]
+    return []
+
+
 def check_cargo(root: Path) -> list[str]:
     """Validate workspace lint inheritance and the unsafe-code prohibition."""
     faults = []
@@ -241,8 +263,7 @@ def check_cargo(root: Path) -> list[str]:
                 name = path.relative_to(root).as_posix()
                 faults.append(f"check_lints: {name}: expected only [lints] workspace = true")
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
-    if not re.search(r"^#!\[forbid\(unsafe_code\)\]$", lib, re.MULTILINE):
-        faults.append("check_lints: src/lib.rs: missing forbid(unsafe_code)")
+    faults.extend(unsafe_policy(lib))
     return faults
 
 
@@ -269,6 +290,8 @@ def rust_exceptions(text: str, name: str, faults: list[str]) -> int:
             faults.append(f"check_lints: {name}: allow attribute is forbidden")
         for match in re.finditer(r"\bexpect\s*\((.*?)\)", attribute, re.DOTALL):
             body = match.group(1)
+            if "unsafe_code" in body and name.startswith("src/") and name != "src/lib.rs":
+                faults.append(f"check_lints: {name}: unsafe exception belongs on mod simd only")
             if not re.search(r'\breason\s*=\s*"', body):
                 faults.append(f"check_lints: {name}: expect attribute needs a reason string")
             lints = re.split(r"\breason\s*=", body)[0]
@@ -384,7 +407,13 @@ def self_test() -> list[str]:
                     "src/lint_probe.rs",
                     lambda text: text + '#[expect(dead_code, unused_imports, reason = "x")]\n',
                 ),
-                ("src/lib.rs", lambda text: text.replace("#![forbid(unsafe_code)]", "")),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_DENY, "")),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_FORBID, "#![deny(unsafe_code)]")),
+                ("src/lib.rs", lambda text: text.replace('#[cfg(feature = "simd")]\n', "")),
+                (
+                    "src/lint_probe.rs",
+                    lambda text: text + '#[expect(unsafe_code, reason = "x")]\nmod probe {}\n',
+                ),
                 (
                     "tools/lint/clippy.toml",
                     lambda text: text.replace("threshold = 20", "threshold = 21"),

@@ -4,3 +4,5 @@ Add AVX2 kernels with scalar bit equivalence and feature-gated runtime dispatch.
 Prove dispatch, fallback, and unsafe policy with Rust tests, then run the project gate.
 
 Started with failing feature test; scalar API has four eligible kernels. Added AVX2 arithmetic and runtime dispatch; next tighten lint policy and run focused tests.
+
+AVX2 kernels now compile behind simd; added strict feature-gated unsafe policy and four regression mutations. Focused bit-equivalence tests are running.
