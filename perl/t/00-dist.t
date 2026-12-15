@@ -53,6 +53,32 @@ if ( -f $cargo ) {
 }
 ok( Math::RiceMath::FluidFittings->can('import'), 'the module loads' );
 
+# Repo-only: the CPAN publish workflow. Not run from an unpacked tarball.
+my $workflow = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
+if ( -e File::Spec->catfile( $root, File::Spec->updir, '.git' ) ) {
+    ok( -f $workflow, 'cpan.yml workflow exists' );
+    my $yaml = do {
+        local $/ = undef;
+        open my $wfh, '<', $workflow or croak "cpan.yml: $!";
+        my $text = <$wfh>;
+        close $wfh or croak "cpan.yml: $!";
+        $text;
+    };
+    like( $yaml, qr/^\s*tags:\s*\[\s*'v\*',\s*'perl-v\*'\s*\]/xms, 'triggers on v* and perl-v* tags' );
+    like( $yaml, qr/^\s*workflow_dispatch:/xms,                    'triggers on workflow_dispatch' );
+    like( $yaml, qr/cargo build --locked --release -p ricemath-fluid-fittings-capi/xms,
+        'builds the C library' );
+    like( $yaml, qr/Math-RiceMath-FluidFittings-\*[.]tar[.]gz/xms, 'tests the unpacked tarball' );
+    like( $yaml, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-FluidFittings-}xms,
+        'checks MetaCPAN for duplicates' );
+    like( $yaml, qr/environment:\s*cpan/xms, 'publish uses environment cpan' );
+    like( $yaml,
+        qr/if:\s*github[.]event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github[.]ref,\s*'refs\/tags\/v'\)\s*\|\|\s*startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)\)/xms,
+        'publish runs only on v* and perl-v* tag pushes' );
+    like( $yaml, qr/cpan-upload -u "\$PAUSE_USER" -p "\$PAUSE_PASSWORD"/xms,
+        'uploads with cpan-upload' );
+}
+
 done_testing;
 
 1;
