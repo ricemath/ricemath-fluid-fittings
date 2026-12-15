@@ -111,22 +111,24 @@ package body Replay is
       end if;
       for Item of Data.Rows loop
          if Item.Values (1) = Name then
-            declare
-               Got  : constant N.Result := Call (Arguments_Of (Item));
-               Want : constant String := Item.Values (9);
             begin
-               Stats.Rows := Stats.Rows + 1;
-               if not Got.Success then
-                  Stats.Error_Rows := Stats.Error_Rows + 1;
-                  if not Error_Matches (Want, Got) then
-                     raise Replay_Error with "error mismatch";
+               declare
+                  Got  : constant N.Result := Call (Arguments_Of (Item));
+                  Want : constant String := Item.Values (9);
+               begin
+                  Stats.Rows := Stats.Rows + 1;
+                  if not Got.Success then
+                     Stats.Error_Rows := Stats.Error_Rows + 1;
+                     if not Error_Matches (Want, Got) then
+                        raise Replay_Error with "error mismatch";
+                     end if;
+                  elsif Want /= "-" then
+                     raise Replay_Error with "unexpected value";
+                  else
+                     Check_Routes
+                       (Item.Values, Long_Float (Got.Value), Last, Stats);
                   end if;
-               elsif Want /= "-" then
-                  raise Replay_Error with "unexpected value";
-               else
-                  Check_Routes
-                    (Item.Values, Long_Float (Got.Value), Last, Stats);
-               end if;
+               end;
             exception
                when
                  E : Replay_Error | Fixtures.Fixture_Error | Constraint_Error
