@@ -1,4 +1,5 @@
 with Ada.Command_Line;
+with Fixture_Tests;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Caller;
@@ -103,6 +104,8 @@ procedure Run_Tests is
 
    package Caller is new AUnit.Test_Caller (Checks.Test);
 
+   package Fixture_Caller is new AUnit.Test_Caller (Fixture_Tests.Test);
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -114,6 +117,15 @@ procedure Run_Tests is
       Result.Add_Test (Caller.Create ("error text", Checks.Error_Text'Access));
       Result.Add_Test
         (Caller.Create ("public data", Checks.Public_Data'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create ("fixture reader", Fixture_Tests.Reader'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create ("bad rows", Fixture_Tests.Bad_Rows'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create ("float helpers", Fixture_Tests.Math'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create
+           ("replay guards", Fixture_Tests.Replay_Guards'Access));
       return Result;
    end Suite;
 
