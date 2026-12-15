@@ -20,7 +20,7 @@ const FUNCTIONS: [&str; 4] = [
 
 // Given the published document, when parsed, then every function and size has three timings.
 #[test]
-fn benchmark_table_has_all_measurements() -> Result<(), Box<dyn std::error::Error>> {
+fn benchmark_table_has_all_measurements() -> Result<(), Box<dyn core::error::Error>> {
     let doc = std::fs::read_to_string("docs/benchmarks.md")?;
     let rows: Vec<_> = doc.lines().filter(|line| line.starts_with("| `")).collect();
     assert_eq!(rows.len(), 24);
@@ -92,7 +92,7 @@ fn time(mut run: impl FnMut(), iterations: u32) -> f64 {
     samples.get(2).copied().unwrap_or_default()
 }
 
-fn measure<T: Float>(precision: &str) -> Result<(), Box<dyn std::error::Error>> {
+fn measure<T: Float>(precision: &str) -> Result<(), Box<dyn core::error::Error>> {
     let functions: [(Scalar<T>, Batch<T>); 4] = [
         (expansion::<T>, expansion_batch::<T>),
         (change_k_basis::<T>, change_k_basis_batch::<T>),
@@ -129,7 +129,7 @@ fn measure<T: Float>(precision: &str) -> Result<(), Box<dyn std::error::Error>> 
             for (actual, expected) in out.iter().zip(&expected) {
                 match (actual, expected) {
                     (Ok(actual), Ok(expected)) => {
-                        assert_eq!(actual.to_f64().to_bits(), expected.to_f64().to_bits())
+                        assert_eq!(actual.to_f64().to_bits(), expected.to_f64().to_bits());
                     }
                     _ => assert_eq!(actual, expected),
                 }
@@ -153,7 +153,7 @@ fn measure<T: Float>(precision: &str) -> Result<(), Box<dyn std::error::Error>> 
 // Given valid slices, when measured in release mode, then scalar and batch times are printed.
 #[test]
 #[ignore = "manual release benchmark; the gate checks the document without timing"]
-fn measurements() -> Result<(), Box<dyn std::error::Error>> {
+fn measurements() -> Result<(), Box<dyn core::error::Error>> {
     writeln!(std::io::stdout(), "Kernel: {}", batch_kernel())?;
     measure::<f32>("f32")?;
     measure::<f64>("f64")
