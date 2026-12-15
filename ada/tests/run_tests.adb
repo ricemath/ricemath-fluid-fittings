@@ -1,4 +1,10 @@
 with Ada.Command_Line;
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
+with Fixtures;
+with Replay;
+with Interfaces;
+with Ada.Unchecked_Conversion;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Caller;
@@ -14,6 +20,9 @@ procedure Run_Tests is
       procedure Version_Matches (T : in out Test);
       procedure Error_Text (T : in out Test);
       procedure Public_Data (T : in out Test);
+      procedure Fixture_Tables (T : in out Test);
+      procedure Reader_Errors (T : in out Test);
+      procedure Replay_Rules (T : in out Test);
    end Checks;
 
    package body Checks is
@@ -54,6 +63,96 @@ procedure Run_Tests is
          Assert (Display (Iteration) = "no convergence: r", "no convergence");
          Assert (Display (Empty) = "invalid input : ", "empty strings");
       end Error_Text;
+
+      procedure Fixture_Tables (T : in out Test) is
+         pragma Unreferenced (T);
+         procedure Check (Path : String; Expected : Natural) is
+            Table : constant Fixtures.Table := Fixtures.Read (Path);
+         begin
+            Assert (Natural (Table.Rows.Length) = Expected, Path);
+            Assert (Fixtures.Column (Table, "function") = 1, "first column");
+            Assert (Fixtures.Column (Table, "group") = 15, "last column");
+            Assert (Fixtures.Column (Table, "missing") = 0, "missing column");
+         end Check;
+      begin
+         --  Given shared fixtures, when read, then counts match Go's tests.
+         Check ("tests/fixtures/values.tsv", 2905);
+         Check ("tests/fixtures/values_f32.tsv", 2857);
+      end Fixture_Tables;
+
+      procedure Reader_Errors (T : in out Test) is
+         pragma Unreferenced (T);
+         use Ada.Exceptions;
+         use Fixtures;
+         Tab : constant Character := ASCII.HT;
+         LF  : constant Character := ASCII.LF;
+         procedure Reject (Text, Line : String) is
+         begin
+            declare
+               Data : constant Table := Parse (Text);
+            begin
+               Assert (Data.Rows.Is_Empty, "malformed table accepted");
+               Assert (False, "malformed table accepted");
+            end;
+         exception
+            when E : Fixture_Error =>
+               Assert
+                 (Ada.Strings.Fixed.Index (Exception_Message (E), Line) > 0,
+                  "error must name the line: " & Exception_Message (E));
+         end Reject;
+         Data : constant Table := Parse
+           ("# comment" & LF & "a" & Tab & "b" & ASCII.CR & LF
+            & Tab & "-" & ASCII.CR & LF);
+         function Bits is new Ada.Unchecked_Conversion
+           (Long_Float, Interfaces.Unsigned_64);
+         use type Interfaces.Unsigned_64;
+      begin
+         --  Given malformed rows, when read, then errors name their line.
+         Reject ("", "line 1");
+         Reject ("# only comment" & LF, "line 2");
+         Reject ("a" & Tab & "b" & LF & "1" & LF, "line 2");
+         Reject ("a" & LF & "1" & Tab & "2", "line 2");
+         Assert (Data.Rows.First_Element.Values.First_Element = "",
+                 "empty fields must stay empty");
+         Assert (not Number ("-").Present, "dash means absent");
+         Assert (Number ("1e-3").Value = 0.001, "decimal exponent");
+         Assert (Bits (Number ("-0.0").Value) = 16#8000_0000_0000_0000#,
+                 "signed zero");
+         Assert (Bits (Number ("inf").Value) = 16#7ff0_0000_0000_0000#,
+                 "infinity");
+         Assert (Bits (Number ("-inf").Value) = 16#fff0_0000_0000_0000#,
+                 "negative infinity");
+         Assert (Bits (Number ("NaN").Value) = 16#7ff8_0000_0000_0000#,
+                 "NaN");
+      end Reader_Errors;
+
+      procedure Replay_Rules (T : in out Test) is
+         pragma Unreferenced (T);
+         package F is new Replay (Float_32);
+         package D is new Replay (Float_64);
+         Data : constant Fixtures.Table :=
+           Fixtures.Read ("tests/fixtures/values.tsv");
+         function Zero (Args : D.Arguments) return Float_64.Result is
+            pragma Unreferenced (Args);
+         begin
+            return (Success => True, Value => 0.0, others => <>);
+         end Zero;
+      begin
+         --  Given tolerance checks, when wrong, then replay rejects them.
+         Assert (D.Within (1.0, 1.0, 0.0), "exact equality");
+         Assert (F.Within (1.0, 1.0, 0.0), "single equality");
+         Assert (not D.Within (1.0, 0.0, 0.0), "zero scale");
+         Assert (D.Within (1.0, 0.0, 1.0), "inclusive bound");
+         Assert (not D.Within (Fixtures.Number ("nan").Value, 0.0, 1.0),
+                 "NaN must fail bounds");
+         declare
+            Report : constant D.Report := D.Run (Data, "cv_to_kv", Zero'Access);
+         begin
+            Assert (Report.Rows = 0, "wrong replay accepted");
+         end;
+      exception
+         when D.Replay_Error => null;
+      end Replay_Rules;
 
       generic
          with package N is new Numerics (<>);
@@ -114,6 +213,12 @@ procedure Run_Tests is
       Result.Add_Test (Caller.Create ("error text", Checks.Error_Text'Access));
       Result.Add_Test
         (Caller.Create ("public data", Checks.Public_Data'Access));
+      Result.Add_Test
+        (Caller.Create ("fixture row counts", Checks.Fixture_Tables'Access));
+      Result.Add_Test
+        (Caller.Create ("fixture errors", Checks.Reader_Errors'Access));
+      Result.Add_Test
+        (Caller.Create ("replay rules", Checks.Replay_Rules'Access));
       return Result;
    end Suite;
 
