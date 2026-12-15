@@ -40,7 +40,7 @@ Other targets use scalar code. The x86-64 build without `std` also uses scalar c
 Each result has the same bits as the scalar function for that element.
 Errors also match the scalar function. The kernels keep the scalar operation order
 and do not use fused multiply-add. Use `batch_kernel()` to check the selected kernel.
-See [the measured timings and repeat commands](docs/benchmarks.md).
+See [the measured timings and repeat commands](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/benchmarks.md).
 
 Import the functions that you need:
 
