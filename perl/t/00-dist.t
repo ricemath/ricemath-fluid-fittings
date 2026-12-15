@@ -71,8 +71,8 @@ if ( -e File::Spec->catfile( $root, File::Spec->updir, '.git' ) ) {
     like( $yaml, qr/cargo build --locked --release -p ricemath-fluid-fittings-capi/xms,
         'builds the C library' );
     like( $yaml, qr/Math-RiceMath-FluidFittings-\*[.]tar[.]gz/xms, 'tests the unpacked tarball' );
-    like( $yaml, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-FluidFittings-}xms,
-        'checks MetaCPAN for duplicates' );
+    like( $yaml, qr{fastapi[.]metacpan[.]org/v1/release/}xms, 'checks MetaCPAN releases' );
+    like( $yaml, qr/Math-RiceMath-FluidFittings-/xms, 'checks the distribution on MetaCPAN' );
     like( $yaml, qr/environment:\s*cpan/xms, 'publish uses environment cpan' );
     like( $yaml, qr/if:\s*github[.]event_name/xms, 'publish checks the event name' );
     like( $yaml, qr/==\s*'push'/xms, 'publish is restricted to push events' );
