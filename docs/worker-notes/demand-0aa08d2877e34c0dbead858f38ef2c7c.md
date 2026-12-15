@@ -27,3 +27,4 @@ The cache issue is resolved. The gate next stopped in the pre-existing standalon
 Read-only probes show git archive creates a valid archive when written to a file; checking the exact pipeline before rerunning the unchanged gate.
 The Git command wrapper corrupts archive bytes only on a pipe. A shell adapter spools read-only git archive output to a temporary file before streaming it; the archive pipeline now validates. Retrying the unmodified gate with this environment repair.
 The spool adapter did not fix the wrapper pipeline. Verified that invoking /usr/bin/git for the read-only archive operation produces a valid stream; use that narrow adapter for the next gate run.
+The gate is running with a writable cache and a system-Git adapter limited to read-only archive creation. No repository gate changes were made.
