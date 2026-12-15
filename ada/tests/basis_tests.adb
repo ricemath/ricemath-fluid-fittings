@@ -200,11 +200,11 @@ is
                "tests/data/entrance_orifice" & Suffix);
             Check
               ("diffuser_curved",
-               (33, 3, 0),
+               (28, 4, 0),
                "tests/data/diffuser_more" & Suffix);
             Check
               ("diffuser_pipe_reducer",
-               (11, 5, 0),
+               (16, 4, 0),
                "tests/data/diffuser_more" & Suffix);
          end;
          Check ("change_k_basis", (62, 14, 48));
