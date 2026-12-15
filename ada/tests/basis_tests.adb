@@ -115,7 +115,8 @@ is
          elsif R.Function_Name = "entrance_beveled" then
             return CE (E.Entrance_Beveled (A, Arg (2), Arg (3)));
          elsif R.Function_Name = "entrance_beveled_orifice" then
-            return CE (E.Entrance_Beveled_Orifice (A, Arg (2), Arg (3), Arg (4)));
+            return
+              CE (E.Entrance_Beveled_Orifice (A, Arg (2), Arg (3), Arg (4)));
          elsif R.Function_Name = "entrance_distance" then
             return CE (E.Entrance_Distance (A, Arg (2)));
          elsif R.Function_Name = "diffuser_conical" then
@@ -123,8 +124,10 @@ is
          elsif R.Function_Name = "diffuser_curved" then
             return CD (D.Diffuser_Curved (A, Arg (2), Arg (3)));
          elsif R.Function_Name = "diffuser_pipe_reducer" then
-            return CD (D.Diffuser_Pipe_Reducer
-              (A, Arg (2), Arg (3), Arg (4), Arg (5)));
+            return
+              CD
+                (D.Diffuser_Pipe_Reducer
+                   (A, Arg (2), Arg (3), Arg (4), Arg (5)));
          elsif R.Function_Name = "change_k_basis" then
             return Change_K_Basis (A, Arg (2), Arg (3));
          elsif R.Function_Name = "pressure_drop" then
@@ -182,8 +185,28 @@ is
          Check ("entrance_angled", (14, 6, 8));
          Check ("entrance_beveled", (127, 15, 112));
          Check ("entrance_distance", (29, 9, 20));
-         Check ("diffuser_conical", (if Num'Machine_Mantissa = 24
-           then (197, 21, 176) else (219, 21, 198)));
+         Check
+           ("diffuser_conical",
+            (if Num'Machine_Mantissa = 24
+             then (197, 21, 176)
+             else (219, 21, 198)));
+         declare
+            Suffix : constant String :=
+              (if Num'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
+         begin
+            Check
+              ("entrance_beveled_orifice",
+               (66, 6, 60),
+               "tests/data/entrance_orifice" & Suffix);
+            Check
+              ("diffuser_curved",
+               (33, 3, 0),
+               "tests/data/diffuser_more" & Suffix);
+            Check
+              ("diffuser_pipe_reducer",
+               (11, 5, 0),
+               "tests/data/diffuser_more" & Suffix);
+         end;
          Check ("change_k_basis", (62, 14, 48));
          Check ("pressure_drop", (36, 12, 24));
          Check ("k_from_pressure_drop", (32, 14, 0));

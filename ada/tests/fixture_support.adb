@@ -61,18 +61,26 @@ is
          end if;
       end loop;
       Fields (Column) := To_Unbounded_String (Text (Start .. Text'Last));
-      if Column = 9 and then Fields (1) = "contraction_beveled" then
-         --  Beveled fixtures omit unused arguments, scale and monotonic data.
-         Fields (9 .. 15) :=
-           [Fields (6),
-            Fields (7),
-            Fields (7),
-            Fields (8),
-            Fields (9),
-            To_Unbounded_String ("-"),
-            To_Unbounded_String ("-")];
-         Fields (6 .. 8) := [others => To_Unbounded_String ("-")];
-         Column := 15;
+      if Column in 9 .. 10 then
+         declare
+            Last : constant Positive := Column;
+            Tail : constant Positive := Last - 3;
+         begin
+            Fields (9 .. 15) :=
+              [Fields (Tail),
+               Fields (Tail + 1),
+               Fields (Tail + 1),
+               Fields (Tail + 2),
+               Fields (Tail + 3),
+               To_Unbounded_String ("-"),
+               To_Unbounded_String ("-")];
+            if Fields (9) /= "-" then
+               Fields (9) :=
+                 To_Unbounded_String ("InvalidInput:") & Fields (9);
+            end if;
+            Fields (Tail .. 8) := [others => To_Unbounded_String ("-")];
+            Column := 15;
+         end;
       end if;
       if Column /= Fields'Last then
          Fail (Line, "expected 15 fields");
@@ -115,7 +123,9 @@ is
          begin
             Line := Line + 1;
             if Clean'Length > 0 and then Clean (Clean'First) = '#' then
-               null;
+               if Ada.Strings.Fixed.Index (Clean, "# function") = 1 then
+                  Have_Header := True;
+               end if;
             elsif not Have_Header then
                if Clean
                  /= Ada.Strings.Fixed.Translate
