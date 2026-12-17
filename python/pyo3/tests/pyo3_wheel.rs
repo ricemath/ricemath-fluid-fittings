@@ -71,12 +71,9 @@ fn pyproject_builds_with_maturin_pyo3_abi3() -> Result<(), String> {
 #[test]
 fn wheels_workflow_builds_with_maturin_action_without_publish() -> Result<(), String> {
     let text = repo_file(".github/workflows/wheels.yml")?;
-    assert!(
-        text.contains(
-            "uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0"
-        )
-    );
-    assert!(text.contains("os: [ubuntu-24.04, macos-15, windows-2022]"));
+    assert!(text.contains(
+        "uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb"
+    ));
     // `--release` is the optimised-build flag of maturin, not a GitHub release.
     let lower = text.to_lowercase().replace("--release", "");
     // The publish job uses PyPI trusted publishing: no secret, no twine, no password.
