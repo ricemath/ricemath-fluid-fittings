@@ -1,0 +1,2 @@
+- Plan: the gate fails because tools gfortran/fpm have no setup provider (.github/workflows/gate-setup.sh + gate-prerequisites.mjs). Fix that.
+- Also missing from the last run: fortran/README.md, check_pages.py entry, Languages lines, under-construction section. Then run fpm test and the gate.
