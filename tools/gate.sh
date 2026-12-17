@@ -611,7 +611,7 @@ fortran_after=$(find fortran -type f -not -path 'fortran/build/*' -exec cksum {}
 fortran_lib="$PWD/target/release"
 mkdir -p target/fortran
 (cd fortran && fpm test --build-dir "$PWD/../target/fortran" --link-flag "-L$fortran_lib")
-(cd fortran && fpm run --example quickstart --build-dir "$PWD/../target/fortran" --link-flag "-L$fortran_lib" > "$PWD/../target/fortran/quickstart.actual")
+(cd fortran && fpm run quickstart --example --build-dir "$PWD/../target/fortran" --link-flag "-L$fortran_lib" > "$PWD/../target/fortran/quickstart.actual")
 awk 'f==0 && $0=="<!-- expected output of fortran/examples/quickstart.f90 -->" {f=1; next} f==1 && $0=="```text" {f=2; next} f==2 && $0=="```" {exit} f==2 {print}' fortran/README.md > target/fortran/quickstart.expected
 test -s target/fortran/quickstart.expected
 diff -u target/fortran/quickstart.expected target/fortran/quickstart.actual
