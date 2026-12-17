@@ -2,12 +2,14 @@
 
 import re
 import sys
+from importlib import import_module
 from pathlib import Path
 
 ROOT = Path(sys.argv[1])
 FUNCS = (ROOT / "docs/pages/functions.md").read_text()
+# check_pages lives in tools/; import_module avoids a module import after this path edit.
 sys.path.insert(0, str(ROOT / "tools"))
-import check_pages as cp
+cp = import_module("check_pages")
 
 REPO = "https://github.com/ricemath/ricemath-fluid-fittings"
 MODULES = {
@@ -75,16 +77,19 @@ PARAM = {"epsilon": "Expansibility", "meter": "Instrument"}
 
 
 def ada_name(snake: str) -> str:
+    """Return the Ada name of a snake_case identifier."""
     return "_".join(p.capitalize() for p in snake.split("_"))
 
 
 def field(body: str, label: str) -> str:
+    """Return the text of one labeled field in a function section."""
     m = re.search(rf"\*\*{label}:\*\*[ \t]*(.*?)(?=\n\*\*|\Z)", body, re.DOTALL)
     assert m, (label, body[:80])
     return m.group(1).strip()
 
 
 def signature(module: str, name: str) -> str:
+    """Return the one-line Ada declaration of a function."""
     path = ROOT / f"ada/src/ricemath_fluid_fittings-{module.lower()}.ads"
     m = re.search(rf"^   function {name}\b.*?;", path.read_text(), re.DOTALL | re.MULTILINE)
     assert m, name
@@ -92,6 +97,7 @@ def signature(module: str, name: str) -> str:
 
 
 def params(sig: str) -> list[str]:
+    """Return the parameter names of an Ada function declaration."""
     m = re.search(r"\((.*)\)\s*return", sig)
     names: list[str] = []
     for part in (m.group(1).split(";") if m else []):
@@ -100,6 +106,7 @@ def params(sig: str) -> list[str]:
 
 
 def example(module: str, snake: str, sig: str) -> str:
+    """Return one Ada example statement for a function."""
     name = ada_name(snake)
     pkg = f"{module}_64"
     if "return Real;" in sig:
@@ -109,10 +116,12 @@ def example(module: str, snake: str, sig: str) -> str:
 
 
 def ada_param(p: str) -> str:
+    """Return the Ada name of one parameter."""
     return PARAM.get(p) or "_".join(x.capitalize() for x in p.split("_"))
 
 
 def render(module: str, snake: str, secs: dict[str, str]) -> str:
+    """Return the documentation section for one Ada function."""
     body = secs[cp.norm(snake)]
     sig = signature(module, ada_name(snake))
     parts = [f"### {ada_name(snake)}", "", f"**In plain words:** {cp.plain_words(body)}", ""]
@@ -138,6 +147,7 @@ def render(module: str, snake: str, secs: dict[str, str]) -> str:
 
 
 def main() -> None:
+    """Write docs/ada.md from the pages and the Ada specifications."""
     secs = cp.sections(FUNCS)
     guide = (ROOT / "ada/examples/guide.adb").read_text().rstrip("\n")
     exp_file = ROOT / ".scratch/ada_expected.txt"
