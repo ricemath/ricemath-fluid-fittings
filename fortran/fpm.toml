@@ -1,0 +1,27 @@
+name = "ricemath-fluidfittings"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+maintainer = "Kevin J. Rice"
+description = "Fortran iso_c_binding module for the ricemath fluid fittings C library."
+homepage = "https://github.com/ricemath/ricemath-fluid-fittings/tree/main/fortran"
+
+[build]
+auto-executables = false
+auto-tests = false
+auto-examples = false
+# The C library is built from capi/ first. Pass its folder with --link-flag "-L<folder>".
+link = ["ricemath_fluid_fittings_capi", "dl", "pthread", "m"]
+
+[library]
+source-dir = "src"
+
+[[test]]
+name = "replay"
+source-dir = "test"
+main = "check_replay.f90"
+
+[[example]]
+name = "quickstart"
+source-dir = "examples"
+main = "quickstart.f90"
