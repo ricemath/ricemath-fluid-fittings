@@ -21,7 +21,7 @@ ENTRIES = (
     ("Java (under construction)", f"{UC}#java"),
     ("Ada", "docs/ada.md"),
     ("Kotlin (under construction)", f"{UC}#kotlin"),
-    ("Fortran (under construction)", f"{UC}#fortran"),
+    ("Fortran", "fortran/README.md"),
     ("MATLAB and Octave", "docs/matlab.md"),
     ("C# and .NET (under construction)", f"{UC}#csharp"),
     ("Excel", "docs/excel.md"),
@@ -52,7 +52,14 @@ BANNED = (
     "not yet published",
     "names no overlap",
 )
-PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")
+PAGES = (
+    "README.md",
+    "python/README.md",
+    "wasm/js/README.md",
+    "go/README.md",
+    "r/README.md",
+    "fortran/README.md",
+)
 NOT_FUNCTIONS = {"Error", "Float", "Meter", "Taps", "VERSION"}
 TECH = "## Technical notes"
 SKIP_PAGES = ("functions.md", "under-construction.md")
