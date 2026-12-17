@@ -16,6 +16,8 @@ def parse():
     out = []
     for m in re.finditer(r"^int32_t rm_fluidfittings_(\w+)\(([^)]*)\);", text, re.M):
         name, args = m.group(1), [a.strip() for a in m.group(2).split(",")]
+        if name == "error_kind":
+            continue
         parsed = []
         for a in args:
             if a.endswith("rm_fluidfittings_error_detail *detail"):
