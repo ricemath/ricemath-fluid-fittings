@@ -1,0 +1,112 @@
+package body Ricemath_Fluid_Fittings.Contraction
+  with SPARK_Mode => Off
+is
+   --  Contraction formulas require IEEE arithmetic and elementary functions.
+   use N;
+   function F (X : Long_Float) return Real renames From_F64;
+   function Diameters (D1, D2 : Real) return Result
+   is (if not Is_Finite (D2) or else D2 <= Zero
+       then Invalid ("d2", Positive_Reason)
+       elsif not Is_Finite (D1) or else D1 <= Zero
+       then Invalid ("d1", Positive_Reason)
+       elsif D2 > D1
+       then Invalid ("d2", "must not be larger than the other diameter")
+       else Checked (Zero));
+   function Om (D1, D2 : Real; Power : Positive) return Real;
+   function Om (D1, D2 : Real; Power : Positive) return Real is
+      Beta : constant Real := D2 / D1;
+      Sum  : Real := One;
+   begin
+      for I in 1 .. Power - 1 loop
+         Sum := Sum * Beta + One;
+      end loop;
+      return ((D1 - D2) / D1) * Sum;
+   end Om;
+   function M (D1, D2 : Real) return Real
+   is (F (0.215) * Om (D1, D2, 2) + F (0.785) * Om (D1, D2, 5));
+   function K_Of (Lead, Om5, L1 : Real) return Real
+   is (declare
+         Lam : constant Real := One + L1;
+       begin
+         Lead * Om5 * Lam * Lam + L1 * L1);
+   function Contraction_Sudden (D1, D2 : Real) return Result
+   is (declare
+         Check : constant Result := Diameters (D1, D2);
+       begin
+         (if not Check.Success
+          then Check
+          else
+            Checked
+              (K_Of (F (0.0696), Om (D1, D2, 5), F (0.622) * M (D1, D2)))));
+   function Contraction_Rounded (D1, D2, Rc : Real) return Result
+   is (declare
+         Check : constant Result := Diameters (D1, D2);
+       begin
+         (if not Check.Success
+          then Check
+          elsif not Is_Finite (Rc) or else Rc < Zero
+          then Invalid ("rc", Nonnegative_Reason)
+          elsif Rc > D2
+          then Invalid ("rc", "rc / d2 must be at most 1")
+          else
+            (declare
+               R    : constant Real := Rc / D2;
+               Gap  : constant Real := One - R;
+               Q    : constant Real := Gap / (One + Sqrt (R));
+               S    : constant Real := F (0.30) * Q + F (0.70) * Gap;
+               S2   : constant Real := S * S;
+               L1   : constant Real := F (0.622) * (S2 * S2) * M (D1, D2);
+               W    : constant Real := (D1 - D2) / D1 + (D2 / D1) * Q;
+               Lead : constant Real := F (0.0696) * (One - F (0.569) * R) * W;
+             begin
+               Checked (K_Of (Lead, Om (D1, D2, 5), L1)))));
+   function Contraction_Conical (D1, D2, Angle, Fd : Real) return Result
+   is (declare
+         Check : constant Result := Diameters (D1, D2);
+       begin
+         (if not Check.Success
+          then Check
+          elsif not Is_Finite (Angle)
+            or else Angle <= Zero
+            or else Angle > F (180.0)
+          then Invalid ("angle", Angle_Reason)
+          elsif not Is_Finite (Fd) or else Fd < Zero
+          then Invalid ("fd", Nonnegative_Reason)
+          else
+            (declare
+               Sh       : constant Real := Sin (Angle * Pi / F (360.0));
+               L1       : constant Real :=
+                 F (0.622) * Powf (Angle / F (180.0), F (0.8)) * M (D1, D2);
+               Friction : constant Real :=
+                 Fd * Om (D1, D2, 4) / (F (8.0) * Sh);
+             begin
+               Checked
+                 (K_Of (F (0.0696) * Sh, Om (D1, D2, 5), L1) + Friction))));
+   function Contraction_Beveled (D1, D2, L, Angle : Real) return Result
+   is (declare
+         Check : constant Result := Diameters (D1, D2);
+       begin
+         (if not Check.Success
+          then Check
+          elsif not Is_Finite (L) or else L < Zero
+          then Invalid ("l", Nonnegative_Reason)
+          elsif not Is_Finite (Angle)
+            or else Angle <= Zero
+            or else Angle >= F (180.0)
+          then
+            Invalid ("angle", "must be finite, greater than 0 and below 180")
+          elsif D2 = D1
+          then Checked (Zero)
+          else
+            (declare
+               H     : constant Real := Angle * Pi / F (360.0);
+               Cb    : constant Real :=
+                 (L / D2) * Two * (D2 / D1) * Tan (H) / ((D1 - D2) / D1);
+               Power : constant Real := Powf (Angle / F (180.0), F (0.8));
+               L1    : constant Real :=
+                 F (0.622) * (One + Cb * (Power - One)) * M (D1, D2);
+               Lead  : constant Real :=
+                 F (0.0696) * (One + Cb * (Sin (H) - One));
+             begin
+               Checked (K_Of (Lead, Om (D1, D2, 5), L1)))));
+end Ricemath_Fluid_Fittings.Contraction;

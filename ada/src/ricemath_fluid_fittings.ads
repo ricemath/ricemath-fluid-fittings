@@ -1,7 +1,9 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+
 package Ricemath_Fluid_Fittings
   with SPARK_Mode => On
 is
-   Version : constant String := "0.1.2";
+   Version : constant String := "0.1.1";
 
    type Error_Kind is (Invalid_Input, No_Value, No_Convergence);
    --  Length discriminants keep error values free of heap allocation.
@@ -67,11 +69,48 @@ is
       Max             : constant Real := Real'Last;
       Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
 
+      function From_F64 (Value : Long_Float) return Real
+      is (Real (Value));
+      function To_F64 (Value : Real) return Long_Float
+      is (Long_Float (Value));
+      function Absolute (Value : Real) return Real
+      is (abs Value);
+      function Is_Finite (Value : Real) return Boolean
+      is (Value'Valid and then Value >= -Max and then Value <= Max);
+      package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
+      function Sqrt (Value : Real) return Real renames Math.Sqrt;
+      function Exp (Value : Real) return Real renames Math.Exp;
+      function Ln (Value : Real) return Real renames Math.Log;
+      function Powf (Value, Power : Real) return Real renames Math."**";
+      function Sin (Value : Real) return Real renames Math.Sin;
+      function Cos (Value : Real) return Real renames Math.Cos;
+      function Tan (Value : Real) return Real renames Math.Tan;
+
+      --  Correct rounding in exp(x) and 1+x before subtracting near zero.
+      function Exp_M1 (Value : Real) return Real
+      is (declare
+            U : constant Real := Exp (Value);
+          begin
+            (if abs Value <= Epsilon / Two or else U = One
+             then Value
+             elsif abs Value > Half
+             then U - One
+             else (U - One) * (Value / Ln (U))));
+      function Ln_1p (Value : Real) return Real
+      is (declare
+            U : constant Real := One + Value;
+          begin
+            (if U = One
+             then Value
+             elsif abs Value <= Half
+             then Ln (U) * (Value / (U - One))
+             else Ln (U)));
+
       type Result
-        (Success       : Boolean := True;
-         Fault_Kind    : Error_Kind := No_Value;
-         Name_Length   : Natural := 0;
-         Reason_Length : Natural := 0)
+        (Success       : Boolean;
+         Fault_Kind    : Error_Kind;
+         Name_Length   : Natural;
+         Reason_Length : Natural)
       is record
          case Success is
             when True =>
@@ -81,6 +120,27 @@ is
                Fault : Error (Fault_Kind, Name_Length, Reason_Length);
          end case;
       end record;
+      Positive_Reason    : constant String :=
+        "must be finite and greater than 0";
+      Nonnegative_Reason : constant String := "must be finite and at least 0";
+      Angle_Reason       : constant String :=
+        "must be finite, greater than 0 and at most 180";
+      function Invalid (Name, Reason : String) return Result
+      is (False,
+          Invalid_Input,
+          Name'Length,
+          Reason'Length,
+          (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
+      No_Value_Reason    : constant String :=
+        "the result is not a finite value of the type";
+      function No_Result return Result
+      is (False,
+          No_Value,
+          0,
+          No_Value_Reason'Length,
+          (No_Value, 0, No_Value_Reason'Length, No_Value_Reason));
+      function Checked (X : Real) return Result
+      is (if Is_Finite (X) then (True, No_Value, 0, 0, X) else No_Result);
    end Numerics;
 
    package Float_32 is new Numerics (Float);
