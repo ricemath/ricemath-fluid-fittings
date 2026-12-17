@@ -16,7 +16,7 @@ ENTRIES = (
     ("Python", "python/README.md"),
     ("JavaScript and TypeScript", "wasm/js/README.md"),
     ("C", "docs/c-api.md"),
-    ("R (under construction)", f"{UC}#r"),
+    ("R", "r/README.md"),
     ("Perl", "docs/perl.md"),
     ("Java (under construction)", f"{UC}#java"),
     ("Ada", "docs/ada.md"),
@@ -52,7 +52,7 @@ BANNED = (
     "not yet published",
     "names no overlap",
 )
-PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")
+PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")
 NOT_FUNCTIONS = {"Error", "Float", "Meter", "Taps", "VERSION"}
 TECH = "## Technical notes"
 SKIP_PAGES = ("functions.md", "under-construction.md")
