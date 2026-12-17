@@ -1,0 +1,154 @@
+# Functions of the package. Each calls the C library and stops with a condition of
+# class "ricemathfluidfittings_error" when the C library rejects the input.
+
+cv_to_kv <- function(cv) {
+  .ffit_finish("cv_to_kv", .Call(C_ffit_cv_to_kv, .ffit_arg(cv, "cv", "cv_to_kv")))
+}
+
+kv_to_cv <- function(kv) {
+  .ffit_finish("kv_to_cv", .Call(C_ffit_kv_to_cv, .ffit_arg(kv, "kv", "kv_to_cv")))
+}
+
+k_to_kv <- function(k, d) {
+  .ffit_finish("k_to_kv", .Call(C_ffit_k_to_kv, .ffit_arg(k, "k", "k_to_kv"), .ffit_arg(d, "d", "k_to_kv")))
+}
+
+kv_to_k <- function(kv, d) {
+  .ffit_finish("kv_to_k", .Call(C_ffit_kv_to_k, .ffit_arg(kv, "kv", "kv_to_k"), .ffit_arg(d, "d", "kv_to_k")))
+}
+
+k_to_cv <- function(k, d) {
+  .ffit_finish("k_to_cv", .Call(C_ffit_k_to_cv, .ffit_arg(k, "k", "k_to_cv"), .ffit_arg(d, "d", "k_to_cv")))
+}
+
+cv_to_k <- function(cv, d) {
+  .ffit_finish("cv_to_k", .Call(C_ffit_cv_to_k, .ffit_arg(cv, "cv", "cv_to_k"), .ffit_arg(d, "d", "cv_to_k")))
+}
+
+change_k_basis <- function(k1, d1, d2) {
+  .ffit_finish("change_k_basis", .Call(C_ffit_change_k_basis, .ffit_arg(k1, "k1", "change_k_basis"), .ffit_arg(d1, "d1", "change_k_basis"), .ffit_arg(d2, "d2", "change_k_basis")))
+}
+
+pressure_drop <- function(k, rho, v) {
+  .ffit_finish("pressure_drop", .Call(C_ffit_pressure_drop, .ffit_arg(k, "k", "pressure_drop"), .ffit_arg(rho, "rho", "pressure_drop"), .ffit_arg(v, "v", "pressure_drop")))
+}
+
+k_from_pressure_drop <- function(dp, rho, v) {
+  .ffit_finish("k_from_pressure_drop", .Call(C_ffit_k_from_pressure_drop, .ffit_arg(dp, "dp", "k_from_pressure_drop"), .ffit_arg(rho, "rho", "k_from_pressure_drop"), .ffit_arg(v, "v", "k_from_pressure_drop")))
+}
+
+expansion_sudden <- function(d1, d2) {
+  .ffit_finish("expansion_sudden", .Call(C_ffit_expansion_sudden, .ffit_arg(d1, "d1", "expansion_sudden"), .ffit_arg(d2, "d2", "expansion_sudden")))
+}
+
+entrance_sharp <- function() {
+  .ffit_finish("entrance_sharp", .Call(C_ffit_entrance_sharp))
+}
+
+exit_normal <- function() {
+  .ffit_finish("exit_normal", .Call(C_ffit_exit_normal))
+}
+
+entrance_rounded <- function(d, rc) {
+  .ffit_finish("entrance_rounded", .Call(C_ffit_entrance_rounded, .ffit_arg(d, "d", "entrance_rounded"), .ffit_arg(rc, "rc", "entrance_rounded")))
+}
+
+entrance_angled <- function(angle) {
+  .ffit_finish("entrance_angled", .Call(C_ffit_entrance_angled, .ffit_arg(angle, "angle", "entrance_angled")))
+}
+
+entrance_beveled <- function(d, l, angle) {
+  .ffit_finish("entrance_beveled", .Call(C_ffit_entrance_beveled, .ffit_arg(d, "d", "entrance_beveled"), .ffit_arg(l, "l", "entrance_beveled"), .ffit_arg(angle, "angle", "entrance_beveled")))
+}
+
+entrance_distance <- function(d, t) {
+  .ffit_finish("entrance_distance", .Call(C_ffit_entrance_distance, .ffit_arg(d, "d", "entrance_distance"), .ffit_arg(t, "t", "entrance_distance")))
+}
+
+contraction_sudden <- function(d1, d2) {
+  .ffit_finish("contraction_sudden", .Call(C_ffit_contraction_sudden, .ffit_arg(d1, "d1", "contraction_sudden"), .ffit_arg(d2, "d2", "contraction_sudden")))
+}
+
+contraction_rounded <- function(d1, d2, rc) {
+  .ffit_finish("contraction_rounded", .Call(C_ffit_contraction_rounded, .ffit_arg(d1, "d1", "contraction_rounded"), .ffit_arg(d2, "d2", "contraction_rounded"), .ffit_arg(rc, "rc", "contraction_rounded")))
+}
+
+contraction_conical <- function(d1, d2, angle, fd) {
+  .ffit_finish("contraction_conical", .Call(C_ffit_contraction_conical, .ffit_arg(d1, "d1", "contraction_conical"), .ffit_arg(d2, "d2", "contraction_conical"), .ffit_arg(angle, "angle", "contraction_conical"), .ffit_arg(fd, "fd", "contraction_conical")))
+}
+
+diffuser_conical <- function(d1, d2, angle, fd) {
+  .ffit_finish("diffuser_conical", .Call(C_ffit_diffuser_conical, .ffit_arg(d1, "d1", "diffuser_conical"), .ffit_arg(d2, "d2", "diffuser_conical"), .ffit_arg(angle, "angle", "diffuser_conical"), .ffit_arg(fd, "fd", "diffuser_conical")))
+}
+
+bend_rounded <- function(d, rc, angle, fd) {
+  .ffit_finish("bend_rounded", .Call(C_ffit_bend_rounded, .ffit_arg(d, "d", "bend_rounded"), .ffit_arg(rc, "rc", "bend_rounded"), .ffit_arg(angle, "angle", "bend_rounded"), .ffit_arg(fd, "fd", "bend_rounded")))
+}
+
+bend_miter <- function(angle) {
+  .ffit_finish("bend_miter", .Call(C_ffit_bend_miter, .ffit_arg(angle, "angle", "bend_miter")))
+}
+
+orifice_expansibility <- function(d, d_o, p1, p2, kappa) {
+  .ffit_finish("orifice_expansibility", .Call(C_ffit_orifice_expansibility, .ffit_arg(d, "d", "orifice_expansibility"), .ffit_arg(d_o, "d_o", "orifice_expansibility"), .ffit_arg(p1, "p1", "orifice_expansibility"), .ffit_arg(p2, "p2", "orifice_expansibility"), .ffit_arg(kappa, "kappa", "orifice_expansibility")))
+}
+
+orifice_pressure_loss <- function(d, d_o, c, dp) {
+  .ffit_finish("orifice_pressure_loss", .Call(C_ffit_orifice_pressure_loss, .ffit_arg(d, "d", "orifice_pressure_loss"), .ffit_arg(d_o, "d_o", "orifice_pressure_loss"), .ffit_arg(c, "c", "orifice_pressure_loss"), .ffit_arg(dp, "dp", "orifice_pressure_loss")))
+}
+
+orifice_loss_coefficient <- function(d, d_o, c) {
+  .ffit_finish("orifice_loss_coefficient", .Call(C_ffit_orifice_loss_coefficient, .ffit_arg(d, "d", "orifice_loss_coefficient"), .ffit_arg(d_o, "d_o", "orifice_loss_coefficient"), .ffit_arg(c, "c", "orifice_loss_coefficient")))
+}
+
+isa_1932_nozzle_coefficient <- function(d, d_o, re_d) {
+  .ffit_finish("isa_1932_nozzle_coefficient", .Call(C_ffit_isa_1932_nozzle_coefficient, .ffit_arg(d, "d", "isa_1932_nozzle_coefficient"), .ffit_arg(d_o, "d_o", "isa_1932_nozzle_coefficient"), .ffit_arg(re_d, "re_d", "isa_1932_nozzle_coefficient")))
+}
+
+long_radius_nozzle_coefficient <- function(d, d_o, re_d) {
+  .ffit_finish("long_radius_nozzle_coefficient", .Call(C_ffit_long_radius_nozzle_coefficient, .ffit_arg(d, "d", "long_radius_nozzle_coefficient"), .ffit_arg(d_o, "d_o", "long_radius_nozzle_coefficient"), .ffit_arg(re_d, "re_d", "long_radius_nozzle_coefficient")))
+}
+
+venturi_nozzle_coefficient <- function(d, d_o) {
+  .ffit_finish("venturi_nozzle_coefficient", .Call(C_ffit_venturi_nozzle_coefficient, .ffit_arg(d, "d", "venturi_nozzle_coefficient"), .ffit_arg(d_o, "d_o", "venturi_nozzle_coefficient")))
+}
+
+nozzle_expansibility <- function(d, d_o, p1, p2, kappa) {
+  .ffit_finish("nozzle_expansibility", .Call(C_ffit_nozzle_expansibility, .ffit_arg(d, "d", "nozzle_expansibility"), .ffit_arg(d_o, "d_o", "nozzle_expansibility"), .ffit_arg(p1, "p1", "nozzle_expansibility"), .ffit_arg(p2, "p2", "nozzle_expansibility"), .ffit_arg(kappa, "kappa", "nozzle_expansibility")))
+}
+
+orifice_coefficient <- function(d, d_o, re_d, taps) {
+  .ffit_finish("orifice_coefficient", .Call(C_ffit_orifice_coefficient, .ffit_arg(d, "d", "orifice_coefficient"), .ffit_arg(d_o, "d_o", "orifice_coefficient"), .ffit_arg(re_d, "re_d", "orifice_coefficient"), .ffit_arg(taps, "taps", "orifice_coefficient", TRUE)))
+}
+
+mass_flow <- function(meter, d, d_o, dp, rho, mu, epsilon) {
+  .ffit_finish("mass_flow", .Call(C_ffit_mass_flow, .ffit_arg(meter, "meter", "mass_flow", TRUE), .ffit_arg(d, "d", "mass_flow"), .ffit_arg(d_o, "d_o", "mass_flow"), .ffit_arg(dp, "dp", "mass_flow"), .ffit_arg(rho, "rho", "mass_flow"), .ffit_arg(mu, "mu", "mass_flow"), .ffit_arg(epsilon, "epsilon", "mass_flow")))
+}
+
+differential_pressure <- function(meter, d, d_o, qm, rho, mu, epsilon) {
+  .ffit_finish("differential_pressure", .Call(C_ffit_differential_pressure, .ffit_arg(meter, "meter", "differential_pressure", TRUE), .ffit_arg(d, "d", "differential_pressure"), .ffit_arg(d_o, "d_o", "differential_pressure"), .ffit_arg(qm, "qm", "differential_pressure"), .ffit_arg(rho, "rho", "differential_pressure"), .ffit_arg(mu, "mu", "differential_pressure"), .ffit_arg(epsilon, "epsilon", "differential_pressure")))
+}
+
+contraction_beveled <- function(d1, d2, l, angle) {
+  .ffit_finish("contraction_beveled", .Call(C_ffit_contraction_beveled, .ffit_arg(d1, "d1", "contraction_beveled"), .ffit_arg(d2, "d2", "contraction_beveled"), .ffit_arg(l, "l", "contraction_beveled"), .ffit_arg(angle, "angle", "contraction_beveled")))
+}
+
+diffuser_curved <- function(d1, d2, l) {
+  .ffit_finish("diffuser_curved", .Call(C_ffit_diffuser_curved, .ffit_arg(d1, "d1", "diffuser_curved"), .ffit_arg(d2, "d2", "diffuser_curved"), .ffit_arg(l, "l", "diffuser_curved")))
+}
+
+diffuser_pipe_reducer <- function(d1, d2, l, fd1, fd2) {
+  .ffit_finish("diffuser_pipe_reducer", .Call(C_ffit_diffuser_pipe_reducer, .ffit_arg(d1, "d1", "diffuser_pipe_reducer"), .ffit_arg(d2, "d2", "diffuser_pipe_reducer"), .ffit_arg(l, "l", "diffuser_pipe_reducer"), .ffit_arg(fd1, "fd1", "diffuser_pipe_reducer"), .ffit_arg(fd2, "fd2", "diffuser_pipe_reducer")))
+}
+
+entrance_beveled_orifice <- function(d, d_o, l, angle) {
+  .ffit_finish("entrance_beveled_orifice", .Call(C_ffit_entrance_beveled_orifice, .ffit_arg(d, "d", "entrance_beveled_orifice"), .ffit_arg(d_o, "d_o", "entrance_beveled_orifice"), .ffit_arg(l, "l", "entrance_beveled_orifice"), .ffit_arg(angle, "angle", "entrance_beveled_orifice")))
+}
+
+orifice_quarter_circle_coefficient <- function(d, d_o) {
+  .ffit_finish("orifice_quarter_circle_coefficient", .Call(C_ffit_orifice_quarter_circle_coefficient, .ffit_arg(d, "d", "orifice_quarter_circle_coefficient"), .ffit_arg(d_o, "d_o", "orifice_quarter_circle_coefficient")))
+}
+
+orifice_coefficient_from_loss <- function(d, d_o, k) {
+  .ffit_finish("orifice_coefficient_from_loss", .Call(C_ffit_orifice_coefficient_from_loss, .ffit_arg(d, "d", "orifice_coefficient_from_loss"), .ffit_arg(d_o, "d_o", "orifice_coefficient_from_loss"), .ffit_arg(k, "k", "orifice_coefficient_from_loss")))
+}
