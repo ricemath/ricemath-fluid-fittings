@@ -1,5 +1,0 @@
-- Plan: the gate fails because tools gfortran/fpm have no setup provider (.github/workflows/gate-setup.sh + gate-prerequisites.mjs). Fix that.
-- Also missing from the last run: fortran/README.md, check_pages.py entry, Languages lines, under-construction section.
-- Done: all of the above. gate-prerequisites.mjs tests pass; check_pages and its self-test pass.
-- Not run: fpm test / quickstart / full gate. Direct fpm and an R_LIBS_USER gate run needed approval; plain tools/gate.sh stops in this shell at "required R package testthat is missing".
-- Last line: .scratch/make_pages.py and .scratch/fortran_head.md are one-time helpers; safe to delete (I may not run rm).
