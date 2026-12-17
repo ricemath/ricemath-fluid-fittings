@@ -14,8 +14,10 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+/.scratch/
+# Build files of fpm
+/fortran/build/
 *.log
 *.o
 *.rlib
 *.rmeta
-.scratch/

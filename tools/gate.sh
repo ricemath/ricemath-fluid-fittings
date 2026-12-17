@@ -317,7 +317,7 @@ ADAGATE
 if [ "${1:-}" = "--check-ada-gate" ]; then check_ada_gate; exit; fi
 if [ "${1:-}" = "--check-ada" ]; then check_ada; printf '\nGATE GREEN\n'; exit; fi
 
-for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc gfortran fpm; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -592,6 +592,34 @@ cp -R perl/. "$perl_build/"
 (cd "$perl_build" && perl Makefile.PL && make distcheck && make dist)
 tar -xzf "$perl_build/Math-RiceMath-FluidFittings-v0.1.1.tar.gz" -C "$perl_unpack"
 (cd "$perl_unpack/Math-RiceMath-FluidFittings-v0.1.1" && perl Makefile.PL && RICEMATH_FLUIDFITTINGS_LIB="$repo_root/target/release/libricemath_fluid_fittings_capi.so" make test)
+
+step "Fortran: build and test the iso_c_binding package (fortran/) with fpm"
+require_tool gfortran
+require_tool fpm
+cargo build --offline --locked $J --release -p ricemath-fluid-fittings-capi
+for fixture_copy in fortran/test/fixtures/*; do
+  fixture_name=${fixture_copy##*/}
+  if ! cmp -s "$fixture_copy" "tests/fixtures/$fixture_name"; then
+    printf 'fixture copy differs: %s and %s\n' "tests/fixtures/$fixture_name" "$fixture_copy"
+    exit 1
+  fi
+done
+fortran_before=$(find fortran -type f -not -path 'fortran/build/*' -exec cksum {} + | sort)
+python3 -I fortran/gen/gen_fortran.py
+fortran_after=$(find fortran -type f -not -path 'fortran/build/*' -exec cksum {} + | sort)
+[ "$fortran_before" = "$fortran_after" ] || fail "the Fortran modules differ from the output of fortran/gen/gen_fortran.py"
+fortran_lib="$PWD/target/release"
+mkdir -p target/fortran
+# Some fpm versions have no --build-dir: they print their usage and can exit 0.
+# So fpm builds in fortran/build, and each test program must report its result.
+(cd fortran && LD_LIBRARY_PATH="$fortran_lib" fpm test --link-flag "-L$fortran_lib") | tee target/fortran/test.log
+grep -q 'all checks passed' target/fortran/test.log || fail "the Fortran tests did not report a result"
+# The first run builds the example, so that the second run prints only its output.
+(cd fortran && LD_LIBRARY_PATH="$fortran_lib" fpm run quickstart --example --link-flag "-L$fortran_lib" >/dev/null)
+(cd fortran && LD_LIBRARY_PATH="$fortran_lib" fpm run quickstart --example --link-flag "-L$fortran_lib") | sed '/Project is up to date/d' > target/fortran/quickstart.actual
+awk 'f==0 && $0=="<!-- expected output of fortran/examples/quickstart.f90 -->" {f=1; next} f==1 && $0=="```text" {f=2; next} f==2 && $0=="```" {exit} f==2 {print}' fortran/README.md > target/fortran/quickstart.expected
+test -s target/fortran/quickstart.expected
+diff -u target/fortran/quickstart.expected target/fortran/quickstart.actual
 
 step "R: install the package (r/) and run the testthat tests"
 cargo build --offline --locked $J --release -p ricemath-fluid-fittings-capi
