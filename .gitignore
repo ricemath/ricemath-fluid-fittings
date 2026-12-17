@@ -17,3 +17,7 @@ __pycache__/
 /.scratch/
 # Build files of fpm
 /fortran/build/
+*.log
+*.o
+*.rlib
+*.rmeta
