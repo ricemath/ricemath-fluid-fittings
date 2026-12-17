@@ -47,15 +47,15 @@ def detail_copy():
     return NOTE + """*> The struct rm_fluidfittings_error_detail (208 bytes, no padding).
 *> Pass it BY REFERENCE as the last argument, or pass NULL BY VALUE.
 01 RM-DETAIL.
-    05 RM-DETAIL-CODE PIC S9(9) COMP-5.
-    05 RM-DETAIL-SET PIC 9(9) COMP-5.
-    05 RM-DETAIL-EXPECTED PIC 9(18) COMP-5.
-    05 RM-DETAIL-FOUND PIC 9(18) COMP-5.
-    05 RM-DETAIL-INDEX PIC 9(18) COMP-5.
-    05 RM-DETAIL-EXPECTED-VALUE COMP-2.
-    05 RM-DETAIL-FOUND-VALUE COMP-2.
-    05 RM-DETAIL-FIELD PIC X(32).
-    05 RM-DETAIL-REASON PIC X(128).
+    05 RM-DET-CODE PIC S9(9) COMP-5.
+    05 RM-DET-SET PIC 9(9) COMP-5.
+    05 RM-DET-EXPECTED PIC 9(18) COMP-5.
+    05 RM-DET-FOUND PIC 9(18) COMP-5.
+    05 RM-DET-INDEX PIC 9(18) COMP-5.
+    05 RM-DET-EXPECTED-VALUE COMP-2.
+    05 RM-DET-FOUND-VALUE COMP-2.
+    05 RM-DET-FIELD PIC X(32).
+    05 RM-DET-REASON PIC X(128).
 """
 
 
@@ -80,7 +80,8 @@ def dispatch(funcs):
             continue
         s.append(f'    WHEN "{name}"')
         for single in (False, True):
-            s.append("        IF LK-SINGLE = " + ("1" if single else "0"))
+            if not single:
+                s.append("        IF LK-SINGLE = 0")
             call = [f'            CALL "rm_fluidfittings_{name}{"_f32" if single else ""}" USING']
             for i, (ctype, _) in enumerate(ins, 1):
                 if ctype == "int32_t":
@@ -104,7 +105,7 @@ def dispatch(funcs):
                 s.append("        ELSE")
         s.append("        END-IF")
     s += ["    WHEN OTHER", "        MOVE 0 TO LK-KNOWN", "    END-EVALUATE",
-          "    MOVE RM-DETAIL-CODE TO LK-DET-CODE", "    MOVE RM-DETAIL-FIELD TO LK-DET-FIELD",
+          "    MOVE RM-DET-CODE TO LK-DET-CODE", "    MOVE RM-DET-FIELD TO LK-DET-FIELD",
           "    GOBACK.", "END PROGRAM RMFFDISP."]
     return "\n".join(s) + "\n"
 
