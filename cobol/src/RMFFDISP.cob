@@ -58,7 +58,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_cv_to_kv_f32" USING
@@ -74,7 +73,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_kv_to_cv_f32" USING
@@ -91,7 +89,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-GOT TO WO32
@@ -110,7 +107,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-GOT TO WO32
@@ -129,7 +125,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-GOT TO WO32
@@ -148,7 +143,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-GOT TO WO32
@@ -168,7 +162,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -190,7 +183,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -212,7 +204,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -233,7 +224,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-GOT TO WO32
@@ -250,7 +240,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_entrance_sharp_f32" USING
                 BY REFERENCE WO32
@@ -263,7 +252,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_exit_normal_f32" USING
                 BY REFERENCE WO32
@@ -278,7 +266,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-GOT TO WO32
@@ -296,7 +283,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_entrance_angled_f32" USING
@@ -314,7 +300,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -335,7 +320,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-GOT TO WO32
@@ -354,7 +338,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-GOT TO WO32
@@ -374,7 +357,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -397,7 +379,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -422,7 +403,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -447,7 +427,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -469,7 +448,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_bend_miter_f32" USING
@@ -489,7 +467,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -516,7 +493,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -540,7 +516,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -562,7 +537,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -584,7 +558,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -605,7 +578,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-GOT TO WO32
@@ -627,7 +599,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -655,7 +626,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -684,7 +654,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WI
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -719,7 +688,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WI
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -750,7 +718,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -774,7 +741,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -798,7 +764,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -825,7 +790,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -848,7 +812,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-GOT TO WO32
@@ -868,7 +831,6 @@ MAIN.
                 BY REFERENCE LK-GOT
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
         ELSE
-        IF LK-SINGLE = 1
             MOVE LK-A(1) TO WF1
             MOVE LK-A(2) TO WF2
             MOVE LK-A(3) TO WF3
@@ -884,7 +846,7 @@ MAIN.
     WHEN OTHER
         MOVE 0 TO LK-KNOWN
     END-EVALUATE
-    MOVE RM-DETAIL-CODE TO LK-DET-CODE
-    MOVE RM-DETAIL-FIELD TO LK-DET-FIELD
+    MOVE RM-DET-CODE TO LK-DET-CODE
+    MOVE RM-DET-FIELD TO LK-DET-FIELD
     GOBACK.
 END PROGRAM RMFFDISP.
