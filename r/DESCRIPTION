@@ -1,0 +1,13 @@
+Package: ricemathfluidfittings
+Type: Package
+Title: Pressure Loss of Pipe Fittings and Flow Meters
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "info@ricemath.com")
+Description: Small calculations for pipes: loss coefficients of bends, entrances,
+    contractions, diffusers and valves, and the flow of orifice plates and nozzles.
+    The package calls the ricemath fluid fittings C library.
+License: MIT + file LICENSE
+SystemRequirements: GNU make; the ricemath fluid fittings C library (capi/)
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Encoding: UTF-8

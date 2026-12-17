@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$JS_TOOLS/node_modules/.bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$JS_TOOLS/node_modules/.bin:$PATH:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
@@ -317,7 +317,7 @@ ADAGATE
 if [ "${1:-}" = "--check-ada-gate" ]; then check_ada_gate; exit; fi
 if [ "${1:-}" = "--check-ada" ]; then check_ada; printf '\nGATE GREEN\n'; exit; fi
 
-for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -326,6 +326,7 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' >/dev/null 2>&1 || fail "required R package testthat is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required component clippy is not installed"
 
@@ -591,6 +592,16 @@ cp -R perl/. "$perl_build/"
 (cd "$perl_build" && perl Makefile.PL && make distcheck && make dist)
 tar -xzf "$perl_build/Math-RiceMath-FluidFittings-v0.1.1.tar.gz" -C "$perl_unpack"
 (cd "$perl_unpack/Math-RiceMath-FluidFittings-v0.1.1" && perl Makefile.PL && RICEMATH_FLUIDFITTINGS_LIB="$repo_root/target/release/libricemath_fluid_fittings_capi.so" make test)
+
+step "R: install the package (r/) and run the testthat tests"
+cargo build --offline --locked $J --release -p ricemath-fluid-fittings-capi
+mkdir -p target/r target/perl
+cargo run --offline --locked $J --quiet -p ricemath-fluid-fittings-wasm --example fixture_results > target/perl/fixture_results.tsv
+r_lib=$(mktemp -d)
+R CMD INSTALL --no-docs --library="$r_lib" r
+R_LIBS="$r_lib" RICEMATH_FLUID_FITTINGS_RESULTS="$PWD/target/perl/fixture_results.tsv" Rscript -e 'library(testthat); library(ricemathfluidfittings); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+R_LIBS="$r_lib" Rscript -e 'tools::checkRd("r/man/ricemathfluidfittings.Rd")'
+rm -rf "$r_lib"
 
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS
