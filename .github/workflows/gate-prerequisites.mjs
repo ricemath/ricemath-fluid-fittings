@@ -8,12 +8,12 @@ import { spawnSync } from "node:child_process";
 
 const gate = resolve("tools/gate.sh");
 const TOOLS = [
-  "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go", "gofumpt", "goimports",
+  "aarch64-linux-gnu-gcc", "qemu-aarch64", "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go", "gofumpt", "goimports",
   "golangci-lint", "mh_lint", "mh_metric", "mh_style", "mkoctfile", "node", "octave", "perl",
-  "perlcritic", "perltidy", "podchecker", "prove", "python3", "ruff", "rustup", "staticcheck",
+  "perlcritic", "perltidy", "podchecker", "prove", "python3", "R", "Rscript", "ruff", "rustup", "staticcheck",
   "tsc", "wine", "x86_64-w64-mingw32-gcc",
 ];
-const TARGETS = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
+const TARGETS = ["aarch64-unknown-linux-gnu", "thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
 
 function stub(bin, name, body) {
   const path = join(bin, name);
@@ -23,7 +23,7 @@ function stub(bin, name, body) {
 
 // Runs the gate over a bin folder of stubs. `missing` is a tool left out,
 // `targets` the list rustup prints (null: rustup fails), `badModule` a Perl module that fails.
-function runGate({ missing = "", targets = TARGETS, badModule = "", noPytest = false, localPerl = false } = {}) {
+function runGate({ missing = "", targets = TARGETS, badModule = "", noPytest = false, noTestthat = false, localPerl = false } = {}) {
   const home = mkdtempSync(join(tmpdir(), "gate-home-"));
   const bin = join(home, "bin");
   mkdirSync(bin);
@@ -37,6 +37,8 @@ function runGate({ missing = "", targets = TARGETS, badModule = "", noPytest = f
       stub(bin, tool, localPerl ? '[ "$PERL5LIB" = "$HOME/perl5/lib/perl5" ]' : badModule ? `case "$*" in *${badModule}*) exit 2;; esac\nexit 0` : "exit 0");
     } else if (tool === "python3") {
       stub(bin, tool, noPytest ? 'case "$*" in *pytest*) exit 1;; esac\nexit 0' : "exit 0");
+    } else if (tool === "Rscript") {
+      stub(bin, tool, noTestthat ? 'case "$*" in *testthat*) exit 1;; esac\nexit 0' : "exit 0");
     } else {
       stub(bin, tool, "exit 0");
     }
@@ -77,6 +79,9 @@ for (const mod of ["FFI::Platypus", "Test2::V0"]) {
 }
 test("gate stops when pytest is missing", () => {
   assertRefused(runGate({ noPytest: true }), "required Python module pytest is missing");
+});
+test("gate stops when testthat is missing", () => {
+  assertRefused(runGate({ noTestthat: true }), "required R package testthat is missing");
 });
 test("gate includes local Perl modules before checking prerequisites", () => {
   const result = runGate({ localPerl: true });
@@ -245,30 +250,54 @@ test("crates.io package step fails when cargo fails", () => {
   assert.match(result.stderr, /cargo package --list failed/);
 });
 
-// Given the release workflow, when read, then it publishes only from a tag with the organization token in one job.
-test("release workflow publishes from a v tag with the organization token only", () => {
-  const workflow = readFileSync(".github/workflows/release.yml", "utf8");
+// Given the release workflow, when checked, then only the publish step uses the organization secret.
+function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule/);
-  assert.deepEqual(workflow.match(/secrets\.\w+/g), ["secrets.CARGO_REGISTRY_TOKEN"]);
-  assert.doesNotMatch(workflow, /# This file has never run/);
-  const publish = workflow.slice(workflow.indexOf("\n  publish-crate:"));
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
+  const publish = workflow.match(/^  publish-crate:\n(?:(?!^  \S)[\s\S])*/m)?.[0] ?? "";
   const check = workflow.slice(workflow.indexOf("\n  check:"), workflow.indexOf("\n  publish-crate:"));
-  assert.doesNotMatch(workflow, /id-token/);
-  assert.doesNotMatch(check, /secrets\./);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
+  assert.match(publish, /^    permissions:\n      contents: read$/m);
   assert.match(check, /run: nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /run: cargo publish --dry-run --locked/);
-  assert.doesNotMatch(workflow, /crates-io-auth-action/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
-  assert.equal((publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 1);
+  assert.match(publish, /^        id: exists$/m);
+  assert.match(publish, /https:\/\/index\.crates\.io\/ri\/ce\/ricemath-fluid-fittings/);
+  assert.match(publish, /echo "found=true" >> "\$GITHUB_OUTPUT"/);
+  assert.match(publish, /echo "found=false" >> "\$GITHUB_OUTPUT"/);
+  const steps = publish.split(/^      - /m).slice(1);
+  const publishSteps = steps.filter((step) => /^        run: cargo publish --locked$/m.test(step));
+  assert.equal(publishSteps.length, 1);
+  assert.match(publishSteps[0], /^if: steps\.exists\.outputs\.found == 'false'$/m);
+  assert.match(publishSteps[0], /        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
   for (const line of workflow.split("\n").filter((l) => /^\s*-?\s*uses:/.test(l))) {
     assert.match(line, /@[0-9a-f]{40} # v\d/, line);
   }
+}
+
+test("release workflow publishes from a v tag with the organization token only", () => {
+  checkReleaseWorkflow(readFileSync(".github/workflows/release.yml", "utf8"));
 });
+
+// Given a misplaced token, when checked, then job and second-step secret use both fail.
+for (const location of ["job", "second step"]) {
+  test(`release workflow rejects a token at ${location} level`, () => {
+    const workflow = readFileSync(".github/workflows/release.yml", "utf8");
+    const token = "          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n";
+    const misplaced = location === "job"
+      ? "    env:\n" + token.slice(4)
+      : "      - run: echo misplaced\n        env:\n" + token;
+    const changed = workflow.replace("        env:\n" + token, "")
+      .replace("  publish-crate:\n", "  publish-crate:\n" + (location === "job" ? misplaced : ""));
+    const invalid = location === "job" ? changed : changed + misplaced;
+    assert.notEqual(invalid, workflow);
+    assert.throws(() => checkReleaseWorkflow(invalid), { name: "AssertionError" });
+  });
+}
 
 // Given the setup, when its commands run with stubs, then every gate input is prepared.
 function setupCommands(source = readFileSync('.github/workflows/gate-setup.sh', 'utf8'), locks = null) {
@@ -294,10 +323,12 @@ function setupCommands(source = readFileSync('.github/workflows/gate-setup.sh', 
 }
 
 const providers = {
+  'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu', 'qemu-aarch64': 'qemu-user',
   'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
   mkoctfile: 'octave-dev', octave: 'octave', wine: 'wine',
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
+  R: 'r-base-dev', Rscript: 'r-base-dev',
   mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit',
   gofumpt: 'mvdan.cc/gofumpt', goimports: 'golang.org/x/tools/cmd/goimports',
   staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
@@ -427,6 +458,7 @@ const moduleProviders = {
   'FFI::Platypus': 'libffi-platypus-perl',
   'Test2::V0': 'libtest2-suite-perl',
   pytest: 'pytest',
+  testthat: 'r-cran-testthat',
   '@types/node': '@types/node',
   'typescript-eslint': 'typescript-eslint',
 };

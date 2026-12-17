@@ -9,6 +9,7 @@ use ricemath_fluid_fittings::{
 };
 
 type R<T> = Result<T, Error>;
+type Scalar3<T> = fn(T, T, T) -> R<T>;
 type Batch3<T> = fn(&[T], &[T], &[T], &mut [R<T>]) -> Result<(), BatchError>;
 
 fn same<T: Float>(a: R<T>, b: R<T>) -> bool {
@@ -23,17 +24,17 @@ fn blank<T: Float>(n: usize) -> Vec<R<T>> {
 }
 
 fn one3<T: Float>(s: fn(T, T, T) -> R<T>, b: Batch3<T>, a: &[T]) -> R<T> {
-    let mut out = blank::<T>(1);
-    b(&a[..1], &a[1..2], &a[2..3], &mut out).unwrap();
-    assert!(same(out[0], s(a[0], a[1], a[2])));
+    let mut out = blank::<T>(9);
+    b(&[a[0]; 9], &[a[1]; 9], &[a[2]; 9], &mut out).unwrap();
+    assert!(out.iter().all(|&v| same(v, s(a[0], a[1], a[2]))));
     out[0]
 }
 
 fn fixtures<T: Float>() {
     let rows = common::replay::<T, _>("expansion_sudden", |a| {
-        let mut out = blank::<T>(1);
-        expansion_sudden_batch(&a[..1], &a[1..2], &mut out).unwrap();
-        assert!(same(out[0], expansion_sudden(a[0], a[1])));
+        let mut out = blank::<T>(9);
+        expansion_sudden_batch(&[a[0]; 9], &[a[1]; 9], &mut out).unwrap();
+        assert!(out.iter().all(|&v| same(v, expansion_sudden(a[0], a[1]))));
         out[0]
     });
     assert!(rows.counts().0 > 0);
@@ -74,7 +75,7 @@ fn lanes<T: Float>(n: usize, bad: usize) -> (Vec<T>, Vec<T>, Vec<T>) {
 }
 
 fn counts<T: Float>() {
-    for n in [0, 1, 63, 64, 65, 200] {
+    for n in [0, 1, 2, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let (k, rho, v) = lanes::<T>(n, n / 2);
         let mut out = blank::<T>(n);
         pressure_drop_batch(&k, &rho, &v, &mut out).unwrap();
@@ -136,6 +137,71 @@ fn length_errors_write_nothing() {
 }
 
 #[test]
-fn kernel_is_scalar() {
-    assert_eq!(batch_kernel(), "scalar");
+fn kernel_matches_runtime_dispatch() {
+    let expected = "scalar";
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if std::is_x86_feature_detected!("avx2") && option_env!("RICEMATH_FORCE_SCALAR").is_none() {
+        assert_eq!(batch_kernel(), "avx2");
+        return;
+    }
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    if option_env!("RICEMATH_FORCE_SCALAR").is_none() {
+        assert_eq!(batch_kernel(), "neon");
+        return;
+    }
+    assert_eq!(batch_kernel(), expected);
+}
+
+fn edges<T: Float>() {
+    let values = [
+        T::ZERO,
+        -T::ZERO,
+        T::ONE,
+        T::ONE - T::EPSILON,
+        T::MAX,
+        T::EPSILON,
+        T::ONE / T::MAX,
+        -T::ONE,
+        T::from_f64(f64::NAN),
+        T::from_f64(f64::INFINITY),
+    ];
+    let functions: [(Scalar3<T>, Batch3<T>); 3] = [
+        (change_k_basis, change_k_basis_batch),
+        (pressure_drop, pressure_drop_batch),
+        (k_from_pressure_drop, k_from_pressure_drop_batch),
+    ];
+    for &x in &values {
+        for &y in &values {
+            for &z in &values {
+                for (scalar, batch) in functions {
+                    let mut out = blank::<T>(9);
+                    batch(&[x; 9], &[y; 9], &[z; 9], &mut out).unwrap();
+                    assert!(out.iter().all(|&r| same(r, scalar(x, y, z))));
+                }
+            }
+            let mut out = blank::<T>(9);
+            expansion_sudden_batch(&[x; 9], &[y; 9], &mut out).unwrap();
+            assert!(out.iter().all(|&r| same(r, expansion_sudden(x, y))));
+        }
+    }
+}
+
+#[test]
+fn vector_edges_match_scalar() {
+    edges::<f64>();
+    edges::<f32>();
+}
+
+// Given ARM64 with simd, when dispatch runs, then NEON handles both lane types.
+#[cfg(all(feature = "simd", target_arch = "aarch64"))]
+#[test]
+fn neon_dispatch_and_lane_boundaries() {
+    let expected = if option_env!("RICEMATH_FORCE_SCALAR").is_some() {
+        "scalar"
+    } else {
+        "neon"
+    };
+    assert_eq!(batch_kernel(), expected);
+    counts::<f64>();
+    counts::<f32>();
 }

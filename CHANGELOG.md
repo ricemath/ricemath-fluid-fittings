@@ -6,6 +6,12 @@
 - Rust: six functions that crates.io 0.1.1 did not have: `contraction_beveled`, `diffuser_curved`, `diffuser_pipe_reducer`, `entrance_beveled_orifice`, `orifice_quarter_circle_coefficient` and `orifice_coefficient_from_loss`.
 - Rust: new batch functions `change_k_basis_batch`, `expansion_sudden_batch`, `k_from_pressure_drop_batch` and `pressure_drop_batch`. Each one takes slices of inputs and fills a slice of results. Each result has the same bits as the function for one value, or its error.
 - Rust: if a slice has the wrong length, a batch function gives `BatchError::LengthMismatch` and writes nothing. `batch_kernel` gives the name of the code that the batch functions use.
+- ARM64 NEON batch kernels for `f64` and `f32` with scalar result bits and errors.
+  The gate requires ARM64 cross tools and tests the kernels under QEMU.
+
+- Optional `simd` feature: AVX2 batch kernels with runtime dispatch and scalar fallback.
+  Each lane keeps the scalar result bits and errors.
+
 - Go package files in `go/` (build from a checkout; `go get` does not work yet).
 - No change to the other functions or their results. The Python package has no batch functions.
 

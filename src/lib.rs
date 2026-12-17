@@ -40,11 +40,22 @@
 //! assert!((k - 0.999_297_445_610_297_5).abs() < 1e-12);
 //! assert_eq!(expansion_sudden(0.5_f64, 1.0), Ok(0.5625));
 //! ```
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
 mod float;
+
+#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
 
 pub mod basis;
 pub mod batch;

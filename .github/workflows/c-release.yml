@@ -42,7 +42,7 @@ jobs:
       TARGET: ${{ matrix.target }}
       SHARED: ${{ matrix.shared }}
       STATIC: ${{ matrix.static }}
-      PYTHON: ${{ runner.os == 'Windows' && 'python' || 'python3' }}
+      PYTHON: ${{ matrix.target == 'x86_64-pc-windows-msvc' && 'python' || 'python3' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -102,7 +102,7 @@ jobs:
           @echo off
           call "$vs\VC\Auxiliary\Build\vcvars64.bat"
           if errorlevel 1 exit /b 1
-          cl /nologo /TC /std:c11 /I "$root/include" capi/tests/smoke.c "$root/lib/$env:STATIC" /Fe:smoke.exe
+          cl /nologo /std:c11 /I "$root/include" capi/tests/smoke.c "$root/lib/$env:STATIC" /Fe:smoke.exe
           if errorlevel 1 exit /b 1
           smoke.exe
           exit /b %errorlevel%

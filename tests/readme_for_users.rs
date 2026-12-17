@@ -95,13 +95,20 @@ fn release_notes_and_footer() {
     assert!(heading_position("## Help") < README.lines().position(|l| l == "---"));
 }
 
-// Given the README, when searched, then no progress table remains and the old sections are gone.
+// Given the README, when searched, then no progress table or input table remains, inputs are lists and no long signature is on one line.
 #[test]
 fn no_progress_table_and_no_old_sections() {
     assert!(!README.contains("## Other languages"));
     assert!(!README.contains("not yet published"));
     assert!(!README.contains("| Part | Work | Status |"));
     assert!(!README.contains("Status: complete"));
+    assert!(!README.contains("| Name | Type | Unit | Meaning | Limits |"));
+    assert!(README.contains("- `cv` (`T`, unit US gallons per minute at 1 psi): US flow coefficient. Limits: more than 0."));
+    assert!(
+        !README
+            .lines()
+            .any(|l| l.trim().starts_with("pub fn ") && l.trim().len() > 72)
+    );
 }
 
 // Given the README, when searched, then it has the cargo add install command and the version line.

@@ -1,11 +1,11 @@
 # ricemath-fluid-fittings
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/under-construction.md#vb)
 
 This library is a set of small calculations for pipes. Water, oil, air and other fluids flow through pipes. A pipe is not always straight and smooth. It has bends, valves, and places where it gets wider or narrower. Each of these parts takes some pressure away from the flow. This library tells you how much. A plant designer, a plumber or a student uses it to choose a pump or a pipe size. For example, you have a bend with a known turn angle and radius, and you want to know how much pressure it takes. You call `bend_rounded` with the pipe size, the radius and the angle, and it gives you a number that you use in your pressure sum. The library also helps you read a flow meter. You give it the pressure difference that the meter shows, and it gives you the flow.
 
 - `no_std` support, with no allocation.
-- No unsafe code (`#![forbid(unsafe_code)]`).
+- Without `simd`, unsafe code is forbidden (`#![forbid(unsafe_code)]`).
 - Each function works with `f32` and `f64`.
 - The same bits on every platform: all transcendental math uses `libm`.
 - One dependency only: `libm`.
@@ -23,8 +23,24 @@ ricemath-fluid-fittings = "0.1"
 ```
 
 - The crate needs Rust 1.85 or newer (edition 2024).
-- It has no platform-specific code. It gives the same results on every platform that Rust supports.
+- It gives the same results on every platform that Rust supports.
 - For `no_std`, set `default-features = false` on the dependency.
+
+For batches, turn on the optional `simd` feature. It is off by default:
+
+```toml
+ricemath-fluid-fittings = { version = "0.1", features = ["simd"] }
+```
+
+The four batch functions are `expansion_sudden_batch`, `change_k_basis_batch`,
+`pressure_drop_batch`, and `k_from_pressure_drop_batch`. Each accepts input slices
+and an output slice of `Result` values. All slices must have the same length.
+With `simd`, ARM64 uses NEON. On x86-64, `std` detects AVX2 at runtime.
+Other targets use scalar code. The x86-64 build without `std` also uses scalar code.
+Each result has the same bits as the scalar function for that element.
+Errors also match the scalar function. The kernels keep the scalar operation order
+and do not use fused multiply-add. Use `batch_kernel()` to check the selected kernel.
+See [the measured timings and repeat commands](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/benchmarks.md).
 
 Import the functions that you need:
 
@@ -32,7 +48,7 @@ Import the functions that you need:
 use ricemath_fluid_fittings::{Error, expansion_sudden, pressure_drop};
 ```
 
-The other languages are in the Languages line above. Python (`pip install pyrmathfluidfittings`) and JavaScript (`npm install @ricemath/fluid-fittings`) have packages. Go, C, Perl, MATLAB and Octave, and Excel are in the repository only: build them from a checkout. `go get` does not work yet.
+The other languages are in the Languages line above. Python (`pip install pyrmathfluidfittings`) and JavaScript (`npm install @ricemath/fluid-fittings`) have packages. Perl is on CPAN: run `cpanm Math::RiceMath::FluidFittings`. See [docs/perl.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/perl.md) for the C library that it needs. Go, C, MATLAB and Octave, and Excel are in the repository only: build them from a checkout. `go get` does not work yet. The Ada library has its own page: [docs/ada.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/ada.md).
 
 ## Quick start
 
@@ -74,46 +90,44 @@ Fitting lengths can use any one consistent unit. Metres work for all functions.
 Valve conversions and ISO 5167 meter equations require diameters in metres.
 Kv and Cv use water at 1000 kg/m³. Each K uses the velocity basis that its note names.
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`cv_to_kv`](#cv_to_kv) | Kv (m³/h at 1 bar) | Cv (US gal/min at 1 psi) | Exact water-flow unit definitions. |
-| [`kv_to_cv`](#kv_to_cv) | Cv (US gal/min at 1 psi) | Kv (m³/h at 1 bar) | Exact water-flow unit definitions. |
-| [`k_to_kv`](#k_to_kv) | Kv (m³/h at 1 bar) | K (dimensionless), pipe diameter (m) | Exact definitions; water density 1000 kg/m³. |
-| [`kv_to_k`](#kv_to_k) | K (dimensionless) | Kv (m³/h at 1 bar), pipe diameter (m) | Pipe velocity basis; exact definitions. |
-| [`k_to_cv`](#k_to_cv) | Cv (US gal/min at 1 psi) | K (dimensionless), pipe diameter (m) | Exact definitions; water density 1000 kg/m³. |
-| [`cv_to_k`](#cv_to_k) | K (dimensionless) | Cv (US gal/min at 1 psi), pipe diameter (m) | Pipe velocity basis; exact definitions. |
-| [`change_k_basis`](#change_k_basis) | K (dimensionless) | K1 (dimensionless), d1, d2 (m) | K2 = K1 (d2/d1)^4. |
-| [`pressure_drop`](#pressure_drop) | Pressure drop (Pa) | K (dimensionless), density (kg/m³), velocity (m/s) | dp = K rho v² / 2. |
-| [`k_from_pressure_drop`](#k_from_pressure_drop) | K (dimensionless) | dp (Pa), density (kg/m³), velocity (m/s) | Velocity must be nonzero. |
-| [`expansion_sudden`](#expansion_sudden) | K (dimensionless) | Inlet d1, outlet d2 (m) | Borda-Carnot; inlet velocity basis. |
-| [`contraction_sudden`](#contraction_sudden) | K (dimensionless) | Inlet d1, outlet d2 (m) | Rennels and Hudson; outlet velocity basis. |
-| [`contraction_rounded`](#contraction_rounded) | K (dimensionless) | Inlet d1, outlet d2, rounding radius (m) | Rennels and Hudson; outlet velocity basis. |
-| [`contraction_conical`](#contraction_conical) | K (dimensionless) | Inlet d1, outlet d2 (m), full cone angle (degrees), Darcy factor (dimensionless) | Rennels and Hudson; outlet velocity basis. |
-| [`contraction_beveled`](#contraction_beveled) | K (dimensionless) | Inlet d1, outlet d2, bevel length (m), bevel angle (degrees) | Rennels and Hudson; outlet velocity basis. |
-| [`diffuser_conical`](#diffuser_conical) | K (dimensionless) | Inlet d1, outlet d2 (m), full cone angle (degrees), Darcy factor (dimensionless) | Rennels and Hudson; inlet velocity basis. |
-| [`diffuser_curved`](#diffuser_curved) | K (dimensionless) | Inlet d1, outlet d2, length (m) | Curved-wall expansion; inlet velocity basis. |
-| [`diffuser_pipe_reducer`](#diffuser_pipe_reducer) | K (dimensionless) | Inlet d1, outlet d2, length (m), Darcy factors fd1, fd2 (dimensionless) | Pipe reducer expansion; inlet velocity basis. |
-| [`entrance_sharp`](#entrance_sharp) | K (dimensionless) | None; select f32 or f64 | Sharp-edged entrance; pipe velocity basis; infallible. |
-| [`entrance_rounded`](#entrance_rounded) | K (dimensionless) | Pipe diameter, rounding radius (m) | Rennels and Hudson; pipe velocity basis. |
-| [`entrance_angled`](#entrance_angled) | K (dimensionless) | Entrance angle (degrees) | Idelchik; pipe velocity basis. |
-| [`entrance_beveled`](#entrance_beveled) | K (dimensionless) | Pipe diameter, bevel length (m), bevel angle (degrees) | Rennels and Hudson; pipe velocity basis. |
-| [`entrance_beveled_orifice`](#entrance_beveled_orifice) | K (dimensionless) | Pipe diameter, orifice diameter, bevel length (m), bevel angle (degrees) | Beveled entrance to an orifice; pipe velocity basis. |
-| [`entrance_distance`](#entrance_distance) | K (dimensionless) | Pipe diameter, wall thickness (m) | Re-entrant entrance; pipe velocity basis. |
-| [`exit_normal`](#exit_normal) | K (dimensionless) | None; select f32 or f64 | Normal pipe exit; pipe velocity basis; infallible. |
-| [`bend_rounded`](#bend_rounded) | K (dimensionless) | Pipe diameter, bend radius (m), bend angle (degrees), Darcy factor (dimensionless) | Rennels and Hudson; pipe velocity basis. |
-| [`bend_miter`](#bend_miter) | K (dimensionless) | Bend angle (degrees) | Rennels and Hudson; pipe velocity basis. |
-| [`orifice_coefficient`](#orifice_coefficient) | Discharge coefficient (dimensionless) | Pipe/bore diameters (m), pipe Reynolds number (dimensionless), taps | ISO 5167-2; Reader-Harris/Gallagher. |
-| [`orifice_expansibility`](#orifice_expansibility) | Expansibility factor (dimensionless) | Pipe/bore diameters (m), upstream/downstream absolute pressures (Pa), isentropic exponent (dimensionless) | ISO 5167-2; 2003 equation. |
-| [`orifice_pressure_loss`](#orifice_pressure_loss) | Permanent pressure loss (Pa) | Pipe/bore diameters (m), discharge coefficient (dimensionless), differential pressure (Pa) | Permanent loss differs from meter differential pressure. |
-| [`orifice_loss_coefficient`](#orifice_loss_coefficient) | K (dimensionless) | Pipe/bore diameters (m), discharge coefficient (dimensionless) | Permanent loss; pipe velocity basis. |
-| [`orifice_quarter_circle_coefficient`](#orifice_quarter_circle_coefficient) | Discharge coefficient (dimensionless) | Pipe/bore diameters (m) | Quarter-circle orifice. |
-| [`orifice_coefficient_from_loss`](#orifice_coefficient_from_loss) | Discharge coefficient (dimensionless) | Pipe/bore diameters (m), K (dimensionless) | Inverse of the permanent loss coefficient. |
-| [`isa_1932_nozzle_coefficient`](#isa_1932_nozzle_coefficient) | Discharge coefficient (dimensionless) | Pipe/bore diameters (m), pipe Reynolds number (dimensionless) | ISO 5167-3; ISA 1932 nozzle. |
-| [`long_radius_nozzle_coefficient`](#long_radius_nozzle_coefficient) | Discharge coefficient (dimensionless) | Pipe/bore diameters (m), pipe Reynolds number (dimensionless) | ISO 5167-3; long radius nozzle. |
-| [`venturi_nozzle_coefficient`](#venturi_nozzle_coefficient) | Discharge coefficient (dimensionless) | Pipe/bore diameters (m) | ISO 5167-3; Venturi nozzle. |
-| [`nozzle_expansibility`](#nozzle_expansibility) | Expansibility factor (dimensionless) | Pipe/bore diameters (m), upstream/downstream absolute pressures (Pa), isentropic exponent (dimensionless) | ISO 5167-3; compressible flow correction. |
-| [`mass_flow`](#mass_flow) | Mass flow (kg/s) | Meter, pipe/bore diameters (m), dp (Pa), density (kg/m³), viscosity (Pa·s), expansibility (dimensionless) | Fixed point iteration on Reynolds number. |
-| [`differential_pressure`](#differential_pressure) | Differential pressure (Pa) | Meter, pipe/bore diameters (m), mass flow (kg/s), density (kg/m³), viscosity (Pa·s), expansibility (dimensionless) | Direct inversion at the flow Reynolds number. |
+- [`cv_to_kv`](#cv_to_kv): returns Kv (m³/h at 1 bar); inputs Cv (US gal/min at 1 psi). Exact water-flow unit definitions.
+- [`kv_to_cv`](#kv_to_cv): returns Cv (US gal/min at 1 psi); inputs Kv (m³/h at 1 bar). Exact water-flow unit definitions.
+- [`k_to_kv`](#k_to_kv): returns Kv (m³/h at 1 bar); inputs K (dimensionless), pipe diameter (m). Exact definitions; water density 1000 kg/m³.
+- [`kv_to_k`](#kv_to_k): returns K (dimensionless); inputs Kv (m³/h at 1 bar), pipe diameter (m). Pipe velocity basis; exact definitions.
+- [`k_to_cv`](#k_to_cv): returns Cv (US gal/min at 1 psi); inputs K (dimensionless), pipe diameter (m). Exact definitions; water density 1000 kg/m³.
+- [`cv_to_k`](#cv_to_k): returns K (dimensionless); inputs Cv (US gal/min at 1 psi), pipe diameter (m). Pipe velocity basis; exact definitions.
+- [`change_k_basis`](#change_k_basis): returns K (dimensionless); inputs K1 (dimensionless), d1, d2 (m). K2 = K1 (d2/d1)^4.
+- [`pressure_drop`](#pressure_drop): returns Pressure drop (Pa); inputs K (dimensionless), density (kg/m³), velocity (m/s). dp = K rho v² / 2.
+- [`k_from_pressure_drop`](#k_from_pressure_drop): returns K (dimensionless); inputs dp (Pa), density (kg/m³), velocity (m/s). Velocity must be nonzero.
+- [`expansion_sudden`](#expansion_sudden): returns K (dimensionless); inputs Inlet d1, outlet d2 (m). Borda-Carnot; inlet velocity basis.
+- [`contraction_sudden`](#contraction_sudden): returns K (dimensionless); inputs Inlet d1, outlet d2 (m). Rennels and Hudson; outlet velocity basis.
+- [`contraction_rounded`](#contraction_rounded): returns K (dimensionless); inputs Inlet d1, outlet d2, rounding radius (m). Rennels and Hudson; outlet velocity basis.
+- [`contraction_conical`](#contraction_conical): returns K (dimensionless); inputs Inlet d1, outlet d2 (m), full cone angle (degrees), Darcy factor (dimensionless). Rennels and Hudson; outlet velocity basis.
+- [`contraction_beveled`](#contraction_beveled): returns K (dimensionless); inputs Inlet d1, outlet d2, bevel length (m), bevel angle (degrees). Rennels and Hudson; outlet velocity basis.
+- [`diffuser_conical`](#diffuser_conical): returns K (dimensionless); inputs Inlet d1, outlet d2 (m), full cone angle (degrees), Darcy factor (dimensionless). Rennels and Hudson; inlet velocity basis.
+- [`diffuser_curved`](#diffuser_curved): returns K (dimensionless); inputs Inlet d1, outlet d2, length (m). Curved-wall expansion; inlet velocity basis.
+- [`diffuser_pipe_reducer`](#diffuser_pipe_reducer): returns K (dimensionless); inputs Inlet d1, outlet d2, length (m), Darcy factors fd1, fd2 (dimensionless). Pipe reducer expansion; inlet velocity basis.
+- [`entrance_sharp`](#entrance_sharp): returns K (dimensionless); inputs None; select f32 or f64. Sharp-edged entrance; pipe velocity basis; infallible.
+- [`entrance_rounded`](#entrance_rounded): returns K (dimensionless); inputs Pipe diameter, rounding radius (m). Rennels and Hudson; pipe velocity basis.
+- [`entrance_angled`](#entrance_angled): returns K (dimensionless); inputs Entrance angle (degrees). Idelchik; pipe velocity basis.
+- [`entrance_beveled`](#entrance_beveled): returns K (dimensionless); inputs Pipe diameter, bevel length (m), bevel angle (degrees). Rennels and Hudson; pipe velocity basis.
+- [`entrance_beveled_orifice`](#entrance_beveled_orifice): returns K (dimensionless); inputs Pipe diameter, orifice diameter, bevel length (m), bevel angle (degrees). Beveled entrance to an orifice; pipe velocity basis.
+- [`entrance_distance`](#entrance_distance): returns K (dimensionless); inputs Pipe diameter, wall thickness (m). Re-entrant entrance; pipe velocity basis.
+- [`exit_normal`](#exit_normal): returns K (dimensionless); inputs None; select f32 or f64. Normal pipe exit; pipe velocity basis; infallible.
+- [`bend_rounded`](#bend_rounded): returns K (dimensionless); inputs Pipe diameter, bend radius (m), bend angle (degrees), Darcy factor (dimensionless). Rennels and Hudson; pipe velocity basis.
+- [`bend_miter`](#bend_miter): returns K (dimensionless); inputs Bend angle (degrees). Rennels and Hudson; pipe velocity basis.
+- [`orifice_coefficient`](#orifice_coefficient): returns Discharge coefficient (dimensionless); inputs Pipe/bore diameters (m), pipe Reynolds number (dimensionless), taps. ISO 5167-2; Reader-Harris/Gallagher.
+- [`orifice_expansibility`](#orifice_expansibility): returns Expansibility factor (dimensionless); inputs Pipe/bore diameters (m), upstream/downstream absolute pressures (Pa), isentropic exponent (dimensionless). ISO 5167-2; 2003 equation.
+- [`orifice_pressure_loss`](#orifice_pressure_loss): returns Permanent pressure loss (Pa); inputs Pipe/bore diameters (m), discharge coefficient (dimensionless), differential pressure (Pa). Permanent loss differs from meter differential pressure.
+- [`orifice_loss_coefficient`](#orifice_loss_coefficient): returns K (dimensionless); inputs Pipe/bore diameters (m), discharge coefficient (dimensionless). Permanent loss; pipe velocity basis.
+- [`orifice_quarter_circle_coefficient`](#orifice_quarter_circle_coefficient): returns Discharge coefficient (dimensionless); inputs Pipe/bore diameters (m). Quarter-circle orifice.
+- [`orifice_coefficient_from_loss`](#orifice_coefficient_from_loss): returns Discharge coefficient (dimensionless); inputs Pipe/bore diameters (m), K (dimensionless). Inverse of the permanent loss coefficient.
+- [`isa_1932_nozzle_coefficient`](#isa_1932_nozzle_coefficient): returns Discharge coefficient (dimensionless); inputs Pipe/bore diameters (m), pipe Reynolds number (dimensionless). ISO 5167-3; ISA 1932 nozzle.
+- [`long_radius_nozzle_coefficient`](#long_radius_nozzle_coefficient): returns Discharge coefficient (dimensionless); inputs Pipe/bore diameters (m), pipe Reynolds number (dimensionless). ISO 5167-3; long radius nozzle.
+- [`venturi_nozzle_coefficient`](#venturi_nozzle_coefficient): returns Discharge coefficient (dimensionless); inputs Pipe/bore diameters (m). ISO 5167-3; Venturi nozzle.
+- [`nozzle_expansibility`](#nozzle_expansibility): returns Expansibility factor (dimensionless); inputs Pipe/bore diameters (m), upstream/downstream absolute pressures (Pa), isentropic exponent (dimensionless). ISO 5167-3; compressible flow correction.
+- [`mass_flow`](#mass_flow): returns Mass flow (kg/s); inputs Meter, pipe/bore diameters (m), dp (Pa), density (kg/m³), viscosity (Pa·s), expansibility (dimensionless). Fixed point iteration on Reynolds number.
+- [`differential_pressure`](#differential_pressure): returns Differential pressure (Pa); inputs Meter, pipe/bore diameters (m), mass flow (kg/s), density (kg/m³), viscosity (Pa·s), expansibility (dimensionless). Direct inversion at the flow Reynolds number.
 
 Task guides:
 
@@ -1093,7 +1107,7 @@ Each example below prints the result with `{:?}`. The printed text is the real o
   - `d` (`T`, unit metres): pipe diameter. Limits: more than 0.
   - `d_o` (`T`, unit metres): hole diameter. Limits: more than 0 and less than `d`.
   - `re_d` (`T`, no unit): Reynolds number of the pipe flow. Limits: more than 0.
-  - `taps` (`Taps`, no unit): where the pressure taps are (`Corner`, `Flange` or `DAndHalfD`). Limits: -.
+  - `taps` (`Taps`, no unit): where the pressure taps are (`Corner`, `Flange` or `DAndHalfD`).
 
   Enum `Taps` (non-exhaustive) says where the pressure taps of an orifice plate are:
 
@@ -1497,7 +1511,7 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 - **Inputs:**
 
-  - `meter` (`Meter`, no unit): the kind of meter. Limits: -.
+  - `meter` (`Meter`, no unit): the kind of meter.
   - `d` (`T`, unit metres): pipe diameter. Limits: more than 0.
   - `d_o` (`T`, unit metres): throat or hole diameter. Limits: more than 0 and less than `d`.
   - `dp` (`T`, unit Pa): measured pressure difference. Limits: more than 0.
@@ -1552,7 +1566,7 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 - **Inputs:**
 
-  - `meter` (`Meter`, no unit): the kind of meter. Limits: -.
+  - `meter` (`Meter`, no unit): the kind of meter.
   - `d` (`T`, unit metres): pipe diameter. Limits: more than 0.
   - `d_o` (`T`, unit metres): throat or hole diameter. Limits: more than 0 and less than `d`.
   - `qm` (`T`, unit kg/s): mass flow. Limits: more than 0.
