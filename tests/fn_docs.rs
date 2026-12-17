@@ -3,6 +3,15 @@
 use std::io::Write;
 use std::process::{Command, Stdio};
 
+/// The repository tools need Python. Without it the test skips, with a reason.
+fn skip_without_python() -> bool {
+    let found = Command::new("python3").arg("-V").output().is_ok_and(|o| o.status.success());
+    if !found {
+        eprintln!("skipped: python3 is not installed, the repository tools need it");
+    }
+    !found
+}
+
 fn check(source: &str) -> String {
     let script = concat!(env!("CARGO_MANIFEST_DIR"), "/tools/lint/check_fn_docs.py");
     let mut child = Command::new("python3")
@@ -31,6 +40,9 @@ fn check(source: &str) -> String {
 
 #[test]
 fn given_missing_sections_when_checked_then_report_function_line_and_headings() {
+    if skip_without_python() {
+        return;
+    }
     let output = check("// preface\npub fn bare() {}\n");
     for expected in ["2", "bare", "# Usage", "# Examples", "# See also"] {
         assert!(output.contains(expected), "{output}");
@@ -40,6 +52,9 @@ fn given_missing_sections_when_checked_then_report_function_line_and_headings() 
 
 #[test]
 fn given_result_when_checked_then_require_errors_only_for_return_type() {
+    if skip_without_python() {
+        return;
+    }
     let docs = "/// # Usage\n/// # Examples\n/// # See also\n";
     let output = check(&format!(
         "{docs}#[inline]\npub fn fallible<T>(\n x: T,\n) -> core::result::Result<T, ()> {{ Ok(x) }}"
@@ -63,6 +78,9 @@ fn given_result_when_checked_then_require_errors_only_for_return_type() {
 
 #[test]
 fn given_result_callback_when_checked_then_errors_section_is_optional() {
+    if skip_without_python() {
+        return;
+    }
     assert_eq!(
         check(
             "/// # Usage\n/// # Examples\n/// # See also\n\
@@ -75,6 +93,9 @@ fn given_result_callback_when_checked_then_errors_section_is_optional() {
 
 #[test]
 fn given_complete_docs_when_checked_then_ignore_nonitems_and_allow_attributes() {
+    if skip_without_python() {
+        return;
+    }
     let output = check(
         "//! pub fn module_example() {}\n\
          /* outer /* nested */ pub fn comment() {} */\n\
@@ -90,6 +111,9 @@ fn given_complete_docs_when_checked_then_ignore_nonitems_and_allow_attributes() 
 
 #[test]
 fn given_headings_in_example_when_checked_then_they_do_not_count_as_sections() {
+    if skip_without_python() {
+        return;
+    }
     let output = check(
         "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\n\
          pub fn missing() {}\n",
@@ -101,6 +125,9 @@ fn given_headings_in_example_when_checked_then_they_do_not_count_as_sections() {
 
 #[test]
 fn given_crate_when_checker_runs_then_all_public_functions_pass() {
+    if skip_without_python() {
+        return;
+    }
     let output = Command::new("python3")
         .args(["-I", "tools/lint/check_fn_docs.py"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -111,6 +138,9 @@ fn given_crate_when_checker_runs_then_all_public_functions_pass() {
 
 #[test]
 fn given_nested_source_missing_docs_when_main_runs_then_exit_one_with_location() {
+    if skip_without_python() {
+        return;
+    }
     let output = Command::new("python3")
         .args([
             "-I",
