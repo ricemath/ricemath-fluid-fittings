@@ -5,7 +5,10 @@ use std::process::{Command, Stdio};
 
 /// The repository tools need Python. Without it the test skips, with a reason.
 fn skip_without_python() -> bool {
-    let found = Command::new("python3").arg("-V").output().is_ok_and(|o| o.status.success());
+    let found = Command::new("python3")
+        .arg("-V")
+        .output()
+        .is_ok_and(|o| o.status.success());
     if !found {
         eprintln!("skipped: python3 is not installed, the repository tools need it");
     }

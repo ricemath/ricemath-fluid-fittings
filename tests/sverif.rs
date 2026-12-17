@@ -1102,7 +1102,11 @@ fn binding_input<T: Float>() -> String {
 fn binding_process(input: &str, precision: Option<&str>) {
     use std::io::Write as _;
     use std::process::{Command, Stdio};
-    if !Command::new("python3").arg("-V").output().is_ok_and(|o| o.status.success()) {
+    if !Command::new("python3")
+        .arg("-V")
+        .output()
+        .is_ok_and(|o| o.status.success())
+    {
         eprintln!("skipped: python3 is not installed, the binding check needs it");
         return;
     }
