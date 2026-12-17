@@ -80,6 +80,9 @@ for (const mod of ["FFI::Platypus", "Test2::V0"]) {
 test("gate stops when pytest is missing", () => {
   assertRefused(runGate({ noPytest: true }), "required Python module pytest is missing");
 });
+test("gate stops when testthat is missing", () => {
+  assertRefused(runGate({ noTestthat: true }), "required R package testthat is missing");
+});
 test("gate includes local Perl modules before checking prerequisites", () => {
   const result = runGate({ localPerl: true });
   assert.equal(result.status, 73);
@@ -325,6 +328,7 @@ const providers = {
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
   mkoctfile: 'octave-dev', octave: 'octave', wine: 'wine',
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
+  R: 'r-base-dev', Rscript: 'r-base-dev',
   mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit',
   gofumpt: 'mvdan.cc/gofumpt', goimports: 'golang.org/x/tools/cmd/goimports',
   staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
@@ -454,6 +458,7 @@ const moduleProviders = {
   'FFI::Platypus': 'libffi-platypus-perl',
   'Test2::V0': 'libtest2-suite-perl',
   pytest: 'pytest',
+  testthat: 'r-cran-testthat',
   '@types/node': '@types/node',
   'typescript-eslint': 'typescript-eslint',
 };
