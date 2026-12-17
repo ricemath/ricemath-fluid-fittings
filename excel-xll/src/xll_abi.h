@@ -19,7 +19,10 @@ struct XLOPER12 {
     } val;
     uint32_t xltype;
 };
-_Static_assert(sizeof(void *) == 8 && sizeof(XCHAR) == 2, "Windows x64 only");
+_Static_assert(sizeof(void *) == 8, "64-bit only");
+#ifdef _WIN32
+_Static_assert(sizeof(XCHAR) == 2, "Windows x64 only");
+#endif
 _Static_assert(sizeof(XLOPER12) == 32, "XLOPER12 size");
 _Static_assert(offsetof(XLOPER12, xltype) == 24, "XLOPER12 type offset");
 enum {
