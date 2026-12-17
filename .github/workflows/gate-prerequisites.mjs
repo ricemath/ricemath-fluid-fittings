@@ -10,7 +10,7 @@ const gate = resolve("tools/gate.sh");
 const TOOLS = [
   "aarch64-linux-gnu-gcc", "qemu-aarch64", "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go", "gofumpt", "goimports",
   "golangci-lint", "mh_lint", "mh_metric", "mh_style", "mkoctfile", "node", "octave", "perl",
-  "perlcritic", "perltidy", "podchecker", "prove", "python3", "ruff", "rustup", "staticcheck",
+  "perlcritic", "perltidy", "podchecker", "prove", "python3", "R", "Rscript", "ruff", "rustup", "staticcheck",
   "tsc", "wine", "x86_64-w64-mingw32-gcc",
 ];
 const TARGETS = ["aarch64-unknown-linux-gnu", "thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
@@ -23,7 +23,7 @@ function stub(bin, name, body) {
 
 // Runs the gate over a bin folder of stubs. `missing` is a tool left out,
 // `targets` the list rustup prints (null: rustup fails), `badModule` a Perl module that fails.
-function runGate({ missing = "", targets = TARGETS, badModule = "", noPytest = false, localPerl = false } = {}) {
+function runGate({ missing = "", targets = TARGETS, badModule = "", noPytest = false, noTestthat = false, localPerl = false } = {}) {
   const home = mkdtempSync(join(tmpdir(), "gate-home-"));
   const bin = join(home, "bin");
   mkdirSync(bin);
@@ -37,6 +37,8 @@ function runGate({ missing = "", targets = TARGETS, badModule = "", noPytest = f
       stub(bin, tool, localPerl ? '[ "$PERL5LIB" = "$HOME/perl5/lib/perl5" ]' : badModule ? `case "$*" in *${badModule}*) exit 2;; esac\nexit 0` : "exit 0");
     } else if (tool === "python3") {
       stub(bin, tool, noPytest ? 'case "$*" in *pytest*) exit 1;; esac\nexit 0' : "exit 0");
+    } else if (tool === "Rscript") {
+      stub(bin, tool, noTestthat ? 'case "$*" in *testthat*) exit 1;; esac\nexit 0' : "exit 0");
     } else {
       stub(bin, tool, "exit 0");
     }
