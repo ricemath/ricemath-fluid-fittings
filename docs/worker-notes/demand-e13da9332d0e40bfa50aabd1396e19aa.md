@@ -1,0 +1,1 @@
+- .gitignore already has no conflict markers or unmerged entries; both sides' entries (fpm build, npm files, lint/matlab/oracle/sverif) present. Gate timeout is a time limit, not a code failure; no code change made.
