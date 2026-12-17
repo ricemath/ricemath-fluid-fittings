@@ -15,3 +15,5 @@ __pycache__/
 /wasm/js/NOTICE
 /wasm/js/*.tgz
 /.scratch/
+# Build files of fpm
+/fortran/build/

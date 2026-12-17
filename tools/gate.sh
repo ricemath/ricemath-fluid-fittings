@@ -610,8 +610,13 @@ fortran_after=$(find fortran -type f -not -path 'fortran/build/*' -exec cksum {}
 [ "$fortran_before" = "$fortran_after" ] || fail "the Fortran modules differ from the output of fortran/gen/gen_fortran.py"
 fortran_lib="$PWD/target/release"
 mkdir -p target/fortran
-(cd fortran && fpm test --build-dir "$PWD/../target/fortran" --link-flag "-L$fortran_lib")
-(cd fortran && fpm run quickstart --example --build-dir "$PWD/../target/fortran" --link-flag "-L$fortran_lib" > "$PWD/../target/fortran/quickstart.actual")
+# Some fpm versions have no --build-dir: they print their usage and can exit 0.
+# So fpm builds in fortran/build, and each test program must report its result.
+(cd fortran && fpm test --link-flag "-L$fortran_lib") | tee target/fortran/test.log
+grep -q 'all checks passed' target/fortran/test.log || fail "the Fortran tests did not report a result"
+# The first run builds the example, so that the second run prints only its output.
+(cd fortran && fpm run quickstart --example --link-flag "-L$fortran_lib" >/dev/null)
+(cd fortran && fpm run quickstart --example --link-flag "-L$fortran_lib") | sed '/Project is up to date/d' > target/fortran/quickstart.actual
 awk 'f==0 && $0=="<!-- expected output of fortran/examples/quickstart.f90 -->" {f=1; next} f==1 && $0=="```text" {f=2; next} f==2 && $0=="```" {exit} f==2 {print}' fortran/README.md > target/fortran/quickstart.expected
 test -s target/fortran/quickstart.expected
 diff -u target/fortran/quickstart.expected target/fortran/quickstart.actual
