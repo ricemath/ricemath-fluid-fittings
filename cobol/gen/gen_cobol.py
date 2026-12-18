@@ -40,8 +40,12 @@ def cons_copy() -> str:
     lines = [NOTE + "*> Status kinds, detail bits, tap codes and meter codes of the C header."]
     for name, value, comment in constants():
         cname = "RM-" + name.replace("_", "-")
-        lines.append(f"01 {cname} PIC S9(9) COMP-5 VALUE {value}.")
-        lines.append("    *> " + re.sub(r"[`]", "", comment))
+        lines.extend(
+            (
+                f"01 {cname} PIC S9(9) COMP-5 VALUE {value}.",
+                "    *> " + re.sub(r"[`]", "", comment),
+            )
+        )
     return "\n".join(lines) + "\n"
 
 
@@ -113,8 +117,7 @@ def dispatch(funcs: list) -> str:
     for name, ins in funcs:
         if name.endswith("_f32"):
             continue
-        s.append(f'    WHEN "{name}"')
-        s.append("        IF LK-SINGLE = 0")
+        s.extend((f'    WHEN "{name}"', "        IF LK-SINGLE = 0"))
         s += _call_lines(name, ins, single=False)
         s.append("        ELSE")
         s += _call_lines(name, ins, single=True)
