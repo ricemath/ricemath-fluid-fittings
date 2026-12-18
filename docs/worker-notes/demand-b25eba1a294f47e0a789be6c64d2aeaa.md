@@ -14,3 +14,4 @@
 - 2026-12-18T15:23:00Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-b25eba1a294f47e0a789be6c64d2aeaa.md, excel-xll/tests/docs.h, excel-xll/tests/harness.c, excel-xll/tests/replay.h, tools/lint/baseline.txt.
 - 2026-12-18T15:24:00Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: docs/worker-notes/demand-b25eba1a294f47e0a789be6c64d2aeaa.md, excel-xll/tests/docs.h, excel-xll/tests/harness.c, excel-xll/tests/replay.h, tools/lint/baseline.txt.
 - 2026-12-18T15:25:01Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: docs/worker-notes/demand-b25eba1a294f47e0a789be6c64d2aeaa.md, excel-xll/tests/docs.h, excel-xll/tests/harness.c, excel-xll/tests/replay.h, tools/lint/baseline.txt.
+- Gate still running after 300s; checking progress.
