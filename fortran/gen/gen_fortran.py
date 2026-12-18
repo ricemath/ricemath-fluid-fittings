@@ -62,13 +62,13 @@ def raw_module(funcs: list) -> str:
                  "    end function c_" + name]
     s += ["  interface"]
     s += body
-    s += ['    function c_error_kind(code) '
-          'bind(C, name="rm_fluidfittings_error_kind") result(kind)',
+    s += [('    function c_error_kind(code) '
+           'bind(C, name="rm_fluidfittings_error_kind") result(kind)'),
           "      import :: c_int32_t", "      integer(c_int32_t), value :: code",
           "      integer(c_int32_t) :: kind",
           "    end function c_error_kind",
-          "    function c_error_kind_name(code) "
-          'bind(C, name="rm_fluidfittings_error_kind_name") result(p)',
+          ("    function c_error_kind_name(code) "
+           'bind(C, name="rm_fluidfittings_error_kind_name") result(p)'),
           "      import :: c_int32_t, c_ptr", "      integer(c_int32_t), value :: code",
           "      type(c_ptr) :: p",
           "    end function c_error_kind_name",
@@ -90,16 +90,20 @@ HEAD = """module ricemath_fluidfittings
   private
   integer(c_int32_t), parameter, public :: RM_OK = 0, RM_INVALID_INPUT = 1, RM_NO_VALUE = 2, &
     RM_NO_CONVERGENCE = 3, RM_NULL_POINTER = 4, RM_PANIC = 5, RM_UNKNOWN_ERROR = 6
-  integer(c_int32_t), parameter, public :: RM_TAPS_CORNER = 0, RM_TAPS_FLANGE = 1, RM_TAPS_D_AND_HALF_D = 2
-  integer(c_int32_t), parameter, public :: RM_METER_ORIFICE_CORNER = 0, RM_METER_ORIFICE_FLANGE = 1, &
-    RM_METER_ORIFICE_D_AND_HALF_D = 2, RM_METER_ISA_1932_NOZZLE = 3, RM_METER_LONG_RADIUS_NOZZLE = 4, &
+  integer(c_int32_t), parameter, public :: RM_TAPS_CORNER = 0, RM_TAPS_FLANGE = 1, \
+RM_TAPS_D_AND_HALF_D = 2
+  integer(c_int32_t), parameter, public :: RM_METER_ORIFICE_CORNER = 0, RM_METER_ORIFICE_FLANGE = \
+1, &
+    RM_METER_ORIFICE_D_AND_HALF_D = 2, RM_METER_ISA_1932_NOZZLE = 3, \
+RM_METER_LONG_RADIUS_NOZZLE = 4, &
     RM_METER_VENTURI_NOZZLE = 5
   public :: error_kind, error_kind_name, error_position, version
 """
 
 TAIL = """
   integer(c_int32_t) function error_kind(status)
-    !! The kind of a status: 1 invalid input, 2 no value, 3 no convergence, 4 null pointer, 5 panic, 6 unknown.
+    !! The kind of a status: 1 invalid input, 2 no value, 3 no convergence, 4 null pointer, \
+5 panic, 6 unknown.
     integer(c_int32_t), intent(in) :: status
     error_kind = c_error_kind(status)
   end function error_kind
@@ -186,8 +190,9 @@ def dispatch_module(groups: dict) -> str:
     lines = (ROOT / "tests/fixtures/values.tsv").read_text().splitlines()
     fix = [x.split("\t")[0] for x in lines if x and not x.startswith("#")][1:]
     names = sorted(set(fix), key=fix.index)
-    s = [NOTE + "module replay_dispatch", "  use, intrinsic :: iso_c_binding", "  use ricemath_fluidfittings",
-         "  implicit none", "contains", ""]
+    s = [NOTE + "module replay_dispatch",
+         "  use, intrinsic :: iso_c_binding",
+         "  use ricemath_fluidfittings", "  implicit none", "contains", ""]
     for tag, kind in (("f64", "c_double"), ("f32", "c_float")):
         s += ["  subroutine call_" + tag + "(name, a, got, status, known)",
               "    character(len=*), intent(in) :: name",
