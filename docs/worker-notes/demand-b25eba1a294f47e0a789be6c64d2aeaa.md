@@ -8,3 +8,5 @@
   4. Run focused C lint & XLL tests, `python3 -I tools/lint/check_lints.py`, and full `tools/gate.sh`.
 - Renamed `excel-xll/tests/replay.c` -> `replay.h` and `excel-xll/tests/docs.c` -> `docs.h`, removed both `NOLINT(bugprone-suspicious-include)` markers from `excel-xll/tests/harness.c`, and removed `excel-xll/tests/harness.c 2` from `tools/lint/baseline.txt`.
 - Running focused checks (`check_lints.py`, `clang-tidy`, `cppcheck`).
+- Focused checks passed: `check_lints.py` (`1 baseline exceptions`), `--self-test`, `clang-tidy`, and `cppcheck` all exited 0.
+- Committing changes and running full `nice -n 10 tools/gate.sh`.
