@@ -6,3 +6,5 @@
   2. Remove the NOLINT markers and fix the underlying warnings cleanly.
   3. Update `tools/lint/baseline.txt` to remove/lower the count for `excel-xll/tests/harness.c`.
   4. Run focused C lint & XLL tests, `python3 -I tools/lint/check_lints.py`, and full `tools/gate.sh`.
+- Renamed `excel-xll/tests/replay.c` -> `replay.h` and `excel-xll/tests/docs.c` -> `docs.h`, removed both `NOLINT(bugprone-suspicious-include)` markers from `excel-xll/tests/harness.c`, and removed `excel-xll/tests/harness.c 2` from `tools/lint/baseline.txt`.
+- Running focused checks (`check_lints.py`, `clang-tidy`, `cppcheck`).

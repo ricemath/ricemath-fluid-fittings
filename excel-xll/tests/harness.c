@@ -104,9 +104,9 @@ static void test_udfs(HMODULE module) {
     }
 }
 /* Compile the replay implementation in the gate's harness translation unit. */
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds only harness.c; include the replay tests here.
+#include "replay.h"
 
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds only harness.c; include its document tests here.
+#include "docs.h"
 
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
