@@ -7,3 +7,4 @@ Post-change prerequisite tests passed all 125 cases. Exact-pin checks passed for
 A source-content comparison was inconclusive because git show output was shortened; switched to git blob hashes and zero-context diff assertions. These passed: ten uses-line replacements, unchanged prerequisite file, and only the required notes outside the workflows. Gate continues.
 The gate passed default and no_std Rust suites, validation reports, and workflow/lint checks. It is now checking SIMD and language bindings; no implementation changes are needed.
 SIMD checks, including ARM fixture replay, passed. Waiting for the remaining documentation and binding checks; all task edits and focused checks are complete.
+The full gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerunning with XDG_CACHE_HOME under target/gate-cache; this changes only the process environment.
