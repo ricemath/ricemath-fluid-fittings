@@ -69,14 +69,19 @@ fn pyproject_builds_with_maturin_pyo3_abi3() -> Result<(), String> {
 }
 
 #[test]
-fn wheels_workflow_builds_with_maturin_action_without_publish() -> Result<(), String> {
+fn wheels_workflow_builds_with_maturin_without_secrets() -> Result<(), String> {
     let text = repo_file(".github/workflows/wheels.yml")?;
-    assert!(
-        text.contains(
-            "uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0"
-        )
-    );
-    assert!(text.contains("os: [ubuntu-24.04, macos-15, windows-2022]"));
+    // The template builds with the maturin module inside the manylinux image or on the runner.
+    assert!(text.contains("-m maturin build --release --locked"));
+    assert!(text.contains("LIB_PYTHON_PACKAGE: pyrmathfluidfittings"));
+    for runner in [
+        "macos-15-intel",
+        "macos-15",
+        "windows-2025",
+        "windows-11-arm",
+    ] {
+        assert!(text.contains(runner), "missing runner {runner}");
+    }
     // `--release` is the optimised-build flag of maturin, not a GitHub release.
     let lower = text.to_lowercase().replace("--release", "");
     // The publish job uses PyPI trusted publishing: no secret, no twine, no password.

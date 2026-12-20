@@ -1099,9 +1099,24 @@ fn binding_input<T: Float>() -> String {
     text
 }
 
+/// True when python3 starts; otherwise print a SKIP reason (the test returns).
+fn python3_runs() -> bool {
+    let started = std::process::Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok();
+    if !started {
+        println!("SKIP: python3 cannot start on this machine");
+    }
+    started
+}
+
 fn binding_process(input: &str, precision: Option<&str>) {
     use std::io::Write as _;
     use std::process::{Command, Stdio};
+    if !python3_runs() {
+        return;
+    }
     let mut command = Command::new("python3");
     command.args(["-c", PYTHON_BINDINGS]).args(precision);
     let mut child = command.stdin(Stdio::piped()).spawn().unwrap();
