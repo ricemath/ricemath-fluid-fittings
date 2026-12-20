@@ -75,8 +75,10 @@ fn given_workflow_when_checked_then_triggers_targets_and_archives_are_present()
 
     for expected in [
         "cargo build --offline --locked --release",
-        "-p ricemath-fluid-fittings-capi",
-        "ricemath_fluidfittings.h",
+        "-p \"$LIB_CAPI_PACKAGE\"",
+        "LIB_CAPI_PACKAGE: ricemath-fluid-fittings-capi",
+        "LIB_CAPI_FILE: ricemath_fluid_fittings_capi",
+        "LIB_HEADER: ricemath_fluidfittings.h",
         "cp LICENSE-MIT LICENSE-APACHE NOTICE",
         "sha256sum *.tar.gz *.zip > SHA256SUMS.txt",
         "sha256sum -c SHA256SUMS.txt",
@@ -87,9 +89,9 @@ fn given_workflow_when_checked_then_triggers_targets_and_archives_are_present()
         "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
         "merge-multiple: true",
         "capi/tests/smoke.c",
-        "test \"$tag_version\" = \"$version\"",
+        "test \"${tag_version#v}\" = \"$version\"",
         "test \"$capi_version\" = \"$version\"",
-        "test \"${#files[@]}\" -eq \"${#expected[@]}\"",
+        "test \"${#archives[@]}\" -eq 5",
     ] {
         assert!(text.contains(expected), "missing: {expected}");
     }
