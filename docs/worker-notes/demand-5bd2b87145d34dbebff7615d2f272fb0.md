@@ -7,3 +7,4 @@ All nine README tests pass. Version and publish-guard assertions pass; compariso
 C, JavaScript, Python and shell lint checks passed. The gate is compiling the Rust test suite; no further source edits are needed for the enumerated release change.
 - 2026-12-20T18:11:23Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: CITATION.cff, Cargo.lock, Cargo.toml, README.md, capi/Cargo.toml, docs/c-api.md, docs/matlab.md, docs/perl.md, docs/python-install.md, docs/sverif/dod.md, docs/worker-notes/demand-5bd2b87145d34dbebff7615d2f272fb0.md, excel/manifest.xml.
 The standard Rust suite and 45 doctests passed; the generated validation report matches the committed report. The no_std suite is running next.
+The no_std suite and its doctests passed. SIMD checks are running, with version and README tests passing in the completed configurations.
