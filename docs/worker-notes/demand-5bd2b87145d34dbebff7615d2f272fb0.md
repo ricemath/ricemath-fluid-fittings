@@ -12,3 +12,4 @@ SIMD and ARM64 NEON checks, documentation, microcontroller no_std builds and C s
 The gate stopped at Go staticcheck because its default cache is on a read-only filesystem. I will rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/, without changing repository configuration.
 The rerun uses writable caches under target/ and has passed prerequisites, version checks, lints and the standard Rust suite again; it continues toward Go and binding tests.
 Writable cache settings resolved the Go staticcheck failure. Go staticcheck and golangci-lint now pass with zero issues; race-detector tests are running.
+Go race-detector tests and benchmark smoke tests passed. The gate is cross-building Go targets before the remaining language bindings.
