@@ -4,7 +4,7 @@
 
 This library is a set of small calculations for pipes. Water, oil, air and other fluids flow through pipes. A pipe is not always straight and smooth. It has bends, valves, and places where it gets wider or narrower. Each of these parts takes some pressure away from the flow. This library tells you how much. A plant designer, a plumber or a student uses it to choose a pump or a pipe size. For example, you have a bend with a known turn angle and radius, and you want to know how much pressure it takes. You call `bend_rounded` with the pipe size, the radius and the angle, and it gives you a number that you use in your pressure sum. The library also helps you read a flow meter. You give it the pressure difference that the meter shows, and it gives you the flow.
 
-This page is for the Perl module `Math::RiceMath::FluidFittings`, version 0.1.1. It has 38 functions. Each function has a `float64` form and a `float32` form (the name ends in `_f32`).
+This page is for the Perl module `Math::RiceMath::FluidFittings`, version 0.1.2. It has 38 functions. Each function has a `float64` form and a `float32` form (the name ends in `_f32`).
 
 ## Install
 

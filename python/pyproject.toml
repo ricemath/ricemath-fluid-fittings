@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathfluidfittings"
-version = "0.1.1"
+version = "0.1.2"
 description = "Calculate the pressure loss of pipe fittings and valves, and read orifice and nozzle flow meters."
 keywords = ["pipe", "fitting", "pressure loss", "loss coefficient", "valve", "Cv", "Kv", "orifice", "nozzle", "flow meter", "fluid mechanics", "ISO 5167"]
 readme = "README.md"

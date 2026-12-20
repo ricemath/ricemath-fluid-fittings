@@ -54,11 +54,11 @@ chdir $temp or croak "chdir temporary dist: $!";
 }
 
 # Given a built distribution, when metadata is validated, then CPAN v2 fields are complete.
-my @archives = glob 'Math-RiceMath-FluidFittings-v0.1.1.tar.gz';
+my @archives = glob 'Math-RiceMath-FluidFittings-v0.1.2.tar.gz';
 is( scalar @archives, 1, 'make dist creates one tarball' );
 ok( @archives && -s $archives[0], 'distribution tarball is nonempty' );
 my $archive  = Archive::Tar->new( $archives[0], 1 );
-my $metadata = decode_json( $archive->get_content('Math-RiceMath-FluidFittings-v0.1.1/META.json') );
+my $metadata = decode_json( $archive->get_content('Math-RiceMath-FluidFittings-v0.1.2/META.json') );
 my $validator = CPAN::Meta::Validator->new($metadata);
 ok( $validator->is_valid, 'META.json validates against the CPAN metadata specification' )
     or diag [ $validator->errors ];

@@ -1523,7 +1523,7 @@ Newest first. These notes list what a Go user can see. The full list is in [CHAN
 - The Go package is in the `go/` folder of the repository. Build it from a checkout. `go get` does not work yet.
 - This page has a section for each function.
 
-### 0.1.1
+### 0.1.2
 
 - First version of the Go package. It has all 38 functions on this page, for `float64` and `float32`.
 - The Rust crate `ricemath-fluid-fittings` 0.1.1 is on crates.io (2026-12-08). The Go code is not in a registry.

@@ -8,7 +8,7 @@ use Carp                                 qw(croak);
 use Math::RiceMath::FluidFittings::FFI   ();
 use Math::RiceMath::FluidFittings::Error ();
 
-our $VERSION   = 'v0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = ();
 
 my @functions = (
@@ -92,7 +92,7 @@ Math::RiceMath::FluidFittings - pipe fitting losses, valve ratings and meter flo
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 

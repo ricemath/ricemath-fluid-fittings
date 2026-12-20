@@ -3,7 +3,7 @@ with Ada.Numerics.Generic_Elementary_Functions;
 package Ricemath_Fluid_Fittings
   with SPARK_Mode => On
 is
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
 
    type Error_Kind is (Invalid_Input, No_Value, No_Convergence);
    --  Length discriminants keep error values free of heap allocation.

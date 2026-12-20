@@ -9,7 +9,7 @@ The main functions cover sudden expansions, contractions, diffusers, bends, pipe
 Every function checks its inputs. A bad input gives a clear error, not a wrong number. The library has no dependency, and it works with Float and Long_Float.
 
 See https://ricemath.com/fluidfittings for the full guide."""
-version = "0.1.1"
+version = "0.1.2"
 website = "https://ricemath.com/fluidfittings"
 authors = ["Kevin J. Rice"]
 maintainers = ["Kevin J. Rice <info@ricemath.com>"]
