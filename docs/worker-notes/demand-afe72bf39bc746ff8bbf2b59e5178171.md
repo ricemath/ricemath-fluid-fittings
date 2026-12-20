@@ -19,3 +19,4 @@ The full gate rerun is still in progress with system Git and a writable cache; n
 The full gate rerun is still in progress with system Git and a writable cache; no further task edits were needed.
 The full gate rerun is still in progress with system Git and a writable cache; no further task edits were needed.
 The full gate rerun is still in progress with system Git and a writable cache; no further task edits were needed.
+Final: ten action pins updated with all inputs preserved; 125 prerequisite tests and exact-pin/diff assertions passed. System Git and writable cache resolved earlier gate environment failures. The full gate passed through MATLAB but stopped at Excel Node tests because this Node binary lacks TypeScript support (ERR_NO_TYPESCRIPT); no gate or unrelated files were changed to bypass it. Required worker notes are the sole extra file beyond the three workflows.
