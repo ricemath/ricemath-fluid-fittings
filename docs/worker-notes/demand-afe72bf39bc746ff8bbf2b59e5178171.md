@@ -4,3 +4,4 @@ Check the exact replacements, run the existing Node tests, and run tools/gate.sh
 The required session notes are the only additional file beyond the workflow changes.
 The baseline prerequisite suite passed 125 tests; the exact requested pins were absent. Replaced exactly ten pins; the inputs and fixture strings remain untouched. Next: focused verification and the full gate.
 Post-change prerequisite tests passed all 125 cases. Exact-pin checks passed for all ten replacements and all workflow uses of the three action families. Diff checks confirm only uses lines changed in workflows, with the required notes as the explicit extra file; the full gate is still running.
+A source-content comparison was inconclusive because git show output was shortened; switched to git blob hashes and zero-context diff assertions. These passed: ten uses-line replacements, unchanged prerequisite file, and only the required notes outside the workflows. Gate continues.
