@@ -74,7 +74,12 @@ fn wheels_workflow_builds_with_maturin_without_secrets() -> Result<(), String> {
     // The template builds with the maturin module inside the manylinux image or on the runner.
     assert!(text.contains("-m maturin build --release --locked"));
     assert!(text.contains("LIB_PYTHON_PACKAGE: pyrmathfluidfittings"));
-    for runner in ["macos-15-intel", "macos-15", "windows-2025", "windows-11-arm"] {
+    for runner in [
+        "macos-15-intel",
+        "macos-15",
+        "windows-2025",
+        "windows-11-arm",
+    ] {
         assert!(text.contains(runner), "missing runner {runner}");
     }
     // `--release` is the optimised-build flag of maturin, not a GitHub release.
