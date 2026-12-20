@@ -57,7 +57,7 @@ fn pyo3_package_is_outside_the_root_workspace() -> Result<(), String> {
         ]
     );
     // Compare with the historical manifest, except for the workspace entry, the SIMD
-    // feature, the repository URL and the version.
+    // feature, the repository URL, the version and the removed root publish guard.
     let blank_version = |text: &str| -> String {
         text.lines()
             .filter(|l| !l.starts_with("repository = "))
@@ -76,6 +76,11 @@ fn pyo3_package_is_outside_the_root_workspace() -> Result<(), String> {
     // Baseline: the root manifest of commit 0bec21dc (owner decision 2026-12-09).
     let (ok, before) = run(&root, "git", &["show", "0bec21dc:Cargo.toml"])?;
     assert!(ok, "git show 0bec21dc failed");
+    let before = before.replacen(
+        "# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.\npublish = false\n",
+        "",
+        1,
+    );
     assert_eq!(
         blank_version(&manifest.replacen(entry, "", 1)),
         blank_version(&before.replacen(entry, "", 1))
