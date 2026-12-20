@@ -84,6 +84,7 @@ fn each_function_section_has_all_parts() {
 // Given the README, when read, then release notes have dates, a CHANGELOG link, and the footer follows Help.
 #[test]
 fn release_notes_and_footer() {
+    assert!(README.contains("### 0.1.2 (2026-12-14)"));
     assert!(README.contains("### 0.1.1 (2026-12-08)"));
     assert!(README.contains("### 0.1.0 (2026-12-08)"));
     assert!(README.contains("/blob/main/CHANGELOG.md"));
