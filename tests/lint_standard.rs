@@ -5,10 +5,7 @@ use std::process::{Command, Stdio};
 
 /// True when python3 starts; otherwise print a SKIP reason (the test returns).
 fn python3_runs() -> bool {
-    let started = std::process::Command::new("python3")
-        .arg("--version")
-        .output()
-        .is_ok();
+    let started = Command::new("python3").arg("--version").output().is_ok();
     if !started {
         println!("SKIP: python3 cannot start on this machine");
     }
