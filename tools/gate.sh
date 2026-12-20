@@ -590,8 +590,8 @@ perl_build=$(mktemp -d)
 perl_unpack=$(mktemp -d)
 cp -R perl/. "$perl_build/"
 (cd "$perl_build" && perl Makefile.PL && make distcheck && make dist)
-tar -xzf "$perl_build/Math-RiceMath-FluidFittings-v0.1.1.tar.gz" -C "$perl_unpack"
-(cd "$perl_unpack/Math-RiceMath-FluidFittings-v0.1.1" && perl Makefile.PL && RICEMATH_FLUIDFITTINGS_LIB="$repo_root/target/release/libricemath_fluid_fittings_capi.so" make test)
+tar -xzf "$perl_build/Math-RiceMath-FluidFittings-v0.1.2.tar.gz" -C "$perl_unpack"
+(cd "$perl_unpack/Math-RiceMath-FluidFittings-v0.1.2" && perl Makefile.PL && RICEMATH_FLUIDFITTINGS_LIB="$repo_root/target/release/libricemath_fluid_fittings_capi.so" make test)
 
 step "Fortran: build and test the iso_c_binding package (fortran/) with fpm"
 require_tool gfortran

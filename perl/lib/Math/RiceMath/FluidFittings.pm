@@ -92,7 +92,7 @@ Math::RiceMath::FluidFittings - pipe fitting losses, valve ratings and meter flo
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 
