@@ -1651,7 +1651,7 @@ The batch functions are in the Rust library only.
 
 Newest first. These notes list what a Rust user can see. Read the [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md).
 
-### Unreleased
+### 0.1.2 (2026-12-14)
 
 - The repository has six functions that crates.io 0.1.1 does not have: `contraction_beveled`, `diffuser_curved`, `diffuser_pipe_reducer`, `entrance_beveled_orifice`, `orifice_quarter_circle_coefficient` and `orifice_coefficient_from_loss`.
 - Plain-language pages for the library and for every function.

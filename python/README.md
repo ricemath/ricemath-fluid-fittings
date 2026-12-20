@@ -1462,7 +1462,7 @@ The batch functions are in the Rust library only.
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md) has all notes.
 
-- **After 0.1.1:** Go package files and plain-language pages. No change in the Python package.
+- **0.1.2 (2026-12-14):** New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **0.1.1 (2026-12-09, PyPI):** the first release of this package. It has all 32 functions in double and single precision.
 
 ## Help

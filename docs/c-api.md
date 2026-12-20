@@ -14,7 +14,7 @@ The C library is in no package registry. To build it from a checkout, you need a
 cargo build --release -p ricemath-fluid-fittings-capi
 ```
 
-This makes `target/release/libricemath_fluid_fittings_capi.a` (static) and `target/release/libricemath_fluid_fittings_capi.so` (shared) on Linux. The header is `capi/include/ricemath_fluidfittings.h`. The library version is 0.1.1. The header needs a C99 compiler. Add this line to your program:
+This makes `target/release/libricemath_fluid_fittings_capi.a` (static) and `target/release/libricemath_fluid_fittings_capi.so` (shared) on Linux. The header is `capi/include/ricemath_fluidfittings.h`. The library version is 0.1.2. The header needs a C99 compiler. Add this line to your program:
 
 ```c
 #include "ricemath_fluidfittings.h"
