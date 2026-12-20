@@ -13,3 +13,4 @@ The writable cache resolved Go staticcheck: staticcheck and golangci-lint passed
 Go race tests and benchmarks passed; Go cross builds are still running without new output. No source changes since the action pin replacements.
 The gate passed Go cross builds but stopped at the standalone Go-module check: git archive output was rejected by tar as not an archive. This is an execution-environment blocker; the focused Node suite and all action-pin assertions passed. Checking Git command resolution before closing.
 Git resolves to the worker shim before the installed system Git. Rerunning the gate with /usr/bin first in PATH for valid binary git archive output, keeping the writable cache environment.
+The full gate rerun is still in progress with system Git and a writable cache; no further task edits were needed.
