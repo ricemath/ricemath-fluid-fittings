@@ -13,3 +13,4 @@ The gate stopped at Go staticcheck because its default cache is on a read-only f
 The rerun uses writable caches under target/ and has passed prerequisites, version checks, lints and the standard Rust suite again; it continues toward Go and binding tests.
 Writable cache settings resolved the Go staticcheck failure. Go staticcheck and golangci-lint now pass with zero issues; race-detector tests are running.
 Go race-detector tests and benchmark smoke tests passed. The gate is cross-building Go targets before the remaining language bindings.
+The rerun passed Go lint, race tests and cross builds, then failed at the standalone Go check: git archive piped to tar is not a valid archive in this checkout. I will verify the archive failure and run the changed Perl distribution test directly; no gate-green claim is justified.
