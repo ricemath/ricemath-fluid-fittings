@@ -16,3 +16,4 @@ Git resolves to the worker shim before the installed system Git. Rerunning the g
 The full gate rerun is still in progress with system Git and a writable cache; no further task edits were needed.
 The full gate rerun is still in progress with system Git and a writable cache; no further task edits were needed.
 The full gate rerun is still in progress with system Git and a writable cache; no further task edits were needed.
+The full gate rerun is still in progress with system Git and a writable cache; no further task edits were needed.
