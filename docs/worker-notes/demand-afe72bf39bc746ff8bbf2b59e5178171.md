@@ -9,3 +9,4 @@ The gate passed default and no_std Rust suites, validation reports, and workflow
 SIMD checks, including ARM fixture replay, passed. Waiting for the remaining documentation and binding checks; all task edits and focused checks are complete.
 The full gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerunning with XDG_CACHE_HOME under target/gate-cache; this changes only the process environment.
 The rerun has passed the prerequisite and workflow checks again and is progressing through cached Rust checks with the writable cache environment.
+The writable cache resolved Go staticcheck: staticcheck and golangci-lint passed with zero issues. Gate is now running the remaining binding tests.
