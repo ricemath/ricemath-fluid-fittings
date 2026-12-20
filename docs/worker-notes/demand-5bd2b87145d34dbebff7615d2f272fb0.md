@@ -9,3 +9,4 @@ C, JavaScript, Python and shell lint checks passed. The gate is compiling the Ru
 The standard Rust suite and 45 doctests passed; the generated validation report matches the committed report. The no_std suite is running next.
 The no_std suite and its doctests passed. SIMD checks are running, with version and README tests passing in the completed configurations.
 SIMD and ARM64 NEON checks, documentation, microcontroller no_std builds and C smoke tests passed. The gate has reached Go checks; unlisted Perl archive paths remain untouched.
+The gate stopped at Go staticcheck because its default cache is on a read-only filesystem. I will rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/, without changing repository configuration.
