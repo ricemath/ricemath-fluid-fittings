@@ -23,3 +23,4 @@ Borda-Carnot loss, and the correlations of the stub docs. No upstream code is po
 Statement: the authors did not read, translate or run the source or tests of fluids or of any GPL or LGPL
 library while writing this repository, and did not read Crane TP-410, Idelchik, Rennels and Hudson or ISO
 5167. Nothing was downloaded.
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/.github/workflows/release-ci.yml | 2026-12-20 | df8fada7bfd0d2a1db1da17ad87ca76667f0a3b75bec23892f6b36eb9f967a89 | docs/sources/ci-template/release-ci.yml |
