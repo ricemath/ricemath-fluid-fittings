@@ -15,3 +15,4 @@ The gate passed Go cross builds but stopped at the standalone Go-module check: g
 Git resolves to the worker shim before the installed system Git. Rerunning the gate with /usr/bin first in PATH for valid binary git archive output, keeping the writable cache environment.
 The full gate rerun is still in progress with system Git and a writable cache; no further task edits were needed.
 The full gate rerun is still in progress with system Git and a writable cache; no further task edits were needed.
+The full gate rerun is still in progress with system Git and a writable cache; no further task edits were needed.
