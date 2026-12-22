@@ -9,15 +9,25 @@ public final class FluidFittingsException extends RuntimeException {
     private static final long serialVersionUID = 1L;
     static final long DETAIL_SIZE = 208;
 
+    /** The decoded kind of failure. */
     private final ErrorKind kind;
+    /** The zero-based argument position, or -1 when absent. */
     private final int argumentPosition;
+    /** The C detail flags identifying valid numeric fields. */
     private final int set;
+    /** The expected count or size. */
     private final long expected;
+    /** The observed count or size. */
     private final long found;
+    /** The element index associated with the failure. */
     private final long index;
+    /** The expected numeric value. */
     private final double expectedValue;
+    /** The observed numeric value. */
     private final double foundValue;
+    /** The core argument name. */
     private final String field;
+    /** The reason reported by the C library. */
     private final String reason;
 
     private FluidFittingsException(ErrorKind kind, int argumentPosition, int set, long[] counts,
