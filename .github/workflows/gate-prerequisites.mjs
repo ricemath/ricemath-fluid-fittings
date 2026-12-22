@@ -9,11 +9,18 @@ import { spawnSync } from "node:child_process";
 const gate = resolve("tools/gate.sh");
 const TOOLS = [
   "aarch64-linux-gnu-gcc", "qemu-aarch64", "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go", "gofumpt", "goimports",
-  "golangci-lint", "mh_lint", "mh_metric", "mh_style", "mkoctfile", "node", "octave", "perl",
+  "golangci-lint", "java", "javac", "javadoc", "mh_lint", "mh_metric", "mh_style", "mkoctfile", "node", "octave", "perl",
   "perlcritic", "perltidy", "podchecker", "prove", "python3", "R", "Rscript", "ruff", "rustup", "staticcheck",
   "tsc", "wine", "x86_64-w64-mingw32-gcc", "gfortran", "fpm",
 ];
 const TARGETS = ["aarch64-unknown-linux-gnu", "thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
+
+// Given CI setup, when prerequisites are installed, then a JDK supporting release 22 is included.
+test("CI setup installs a JDK supporting Java 22", () => {
+  const setup = readFileSync(".github/workflows/gate-setup.sh", "utf8");
+  const versions = [...setup.matchAll(/\bopenjdk-(\d+)-jdk-headless\b/g)];
+  assert.ok(versions.some((match) => Number(match[1]) >= 22));
+});
 
 function stub(bin, name, body) {
   const path = join(bin, name);
