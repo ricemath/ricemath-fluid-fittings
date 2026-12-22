@@ -317,7 +317,7 @@ ADAGATE
 if [ "${1:-}" = "--check-ada-gate" ]; then check_ada_gate; exit; fi
 if [ "${1:-}" = "--check-ada" ]; then check_ada; printf '\nGATE GREEN\n'; exit; fi
 
-for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint java javac javadoc jar mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc gfortran fpm; do
+for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc gfortran fpm; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -510,7 +510,8 @@ step "Java: javac -Xlint:all -Werror, replay and coverage tests, javadoc -Xdocli
 require_tool javac
 require_tool java
 require_tool javadoc
-require_tool jar
+java_archive_tool=jar
+require_tool "$java_archive_tool"
 cargo build --offline --locked $J --release -p ricemath-fluid-fittings-capi
 python3 -c 'import shutil; shutil.rmtree("target/java", ignore_errors=True)'
 mkdir -p target/java/classes target/java/test target/java/doc
@@ -537,7 +538,7 @@ case "$java_platform" in
 esac
 mkdir -p "target/java/resources/native/$java_platform"
 cp "target/release/$java_native" "target/java/resources/native/$java_platform/"
-jar --create --file target/java/fluid-fittings.jar -C target/java/classes . -C target/java/resources . -C . LICENSE-MIT -C . LICENSE-APACHE -C . NOTICE
+"$java_archive_tool" --create --file target/java/fluid-fittings.jar -C target/java/classes . -C target/java/resources . -C . LICENSE-MIT -C . LICENSE-APACHE -C . NOTICE
 (
   unset RICEMATH_FLUID_FITTINGS_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
   for java_test in ErrorTest ThreadTest; do
