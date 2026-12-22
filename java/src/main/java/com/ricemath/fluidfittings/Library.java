@@ -29,6 +29,8 @@ final class Library {
         return "libricemath_fluid_fittings_capi.so";
     }
 
+    // FFM loads only the selected native library for the process lifetime.
+    @SuppressWarnings("restricted")
     private static SymbolLookup open() {
         String named = System.getProperty(PROPERTY);
         if (named == null || named.isEmpty()) {

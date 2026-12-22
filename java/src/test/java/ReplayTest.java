@@ -36,6 +36,9 @@ public final class ReplayTest {
     }
 
     static Method find(String name, boolean single) {
+        if (single && (name.equals("entranceSharp") || name.equals("exitNormal"))) {
+            name += "F32";
+        }
         for (Method m : FluidFittings.class.getMethods()) {
             if (m.getName().equals(name) && (m.getReturnType() == float.class) == single) {
                 return m;

@@ -26,6 +26,10 @@ public final class CoverageTest {
         int failed = 0;
         while (m.find()) {
             String name = ReplayTest.camel(m.group(1).replaceAll("_f32$", ""));
+            if (m.group(1).endsWith("_f32")
+                    && (name.equals("entranceSharp") || name.equals("exitNormal"))) {
+                name += "F32";
+            }
             seen++;
             if (methods.contains(name)) {
                 continue;

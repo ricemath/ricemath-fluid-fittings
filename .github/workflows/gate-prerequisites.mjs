@@ -337,6 +337,7 @@ const providers = {
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
   R: 'r-base-dev', Rscript: 'r-base-dev',
   gfortran: 'gfortran', fpm: 'fortran-fpm',
+  java: 'openjdk-25-jdk-headless', javac: 'openjdk-25-jdk-headless', javadoc: 'openjdk-25-jdk-headless',
   mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit',
   gofumpt: 'mvdan.cc/gofumpt', goimports: 'golang.org/x/tools/cmd/goimports',
   staticcheck: 'honnef.co/go/tools/cmd/staticcheck',

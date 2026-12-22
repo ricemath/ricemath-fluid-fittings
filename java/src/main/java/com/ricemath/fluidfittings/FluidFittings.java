@@ -105,6 +105,8 @@ public final class FluidFittings {
     private FluidFittings() {
     }
 
+    // FFM is the native boundary; descriptors match the C header.
+    @SuppressWarnings("restricted")
     private static MethodHandle handle(String symbol, String kinds) {
         List<MemoryLayout> layouts = new ArrayList<>();
         for (char c : kinds.toCharArray()) {
@@ -144,6 +146,8 @@ public final class FluidFittings {
      *
      * @return the version text
      */
+    // FFM is the native boundary; descriptors match the C header.
+    @SuppressWarnings("restricted")
     public static String version() {
         MethodHandle h = LINKER.downcallHandle(Library.find("rm_fluidfittings_version"),
                 FunctionDescriptor.of(ValueLayout.ADDRESS));
@@ -155,6 +159,8 @@ public final class FluidFittings {
         }
     }
 
+    // FFM is the native boundary; descriptors match the C header.
+    @SuppressWarnings("restricted")
     static String kindName(int status) {
         MethodHandle h = LINKER.downcallHandle(Library.find("rm_fluidfittings_error_kind_name"),
                 FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_INT));
@@ -424,7 +430,7 @@ public final class FluidFittings {
      * @return the result as float
      * @throws FluidFittingsException when the C library rejects the input or gives no value
      */
-    public static float entranceSharp() {
+    public static float entranceSharpF32() {
         return (float) call("rm_fluidfittings_entrance_sharp_f32", true);
     }
 
@@ -444,7 +450,7 @@ public final class FluidFittings {
      * @return the result as float
      * @throws FluidFittingsException when the C library rejects the input or gives no value
      */
-    public static float exitNormal() {
+    public static float exitNormalF32() {
         return (float) call("rm_fluidfittings_exit_normal_f32", true);
     }
 

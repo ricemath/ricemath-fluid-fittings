@@ -90,6 +90,8 @@ must be finite and greater than 0
 
 Each function is a static method of `FluidFittings`. A method with `double` arguments returns a `double`. A method with `float` arguments has the same name and computes in single precision. It returns a `float`. The meter and the taps are the enums `Meter` and `Taps`. No function takes an array or a callback, and none returns a struct. `FluidFittings.version()` gives the version of the library as text.
 
+The two methods without inputs use `entranceSharpF32()` and `exitNormalF32()` for single precision. Java cannot overload a method by its return type alone.
+
 Not in this language: errorKind, errorKindName. The C library uses them to name a status code. The package reads the status code inside the exception and never gives a number to you; use `kind()`.
 
 Every other function of the C library has a method. The sections below give the inputs, the units and the result of each.
