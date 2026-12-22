@@ -535,7 +535,7 @@ case "$java_platform" in
 esac
 mkdir -p "target/java/resources/native/$java_platform"
 cp "target/release/$java_native" "target/java/resources/native/$java_platform/"
-jar --create --file target/java/fluid-fittings.jar -C target/java/classes . -C target/java/resources .
+jar --create --file target/java/fluid-fittings.jar -C target/java/classes . -C target/java/resources . -C . LICENSE-MIT -C . LICENSE-APACHE -C . NOTICE
 (
   unset RICEMATH_FLUID_FITTINGS_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
   for java_test in ReplayTest ErrorTest ThreadTest JarTest; do
