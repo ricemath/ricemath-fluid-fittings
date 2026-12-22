@@ -21,6 +21,8 @@ public final class JarTest {
     }
 
     private static void child(boolean missing) throws Exception {
+        check(FluidFittings.class.getProtectionDomain().getCodeSource().getLocation().getPath()
+                .endsWith(".jar"), "binding did not come from a jar");
         check(System.getProperty("ricemath.fluid-fittings.lib") == null, "library property set");
         check(System.getenv("RICEMATH_FLUID_FITTINGS_LIB") == null, "library override set");
         check(System.getProperty("java.library.path").isEmpty(), "library path set");

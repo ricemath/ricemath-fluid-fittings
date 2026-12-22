@@ -511,6 +511,7 @@ require_tool java
 require_tool javadoc
 require_tool jar
 cargo build --offline --locked $J --release -p ricemath-fluid-fittings-capi
+python3 -c 'import shutil; shutil.rmtree("target/java", ignore_errors=True)'
 mkdir -p target/java/classes target/java/test target/java/doc
 javac -Xlint:all -Werror --release 22 -d target/java/classes java/src/main/java/com/ricemath/fluidfittings/*.java
 javac -Xlint:all -Werror --release 22 -cp target/java/classes -d target/java/test java/src/test/java/*.java

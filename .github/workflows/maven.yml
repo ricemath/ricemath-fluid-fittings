@@ -85,7 +85,8 @@ jobs:
       - name: Select runner JDK 25
         shell: bash
         run: |
-          jdk="${JAVA_HOME_25_X64:-${JAVA_HOME_25_ARM64:-}}"
+          jdk_variable="JAVA_HOME_25_${RUNNER_ARCH}"
+          jdk="${!jdk_variable:-}"
           test -n "$jdk" || { echo 'ERROR: runner JDK 25 is required' >&2; exit 1; }
           echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
           echo "$jdk/bin" >> "$GITHUB_PATH"
@@ -120,7 +121,8 @@ jobs:
           path: java/target
       - name: Select runner JDK 25
         run: |
-          jdk="${JAVA_HOME_25_X64:-${JAVA_HOME_25_ARM64:-}}"
+          jdk_variable="JAVA_HOME_25_${RUNNER_ARCH}"
+          jdk="${!jdk_variable:-}"
           test -n "$jdk" || { echo 'ERROR: runner JDK 25 is required' >&2; exit 1; }
           echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
           echo "$jdk/bin" >> "$GITHUB_PATH"
@@ -200,7 +202,8 @@ jobs:
       - name: Select runner JDK 25
         if: steps.central.outputs.publish == 'true'
         run: |
-          jdk="${JAVA_HOME_25_X64:-${JAVA_HOME_25_ARM64:-}}"
+          jdk_variable="JAVA_HOME_25_${RUNNER_ARCH}"
+          jdk="${!jdk_variable:-}"
           test -n "$jdk" || { echo 'ERROR: runner JDK 25 is required' >&2; exit 1; }
           echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
           echo "$jdk/bin" >> "$GITHUB_PATH"
