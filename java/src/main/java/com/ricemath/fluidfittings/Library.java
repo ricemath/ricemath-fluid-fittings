@@ -18,12 +18,28 @@ final class Library {
     private Library() {
     }
 
+    static String platform() {
+        String os = System.getProperty("os.name", "unknown").toLowerCase(Locale.ROOT);
+        if (os.startsWith("mac") || os.equals("darwin")) {
+            os = "macos";
+        } else if (os.startsWith("windows")) {
+            os = "windows";
+        }
+        String arch = System.getProperty("os.arch", "unknown").toLowerCase(Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x64" -> "x86_64";
+            case "arm64" -> "aarch64";
+            default -> arch;
+        };
+        return os + "-" + arch;
+    }
+
     static String fileName() {
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        if (os.contains("win")) {
+        String platform = platform();
+        if (platform.startsWith("windows-")) {
             return "ricemath_fluid_fittings_capi.dll";
         }
-        if (os.contains("mac")) {
+        if (platform.startsWith("macos-")) {
             return "libricemath_fluid_fittings_capi.dylib";
         }
         return "libricemath_fluid_fittings_capi.so";
@@ -39,29 +55,51 @@ final class Library {
         if (named != null && !named.isEmpty()) {
             return SymbolLookup.libraryLookup(Path.of(named), Arena.global());
         }
-        try (InputStream in = Library.class.getResourceAsStream("/native/" + fileName())) {
-            if (in != null) {
-                Path dir = Files.createTempDirectory("ricemath-fluid-fittings");
-                Path file = dir.resolve(fileName());
-                Files.copy(in, file);
-                file.toFile().deleteOnExit();
-                dir.toFile().deleteOnExit();
-                return SymbolLookup.libraryLookup(file, Arena.global());
+        Path dir = null;
+        Path file = null;
+        Arena arena = Arena.ofShared();
+        try (InputStream in = Library.class.getResourceAsStream(
+                "/native/" + platform() + "/" + fileName())) {
+            if (in == null) {
+                throw new IOException("jar has no native library for " + platform());
             }
-        } catch (IOException | RuntimeException e) {
-            throw failure(e);
-        }
-        try {
-            return SymbolLookup.libraryLookup(fileName(), Arena.global());
-        } catch (RuntimeException e) {
+            dir = Files.createTempDirectory("ricemath-fluid-fittings-");
+            file = dir.resolve(fileName());
+            Files.copy(in, file);
+            SymbolLookup lookup = SymbolLookup.libraryLookup(file, arena);
+            Path library = file;
+            Path directory = dir;
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                // Unload before deletion, including on Windows where a loaded DLL is locked.
+                arena.close();
+                try {
+                    Files.deleteIfExists(library);
+                    Files.deleteIfExists(directory);
+                } catch (IOException e) {
+                    throw failure(e);
+                }
+            }, "fluid-fittings-cleanup"));
+            return lookup;
+        } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {
+            arena.close();
+            try {
+                if (file != null) {
+                    Files.deleteIfExists(file);
+                }
+                if (dir != null) {
+                    Files.deleteIfExists(dir);
+                }
+            } catch (IOException cleanup) {
+                e.addSuppressed(cleanup);
+            }
             throw failure(e);
         }
     }
 
-    private static IllegalStateException failure(Exception cause) {
-        return new IllegalStateException("cannot load the C library: set the system property "
-                + PROPERTY + " or the environment variable " + ENVIRONMENT
-                + " to the file " + fileName(), cause);
+    private static IllegalStateException failure(Throwable cause) {
+        return new IllegalStateException("cannot load the C library for " + platform()
+                + ": set the system property " + PROPERTY + " or the environment variable "
+                + ENVIRONMENT + " to the file " + fileName(), cause);
     }
 
     static MemorySegment find(String symbol) {

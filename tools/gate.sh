@@ -492,7 +492,8 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 go_alone=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$go_alone"
+git archive --format=tar HEAD go > "$go_alone/source.tar"
+tar -xf "$go_alone/source.tar" -C "$go_alone"
 (
   cd "$go_alone/go"
   unset RICEMATH_REPO_TESTS
@@ -509,8 +510,10 @@ step "Java: javac -Xlint:all -Werror, replay and coverage tests, javadoc -Xdocli
 require_tool javac
 require_tool java
 require_tool javadoc
+java_archive_tool=jar
+require_tool "$java_archive_tool"
 cargo build --offline --locked $J --release -p ricemath-fluid-fittings-capi
-rm -rf target/java
+python3 -c 'import shutil; shutil.rmtree("target/java", ignore_errors=True)'
 mkdir -p target/java/classes target/java/test target/java/doc
 javac -Xlint:all -Werror --release 22 -d target/java/classes java/src/main/java/com/ricemath/fluidfittings/*.java
 javac -Xlint:all -Werror --release 22 -cp target/java/classes -d target/java/test java/src/test/java/*.java
@@ -519,6 +522,30 @@ for java_test in CoverageTest ReplayTest ErrorTest ThreadTest; do
 done
 java_doc=$(javadoc -Xdoclint:all --release 22 -quiet -d target/java/doc java/src/main/java/com/ricemath/fluidfittings/*.java 2>&1) || { printf '%s\n' "$java_doc"; exit 1; }
 if printf '%s' "$java_doc" | grep -qi "warning"; then printf '%s\n' "$java_doc"; fail "javadoc printed a warning"; fi
+
+step "Java jar: bundled native library, replay, platform error, cleanup and POM metadata"
+java_platform=$(python3 - <<'PYJAVA'
+import platform
+os_name = {"Linux": "linux", "Darwin": "macos", "Windows": "windows"}[platform.system()]
+arch = {"AMD64": "x86_64", "x86_64": "x86_64", "arm64": "aarch64", "aarch64": "aarch64"}[platform.machine()]
+print(os_name + "-" + arch)
+PYJAVA
+)
+case "$java_platform" in
+  windows-*) java_native=ricemath_fluid_fittings_capi.dll ;;
+  macos-*) java_native=libricemath_fluid_fittings_capi.dylib ;;
+  *) java_native=libricemath_fluid_fittings_capi.so ;;
+esac
+mkdir -p "target/java/resources/native/$java_platform"
+cp "target/release/$java_native" "target/java/resources/native/$java_platform/"
+"$java_archive_tool" --create --file target/java/fluid-fittings.jar -C target/java/classes . -C target/java/resources . -C . LICENSE-MIT -C . LICENSE-APACHE -C . NOTICE
+(
+  unset RICEMATH_FLUID_FITTINGS_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+  for java_test in ErrorTest ThreadTest; do
+    java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp target/java/fluid-fittings.jar:target/java/test "$java_test"
+  done
+)
+node --test java/tests/jar.mjs
 
 step "Ada: gate regression tests"
 check_ada_gate
