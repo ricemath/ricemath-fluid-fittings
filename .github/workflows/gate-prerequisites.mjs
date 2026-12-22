@@ -507,6 +507,9 @@ test("Maven publishes only v tags after all native platforms replay the combined
   assert.match(publish, /needs: replay/);
   assert.match(publish, /if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith\(github.ref_name, 'v'\)/);
   assert.match(publish, /environment: maven-central/);
+  assert.match(publish, /os\.memfd_create\('maven-settings'\)/);
+  assert.match(publish, /pass_fds=\(descriptor,\), check=True/);
+  assert.doesNotMatch(publish, /--settings <\(/);
   assert.match(publish, /os.environ\['TAG'\] == 'v' \+ version/);
   assert.match(publish, /Version already on Maven Central; nothing to publish/);
   assert.match(publish, /if error.code != 404:/);

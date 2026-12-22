@@ -224,5 +224,23 @@ jobs:
           MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
         run: |
-          mvn --batch-mode --no-transfer-progress -f java/pom.xml -Pcentral -DskipTests \
-            --settings <(printf '%s\n' '<settings><servers><server><id>central</id><username>${env.MAVEN_CENTRAL_USERNAME}</username><password>${env.MAVEN_CENTRAL_PASSWORD}</password></server></servers></settings>') deploy
+          python3 - <<'PY'
+          import os
+          import subprocess
+
+          # Maven requires a regular file: keep settings in anonymous memory, secrets in the environment.
+          settings = (b'<settings><servers><server><id>central</id>'
+                      b'<username>${env.MAVEN_CENTRAL_USERNAME}</username>'
+                      b'<password>${env.MAVEN_CENTRAL_PASSWORD}</password>'
+                      b'</server></servers></settings>')
+          descriptor = os.memfd_create('maven-settings')
+          try:
+              os.write(descriptor, settings)
+              os.lseek(descriptor, 0, os.SEEK_SET)
+              subprocess.run(['mvn', '--batch-mode', '--no-transfer-progress', '-f', 'java/pom.xml',
+                              '-Pcentral', '-DskipTests', '--settings',
+                              f'/proc/self/fd/{descriptor}', 'deploy'],
+                             pass_fds=(descriptor,), check=True)
+          finally:
+              os.close(descriptor)
+          PY
