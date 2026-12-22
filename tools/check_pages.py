@@ -18,7 +18,7 @@ ENTRIES = (
     ("C", "docs/c-api.md"),
     ("R", "r/README.md"),
     ("Perl", "docs/perl.md"),
-    ("Java (under construction)", f"{UC}#java"),
+    ("Java", "java/README.md"),
     ("Ada", "docs/ada.md"),
     ("Kotlin (under construction)", f"{UC}#kotlin"),
     ("Fortran", "fortran/README.md"),
@@ -57,6 +57,7 @@ PAGES = (
     "python/README.md",
     "wasm/js/README.md",
     "go/README.md",
+    "java/README.md",
     "r/README.md",
     "fortran/README.md",
 )
