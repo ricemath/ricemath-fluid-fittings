@@ -7,6 +7,21 @@ import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const gate = resolve("tools/gate.sh");
+
+// Given binary archive output, when the standalone Go gate runs, then extraction uses a regular file.
+test("standalone Go check extracts a complete archive file", () => {
+  const script = readFileSync(gate, "utf8");
+  const start = script.indexOf('go_alone=$(mktemp -d)');
+  const end = script.indexOf('\n(\n', start);
+  const prepare = script.slice(start, end);
+  assert.doesNotMatch(prepare, /\|\s*tar/);
+  const root = mkdtempSync(join(tmpdir(), "gate-go-archive-"));
+  const result = spawnSync("/bin/bash", ["-euo", "pipefail", "-c",
+    `${prepare}\ntest -f "$go_alone/go/go.mod"\ntest -f "$go_alone/go/README.md"`], {
+    env: { ...process.env, TMPDIR: root }, encoding: "utf8", timeout: 10000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+});
 const TOOLS = [
   "aarch64-linux-gnu-gcc", "qemu-aarch64", "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go", "gofumpt", "goimports",
   "golangci-lint", "java", "javac", "javadoc", "jar", "mh_lint", "mh_metric", "mh_style", "mkoctfile", "node", "octave", "perl",
