@@ -10,16 +10,50 @@ The Java package is `com.ricemath.fluidfittings`. It calls the C library `ricema
 
 ## Install
 
-1. Get the C library file: `libricemath_fluid_fittings_capi.so` on Linux, `libricemath_fluid_fittings_capi.dylib` on macOS, `ricemath_fluid_fittings_capi.dll` on Windows.
-2. Compile the package with `javac --release 22` and put its classes on the class path.
-3. Tell Java where the C library is. The package looks in this order:
-   1. the system property `ricemath.fluid-fittings.lib`, with the path of the file;
-   2. the environment variable `RICEMATH_FLUID_FITTINGS_LIB`, with the path of the file;
-   3. a library packed in the jar, in `/native/`;
-   4. the system library path.
-4. Run Java with `--enable-native-access=ALL-UNNAMED`.
+Add the dependency with Maven:
 
-If no library is found, the error message names the property and the file name that it expects.
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-fluid-fittings</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Or with Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-fluid-fittings:0.1.2'
+```
+
+Run Java with `--enable-native-access=ALL-UNNAMED`. The jar includes the C library;
+you do not need a separate native installation on these platforms:
+
+| System | Architectures |
+|---|---|
+| Linux (glibc) | x86_64, aarch64 |
+| macOS | x86_64, aarch64 |
+| Windows | x86_64 |
+
+The loader selects `native/<os>-<arch>/<file>` in the jar, extracts it into a private
+temporary directory, and unloads and removes it when the process exits normally.
+Forced termination can leave temporary files behind. Windows aarch64 is not bundled.
+
+To use your own compatible C library, set the system property
+`ricemath.fluid-fittings.lib` to its path, or set `RICEMATH_FLUID_FITTINGS_LIB`.
+The property takes priority over the environment variable; both override the jar.
+A missing platform produces an error naming the platform and the property.
+
+Build locally with `mvn -f java/pom.xml package` after placing native libraries under
+`java/src/main/resources/native/<os>-<arch>/`. The offline gate uses `javac` and `jar`
+to build and replay a jar for the current platform without Maven downloads.
+
+The Maven workflow builds all five native targets on their corresponding runners,
+then replays the combined jar on every platform. A manual run builds and tests.
+Publishing requires a matching `v<version>` tag, the `maven-central` environment,
+and its `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_KEY` (an
+ASCII-armored private signing key), and `MAVEN_GPG_PASSPHRASE` secrets. An existing
+Maven Central version is skipped. No credentials are included in the jar.
 
 ## Quick start
 
