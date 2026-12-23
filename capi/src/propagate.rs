@@ -140,7 +140,6 @@ unsafe fn put<T>(p: *mut T, v: T) {
     // SAFETY: the contract of this function.
     unsafe { p.write(v) };
 }
-}
 
 macro_rules! propagate_export {
     ($doc:literal, $name:ident, $n:literal, $path:path, [$($a:literal),*]) => {

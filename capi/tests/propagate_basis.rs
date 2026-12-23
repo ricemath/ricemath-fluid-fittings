@@ -168,7 +168,7 @@ fn errors_leave_outputs() {
         true,
     );
     assert_ne!(a.code, 0);
-    assert_eq!(a.value, SENTINEL);
+    assert_eq!(a.value.to_bits(), SENTINEL.to_bits());
     // SAFETY: a null value pointer is rejected before any read.
     let code = unsafe {
         rm_fluidfittings_pressure_drop_propagate(
