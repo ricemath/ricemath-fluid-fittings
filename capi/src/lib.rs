@@ -7,6 +7,7 @@
 
 use core::ffi::c_char;
 use ricemath_fluid_fittings::{Error, Meter, Taps};
+mod uncertain;
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
