@@ -4,6 +4,9 @@
 
 Changes after the last release:
 
+- Compatibility pins for plain Rust and C signatures and scalar result bits,
+  a scalar benchmark baseline, and an uncertainty scope and seam inventory.
+
 - ARM64 NEON batch kernels for `f64` and `f32` with scalar result bits and errors.
   The gate requires ARM64 cross tools and tests the kernels under QEMU.
 
