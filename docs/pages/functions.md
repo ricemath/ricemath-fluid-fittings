@@ -867,6 +867,60 @@ These functions link the flow in a pipe to the pressure difference across a mete
 
 **Method:** Solves the meter flow equation directly for the pressure difference.
 
+## Numbers with an uncertainty (optional)
+
+The calls above take plain numbers and need nothing from this section. If you know how exact each input is, use the `_u` form of a function: it takes one measured number `Measured::new(value, std_dev)` for each input, in the order of the plain function, and gives the same value as the plain call with its `std_dev` and an optional warning. `Measured::exact(value)` has `std_dev` 0. The `_propagate` form also gives the partial derivatives and takes an optional correlation matrix for linked inputs.
+
+```rust
+use ricemath_fluid_fittings::expansion::expansion_sudden_u;
+use ricemath_fluid_fittings::uncertain::Measured;
+let plain = ricemath_fluid_fittings::expansion_sudden(0.05_f64, 0.1).unwrap();
+let r = expansion_sudden_u(Measured::new(0.05_f64, 0.001).unwrap(), Measured::new(0.1, 0.001).unwrap()).unwrap();
+assert_eq!(r.value, plain);
+assert!(r.std_dev > 0.0);
+```
+
+A warning `near_limit: <input>` means the value plus or minus 2 standard deviations leaves the range of that input, or reaches a place where the formula changes in a way that does not change the result (a corner). The result is still complete. Where the formula changes in a way that does change the result (a jump), or where the slope is infinite, the output is unavailable and the call gives an error that says why. Never a wrong `+/-`.
+
+The `_u` form of each function:
+
+- `cv_to_kv_u(cv)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `kv_to_cv_u(kv)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `k_to_kv_u(k, d)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `kv_to_k_u(kv, d)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `k_to_cv_u(k, d)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `cv_to_k_u(cv, d)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `change_k_basis_u(k1, d1, d2)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `pressure_drop_u(k, rho, v)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `k_from_pressure_drop_u(dp, rho, v)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `expansion_sudden_u(d1, d2)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `contraction_sudden_u(d1, d2)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `contraction_rounded_u(d1, d2, rc)`: `rc` near 0: the slope is large; at `rc = 0` with an uncertain input the output is unavailable.
+- `contraction_conical_u(d1, d2, angle, fd)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `contraction_beveled_u(d1, d2, l, angle)`: Jump: equal diameters give 0 but a slightly smaller `d2` does not, so within 2 standard deviations of `d2 = d1` the output is unavailable.
+- `diffuser_conical_u(d1, d2, angle, fd)`: Corner (warning): `d1 / d2 = 0.5`, and the angles 20 and 60 degrees where the two sides join; jump (unavailable): a branch of the angle that has an infinite slope at the join, for example 20 degrees with `d1 / d2` below 0.5, or 60 degrees.
+- `diffuser_curved_u(d1, d2, l)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `diffuser_pipe_reducer_u(d1, d2, l, fd1, fd2)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `entrance_rounded_u(d, rc)`: Corner (warning): `rc / d = 1`; `rc = 0`: the slope is infinite, so an uncertain `rc` there is unavailable.
+- `entrance_angled_u(angle)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `entrance_beveled_u(d, l, angle)`: `l = 0` or `angle = 0` with an uncertain input: the slope is infinite, so the output is unavailable.
+- `entrance_beveled_orifice_u(d, d_o, l, angle)`: `l = 0` or `angle = 0` with an uncertain input: the slope is infinite, so the output is unavailable.
+- `entrance_distance_u(d, t)`: Corner (warning): `t / d = 0.05`.
+- `bend_rounded_u(d, rc, angle, fd)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `bend_miter_u(angle)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `orifice_coefficient_u(d, d_o, re_d (and the taps))`: Corner (warning): `d = 0.07112 m`.
+- `orifice_expansibility_u(d, d_o, p1, p2, kappa)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `orifice_pressure_loss_u(d, d_o, c, dp)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `orifice_loss_coefficient_u(d, d_o, c)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `orifice_quarter_circle_coefficient_u(d, d_o)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `orifice_coefficient_from_loss_u(d, d_o, k)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `isa_1932_nozzle_coefficient_u(d, d_o, re_d)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `long_radius_nozzle_coefficient_u(d, d_o, re_d)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `venturi_nozzle_coefficient_u(d, d_o)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
+- `nozzle_expansibility_u(d, d_o, p1, p2, kappa)`: `p2 / p1 = 1`: a corner, handled by the warning.
+- `mass_flow_u(meter, d, d_o, dp, rho, mu, epsilon)`: Inherits the corner of the orifice coefficient.
+- `differential_pressure_u(meter, d, d_o, qm, rho, mu, epsilon)`: Inherits the corner of the orifice coefficient.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
