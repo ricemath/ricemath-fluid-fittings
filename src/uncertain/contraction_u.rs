@@ -1,6 +1,8 @@
 //! Uncertain forms of the functions of `contraction`.
 
-use crate::contraction::{contraction_sudden, contraction_rounded, contraction_conical, contraction_beveled};
+use crate::contraction::{
+    contraction_beveled, contraction_conical, contraction_rounded, contraction_sudden,
+};
 use crate::float::Float;
 use crate::uncertain::dual::Dual;
 use crate::uncertain::seam::{Seam, finish_seams, output};
@@ -51,7 +53,11 @@ pub fn contraction_sudden_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let (v, s) = split(&[d1, d2]);
     let [d1, d2] = v;
-    output(contraction_sudden_propagate(v, s, None), || contraction_sudden(d1, d2), &s)
+    output(
+        contraction_sudden_propagate(v, s, None),
+        || contraction_sudden(d1, d2),
+        &s,
+    )
 }
 
 /// # Usage
@@ -138,7 +144,11 @@ pub fn contraction_rounded_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let (v, s) = split(&[d1, d2, rc]);
     let [d1, d2, rc] = v;
-    output(contraction_rounded_propagate(v, s, None), || contraction_rounded(d1, d2, rc), &s)
+    output(
+        contraction_rounded_propagate(v, s, None),
+        || contraction_rounded(d1, d2, rc),
+        &s,
+    )
 }
 
 /// # Usage
@@ -223,7 +233,11 @@ pub fn contraction_conical_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let (v, s) = split(&[d1, d2, angle, fd]);
     let [d1, d2, angle, fd] = v;
-    output(contraction_conical_propagate(v, s, None), || contraction_conical(d1, d2, angle, fd), &s)
+    output(
+        contraction_conical_propagate(v, s, None),
+        || contraction_conical(d1, d2, angle, fd),
+        &s,
+    )
 }
 
 /// # Usage
@@ -251,7 +265,12 @@ pub fn contraction_conical_propagate<T: Float>(
     corr: Option<&[[f64; 4]; 4]>,
 ) -> Result<Propagated<T, 4>, UncertainError> {
     let [d1, d2, angle, fd] = values;
-    let mut limits = [above("d1", 0.0), above("d2", 0.0), above("angle", 0.0), above("fd", 0.0)];
+    let mut limits = [
+        above("d1", 0.0),
+        above("d2", 0.0),
+        above("angle", 0.0),
+        above("fd", 0.0),
+    ];
     limits[0].lo = Some(d2.to_f64());
     limits[1].hi = Some(d1.to_f64());
     limits[2].hi = Some(180.0);
@@ -284,20 +303,18 @@ fn eval_contraction_beveled(x: [f64; 4], mask: u8) -> Dual<4> {
     lead * om5 * lam * lam + l1 * l1
 }
 
-const SEAMS_CONTRACTION_BEVELED: [Seam<4>; 1] = [
-    Seam {
-        name: "d2",
-        q: |v| {
-            let [d1, d2, _, _] = *v;
-            -(d2 / d1)
-        },
-        c: -1.0,
-        project: |x| {
-            let [x0, _x1, x2, x3] = *x;
-            [x0, x0 * (1.0 - 1e-6), x2, x3]
-        },
+const SEAMS_CONTRACTION_BEVELED: [Seam<4>; 1] = [Seam {
+    name: "d2",
+    q: |v| {
+        let [d1, d2, _, _] = *v;
+        -(d2 / d1)
     },
-];
+    c: -1.0,
+    project: |x| {
+        let [x0, _x1, x2, x3] = *x;
+        [x0, x0 * (1.0 - 1e-6), x2, x3]
+    },
+}];
 
 /// # Usage
 ///
@@ -329,7 +346,11 @@ pub fn contraction_beveled_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let (v, s) = split(&[d1, d2, l, angle]);
     let [d1, d2, l, angle] = v;
-    output(contraction_beveled_propagate(v, s, None), || contraction_beveled(d1, d2, l, angle), &s)
+    output(
+        contraction_beveled_propagate(v, s, None),
+        || contraction_beveled(d1, d2, l, angle),
+        &s,
+    )
 }
 
 /// # Usage
@@ -357,7 +378,12 @@ pub fn contraction_beveled_propagate<T: Float>(
     corr: Option<&[[f64; 4]; 4]>,
 ) -> Result<Propagated<T, 4>, UncertainError> {
     let [d1, d2, l, angle] = values;
-    let mut limits = [above("d1", 0.0), above("d2", 0.0), above("l", 0.0), above("angle", 0.0)];
+    let mut limits = [
+        above("d1", 0.0),
+        above("d2", 0.0),
+        above("l", 0.0),
+        above("angle", 0.0),
+    ];
     limits[0].lo = Some(d2.to_f64());
     limits[1].hi = Some(d1.to_f64());
     limits[3].hi = Some(180.0);

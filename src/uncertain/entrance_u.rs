@@ -1,6 +1,9 @@
 //! Uncertain forms of the functions of `entrance`.
 
-use crate::entrance::{entrance_rounded, entrance_angled, entrance_beveled, entrance_beveled_orifice, entrance_distance};
+use crate::entrance::{
+    entrance_angled, entrance_beveled, entrance_beveled_orifice, entrance_distance,
+    entrance_rounded,
+};
 use crate::float::Float;
 use crate::uncertain::dual::Dual;
 use crate::uncertain::seam::{Seam, finish_seams, output};
@@ -22,20 +25,18 @@ fn eval_entrance_rounded(x: [f64; 2], mask: u8) -> Dual<2> {
     (one - r * 0.569) * lam * lam * 0.0696 + l1 * l1
 }
 
-const SEAMS_ENTRANCE_ROUNDED: [Seam<2>; 1] = [
-    Seam {
-        name: "rc",
-        q: |v| {
-            let [d, rc] = *v;
-            rc / d
-        },
-        c: 1.0,
-        project: |x| {
-            let [x0, _x1] = *x;
-            [x0, x0]
-        },
+const SEAMS_ENTRANCE_ROUNDED: [Seam<2>; 1] = [Seam {
+    name: "rc",
+    q: |v| {
+        let [d, rc] = *v;
+        rc / d
     },
-];
+    c: 1.0,
+    project: |x| {
+        let [x0, _x1] = *x;
+        [x0, x0]
+    },
+}];
 
 /// # Usage
 ///
@@ -65,7 +66,11 @@ pub fn entrance_rounded_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let (v, s) = split(&[d, rc]);
     let [d, rc] = v;
-    output(entrance_rounded_propagate(v, s, None), || entrance_rounded(d, rc), &s)
+    output(
+        entrance_rounded_propagate(v, s, None),
+        || entrance_rounded(d, rc),
+        &s,
+    )
 }
 
 /// # Usage
@@ -134,12 +139,14 @@ fn eval_entrance_angled(x: [f64; 1], _mask: u8) -> Dual<1> {
 /// The errors of the plain call, [`UncertainError::BadStdDev`], or
 /// [`UncertainError::Unavailable`] when a jump of the formula is within 2 standard
 /// deviations or the slope is not finite.
-pub fn entrance_angled_u<T: Float>(
-    angle: Measured<T>,
-) -> Result<Uncertain<T>, UncertainError> {
+pub fn entrance_angled_u<T: Float>(angle: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let (v, s) = split(&[angle]);
     let [angle] = v;
-    output(entrance_angled_propagate(v, s, None), || entrance_angled(angle), &s)
+    output(
+        entrance_angled_propagate(v, s, None),
+        || entrance_angled(angle),
+        &s,
+    )
 }
 
 /// # Usage
@@ -222,7 +229,11 @@ pub fn entrance_beveled_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let (v, s) = split(&[d, l, angle]);
     let [d, l, angle] = v;
-    output(entrance_beveled_propagate(v, s, None), || entrance_beveled(d, l, angle), &s)
+    output(
+        entrance_beveled_propagate(v, s, None),
+        || entrance_beveled(d, l, angle),
+        &s,
+    )
 }
 
 /// # Usage
@@ -307,7 +318,11 @@ pub fn entrance_beveled_orifice_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let (v, s) = split(&[d, d_o, l, angle]);
     let [d, d_o, l, angle] = v;
-    output(entrance_beveled_orifice_propagate(v, s, None), || entrance_beveled_orifice(d, d_o, l, angle), &s)
+    output(
+        entrance_beveled_orifice_propagate(v, s, None),
+        || entrance_beveled_orifice(d, d_o, l, angle),
+        &s,
+    )
 }
 
 /// # Usage
@@ -335,7 +350,12 @@ pub fn entrance_beveled_orifice_propagate<T: Float>(
     corr: Option<&[[f64; 4]; 4]>,
 ) -> Result<Propagated<T, 4>, UncertainError> {
     let [d, d_o, l, angle] = values;
-    let mut limits = [above("d", 0.0), above("d_o", 0.0), above("l", 0.0), above("angle", 0.0)];
+    let mut limits = [
+        above("d", 0.0),
+        above("d_o", 0.0),
+        above("l", 0.0),
+        above("angle", 0.0),
+    ];
     limits[0].lo = Some(d_o.to_f64());
     limits[1].hi = Some(d.to_f64());
     limits[3].hi = Some(90.0);
@@ -360,20 +380,18 @@ fn eval_entrance_distance(x: [f64; 2], mask: u8) -> Dual<2> {
     Dual::k(1.12) + r * (Dual::k(-22.0) + r * (Dual::k(216.0) + r * 80.0))
 }
 
-const SEAMS_ENTRANCE_DISTANCE: [Seam<2>; 1] = [
-    Seam {
-        name: "t",
-        q: |v| {
-            let [d, t] = *v;
-            t / d
-        },
-        c: 0.05,
-        project: |x| {
-            let [x0, _x1] = *x;
-            [x0, x0 * 0.05]
-        },
+const SEAMS_ENTRANCE_DISTANCE: [Seam<2>; 1] = [Seam {
+    name: "t",
+    q: |v| {
+        let [d, t] = *v;
+        t / d
     },
-];
+    c: 0.05,
+    project: |x| {
+        let [x0, _x1] = *x;
+        [x0, x0 * 0.05]
+    },
+}];
 
 /// # Usage
 ///
@@ -403,7 +421,11 @@ pub fn entrance_distance_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let (v, s) = split(&[d, t]);
     let [d, t] = v;
-    output(entrance_distance_propagate(v, s, None), || entrance_distance(d, t), &s)
+    output(
+        entrance_distance_propagate(v, s, None),
+        || entrance_distance(d, t),
+        &s,
+    )
 }
 
 /// # Usage

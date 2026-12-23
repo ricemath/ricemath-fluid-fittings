@@ -13,7 +13,7 @@ use crate::error::Error;
 use crate::float::Float;
 use crate::uncertain::dual::Dual;
 use crate::uncertain::{
-    Limit, Propagated, Uncertain, UncertainError, Unavailable, Warning, WarningKind, finish,
+    Limit, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind, finish,
 };
 
 /// One comparison `q(x) > c` of a plain function.

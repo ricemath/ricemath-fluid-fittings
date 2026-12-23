@@ -29,8 +29,7 @@ def isa(d: Num, d_o: Num, re: Num) -> Num:
     return (
         mpf("0.9900")
         - mpf("0.2262") * b ** mpf("4.1")
-        - (mpf("0.00175") * b**2 - mpf("0.0033") * b ** mpf("4.15"))
-        * (MILLION / re) ** mpf("1.15")
+        - (mpf("0.00175") * b**2 - mpf("0.0033") * b ** mpf("4.15")) * (MILLION / re) ** mpf("1.15")
     )
 
 
@@ -151,7 +150,7 @@ def c_sudden(d1: Num, d2: Num) -> Num:
 
 
 def c_rounded(d1: Num, d2: Num, rc: Num) -> Num:
-    """Rounded contraction."""
+    """Return the K of a rounded contraction."""
     b = d2 / d1
     m, om5 = _poly(b)
     r = rc / d2
@@ -207,7 +206,10 @@ def d_curved(d1: Num, d2: Num, ln: Num) -> Num:
     b = d1 / d2
     t = ln / d1
     phi = (
-        mpf("1.01") - mpf("0.624") * t + mpf("0.30") * t**2 - mpf("0.074") * t**3
+        mpf("1.01")
+        - mpf("0.624") * t
+        + mpf("0.30") * t**2
+        - mpf("0.074") * t**3
         + mpf("0.0070") * t**4
     )
     return phi * (mpf("1.43") - mpf("1.3") * b * b) * _om_pow(b, 2) ** 2
@@ -225,7 +227,7 @@ def d_reducer(d1: Num, d2: Num, ln: Num, fd1: Num, fd2: Num) -> Num:
 
 
 def e_rounded(d: Num, rc: Num) -> Num:
-    """Rounded entrance (below the clamp)."""
+    """Return the K of a rounded entrance (below the clamp)."""
     r = rc / d
     om = 1 - r
     s = mpf("0.30") * om / (1 + mp.sqrt(r)) + mpf("0.70") * om
@@ -314,11 +316,7 @@ CASES = {
 
 def main(out: Path) -> None:
     """Write the table."""
-    lines = [
-        "# uncertain_reference.py version 1; mpmath "
-        + mpmath.__version__
-        + " at 50 digits"
-    ]
+    lines = ["# uncertain_reference.py version 1; mpmath " + mpmath.__version__ + " at 50 digits"]
     for name, (f, points) in CASES.items():
         for p in points:
             x = tuple(mpf(v) for v in p)
@@ -331,8 +329,4 @@ def main(out: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(
-        Path(sys.argv[1])
-        if len(sys.argv) > 1
-        else Path("tests/data/uncertain_reference.tsv")
-    )
+    main(Path(sys.argv[1]) if len(sys.argv) > 1 else Path("tests/data/uncertain_reference.tsv"))

@@ -26,7 +26,11 @@ fn eval_diffuser_conical(x: [f64; 4], mask: u8) -> Dual<4> {
         };
         g * e
     } else if mask & 1 != 0 {
-        let mut g = ((angle - 15.0) * (core::f64::consts::PI / 90.0)).sin().sqrt() * 1.366 - 0.170;
+        let mut g = ((angle - 15.0) * (core::f64::consts::PI / 90.0))
+            .sin()
+            .sqrt()
+            * 1.366
+            - 0.170;
         if !high_beta {
             g = g - (Dual::k(0.0625) - b4) * ((angle - 20.0) / 40.0).sqrt() * 3.28;
         }
@@ -105,7 +109,11 @@ pub fn diffuser_conical_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let (v, s) = split(&[d1, d2, angle, fd]);
     let [d1, d2, angle, fd] = v;
-    output(diffuser_conical_propagate(v, s, None), || diffuser_conical(d1, d2, angle, fd), &s)
+    output(
+        diffuser_conical_propagate(v, s, None),
+        || diffuser_conical(d1, d2, angle, fd),
+        &s,
+    )
 }
 
 /// # Usage
@@ -133,7 +141,12 @@ pub fn diffuser_conical_propagate<T: Float>(
     corr: Option<&[[f64; 4]; 4]>,
 ) -> Result<Propagated<T, 4>, UncertainError> {
     let [d1, d2, angle, fd] = values;
-    let mut limits = [above("d1", 0.0), above("d2", 0.0), above("angle", 0.0), above("fd", 0.0)];
+    let mut limits = [
+        above("d1", 0.0),
+        above("d2", 0.0),
+        above("angle", 0.0),
+        above("fd", 0.0),
+    ];
     limits[0].hi = Some(d2.to_f64());
     limits[1].lo = Some(d1.to_f64());
     limits[2].hi = Some(180.0);
@@ -189,7 +202,11 @@ pub fn diffuser_curved_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let (v, s) = split(&[d1, d2, l]);
     let [d1, d2, l] = v;
-    output(diffuser_curved_propagate(v, s, None), || diffuser_curved(d1, d2, l), &s)
+    output(
+        diffuser_curved_propagate(v, s, None),
+        || diffuser_curved(d1, d2, l),
+        &s,
+    )
 }
 
 /// # Usage
@@ -274,7 +291,11 @@ pub fn diffuser_pipe_reducer_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let (v, s) = split(&[d1, d2, l, fd1, fd2]);
     let [d1, d2, l, fd1, fd2] = v;
-    output(diffuser_pipe_reducer_propagate(v, s, None), || diffuser_pipe_reducer(d1, d2, l, fd1, fd2), &s)
+    output(
+        diffuser_pipe_reducer_propagate(v, s, None),
+        || diffuser_pipe_reducer(d1, d2, l, fd1, fd2),
+        &s,
+    )
 }
 
 /// # Usage
