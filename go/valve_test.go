@@ -212,16 +212,12 @@ var pendingGo = []string{
 	"venturi_nozzle_coefficient_propagate", "venturi_nozzle_coefficient_u",
 }
 
-func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	sources := repoDir(t, "src")
-	files, err := fs.Glob(sources, "*.rs")
-	if err != nil || len(files) == 0 {
-		t.Fatalf("no sources: %v", err)
-	}
-	re := regexp.MustCompile(`(?m)^pub fn (\w+)`)
+// publicFns collects the names of the pub fn items before the test module of each file.
+func publicFns(t *testing.T, dir fs.FS, files []string, re *regexp.Regexp) map[string]bool {
+	t.Helper()
 	found := map[string]bool{}
 	for _, f := range files {
-		data, err := fs.ReadFile(sources, f)
+		data, err := fs.ReadFile(dir, f)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -230,6 +226,17 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			found[m[1]] = true
 		}
 	}
+	return found
+}
+
+func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
+	sources := repoDir(t, "src")
+	files, err := fs.Glob(sources, "*.rs")
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no sources: %v", err)
+	}
+	re := regexp.MustCompile(`(?m)^pub fn (\w+)`)
+	found := publicFns(t, sources, files, re)
 	for name := range found {
 		if rustNames[name] == nil {
 			t.Errorf("Rust function %s has no Go port", name)
@@ -248,17 +255,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	if err != nil || len(ufiles) == 0 {
 		t.Fatalf("no uncertain sources: %v", err)
 	}
-	foundU := map[string]bool{}
-	for _, f := range ufiles {
-		data, err := fs.ReadFile(uncertain, f)
-		if err != nil {
-			t.Fatal(err)
-		}
-		src, _, _ := strings.Cut(string(data), "#[cfg(test)]")
-		for _, m := range re.FindAllStringSubmatch(src, -1) {
-			foundU[m[1]] = true
-		}
-	}
+	foundU := publicFns(t, uncertain, ufiles, re)
 	pending := map[string]bool{}
 	for _, name := range pendingGo {
 		pending[name] = true
