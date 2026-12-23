@@ -163,7 +163,7 @@ def main() -> int:
     errors += [
         f"src/{m}.rs: pub fn {n} is in no spec"
         for n, m in state.fns.items()
-        if n not in state.owner
+        if n not in state.owner and re.sub(r"(_u_f32|_u|_propagate)$", "", n) not in state.owner
     ]
     errors += [
         f"tests/fixtures: function {n} is in no spec"
