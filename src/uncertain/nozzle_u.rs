@@ -352,7 +352,7 @@ fn expansibility_slopes(eps: f64, b: f64, p1: f64, p2: f64, k: f64) -> (f64, f64
         let den = 1.0 - b4 * g;
         let h = libm::exp(t * (k - 1.0) / k);
         let w = -libm::expm1(t * (k - 1.0) / k);
-        let dt = 2.0 / k + 2.0 * b4 * g / (k * den) + h * (k - 1.0) / (k * w);
+        let dt = 2.0 / k + 2.0 * b4 * g / (k * den) - h * (k - 1.0) / (k * w);
         let du = -dt / (1.0 - u) - 1.0 / u;
         let dk = 1.0 / k
             - 1.0 / (k - 1.0)

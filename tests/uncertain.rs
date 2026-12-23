@@ -1,6 +1,6 @@
 //! Tests of the `_u` and `_propagate` forms of `valve` and `nozzle` (part 2).
 
-use ricemath_fluid_fittings::error::Error;
+use ricemath_fluid_fittings::Error;
 use ricemath_fluid_fittings::nozzle::*;
 use ricemath_fluid_fittings::uncertain::{Measured, UncertainError, WarningKind};
 use ricemath_fluid_fittings::valve::*;
@@ -137,7 +137,7 @@ fn uncertain_value_bits_and_propagation() {
     let r = cv_to_kv_u(m(10.0_f64, 0.5)).unwrap();
     assert!(close(r.std_dev, 0.5 * cv_to_kv(1.0_f64).unwrap()));
     // f32 forms round once at the end.
-    let r32 = cv_to_kv_u(m(10.0_f32, 0.5)).unwrap();
+    let r32 = cv_to_kv_u(Measured::new(10.0_f32, 0.5).unwrap()).unwrap();
     assert_eq!(r32.value.to_bits(), cv_to_kv(10.0_f32).unwrap().to_bits());
 }
 
@@ -148,7 +148,7 @@ fn near_limit_names_the_input() {
     let w = r.warning.unwrap();
     assert_eq!(w.kind, WarningKind::NearLimit);
     assert_eq!(w.input, "cv");
-    let r = venturi_nozzle_coefficient_u(m(0.1_f64, 0.0), m(0.099, 0.0004)).unwrap();
+    let r = venturi_nozzle_coefficient_u(m(0.1_f64, 0.0), m(0.0997, 0.0004)).unwrap();
     assert_eq!(r.warning.unwrap().input, "d_o");
     assert!(cv_to_kv_u(m(10.0_f64, 0.5)).unwrap().warning.is_none());
 }
