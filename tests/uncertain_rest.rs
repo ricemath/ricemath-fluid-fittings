@@ -316,7 +316,7 @@ fn given_smooth_functions_when_u_runs_then_std_dev_matches_monte_carlo() {
 }
 
 #[test]
-fn given_a_jump_when_u_runs_then_the_output_is_unavailable(&) {
+fn given_a_jump_when_u_runs_then_the_output_is_unavailable() {
     // D1: the angle branches at 20 degrees with beta < 0.5 (the right slope is infinite).
     for angle in [19.8, 20.0, 20.3] {
         unavailable(&diffuser_conical_u(
