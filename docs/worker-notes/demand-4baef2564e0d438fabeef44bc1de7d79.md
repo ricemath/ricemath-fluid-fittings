@@ -25,3 +25,4 @@ Python binding package tests pin the root manifest and rejected the optional rep
 - 2026-12-23T10:07:09Z launcher: no commit for 60 s; 1076 s elapsed. Files changed so far: CHANGELOG.md, benches/plain_calls.rs, docs/benchmarks.md, docs/uncertainty-scope.md, docs/worker-notes/demand-4baef2564e0d438fabeef44bc1de7d79.md, tests/data/plain_api.txt, tests/plain_api_unchanged.rs, tools/gate.sh, tools/oracle/gen_plain_api.py, tools/oracle/gen_uncertainty_scope.py.
 The optional manifest edit is removed. The full gate rerun has passed lint and Rust/no_std checks and is advancing to binding verification.
 The gate rerun passed Go and Java and advanced through Ada/SPARK. No additional change-related failures have appeared.
+Python package tests passed after restoring the manifest; the gate built the wheel and is checking fresh installation and result replay. Implementation and generated outputs remain stable.
