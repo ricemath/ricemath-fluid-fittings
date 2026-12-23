@@ -90,14 +90,6 @@ func stdOf(g, u []float64, corr [][]float64) float64 {
 	return math.Sqrt(math.Max(v, 0))
 }
 
-func toF64s[T Float](v []T) []float64 {
-	out := make([]float64, len(v))
-	for i, x := range v {
-		out[i] = float64(x)
-	}
-	return out
-}
-
 func allFinite(v []float64) bool {
 	for _, x := range v {
 		if math.IsNaN(x) || math.IsInf(x, 0) {
