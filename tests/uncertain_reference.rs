@@ -51,6 +51,18 @@ fn call(name: &str, x: &[f64]) -> (f64, Vec<f64>) {
         "kv_to_k" => run::<2>(x, &|a, s| v::kv_to_k_propagate(a, s, None)),
         "k_to_cv" => run::<2>(x, &|a, s| v::k_to_cv_propagate(a, s, None)),
         "cv_to_k" => run::<2>(x, &|a, s| v::cv_to_k_propagate(a, s, None)),
+        "contraction_sudden" => run::<2>(x, &|a, s| ff::contraction::contraction_sudden_propagate(a, s, None)),
+        "contraction_rounded" => run::<3>(x, &|a, s| ff::contraction::contraction_rounded_propagate(a, s, None)),
+        "contraction_conical" => run::<4>(x, &|a, s| ff::contraction::contraction_conical_propagate(a, s, None)),
+        "contraction_beveled" => run::<4>(x, &|a, s| ff::contraction::contraction_beveled_propagate(a, s, None)),
+        "diffuser_conical" => run::<4>(x, &|a, s| ff::diffuser::diffuser_conical_propagate(a, s, None)),
+        "diffuser_curved" => run::<3>(x, &|a, s| ff::diffuser::diffuser_curved_propagate(a, s, None)),
+        "diffuser_pipe_reducer" => run::<5>(x, &|a, s| ff::diffuser::diffuser_pipe_reducer_propagate(a, s, None)),
+        "entrance_rounded" => run::<2>(x, &|a, s| ff::entrance::entrance_rounded_propagate(a, s, None)),
+        "entrance_angled" => run::<1>(x, &|a, s| ff::entrance::entrance_angled_propagate(a, s, None)),
+        "entrance_beveled" => run::<3>(x, &|a, s| ff::entrance::entrance_beveled_propagate(a, s, None)),
+        "entrance_beveled_orifice" => run::<4>(x, &|a, s| ff::entrance::entrance_beveled_orifice_propagate(a, s, None)),
+        "entrance_distance" => run::<2>(x, &|a, s| ff::entrance::entrance_distance_propagate(a, s, None)),
         other => panic!("unknown function {other}"),
     }
 }
@@ -80,5 +92,5 @@ fn given_reference_table_when_replayed_then_values_and_gradients_agree() {
         }
         rows += 1;
     }
-    assert_eq!(rows, 33);
+    assert_eq!(rows, 58);
 }

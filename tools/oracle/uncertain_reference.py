@@ -131,6 +131,142 @@ def cv_k(cv: Num, d: Num) -> Num:
     return kv_k(cv_kv(cv), d)
 
 
+def _om_pow(b: Num, n: int) -> Num:
+    return 1 - b**n
+
+
+def _poly(b: Num) -> tuple[Num, Num]:
+    om5 = _om_pow(b, 5)
+    return mpf("0.215") * _om_pow(b, 2) + mpf("0.785") * om5, om5
+
+
+def _k(lead: Num, om5: Num, l1: Num) -> Num:
+    return lead * om5 * (1 + l1) ** 2 + l1**2
+
+
+def c_sudden(d1: Num, d2: Num) -> Num:
+    """Sudden contraction."""
+    m, om5 = _poly(d2 / d1)
+    return _k(mpf("0.0696"), om5, mpf("0.622") * m)
+
+
+def c_rounded(d1: Num, d2: Num, rc: Num) -> Num:
+    """Rounded contraction."""
+    b = d2 / d1
+    m, om5 = _poly(b)
+    r = rc / d2
+    q = 1 - mp.sqrt(r)
+    s = mpf("0.30") * q + mpf("0.70") * (1 - r)
+    l1 = mpf("0.622") * s**4 * m
+    w = 1 - mp.sqrt(r) * b
+    return _k(mpf("0.0696") * (1 - mpf("0.569") * r) * w, om5, l1)
+
+
+def c_conical(d1: Num, d2: Num, angle: Num, fd: Num) -> Num:
+    """Conical contraction."""
+    b = d2 / d1
+    m, om5 = _poly(b)
+    sh = mp.sin(angle * mp.pi / 360)
+    l1 = mpf("0.622") * (angle / 180) ** mpf("0.8") * m
+    return _k(mpf("0.0696") * sh, om5, l1) + fd * _om_pow(b, 4) / (8 * sh)
+
+
+def c_beveled(d1: Num, d2: Num, ln: Num, angle: Num) -> Num:
+    """Beveled contraction."""
+    b = d2 / d1
+    m, om5 = _poly(b)
+    half = angle * mp.pi / 360
+    cb = (ln / d2) * 2 * b * mp.tan(half) / (1 - b)
+    l1 = mpf("0.622") * (1 + cb * ((angle / 180) ** mpf("0.8") - 1)) * m
+    return _k(mpf("0.0696") * (1 + cb * (mp.sin(half) - 1)), om5, l1)
+
+
+def d_conical(d1: Num, d2: Num, angle: Num, fd: Num) -> Num:
+    """Conical diffuser (branch by the point)."""
+    b = d1 / d2
+    e = _om_pow(b, 2) ** 2
+    h = angle * mp.pi / 360
+    fr = fd * _om_pow(b, 4) / (8 * mp.sin(h))
+    if angle <= 20:
+        return mpf("8.30") * mp.tan(h) ** mpf("1.75") * e + fr
+    if angle <= 60:
+        g = mpf("1.366") * mp.sqrt(mp.sin((angle - 15) * mp.pi / 90)) - mpf("0.170")
+        if b <= mpf("0.5"):
+            g -= mpf("3.28") * (mpf("0.0625") - b**4) * mp.sqrt((angle - 20) / 40)
+        return g * e + fr
+    root = mp.sqrt((angle - 60) / 120)
+    if b <= mpf("0.5"):
+        g = mpf("1.205") - mpf("3.28") * (mpf("0.0625") - b**4) - mpf("12.8") * b**6 * root
+    else:
+        g = mpf("1.205") - mpf("0.20") * root
+    return g * e
+
+
+def d_curved(d1: Num, d2: Num, ln: Num) -> Num:
+    """Curved diffuser."""
+    b = d1 / d2
+    t = ln / d1
+    phi = (
+        mpf("1.01") - mpf("0.624") * t + mpf("0.30") * t**2 - mpf("0.074") * t**3
+        + mpf("0.0070") * t**4
+    )
+    return phi * (mpf("1.43") - mpf("1.3") * b * b) * _om_pow(b, 2) ** 2
+
+
+def d_reducer(d1: Num, d2: Num, ln: Num, fd1: Num, fd2: Num) -> Num:
+    """Pipe reducer used as a diffuser."""
+    z = (d2 - d1) / (mpf("1.2") * ln)
+    b = d1 / d2
+    return (
+        mpf("0.20") * fd1 * ln / d1
+        + fd1 * mpf("1.2") * ln * mp.sqrt(1 + z * z) / (8 * d2)
+        + mpf("0.20") * fd2 * (ln / d2) * b**4
+    )
+
+
+def e_rounded(d: Num, rc: Num) -> Num:
+    """Rounded entrance (below the clamp)."""
+    r = rc / d
+    om = 1 - r
+    s = mpf("0.30") * om / (1 + mp.sqrt(r)) + mpf("0.70") * om
+    l1 = mpf("0.622") * s**4
+    return mpf("0.0696") * (1 - mpf("0.569") * r) * (1 + l1) ** 2 + l1**2
+
+
+def e_angled(angle: Num) -> Num:
+    """Angled entrance."""
+    c = mp.cos(angle * mp.pi / 180)
+    return mpf("0.57") + c * (mpf("0.30") + mpf("0.20") * c)
+
+
+def _bev(x: Num, a: Num) -> tuple[Num, Num]:
+    cb = (1 - a) * a ** (1 / (1 + x))
+    return cb, (1 - x ** mpf("0.25")) / 2
+
+
+def e_beveled(d: Num, ln: Num, angle: Num) -> Num:
+    """Beveled entrance."""
+    x = ln / d
+    cb, expo = _bev(x, angle / 90)
+    l1 = mpf("0.622") * (1 - mpf("1.5") * cb * x**expo)
+    return mpf("0.0696") * (1 - cb * x) * (1 + l1) ** 2 + l1**2
+
+
+def e_orifice(d: Num, d_o: Num, ln: Num, angle: Num) -> Num:
+    """Beveled entrance of an orifice."""
+    t = ln / d_o
+    cb, expo = _bev(t, angle / 90)
+    lam = 1 + mpf("0.622") * (1 - cb * t**expo)
+    delta = lam - (d_o / d) ** 2
+    return mpf("0.0696") * (1 - cb * t) * lam**2 + delta**2
+
+
+def e_distance(d: Num, t: Num) -> Num:
+    """Entrance distance (below the clamp)."""
+    r = t / d
+    return mpf("1.12") - 22 * r + 216 * r * r + 80 * r**3
+
+
 NOZ3 = [(0.2, 0.1, 1e5), (0.2, 0.12, 5e5), (0.3, 0.2, 2e6)]
 EPS5 = [(0.2, 0.1, 2e5, 1.8e5, 1.4), (0.3, 0.15, 3e5, 2.5e5, 1.3)]
 CASES = {
@@ -152,6 +288,27 @@ CASES = {
     "kv_to_k": (kv_k, [(30.0, 0.05), (200.0, 0.1)]),
     "k_to_cv": (k_cv, [(5.0, 0.05), (0.8, 0.1)]),
     "cv_to_k": (cv_k, [(30.0, 0.05), (200.0, 0.1)]),
+    "contraction_sudden": (c_sudden, [(0.1, 0.05), (0.3, 0.1)]),
+    "contraction_rounded": (c_rounded, [(0.1, 0.05, 0.01), (0.2, 0.1, 0.03)]),
+    "contraction_conical": (c_conical, [(0.1, 0.05, 60.0, 0.02), (0.2, 0.1, 30.0, 0.03)]),
+    "contraction_beveled": (c_beveled, [(0.1, 0.05, 0.02, 45.0), (0.2, 0.1, 0.1, 90.0)]),
+    "diffuser_conical": (
+        d_conical,
+        [
+            (0.05, 0.1, 10.0, 0.02),
+            (0.04, 0.1, 40.0, 0.02),
+            (0.07, 0.1, 40.0, 0.02),
+            (0.04, 0.1, 90.0, 0.02),
+            (0.07, 0.1, 90.0, 0.02),
+        ],
+    ),
+    "diffuser_curved": (d_curved, [(0.05, 0.1, 0.1), (0.08, 0.1, 0.3)]),
+    "diffuser_pipe_reducer": (d_reducer, [(0.05, 0.1, 0.2, 0.02, 0.03)]),
+    "entrance_rounded": (e_rounded, [(0.1, 0.02), (0.1, 0.05)]),
+    "entrance_angled": (e_angled, [(45.0,), (70.0,)]),
+    "entrance_beveled": (e_beveled, [(0.1, 0.02, 45.0), (0.2, 0.05, 30.0)]),
+    "entrance_beveled_orifice": (e_orifice, [(0.1, 0.05, 0.02, 45.0)]),
+    "entrance_distance": (e_distance, [(0.1, 0.002), (0.1, 0.004)]),
 }
 
 
