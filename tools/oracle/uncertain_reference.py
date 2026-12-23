@@ -19,65 +19,77 @@ PSI = mp.mpf("0.45359237") * mp.mpf("9.80665") / mp.mpf("0.0254") ** 2
 MILLION = mp.mpf(10) ** 6
 
 
-def isa(d, d_o, re):
+def isa(d: object, d_o: object, re: object) -> object:
     """ISA 1932 nozzle coefficient."""
     b = d_o / d
-    return (mp.mpf("0.9900") - mp.mpf("0.2262") * b ** mp.mpf("4.1")
-            - (mp.mpf("0.00175") * b ** 2 - mp.mpf("0.0033") * b ** mp.mpf("4.15"))
-            * (MILLION / re) ** mp.mpf("1.15"))
+    return (
+        mp.mpf("0.9900")
+        - mp.mpf("0.2262") * b ** mp.mpf("4.1")
+        - (mp.mpf("0.00175") * b**2 - mp.mpf("0.0033") * b ** mp.mpf("4.15"))
+        * (MILLION / re) ** mp.mpf("1.15")
+    )
 
 
-def long_radius(d, d_o, re):
+def long_radius(d: object, d_o: object, re: object) -> object:
     """Long radius nozzle coefficient."""
     b = d_o / d
     return mp.mpf("0.9965") - mp.mpf("0.00653") * mp.sqrt(b) * mp.sqrt(MILLION / re)
 
 
-def venturi(d, d_o):
+def venturi(d: object, d_o: object) -> object:
     """Venturi nozzle coefficient."""
     return mp.mpf("0.9858") - mp.mpf("0.196") * (d_o / d) ** mp.mpf("4.5")
 
 
-def nozzle_eps(d, d_o, p1, p2, kappa):
+def nozzle_eps(d: object, d_o: object, p1: object, p2: object, kappa: object) -> object:
     """Nozzle expansibility."""
     b4 = (d_o / d) ** 4
     tau = p2 / p1
     t2 = tau ** (2 / kappa)
-    return mp.sqrt(kappa * t2 / (kappa - 1) * (1 - b4) / (1 - b4 * t2)
-                   * (1 - tau ** ((kappa - 1) / kappa)) / (1 - tau))
+    return mp.sqrt(
+        kappa
+        * t2
+        / (kappa - 1)
+        * (1 - b4)
+        / (1 - b4 * t2)
+        * (1 - tau ** ((kappa - 1) / kappa))
+        / (1 - tau)
+    )
 
 
-def orifice_eps(d, d_o, p1, p2, kappa):
+def orifice_eps(d: object, d_o: object, p1: object, p2: object, kappa: object) -> object:
     """Orifice expansibility."""
     b4 = (d_o / d) ** 4
     return 1 - (mp.mpf("0.351") + mp.mpf("0.256") * b4 + mp.mpf("0.93") * b4 * b4) * (
-        1 - (p2 / p1) ** (1 / kappa))
+        1 - (p2 / p1) ** (1 / kappa)
+    )
 
 
-def _root(b, c):
-    return mp.sqrt(1 - b ** 4 * (1 - c * c))
+def _root(b: object, c: object) -> object:
+    return mp.sqrt(1 - b**4 * (1 - c * c))
 
 
-def pressure_loss(d, d_o, c, dp):
+def pressure_loss(d: object, d_o: object, c: object, dp: object) -> object:
     """Permanent pressure loss of an orifice."""
     b = d_o / d
     r = _root(b, c)
     return (r - c * b * b) / (r + c * b * b) * dp
 
 
-def loss_k(d, d_o, c):
+def loss_k(d: object, d_o: object, c: object) -> object:
     """Loss coefficient of an orifice."""
     b = d_o / d
     return (_root(b, c) / (c * b * b) - 1) ** 2
 
 
-def quarter(d, d_o):
+def quarter(d: object, d_o: object) -> object:
     """Quarter circle orifice coefficient."""
     b = d_o / d
-    return ((mp.mpf("1.5084") * b - mp.mpf("1.16158")) * b + mp.mpf("0.3309")) * b + mp.mpf("0.73823")
+    poly = (mp.mpf("1.5084") * b - mp.mpf("1.16158")) * b + mp.mpf("0.3309")
+    return poly * b + mp.mpf("0.73823")
 
 
-def from_loss(d, d_o, k):
+def from_loss(d: object, d_o: object, k: object) -> object:
     """Orifice coefficient from the loss coefficient."""
     b = d_o / d
     b2 = b * b
@@ -85,32 +97,32 @@ def from_loss(d, d_o, k):
     return mp.sqrt(om4 / (b2 * b2 * (k + 2 * mp.sqrt(k))))
 
 
-def cv_kv(cv):
+def cv_kv(cv: object) -> object:
     """Cv to Kv."""
     return 60 * GAL * mp.sqrt(mp.mpf(10) ** 5 / PSI) * cv
 
 
-def kv_cv(kv):
+def kv_cv(kv: object) -> object:
     """Kv to Cv."""
     return kv / (60 * GAL * mp.sqrt(mp.mpf(10) ** 5 / PSI))
 
 
-def k_kv(k, d):
+def k_kv(k: object, d: object) -> object:
     """K to Kv."""
     return 900 * mp.pi * d * d * mp.sqrt(200 / k)
 
 
-def kv_k(kv, d):
+def kv_k(kv: object, d: object) -> object:
     """Kv to K."""
     return 200 * (900 * mp.pi * d * d / kv) ** 2
 
 
-def k_cv(k, d):
+def k_cv(k: object, d: object) -> object:
     """K to Cv."""
     return kv_cv(k_kv(k, d))
 
 
-def cv_k(cv, d):
+def cv_k(cv: object, d: object) -> object:
     """Cv to K."""
     return kv_k(cv_kv(cv), d)
 
