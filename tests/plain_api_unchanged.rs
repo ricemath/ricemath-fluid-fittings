@@ -59,6 +59,14 @@ fn signatures() -> Result<Pins, Box<dyn core::error::Error>> {
     Ok(pins)
 }
 
+macro_rules! pin {
+    ($pins:ident, $ty:ty, $point:expr, $name:ident($($arg:expr),*)) => {{
+        let result: $ty = ff::$name($($arg),*)?;
+        $pins.insert(format!("bits:{}:{}:{}", stringify!($name), stringify!($ty), $point),
+            format!("{:x}", result.to_bits()));
+    }};
+}
+
 macro_rules! observe {
     ($pins:ident, $ty:ty) => {{
         for point in [1_u16, 2, 3] {
@@ -66,50 +74,43 @@ macro_rules! observe {
             let d: $ty = 0.1 + 0.01 * s;
             let small = d * (0.3 + 0.1 * s);
             let angle = 25.0 + 10.0 * s;
-            macro_rules! pin {
-                ($name:ident($($arg:expr),*)) => {{
-                    let result: $ty = ff::$name($($arg),*)?;
-                    $pins.insert(format!("bits:{}:{}:{point}", stringify!($name), stringify!($ty)),
-                        format!("{:x}", result.to_bits()));
-                }};
-            }
-            pin!(cv_to_kv(10.0 * s));
-            pin!(kv_to_cv(10.0 * s));
-            pin!(k_to_kv(s, d));
-            pin!(kv_to_k(100.0 * s, d));
-            pin!(k_to_cv(s, d));
-            pin!(cv_to_k(100.0 * s, d));
-            pin!(change_k_basis(s, d, small));
-            pin!(pressure_drop(s, 998.0, s));
-            pin!(k_from_pressure_drop(1000.0 * s, 998.0, s));
-            pin!(expansion_sudden(small, d));
-            pin!(entrance_rounded(d, d * 0.05 * s));
-            pin!(entrance_angled(angle));
-            pin!(entrance_beveled(d, d * 0.1 * s, angle));
-            pin!(entrance_beveled_orifice(d, small, d * 0.1 * s, angle));
-            pin!(entrance_distance(d, d * 0.01 * s));
-            pin!(contraction_sudden(d, small));
-            pin!(contraction_rounded(d, small, small * 0.1 * s));
-            pin!(contraction_conical(d, small, angle, 0.02));
-            pin!(contraction_beveled(d, small, small * 0.1 * s, angle));
-            pin!(diffuser_conical(small, d, angle, 0.02));
-            pin!(diffuser_curved(small, d, small * s));
-            pin!(diffuser_pipe_reducer(small, d, d * s, 0.02, 0.025));
-            pin!(bend_rounded(d, d * s, angle, 0.02));
-            pin!(bend_miter(angle));
+            pin!($pins, $ty, point, cv_to_kv(10.0 * s));
+            pin!($pins, $ty, point, kv_to_cv(10.0 * s));
+            pin!($pins, $ty, point, k_to_kv(s, d));
+            pin!($pins, $ty, point, kv_to_k(100.0 * s, d));
+            pin!($pins, $ty, point, k_to_cv(s, d));
+            pin!($pins, $ty, point, cv_to_k(100.0 * s, d));
+            pin!($pins, $ty, point, change_k_basis(s, d, small));
+            pin!($pins, $ty, point, pressure_drop(s, 998.0, s));
+            pin!($pins, $ty, point, k_from_pressure_drop(1000.0 * s, 998.0, s));
+            pin!($pins, $ty, point, expansion_sudden(small, d));
+            pin!($pins, $ty, point, entrance_rounded(d, d * 0.05 * s));
+            pin!($pins, $ty, point, entrance_angled(angle));
+            pin!($pins, $ty, point, entrance_beveled(d, d * 0.1 * s, angle));
+            pin!($pins, $ty, point, entrance_beveled_orifice(d, small, d * 0.1 * s, angle));
+            pin!($pins, $ty, point, entrance_distance(d, d * 0.01 * s));
+            pin!($pins, $ty, point, contraction_sudden(d, small));
+            pin!($pins, $ty, point, contraction_rounded(d, small, small * 0.1 * s));
+            pin!($pins, $ty, point, contraction_conical(d, small, angle, 0.02));
+            pin!($pins, $ty, point, contraction_beveled(d, small, small * 0.1 * s, angle));
+            pin!($pins, $ty, point, diffuser_conical(small, d, angle, 0.02));
+            pin!($pins, $ty, point, diffuser_curved(small, d, small * s));
+            pin!($pins, $ty, point, diffuser_pipe_reducer(small, d, d * s, 0.02, 0.025));
+            pin!($pins, $ty, point, bend_rounded(d, d * s, angle, 0.02));
+            pin!($pins, $ty, point, bend_miter(angle));
             let taps = match point { 1 => ff::Taps::Corner, 2 => ff::Taps::Flange, _ => ff::Taps::DAndHalfD };
-            pin!(orifice_coefficient(d, small, 100_000.0 * s, taps));
-            pin!(orifice_expansibility(d, small, 200_000.0, 190_000.0 - 1000.0 * s, 1.4));
-            pin!(orifice_pressure_loss(d, small, 0.61, 1000.0 * s));
-            pin!(orifice_loss_coefficient(d, small, 0.61));
-            pin!(orifice_quarter_circle_coefficient(d, small));
-            pin!(orifice_coefficient_from_loss(d, small, s));
-            pin!(isa_1932_nozzle_coefficient(d, small, 100_000.0 * s));
-            pin!(long_radius_nozzle_coefficient(d, small, 100_000.0 * s));
-            pin!(venturi_nozzle_coefficient(d, small));
-            pin!(nozzle_expansibility(d, small, 200_000.0, 190_000.0 - 1000.0 * s, 1.4));
-            pin!(mass_flow(ff::Meter::Orifice(taps), d, small, 1000.0 * s, 998.0, 0.001, 0.99));
-            pin!(differential_pressure(ff::Meter::Orifice(taps), d, small, s, 998.0, 0.001, 0.99));
+            pin!($pins, $ty, point, orifice_coefficient(d, small, 100_000.0 * s, taps));
+            pin!($pins, $ty, point, orifice_expansibility(d, small, 200_000.0, 190_000.0 - 1000.0 * s, 1.4));
+            pin!($pins, $ty, point, orifice_pressure_loss(d, small, 0.61, 1000.0 * s));
+            pin!($pins, $ty, point, orifice_loss_coefficient(d, small, 0.61));
+            pin!($pins, $ty, point, orifice_quarter_circle_coefficient(d, small));
+            pin!($pins, $ty, point, orifice_coefficient_from_loss(d, small, s));
+            pin!($pins, $ty, point, isa_1932_nozzle_coefficient(d, small, 100_000.0 * s));
+            pin!($pins, $ty, point, long_radius_nozzle_coefficient(d, small, 100_000.0 * s));
+            pin!($pins, $ty, point, venturi_nozzle_coefficient(d, small));
+            pin!($pins, $ty, point, nozzle_expansibility(d, small, 200_000.0, 190_000.0 - 1000.0 * s, 1.4));
+            pin!($pins, $ty, point, mass_flow(ff::Meter::Orifice(taps), d, small, 1000.0 * s, 998.0, 0.001, 0.99));
+            pin!($pins, $ty, point, differential_pressure(ff::Meter::Orifice(taps), d, small, s, 998.0, 0.001, 0.99));
             for (name, value) in [("entrance_sharp", ff::entrance_sharp::<$ty>()), ("exit_normal", ff::exit_normal::<$ty>())] {
                 $pins.insert(format!("bits:{name}:{}:{point}", stringify!($ty)), format!("{:x}", value.to_bits()));
             }
