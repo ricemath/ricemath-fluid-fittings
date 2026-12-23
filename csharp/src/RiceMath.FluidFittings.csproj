@@ -23,6 +23,6 @@
     <None Include="../../LICENSE-APACHE" Pack="true" PackagePath="/" />
   </ItemGroup>
   <ItemGroup Condition="'$(NativeRoot)' != ''">
-    <None Include="$(NativeRoot)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" />
+    <None Include="$(NativeRoot)/**/*" Pack="true" PackagePath="runtimes/" />
   </ItemGroup>
 </Project>
