@@ -7,8 +7,8 @@
 //! `d = 0.07112 m` is inherited (a corner: its step is 0).
 
 use crate::error::Error;
-use crate::flow::{differential_pressure, mass_flow};
 use crate::float::Float;
+use crate::flow::{differential_pressure, mass_flow};
 use crate::meter::Meter;
 use crate::nozzle::{
     isa_1932_nozzle_coefficient, long_radius_nozzle_coefficient, venturi_nozzle_coefficient,
