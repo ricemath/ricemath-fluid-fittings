@@ -275,7 +275,7 @@ For `meter`, give 0, 1 or 2 for an orifice plate with corner, flange or D and D/
 
 - No input.
 
-**Result:** The loss coefficient K (no unit). It is 0.5.
+**Result:** The loss coefficient K (no unit). It is 0.57.
 
 ### entrance_rounded
 

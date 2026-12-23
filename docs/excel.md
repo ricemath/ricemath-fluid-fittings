@@ -673,7 +673,7 @@ Each argument is one number. Type it, or point to one cell, for example `=FLUIDF
 
 None. This function takes no argument.
 
-- **Result:** One number. The loss coefficient K (no unit). It is 0.5.
+- **Result:** One number. The loss coefficient K (no unit). It is 0.57.
 
 - **Errors:**
 

@@ -680,7 +680,7 @@ diffuser_pipe_reducer(0.05, 0.1, 0.3, 0.02, 0.02) = 0.0338363909227
 
 This function takes no input.
 
-- **Result:** A number. The loss coefficient K (no unit). It is 0.5. It is one Perl number.
+- **Result:** A number. The loss coefficient K (no unit). It is 0.57. It is one Perl number.
 - **Errors:**
 
 - `Math::RiceMath::FluidFittings::Error::InvalidInput`: It does not fail. Correct the input that the `field` method gives.

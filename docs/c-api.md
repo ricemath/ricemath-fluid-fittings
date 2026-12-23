@@ -944,7 +944,7 @@ None. This function has no input.
 - `detail` may be null. When it is not null, the caller owns it and it must be writable.
 - The library keeps no pointer after the call.
 
-- **Result:** The return value (`int32_t`) is the status: 0 for success. On success the result goes to `*out` (`double`, or `float` in the `_f32` form). The loss coefficient K (no unit). It is 0.5. On any other status `*out` does not change.
+- **Result:** The return value (`int32_t`) is the status: 0 for success. On success the result goes to `*out` (`double`, or `float` in the `_f32` form). The loss coefficient K (no unit). It is 0.57. On any other status `*out` does not change.
 
 - **Errors:** The call returns a status that is not 0. It does not fail. The kind is 1 (`invalid_input`), 2 (`no_value`) or 3 (`no_convergence`). The status is the kind plus 256 times (the argument position plus 1). Read `detail->field` and `detail->reason`, and correct the argument that `field` names.
 

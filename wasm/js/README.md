@@ -675,7 +675,7 @@ Printed result (first line `f64`, second line `f32`):
 
 None. This function has no input.
 
-- **Result:** The loss coefficient K (no unit). It is 0.5. The type is `number`. The `f32` form gives a `number` that holds the single precision value.
+- **Result:** The loss coefficient K (no unit). It is 0.57. The type is `number`. The `f32` form gives a `number` that holds the single precision value.
 
 - **Errors:** A failed call throws `FluidFittingsError`. It does not fail. The `code` is `invalid_input`, `no_value` or `no_convergence`, and `input` names the bad argument. Correct the argument that `input` names.
 
