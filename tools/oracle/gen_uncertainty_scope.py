@@ -10,10 +10,9 @@ from functools import partial
 from pathlib import Path
 
 import mpmath as mp
+from mpmath import mpf as M
 
 ROOT = Path(__file__).resolve().parents[2]
-mp.mp.dps = 50
-M = mp.mpf
 
 DOMAINS = {
     "cv_to_kv": "cv > 0",
@@ -65,14 +64,14 @@ SEAMS = {
 }
 
 
-def rounded(r: mp.mpf) -> mp.mpf:
+def rounded(r: M) -> M:
     """Evaluate the rounded entrance branch at a radius ratio."""
     s = M("0.30") * (1 - mp.sqrt(r)) + M("0.70") * (1 - r)
     l1 = M("0.622") * s**4
     return M("0.0696") * (1 - M("0.569") * r) * (1 + l1) ** 2 + l1**2
 
 
-def diffuser(a: mp.mpf, b: mp.mpf, branch: int) -> mp.mpf:
+def diffuser(a: M, b: M, branch: int) -> M:
     """Evaluate one conical diffuser branch from src/diffuser.rs."""
     h = a * mp.pi / 360
     e = (1 - b**2) ** 2
@@ -92,7 +91,7 @@ def diffuser(a: mp.mpf, b: mp.mpf, branch: int) -> mp.mpf:
     return g * e
 
 
-def beveled_limit(b: mp.mpf) -> mp.mpf:
+def beveled_limit(b: M) -> M:
     """Cancel the equal-diameter factor before evaluating the left branch."""
     h = mp.pi / 8
     cb_factor = M("0.2") * mp.tan(h)
@@ -117,11 +116,11 @@ def seam_row(
     step = right(at) - left(at)
     dl, dr = slopes or (mp.diff(left, at), mp.diff(right, at))
     result = "corner" if abs(step) <= M("0.01") * M(sigma) else "jump"
-    nums = [mp.nstr(x, 14) if not isinstance(x, str) else x for x in (step, dl, dr)]
+    nums = [str(mp.nstr(x, 14)) if not isinstance(x, str) else x for x in (step, dl, dr)]
     return f"| {name} | {coordinate} | {' | '.join(nums)} | {sigma} | {result} |"
 
 
-def tap_terms(d: mp.mpf) -> mp.mpf:
+def tap_terms(d: M) -> M:
     """Diameter-dependent flange tap terms at beta=0.5 and Re=100000."""
     beta = M("0.5")
     a_term = (19000 * beta / M("100000")) ** M("0.8")
@@ -132,7 +131,7 @@ def tap_terms(d: mp.mpf) -> mp.mpf:
     ) * beta**4 / (1 - beta**4) - M("0.031") * (m2 - M("0.8") * m2 ** M("1.1")) * beta ** M("1.3")
 
 
-def coefficient(d: mp.mpf, re_d: mp.mpf, taps: str, *, lower: bool) -> mp.mpf:
+def coefficient(d: M, re_d: M, taps: str, *, lower: bool) -> M:
     """Evaluate either diameter branch at fixed beta=0.5."""
     b = M("0.5")
     l1, l2 = {
@@ -164,15 +163,15 @@ def flow_probes() -> list[str]:
     rho, mu, epsilon = M("998"), M("0.001"), M("0.99")
     h = epsilon * mp.pi * (d / 2) ** 2 / (4 * mp.sqrt(1 - M("0.5") ** 4))
     w = h * mp.sqrt(2 * 1000 * rho)
-    for taps in ["Corner", "DAndHalfD", "Flange"]:
+    for taps in ("Corner", "DAndHalfD", "Flange"):
 
-        def residual(q: mp.mpf, *, taps: str = taps) -> mp.mpf:
+        def residual(q: M, *, taps: str = taps) -> M:
             """Implicit coefficient equation at the seam."""
             return q - w * coefficient(d, 4 * q / (mp.pi * d * mu), taps, lower=False)
 
         q = mp.findroot(residual, (M("0.5"), M("2")))
         flow_slopes, pressure_slopes = [], []
-        for lower in [True, False]:
+        for lower in (True, False):
             cfun = partial(coefficient, taps=taps, lower=lower)
             re_q = 4 * q / (mp.pi * d * mu)
             c = cfun(d, re_q)
@@ -185,10 +184,10 @@ def flow_probes() -> list[str]:
             cr = mp.diff(lambda re_d, cfun=cfun: cfun(d, re_d), re_p)
             pressure = 1 / (2 * rho * (c * h) ** 2)
             pressure_slopes.append(pressure * (-2 * (cd - cr * re_p / d) / c - 4 / d))
-        for label, slopes, sigma, fixed in [
+        for label, slopes, sigma, fixed in (
             ("F1", flow_slopes, "0.01", "dp=1000 Pa"),
             ("F2", pressure_slopes, "10", "qm=1 kg/s"),
-        ]:
+        ):
             rows.append(
                 seam_row(
                     label,
@@ -245,7 +244,7 @@ def probes() -> str:
             (lambda r: M("1.12") - 22 * r + 216 * r * r + 80 * r**3, lambda _: M("0.57"), "0.05"),
         ),
     ]
-    for b, low, mid, high in [("0.4", 2, 2, 4), ("0.7", 3, 3, 5)]:
+    for b, low, mid, high in (("0.4", 2, 2, 4), ("0.7", 3, 3, 5)):
         beta = M(b)
         left20 = partial(diffuser, b=beta, branch=1)
         right20 = partial(diffuser, b=beta, branch=mid)
@@ -267,7 +266,7 @@ def probes() -> str:
                 slopes=(mp.diff(left60, 60), "-infinity"),
             )
         )
-    for a, low, high in [("40", 2, 3), ("90", 4, 5)]:
+    for a, low, high in (("40", 2, 3), ("90", 4, 5)):
         angle = M(a)
         probes.append(
             seam_row(
@@ -280,7 +279,7 @@ def probes() -> str:
                 ),
             )
         )
-    for label in ["Corner", "DAndHalfD", "Flange"]:
+    for label in ("Corner", "DAndHalfD", "Flange"):
         beta = M("0.5")
         tap_slope = mp.diff(tap_terms, M("0.07112")) if label == "Flange" else M(0)
         correction = -M("0.011") * (M("0.75") - beta) / M("0.0254")
@@ -315,7 +314,8 @@ def probes() -> str:
     return "\n".join([*probes, *flow_probes()])
 
 
-INVENTORY, PROBES = inventory(), probes()
+with mp.workdps(50):
+    INVENTORY, PROBES = inventory(), probes()
 HEADER = """# Uncertainty scope of the plain API
 
 This inventory describes possible uncertain-number wrappers. The plain API remains unchanged.
