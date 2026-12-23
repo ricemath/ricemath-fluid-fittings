@@ -3,7 +3,7 @@
 //! The slopes use `beta = d_o / d`, which has the slopes `1 / d` for `d_o` and `-beta / d`
 //! for `d`. The Reader-Harris/Gallagher coefficient has one seam, at `d = 0.07112 m`: the
 //! last term is added below it. Its step is 0 there (`2.8 * 0.0254 = 0.07112`), so the
-//! seam is a corner. Near it the gradient of the side with the larger std_dev is used.
+//! seam is a corner. Near it the gradient of the side with the larger `std_dev` is used.
 
 use crate::float::Float;
 use crate::meter::Taps;
@@ -31,7 +31,7 @@ fn pipe_limit(d_o: f64) -> Limit {
     above("d", d_o)
 }
 
-/// The variance of a gradient `g` for the std_devs `u` and the correlation `corr`.
+/// The variance of a gradient `g` for the `std_dev`s `u` and the correlation `corr`.
 fn variance<const N: usize>(g: &[f64; N], u: &[f64; N], corr: Option<&[[f64; N]; N]>) -> f64 {
     let mut var = 0.0;
     for i in 0..N {
@@ -52,7 +52,7 @@ fn variance<const N: usize>(g: &[f64; N], u: &[f64; N], corr: Option<&[[f64; N];
 
 /// The gradient to use at the seam `d = 0.07112`, and whether the nominal point is near it.
 ///
-/// `d` is the nominal pipe diameter, `sd` its std_dev. Within 2 `sd` of the seam the gradient
+/// `d` is the nominal pipe diameter, `sd` its `std_dev`. Within 2 `sd` of the seam the gradient
 /// of the side with the larger variance is used (the step is 0, so `std_dev = u`). Never
 /// mixes the slopes of two sides.
 pub(crate) fn seam_gradient<const N: usize>(
@@ -179,7 +179,7 @@ pub fn orifice_coefficient_u<T: Float>(
 
 /// # Usage
 ///
-/// [`orifice_coefficient`] with the full gradient `[d, d_o, re_d]`. Within 2 std_dev of
+/// [`orifice_coefficient`] with the full gradient `[d, d_o, re_d]`. Within 2 `std_dev` of
 /// `d = 0.07112` the result has the `near_limit` warning for `d`.
 ///
 /// # Examples
