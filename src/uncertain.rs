@@ -14,10 +14,15 @@ use crate::float::Float;
 // The uncertain forms live in a folder: the Go parity test reads only `src/*.rs`.
 pub(crate) mod basis_u;
 pub(crate) mod bend_u;
+pub(crate) mod contraction_u;
+pub(crate) mod diffuser_u;
+pub(crate) mod dual;
+pub(crate) mod entrance_u;
 pub(crate) mod expansion_u;
 pub(crate) mod flow_u;
 pub(crate) mod nozzle_u;
 pub(crate) mod orifice_u;
+pub(crate) mod seam;
 pub(crate) mod valve_u;
 
 /// A measured number: a value and its standard deviation (same unit as the value).

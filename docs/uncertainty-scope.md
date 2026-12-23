@@ -18,12 +18,6 @@ The actual C header is `capi/include/ricemath_fluidfittings.h`.
 | `change_k_basis` | in scope | k1 >= 0; d1, d2 > 0 | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
 | `pressure_drop` | in scope | k >= 0; rho > 0; v any finite real | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
 | `k_from_pressure_drop` | in scope | dp >= 0; rho > 0; v != 0 | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
-| `change_k_basis_u` | in scope | k1 >= 0; d1, d2 > 0 | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
-| `change_k_basis_propagate` | in scope | k1 >= 0; d1, d2 > 0 | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
-| `pressure_drop_u` | in scope | k >= 0; rho > 0; v any finite real | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
-| `pressure_drop_propagate` | in scope | k >= 0; rho > 0; v any finite real | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
-| `k_from_pressure_drop_u` | in scope | dp >= 0; rho > 0; v != 0 | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
-| `k_from_pressure_drop_propagate` | in scope | dp >= 0; rho > 0; v != 0 | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
 | `batch_kernel` | out of scope | batch slice API or dispatch helper | scalar seams apply per lane | `src/batch/kernel.rs` |
 | `expansion_sudden_batch` | out of scope | batch slice API or dispatch helper | scalar seams apply per lane | `src/batch/lanes.rs` |
 | `change_k_basis_batch` | out of scope | batch slice API or dispatch helper | scalar seams apply per lane | `src/batch/lanes.rs` |
@@ -31,10 +25,6 @@ The actual C header is `capi/include/ricemath_fluidfittings.h`.
 | `k_from_pressure_drop_batch` | out of scope | batch slice API or dispatch helper | scalar seams apply per lane | `src/batch/lanes.rs` |
 | `bend_rounded` | in scope | d, rc > 0; 0 < angle <= 180; fd >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/bend.rs` |
 | `bend_miter` | in scope | 0 < angle <= 180 | none inside domain; domain endpoints remain validation boundaries | `src/bend.rs` |
-| `bend_rounded_u` | in scope | d, rc > 0; 0 < angle <= 180; fd >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/bend.rs` |
-| `bend_rounded_propagate` | in scope | d, rc > 0; 0 < angle <= 180; fd >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/bend.rs` |
-| `bend_miter_u` | in scope | 0 < angle <= 180 | none inside domain; domain endpoints remain validation boundaries | `src/bend.rs` |
-| `bend_miter_propagate` | in scope | 0 < angle <= 180 | none inside domain; domain endpoints remain validation boundaries | `src/bend.rs` |
 | `contraction_sudden` | in scope | 0 < d2 <= d1 | none inside domain; domain endpoints remain validation boundaries | `src/contraction.rs` |
 | `contraction_rounded` | in scope | 0 < d2 <= d1; 0 <= rc <= d2 | none inside domain; domain endpoints remain validation boundaries | `src/contraction.rs` |
 | `contraction_conical` | in scope | 0 < d2 <= d1; 0 < angle <= 180; fd >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/contraction.rs` |
@@ -50,62 +40,96 @@ The actual C header is `capi/include/ricemath_fluidfittings.h`.
 | `entrance_distance` | in scope | d > 0; t >= 0 | E2 | `src/entrance.rs` |
 | `exit_normal` | out of scope | constant helper; takes no real input | none | `src/entrance.rs` |
 | `expansion_sudden` | in scope | 0 < d1 <= d2 | none inside domain; domain endpoints remain validation boundaries | `src/expansion.rs` |
-| `expansion_sudden_u` | in scope | 0 < d1 <= d2 | none inside domain; domain endpoints remain validation boundaries | `src/expansion.rs` |
-| `expansion_sudden_propagate` | in scope | 0 < d1 <= d2 | none inside domain; domain endpoints remain validation boundaries | `src/expansion.rs` |
 | `mass_flow` | in scope | 0 < d_o < d; dp, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F1: inherits O1-O3 for an orifice; fixed-point stopping surface | `src/flow.rs` |
-| `mass_flow_u` | in scope | 0 < d_o < d; dp, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F1: inherits O1-O3 for an orifice; fixed-point stopping surface | `src/flow.rs` |
-| `mass_flow_propagate` | in scope | 0 < d_o < d; dp, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F1: inherits O1-O3 for an orifice; fixed-point stopping surface | `src/flow.rs` |
 | `differential_pressure` | in scope | 0 < d_o < d; qm, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F2: inherits O1-O3 for an orifice | `src/flow.rs` |
-| `differential_pressure_u` | in scope | 0 < d_o < d; qm, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F2: inherits O1-O3 for an orifice | `src/flow.rs` |
-| `differential_pressure_propagate` | in scope | 0 < d_o < d; qm, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F2: inherits O1-O3 for an orifice | `src/flow.rs` |
 | `isa_1932_nozzle_coefficient` | in scope | 0 < d_o < d; re_d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/nozzle.rs` |
-| `isa_1932_nozzle_coefficient_u` | in scope | 0 < d_o < d; re_d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/nozzle.rs` |
-| `isa_1932_nozzle_coefficient_propagate` | in scope | 0 < d_o < d; re_d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/nozzle.rs` |
 | `long_radius_nozzle_coefficient` | in scope | 0 < d_o < d; re_d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/nozzle.rs` |
-| `long_radius_nozzle_coefficient_u` | in scope | 0 < d_o < d; re_d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/nozzle.rs` |
-| `long_radius_nozzle_coefficient_propagate` | in scope | 0 < d_o < d; re_d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/nozzle.rs` |
 | `venturi_nozzle_coefficient` | in scope | 0 < d_o < d | none inside domain; domain endpoints remain validation boundaries | `src/nozzle.rs` |
-| `venturi_nozzle_coefficient_u` | in scope | 0 < d_o < d | none inside domain; domain endpoints remain validation boundaries | `src/nozzle.rs` |
-| `venturi_nozzle_coefficient_propagate` | in scope | 0 < d_o < d | none inside domain; domain endpoints remain validation boundaries | `src/nozzle.rs` |
 | `nozzle_expansibility` | in scope | 0 < d_o < d; 0 < p2 <= p1; kappa > 1 | N1: equal-pressure removable limit | `src/nozzle.rs` |
-| `nozzle_expansibility_u` | in scope | 0 < d_o < d; 0 < p2 <= p1; kappa > 1 | N1: equal-pressure removable limit | `src/nozzle.rs` |
-| `nozzle_expansibility_propagate` | in scope | 0 < d_o < d; 0 < p2 <= p1; kappa > 1 | N1: equal-pressure removable limit | `src/nozzle.rs` |
 | `orifice_coefficient` | in scope | 0 < d_o < d; re_d > 0; taps enum fixed | O1-O3; discrete taps are fixed, not uncertain | `src/orifice.rs` |
-| `orifice_coefficient_u` | in scope | 0 < d_o < d; re_d > 0; taps enum fixed | O1-O3; discrete taps are fixed, not uncertain | `src/orifice.rs` |
-| `orifice_coefficient_propagate` | in scope | 0 < d_o < d; re_d > 0; taps enum fixed | O1-O3; discrete taps are fixed, not uncertain | `src/orifice.rs` |
 | `orifice_expansibility` | in scope | 0 < d_o <= d; 0 < p2 <= p1; kappa > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
-| `orifice_expansibility_u` | in scope | 0 < d_o <= d; 0 < p2 <= p1; kappa > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
-| `orifice_expansibility_propagate` | in scope | 0 < d_o <= d; 0 < p2 <= p1; kappa > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
 | `orifice_pressure_loss` | in scope | 0 < d_o <= d; c > 0; dp >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
-| `orifice_pressure_loss_u` | in scope | 0 < d_o <= d; c > 0; dp >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
-| `orifice_pressure_loss_propagate` | in scope | 0 < d_o <= d; c > 0; dp >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
 | `orifice_loss_coefficient` | in scope | 0 < d_o <= d; c > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
-| `orifice_loss_coefficient_u` | in scope | 0 < d_o <= d; c > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
-| `orifice_loss_coefficient_propagate` | in scope | 0 < d_o <= d; c > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
 | `orifice_quarter_circle_coefficient` | in scope | 0 < d_o < d | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
-| `orifice_quarter_circle_coefficient_u` | in scope | 0 < d_o < d | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
-| `orifice_quarter_circle_coefficient_propagate` | in scope | 0 < d_o < d | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
 | `orifice_coefficient_from_loss` | in scope | 0 < d_o < d; k > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
-| `orifice_coefficient_from_loss_u` | in scope | 0 < d_o < d; k > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
-| `orifice_coefficient_from_loss_propagate` | in scope | 0 < d_o < d; k > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
+| `change_k_basis_u` | in scope | k1 >= 0; d1, d2 > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/basis_u.rs` |
+| `change_k_basis_propagate` | in scope | k1 >= 0; d1, d2 > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/basis_u.rs` |
+| `pressure_drop_u` | in scope | k >= 0; rho > 0; v any finite real | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/basis_u.rs` |
+| `pressure_drop_propagate` | in scope | k >= 0; rho > 0; v any finite real | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/basis_u.rs` |
+| `k_from_pressure_drop_u` | in scope | dp >= 0; rho > 0; v != 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/basis_u.rs` |
+| `k_from_pressure_drop_propagate` | in scope | dp >= 0; rho > 0; v != 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/basis_u.rs` |
+| `bend_rounded_u` | in scope | d, rc > 0; 0 < angle <= 180; fd >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/bend_u.rs` |
+| `bend_rounded_propagate` | in scope | d, rc > 0; 0 < angle <= 180; fd >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/bend_u.rs` |
+| `bend_miter_u` | in scope | 0 < angle <= 180 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/bend_u.rs` |
+| `bend_miter_propagate` | in scope | 0 < angle <= 180 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/bend_u.rs` |
+| `contraction_sudden_u` | in scope | 0 < d2 <= d1 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/contraction_u.rs` |
+| `contraction_sudden_propagate` | in scope | 0 < d2 <= d1 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/contraction_u.rs` |
+| `contraction_rounded_u` | in scope | 0 < d2 <= d1; 0 <= rc <= d2 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/contraction_u.rs` |
+| `contraction_rounded_propagate` | in scope | 0 < d2 <= d1; 0 <= rc <= d2 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/contraction_u.rs` |
+| `contraction_conical_u` | in scope | 0 < d2 <= d1; 0 < angle <= 180; fd >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/contraction_u.rs` |
+| `contraction_conical_propagate` | in scope | 0 < d2 <= d1; 0 < angle <= 180; fd >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/contraction_u.rs` |
+| `contraction_beveled_u` | in scope | 0 < d2 <= d1; l >= 0; 0 < angle < 180 | C1: equal-diameter shortcut; one-sided boundary jump | `src/uncertain/contraction_u.rs` |
+| `contraction_beveled_propagate` | in scope | 0 < d2 <= d1; l >= 0; 0 < angle < 180 | C1: equal-diameter shortcut; one-sided boundary jump | `src/uncertain/contraction_u.rs` |
+| `diffuser_conical_u` | in scope | 0 < d1 <= d2; 0 < angle <= 180; fd >= 0 | D1-D6 (angles 20, 60; beta=0.5) | `src/uncertain/diffuser_u.rs` |
+| `diffuser_conical_propagate` | in scope | 0 < d1 <= d2; 0 < angle <= 180; fd >= 0 | D1-D6 (angles 20, 60; beta=0.5) | `src/uncertain/diffuser_u.rs` |
+| `diffuser_curved_u` | in scope | 0 < d1 <= d2; l >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/diffuser_u.rs` |
+| `diffuser_curved_propagate` | in scope | 0 < d1 <= d2; l >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/diffuser_u.rs` |
+| `diffuser_pipe_reducer_u` | in scope | 0 < d1 < d2; l > 0; fd1, fd2 >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/diffuser_u.rs` |
+| `diffuser_pipe_reducer_propagate` | in scope | 0 < d1 < d2; l > 0; fd1, fd2 >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/diffuser_u.rs` |
+| `entrance_rounded_u` | in scope | d > 0; rc >= 0 | E1; rc=0 has a one-sided singular slope | `src/uncertain/entrance_u.rs` |
+| `entrance_rounded_propagate` | in scope | d > 0; rc >= 0 | E1; rc=0 has a one-sided singular slope | `src/uncertain/entrance_u.rs` |
+| `entrance_angled_u` | in scope | 0 < angle <= 90 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/entrance_u.rs` |
+| `entrance_angled_propagate` | in scope | 0 < angle <= 90 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/entrance_u.rs` |
+| `entrance_beveled_u` | in scope | d > 0; l >= 0; 0 <= angle <= 90 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/entrance_u.rs` |
+| `entrance_beveled_propagate` | in scope | d > 0; l >= 0; 0 <= angle <= 90 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/entrance_u.rs` |
+| `entrance_beveled_orifice_u` | in scope | 0 < d_o <= d; l >= 0; 0 <= angle <= 90 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/entrance_u.rs` |
+| `entrance_beveled_orifice_propagate` | in scope | 0 < d_o <= d; l >= 0; 0 <= angle <= 90 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/entrance_u.rs` |
+| `entrance_distance_u` | in scope | d > 0; t >= 0 | E2 | `src/uncertain/entrance_u.rs` |
+| `entrance_distance_propagate` | in scope | d > 0; t >= 0 | E2 | `src/uncertain/entrance_u.rs` |
+| `expansion_sudden_u` | in scope | 0 < d1 <= d2 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/expansion_u.rs` |
+| `expansion_sudden_propagate` | in scope | 0 < d1 <= d2 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/expansion_u.rs` |
+| `mass_flow_u` | in scope | 0 < d_o < d; dp, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F1: inherits O1-O3 for an orifice; fixed-point stopping surface | `src/uncertain/flow_u.rs` |
+| `mass_flow_propagate` | in scope | 0 < d_o < d; dp, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F1: inherits O1-O3 for an orifice; fixed-point stopping surface | `src/uncertain/flow_u.rs` |
+| `differential_pressure_u` | in scope | 0 < d_o < d; qm, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F2: inherits O1-O3 for an orifice | `src/uncertain/flow_u.rs` |
+| `differential_pressure_propagate` | in scope | 0 < d_o < d; qm, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F2: inherits O1-O3 for an orifice | `src/uncertain/flow_u.rs` |
+| `isa_1932_nozzle_coefficient_u` | in scope | 0 < d_o < d; re_d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/nozzle_u.rs` |
+| `isa_1932_nozzle_coefficient_propagate` | in scope | 0 < d_o < d; re_d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/nozzle_u.rs` |
+| `long_radius_nozzle_coefficient_u` | in scope | 0 < d_o < d; re_d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/nozzle_u.rs` |
+| `long_radius_nozzle_coefficient_propagate` | in scope | 0 < d_o < d; re_d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/nozzle_u.rs` |
+| `venturi_nozzle_coefficient_u` | in scope | 0 < d_o < d | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/nozzle_u.rs` |
+| `venturi_nozzle_coefficient_propagate` | in scope | 0 < d_o < d | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/nozzle_u.rs` |
+| `nozzle_expansibility_u` | in scope | 0 < d_o < d; 0 < p2 <= p1; kappa > 1 | N1: equal-pressure removable limit | `src/uncertain/nozzle_u.rs` |
+| `nozzle_expansibility_propagate` | in scope | 0 < d_o < d; 0 < p2 <= p1; kappa > 1 | N1: equal-pressure removable limit | `src/uncertain/nozzle_u.rs` |
+| `orifice_coefficient_u` | in scope | 0 < d_o < d; re_d > 0; taps enum fixed | O1-O3; discrete taps are fixed, not uncertain | `src/uncertain/orifice_u.rs` |
+| `orifice_coefficient_propagate` | in scope | 0 < d_o < d; re_d > 0; taps enum fixed | O1-O3; discrete taps are fixed, not uncertain | `src/uncertain/orifice_u.rs` |
+| `orifice_expansibility_u` | in scope | 0 < d_o <= d; 0 < p2 <= p1; kappa > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/orifice_u.rs` |
+| `orifice_expansibility_propagate` | in scope | 0 < d_o <= d; 0 < p2 <= p1; kappa > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/orifice_u.rs` |
+| `orifice_pressure_loss_u` | in scope | 0 < d_o <= d; c > 0; dp >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/orifice_u.rs` |
+| `orifice_pressure_loss_propagate` | in scope | 0 < d_o <= d; c > 0; dp >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/orifice_u.rs` |
+| `orifice_loss_coefficient_u` | in scope | 0 < d_o <= d; c > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/orifice_u.rs` |
+| `orifice_loss_coefficient_propagate` | in scope | 0 < d_o <= d; c > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/orifice_u.rs` |
+| `orifice_quarter_circle_coefficient_u` | in scope | 0 < d_o < d | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/orifice_u.rs` |
+| `orifice_quarter_circle_coefficient_propagate` | in scope | 0 < d_o < d | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/orifice_u.rs` |
+| `orifice_coefficient_from_loss_u` | in scope | 0 < d_o < d; k > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/orifice_u.rs` |
+| `orifice_coefficient_from_loss_propagate` | in scope | 0 < d_o < d; k > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/orifice_u.rs` |
+| `cv_to_kv_u` | in scope | cv > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/valve_u.rs` |
+| `cv_to_kv_propagate` | in scope | cv > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/valve_u.rs` |
+| `kv_to_cv_u` | in scope | kv > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/valve_u.rs` |
+| `kv_to_cv_propagate` | in scope | kv > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/valve_u.rs` |
+| `k_to_kv_u` | in scope | k, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/valve_u.rs` |
+| `k_to_kv_propagate` | in scope | k, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/valve_u.rs` |
+| `kv_to_k_u` | in scope | kv, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/valve_u.rs` |
+| `kv_to_k_propagate` | in scope | kv, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/valve_u.rs` |
+| `k_to_cv_u` | in scope | k, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/valve_u.rs` |
+| `k_to_cv_propagate` | in scope | k, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/valve_u.rs` |
+| `cv_to_k_u` | in scope | cv, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/valve_u.rs` |
+| `cv_to_k_propagate` | in scope | cv, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/uncertain/valve_u.rs` |
 | `cv_to_kv` | in scope | cv > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
-| `cv_to_kv_u` | in scope | cv > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
-| `cv_to_kv_propagate` | in scope | cv > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
 | `kv_to_cv` | in scope | kv > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
-| `kv_to_cv_u` | in scope | kv > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
-| `kv_to_cv_propagate` | in scope | kv > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
 | `k_to_kv` | in scope | k, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
-| `k_to_kv_u` | in scope | k, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
-| `k_to_kv_propagate` | in scope | k, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
 | `kv_to_k` | in scope | kv, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
-| `kv_to_k_u` | in scope | kv, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
-| `kv_to_k_propagate` | in scope | kv, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
 | `k_to_cv` | in scope | k, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
-| `k_to_cv_u` | in scope | k, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
-| `k_to_cv_propagate` | in scope | k, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
 | `cv_to_k` | in scope | cv, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
-| `cv_to_k_u` | in scope | cv, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
-| `cv_to_k_propagate` | in scope | cv, d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
 | `Float::from_f64` | out of scope | arithmetic/conversion helper of sealed trait | none | `src/float.rs` |
 | `Float::to_f64` | out of scope | arithmetic/conversion helper of sealed trait | none | `src/float.rs` |
 | `Float::abs` | out of scope | arithmetic/conversion helper of sealed trait | none | `src/float.rs` |
