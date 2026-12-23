@@ -114,7 +114,7 @@ fn plain_errors_pass_through_and_near_limit_warns() {
 #[test]
 fn f32_form_rounds_once() {
     let r = ff::expansion::expansion_sudden_u(Measured::new(0.3_f32, 0.01).unwrap(), Measured::new(0.7_f32, 0.01).unwrap()).unwrap();
-    let d = ff::expansion::expansion_sudden_u(m(0.3_f32 as f64, 0.01_f32 as f64), m(0.7_f32 as f64, 0.01_f32 as f64)).unwrap();
+    let d = ff::expansion::expansion_sudden_u(m(f64::from(0.3_f32), f64::from(0.01_f32)), m(f64::from(0.7_f32), f64::from(0.01_f32))).unwrap();
     assert!((f64::from(r.std_dev) - d.std_dev).abs() <= 1e-7 * d.std_dev);
 }
 

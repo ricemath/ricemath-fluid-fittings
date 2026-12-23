@@ -178,29 +178,6 @@ pub fn bend_miter<T: Float>(angle: T) -> Result<T, Error> {
     value(T::from_f64(0.42) * s + T::from_f64(2.56) * (s * s * s))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::check_bend_angle;
-    use crate::error::Error;
-    use crate::float::Float;
-
-    #[test]
-    fn angle_is_open_at_zero_and_closed_at_180() {
-        assert_eq!(check_bend_angle(180.0_f64), Ok(()));
-        assert_eq!(check_bend_angle(<f32 as Float>::from_f64(1.0)), Ok(()));
-        assert!(matches!(
-            check_bend_angle(0.0_f64),
-            Err(Error::InvalidInput { name: "angle", .. })
-        ));
-        assert!(matches!(
-            check_bend_angle(<f32 as Float>::from_f64(181.0)),
-            Err(Error::InvalidInput { name: "angle", .. })
-        ));
-        assert!(check_bend_angle(f64::NAN).is_err());
-        assert!(check_bend_angle(f32::INFINITY).is_err());
-    }
-}
-
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, above, finish, split};
 
 /// The limit of a bend angle: more than 0 and at most 180 degrees.
@@ -308,4 +285,27 @@ pub fn bend_miter_propagate<T: Float>(
             [(0.42 + 7.68 * s * s) * libm::cos(th * k) * k]
         },
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::check_bend_angle;
+    use crate::error::Error;
+    use crate::float::Float;
+
+    #[test]
+    fn angle_is_open_at_zero_and_closed_at_180() {
+        assert_eq!(check_bend_angle(180.0_f64), Ok(()));
+        assert_eq!(check_bend_angle(<f32 as Float>::from_f64(1.0)), Ok(()));
+        assert!(matches!(
+            check_bend_angle(0.0_f64),
+            Err(Error::InvalidInput { name: "angle", .. })
+        ));
+        assert!(matches!(
+            check_bend_angle(<f32 as Float>::from_f64(181.0)),
+            Err(Error::InvalidInput { name: "angle", .. })
+        ));
+        assert!(check_bend_angle(f64::NAN).is_err());
+        assert!(check_bend_angle(f32::INFINITY).is_err());
+    }
 }
