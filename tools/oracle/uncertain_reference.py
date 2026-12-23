@@ -12,7 +12,7 @@ from importlib import import_module
 from pathlib import Path
 
 mp = import_module("mpmath")
-mp.mp.dps = 50
+setattr(mp.mp, "dps", 50)
 
 GAL = mp.mpf("0.003785411784")
 PSI = mp.mpf("0.45359237") * mp.mpf("9.80665") / mp.mpf("0.0254") ** 2
