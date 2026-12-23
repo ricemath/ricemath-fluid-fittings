@@ -16,6 +16,7 @@ pub(crate) mod basis_u;
 pub(crate) mod bend_u;
 pub(crate) mod expansion_u;
 pub(crate) mod nozzle_u;
+pub(crate) mod orifice_u;
 pub(crate) mod valve_u;
 
 /// A measured number: a value and its standard deviation (same unit as the value).
