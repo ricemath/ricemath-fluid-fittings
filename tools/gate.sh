@@ -317,7 +317,7 @@ ADAGATE
 if [ "${1:-}" = "--check-ada-gate" ]; then check_ada_gate; exit; fi
 if [ "${1:-}" = "--check-ada" ]; then check_ada; printf '\nGATE GREEN\n'; exit; fi
 
-for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc gfortran fpm; do
+for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc gfortran fpm; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -523,6 +523,16 @@ for java_test in CoverageTest ReplayTest ErrorTest ThreadTest; do
 done
 java_doc=$(javadoc -Xdoclint:all --release 22 -quiet -d target/java/doc java/src/main/java/com/ricemath/fluidfittings/*.java 2>&1) || { printf '%s\n' "$java_doc"; exit 1; }
 if printf '%s' "$java_doc" | grep -qi "warning"; then printf '%s\n' "$java_doc"; fail "javadoc printed a warning"; fi
+
+step "C#: dotnet build and format check, replay, coverage, error and thread tests (csharp/)"
+require_tool dotnet
+cargo build --offline --locked $J --release -p ricemath-fluid-fittings-capi
+python3 -c 'import shutil; shutil.rmtree("target/csharp", ignore_errors=True)'
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+dotnet restore csharp/tests/Tests.csproj --configfile csharp/NuGet.config
+dotnet build csharp/tests/Tests.csproj --no-restore -warnaserror
+dotnet format csharp/tests/Tests.csproj --verify-no-changes --no-restore
+RICEMATH_FLUID_FITTINGS_LIB="$PWD/target/release/libricemath_fluid_fittings_capi.so" dotnet target/csharp/bin/Tests/Debug/net10.0/Tests.dll "$PWD"
 
 step "Java jar: bundled native library, replay, platform error, cleanup and POM metadata"
 java_platform=$(python3 - <<'PYJAVA'

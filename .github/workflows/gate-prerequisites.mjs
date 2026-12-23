@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 
 const gate = resolve("tools/gate.sh");
 const TOOLS = [
-  "aarch64-linux-gnu-gcc", "qemu-aarch64", "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go", "gofumpt", "goimports",
+  "aarch64-linux-gnu-gcc", "qemu-aarch64", "c++", "cargo", "cc", "clang-tidy", "cppcheck", "dotnet", "g++", "gcc", "go", "gofumpt", "goimports",
   "golangci-lint", "java", "javac", "javadoc", "mh_lint", "mh_metric", "mh_style", "mkoctfile", "node", "octave", "perl",
   "perlcritic", "perltidy", "podchecker", "prove", "python3", "R", "Rscript", "ruff", "rustup", "staticcheck",
   "tsc", "wine", "x86_64-w64-mingw32-gcc", "gfortran", "fpm",
@@ -337,7 +337,7 @@ const providers = {
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
   R: 'r-base-dev', Rscript: 'r-base-dev',
   gfortran: 'gfortran', fpm: 'fortran-fpm',
-  java: 'openjdk-25-jdk-headless', javac: 'openjdk-25-jdk-headless', javadoc: 'openjdk-25-jdk-headless',
+  dotnet: 'dotnet-sdk-10.0', java: 'openjdk-25-jdk-headless', javac: 'openjdk-25-jdk-headless', javadoc: 'openjdk-25-jdk-headless',
   mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit',
   gofumpt: 'mvdan.cc/gofumpt', goimports: 'golang.org/x/tools/cmd/goimports',
   staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
