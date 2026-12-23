@@ -13,3 +13,4 @@ The full gate now passes Rust, Python and C lint and is running workspace tests.
 Workspace tests and all 45 doctests passed in the gate. It has advanced to no_std tests. Added Float helper observations so the compatibility baseline covers those public scalar methods too.
 Added a coverage assertion requiring three normal observations per precision for every pinned scalar signature, including Float helpers. Existing accuracy fixtures remain untouched and their manifest check passes.
 Reviewed checked domains against the source helpers and corrected the documented expansibility upper limit for flow inputs. No_std and benchmark-document checks passed; gate is progressing through SIMD checks.
+Regeneration is byte-for-byte reproducible. The final baseline contains 441 pins: 56 Rust signatures, 79 C declarations and 306 result observations. Focused tests and clippy pass; ARM64 gate checks are running.
