@@ -10,7 +10,7 @@ from functools import partial
 from pathlib import Path
 
 import mpmath as mp
-from mpmath import mpf as M
+from mpmath.ctx_mp_python import mpf as M
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -250,20 +250,20 @@ def probes() -> str:
         right20 = partial(diffuser, b=beta, branch=mid)
         left60 = partial(diffuser, b=beta, branch=low)
         right60 = partial(diffuser, b=beta, branch=high)
-        probes.append(
-            seam_row(
-                f"D{len(probes) - 1}",
-                f"angle=20 deg; beta={b}; fd=0.02",
-                (left20, right20, "20"),
-                slopes=(mp.diff(left20, 20), "-infinity" if b == "0.4" else mp.diff(right20, 20)),
-            )
-        )
-        probes.append(
-            seam_row(
-                f"D{len(probes) - 1}",
-                f"angle=60 deg; beta={b}; fd=0.02",
-                (left60, right60, "60"),
-                slopes=(mp.diff(left60, 60), "-infinity"),
+        probes.extend(
+            (
+                seam_row(
+                    f"D{len(probes) - 1}",
+                    f"angle=20 deg; beta={b}; fd=0.02",
+                    (left20, right20, "20"),
+                    slopes=(mp.diff(left20, 20), "-infinity" if b == "0.4" else mp.diff(right20, 20)),
+                ),
+                seam_row(
+                    f"D{len(probes)}",
+                    f"angle=60 deg; beta={b}; fd=0.02",
+                    (left60, right60, "60"),
+                    slopes=(mp.diff(left60, 60), "-infinity"),
+                ),
             )
         )
     for a, low, high in (("40", 2, 3), ("90", 4, 5)):
@@ -294,21 +294,21 @@ def probes() -> str:
         )
     beta, kappa = M("0.5"), M("1.4")
     pressure_slope = (3 * kappa - 1) / (4 * kappa) + beta**4 / (kappa * (1 - beta**4))
-    probes.append(
-        seam_row(
-            "N1",
-            "tau=p2/p1=1; beta=0.5; kappa=1.4",
-            (lambda _: M(1), lambda _: M(1), "1"),
-            sigma="0.001",
-            slopes=(pressure_slope, "outside domain"),
-        )
-    )
-    probes.append(
-        seam_row(
-            "C1",
-            "beta=d2/d1=1; d1=1; l=0.1; angle=45 deg",
-            (beveled_limit, lambda _: M(0), "1"),
-            slopes=(mp.diff(beveled_limit, 1), "outside domain"),
+    probes.extend(
+        (
+            seam_row(
+                "N1",
+                "tau=p2/p1=1; beta=0.5; kappa=1.4",
+                (lambda _: M(1), lambda _: M(1), "1"),
+                sigma="0.001",
+                slopes=(pressure_slope, "outside domain"),
+            ),
+            seam_row(
+                "C1",
+                "beta=d2/d1=1; d1=1; l=0.1; angle=45 deg",
+                (beveled_limit, lambda _: M(0), "1"),
+                slopes=(mp.diff(beveled_limit, 1), "outside domain"),
+            ),
         )
     )
     return "\n".join([*probes, *flow_probes()])
