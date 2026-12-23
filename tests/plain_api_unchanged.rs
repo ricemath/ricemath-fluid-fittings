@@ -76,6 +76,21 @@ macro_rules! pin {
     }};
 }
 
+macro_rules! helper {
+    ($pins:ident, $ty:ty, $point:expr, $name:ident, $result:expr) => {{
+        let result: $ty = $result;
+        $pins.insert(
+            format!(
+                "bits:Float::{}:{}:{}",
+                stringify!($name),
+                stringify!($ty),
+                $point
+            ),
+            format!("{:x}", result.to_bits()),
+        );
+    }};
+}
+
 macro_rules! observe {
     ($pins:ident, $ty:ty) => {{
         for point in [1_u16, 2, 3] {
@@ -83,6 +98,31 @@ macro_rules! observe {
             let d: $ty = 0.1 + 0.01 * s;
             let small = d * (0.3 + 0.1 * s);
             let angle = 25.0 + 10.0 * s;
+            helper!(
+                $pins,
+                $ty,
+                point,
+                from_f64,
+                ff::Float::from_f64(f64::from(point))
+            );
+            helper!($pins, $ty, point, abs, ff::Float::abs(-s));
+            helper!($pins, $ty, point, sqrt, ff::Float::sqrt(s));
+            helper!($pins, $ty, point, exp, ff::Float::exp(s));
+            helper!($pins, $ty, point, exp_m1, ff::Float::exp_m1(s));
+            helper!($pins, $ty, point, ln, ff::Float::ln(s));
+            helper!($pins, $ty, point, ln_1p, ff::Float::ln_1p(s));
+            helper!($pins, $ty, point, powf, ff::Float::powf(s, 1.25));
+            helper!($pins, $ty, point, sin, ff::Float::sin(s));
+            helper!($pins, $ty, point, cos, ff::Float::cos(s));
+            helper!($pins, $ty, point, tan, ff::Float::tan(s));
+            $pins.insert(
+                format!("bits:Float::to_f64:{}:{point}", stringify!($ty)),
+                format!("{:x}", ff::Float::to_f64(s).to_bits()),
+            );
+            $pins.insert(
+                format!("bits:Float::is_finite:{}:{point}", stringify!($ty)),
+                ff::Float::is_finite(s).to_string(),
+            );
             pin!($pins, $ty, point, cv_to_kv(10.0 * s));
             pin!($pins, $ty, point, kv_to_cv(10.0 * s));
             pin!($pins, $ty, point, k_to_kv(s, d));
