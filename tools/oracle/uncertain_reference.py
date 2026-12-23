@@ -8,41 +8,41 @@ Columns: function, value, then for each input its value and its partial derivati
 from __future__ import annotations
 
 import sys
-from importlib import import_module
 from pathlib import Path
-from typing import Any
 
-mp: Any = import_module("mpmath")
-mp.mp.dps = 50
+import mpmath
+from mpmath import mp, mpf
 
-GAL = mp.mpf("0.003785411784")
-PSI = mp.mpf("0.45359237") * mp.mpf("9.80665") / mp.mpf("0.0254") ** 2
-MILLION = mp.mpf(10) ** 6
+mp.dps = 50
+
+GAL = mpf("0.003785411784")
+PSI = mpf("0.45359237") * mpf("9.80665") / mpf("0.0254") ** 2
+MILLION = mpf(10) ** 6
 
 
-def isa(d: Any, d_o: Any, re: Any) -> Any:
+def isa(d: mpf, d_o: mpf, re: mpf) -> mpf:
     """ISA 1932 nozzle coefficient."""
     b = d_o / d
     return (
-        mp.mpf("0.9900")
-        - mp.mpf("0.2262") * b ** mp.mpf("4.1")
-        - (mp.mpf("0.00175") * b**2 - mp.mpf("0.0033") * b ** mp.mpf("4.15"))
-        * (MILLION / re) ** mp.mpf("1.15")
+        mpf("0.9900")
+        - mpf("0.2262") * b ** mpf("4.1")
+        - (mpf("0.00175") * b**2 - mpf("0.0033") * b ** mpf("4.15"))
+        * (MILLION / re) ** mpf("1.15")
     )
 
 
-def long_radius(d: Any, d_o: Any, re: Any) -> Any:
+def long_radius(d: mpf, d_o: mpf, re: mpf) -> mpf:
     """Long radius nozzle coefficient."""
     b = d_o / d
-    return mp.mpf("0.9965") - mp.mpf("0.00653") * mp.sqrt(b) * mp.sqrt(MILLION / re)
+    return mpf("0.9965") - mpf("0.00653") * mp.sqrt(b) * mp.sqrt(MILLION / re)
 
 
-def venturi(d: Any, d_o: Any) -> Any:
+def venturi(d: mpf, d_o: mpf) -> mpf:
     """Venturi nozzle coefficient."""
-    return mp.mpf("0.9858") - mp.mpf("0.196") * (d_o / d) ** mp.mpf("4.5")
+    return mpf("0.9858") - mpf("0.196") * (d_o / d) ** mpf("4.5")
 
 
-def nozzle_eps(d: Any, d_o: Any, p1: Any, p2: Any, kappa: Any) -> Any:
+def nozzle_eps(d: mpf, d_o: mpf, p1: mpf, p2: mpf, kappa: mpf) -> mpf:
     """Nozzle expansibility."""
     b4 = (d_o / d) ** 4
     tau = p2 / p1
@@ -58,39 +58,39 @@ def nozzle_eps(d: Any, d_o: Any, p1: Any, p2: Any, kappa: Any) -> Any:
     )
 
 
-def orifice_eps(d: Any, d_o: Any, p1: Any, p2: Any, kappa: Any) -> Any:
+def orifice_eps(d: mpf, d_o: mpf, p1: mpf, p2: mpf, kappa: mpf) -> mpf:
     """Orifice expansibility."""
     b4 = (d_o / d) ** 4
-    return 1 - (mp.mpf("0.351") + mp.mpf("0.256") * b4 + mp.mpf("0.93") * b4 * b4) * (
+    return 1 - (mpf("0.351") + mpf("0.256") * b4 + mpf("0.93") * b4 * b4) * (
         1 - (p2 / p1) ** (1 / kappa)
     )
 
 
-def _root(b: Any, c: Any) -> Any:
+def _root(b: mpf, c: mpf) -> mpf:
     return mp.sqrt(1 - b**4 * (1 - c * c))
 
 
-def pressure_loss(d: Any, d_o: Any, c: Any, dp: Any) -> Any:
+def pressure_loss(d: mpf, d_o: mpf, c: mpf, dp: mpf) -> mpf:
     """Permanent pressure loss of an orifice."""
     b = d_o / d
     r = _root(b, c)
     return (r - c * b * b) / (r + c * b * b) * dp
 
 
-def loss_k(d: Any, d_o: Any, c: Any) -> Any:
+def loss_k(d: mpf, d_o: mpf, c: mpf) -> mpf:
     """Loss coefficient of an orifice."""
     b = d_o / d
     return (_root(b, c) / (c * b * b) - 1) ** 2
 
 
-def quarter(d: Any, d_o: Any) -> Any:
+def quarter(d: mpf, d_o: mpf) -> mpf:
     """Quarter circle orifice coefficient."""
     b = d_o / d
-    poly = (mp.mpf("1.5084") * b - mp.mpf("1.16158")) * b + mp.mpf("0.3309")
-    return poly * b + mp.mpf("0.73823")
+    poly = (mpf("1.5084") * b - mpf("1.16158")) * b + mpf("0.3309")
+    return poly * b + mpf("0.73823")
 
 
-def from_loss(d: Any, d_o: Any, k: Any) -> Any:
+def from_loss(d: mpf, d_o: mpf, k: mpf) -> mpf:
     """Orifice coefficient from the loss coefficient."""
     b = d_o / d
     b2 = b * b
@@ -98,32 +98,32 @@ def from_loss(d: Any, d_o: Any, k: Any) -> Any:
     return mp.sqrt(om4 / (b2 * b2 * (k + 2 * mp.sqrt(k))))
 
 
-def cv_kv(cv: Any) -> Any:
+def cv_kv(cv: mpf) -> mpf:
     """Cv to Kv."""
-    return 60 * GAL * mp.sqrt(mp.mpf(10) ** 5 / PSI) * cv
+    return 60 * GAL * mp.sqrt(mpf(10) ** 5 / PSI) * cv
 
 
-def kv_cv(kv: Any) -> Any:
+def kv_cv(kv: mpf) -> mpf:
     """Kv to Cv."""
-    return kv / (60 * GAL * mp.sqrt(mp.mpf(10) ** 5 / PSI))
+    return kv / (60 * GAL * mp.sqrt(mpf(10) ** 5 / PSI))
 
 
-def k_kv(k: Any, d: Any) -> Any:
+def k_kv(k: mpf, d: mpf) -> mpf:
     """K to Kv."""
     return 900 * mp.pi * d * d * mp.sqrt(200 / k)
 
 
-def kv_k(kv: Any, d: Any) -> Any:
+def kv_k(kv: mpf, d: mpf) -> mpf:
     """Kv to K."""
     return 200 * (900 * mp.pi * d * d / kv) ** 2
 
 
-def k_cv(k: Any, d: Any) -> Any:
+def k_cv(k: mpf, d: mpf) -> mpf:
     """K to Cv."""
     return kv_cv(k_kv(k, d))
 
 
-def cv_k(cv: Any, d: Any) -> Any:
+def cv_k(cv: mpf, d: mpf) -> mpf:
     """Cv to K."""
     return kv_k(cv_kv(cv), d)
 
@@ -136,7 +136,10 @@ CASES = {
     "venturi_nozzle_coefficient": (venturi, [(0.2, 0.1), (0.2, 0.12), (0.3, 0.2)]),
     "nozzle_expansibility": (nozzle_eps, EPS5),
     "orifice_expansibility": (orifice_eps, EPS5),
-    "orifice_pressure_loss": (pressure_loss, [(0.2, 0.1, 0.6, 1e4), (0.3, 0.2, 0.61, 5e4)]),
+    "orifice_pressure_loss": (
+        pressure_loss,
+        [(0.2, 0.1, 0.6, 1e4), (0.3, 0.2, 0.61, 5e4)],
+    ),
     "orifice_loss_coefficient": (loss_k, [(0.2, 0.1, 0.6), (0.3, 0.2, 0.61)]),
     "orifice_quarter_circle_coefficient": (quarter, [(0.2, 0.1), (0.3, 0.2)]),
     "orifice_coefficient_from_loss": (from_loss, [(0.2, 0.1, 5.0), (0.3, 0.2, 40.0)]),
@@ -151,10 +154,14 @@ CASES = {
 
 def main(out: Path) -> None:
     """Write the table."""
-    lines = ["# uncertain_reference.py version 1; mpmath " + mp.__version__ + " at 50 digits"]
+    lines = [
+        "# uncertain_reference.py version 1; mpmath "
+        + mpmath.__version__
+        + " at 50 digits"
+    ]
     for name, (f, points) in CASES.items():
         for p in points:
-            x = tuple(mp.mpf(v) for v in p)
+            x = tuple(mpf(v) for v in p)
             cells = [name, mp.nstr(f(*x), 30)]
             for i, v in enumerate(p):
                 order = tuple(1 if j == i else 0 for j in range(len(p)))
@@ -164,4 +171,8 @@ def main(out: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]) if len(sys.argv) > 1 else Path("tests/data/uncertain_reference.tsv"))
+    main(
+        Path(sys.argv[1])
+        if len(sys.argv) > 1
+        else Path("tests/data/uncertain_reference.tsv")
+    )
