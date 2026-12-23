@@ -187,7 +187,11 @@ fn angle_limit() -> crate::uncertain::Limit {
     l
 }
 
+/// # Usage
+///
 /// [`bend_rounded`] with an uncertainty for each input.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_fittings::bend::bend_rounded_u;
@@ -196,6 +200,10 @@ fn angle_limit() -> crate::uncertain::Limit {
 /// let r = bend_rounded_u(m(0.1_f64, 0.001), m(0.2, 0.002), m(90.0, 1.0), m(0.02, 0.001)).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - The plain function without uncertainty, and [`crate::uncertain`].
 ///
 /// # Errors
 /// The errors of the plain call, or [`UncertainError::BadStdDev`].
@@ -209,7 +217,21 @@ pub fn bend_rounded_u<T: Float>(
     bend_rounded_propagate(v, s, None).map(|p| p.output)
 }
 
+/// # Usage
+///
 /// [`bend_rounded`] with the full gradient `[dd, drc, dangle, dfd]`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::bend::bend_rounded_propagate;
+/// let p = bend_rounded_propagate([0.1_f64, 0.2, 90.0, 0.02], [0.0; 4], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// - The plain function without uncertainty, and [`crate::uncertain`].
 ///
 /// # Errors
 /// The errors of the plain call, [`UncertainError::BadStdDev`] or [`UncertainError::BadCorrelation`].
@@ -246,7 +268,11 @@ pub fn bend_rounded_propagate<T: Float>(
     )
 }
 
+/// # Usage
+///
 /// [`bend_miter`] with an uncertainty for the angle.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_fittings::bend::bend_miter_u;
@@ -255,6 +281,10 @@ pub fn bend_rounded_propagate<T: Float>(
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
+/// # See also
+///
+/// - The plain function without uncertainty, and [`crate::uncertain`].
+///
 /// # Errors
 /// The errors of the plain call, or [`UncertainError::BadStdDev`].
 pub fn bend_miter_u<T: Float>(angle: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
@@ -262,7 +292,21 @@ pub fn bend_miter_u<T: Float>(angle: Measured<T>) -> Result<Uncertain<T>, Uncert
     bend_miter_propagate(v, s, None).map(|p| p.output)
 }
 
+/// # Usage
+///
 /// [`bend_miter`] with the gradient `[dangle]`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::bend::bend_miter_propagate;
+/// let p = bend_miter_propagate([90.0_f64], [0.0; 1], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// - The plain function without uncertainty, and [`crate::uncertain`].
 ///
 /// # Errors
 /// The errors of the plain call, [`UncertainError::BadStdDev`] or [`UncertainError::BadCorrelation`].

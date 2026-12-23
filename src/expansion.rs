@@ -70,7 +70,11 @@ pub fn expansion_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
 
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, above, finish, split};
 
+/// # Usage
+///
 /// [`expansion_sudden`] with an uncertainty for each input.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_fittings::expansion::expansion_sudden_u;
@@ -79,6 +83,10 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, above, f
 /// let r = expansion_sudden_u(m(0.5_f64, 0.001), m(1.0, 0.001)).unwrap();
 /// assert_eq!(r.value, 0.5625);
 /// ```
+///
+/// # See also
+///
+/// - The plain function without uncertainty, and [`crate::uncertain`].
 ///
 /// # Errors
 /// The errors of the plain call, or [`UncertainError::BadStdDev`].
@@ -90,7 +98,21 @@ pub fn expansion_sudden_u<T: Float>(
     expansion_sudden_propagate(v, s, None).map(|p| p.output)
 }
 
+/// # Usage
+///
 /// [`expansion_sudden`] with the full gradient `[dd1, dd2]`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::expansion::expansion_sudden_propagate;
+/// let p = expansion_sudden_propagate([0.5_f64, 1.0], [0.0; 2], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// - The plain function without uncertainty, and [`crate::uncertain`].
 ///
 /// # Errors
 /// The errors of the plain call, [`UncertainError::BadStdDev`] or [`UncertainError::BadCorrelation`].

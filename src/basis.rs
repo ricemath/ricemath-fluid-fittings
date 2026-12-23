@@ -175,7 +175,11 @@ pub fn k_from_pressure_drop<T: Float>(dp: T, rho: T, v: T) -> Result<T, Error> {
 
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, above, finish, free, split};
 
+/// # Usage
+///
 /// [`change_k_basis`] with an uncertainty for each input.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_fittings::basis::change_k_basis_u;
@@ -185,6 +189,10 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, above, f
 /// assert_eq!(r.value, 0.5 * 0.0625);
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - The plain function without uncertainty, and [`crate::uncertain`].
 ///
 /// # Errors
 /// The errors of the plain call, or [`UncertainError::BadStdDev`].
@@ -197,7 +205,21 @@ pub fn change_k_basis_u<T: Float>(
     change_k_basis_propagate(v, s, None).map(|p| p.output)
 }
 
+/// # Usage
+///
 /// [`change_k_basis`] with the full gradient `[dk1, dd1, dd2]` and an optional correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::basis::change_k_basis_propagate;
+/// let p = change_k_basis_propagate([0.5_f64, 0.1, 0.05], [0.0; 3], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// - The plain function without uncertainty, and [`crate::uncertain`].
 ///
 /// # Errors
 /// The errors of the plain call, [`UncertainError::BadStdDev`] or [`UncertainError::BadCorrelation`].
@@ -221,7 +243,11 @@ pub fn change_k_basis_propagate<T: Float>(
     )
 }
 
+/// # Usage
+///
 /// [`pressure_drop`] with an uncertainty for each input.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_fittings::basis::pressure_drop_u;
@@ -230,6 +256,10 @@ pub fn change_k_basis_propagate<T: Float>(
 /// let r = pressure_drop_u(m(1.0_f64, 0.0), m(1000.0, 0.0), m(2.0, 0.0)).unwrap();
 /// assert_eq!((r.value, r.std_dev), (2000.0, 0.0));
 /// ```
+///
+/// # See also
+///
+/// - The plain function without uncertainty, and [`crate::uncertain`].
 ///
 /// # Errors
 /// The errors of the plain call, or [`UncertainError::BadStdDev`].
@@ -242,7 +272,21 @@ pub fn pressure_drop_u<T: Float>(
     pressure_drop_propagate(x, s, None).map(|p| p.output)
 }
 
+/// # Usage
+///
 /// [`pressure_drop`] with the full gradient `[dk, drho, dv]`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::basis::pressure_drop_propagate;
+/// let p = pressure_drop_propagate([1.0_f64, 1000.0, 2.0], [0.0; 3], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// - The plain function without uncertainty, and [`crate::uncertain`].
 ///
 /// # Errors
 /// The errors of the plain call, [`UncertainError::BadStdDev`] or [`UncertainError::BadCorrelation`].
@@ -265,7 +309,11 @@ pub fn pressure_drop_propagate<T: Float>(
     )
 }
 
+/// # Usage
+///
 /// [`k_from_pressure_drop`] with an uncertainty for each input.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_fittings::basis::k_from_pressure_drop_u;
@@ -274,6 +322,10 @@ pub fn pressure_drop_propagate<T: Float>(
 /// let r = k_from_pressure_drop_u(m(2000.0_f64, 10.0), m(1000.0, 1.0), m(2.0, 0.01)).unwrap();
 /// assert_eq!(r.value, 1.0);
 /// ```
+///
+/// # See also
+///
+/// - The plain function without uncertainty, and [`crate::uncertain`].
 ///
 /// # Errors
 /// The errors of the plain call, or [`UncertainError::BadStdDev`].
@@ -286,7 +338,21 @@ pub fn k_from_pressure_drop_u<T: Float>(
     k_from_pressure_drop_propagate(x, s, None).map(|p| p.output)
 }
 
+/// # Usage
+///
 /// [`k_from_pressure_drop`] with the full gradient `[ddp, drho, dv]`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_fittings::basis::k_from_pressure_drop_propagate;
+/// let p = k_from_pressure_drop_propagate([2000.0_f64, 1000.0, 2.0], [0.0; 3], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// - The plain function without uncertainty, and [`crate::uncertain`].
 ///
 /// # Errors
 /// The errors of the plain call, [`UncertainError::BadStdDev`] or [`UncertainError::BadCorrelation`].
