@@ -11,3 +11,4 @@ Generated 50-digit seam probes and recorded release benchmark medians. Focused t
 Focused Rust tests pass in 0.27 seconds; clippy passes. First full gate reached Python lint and found missing annotations in the new generator; fixed those without lint exceptions and will rerun.
 The full gate now passes Rust, Python and C lint and is running workspace tests. Added explicit numeric flow/pressure seam probes for all tap choices, with implicit derivatives for mass_flow.
 Workspace tests and all 45 doctests passed in the gate. It has advanced to no_std tests. Added Float helper observations so the compatibility baseline covers those public scalar methods too.
+Added a coverage assertion requiring three normal observations per precision for every pinned scalar signature, including Float helpers. Existing accuracy fixtures remain untouched and their manifest check passes.

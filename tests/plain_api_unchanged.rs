@@ -298,6 +298,20 @@ fn given_plain_api_when_compared_then_signatures_and_bits_are_unchanged() -> Tes
         );
     }
     assert!(!pinned.is_empty(), "missing API pins");
+    for key in pinned.keys().filter(|key| key.starts_with("rust:")) {
+        let name = key.strip_prefix("rust:").ok_or("Rust key")?;
+        if name.ends_with("_batch") || name == "batch_kernel" {
+            continue;
+        }
+        for precision in ["f64", "f32"] {
+            for point in 1..=3 {
+                assert!(
+                    pinned.contains_key(&format!("bits:{name}:{precision}:{point}")),
+                    "{name}: missing {precision} normal point {point}"
+                );
+            }
+        }
+    }
     compare(&pinned, &observations()?)?;
     Ok(())
 }
