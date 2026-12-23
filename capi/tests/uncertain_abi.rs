@@ -1,6 +1,7 @@
 //! Contract checks of the optional C uncertainty header and the note text.
 
-use std::{error::Error, ffi::CStr, fs, path::PathBuf, process::Command};
+use core::{error::Error, ffi::CStr};
+use std::{fs, path::PathBuf, process::Command};
 
 use ricemath_fluid_fittings_capi::rm_fluid_fittings_note_text;
 
@@ -17,7 +18,7 @@ fn read(relative: &str) -> std::io::Result<String> {
 const PLAIN: &str = "capi/include/ricemath_fluidfittings.h";
 const OPTIONAL: &str = "capi/include/ricemath_fluid_fittings_uncertain.h";
 
-const LAYOUT: &str = r#"
+const LAYOUT: &str = r"
 #include <stddef.h>
 #define CHECK(name, cond) typedef char name[(cond) ? 1 : -1]
 CHECK(a1, sizeof(rm_measured) == 16);
@@ -26,7 +27,7 @@ CHECK(a3, sizeof(rm_measured_out) == 24 && offsetof(rm_measured_out, note) == 16
 CHECK(a4, sizeof(rm_measured_f32) == 8 && offsetof(rm_measured_f32, std_dev) == 4);
 CHECK(a5, sizeof(rm_measured_out_f32) == 12 && offsetof(rm_measured_out_f32, note) == 8);
 const char *(*keep)(int32_t) = rm_fluid_fittings_note_text;
-"#;
+";
 
 const OTHER: &str = r"
 #ifndef RM_MEASURED_DEFINED
