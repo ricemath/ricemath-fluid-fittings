@@ -18,16 +18,18 @@ fn run<const N: usize>(x: &[f64], p: &dyn Fn([f64; N], [f64; N]) -> Prop<N>) -> 
 fn call(name: &str, x: &[f64]) -> (f64, Vec<f64>) {
     use ff::{nozzle as n, orifice as o, valve as v};
     match name {
-        "isa_1932_nozzle_coefficient" => {
-            run::<3>(x, &|a, s| n::isa_1932_nozzle_coefficient_propagate(a, s, None))
+        "isa_1932_nozzle_coefficient" => run::<3>(x, &|a, s| {
+            n::isa_1932_nozzle_coefficient_propagate(a, s, None)
+        }),
+        "long_radius_nozzle_coefficient" => run::<3>(x, &|a, s| {
+            n::long_radius_nozzle_coefficient_propagate(a, s, None)
+        }),
+        "venturi_nozzle_coefficient" => run::<2>(x, &|a, s| {
+            n::venturi_nozzle_coefficient_propagate(a, s, None)
+        }),
+        "nozzle_expansibility" => {
+            run::<5>(x, &|a, s| n::nozzle_expansibility_propagate(a, s, None))
         }
-        "long_radius_nozzle_coefficient" => {
-            run::<3>(x, &|a, s| n::long_radius_nozzle_coefficient_propagate(a, s, None))
-        }
-        "venturi_nozzle_coefficient" => {
-            run::<2>(x, &|a, s| n::venturi_nozzle_coefficient_propagate(a, s, None))
-        }
-        "nozzle_expansibility" => run::<5>(x, &|a, s| n::nozzle_expansibility_propagate(a, s, None)),
         "orifice_expansibility" => {
             run::<5>(x, &|a, s| o::orifice_expansibility_propagate(a, s, None))
         }
@@ -37,12 +39,12 @@ fn call(name: &str, x: &[f64]) -> (f64, Vec<f64>) {
         "orifice_loss_coefficient" => {
             run::<3>(x, &|a, s| o::orifice_loss_coefficient_propagate(a, s, None))
         }
-        "orifice_quarter_circle_coefficient" => {
-            run::<2>(x, &|a, s| o::orifice_quarter_circle_coefficient_propagate(a, s, None))
-        }
-        "orifice_coefficient_from_loss" => {
-            run::<3>(x, &|a, s| o::orifice_coefficient_from_loss_propagate(a, s, None))
-        }
+        "orifice_quarter_circle_coefficient" => run::<2>(x, &|a, s| {
+            o::orifice_quarter_circle_coefficient_propagate(a, s, None)
+        }),
+        "orifice_coefficient_from_loss" => run::<3>(x, &|a, s| {
+            o::orifice_coefficient_from_loss_propagate(a, s, None)
+        }),
         "cv_to_kv" => run::<1>(x, &|a, s| v::cv_to_kv_propagate(a, s, None)),
         "kv_to_cv" => run::<1>(x, &|a, s| v::kv_to_cv_propagate(a, s, None)),
         "k_to_kv" => run::<2>(x, &|a, s| v::k_to_kv_propagate(a, s, None)),
@@ -60,7 +62,10 @@ fn near(got: f64, want: f64) -> bool {
 #[test]
 fn given_reference_table_when_replayed_then_values_and_gradients_agree() {
     let mut rows = 0;
-    for line in DATA.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+    for line in DATA
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+    {
         let cells: Vec<&str> = line.split('\t').collect();
         let want_value: f64 = cells[1].parse().unwrap();
         let pairs: Vec<(f64, f64)> = cells[2..]
