@@ -10,3 +10,4 @@ Gate reached Go staticcheck after passing Rust, SIMD, cross-target, docs and C c
 The cache-adjusted full gate is progressing through its Rust test matrix; prior static analysis fixes remain clean and generated output remains unchanged.
 - 2026-12-23T10:21:21Z launcher: no commit for 60 s; 522 s elapsed. Files changed so far: CHANGELOG.md, benches/plain_calls.rs, docs/benchmarks.md, docs/uncertainty-scope.md, docs/worker-notes/demand-4baef2564e0d438fabeef44bc1de7d79.md, tests/data/plain_api.txt, tests/plain_api_unchanged.rs, tools/gate.sh, tools/oracle/gen_plain_api.py, tools/oracle/gen_uncertainty_scope.py.
 The cache-adjusted gate has passed the SIMD host and ARM64 NEON tests. Continuing to await the complete gate result without changing its checks.
+Go checks passed with local caches; Java, Ada and WebAssembly checks also passed. The gate is checking Python bindings next; no code changes were needed for the cache failure.
