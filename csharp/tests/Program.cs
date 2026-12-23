@@ -137,10 +137,22 @@ internal static class Program
         for (int i = 0; i < ps.Length; i++)
         {
             Type t = ps[i].ParameterType;
-            result[i] = t == typeof(Meter) ? (Meter)(int)args[i]
-                : t == typeof(Taps) ? (Taps)(int)args[i]
-                : t == typeof(float) ? (float)args[i]
-                : args[i];
+            if (t == typeof(Meter))
+            {
+                result[i] = (Meter)(int)args[i];
+            }
+            else if (t == typeof(Taps))
+            {
+                result[i] = (Taps)(int)args[i];
+            }
+            else if (t == typeof(float))
+            {
+                result[i] = (float)args[i];
+            }
+            else
+            {
+                result[i] = args[i];
+            }
         }
 
         return result;
