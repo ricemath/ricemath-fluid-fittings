@@ -69,7 +69,8 @@ fn signatures() -> Result<Pins, Box<dyn core::error::Error>> {
 
 macro_rules! pin {
     ($pins:ident, $ty:ty, $point:expr, $name:ident($($arg:expr),*)) => {{
-        let result: $ty = ff::$name($($arg),*)?;
+        let result: $ty = ff::$name($($arg),*)
+            .map_err(|error| format!("{}: {error}", stringify!($name)))?;
         $pins.insert(format!("bits:{}:{}:{}", stringify!($name), stringify!($ty), $point),
             format!("{:x}", result.to_bits()));
     }};

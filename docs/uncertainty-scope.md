@@ -105,6 +105,12 @@ cannot safely cross that coordinate even if its step is small.
 | O3 | d=0.07112 m; beta=0.5; Re=100000; Flange | 0.0 | -0.10186232301211 | 0.006405393523325 | 0.001 | corner |
 | N1 | tau=p2/p1=1; beta=0.5; kappa=1.4 | 0.0 | 0.61904761904762 | outside domain | 0.001 | corner |
 | C1 | beta=d2/d1=1; d1=1; l=0.1; angle=45 deg | -0.0097671553330231 | 0.71189335464312 | outside domain | 0.01 | jump |
+| F1 | d=0.07112 m; beta=0.5; Corner; dp=1000 Pa | 0.0 | 24.50123591612 | 24.654752261542 | 0.01 | corner |
+| F2 | d=0.07112 m; beta=0.5; Corner; qm=1 kg/s | 0.0 | -72465.911229267 | -72920.823139135 | 10 | corner |
+| F1 | d=0.07112 m; beta=0.5; DAndHalfD; dp=1000 Pa | 0.0 | 24.470471815752 | 24.624025523169 | 0.01 | corner |
+| F2 | d=0.07112 m; beta=0.5; DAndHalfD; qm=1 kg/s | 0.0 | -72653.204018947 | -73109.96625905 | 10 | corner |
+| F1 | d=0.07112 m; beta=0.5; Flange; dp=1000 Pa | 0.0 | 24.478149229897 | 24.631695199999 | 0.01 | corner |
+| F2 | d=0.07112 m; beta=0.5; Flange; qm=1 kg/s | 0.0 | -72698.602568482 | -73155.490997728 | 10 | corner |
 
 E1 uses the formula up to rc/d=1 and the constant clamp above it. E2 uses the cubic
 up to t/d=0.05 and 0.57 above it. D1-D4 compare the angle branches at beta 0.4 and 0.7;
@@ -119,6 +125,9 @@ with the listed limiting slope from below. No values above p2/p1=1 are accepted.
 C1 compares the left limit with the explicit equality value 0. There is no valid right
 neighbour. Its discontinuity depends on length and angle; for l=0 the step vanishes.
 It must be treated as a boundary jump rather than smoothing the existing plain behavior.
+
+The F1/F2 probes additionally fix rho=998 kg/m^3, mu=0.001 Pa s and epsilon=0.99.
+Their typical output std_dev is 0.01 kg/s for flow and 10 Pa for pressure.
 
 F1: for each fixed meter, mass_flow inherits the coefficient formula and its seams.
 For orifices O1-O3 propagate through Re=4q/(pi*d*mu). If q=W*C(d,Re), implicit

@@ -9,3 +9,4 @@ Added the failing compatibility and inventory tests first; generating data now. 
 The scope generator now documents numeric domains and calculates entrance, diffuser, orifice and endpoint seams at 50 digits. Found an equal-diameter boundary jump in contraction_beveled; it is documented without changing behavior.
 Generated 50-digit seam probes and recorded release benchmark medians. Focused tests now run against generated data; lint fixes and full gate execution are next.
 Focused Rust tests pass in 0.27 seconds; clippy passes. First full gate reached Python lint and found missing annotations in the new generator; fixed those without lint exceptions and will rerun.
+The full gate now passes Rust, Python and C lint and is running workspace tests. Added explicit numeric flow/pressure seam probes for all tap choices, with implicit derivatives for mass_flow.

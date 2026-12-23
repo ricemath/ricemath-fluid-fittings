@@ -132,6 +132,75 @@ def tap_terms(d: mp.mpf) -> mp.mpf:
     ) * beta**4 / (1 - beta**4) - M("0.031") * (m2 - M("0.8") * m2 ** M("1.1")) * beta ** M("1.3")
 
 
+def coefficient(d: mp.mpf, re_d: mp.mpf, taps: str, *, lower: bool) -> mp.mpf:
+    """Evaluate either diameter branch at fixed beta=0.5."""
+    b = M("0.5")
+    l1, l2 = {
+        "Corner": (M(0), M(0)),
+        "DAndHalfD": (M(1), M("0.47")),
+        "Flange": (M("0.0254") / d, M("0.0254") / d),
+    }[taps]
+    a = (19000 * b / re_d) ** M("0.8")
+    m2 = 2 * l2 / (1 - b)
+    c = M("0.5961") + M("0.0261") * b**2 - M("0.216") * b**8
+    c += M("0.000521") * (10**6 * b / re_d) ** M("0.7")
+    c += (M("0.0188") + M("0.0063") * a) * b ** M("3.5") * (10**6 / re_d) ** M("0.3")
+    c += (
+        (M("0.043") + M("0.080") * mp.exp(-10 * l1) - M("0.123") * mp.exp(-7 * l1))
+        * (1 - M("0.11") * a)
+        * b**4
+        / (1 - b**4)
+    )
+    c -= M("0.031") * (m2 - M("0.8") * m2 ** M("1.1")) * b ** M("1.3")
+    if lower:
+        c += M("0.011") * (M("0.75") - b) * (M("2.8") - d / M("0.0254"))
+    return c
+
+
+def flow_probes() -> list[str]:
+    """Differentiate the implicit flow and direct pressure formulas on both sides."""
+    rows = []
+    d = M("0.07112")
+    rho, mu, epsilon = M("998"), M("0.001"), M("0.99")
+    h = epsilon * mp.pi * (d / 2) ** 2 / (4 * mp.sqrt(1 - M("0.5") ** 4))
+    w = h * mp.sqrt(2 * 1000 * rho)
+    for taps in ["Corner", "DAndHalfD", "Flange"]:
+
+        def residual(q: mp.mpf, *, taps: str = taps) -> mp.mpf:
+            """Implicit coefficient equation at the seam."""
+            return q - w * coefficient(d, 4 * q / (mp.pi * d * mu), taps, lower=False)
+
+        q = mp.findroot(residual, (M("0.5"), M("2")))
+        flow_slopes, pressure_slopes = [], []
+        for lower in [True, False]:
+            cfun = partial(coefficient, taps=taps, lower=lower)
+            re_q = 4 * q / (mp.pi * d * mu)
+            c = cfun(d, re_q)
+            cd = mp.diff(lambda x, cfun=cfun, re_q=re_q: cfun(x, re_q), d)
+            cr = mp.diff(lambda re_d, cfun=cfun: cfun(d, re_d), re_q)
+            flow_slopes.append((2 * w * c / d + w * (cd - cr * re_q / d)) / (1 - w * cr * re_q / q))
+            re_p = 4 / (mp.pi * d * mu)
+            c = cfun(d, re_p)
+            cd = mp.diff(lambda x, cfun=cfun, re_p=re_p: cfun(x, re_p), d)
+            cr = mp.diff(lambda re_d, cfun=cfun: cfun(d, re_d), re_p)
+            pressure = 1 / (2 * rho * (c * h) ** 2)
+            pressure_slopes.append(pressure * (-2 * (cd - cr * re_p / d) / c - 4 / d))
+        for label, slopes, sigma, fixed in [
+            ("F1", flow_slopes, "0.01", "dp=1000 Pa"),
+            ("F2", pressure_slopes, "10", "qm=1 kg/s"),
+        ]:
+            rows.append(
+                seam_row(
+                    label,
+                    f"d=0.07112 m; beta=0.5; {taps}; {fixed}",
+                    (lambda _: M(0), lambda _: M(0), "0.07112"),
+                    sigma=sigma,
+                    slopes=tuple(slopes),
+                )
+            )
+    return rows
+
+
 def inventory() -> str:
     """Build the inventory from public declarations."""
     rows = []
@@ -243,7 +312,7 @@ def probes() -> str:
             slopes=(mp.diff(beveled_limit, 1), "outside domain"),
         )
     )
-    return "\n".join(probes)
+    return "\n".join([*probes, *flow_probes()])
 
 
 INVENTORY, PROBES = inventory(), probes()
@@ -303,6 +372,9 @@ with the listed limiting slope from below. No values above p2/p1=1 are accepted.
 C1 compares the left limit with the explicit equality value 0. There is no valid right
 neighbour. Its discontinuity depends on length and angle; for l=0 the step vanishes.
 It must be treated as a boundary jump rather than smoothing the existing plain behavior.
+
+The F1/F2 probes additionally fix rho=998 kg/m^3, mu=0.001 Pa s and epsilon=0.99.
+Their typical output std_dev is 0.01 kg/s for flow and 10 Pa for pressure.
 
 F1: for each fixed meter, mass_flow inherits the coefficient formula and its seams.
 For orifices O1-O3 propagate through Re=4q/(pi*d*mu). If q=W*C(d,Re), implicit
