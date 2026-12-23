@@ -75,6 +75,16 @@ impl<const N: usize> Dual<N> {
         self.v.is_finite() && self.d.iter().all(|x| x.is_finite())
     }
 
+    fn product(self, o: Self) -> Self {
+        let (a, b) = (self.v, o.v);
+        self.zip(o, a * b, |da, db| da * b + a * db)
+    }
+
+    fn quotient(self, o: Self) -> Self {
+        let (a, b) = (self.v, o.v);
+        self.zip(o, a / b, |da, db| (da * b - a * db) / (b * b))
+    }
+
     fn zip(self, o: Self, v: f64, f: impl Fn(f64, f64) -> f64) -> Self {
         let mut d = [0.0; N];
         for ((s, a), b) in d.iter_mut().zip(&self.d).zip(&o.d) {
@@ -101,16 +111,14 @@ impl<const N: usize> Sub for Dual<N> {
 impl<const N: usize> Mul for Dual<N> {
     type Output = Self;
     fn mul(self, o: Self) -> Self {
-        let (a, b) = (self.v, o.v);
-        self.zip(o, a * b, |da, db| da * b + a * db)
+        self.product(o)
     }
 }
 
 impl<const N: usize> Div for Dual<N> {
     type Output = Self;
     fn div(self, o: Self) -> Self {
-        let (a, b) = (self.v, o.v);
-        self.zip(o, a / b, |da, db| (da * b - a * db) / (b * b))
+        self.quotient(o)
     }
 }
 

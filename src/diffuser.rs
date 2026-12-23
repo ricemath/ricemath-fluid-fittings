@@ -284,3 +284,5 @@ pub fn diffuser_pipe_reducer<T: Float>(d1: T, d2: T, l: T, fd1: T, fd2: T) -> Re
             + T::from_f64(0.20) * fd2 * (l / d2) * b2 * b2,
     )
 }
+
+pub use crate::uncertain::diffuser_u::*;

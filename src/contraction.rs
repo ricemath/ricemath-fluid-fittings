@@ -392,3 +392,5 @@ pub fn contraction_beveled<T: Float>(d1: T, d2: T, l: T, angle: T) -> Result<T, 
     let lead = T::from_f64(0.0696) * (T::ONE + cb * (half.sin() - T::ONE));
     value(k_of(lead, one_minus_fifth, l1))
 }
+
+pub use crate::uncertain::contraction_u::*;

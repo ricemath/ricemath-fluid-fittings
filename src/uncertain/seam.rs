@@ -30,7 +30,7 @@ pub(crate) struct Seam<const N: usize> {
 }
 
 /// The formula of the branches that the mask selects (bit `k` set: `q_k > c_k`).
-pub(crate) type Eval<const N: usize> = fn(&[f64; N], u8) -> Dual<N>;
+pub(crate) type Eval<const N: usize> = fn([f64; N], u8) -> Dual<N>;
 
 #[derive(Clone, Copy)]
 enum Outcome {
@@ -86,7 +86,7 @@ fn gradient<const N: usize>(
             }
         }
     }
-    let nominal = eval(x, mask0);
+    let nominal = eval(*x, mask0);
     if near == 0 {
         return (nominal.d, Outcome::Plain);
     }
@@ -96,7 +96,7 @@ fn gradient<const N: usize>(
         if sub & !near != 0 {
             continue;
         }
-        let cand = eval(x, (mask0 & !near) | sub);
+        let cand = eval(*x, (mask0 & !near) | sub);
         if !cand.is_finite() {
             return ([0.0; N], Outcome::Jump);
         }
@@ -116,7 +116,7 @@ fn gradient<const N: usize>(
         }
         let xs = (s.project)(x);
         let base = mask0 & !(1 << k);
-        let (a, b) = (eval(&xs, base), eval(&xs, base | (1 << k)));
+        let (a, b) = (eval(xs, base), eval(xs, base | (1 << k)));
         if !(a.v.is_finite() && b.v.is_finite()) {
             return ([0.0; N], Outcome::Jump);
         }

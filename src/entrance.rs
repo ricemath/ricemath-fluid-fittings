@@ -478,3 +478,5 @@ pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error> {
 pub fn exit_normal<T: Float>() -> T {
     T::from_f64(1.0)
 }
+
+pub use crate::uncertain::entrance_u::*;
