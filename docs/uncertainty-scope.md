@@ -40,8 +40,8 @@ The actual C header is `capi/include/ricemath_fluidfittings.h`.
 | `entrance_distance` | in scope | d > 0; t >= 0 | E2 | `src/entrance.rs` |
 | `exit_normal` | out of scope | constant helper; takes no real input | none | `src/entrance.rs` |
 | `expansion_sudden` | in scope | 0 < d1 <= d2 | none inside domain; domain endpoints remain validation boundaries | `src/expansion.rs` |
-| `mass_flow` | in scope | 0 < d_o < d; dp, rho, mu, epsilon > 0; meter fixed | F1: inherits O1-O3 for an orifice; fixed-point stopping surface | `src/flow.rs` |
-| `differential_pressure` | in scope | 0 < d_o < d; qm, rho, mu, epsilon > 0; meter fixed | F2: inherits O1-O3 for an orifice | `src/flow.rs` |
+| `mass_flow` | in scope | 0 < d_o < d; dp, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F1: inherits O1-O3 for an orifice; fixed-point stopping surface | `src/flow.rs` |
+| `differential_pressure` | in scope | 0 < d_o < d; qm, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F2: inherits O1-O3 for an orifice | `src/flow.rs` |
 | `isa_1932_nozzle_coefficient` | in scope | 0 < d_o < d; re_d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/nozzle.rs` |
 | `long_radius_nozzle_coefficient` | in scope | 0 < d_o < d; re_d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/nozzle.rs` |
 | `venturi_nozzle_coefficient` | in scope | 0 < d_o < d | none inside domain; domain endpoints remain validation boundaries | `src/nozzle.rs` |

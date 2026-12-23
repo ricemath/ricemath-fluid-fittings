@@ -50,8 +50,8 @@ DOMAINS = {
     "long_radius_nozzle_coefficient": "0 < d_o < d; re_d > 0",
     "venturi_nozzle_coefficient": "0 < d_o < d",
     "nozzle_expansibility": "0 < d_o < d; 0 < p2 <= p1; kappa > 1",
-    "mass_flow": "0 < d_o < d; dp, rho, mu, epsilon > 0; meter fixed",
-    "differential_pressure": "0 < d_o < d; qm, rho, mu, epsilon > 0; meter fixed",
+    "mass_flow": "0 < d_o < d; dp, rho, mu > 0; 0 < epsilon <= 1; meter fixed",
+    "differential_pressure": "0 < d_o < d; qm, rho, mu > 0; 0 < epsilon <= 1; meter fixed",
 }
 SEAMS = {
     "entrance_rounded": "E1; rc=0 has a one-sided singular slope",
