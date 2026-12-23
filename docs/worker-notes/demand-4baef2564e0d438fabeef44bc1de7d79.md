@@ -18,3 +18,4 @@ The gate passed C tests but Go staticcheck could not write its default cache out
 - 2026-12-23T10:00:33Z launcher: no commit for 60 s; 679 s elapsed. Files changed so far: CHANGELOG.md, Cargo.toml, benches/plain_calls.rs, docs/benchmarks.md, docs/uncertainty-scope.md, docs/worker-notes/demand-4baef2564e0d438fabeef44bc1de7d79.md, tests/data/plain_api.txt, tests/plain_api_unchanged.rs, tools/gate.sh, tools/oracle/gen_plain_api.py, tools/oracle/gen_uncertainty_scope.py.
 The gate rerun uses a writable local cache and is progressing through the existing checks. No further implementation changes are pending.
 The final-tree gate rerun has passed workspace/no_std tests and continues through cross-platform and binding checks. The 441-pin compatibility baseline and generated inventory remain unchanged.
+Writable-cache rerun passed Go staticcheck and golangci-lint with zero issues. The gate is now running race and binding checks.
