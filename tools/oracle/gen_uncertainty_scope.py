@@ -10,9 +10,10 @@ from functools import partial
 from pathlib import Path
 
 import mpmath as mp
-from mpmath.ctx_mp_python import mpf as M
+from mpmath.ctx_mp_python import _mpf as MPFloat
 
 ROOT = Path(__file__).resolve().parents[2]
+M = mp.mpf
 
 DOMAINS = {
     "cv_to_kv": "cv > 0",
@@ -64,14 +65,14 @@ SEAMS = {
 }
 
 
-def rounded(r: M) -> M:
+def rounded(r: MPFloat) -> MPFloat:
     """Evaluate the rounded entrance branch at a radius ratio."""
     s = M("0.30") * (1 - mp.sqrt(r)) + M("0.70") * (1 - r)
     l1 = M("0.622") * s**4
     return M("0.0696") * (1 - M("0.569") * r) * (1 + l1) ** 2 + l1**2
 
 
-def diffuser(a: M, b: M, branch: int) -> M:
+def diffuser(a: MPFloat, b: MPFloat, branch: int) -> MPFloat:
     """Evaluate one conical diffuser branch from src/diffuser.rs."""
     h = a * mp.pi / 360
     e = (1 - b**2) ** 2
@@ -91,7 +92,7 @@ def diffuser(a: M, b: M, branch: int) -> M:
     return g * e
 
 
-def beveled_limit(b: M) -> M:
+def beveled_limit(b: MPFloat) -> MPFloat:
     """Cancel the equal-diameter factor before evaluating the left branch."""
     h = mp.pi / 8
     cb_factor = M("0.2") * mp.tan(h)
@@ -120,7 +121,7 @@ def seam_row(
     return f"| {name} | {coordinate} | {' | '.join(nums)} | {sigma} | {result} |"
 
 
-def tap_terms(d: M) -> M:
+def tap_terms(d: MPFloat) -> MPFloat:
     """Diameter-dependent flange tap terms at beta=0.5 and Re=100000."""
     beta = M("0.5")
     a_term = (19000 * beta / M("100000")) ** M("0.8")
@@ -131,7 +132,7 @@ def tap_terms(d: M) -> M:
     ) * beta**4 / (1 - beta**4) - M("0.031") * (m2 - M("0.8") * m2 ** M("1.1")) * beta ** M("1.3")
 
 
-def coefficient(d: M, re_d: M, taps: str, *, lower: bool) -> M:
+def coefficient(d: MPFloat, re_d: MPFloat, taps: str, *, lower: bool) -> MPFloat:
     """Evaluate either diameter branch at fixed beta=0.5."""
     b = M("0.5")
     l1, l2 = {
@@ -165,7 +166,7 @@ def flow_probes() -> list[str]:
     w = h * mp.sqrt(2 * 1000 * rho)
     for taps in ("Corner", "DAndHalfD", "Flange"):
 
-        def residual(q: M, *, taps: str = taps) -> M:
+        def residual(q: MPFloat, *, taps: str = taps) -> MPFloat:
             """Implicit coefficient equation at the seam."""
             return q - w * coefficient(d, 4 * q / (mp.pi * d * mu), taps, lower=False)
 
@@ -192,7 +193,7 @@ def flow_probes() -> list[str]:
                 seam_row(
                     label,
                     f"d=0.07112 m; beta=0.5; {taps}; {fixed}",
-                    (lambda _: M(0), lambda _: M(0), "0.07112"),
+                    (lambda _: MPFloat(0), lambda _: MPFloat(0), "0.07112"),
                     sigma=sigma,
                     slopes=tuple(slopes),
                 )
@@ -237,11 +238,11 @@ def inventory() -> str:
 def probes() -> str:
     """Calculate independent 50-digit seam probes."""
     probes = [
-        seam_row("E1", "rc/d=1", (rounded, lambda _: M("0.03"), "1")),
+        seam_row("E1", "rc/d=1", (rounded, lambda _: MPFloat("0.03"), "1")),
         seam_row(
             "E2",
             "t/d=0.05",
-            (lambda r: M("1.12") - 22 * r + 216 * r * r + 80 * r**3, lambda _: M("0.57"), "0.05"),
+            (lambda r: MPFloat("1.12") - 22 * r + 216 * r * r + 80 * r**3, lambda _: MPFloat("0.57"), "0.05"),
         ),
     ]
     for b, low, mid, high in (("0.4", 2, 2, 4), ("0.7", 3, 3, 5)):
@@ -256,7 +257,10 @@ def probes() -> str:
                     f"D{len(probes) - 1}",
                     f"angle=20 deg; beta={b}; fd=0.02",
                     (left20, right20, "20"),
-                    slopes=(mp.diff(left20, 20), "-infinity" if b == "0.4" else mp.diff(right20, 20)),
+                    slopes=(
+                        mp.diff(left20, 20),
+                        "-infinity" if b == "0.4" else mp.diff(right20, 20),
+                    ),
                 ),
                 seam_row(
                     f"D{len(probes)}",
@@ -287,7 +291,7 @@ def probes() -> str:
             seam_row(
                 f"O{len(probes) - 7}",
                 f"d=0.07112 m; beta=0.5; Re=100000; {label}",
-                (lambda _: M(0), lambda _: M(0), "0.07112"),
+                (lambda _: MPFloat(0), lambda _: MPFloat(0), "0.07112"),
                 sigma="0.001",
                 slopes=(tap_slope + correction, tap_slope),
             )
@@ -299,14 +303,14 @@ def probes() -> str:
             seam_row(
                 "N1",
                 "tau=p2/p1=1; beta=0.5; kappa=1.4",
-                (lambda _: M(1), lambda _: M(1), "1"),
+                (lambda _: MPFloat(1), lambda _: MPFloat(1), "1"),
                 sigma="0.001",
                 slopes=(pressure_slope, "outside domain"),
             ),
             seam_row(
                 "C1",
                 "beta=d2/d1=1; d1=1; l=0.1; angle=45 deg",
-                (beveled_limit, lambda _: M(0), "1"),
+                (beveled_limit, lambda _: MPFloat(0), "1"),
                 slopes=(mp.diff(beveled_limit, 1), "outside domain"),
             ),
         )
