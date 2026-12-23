@@ -75,6 +75,7 @@ pub mod flow;
 pub mod meter;
 pub mod nozzle;
 pub mod orifice;
+pub mod uncertain;
 pub mod valve;
 
 pub use batch::*;
