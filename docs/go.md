@@ -287,3 +287,7 @@ Intel(R) Xeon(R) CPU @ 2.80GHz produced:
 These are single-iteration measurements, including cold-call effects, rather than
 steady-state performance estimates. Repeat with a longer `-benchtime` when
 choosing a package for throughput. The first good basis fixture has K equal to zero.
+
+## Uncertain inputs
+
+Each of the 45 in-scope functions has a `U` form and a `Propagate` form, for example `ChangeKBasisU` and `ChangeKBasisPropagate`. The `U` form takes one `Measured` for each input in the plain argument order. The `Propagate` form takes a slice of values, a slice of standard deviations and an optional correlation matrix (nil is the identity matrix). The nominal result has the same bits as the plain call. Errors can be read with `errors.As`, and a warning shows in the `String` of the result.
