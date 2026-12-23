@@ -27,3 +27,5 @@ The optional manifest edit is removed. The full gate rerun has passed lint and R
 The gate rerun passed Go and Java and advanced through Ada/SPARK. No additional change-related failures have appeared.
 Python package tests passed after restoring the manifest; the gate built the wheel and is checking fresh installation and result replay. Implementation and generated outputs remain stable.
 Python wheel/install checks completed and Perl passed 1178 tests. The gate is continuing through the remaining language wrappers.
+Excel passed all 41 tests and 3112 f64 replays. The gate has reached the Windows XLL cross build.
+Finished: XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh exited 0 and ended with GATE GREEN. Focused compatibility tests passed in 0.32 s; generators reproduce the inventory, and no library source or accuracy fixture changed.
