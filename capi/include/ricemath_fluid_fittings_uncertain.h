@@ -41,6 +41,12 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #define RM_FLUID_FITTINGS_NOTE_UNAVAILABLE 2 /* Kind: no value; value and std_dev are NaN. */
 /* The static text of a note (0 gives "no issue"). */
 const char *rm_fluid_fittings_note_text(int32_t note);
+/* Correlated propagation. value and std_dev hold the real inputs in the order of the plain call;
+ * corr is row-major n by n, or NULL for the identity; out_grad is NULL or the gradient
+ * (outputs by inputs, also for exact inputs). Output buffers are unchanged on error. */
+int32_t rm_fluidfittings_change_k_basis_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_pressure_drop_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_k_from_pressure_drop_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidfittings_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

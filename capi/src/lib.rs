@@ -8,6 +8,11 @@
 use core::ffi::c_char;
 use ricemath_fluid_fittings::{Error, Meter, Taps};
 mod uncertain;
+mod propagate;
+pub use propagate::{
+    rm_fluidfittings_change_k_basis_propagate, rm_fluidfittings_k_from_pressure_drop_propagate,
+    rm_fluidfittings_pressure_drop_propagate,
+};
 pub use uncertain::rm_fluid_fittings_note_text;
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
