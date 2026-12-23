@@ -1,4 +1,4 @@
-//! Replay of tests/data/uncertain_reference.tsv (tools/oracle/uncertain_reference.py, mpmath at 50 digits).
+//! Replay of `tests/data/uncertain_reference.tsv` (`tools/oracle/uncertain_reference.py`, mpmath at 50 digits).
 //! Relative tolerance 1e-9 for the value and every partial derivative; no function needs more.
 
 use ricemath_fluid_fittings as ff;
