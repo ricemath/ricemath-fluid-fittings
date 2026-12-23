@@ -172,3 +172,5 @@ pub fn k_from_pressure_drop<T: Float>(dp: T, rho: T, v: T) -> Result<T, Error> {
     }
     value(dp * T::TWO / (rho * (v * v)))
 }
+
+pub use crate::uncertain::basis_u::*;

@@ -18,6 +18,12 @@ The actual C header is `capi/include/ricemath_fluidfittings.h`.
 | `change_k_basis` | in scope | k1 >= 0; d1, d2 > 0 | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
 | `pressure_drop` | in scope | k >= 0; rho > 0; v any finite real | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
 | `k_from_pressure_drop` | in scope | dp >= 0; rho > 0; v != 0 | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
+| `change_k_basis_u` | in scope | k1 >= 0; d1, d2 > 0 | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
+| `change_k_basis_propagate` | in scope | k1 >= 0; d1, d2 > 0 | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
+| `pressure_drop_u` | in scope | k >= 0; rho > 0; v any finite real | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
+| `pressure_drop_propagate` | in scope | k >= 0; rho > 0; v any finite real | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
+| `k_from_pressure_drop_u` | in scope | dp >= 0; rho > 0; v != 0 | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
+| `k_from_pressure_drop_propagate` | in scope | dp >= 0; rho > 0; v != 0 | none inside domain; domain endpoints remain validation boundaries | `src/basis.rs` |
 | `batch_kernel` | out of scope | batch slice API or dispatch helper | scalar seams apply per lane | `src/batch/kernel.rs` |
 | `expansion_sudden_batch` | out of scope | batch slice API or dispatch helper | scalar seams apply per lane | `src/batch/lanes.rs` |
 | `change_k_basis_batch` | out of scope | batch slice API or dispatch helper | scalar seams apply per lane | `src/batch/lanes.rs` |
@@ -25,6 +31,10 @@ The actual C header is `capi/include/ricemath_fluidfittings.h`.
 | `k_from_pressure_drop_batch` | out of scope | batch slice API or dispatch helper | scalar seams apply per lane | `src/batch/lanes.rs` |
 | `bend_rounded` | in scope | d, rc > 0; 0 < angle <= 180; fd >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/bend.rs` |
 | `bend_miter` | in scope | 0 < angle <= 180 | none inside domain; domain endpoints remain validation boundaries | `src/bend.rs` |
+| `bend_rounded_u` | in scope | d, rc > 0; 0 < angle <= 180; fd >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/bend.rs` |
+| `bend_rounded_propagate` | in scope | d, rc > 0; 0 < angle <= 180; fd >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/bend.rs` |
+| `bend_miter_u` | in scope | 0 < angle <= 180 | none inside domain; domain endpoints remain validation boundaries | `src/bend.rs` |
+| `bend_miter_propagate` | in scope | 0 < angle <= 180 | none inside domain; domain endpoints remain validation boundaries | `src/bend.rs` |
 | `contraction_sudden` | in scope | 0 < d2 <= d1 | none inside domain; domain endpoints remain validation boundaries | `src/contraction.rs` |
 | `contraction_rounded` | in scope | 0 < d2 <= d1; 0 <= rc <= d2 | none inside domain; domain endpoints remain validation boundaries | `src/contraction.rs` |
 | `contraction_conical` | in scope | 0 < d2 <= d1; 0 < angle <= 180; fd >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/contraction.rs` |
@@ -40,6 +50,8 @@ The actual C header is `capi/include/ricemath_fluidfittings.h`.
 | `entrance_distance` | in scope | d > 0; t >= 0 | E2 | `src/entrance.rs` |
 | `exit_normal` | out of scope | constant helper; takes no real input | none | `src/entrance.rs` |
 | `expansion_sudden` | in scope | 0 < d1 <= d2 | none inside domain; domain endpoints remain validation boundaries | `src/expansion.rs` |
+| `expansion_sudden_u` | in scope | 0 < d1 <= d2 | none inside domain; domain endpoints remain validation boundaries | `src/expansion.rs` |
+| `expansion_sudden_propagate` | in scope | 0 < d1 <= d2 | none inside domain; domain endpoints remain validation boundaries | `src/expansion.rs` |
 | `mass_flow` | in scope | 0 < d_o < d; dp, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F1: inherits O1-O3 for an orifice; fixed-point stopping surface | `src/flow.rs` |
 | `differential_pressure` | in scope | 0 < d_o < d; qm, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F2: inherits O1-O3 for an orifice | `src/flow.rs` |
 | `isa_1932_nozzle_coefficient` | in scope | 0 < d_o < d; re_d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/nozzle.rs` |

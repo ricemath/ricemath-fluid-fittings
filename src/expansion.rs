@@ -67,3 +67,5 @@ pub fn expansion_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
     let om2 = r.one_minus_pow(2);
     value(om2 * om2)
 }
+
+pub use crate::uncertain::expansion_u::*;

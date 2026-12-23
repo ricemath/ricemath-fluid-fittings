@@ -178,6 +178,8 @@ pub fn bend_miter<T: Float>(angle: T) -> Result<T, Error> {
     value(T::from_f64(0.42) * s + T::from_f64(2.56) * (s * s * s))
 }
 
+pub use crate::uncertain::bend_u::*;
+
 #[cfg(test)]
 mod tests {
     use super::check_bend_angle;

@@ -228,9 +228,10 @@ def inventory() -> str:
                     "scalar seams apply per lane",
                 )
             else:
-                category, domain = "in scope", DOMAINS[name]
+                base = re.sub(r"(_u_f32|_u|_propagate)$", "", name)
+                category, domain = "in scope", DOMAINS[base]
                 seam = SEAMS.get(
-                    name, "none inside domain; domain endpoints remain validation boundaries"
+                    base, "none inside domain; domain endpoints remain validation boundaries"
                 )
             rows.append(
                 f"| `{name}` | {category} | {domain} | {seam} | `{path.relative_to(ROOT)}` |"
