@@ -19,8 +19,22 @@ pub struct Measured<T> {
 }
 
 impl<T: Float> Measured<T> {
+    /// # Usage
+    ///
     /// A measured number. The value is not checked here: the function that receives it
     /// checks its range, as the plain call does.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_fittings::uncertain::Measured;
+    /// let m = Measured::new(1.0_f64, 0.1).unwrap();
+    /// assert_eq!(m.std_dev(), 0.1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured`]: the other constructors and readers.
     ///
     /// # Errors
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
@@ -32,7 +46,20 @@ impl<T: Float> Measured<T> {
         }
     }
 
+    /// # Usage
+    ///
     /// An exact number: standard deviation 0.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_fittings::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured`]: the other constructors and readers.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -41,13 +68,39 @@ impl<T: Float> Measured<T> {
         }
     }
 
+    /// # Usage
+    ///
     /// The nominal value.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_fittings::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured`]: the other constructors and readers.
     #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
 
+    /// # Usage
+    ///
     /// The standard deviation.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_fittings::uncertain::Measured;
+    /// assert_eq!(Measured::new(2.0_f64, 0.5).unwrap().std_dev(), 0.5);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured`]: the other constructors and readers.
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
