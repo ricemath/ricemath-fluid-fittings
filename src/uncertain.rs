@@ -15,6 +15,7 @@ use crate::float::Float;
 pub(crate) mod basis_u;
 pub(crate) mod bend_u;
 pub(crate) mod expansion_u;
+pub(crate) mod flow_u;
 pub(crate) mod nozzle_u;
 pub(crate) mod orifice_u;
 pub(crate) mod valve_u;
