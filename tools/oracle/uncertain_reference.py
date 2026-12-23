@@ -8,9 +8,9 @@ Columns: function, value, then for each input its value and its partial derivati
 from __future__ import annotations
 
 import sys
-from typing import Any
 from importlib import import_module
 from pathlib import Path
+from typing import Any
 
 mp = import_module("mpmath")
 setattr(mp.mp, "dps", 50)
