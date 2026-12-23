@@ -157,7 +157,7 @@ fn given_a_nominal_near_a_range_edge_when_u_runs_then_near_limit_names_the_input
     let r = contraction_sudden_u(m(0.1, 0.0001), m(0.0999, 0.0001)).unwrap();
     assert!(r.warning.is_some());
     // The square root of rc: a nominal point inside the range near 0 gives the normal result.
-    let r = entrance_rounded_u(m(0.1, 0.0001), m(1e-6, 1e-7)).unwrap();
+    let r = entrance_rounded_u(m(0.1, 0.0001), m(1e-6, 1e-6)).unwrap();
     warned(&r, "rc");
     assert!(r.std_dev.is_finite());
     let r = diffuser_curved_u(m(0.05, 0.001), m(0.1, 0.001), m(0.001, 0.001)).unwrap();
@@ -177,13 +177,13 @@ fn given_a_nominal_near_a_range_edge_when_u_runs_then_near_limit_names_the_input
 #[test]
 fn given_a_corner_when_u_runs_then_std_dev_is_at_least_0_99_of_monte_carlo() {
     // E2: entrance_distance at t/d = 0.05, from both sides.
-    for t in [0.0048, 0.0050, 0.0052] {
-        let r = entrance_distance_u(e(0.1), m(t, 0.0005)).unwrap();
+    for t in [0.00499, 0.0050, 0.00501] {
+        let r = entrance_distance_u(e(0.1), m(t, 0.00001)).unwrap();
         warned(&r, "t");
         let mc = monte_carlo(
             &|p| entrance_distance(p[0], p[1]),
             &[0.1, t],
-            &[0.0, 0.0005],
+            &[0.0, 0.00001],
             &identity(2),
         );
         assert!(r.std_dev >= 0.99 * mc, "{} < {mc}", r.std_dev);
@@ -276,7 +276,7 @@ fn given_no_slope_when_u_runs_then_it_is_unavailable_only_where_the_rules_say() 
     unavailable(contraction_rounded_propagate([0.1, 0.05, 0.0], [0.0; 3], None));
     // All inputs exact: `_u` gives the plain value with std_dev 0.
     let r = entrance_rounded_u(e(0.1), e(0.0)).unwrap();
-    assert_eq!(r.value.to_bits(), entrance_rounded(0.1, 0.0).unwrap().to_bits());
+    assert_eq!(r.value.to_bits(), entrance_rounded::<f64>(0.1, 0.0).unwrap().to_bits());
     assert_eq!(r.std_dev, 0.0);
     // l = 0 and angle = 0 of the beveled entrance.
     unavailable(entrance_beveled_u(m(0.1, 0.001), m(0.0, 0.001), e(45.0)));
@@ -290,7 +290,7 @@ fn given_a_known_point_when_propagate_runs_then_the_gradient_is_the_slope() {
     let k = core::f64::consts::PI / 180.0;
     assert!((p.gradient[0] + 0.30 * k).abs() < 1e-12);
     // contraction_sudden: scaling both diameters leaves K unchanged.
-    let p = contraction_sudden_propagate([0.1, 0.05], [0.0; 2], None).unwrap();
+    let p = contraction_sudden_propagate([0.1_f64, 0.05], [0.0; 2], None).unwrap();
     assert!((p.gradient[0] * 0.1 + p.gradient[1] * 0.05).abs() < 1e-12);
     // Equal diameters of a conical diffuser: K = 0 and the slope is 0 in the diameters.
     let p = diffuser_curved_propagate([0.1, 0.1, 0.2], [0.0; 3], None).unwrap();
