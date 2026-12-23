@@ -1,0 +1,188 @@
+//! Pins the plain API; new functions may be added without changing old pins.
+//!
+//! Regenerate deliberately from the repository root (review the diff):
+//! `nice -n 10 cargo test --offline --locked -j 2 --test plain_api_unchanged emit_snapshot -- --ignored --nocapture | python3 tools/oracle/gen_plain_api.py`
+//! The test reads sources and emits data to stdout; it never writes a file.
+//! These are compatibility observations of the implementation, not accuracy oracles.
+
+use ricemath_fluid_fittings as ff;
+use std::{collections::BTreeMap, fs, io::Write, path::Path};
+
+type Pins = BTreeMap<String, String>;
+type TestResult = Result<(), Box<dyn core::error::Error>>;
+
+fn compact(text: &str) -> String {
+    text.chars().filter(|c| !c.is_whitespace()).collect()
+}
+
+fn rust_sources(dir: &Path, pins: &mut Pins) -> TestResult {
+    for entry in fs::read_dir(dir)? {
+        let path = entry?.path();
+        if path.is_dir() {
+            rust_sources(&path, pins)?;
+        } else if path.extension().is_some_and(|ext| ext == "rs") {
+            let source = fs::read_to_string(&path)?;
+            for (start, _) in source.match_indices("\npub fn ") {
+                let declaration = source.get(start + 1..).ok_or("source offset")?;
+                let signature = declaration.split('{').next().ok_or("signature")?;
+                let name = signature.trim_start_matches("pub fn ")
+                    .split(['<', '(']).next().ok_or("function name")?;
+                pins.insert(format!("rust:{name}"), compact(signature));
+            }
+            if path.ends_with("float.rs") {
+                let declaration = source.split("macro_rules!").next().ok_or("Float trait")?;
+                for line in declaration.lines().map(str::trim) {
+                    if let Some(rest) = line.strip_prefix("fn ") {
+                        let name = rest.split('(').next().ok_or("trait method")?;
+                        pins.insert(format!("rust:Float::{name}"), compact(line));
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn signatures() -> Result<Pins, Box<dyn core::error::Error>> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pins = Pins::new();
+    rust_sources(&root.join("src"), &mut pins)?;
+    let header = fs::read_to_string(root.join("capi/include/ricemath_fluidfittings.h"))?;
+    for line in header.lines().map(str::trim) {
+        if line.contains("rm_fluidfittings_") && line.ends_with(';') && line.contains('(') {
+            let name = line.split("rm_fluidfittings_").nth(1).ok_or("C name")?
+                .split('(').next().ok_or("C declaration")?;
+            pins.insert(format!("c:rm_fluidfittings_{name}"), compact(line));
+        }
+    }
+    assert!(!pins.is_empty());
+    Ok(pins)
+}
+
+macro_rules! observe {
+    ($pins:ident, $ty:ty) => {{
+        for point in [1_u32, 2, 3] {
+            let s = <$ty>::from(point as u16);
+            let d: $ty = 0.1 + 0.01 * s;
+            let small = d * (0.3 + 0.1 * s);
+            let angle = 25.0 + 10.0 * s;
+            macro_rules! pin {
+                ($name:ident($($arg:expr),*)) => {{
+                    let result: $ty = ff::$name($($arg),*)?;
+                    $pins.insert(format!("bits:{}:{}:{point}", stringify!($name), stringify!($ty)),
+                        format!("{:x}", result.to_bits()));
+                }};
+            }
+            pin!(cv_to_kv(10.0 * s));
+            pin!(kv_to_cv(10.0 * s));
+            pin!(k_to_kv(s, d));
+            pin!(kv_to_k(100.0 * s, d));
+            pin!(k_to_cv(s, d));
+            pin!(cv_to_k(100.0 * s, d));
+            pin!(change_k_basis(s, d, small));
+            pin!(pressure_drop(s, 998.0, s));
+            pin!(k_from_pressure_drop(1000.0 * s, 998.0, s));
+            pin!(expansion_sudden(small, d));
+            pin!(entrance_rounded(d, d * 0.05 * s));
+            pin!(entrance_angled(angle));
+            pin!(entrance_beveled(d, d * 0.1 * s, angle));
+            pin!(entrance_beveled_orifice(d, small, d * 0.1 * s, angle));
+            pin!(entrance_distance(d, d * 0.01 * s));
+            pin!(contraction_sudden(d, small));
+            pin!(contraction_rounded(d, small, small * 0.1 * s));
+            pin!(contraction_conical(d, small, angle, 0.02));
+            pin!(contraction_beveled(d, small, small * 0.1 * s, angle));
+            pin!(diffuser_conical(small, d, angle, 0.02));
+            pin!(diffuser_curved(small, d, small * s));
+            pin!(diffuser_pipe_reducer(small, d, d * s, 0.02, 0.025));
+            pin!(bend_rounded(d, d * s, angle, 0.02));
+            pin!(bend_miter(angle));
+            let taps = match point { 1 => ff::Taps::Corner, 2 => ff::Taps::Flange, _ => ff::Taps::DAndHalfD };
+            pin!(orifice_coefficient(d, small, 100_000.0 * s, taps));
+            pin!(orifice_expansibility(d, small, 200_000.0, 190_000.0 - 1000.0 * s, 1.4));
+            pin!(orifice_pressure_loss(d, small, 0.61, 1000.0 * s));
+            pin!(orifice_loss_coefficient(d, small, 0.61));
+            pin!(orifice_quarter_circle_coefficient(d, small));
+            pin!(orifice_coefficient_from_loss(d, small, s));
+            pin!(isa_1932_nozzle_coefficient(d, small, 100_000.0 * s));
+            pin!(long_radius_nozzle_coefficient(d, small, 100_000.0 * s));
+            pin!(venturi_nozzle_coefficient(d, small));
+            pin!(nozzle_expansibility(d, small, 200_000.0, 190_000.0 - 1000.0 * s, 1.4));
+            pin!(mass_flow(ff::Meter::Orifice(taps), d, small, 1000.0 * s, 998.0, 0.001, 0.99));
+            pin!(differential_pressure(ff::Meter::Orifice(taps), d, small, s, 998.0, 0.001, 0.99));
+            for (name, value) in [("entrance_sharp", ff::entrance_sharp::<$ty>()), ("exit_normal", ff::exit_normal::<$ty>())] {
+                $pins.insert(format!("bits:{name}:{}:{point}", stringify!($ty)), format!("{:x}", value.to_bits()));
+            }
+        }
+    }};
+}
+
+fn observations() -> Result<Pins, Box<dyn core::error::Error>> {
+    let mut pins = signatures()?;
+    observe!(pins, f64);
+    observe!(pins, f32);
+    Ok(pins)
+}
+
+fn compare(pinned: &Pins, current: &Pins) -> Result<(), String> {
+    for (name, expected) in pinned {
+        match current.get(name) {
+            Some(actual) if actual == expected => (),
+            actual => return Err(format!("{name}: pinned {expected}, observed {actual:?}")),
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn given_plain_api_when_compared_then_signatures_and_bits_are_unchanged() -> TestResult {
+    let text = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/plain_api.txt"))?;
+    let mut pinned = Pins::new();
+    for line in text.lines().filter(|line| !line.starts_with('#') && !line.is_empty()) {
+        let (key, value) = line.split_once('\t').ok_or("malformed API pin")?;
+        assert!(pinned.insert(key.to_owned(), value.to_owned()).is_none(), "duplicate {key}");
+    }
+    assert!(!pinned.is_empty(), "missing API pins");
+    compare(&pinned, &observations()?)?;
+    Ok(())
+}
+
+#[test]
+fn given_changed_or_missing_pin_when_compared_then_function_is_named() -> TestResult {
+    let pinned = observations()?;
+    for name in pinned.keys() {
+        let mut changed = pinned.clone();
+        changed.insert(name.clone(), "changed".into());
+        assert!(compare(&pinned, &changed).is_err_and(|error| error.contains(name)));
+        changed.remove(name);
+        assert!(compare(&pinned, &changed).is_err_and(|error| error.contains(name)));
+    }
+    let mut added = pinned.clone();
+    added.insert("rust:new_function".into(), "new".into());
+    assert!(compare(&pinned, &added).is_ok());
+    Ok(())
+}
+
+#[test]
+fn given_scope_table_when_compared_then_every_public_function_is_classified() -> TestResult {
+    let doc = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/uncertainty-scope.md"))?;
+    for key in signatures()?.keys().filter(|key| key.starts_with("rust:")) {
+        let name = key.strip_prefix("rust:").ok_or("Rust key")?;
+        let prefix = format!("| `{name}` |");
+        let row = doc.lines().find(|line| line.starts_with(&prefix)).ok_or_else(|| format!("missing scope row: {name}"))?;
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        assert!(matches!(cells.get(2), Some(&"in scope" | &"out of scope")), "{name}: classification");
+        assert!(cells.get(3).is_some_and(|cell| !cell.is_empty()), "{name}: limits or reason");
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "stdout generator input; never writes compatibility data"]
+fn emit_snapshot() -> TestResult {
+    let mut out = std::io::stdout().lock();
+    writeln!(out, "BEGIN PLAIN API")?;
+    for (key, value) in observations()? { writeln!(out, "{key}\t{value}")?; }
+    writeln!(out, "END PLAIN API")?;
+    Ok(())
+}
