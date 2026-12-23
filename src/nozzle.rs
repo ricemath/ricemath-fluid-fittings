@@ -340,3 +340,5 @@ fn strict_throat<T: Float>(d: T, d_o: T) -> Result<Ratio<T>, Error> {
     }
     Ok(got)
 }
+
+pub use crate::uncertain::nozzle_u::*;

@@ -336,14 +336,14 @@ fn expansibility_slopes(eps: f64, b: f64, p1: f64, p2: f64, k: f64) -> (f64, f64
     let u = (p1 - p2) / p1;
     let b4 = b * b * b * b;
     let om4 = 1.0 - b4;
-    let db_ln = if u < 1e-7 {
+    let s_beta = if u < 1e-7 {
         0.0
     } else {
         let t = libm::log1p(-u);
         let g = libm::exp(2.0 * t / k);
         -4.0 * b * b * b / om4 + 4.0 * b * b * b * g / (1.0 - b4 * g)
     };
-    let (du_ln, dk_ln) = if u < 1e-7 {
+    let (s_u, s_kappa) = if u < 1e-7 {
         let c = -1.5 / k - 2.0 * b4 / (k * om4);
         (c, 0.0)
     } else {
@@ -363,9 +363,9 @@ fn expansibility_slopes(eps: f64, b: f64, p1: f64, p2: f64, k: f64) -> (f64, f64
     };
     let half = eps / 2.0;
     (
-        half * db_ln,
-        half * du_ln * p2 / (p1 * p1),
-        -half * du_ln / p1,
-        half * dk_ln,
+        half * s_beta,
+        half * s_u * p2 / (p1 * p1),
+        -half * s_u / p1,
+        half * s_kappa,
     )
 }
