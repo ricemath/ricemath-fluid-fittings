@@ -628,7 +628,7 @@ function Entrance_Sharp return Real;
 **Inputs:**
 - No input.
 
-**Result:** The loss coefficient K (no unit). It is 0.5.
+**Result:** The loss coefficient K (no unit). It is 0.57.
 
 It returns a `Real`, not a `Result`.
 

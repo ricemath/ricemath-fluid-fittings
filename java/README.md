@@ -392,7 +392,7 @@ Call it as `FluidFittings.entranceRounded(...)` with `double` arguments, or with
 **Inputs:**
 - No input.
 
-**Result:** The loss coefficient K (no unit). It is 0.5.
+**Result:** The loss coefficient K (no unit). It is 0.57.
 
 **It fails when:** It does not fail.
 

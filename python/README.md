@@ -699,7 +699,7 @@ Index:
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
 
-- **Result:** a `float`. The loss coefficient K (no unit). It is 0.5.
+- **Result:** a `float`. The loss coefficient K (no unit). It is 0.57.
 - **Errors:**
 
   - This function has no input, so it raises no error.

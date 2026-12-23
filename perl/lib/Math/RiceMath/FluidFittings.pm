@@ -253,7 +253,7 @@ Inputs: C<d1>: small pipe diameter (any one length unit); more than 0. C<d2>: la
 =head2 entrance_sharp() / entrance_sharp_f32()
 
 Tells you the loss when a fluid enters a pipe through a sharp square edge. It takes no input, because the loss has one fixed value.
-Inputs: None. Returns: The loss coefficient K (no unit). It is 0.5. Errors: No native domain or range error. The shared loader and argument-count errors still apply.
+Inputs: None. Returns: The loss coefficient K (no unit). It is 0.57. Errors: No native domain or range error. The shared loader and argument-count errors still apply.
 
     my $value = entrance_sharp();
 

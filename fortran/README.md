@@ -174,7 +174,7 @@ For `meter`, give `RM_METER_ORIFICE_CORNER`, `RM_METER_ORIFICE_FLANGE`, `RM_METE
 ### entrance_sharp
 **In plain words:** Tells you the loss when a fluid enters a pipe through a sharp square edge. It takes no input, because the loss has one fixed value.
 
-**Inputs:** No input. **Result:** The loss coefficient K (no unit). It is 0.5.
+**Inputs:** No input. **Result:** The loss coefficient K (no unit). It is 0.57.
 
 ### entrance_rounded
 **In plain words:** Tells you the loss when a fluid enters a pipe through a rounded edge. Rounding the edge lowers the loss.

@@ -513,7 +513,7 @@ fprintf('%.12g\n', ricemath.fluidfittings.expansion_sudden(0.05, 0.1));
 
 None. This function takes no input.
 
-- **Result:** The loss coefficient K (no unit). It is 0.5. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
+- **Result:** The loss coefficient K (no unit). It is 0.57. The result has the size of the broadcast inputs. It is `double`. It is `single` when any input is `single`, and then the C `_f32` function runs.
 
 - **Errors:**
 
