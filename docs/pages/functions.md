@@ -953,8 +953,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Inputs:**
 - none
 
-**Result:** The text `scalar`, or `avx2` or `neon` when the `simd` feature is on and the processor supports it.
+**Result:** The text `scalar` when the `simd` feature is off. With the `simd` feature on, the text `neon` on ARM64 when the processor supports it, or `avx2` on x86_64 when the processor has AVX2 and the `std` feature is on. Otherwise the text `scalar`.
 
 **It fails when:** It does not fail.
 
-**Method:** Each lane calls the scalar function. The scalar kernel is in use.
+**Method:** It only reports the name; it runs no lanes. The batch functions use the kernel named here.
