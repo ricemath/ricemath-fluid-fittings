@@ -49,6 +49,9 @@
 use crate::error::{Error, Ratio, check_positive, ratio, value};
 use crate::float::Float;
 
+/// Tells you the discharge coefficient of an ISA 1932 nozzle. Use it to turn a pressure difference
+/// into a flow.
+///
 /// The discharge coefficient of an ISA 1932 nozzle: `C = 0.9900 - 0.2262 beta^4.1 -
 /// (0.00175 beta^2 - 0.0033 beta^4.15) (1e6 / Re_D)^1.15`, with `beta = d_o / d`.
 ///
@@ -82,6 +85,14 @@ use crate::float::Float;
 /// assert!((c - 0.976_557_628_990_061_8).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// Give C to [`mass_flow`](crate::mass_flow), which calls this function itself. For gas, add
+/// [`nozzle_expansibility`]. Other nozzles are
+/// [`long_radius_nozzle_coefficient`] and
+/// [`venturi_nozzle_coefficient`]. Method: see
+/// [nozzle](https://en.wikipedia.org/wiki/Nozzle).
+///
 /// # See also
 ///
 /// - [`long_radius_nozzle_coefficient`]: the long radius nozzle.
@@ -100,6 +111,9 @@ pub fn isa_1932_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T,
     value(T::from_f64(0.9900) - T::from_f64(0.2262) * beta.powf(T::from_f64(4.1)) - correction)
 }
 
+/// Tells you the discharge coefficient of a long radius nozzle. Use it to turn a pressure
+/// difference into a flow.
+///
 /// The discharge coefficient of a long radius nozzle:
 /// `C = 0.9965 - 0.00653 sqrt((beta * 1e6) / Re_D)`, with `beta = d_o / d`.
 ///
@@ -133,6 +147,14 @@ pub fn isa_1932_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T,
 /// assert!((c - 0.991_882_592_718_851_9).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// Give C to [`mass_flow`](crate::mass_flow), which calls this function itself. For gas, add
+/// [`nozzle_expansibility`]. Other nozzles are
+/// [`isa_1932_nozzle_coefficient`] and
+/// [`venturi_nozzle_coefficient`]. Method: see
+/// [nozzle](https://en.wikipedia.org/wiki/Nozzle).
+///
 /// # See also
 ///
 /// - [`isa_1932_nozzle_coefficient`]: the ISA 1932 nozzle.
@@ -149,6 +171,9 @@ pub fn long_radius_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result
     value(T::from_f64(0.9965) - T::from_f64(0.00653) * root)
 }
 
+/// Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds
+/// number, so it takes no flow input.
+///
 /// The discharge coefficient of a venturi nozzle: `C = 0.9858 - 0.196 beta^4.5`, with
 /// `beta = d_o / d`. The coefficient does not depend on the Reynolds number.
 ///
@@ -180,6 +205,14 @@ pub fn long_radius_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result
 /// assert!((c - 0.977_137_941_930_464_8).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// Give C to [`mass_flow`](crate::mass_flow). For gas, add
+/// [`nozzle_expansibility`]. Other nozzles are
+/// [`isa_1932_nozzle_coefficient`] and
+/// [`long_radius_nozzle_coefficient`]. Method: see [Venturi
+/// effect](https://en.wikipedia.org/wiki/Venturi_effect).
+///
 /// # See also
 ///
 /// - [`isa_1932_nozzle_coefficient`]: the ISA 1932 nozzle, depends on `Re_D`.
@@ -194,6 +227,9 @@ pub fn venturi_nozzle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
     value(T::from_f64(0.9858) - T::from_f64(0.196) * beta.powf(T::from_f64(4.5)))
 }
 
+/// Tells you the expansion factor of a gas that flows through a nozzle. The gas gets thinner as its
+/// pressure falls. This factor corrects for that.
+///
 /// The expansibility factor of a nozzle. `p2 == p1` returns exactly 1. Otherwise, with
 /// `beta = d_o / d`, `u = (p1 - p2) / p1`, `t = ln(1 - u)`, `g = exp(2 t / kappa)` and
 /// `w = 1 - exp(t (kappa - 1) / kappa)`:
@@ -239,6 +275,16 @@ pub fn venturi_nozzle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
 /// let plain = (k * g / (k - 1.0) * (1.0 - b4) / (1.0 - b4 * g) * w / (1.0 - tau)).sqrt();
 /// assert!((eps - plain).abs() < 1e-12);
 /// ```
+///
+/// # How it fits
+///
+/// Pass the result as `epsilon` to [`mass_flow`](crate::mass_flow) or
+/// [`differential_pressure`](crate::differential_pressure). For an orifice plate, use
+/// [`orifice_expansibility`](crate::orifice_expansibility). The discharge coefficients are
+/// [`isa_1932_nozzle_coefficient`],
+/// [`long_radius_nozzle_coefficient`] and
+/// [`venturi_nozzle_coefficient`]. Method: see [isentropic
+/// exponent](https://en.wikipedia.org/wiki/Heat_capacity_ratio).
 ///
 /// # See also
 ///

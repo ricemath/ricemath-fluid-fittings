@@ -1,5 +1,12 @@
 //! Pipe fitting loss coefficients and the ISO 5167 flow meter equations, for `f32` and `f64`.
 //!
+//! In plain words: each bend, valve and change of pipe size takes some pressure from a flowing
+//! fluid. This crate gives the loss coefficient `K` of many fittings. It turns `K` into a pressure
+//! drop with [`pressure_drop`], and it turns the pressure difference across an orifice plate or a
+//! nozzle into a flow with [`mass_flow`]. For the background, see
+//! [minor losses in pipe flow](https://en.wikipedia.org/wiki/Minor_losses_in_pipe_flow) and
+//! [flow measurement](https://en.wikipedia.org/wiki/Flow_measurement).
+//!
 //! Release 0.1 holds the valve flow coefficients (`K`, `Kv`, `Cv` conversions), the basis
 //! change of a loss coefficient and its pressure drop, the sudden expansion (Borda-Carnot),
 //! the pipe entrances and the exit, the sudden, rounded and conical contractions, the conical

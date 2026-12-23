@@ -91,6 +91,9 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
     }
 }
 
+/// Tells you the loss when a pipe gets narrower in one step. Use it when a large pipe or a tank
+/// feeds a small pipe.
+///
 /// The loss coefficient of a sudden (sharp-edged) contraction from the diameter `d1` to the
 /// diameter `d2`, referred to the velocity in `d2`.
 ///
@@ -135,6 +138,14 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
 /// assert!((k - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`contraction_rounded`] when the edge is rounded,
+/// [`contraction_conical`] or
+/// [`contraction_beveled`] when the step is a slope, and
+/// [`expansion_sudden`](crate::expansion_sudden) for the opposite step. Method: see [vena
+/// contracta](https://en.wikipedia.org/wiki/Vena_contracta).
+///
 /// # See also
 ///
 /// - [`contraction_rounded`]: radiused inlet.
@@ -150,6 +161,9 @@ pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
     value(k_of(T::from_f64(0.0696), one_minus_fifth, l1))
 }
 
+/// Tells you the loss when a pipe gets narrower and the edge is rounded. A rounded edge gives a
+/// lower loss than a sharp edge.
+///
 /// The loss coefficient of a rounded contraction from the diameter `d1` to the diameter `d2`
 /// with an inlet radius `rc`, referred to the velocity in `d2`.
 ///
@@ -193,6 +207,12 @@ pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
 /// assert!((k - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`contraction_sudden`] for a sharp edge and
+/// [`contraction_conical`] for a tapered reducer. To refer K to the
+/// large pipe, use [`change_k_basis`](crate::change_k_basis).
+///
 /// # See also
 ///
 /// - [`contraction_sudden`]: zero-radius case.
@@ -217,6 +237,9 @@ pub fn contraction_rounded<T: Float>(d1: T, d2: T, rc: T) -> Result<T, Error> {
     value(k_of(lead, one_minus_fifth, l1))
 }
 
+/// Tells you the loss in a tapered reducer, where a pipe narrows along a cone. Use it for a
+/// standard reducer fitting.
+///
 /// The loss coefficient of a conical contraction from the diameter `d1` to the diameter `d2`
 /// with full cone angle `angle` (degrees) and Darcy friction factor `fd`, referred to the
 /// velocity in `d2`.
@@ -266,6 +289,13 @@ pub fn contraction_rounded<T: Float>(d1: T, d2: T, rc: T) -> Result<T, Error> {
 /// assert!((k - sudden).abs() <= 16.0 * f64::EPSILON * sudden);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`contraction_sudden`] for an abrupt step and
+/// [`contraction_rounded`] for a rounded edge. The matching widening is
+/// [`diffuser_conical`](crate::diffuser_conical). Method: see [Darcy friction
+/// factor](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// - [`contraction_sudden`]: abrupt step.
@@ -286,6 +316,9 @@ pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T,
     value(k_of(T::from_f64(0.0696) * half_sine, one_minus_fifth, l1) + friction)
 }
 
+/// Tells you the loss when a pipe narrows through a short bevel (a sloped cut). Use it when the
+/// step has a sloped edge.
+///
 /// The loss coefficient of a beveled contraction from the diameter `d1` to the diameter `d2`
 /// with a bevel of length `l` and full angle `angle` (degrees), referred to the velocity in
 /// `d2`.
@@ -324,6 +357,12 @@ pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T,
 ///     contraction_sudden(1.0, 0.5)
 /// );
 /// ```
+///
+/// # How it fits
+///
+/// Use [`contraction_sudden`] for no bevel and
+/// [`contraction_conical`] for a long taper with wall friction. Method:
+/// see [chamfer](https://en.wikipedia.org/wiki/Chamfer).
 ///
 /// # See also
 ///

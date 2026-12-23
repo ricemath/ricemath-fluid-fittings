@@ -121,6 +121,9 @@ fn root_terms<T: Float>(c: T, plate: Ratio<T>) -> (T, T, T) {
     (gap4, q, cb)
 }
 
+/// Tells you the discharge coefficient of an orifice plate. It says how much of the ideal flow
+/// really passes. You need it to turn a pressure difference into a flow.
+///
 /// The discharge coefficient of a square-edged orifice plate (Reader-Harris/Gallagher,
 /// ISO 5167-2) for the pipe diameter `d` (m), the orifice diameter `d_o` (m), the pipe
 /// Reynolds number `re_d` and the pressure taps.
@@ -167,6 +170,15 @@ fn root_terms<T: Float>(c: T, plate: Ratio<T>) -> (T, T, T) {
 /// assert!((c - 0.604).abs() < 1e-3);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`orifice_expansibility`] for gas. Then give C to
+/// [`mass_flow`](crate::mass_flow), which calls this function itself, or to
+/// [`orifice_pressure_loss`] and
+/// [`orifice_loss_coefficient`]. For a nozzle, use
+/// [`isa_1932_nozzle_coefficient`](crate::isa_1932_nozzle_coefficient). Method: see [discharge
+/// coefficient](https://en.wikipedia.org/wiki/Discharge_coefficient).
+///
 /// # See also
 ///
 /// - [`orifice_expansibility`]: the gas correction of the plate.
@@ -188,6 +200,9 @@ pub fn orifice_coefficient<T: Float>(d: T, d_o: T, re_d: T, taps: Taps) -> Resul
     value(reader_harris(d, plate, re_d, taps))
 }
 
+/// Tells you the expansion factor of a gas that flows through an orifice plate. The gas gets
+/// thinner as its pressure falls. This factor corrects for that.
+///
 /// The expansibility factor of an orifice plate (ISO 5167-2):
 /// `eps = 1 - (0.351 + 0.256 beta^4 + 0.93 beta^8) (1 - (p2/p1)^(1/kappa))`.
 ///
@@ -225,6 +240,14 @@ pub fn orifice_coefficient<T: Float>(d: T, d_o: T, re_d: T, taps: Taps) -> Resul
 /// assert!((eps - plain).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// Pass the result as `epsilon` to [`mass_flow`](crate::mass_flow) or
+/// [`differential_pressure`](crate::differential_pressure). For a nozzle, use
+/// [`nozzle_expansibility`](crate::nozzle_expansibility). The discharge coefficient of the same
+/// plate is [`orifice_coefficient`]. Method: see [isentropic
+/// exponent](https://en.wikipedia.org/wiki/Heat_capacity_ratio).
+///
 /// # See also
 ///
 /// - [`nozzle_expansibility`](crate::nozzle_expansibility): the nozzle form.
@@ -254,6 +277,9 @@ pub fn orifice_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> 
     value(T::ONE - poly * w)
 }
 
+/// Tells you how much pressure the orifice plate takes from the flow for good. This differs from
+/// the pressure difference that you measure across it.
+///
 /// The permanent pressure loss of an orifice plate, `dp` the measured differential pressure:
 /// `(sqrt(1 - beta^4 (1 - C^2)) - C beta^2) / (sqrt(...) + C beta^2) * dp`.
 ///
@@ -292,6 +318,13 @@ pub fn orifice_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> 
 /// assert!((loss - plain).abs() < 1e-9);
 /// ```
 ///
+/// # How it fits
+///
+/// Take C from [`orifice_coefficient`]. For a loss coefficient that
+/// does not depend on the flow, use [`orifice_loss_coefficient`].
+/// The dp can come from [`differential_pressure`](crate::differential_pressure). Method: see
+/// [orifice plate](https://en.wikipedia.org/wiki/Orifice_plate).
+///
 /// # See also
 ///
 /// - [`orifice_loss_coefficient`]: the same loss as a coefficient `K`.
@@ -309,6 +342,9 @@ pub fn orifice_pressure_loss<T: Float>(d: T, d_o: T, c: T, dp: T) -> Result<T, E
     value(gap4 / (sum * sum) * dp)
 }
 
+/// Tells you the loss coefficient `K` of an orifice plate. Use it to add the plate to a pipe loss
+/// sum.
+///
 /// The loss coefficient of an orifice plate, referred to the velocity in the pipe `d`:
 /// `K = (sqrt(1 - beta^4 (1 - C^2)) / (C beta^2) - 1)^2`.
 ///
@@ -346,6 +382,14 @@ pub fn orifice_pressure_loss<T: Float>(d: T, d_o: T, c: T, dp: T) -> Result<T, E
 /// assert!((k - plain).abs() < 1e-9);
 /// ```
 ///
+/// # How it fits
+///
+/// Take C from [`orifice_coefficient`]. Give K to
+/// [`pressure_drop`](crate::pressure_drop) for the loss in pascals, or use
+/// [`orifice_pressure_loss`] when you know dp. The reverse is
+/// [`orifice_coefficient_from_loss`]. Method: see [orifice
+/// plate](https://en.wikipedia.org/wiki/Orifice_plate).
+///
 /// # See also
 ///
 /// - [`orifice_pressure_loss`]: the loss in Pa from a measured `dp`.
@@ -363,6 +407,9 @@ pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error
     value(g * g)
 }
 
+/// Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole
+/// edge. It is made for slow, thick fluids.
+///
 /// The discharge coefficient of a quarter-circle orifice at low Reynolds number (ISO 15377
 /// equation, as recalled; the standard was not read): with `beta = d_o / d`,
 /// `C = ((1.5084 beta - 1.16158) beta + 0.3309) beta + 0.73823`.
@@ -388,6 +435,13 @@ pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error
 /// assert!((c - 0.8018).abs() < 1e-3);
 /// ```
 ///
+/// # How it fits
+///
+/// For a square-edged plate, use [`orifice_coefficient`]. To turn the
+/// discharge coefficient into a loss coefficient, use
+/// [`orifice_loss_coefficient`]. Method: see
+/// [viscosity](https://en.wikipedia.org/wiki/Viscosity).
+///
 /// # See also
 ///
 /// - [`orifice_coefficient`]: sharp-edged orifice discharge coefficient.
@@ -410,6 +464,9 @@ pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, E
     value(c)
 }
 
+/// Tells you the discharge coefficient of an orifice when you know its loss coefficient `K`. It is
+/// the reverse of `orifice_loss_coefficient`.
+///
 /// The discharge coefficient of an orifice from its loss coefficient `k`, referred to the
 /// velocity in the pipe `d` (the inverse of [`orifice_loss_coefficient`]):
 /// `C = sqrt((1 - beta^4) / (beta^4 (k + 2 sqrt(k))))`, `beta = d_o / d`.
@@ -436,6 +493,12 @@ pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, E
 /// let c = orifice_coefficient_from_loss(0.1_f64, 0.05, 10.0).unwrap();
 /// assert!(c > 0.0 && c < 1.0);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`orifice_loss_coefficient`] to go the other way. See
+/// [`orifice_pressure_loss`] for the permanent loss in pascals.
+/// Method: see [discharge coefficient](https://en.wikipedia.org/wiki/Discharge_coefficient).
 ///
 /// # See also
 ///

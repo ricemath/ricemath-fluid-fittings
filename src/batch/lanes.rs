@@ -13,6 +13,8 @@ fn same_len(n: usize, lens: &[usize]) -> Result<(), BatchError> {
     }
 }
 
+/// Runs `expansion_sudden` for many pairs of diameters in one call. Use it for lists of inputs.
+///
 /// [`expansion_sudden`] for each lane of `d1` and `d2`.
 ///
 /// # Usage
@@ -34,6 +36,11 @@ fn same_len(n: usize, lens: &[usize]) -> Result<(), BatchError> {
 /// assert_eq!(out[1], Ok(0.0));
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`expansion_sudden`] for one pair. See
+/// [`batch_kernel`](crate::batch_kernel) for the kernel in use.
+///
 /// # See also
 ///
 /// - [`expansion_sudden`]: the scalar function.
@@ -47,6 +54,8 @@ pub fn expansion_sudden_batch<T: Float>(
     Ok(())
 }
 
+/// Runs `change_k_basis` for many lanes in one call.
+///
 /// [`change_k_basis`] for each lane of `k1`, `d1` and `d2`.
 ///
 /// # Usage
@@ -67,6 +76,11 @@ pub fn expansion_sudden_batch<T: Float>(
 /// assert_eq!(out[0], Ok(1.0));
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`change_k_basis`] for one lane. See
+/// [`batch_kernel`](crate::batch_kernel) for the kernel in use.
+///
 /// # See also
 ///
 /// - [`change_k_basis`]: the scalar function.
@@ -81,6 +95,8 @@ pub fn change_k_basis_batch<T: Float>(
     Ok(())
 }
 
+/// Runs `pressure_drop` for many lanes in one call.
+///
 /// [`pressure_drop`] for each lane of `k`, `rho` and `v`.
 ///
 /// # Usage
@@ -101,6 +117,11 @@ pub fn change_k_basis_batch<T: Float>(
 /// assert_eq!(out[0], Ok(9000.0));
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`pressure_drop`] for one lane. See
+/// [`batch_kernel`](crate::batch_kernel) for the kernel in use.
+///
 /// # See also
 ///
 /// - [`pressure_drop`]: the scalar function.
@@ -115,6 +136,8 @@ pub fn pressure_drop_batch<T: Float>(
     Ok(())
 }
 
+/// Runs `k_from_pressure_drop` for many lanes in one call.
+///
 /// [`k_from_pressure_drop`] for each lane of `dp`, `rho` and `v`.
 ///
 /// # Usage
@@ -134,6 +157,11 @@ pub fn pressure_drop_batch<T: Float>(
 /// k_from_pressure_drop_batch(&[9000.0_f64], &[1000.0], &[3.0], &mut out).unwrap();
 /// assert_eq!(out[0], Ok(2.0));
 /// ```
+///
+/// # How it fits
+///
+/// Use [`k_from_pressure_drop`] for one lane. See
+/// [`batch_kernel`](crate::batch_kernel) for the kernel in use.
 ///
 /// # See also
 ///
