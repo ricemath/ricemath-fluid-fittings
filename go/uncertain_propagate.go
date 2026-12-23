@@ -38,6 +38,13 @@ func checkCorrelation(r [][]float64, n int) error {
 			}
 		}
 	}
+	return checkSemidefinite(r, n)
+}
+
+// checkSemidefinite runs a Cholesky factorisation with a tolerance: a zero
+// pivot needs a zero rest of its column.
+func checkSemidefinite(r [][]float64, n int) error {
+	bad := func(reason string) error { return &CorrelationError{Reason: reason} }
 	l := make([][]float64, n)
 	for i := range l {
 		l[i] = make([]float64, n)
@@ -150,20 +157,26 @@ func Propagate[T Float](
 		out := unavailable[T]("the slope is not finite")
 		return out, out.Err
 	}
-	var warning *Warning
-	for i := range x {
-		if u[i] <= 0 || warning != nil {
-			continue
-		}
-		low := limits[i].HasLo && x[i]-2*u[i] < limits[i].Lo
-		high := limits[i].HasHi && x[i]+2*u[i] > limits[i].Hi
-		if low || high {
-			warning = &Warning{Kind: WarningNearLimit, Input: limits[i].Name}
-		}
-	}
+	warning := nearLimit(x, u, limits)
 	gradient := make([]T, n)
 	for i, d := range g {
 		gradient[i] = fromF64[T](d)
 	}
 	return Uncertain[T]{Value: plain, StdDev: fromF64[T](sd), Gradient: gradient, Warning: warning}, nil
+}
+
+// nearLimit returns the warning for the first input whose interval of two
+// standard deviations crosses a limit of its range. An exact input has none.
+func nearLimit(x, u []float64, limits []Limit) *Warning {
+	for i := range x {
+		if u[i] <= 0 {
+			continue
+		}
+		low := limits[i].HasLo && x[i]-2*u[i] < limits[i].Lo
+		high := limits[i].HasHi && x[i]+2*u[i] > limits[i].Hi
+		if low || high {
+			return &Warning{Kind: WarningNearLimit, Input: limits[i].Name}
+		}
+	}
+	return nil
 }

@@ -139,7 +139,8 @@ func TestNearLimitIsNotInvalidNominal(t *testing.T) {
 }
 
 // stepFn: f = a x for x <= c, f = b x + k for x > c, one input, one seam.
-func stepFn(c, a, b, k float64) ([]Seam, Eval, float64) {
+func stepFn(a, b, k float64) ([]Seam, Eval) {
+	const c = 1.0
 	q := func(x []float64) Dual { return Dual{V: x[0], D: []float64{1}} }
 	seams := []Seam{{Name: "x", Q: q, C: c, Project: func([]float64) []float64 { return []float64{c} }}}
 	eval := func(x []float64, mask uint) Dual {
@@ -148,12 +149,12 @@ func stepFn(c, a, b, k float64) ([]Seam, Eval, float64) {
 		}
 		return Dual{V: a * x[0], D: []float64{a}}
 	}
-	return seams, eval, a * c
+	return seams, eval
 }
 
 func TestSeamChoosesLargestWithoutMixing(t *testing.T) {
 	// Continuous at c = 1: a = 1, b = 3, k = -2. Nominal on the low side.
-	seams, eval, _ := stepFn(1, 1, 3, -2)
+	seams, eval := stepFn(1, 3, -2)
 	in := []Measured[float64]{{Value: 0.9, StdDev: 0.1}}
 	got, err := PropagateSeams(0.9, nil, in, nil, []Limit{Free("x")}, seams, eval)
 	if err != nil || !near(got.StdDev, 0.3) || got.Gradient[0] != 3 {
@@ -169,7 +170,7 @@ func TestSeamChoosesLargestWithoutMixing(t *testing.T) {
 		t.Fatalf("far: %+v %v", got, err)
 	}
 	// Nominal on the high side with the larger slope on the low side.
-	seams, eval, _ = stepFn(1, 3, 1, 2)
+	seams, eval = stepFn(3, 1, 2)
 	in[0].Value = 1.1
 	got, err = PropagateSeams(3.3, nil, in, nil, []Limit{Free("x")}, seams, eval)
 	if err != nil || !near(got.StdDev, 0.3) || got.Gradient[0] != 3 {
@@ -191,7 +192,7 @@ func TestSeamCombinationsWithCorrelation(t *testing.T) {
 			}, C: 1, Project: func(x []float64) []float64 { y := append([]float64(nil), x...); y[i] = 1; return y },
 		}
 	}
-	eval := func(x []float64, m uint) Dual { return Dual{V: 0, D: grads[m]} }
+	eval := func(_ []float64, m uint) Dual { return Dual{V: 0, D: grads[m]} }
 	in := []Measured[float64]{{Value: 1.05, StdDev: 0.1}, {Value: 1.05, StdDev: 0.1}}
 	lim := []Limit{Free("x0"), Free("x1")}
 	for _, r := range [][][]float64{nil, {{1, 0.9}, {0.9, 1}}, {{1, -0.9}, {-0.9, 1}}} {
@@ -214,7 +215,7 @@ func mustSeams(s ...Seam) []Seam { return s }
 
 func TestSeamCornerAtThreshold(t *testing.T) {
 	// Step s = 0.002 with u = 0.3 (slope 3, std 0.1): s <= 0.01 u = 0.003.
-	seams, eval, _ := stepFn(1, 1, 3, -2+0.002)
+	seams, eval := stepFn(1, 3, -2+0.002)
 	in := []Measured[float64]{{Value: 0.9, StdDev: 0.1}}
 	got, err := PropagateSeams(0.9, nil, in, nil, []Limit{Free("x")}, seams, eval)
 	u, s := 0.3, 0.002
@@ -225,7 +226,7 @@ func TestSeamCornerAtThreshold(t *testing.T) {
 		t.Fatalf("corner warning: %+v", got)
 	}
 	// Exactly at the threshold s = 0.01 u is still a corner.
-	seams, eval, _ = stepFn(1, 1, 3, -2+0.01*0.3)
+	seams, eval = stepFn(1, 3, -2+0.01*0.3)
 	got, err = PropagateSeams(0.9, nil, in, nil, []Limit{Free("x")}, seams, eval)
 	if err != nil || got.Err != nil {
 		t.Fatalf("threshold: %+v %v", got, err)
@@ -237,7 +238,7 @@ func TestSeamCornerAtThreshold(t *testing.T) {
 		t.Fatalf("zero u: %+v %v", got, err)
 	}
 	// Zero slopes on both sides and zero step: plain.
-	flat, flatEval, _ := stepFn(1, 0, 0, 0)
+	flat, flatEval := stepFn(0, 0, 0)
 	in[0].StdDev = 0.1
 	got, err = PropagateSeams(0.0, nil, in, nil, []Limit{Free("x")}, flat, flatEval)
 	if err != nil || got.StdDev != 0 || got.Err != nil {
@@ -247,7 +248,7 @@ func TestSeamCornerAtThreshold(t *testing.T) {
 
 func TestSeamJumpIsolatedOutput(t *testing.T) {
 	// Step 0.1 with u = 0.3: far above 0.01 u.
-	seams, eval, _ := stepFn(1, 1, 3, -2+0.1)
+	seams, eval := stepFn(1, 3, -2+0.1)
 	in := []Measured[float64]{{Value: 0.9, StdDev: 0.1}}
 	jump, err := PropagateSeams(0.9, nil, in, nil, []Limit{Free("x")}, seams, eval)
 	var ue *UnavailableError
@@ -287,8 +288,8 @@ func TestSeamJumpIsolatedOutput(t *testing.T) {
 }
 
 func TestSeamNonFiniteSideIsJump(t *testing.T) {
-	seams, _, _ := stepFn(1, 1, 3, -2)
-	eval := func(x []float64, mask uint) Dual {
+	seams, _ := stepFn(1, 3, -2)
+	eval := func(_ []float64, mask uint) Dual {
 		if mask&1 != 0 {
 			return Dual{V: 0, D: []float64{math.Inf(1)}}
 		}

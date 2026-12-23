@@ -55,16 +55,10 @@ func scaled(g []float64, f float64) []float64 {
 	return out
 }
 
-// seamGradient chooses the gradient. Within two standard deviations of a
-// seam, every combination of sides is evaluated with the full gradient of
-// its side, and the one with the largest propagated standard deviation u is
-// chosen, without mixing slopes. s is the step of the value across the seam,
-// measured at the seam point. A corner (s at most 0.01 u) gives standard
-// deviation u + s with the chosen gradient scaled by (u + s) / u. A jump, or a
-// side with no finite slope, is unavailable.
-func seamGradient(x, u []float64, corr [][]float64, seams []Seam, eval Eval) ([]float64, outcome, string) {
-	var mask0, near uint
-	first := ""
+// seamMasks returns the sides of the nominal point (bit k set: q_k > c_k), the
+// seams within two standard deviations of their quantity, and the first such
+// seam name.
+func seamMasks(x, u []float64, corr [][]float64, seams []Seam) (mask0, near uint, first string) {
 	for k, s := range seams {
 		q := s.Q(x)
 		if q.V > s.C {
@@ -78,6 +72,37 @@ func seamGradient(x, u []float64, corr [][]float64, seams []Seam, eval Eval) ([]
 			}
 		}
 	}
+	return mask0, near, first
+}
+
+// seamStep is the largest step of the value across a near seam, measured at
+// the seam point. It is false when a side has no finite value or slope.
+func seamStep(x []float64, mask0, near uint, seams []Seam, eval Eval) (float64, bool) {
+	step := 0.0
+	for k, s := range seams {
+		if near&(1<<k) == 0 {
+			continue
+		}
+		xs := s.Project(x)
+		base := mask0 &^ (1 << k)
+		a, b := eval(xs, base), eval(xs, base|(1<<k))
+		if !a.finite() || !b.finite() {
+			return 0, false
+		}
+		step = math.Max(step, math.Abs(a.V-b.V))
+	}
+	return step, true
+}
+
+// seamGradient chooses the gradient. Within two standard deviations of a
+// seam, every combination of sides is evaluated with the full gradient of
+// its side, and the one with the largest propagated standard deviation u is
+// chosen, without mixing slopes. s is the step of the value across the seam,
+// measured at the seam point. A corner (s at most 0.01 u) gives standard
+// deviation u + s with the chosen gradient scaled by (u + s) / u. A jump, or a
+// side with no finite slope, is unavailable.
+func seamGradient(x, u []float64, corr [][]float64, seams []Seam, eval Eval) ([]float64, outcome, string) {
+	mask0, near, first := seamMasks(x, u, corr, seams)
 	nominal := eval(x, mask0)
 	if near == 0 {
 		return nominal.D, outPlain, ""
@@ -100,18 +125,9 @@ func seamGradient(x, u []float64, corr [][]float64, seams []Seam, eval Eval) ([]
 	if !differs {
 		return nominal.D, outPlain, ""
 	}
-	step := 0.0
-	for k, s := range seams {
-		if near&(1<<k) == 0 {
-			continue
-		}
-		xs := s.Project(x)
-		base := mask0 &^ (1 << k)
-		a, b := eval(xs, base), eval(xs, base|(1<<k))
-		if !(a.finite() && b.finite()) {
-			return nil, outJump, ""
-		}
-		step = math.Max(step, math.Abs(a.V-b.V))
+	step, ok := seamStep(x, mask0, near, seams, eval)
+	if !ok {
+		return nil, outJump, ""
 	}
 	if step <= 0.01*bestU {
 		f := 1.0
@@ -148,6 +164,7 @@ func PropagateSeams[T Float](
 		return out, err
 	}
 	switch oc {
+	case outPlain:
 	case outCorner:
 		if out.Warning == nil {
 			out.Warning = &Warning{Kind: WarningNearLimit, Input: name}
