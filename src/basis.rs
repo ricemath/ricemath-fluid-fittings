@@ -173,7 +173,9 @@ pub fn k_from_pressure_drop<T: Float>(dp: T, rho: T, v: T) -> Result<T, Error> {
     value(dp * T::TWO / (rho * (v * v)))
 }
 
-use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, above, finish, free, split};
+use crate::uncertain::{
+    Measured, Propagated, Uncertain, UncertainError, above, finish, free, split,
+};
 
 /// # Usage
 ///
@@ -371,7 +373,11 @@ pub fn k_from_pressure_drop_propagate<T: Float>(
         |x| {
             let [dp, rho, v] = *x;
             let q = rho * v * v;
-            [2.0 / q, -2.0 * dp / (rho * q), -4.0 * dp / (rho * v * v * v)]
+            [
+                2.0 / q,
+                -2.0 * dp / (rho * q),
+                -4.0 * dp / (rho * v * v * v),
+            ]
         },
     )
 }

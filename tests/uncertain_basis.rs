@@ -1,6 +1,6 @@
 //! Tests of the `_u` forms of `basis` and `expansion`.
-use ricemath_fluid_fittings as ff;
 use ff::uncertain::{Measured, UncertainError, WarningKind};
+use ricemath_fluid_fittings as ff;
 
 fn m(v: f64, s: f64) -> Measured<f64> {
     Measured::new(v, s).expect("valid std_dev")
@@ -15,14 +15,28 @@ fn fd(f: impl Fn(f64) -> f64, x: f64) -> f64 {
 #[test]
 fn value_bits_equal_plain_and_exact_gives_zero() {
     let r = ff::basis::change_k_basis_u(m(0.5, 0.0), m(0.1, 0.0), m(0.05, 0.0)).unwrap();
-    assert_eq!(r.value.to_bits(), ff::change_k_basis(0.5_f64, 0.1, 0.05).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        ff::change_k_basis(0.5_f64, 0.1, 0.05).unwrap().to_bits()
+    );
     assert_eq!(r.std_dev, 0.0);
     assert!(r.warning.is_none());
     let r = ff::expansion::expansion_sudden_u(m(0.3, 0.0), m(0.7, 0.0)).unwrap();
-    assert_eq!(r.value.to_bits(), ff::expansion_sudden(0.3_f64, 0.7).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        ff::expansion_sudden(0.3_f64, 0.7).unwrap().to_bits()
+    );
     assert_eq!(r.std_dev, 0.0);
-    let r = ff::basis::pressure_drop_u(Measured::exact(0.7_f32), Measured::exact(900.0), Measured::exact(-3.0)).unwrap();
-    assert_eq!(r.value.to_bits(), ff::pressure_drop(0.7_f32, 900.0, -3.0).unwrap().to_bits());
+    let r = ff::basis::pressure_drop_u(
+        Measured::exact(0.7_f32),
+        Measured::exact(900.0),
+        Measured::exact(-3.0),
+    )
+    .unwrap();
+    assert_eq!(
+        r.value.to_bits(),
+        ff::pressure_drop(0.7_f32, 900.0, -3.0).unwrap().to_bits()
+    );
 }
 
 #[test]
@@ -47,7 +61,8 @@ fn gradients_match_finite_differences() {
     for (g, w) in p.gradient.iter().zip(want) {
         assert!((g - w).abs() <= 1e-6 * w.abs().max(1.0), "{g} {w}");
     }
-    let p = ff::basis::k_from_pressure_drop_propagate([2000.0, 998.0, 2.5], [0.0; 3], None).unwrap();
+    let p =
+        ff::basis::k_from_pressure_drop_propagate([2000.0, 998.0, 2.5], [0.0; 3], None).unwrap();
     let want = [
         fd(|x| ff::k_from_pressure_drop(x, 998.0, 2.5).unwrap(), 2000.0),
         fd(|x| ff::k_from_pressure_drop(2000.0, x, 2.5).unwrap(), 998.0),
@@ -74,24 +89,37 @@ fn std_dev_uses_the_variance_formula_and_correlation() {
     assert!((r.std_dev - var.sqrt()).abs() < 1e-9 * var.sqrt());
     // Fully correlated d1, d2 of a basis change: the std_dev adds linearly.
     let c = [[1.0, 0.0, 0.0], [0.0, 1.0, 1.0], [0.0, 1.0, 1.0]];
-    let p = ff::basis::change_k_basis_propagate([1.0_f64, 2.0, 1.0], [0.0, 0.01, 0.01], Some(&c)).unwrap();
+    let p = ff::basis::change_k_basis_propagate([1.0_f64, 2.0, 1.0], [0.0, 0.01, 0.01], Some(&c))
+        .unwrap();
     let want: f64 = (p.gradient[1] * 0.01 + p.gradient[2] * 0.01).abs();
     assert!((p.output.std_dev - want).abs() < 1e-12);
 }
 
 #[test]
 fn bad_std_dev_and_bad_correlation() {
-    assert_eq!(Measured::new(1.0_f64, -1.0), Err(UncertainError::BadStdDev { input: "" }));
+    assert_eq!(
+        Measured::new(1.0_f64, -1.0),
+        Err(UncertainError::BadStdDev { input: "" })
+    );
     assert!(Measured::new(1.0_f64, f64::NAN).is_err());
     assert!(Measured::new(1.0_f64, f64::INFINITY).is_err());
     let e = ff::expansion::expansion_sudden_propagate([0.3, 0.7], [0.0, -1.0], None).unwrap_err();
     assert_eq!(e, UncertainError::BadStdDev { input: "d2" });
     let asym = [[1.0, 0.5], [0.4, 1.0]];
-    assert!(matches!(ff::expansion::expansion_sudden_propagate([0.3, 0.7], [0.1; 2], Some(&asym)), Err(UncertainError::BadCorrelation { .. })));
+    assert!(matches!(
+        ff::expansion::expansion_sudden_propagate([0.3, 0.7], [0.1; 2], Some(&asym)),
+        Err(UncertainError::BadCorrelation { .. })
+    ));
     let diag = [[2.0, 0.0], [0.0, 1.0]];
-    assert!(matches!(ff::expansion::expansion_sudden_propagate([0.3, 0.7], [0.1; 2], Some(&diag)), Err(UncertainError::BadCorrelation { .. })));
+    assert!(matches!(
+        ff::expansion::expansion_sudden_propagate([0.3, 0.7], [0.1; 2], Some(&diag)),
+        Err(UncertainError::BadCorrelation { .. })
+    ));
     let indef = [[1.0, 2.0], [2.0, 1.0]];
-    assert!(matches!(ff::expansion::expansion_sudden_propagate([0.3, 0.7], [0.1; 2], Some(&indef)), Err(UncertainError::BadCorrelation { .. })));
+    assert!(matches!(
+        ff::expansion::expansion_sudden_propagate([0.3, 0.7], [0.1; 2], Some(&indef)),
+        Err(UncertainError::BadCorrelation { .. })
+    ));
     let ok = [[1.0, 1.0], [1.0, 1.0]];
     assert!(ff::expansion::expansion_sudden_propagate([0.3, 0.7], [0.1; 2], Some(&ok)).is_ok());
 }
@@ -99,7 +127,10 @@ fn bad_std_dev_and_bad_correlation() {
 #[test]
 fn plain_errors_pass_through_and_near_limit_warns() {
     let e = ff::basis::change_k_basis_u(m(-1.0, 0.1), m(0.1, 0.0), m(0.05, 0.0)).unwrap_err();
-    assert!(matches!(e, UncertainError::Plain(ff::Error::InvalidInput { name: "k1", .. })));
+    assert!(matches!(
+        e,
+        UncertainError::Plain(ff::Error::InvalidInput { name: "k1", .. })
+    ));
     let r = ff::basis::change_k_basis_u(m(0.1, 0.06), m(0.1, 0.0), m(0.05, 0.0)).unwrap();
     let w = r.warning.expect("near limit");
     assert_eq!((w.kind, w.input), (WarningKind::NearLimit, "k1"));
@@ -113,8 +144,16 @@ fn plain_errors_pass_through_and_near_limit_warns() {
 
 #[test]
 fn f32_form_rounds_once() {
-    let r = ff::expansion::expansion_sudden_u(Measured::new(0.3_f32, 0.01).unwrap(), Measured::new(0.7_f32, 0.01).unwrap()).unwrap();
-    let d = ff::expansion::expansion_sudden_u(m(f64::from(0.3_f32), f64::from(0.01_f32)), m(f64::from(0.7_f32), f64::from(0.01_f32))).unwrap();
+    let r = ff::expansion::expansion_sudden_u(
+        Measured::new(0.3_f32, 0.01).unwrap(),
+        Measured::new(0.7_f32, 0.01).unwrap(),
+    )
+    .unwrap();
+    let d = ff::expansion::expansion_sudden_u(
+        m(f64::from(0.3_f32), f64::from(0.01_f32)),
+        m(f64::from(0.7_f32), f64::from(0.01_f32)),
+    )
+    .unwrap();
     assert!((f64::from(r.std_dev) - d.std_dev).abs() <= 1e-7 * d.std_dev);
 }
 
@@ -129,12 +168,19 @@ fn bend_gradients_match_finite_differences() {
     };
     for i in 0..4 {
         let w = fd(|x| f(i, x), v[i]);
-        assert!((p.gradient[i] - w).abs() <= 1e-6 * w.abs().max(1e-3), "{i}: {} {w}", p.gradient[i]);
+        assert!(
+            (p.gradient[i] - w).abs() <= 1e-6 * w.abs().max(1e-3),
+            "{i}: {} {w}",
+            p.gradient[i]
+        );
     }
     let p = ff::bend::bend_miter_propagate([60.0], [0.0], None).unwrap();
     let w = fd(|x| ff::bend_miter(x).unwrap(), 60.0);
     assert!((p.gradient[0] - w).abs() <= 1e-8);
     let r = ff::bend::bend_miter_u(m(179.0, 1.0)).unwrap();
     assert_eq!(r.warning.map(|w| w.input), Some("angle"));
-    assert_eq!(r.value.to_bits(), ff::bend_miter(179.0_f64).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        ff::bend_miter(179.0_f64).unwrap().to_bits()
+    );
 }

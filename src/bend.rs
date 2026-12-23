@@ -246,7 +246,12 @@ pub fn bend_rounded_propagate<T: Float>(
         &values,
         &std_devs,
         corr,
-        &[above("d", 0.0), above("rc", 0.0), angle_limit(), above("fd", 0.0)],
+        &[
+            above("d", 0.0),
+            above("rc", 0.0),
+            angle_limit(),
+            above("fd", 0.0),
+        ],
         |x| {
             let [d, rc, th, fd] = *x;
             let k = core::f64::consts::PI / 180.0;
@@ -260,8 +265,10 @@ pub fn bend_rounded_propagate<T: Float>(
             let d_fd = a * r + 2.4 * s + 6.6 * (libm::sqrt(s) + s) * rp;
             let d_th = fd * r * k
                 + (0.10 + 2.4 * fd) * ds
-                + 6.6 * fd * ((0.5 / libm::sqrt(s) + 1.0) * ds * rp
-                    - (libm::sqrt(s) + s) * rp * libm::log(r) / 45.0);
+                + 6.6
+                    * fd
+                    * ((0.5 / libm::sqrt(s) + 1.0) * ds * rp
+                        - (libm::sqrt(s) + s) * rp * libm::log(r) / 45.0);
             let d_r = fd * a - t3 * p / r;
             [-d_r * rc / (d * d), d_r / d, d_th, d_fd]
         },
