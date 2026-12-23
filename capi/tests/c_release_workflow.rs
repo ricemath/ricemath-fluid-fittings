@@ -143,3 +143,24 @@ fn given_c_api_document_when_read_then_archives_and_verification_are_explained()
     }
     Ok(())
 }
+
+#[test]
+fn given_nuget_workflow_when_read_then_only_a_v_tag_publishes_and_actions_are_pinned()
+-> std::io::Result<()> {
+    let text = read(".github/workflows/nuget.yml")?;
+    assert!(actions_are_pinned(&text));
+    assert!(!text.contains("uses: ricemath/"));
+    assert!(text.contains("tags: ['v*']"));
+    let (before, publish) = text.split_once("\n  publish:\n").unwrap_or_default();
+    assert!(publish.contains("if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')"));
+    assert!(publish.contains("environment: nuget"));
+    assert!(publish.contains("NUGET_API_KEY is not set"));
+    assert!(publish.contains("is already on NuGet"));
+    assert!(!before.contains("nuget push"));
+    for target in TARGETS {
+        assert!(text.contains(target), "missing: {target}");
+    }
+    let unpinned = text.replace("@3d3c42e5aac5ba805825da76410c181273ba90b1", "@v1");
+    assert!(!actions_are_pinned(&unpinned));
+    Ok(())
+}

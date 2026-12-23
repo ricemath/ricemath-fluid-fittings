@@ -10,7 +10,15 @@ The assembly is `RiceMath.FluidFittings`. It targets `net10.0`. It calls the C l
 
 ## Install
 
-Add the assembly `RiceMath.FluidFittings` to your project. The assembly needs the C library `ricemath_fluid_fittings_capi` as a file: `libricemath_fluid_fittings_capi.so` on Linux, `libricemath_fluid_fittings_capi.dylib` on macOS and `ricemath_fluid_fittings_capi.dll` on Windows.
+Add the NuGet package. It holds the C library, so you install nothing else:
+
+```text
+dotnet add package RiceMath.FluidFittings
+```
+
+The package has the C library in `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. The platform `win-arm64` is not built (the workflows c-release.yml and release-ci.yml do not build it), so the package has no library for it. On `win-arm64`, build the C library yourself and set `RICEMATH_FLUID_FITTINGS_LIB`.
+
+To use the assembly without the package, add the assembly `RiceMath.FluidFittings` to your project. The assembly needs the C library `ricemath_fluid_fittings_capi` as a file: `libricemath_fluid_fittings_capi.so` on Linux, `libricemath_fluid_fittings_capi.dylib` on macOS and `ricemath_fluid_fittings_capi.dll` on Windows.
 
 The assembly looks for the file in this order:
 

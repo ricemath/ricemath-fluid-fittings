@@ -4,5 +4,25 @@
     <RootNamespace>RiceMath.FluidFittings</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PackageId>RiceMath.FluidFittings</PackageId>
+    <Description>Pipe fitting pressure loss coefficients, valve Cv and Kv conversions, and ISO 5167 orifice and nozzle flow meters. Includes the native C library for each supported platform.</Description>
+    <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-fluid-fittings</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>fluid;pipe;fittings;valve;orifice;ISO5167</PackageTags>
+    <IsPackable>true</IsPackable>
+    <FluidFittingsVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../Cargo.toml')), '(?m)^version = "([^"]+)"').Groups[1].Value)</FluidFittingsVersion>
+    <Version>$(FluidFittingsVersion)</Version>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE-MIT" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE-APACHE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(NativeRoot)' != ''">
+    <None Include="$(NativeRoot)/**/*" Pack="true" PackagePath="runtimes/" />
+  </ItemGroup>
 </Project>

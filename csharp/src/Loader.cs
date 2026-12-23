@@ -18,6 +18,18 @@ internal static partial class Native
         : OperatingSystem.IsMacOS() ? "lib" + LibraryName + ".dylib"
         : "lib" + LibraryName + ".so";
 
+    private static string PortableRid()
+    {
+        string os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
+        string arch = RuntimeInformation.ProcessArchitecture switch
+        {
+            Architecture.Arm64 => "arm64",
+            Architecture.X64 => "x64",
+            _ => RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant(),
+        };
+        return os + "-" + arch;
+    }
+
     private static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {
         if (name != LibraryName)
@@ -36,7 +48,7 @@ internal static partial class Native
             throw new DllNotFoundException($"The file named by {Variable} ('{file}') cannot be loaded. The expected file name is {FileName}.");
         }
 
-        string rid = RuntimeInformation.RuntimeIdentifier;
+        string rid = PortableRid();
         string packaged = Path.Combine(AppContext.BaseDirectory, "runtimes", rid, "native", FileName);
         if (File.Exists(packaged) && NativeLibrary.TryLoad(packaged, out IntPtr packagedHandle))
         {
