@@ -65,38 +65,39 @@ SEAMS = {
 }
 
 
-def rounded(r: SupportsFloat) -> SupportsFloat:
+def rounded(radius: SupportsFloat) -> SupportsFloat:
     """Evaluate the rounded entrance branch at a radius ratio."""
-    r = M(r)
+    r = M(radius)
     s = M("0.30") * (1 - mp.sqrt(r)) + M("0.70") * (1 - r)
     l1 = M("0.622") * s**4
     return M("0.0696") * (1 - M("0.569") * r) * (1 + l1) ** 2 + l1**2
 
 
-def diffuser(a: SupportsFloat, b: SupportsFloat, branch: int) -> SupportsFloat:
+def diffuser(angle: SupportsFloat, b: SupportsFloat, branch: int) -> SupportsFloat:
     """Evaluate one conical diffuser branch from src/diffuser.rs."""
-    a, b = M(a), M(b)
+    a = M(angle)
+    beta = M(b)
     h = a * mp.pi / 360
-    e = (1 - b**2) ** 2
-    fr = M("0.02") * (1 - b**4) / (8 * mp.sin(h))
+    e = (1 - beta**2) ** 2
+    fr = M("0.02") * (1 - beta**4) / (8 * mp.sin(h))
     if branch == 1:
         return M("8.30") * mp.tan(h) ** M("1.75") * e + fr
     if branch in {2, 3}:
         g = M("1.366") * mp.sqrt(mp.sin((a - 15) * mp.pi / 90)) - M("0.170")
         if branch == 2:
-            g -= M("3.28") * (M("0.0625") - b**4) * mp.sqrt((a - 20) / 40)
+            g -= M("3.28") * (M("0.0625") - beta**4) * mp.sqrt((a - 20) / 40)
         return g * e + fr
     root = mp.sqrt((a - 60) / 120)
     if branch == 4:
-        g = M("1.205") - M("3.28") * (M("0.0625") - b**4) - M("12.8") * b**6 * root
+        g = M("1.205") - M("3.28") * (M("0.0625") - beta**4) - M("12.8") * beta**6 * root
     else:
         g = M("1.205") - M("0.20") * root
     return g * e
 
 
-def beveled_limit(b: SupportsFloat) -> SupportsFloat:
+def beveled_limit(beta: SupportsFloat) -> SupportsFloat:
     """Cancel the equal-diameter factor before evaluating the left branch."""
-    b = M(b)
+    b = M(beta)
     h = mp.pi / 8
     cb_factor = M("0.2") * mp.tan(h)
     power = M("0.25") ** M("0.8")
@@ -124,9 +125,9 @@ def seam_row(
     return f"| {name} | {coordinate} | {' | '.join(nums)} | {sigma} | {result} |"
 
 
-def tap_terms(d: SupportsFloat) -> SupportsFloat:
+def tap_terms(diameter: SupportsFloat) -> SupportsFloat:
     """Diameter-dependent flange tap terms at beta=0.5 and Re=100000."""
-    d = M(d)
+    d = M(diameter)
     beta = M("0.5")
     a_term = (19000 * beta / M("100000")) ** M("0.8")
     length = M("0.0254") / d
@@ -136,9 +137,11 @@ def tap_terms(d: SupportsFloat) -> SupportsFloat:
     ) * beta**4 / (1 - beta**4) - M("0.031") * (m2 - M("0.8") * m2 ** M("1.1")) * beta ** M("1.3")
 
 
-def coefficient(d: SupportsFloat, re_d: SupportsFloat, taps: str, *, lower: bool) -> SupportsFloat:
+def coefficient(
+    diameter: SupportsFloat, reynolds: SupportsFloat, taps: str, *, lower: bool
+) -> SupportsFloat:
     """Evaluate either diameter branch at fixed beta=0.5."""
-    d, re_d = M(d), M(re_d)
+    d, re_d = M(diameter), M(reynolds)
     b = M("0.5")
     l1, l2 = {
         "Corner": (M(0), M(0)),
@@ -171,9 +174,9 @@ def flow_probes() -> list[str]:
     w = h * mp.sqrt(2 * 1000 * rho)
     for taps in ("Corner", "DAndHalfD", "Flange"):
 
-        def residual(q: SupportsFloat, *, taps: str = taps) -> SupportsFloat:
+        def residual(flow: SupportsFloat, *, taps: str = taps) -> SupportsFloat:
             """Implicit coefficient equation at the seam."""
-            q = M(q)
+            q = M(flow)
             return q - w * coefficient(d, 4 * q / (mp.pi * d * mu), taps, lower=False)
 
         q = mp.findroot(residual, (M("0.5"), M("2")))
