@@ -36,7 +36,7 @@ internal static partial class Native
             throw new DllNotFoundException($"The file named by {Variable} ('{file}') cannot be loaded. The expected file name is {FileName}.");
         }
 
-        string rid = RuntimeInformation.RuntimeIdentifier;
+        string rid = PortableRid();
         string packaged = Path.Combine(AppContext.BaseDirectory, "runtimes", rid, "native", FileName);
         if (File.Exists(packaged) && NativeLibrary.TryLoad(packaged, out IntPtr packagedHandle))
         {
