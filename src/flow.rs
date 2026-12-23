@@ -58,6 +58,9 @@ use crate::nozzle::{
 };
 use crate::orifice::orifice_coefficient;
 
+/// Tells you how much fluid flows in a pipe when you measured the pressure difference across a
+/// meter. Use it to read a flow from a meter gauge.
+///
 /// Mass flow in kg/s: `qm = C(Re_D) epsilon (pi/4) d_o^2 sqrt(2 dp rho) / sqrt(1-beta^4)`,
 /// where `beta = d_o/d` and `Re_D = 4 qm / (pi d mu)`.
 ///
@@ -96,6 +99,14 @@ use crate::orifice::orifice_coefficient;
 /// assert!((qm - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
+/// # How it fits
+///
+/// Choose the coefficient with `meter`. For gas, get epsilon from
+/// [`orifice_expansibility`](crate::orifice_expansibility) or
+/// [`nozzle_expansibility`](crate::nozzle_expansibility). The direct reverse is
+/// [`differential_pressure`]. Method: see [fixed-point
+/// iteration](https://en.wikipedia.org/wiki/Fixed-point_iteration).
+///
 /// # See also
 ///
 /// - [`differential_pressure`]: direct inverse.
@@ -131,6 +142,9 @@ pub fn mass_flow<T: Float>(
     })
 }
 
+/// Tells you the pressure difference that a meter shows for a given flow. Use it to check what a
+/// gauge must read.
+///
 /// Differential pressure in Pa: `dp = (qm / (C(Re_D) h))^2 / (2 rho)`, with
 /// `h = epsilon (pi/4) d_o^2 / sqrt(1-beta^4)` and `Re_D = 4 qm / (pi d mu)`.
 ///
@@ -167,6 +181,14 @@ pub fn mass_flow<T: Float>(
 /// let dp = differential_pressure(meter, 0.1, 0.05, qm, 998.0, 1e-3, 1.0).unwrap();
 /// assert!((dp - 100.0).abs() <= 128.0 * f64::EPSILON * 100.0);
 /// ```
+///
+/// # How it fits
+///
+/// Choose the coefficient with `meter`. For gas, get epsilon from
+/// [`orifice_expansibility`](crate::orifice_expansibility) or
+/// [`nozzle_expansibility`](crate::nozzle_expansibility). The reverse is
+/// [`mass_flow`]. Method: see [differential pressure flow
+/// meter](https://en.wikipedia.org/wiki/Flow_measurement).
 ///
 /// # See also
 ///

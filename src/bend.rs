@@ -47,6 +47,8 @@ fn check_bend_angle<T: Float>(angle: T) -> Result<(), Error> {
     }
 }
 
+/// Tells you the loss in a smooth bend. Use it to add an elbow or a curved pipe to a loss sum.
+///
 /// The loss coefficient of a smooth (rounded) bend, referred to the velocity in the pipe.
 ///
 /// ```text
@@ -90,6 +92,12 @@ fn check_bend_angle<T: Float>(angle: T) -> Result<(), Error> {
 /// assert!((k - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`bend_miter`] for a corner made of cut pipes. Give the K to
+/// [`pressure_drop`](crate::pressure_drop) to get the pressure loss. Method: see
+/// [elbow](https://en.wikipedia.org/wiki/Elbow_%28piping%29).
+///
 /// # See also
 ///
 /// - [`bend_miter`]: miter bend correlation.
@@ -112,6 +120,9 @@ pub fn bend_rounded<T: Float>(d: T, rc: T, angle: T, fd: T) -> Result<T, Error> 
     )
 }
 
+/// Tells you the loss in a miter bend, which is a sharp corner made of two cut pipes joined
+/// together.
+///
 /// The loss coefficient of a miter bend, referred to the velocity in the pipe.
 ///
 /// ```text
@@ -147,6 +158,12 @@ pub fn bend_rounded<T: Float>(d: T, rc: T, angle: T, fd: T) -> Result<T, Error> 
 /// let expected = 0.42 * s + 2.56 * s * s * s;
 /// assert!((k - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`bend_rounded`] for a smooth bend. Give the K to
+/// [`pressure_drop`](crate::pressure_drop). Method: see [miter
+/// joint](https://en.wikipedia.org/wiki/Miter_joint).
 ///
 /// # See also
 ///

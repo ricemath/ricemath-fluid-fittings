@@ -10,6 +10,9 @@
 use crate::error::{Error, check_finite, check_non_negative, check_positive, value};
 use crate::float::Float;
 
+/// Moves a loss coefficient `K` from one pipe diameter to another. Use it when `K` is given for one
+/// pipe and you work with the other pipe.
+///
 /// The loss coefficient referred to the diameter `d2`, of a coefficient `k1` referred to the
 /// diameter `d1`: `K2 = K1 (d2 / d1)^4`.
 ///
@@ -36,6 +39,14 @@ use crate::float::Float;
 /// assert_eq!(k2, 16.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Call it after a function that gives K for one pipe, and before
+/// [`pressure_drop`] when you want the speed of the other pipe. For example,
+/// [`expansion_sudden`](crate::expansion_sudden) refers K to the small pipe, and this function
+/// refers it to the large pipe. Method: see [continuity
+/// equation](https://en.wikipedia.org/wiki/Continuity_equation).
+///
 /// # See also
 ///
 /// - [`pressure_drop`]: convert K to pressure loss.
@@ -52,6 +63,9 @@ pub fn change_k_basis<T: Float>(k1: T, d1: T, d2: T) -> Result<T, Error> {
     value(k1 * (s * s))
 }
 
+/// Tells you how much pressure a fitting takes from the flow, in pascals. Use it when you know `K`,
+/// the fluid density and the speed.
+///
 /// The pressure drop (Pa) of a loss coefficient `k` at the density `rho` (kg/m^3) and the
 /// velocity `v` (m/s): `dp = K rho v^2 / 2`.
 ///
@@ -79,6 +93,15 @@ pub fn change_k_basis<T: Float>(k1: T, d1: T, d2: T) -> Result<T, Error> {
 /// assert_eq!(dp, 1000.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Get K from a fitting function, for example [`bend_rounded`](crate::bend_rounded),
+/// [`entrance_sharp`](crate::entrance_sharp) or
+/// [`orifice_loss_coefficient`](crate::orifice_loss_coefficient). Use
+/// [`k_from_pressure_drop`] for the reverse, and
+/// [`change_k_basis`] if K refers to another pipe. Method: see [dynamic
+/// pressure](https://en.wikipedia.org/wiki/Dynamic_pressure).
+///
 /// # See also
 ///
 /// - [`k_from_pressure_drop`]: inverse conversion.
@@ -93,6 +116,9 @@ pub fn pressure_drop<T: Float>(k: T, rho: T, v: T) -> Result<T, Error> {
     value(k * rho * (v * v) * T::HALF)
 }
 
+/// Tells you the loss coefficient `K` of a fitting from a pressure drop that you measured. Use it
+/// to turn a test result into a `K` value.
+///
 /// The loss coefficient of a pressure drop `dp` (Pa) at the density `rho` (kg/m^3) and the
 /// velocity `v` (m/s): `K = 2 dp / (rho v^2)`.
 ///
@@ -120,6 +146,12 @@ pub fn pressure_drop<T: Float>(k: T, rho: T, v: T) -> Result<T, Error> {
 /// let k = k_from_pressure_drop(1000.0_f64, 1000.0, 2.0).unwrap();
 /// assert_eq!(k, 0.5);
 /// ```
+///
+/// # How it fits
+///
+/// Use the K with [`change_k_basis`] to refer it to another pipe, or with
+/// [`k_to_kv`](crate::k_to_kv) to state it as a valve rating. Method: see [dynamic
+/// pressure](https://en.wikipedia.org/wiki/Dynamic_pressure).
 ///
 /// # See also
 ///

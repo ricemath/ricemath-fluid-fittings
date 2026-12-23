@@ -36,6 +36,9 @@ fn kv_area<T: Float>() -> T {
     T::from_f64(900.0 * core::f64::consts::PI)
 }
 
+/// Changes a US valve rating (`Cv`) into the metric rating (`Kv`). Use it when a data sheet gives
+/// `Cv` and your design uses `Kv`.
+///
 /// The metric flow coefficient `Kv` (m^3/h at 1 bar) of a valve with the US flow
 /// coefficient `cv` (US gal/min at 1 psi): `Kv = 0.8649776554... * Cv`.
 ///
@@ -58,6 +61,12 @@ fn kv_area<T: Float>() -> T {
 /// assert!((kv - 8.649_776_554_423_017).abs() < 1e-13);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`kv_to_cv`] to go back. To use the valve in a pipe loss sum, call
+/// [`cv_to_k`] with the pipe diameter. Method: see [flow
+/// coefficient](https://en.wikipedia.org/wiki/Flow_coefficient).
+///
 /// # See also
 ///
 /// - [`kv_to_cv`]: the inverse.
@@ -70,6 +79,9 @@ pub fn cv_to_kv<T: Float>(cv: T) -> Result<T, Error> {
     value(cv * kv_per_cv())
 }
 
+/// Changes a metric valve rating (`Kv`) into the US rating (`Cv`). Use it when a data sheet gives
+/// `Kv` and your design uses `Cv`.
+///
 /// The US flow coefficient `Cv` of a valve with the metric flow coefficient `kv`:
 /// `Cv = Kv / 0.8649776554...`.
 ///
@@ -92,6 +104,12 @@ pub fn cv_to_kv<T: Float>(cv: T) -> Result<T, Error> {
 /// assert!((cv - 11.560_992_283_536_564).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`cv_to_kv`] to go the other way. To use the valve in a pipe loss sum, call
+/// [`kv_to_k`] with the pipe diameter. Method: see [flow
+/// coefficient](https://en.wikipedia.org/wiki/Flow_coefficient).
+///
 /// # See also
 ///
 /// - [`cv_to_kv`]: the inverse.
@@ -104,6 +122,9 @@ pub fn kv_to_cv<T: Float>(kv: T) -> Result<T, Error> {
     value(kv / kv_per_cv())
 }
 
+/// Tells you the metric valve rating (`Kv`) of a fitting when you know its loss coefficient `K` and
+/// the pipe diameter. Use it to compare a fitting with a valve data sheet.
+///
 /// The metric flow coefficient `Kv` of a fitting with the loss coefficient `k`, referred to
 /// a pipe of inner diameter `d` (m): `Kv = 900 pi d^2 sqrt(200 / K)`.
 ///
@@ -128,6 +149,13 @@ pub fn kv_to_cv<T: Float>(kv: T) -> Result<T, Error> {
 /// assert!((kv - 399.859_464_434_253).abs() < 1e-9);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`kv_to_k`] to go back. For the US rating, use [`k_to_cv`].
+/// K itself comes from the fitting functions, for example [`bend_rounded`](crate::bend_rounded) or
+/// [`expansion_sudden`](crate::expansion_sudden). Method: see [flow
+/// coefficient](https://en.wikipedia.org/wiki/Flow_coefficient).
+///
 /// # See also
 ///
 /// - [`kv_to_k`]: the inverse.
@@ -142,6 +170,9 @@ pub fn k_to_kv<T: Float>(k: T, d: T) -> Result<T, Error> {
     value(kv_area::<T>() * d * d * (T::from_f64(200.0) / k).sqrt())
 }
 
+/// Tells you the loss coefficient `K` of a valve when you know its metric rating (`Kv`) and the
+/// pipe size. Use it to add the valve to a pipe loss sum.
+///
 /// The loss coefficient `K`, referred to a pipe of inner diameter `d` (m), of a valve with
 /// the metric flow coefficient `kv`: `K = 200 (900 pi d^2 / Kv)^2`.
 ///
@@ -166,6 +197,13 @@ pub fn k_to_kv<T: Float>(k: T, d: T) -> Result<T, Error> {
 /// assert!((k - 0.999_297_445_610_297_5).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// Give the K to [`pressure_drop`](crate::pressure_drop) to get the pressure loss in pascals. For a
+/// US rating, use [`cv_to_k`]. To refer the K to another pipe, use
+/// [`change_k_basis`](crate::change_k_basis). Method: see [flow
+/// coefficient](https://en.wikipedia.org/wiki/Flow_coefficient).
+///
 /// # See also
 ///
 /// - [`k_to_kv`]: the inverse.
@@ -181,6 +219,9 @@ pub fn kv_to_k<T: Float>(kv: T, d: T) -> Result<T, Error> {
     value(T::from_f64(200.0) * (q * q))
 }
 
+/// Tells you the US valve rating (`Cv`) of a fitting when you know its loss coefficient `K` and the
+/// pipe diameter. Use it to compare a fitting with a US valve data sheet.
+///
 /// The US flow coefficient `Cv` of a fitting with the loss coefficient `k`, referred to a
 /// pipe of inner diameter `d` (m): [`k_to_kv`] divided by `0.8649776554...`.
 ///
@@ -203,6 +244,12 @@ pub fn kv_to_k<T: Float>(kv: T, d: T) -> Result<T, Error> {
 /// assert!((cv - 462.277_218_282_346_3).abs() < 1e-9);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`cv_to_k`] to go back. For the metric rating, use
+/// [`k_to_kv`]. Method: see [flow
+/// coefficient](https://en.wikipedia.org/wiki/Flow_coefficient).
+///
 /// # See also
 ///
 /// - [`cv_to_k`]: the inverse.
@@ -215,6 +262,9 @@ pub fn k_to_cv<T: Float>(k: T, d: T) -> Result<T, Error> {
     value(kv / kv_per_cv())
 }
 
+/// Tells you the loss coefficient `K` of a valve when you know its US rating (`Cv`) and the pipe
+/// size. Use it to add the valve to a pipe loss sum.
+///
 /// The loss coefficient `K`, referred to a pipe of inner diameter `d` (m), of a valve with
 /// the US flow coefficient `cv`: [`kv_to_k`] of `0.8649776554... * cv`.
 ///
@@ -236,6 +286,12 @@ pub fn k_to_cv<T: Float>(k: T, d: T) -> Result<T, Error> {
 /// let k = cv_to_k(462.0_f64, 0.1).unwrap();
 /// assert!((k - 1.001_200_439_191_843_9).abs() < 1e-12);
 /// ```
+///
+/// # How it fits
+///
+/// Give the K to [`pressure_drop`](crate::pressure_drop) to get the pressure loss in pascals. For a
+/// metric rating, use [`kv_to_k`]. Method: see [flow
+/// coefficient](https://en.wikipedia.org/wiki/Flow_coefficient).
 ///
 /// # See also
 ///

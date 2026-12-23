@@ -55,6 +55,9 @@ fn check_cone_angle<T: Float>(angle: T) -> Result<(), Error> {
     }
 }
 
+/// Tells you the loss in a cone that makes a pipe wider along its length. Use it to size a gradual
+/// widening.
+///
 /// The loss coefficient of a conical diffuser from the diameter `d1` to the larger diameter
 /// `d2`, referred to the velocity in `d1`.
 ///
@@ -106,6 +109,13 @@ fn check_cone_angle<T: Float>(angle: T) -> Result<(), Error> {
 /// let expected = 1.005 * (1.0_f64 - 0.5 * 0.5).powi(2);
 /// assert!((k - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`expansion_sudden`](crate::expansion_sudden) for an abrupt step. The matching narrowing is
+/// [`contraction_conical`](crate::contraction_conical). Use
+/// [`change_k_basis`](crate::change_k_basis) to refer K to the large pipe. Method: see
+/// [diffuser](https://en.wikipedia.org/wiki/Diffuser_%28thermodynamics%29).
 ///
 /// # See also
 ///
@@ -162,6 +172,9 @@ pub fn diffuser_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Er
     value(k)
 }
 
+/// Tells you the loss in a widening pipe with curved walls. Use it when the change is smooth and
+/// not a straight cone.
+///
 /// Curved-wall diffuser loss coefficient, referred to the velocity in `d1`.
 ///
 /// Lengths use one common unit; the ratio difference avoids cancellation.
@@ -185,6 +198,12 @@ pub fn diffuser_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Er
 /// assert_eq!(diffuser_curved(1.0_f64, 1.0, 0.5), Ok(0.0));
 /// ```
 ///
+/// # How it fits
+///
+/// Compare it with [`diffuser_conical`] for a straight cone and with
+/// [`expansion_sudden`](crate::expansion_sudden) for a step. Method: see
+/// [diffuser](https://en.wikipedia.org/wiki/Diffuser_%28thermodynamics%29).
+///
 /// # See also
 ///
 /// - [`diffuser_conical`]: conical expansion.
@@ -204,6 +223,9 @@ pub fn diffuser_curved<T: Float>(d1: T, d2: T, l: T) -> Result<T, Error> {
     value(phi * (T::from_f64(1.43) - T::from_f64(1.3) * r.beta * r.beta) * om2 * om2)
 }
 
+/// Tells you the loss in a pipe reducer that you use backwards, so that the flow goes from the
+/// small end to the large end.
+///
 /// Pipe reducer expansion loss coefficient, referred to the velocity in `d1`.
 ///
 /// Lengths use one common unit; `fd1` and `fd2` are Darcy friction factors.
@@ -228,6 +250,13 @@ pub fn diffuser_curved<T: Float>(d1: T, d2: T, l: T) -> Result<T, Error> {
 /// use ricemath_fluid_fittings::diffuser::diffuser_pipe_reducer;
 /// assert_eq!(diffuser_pipe_reducer(0.5_f32, 1.0, 0.5, 0.0, 0.0), Ok(0.0));
 /// ```
+///
+/// # How it fits
+///
+/// Use [`diffuser_conical`] when you know the cone angle, and
+/// [`diffuser_curved`] for curved walls. For the same reducer used the
+/// normal way, use [`contraction_conical`](crate::contraction_conical). Method: see [Darcy friction
+/// factor](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
 ///
 /// # See also
 ///

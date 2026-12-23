@@ -51,6 +51,9 @@
 use crate::error::{Error, check_non_negative, check_positive, value};
 use crate::float::Float;
 
+/// Tells you the loss when a fluid enters a pipe through a sharp square edge. It takes no input,
+/// because the loss has one fixed value.
+///
 /// The loss coefficient of a sharp-edged pipe entrance, referred to the pipe velocity:
 /// `K = 0.57`.
 ///
@@ -75,6 +78,13 @@ use crate::float::Float;
 /// assert_eq!(entrance_sharp::<f64>(), 0.57);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`entrance_rounded`] or
+/// [`entrance_beveled`] for other edges. Do not use it for an exit: use
+/// [`exit_normal`]. Give the K to [`pressure_drop`](crate::pressure_drop).
+/// Method: see [vena contracta](https://en.wikipedia.org/wiki/Vena_contracta).
+///
 /// # See also
 ///
 /// - [`entrance_rounded`]: radiused inlet.
@@ -88,6 +98,9 @@ pub fn entrance_sharp<T: Float>() -> T {
     T::from_f64(0.57)
 }
 
+/// Tells you the loss when a fluid enters a pipe through a rounded edge. Rounding the edge lowers
+/// the loss.
+///
 /// The loss coefficient of a rounded pipe entrance, referred to the pipe velocity.
 ///
 /// `r = rc / d`. For `r > 1`, `K = 0.03`. Otherwise, with
@@ -129,6 +142,12 @@ pub fn entrance_sharp<T: Float>() -> T {
 /// assert!((k - expected).abs() <= 32.0 * f64::EPSILON * expected);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`entrance_sharp`] for a square edge and
+/// [`entrance_beveled`] for a sloped edge. Give the K to
+/// [`pressure_drop`](crate::pressure_drop).
+///
 /// # See also
 ///
 /// - [`entrance_sharp`]: sharp-edged entrance.
@@ -152,6 +171,9 @@ pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error> {
     value(T::from_f64(0.0696) * (one - T::from_f64(0.569) * r) * lam * lam + l1 * l1)
 }
 
+/// Tells you the loss when a fluid enters a pipe through a cut that is not square to the pipe. Use
+/// it for an entrance that is cut at a slant.
+///
 /// The loss coefficient of an angled pipe entrance, referred to the pipe velocity.
 ///
 /// `c = cos(angle * pi / 180)` and `K = 0.57 + c (0.30 + 0.20 c)`. `angle` is in degrees.
@@ -185,6 +207,11 @@ pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error> {
 /// assert!((k - 0.57).abs() <= 16.0 * f64::EPSILON * 0.57);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`entrance_sharp`] for the square case and
+/// [`entrance_beveled`] for a bevel on the pipe wall.
+///
 /// # See also
 ///
 /// - [`entrance_sharp`]: normal sharp entrance.
@@ -203,6 +230,9 @@ pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error> {
     value(T::from_f64(0.57) + c * (T::from_f64(0.30) + T::from_f64(0.20) * c))
 }
 
+/// Tells you the loss when a fluid enters a pipe through a bevelled edge (a sloped cut on the
+/// wall).
+///
 /// The loss coefficient of a beveled pipe entrance, referred to the pipe velocity.
 ///
 /// `x = l / d` and `a = angle / 90` (`angle` in degrees). With `cb = (1 - a) a^(1 / (1 + x))`:
@@ -247,6 +277,13 @@ pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error> {
 /// assert!((k - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`entrance_rounded`] for a curved edge and
+/// [`entrance_angled`] for a slanted pipe end. For a bevel in an orifice
+/// plate, use [`entrance_beveled_orifice`]. Method: see
+/// [chamfer](https://en.wikipedia.org/wiki/Chamfer).
+///
 /// # See also
 ///
 /// - [`entrance_rounded`]: curved edge.
@@ -274,6 +311,9 @@ pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
     value(T::from_f64(0.0696) * (one - cb * x) * lam * lam + l1 * l1)
 }
 
+/// Tells you the loss when a fluid enters through a bevelled hole in a plate, such as an orifice
+/// plate with a cut edge.
+///
 /// Beveled orifice entrance from a reservoir; `K` uses the velocity in `d_o` entering pipe `d`.
 /// With `b = d_o/d`, `t = l/d_o`, and `g = angle/90`, the method is:
 /// `cb = (1-g) g^(1/(1+t))`, `lam = 1 + 0.622 (1-cb t^((1-t^0.25)/2))`,
@@ -297,6 +337,13 @@ pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
 /// let k = entrance_beveled_orifice(1.0_f64, 0.5, 0.0, 45.0).unwrap();
 /// assert!(k > 2.0);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`entrance_beveled`] when there is no plate. For the loss of a
+/// plate in a metering run, see [`orifice_loss_coefficient`](crate::orifice_loss_coefficient). Use
+/// [`change_k_basis`](crate::change_k_basis) to refer K to the pipe. Method: see [orifice
+/// plate](https://en.wikipedia.org/wiki/Orifice_plate).
 ///
 /// # See also
 ///
@@ -324,6 +371,9 @@ pub fn entrance_beveled_orifice<T: Float>(d: T, d_o: T, l: T, angle: T) -> Resul
     value(T::from_f64(0.0696) * (one - cb * t) * lam * lam + delta * delta)
 }
 
+/// Tells you the loss when a pipe sticks into a tank, so that its end is inside the wall. Use it
+/// for a pipe that is not flush with the tank wall.
+///
 /// The loss coefficient of a re-entrant pipe entrance at a wall distance `t`, referred to
 /// the pipe velocity.
 ///
@@ -358,6 +408,12 @@ pub fn entrance_beveled_orifice<T: Float>(d: T, d_o: T, l: T, angle: T) -> Resul
 /// assert_eq!(entrance_distance(0.1_f64, 0.01), Ok(0.57));
 /// ```
 ///
+/// # How it fits
+///
+/// Compare it with [`entrance_sharp`] and
+/// [`entrance_rounded`]. Give the K to
+/// [`pressure_drop`](crate::pressure_drop).
+///
 /// # See also
 ///
 /// - [`entrance_sharp`]: sharp-edged entrance.
@@ -378,6 +434,9 @@ pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error> {
     value(k)
 }
 
+/// Tells you the loss when a fluid leaves a pipe into a large tank. It takes no input, because the
+/// loss has one fixed value.
+///
 /// The loss coefficient of a pipe exit into a large reservoir, referred to the pipe
 /// velocity: `K = 1` (the whole velocity head is lost).
 ///
@@ -401,6 +460,11 @@ pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error> {
 /// use ricemath_fluid_fittings::exit_normal;
 /// assert_eq!(exit_normal::<f64>(), 1.0);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`entrance_sharp`] for flow that enters a pipe. Give the K to
+/// [`pressure_drop`](crate::pressure_drop).
 ///
 /// # See also
 ///

@@ -16,6 +16,9 @@
 use crate::error::{Error, ratio, value};
 use crate::float::Float;
 
+/// Tells you the loss when a pipe gets wider in one step. Use it when a small pipe ends in a large
+/// pipe or a tank.
+///
 /// The loss coefficient of a sudden expansion from the diameter `d1` to the diameter `d2`,
 /// referred to the velocity in `d1`: `K1 = (1 - (d1/d2)^2)^2` (Borda-Carnot).
 ///
@@ -41,6 +44,15 @@ use crate::float::Float;
 /// use ricemath_fluid_fittings::expansion_sudden;
 /// assert_eq!(expansion_sudden(0.05_f64, 0.1), Ok(0.5625));
 /// ```
+///
+/// # How it fits
+///
+/// For a gradual widening, use [`diffuser_conical`](crate::diffuser_conical),
+/// [`diffuser_curved`](crate::diffuser_curved) or
+/// [`diffuser_pipe_reducer`](crate::diffuser_pipe_reducer). For the matching narrowing, use
+/// [`contraction_sudden`](crate::contraction_sudden). To refer K to the large pipe, use
+/// [`change_k_basis`](crate::change_k_basis). Method: see [Borda-Carnot
+/// equation](https://en.wikipedia.org/wiki/Borda%E2%80%93Carnot_equation).
 ///
 /// # See also
 ///

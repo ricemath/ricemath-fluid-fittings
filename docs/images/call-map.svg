@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="sans-serif" role="img">
+<title>How the functions of the library fit together</title>
+<desc>A map of the calls. Top: the fitting functions (entrances and exit, size changes, bends, valve ratings) give a loss coefficient K. change_k_basis moves K to another pipe. pressure_drop turns K into a pressure drop in pascals and k_from_pressure_drop turns a measured drop back into K. Bottom: the discharge coefficient functions and the gas correction epsilon feed mass_flow and differential_pressure, which are the inverse of each other. The orifice plate functions give a K or a pressure loss for the pressure sum.</desc>
+<rect x="1" y="1" width="898" height="558" rx="10" fill="#f4f6f8" stroke="#aab4be"/>
+<text x="20" y="28" text-anchor="start" font-size="15" fill="#1f2933" font-weight="bold">1. Fittings: find K, then the pressure drop</text>
+<rect x="20" y="45" width="260" height="60" rx="8" fill="#ffffff" stroke="#2f5f8f" stroke-width="2"/>
+<text x="150.0" y="67" text-anchor="middle" font-weight="bold" font-size="14" fill="#1f2933">Entrances and exit</text>
+<text x="150.0" y="86" text-anchor="middle" font-size="12" fill="#1f2933">entrance_*, exit_normal</text>
+<rect x="20" y="115" width="260" height="60" rx="8" fill="#ffffff" stroke="#2f5f8f" stroke-width="2"/>
+<text x="150.0" y="137" text-anchor="middle" font-weight="bold" font-size="14" fill="#1f2933">Size changes</text>
+<text x="150.0" y="156" text-anchor="middle" font-size="12" fill="#1f2933">expansion_sudden, contraction_*, diffuser_*</text>
+<rect x="20" y="185" width="260" height="60" rx="8" fill="#ffffff" stroke="#2f5f8f" stroke-width="2"/>
+<text x="150.0" y="207" text-anchor="middle" font-weight="bold" font-size="14" fill="#1f2933">Bends</text>
+<text x="150.0" y="226" text-anchor="middle" font-size="12" fill="#1f2933">bend_rounded, bend_miter</text>
+<rect x="360" y="105" width="170" height="70" rx="8" fill="#dbe8f5" stroke="#2f5f8f" stroke-width="2"/>
+<text x="445.0" y="127" text-anchor="middle" font-weight="bold" font-size="14" fill="#1f2933">K</text>
+<text x="445.0" y="146" text-anchor="middle" font-size="12" fill="#1f2933">loss coefficient</text>
+<line x1="280" y1="75" x2="360" y2="125" stroke="#2f5f8f" stroke-width="2"/>
+<polygon points="360,125 350.1,123.4 354.3,116.8" fill="#2f5f8f"/>
+<line x1="280" y1="145" x2="360" y2="140" stroke="#2f5f8f" stroke-width="2"/>
+<polygon points="360,140 351.1,144.5 350.6,136.7" fill="#2f5f8f"/>
+<line x1="280" y1="215" x2="360" y2="155" stroke="#2f5f8f" stroke-width="2"/>
+<polygon points="360,155 355.0,163.6 350.3,157.4" fill="#2f5f8f"/>
+<rect x="360" y="205" width="170" height="50" rx="8" fill="#ffffff" stroke="#2f5f8f" stroke-width="2"/>
+<text x="445.0" y="227" text-anchor="middle" font-weight="bold" font-size="14" fill="#1f2933">change_k_basis</text>
+<text x="445.0" y="246" text-anchor="middle" font-size="12" fill="#1f2933">K for another pipe</text>
+<line x1="445" y1="175" x2="445" y2="205" stroke="#2f5f8f" stroke-width="2"/>
+<polygon points="445,205 441.1,195.8 448.9,195.8" fill="#2f5f8f"/>
+<polygon points="445,175 448.9,184.2 441.1,184.2" fill="#2f5f8f"/>
+<rect x="640" y="45" width="240" height="60" rx="8" fill="#ffffff" stroke="#2f5f8f" stroke-width="2"/>
+<text x="760.0" y="67" text-anchor="middle" font-weight="bold" font-size="14" fill="#1f2933">Valve rating Kv or Cv</text>
+<text x="760.0" y="86" text-anchor="middle" font-size="12" fill="#1f2933">cv_to_k, kv_to_k, k_to_kv, k_to_cv</text>
+<line x1="530" y1="125" x2="640" y2="85" stroke="#2f5f8f" stroke-width="2"/>
+<polygon points="640,85 632.7,91.8 630.0,84.5" fill="#2f5f8f"/>
+<polygon points="530,125 537.3,118.2 540.0,125.5" fill="#2f5f8f"/>
+<text x="585" y="88" text-anchor="middle" font-size="12" fill="#1f2933">valve functions</text>
+<rect x="640" y="185" width="240" height="60" rx="8" fill="#dbe8f5" stroke="#2f5f8f" stroke-width="2"/>
+<text x="760.0" y="207" text-anchor="middle" font-weight="bold" font-size="14" fill="#1f2933">Pressure drop dp (Pa)</text>
+<text x="760.0" y="226" text-anchor="middle" font-size="12" fill="#1f2933">pressure_drop</text>
+<text x="760.0" y="245" text-anchor="middle" font-size="12" fill="#1f2933">k_from_pressure_drop</text>
+<line x1="530" y1="150" x2="640" y2="205" stroke="#2f5f8f" stroke-width="2"/>
+<polygon points="640,205 630.0,204.4 633.5,197.4" fill="#2f5f8f"/>
+<line x1="640" y1="225" x2="530" y2="165" stroke="#2f5f8f" stroke-width="2"/>
+<polygon points="530,165 540.0,166.0 536.2,172.8" fill="#2f5f8f"/>
+<text x="20" y="298" text-anchor="start" font-size="15" fill="#1f2933" font-weight="bold">2. Flow meters: find C and epsilon, then the flow</text>
+<rect x="20" y="320" width="340" height="84" rx="8" fill="#ffffff" stroke="#2f5f8f" stroke-width="2"/>
+<text x="190.0" y="342" text-anchor="middle" font-weight="bold" font-size="14" fill="#1f2933">Discharge coefficient C</text>
+<text x="190.0" y="361" text-anchor="middle" font-size="12" fill="#1f2933">orifice_coefficient, isa_1932_nozzle_coefficient,</text>
+<text x="190.0" y="380" text-anchor="middle" font-size="12" fill="#1f2933">long_radius_nozzle_coefficient,</text>
+<text x="190.0" y="399" text-anchor="middle" font-size="12" fill="#1f2933">venturi_nozzle_coefficient</text>
+<rect x="20" y="424" width="340" height="56" rx="8" fill="#ffffff" stroke="#2f5f8f" stroke-width="2"/>
+<text x="190.0" y="446" text-anchor="middle" font-weight="bold" font-size="14" fill="#1f2933">Gas correction epsilon (liquid: 1)</text>
+<text x="190.0" y="465" text-anchor="middle" font-size="12" fill="#1f2933">orifice_expansibility, nozzle_expansibility</text>
+<rect x="450" y="320" width="200" height="60" rx="8" fill="#dbe8f5" stroke="#2f5f8f" stroke-width="2"/>
+<text x="550.0" y="342" text-anchor="middle" font-weight="bold" font-size="14" fill="#1f2933">mass_flow</text>
+<text x="550.0" y="361" text-anchor="middle" font-size="12" fill="#1f2933">dp to flow (repeats a guess)</text>
+<rect x="450" y="420" width="200" height="60" rx="8" fill="#dbe8f5" stroke="#2f5f8f" stroke-width="2"/>
+<text x="550.0" y="442" text-anchor="middle" font-weight="bold" font-size="14" fill="#1f2933">differential_pressure</text>
+<text x="550.0" y="461" text-anchor="middle" font-size="12" fill="#1f2933">flow to dp (direct)</text>
+<line x1="360" y1="350" x2="450" y2="345" stroke="#2f5f8f" stroke-width="2"/>
+<polygon points="450,345 441.0,349.4 440.6,341.6" fill="#2f5f8f"/>
+<line x1="360" y1="365" x2="450" y2="445" stroke="#2f5f8f" stroke-width="2"/>
+<polygon points="450,445 440.5,441.8 445.7,436.0" fill="#2f5f8f"/>
+<line x1="360" y1="452" x2="450" y2="462" stroke="#2f5f8f" stroke-width="2"/>
+<polygon points="450,462 440.4,464.9 441.3,457.1" fill="#2f5f8f"/>
+<line x1="360" y1="444" x2="450" y2="368" stroke="#2f5f8f" stroke-width="2"/>
+<polygon points="450,368 445.5,376.9 440.5,371.0" fill="#2f5f8f"/>
+<line x1="550" y1="380" x2="550" y2="420" stroke="#2f5f8f" stroke-width="2"/>
+<polygon points="550,420 546.1,410.8 553.9,410.8" fill="#2f5f8f"/>
+<polygon points="550,380 553.9,389.2 546.1,389.2" fill="#2f5f8f"/>
+<rect x="700" y="320" width="180" height="160" rx="8" fill="#ffffff" stroke="#2f5f8f" stroke-width="2"/>
+<text x="790.0" y="342" text-anchor="middle" font-weight="bold" font-size="14" fill="#1f2933">The plate itself</text>
+<text x="790.0" y="361" text-anchor="middle" font-size="12" fill="#1f2933">orifice_loss_coefficient</text>
+<text x="790.0" y="380" text-anchor="middle" font-size="12" fill="#1f2933">orifice_pressure_loss</text>
+<text x="790.0" y="399" text-anchor="middle" font-size="12" fill="#1f2933">orifice_coefficient_from_loss</text>
+<text x="790.0" y="418" text-anchor="middle" font-size="12" fill="#1f2933"></text>
+<text x="790.0" y="437" text-anchor="middle" font-size="12" fill="#1f2933">give K or dp for the</text>
+<text x="790.0" y="456" text-anchor="middle" font-size="12" fill="#1f2933">pressure sum</text>
+<line x1="790" y1="320" x2="790" y2="245" stroke="#2f5f8f" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="790,245 793.9,254.2 786.1,254.2" fill="#2f5f8f"/>
+<text x="20" y="512" text-anchor="start" font-size="12" fill="#1f2933">Arrows show which result feeds which function. Blue boxes are the results that you use.</text>
+<text x="20" y="532" text-anchor="start" font-size="12" fill="#1f2933">Illustration, not to scale. A name with * stands for a group of functions.</text>
+</svg>

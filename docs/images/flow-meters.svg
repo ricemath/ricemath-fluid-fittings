@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420" font-family="sans-serif" font-size="14" role="img">
+<title>An orifice plate and a venturi nozzle in a pipe</title>
+<desc>Two side views of a pipe with the flow from left to right. Left: an orifice plate, a flat plate with a round hole of diameter d_o in a pipe of diameter d, with a pressure tap p1 before the plate and a tap p2 after it. Right: a venturi nozzle, where the pipe narrows to a throat of diameter d_o and widens again, with a tap p1 in the pipe and a tap p2 in the throat. The pressure difference dp equals p1 minus p2. Illustration, not to scale.</desc>
+<rect x="1" y="1" width="798" height="418" rx="10" fill="#f4f6f8" stroke="#aab4be"/>
+<g fill="#1f2933" font-weight="bold" font-size="15">
+<text x="20" y="30">Orifice plate: orifice_coefficient</text>
+<text x="420" y="30">Venturi nozzle: venturi_nozzle_coefficient</text>
+</g>
+<g fill="#5b9bd5" fill-opacity="0.35" stroke="none">
+<rect x="20" y="120" width="360" height="160"/>
+<polygon points="420,120 500,120 570,165 630,165 710,120 780,120 780,280 710,280 630,235 570,235 500,280 420,280" />
+</g>
+<g fill="none" stroke="#2f5f8f" stroke-width="3" stroke-linejoin="round">
+<path d="M20,120 H380 M20,280 H380"/>
+<path d="M420,120 H500 L570,165 H630 L710,120 H780 M420,280 H500 L570,235 H630 L710,280 H780"/>
+</g>
+<g fill="#2f5f8f" stroke="#2f5f8f" stroke-width="2">
+<rect x="195" y="120" width="12" height="45"/>
+<rect x="195" y="235" width="12" height="45"/>
+</g>
+<g fill="none" stroke="#2f5f8f" stroke-width="3">
+<path d="M150,120 V82 M255,120 V82"/>
+<path d="M460,120 V82 M600,165 V82"/>
+</g>
+<g fill="none" stroke="#b45f06" stroke-width="1.5" stroke-dasharray="5 4">
+<path d="M207,165 Q245,172 275,182 L350,185 M207,235 Q245,228 275,218 L350,215"/>
+</g>
+<g fill="none" stroke="#1f2933" stroke-width="1.5">
+<path d="M45,122 V278"/><path d="M39,134 L45,122 L51,134 M39,266 L45,278 L51,266"/>
+<path d="M225,165 V235"/><path d="M219,177 L225,165 L231,177 M219,223 L225,235 L231,223"/>
+<path d="M740,122 V278"/><path d="M734,134 L740,122 L746,134 M734,266 L740,278 L746,266"/>
+<path d="M600,170 V230"/><path d="M594,182 L600,170 L606,182 M594,218 L600,230 L606,218"/>
+</g>
+<g fill="#1f2933" stroke="#1f2933" stroke-width="2">
+<line x1="30" y1="200" x2="110" y2="200"/><polygon points="110,194 122,200 110,206" stroke-width="1"/>
+<line x1="430" y1="200" x2="510" y2="200"/><polygon points="510,194 522,200 510,206" stroke-width="1"/>
+</g>
+<g fill="#1f2933">
+<text x="54" y="160">d</text>
+<text x="234" y="205">d_o</text>
+<text x="750" y="205">d</text>
+<text x="610" y="205">d_o</text>
+<text x="142" y="72">p1</text>
+<text x="247" y="72">p2</text>
+<text x="452" y="72">p1</text>
+<text x="592" y="72">p2</text>
+<text x="134" y="192">flow</text>
+<text x="534" y="192">flow</text>
+<text x="186" y="152" font-size="13" text-anchor="end">plate</text>
+<text x="560" y="262" font-size="13">throat</text>
+<text x="20" y="318">The plate squeezes the flow through the hole. The jet</text>
+<text x="20" y="338">(dashed) is narrowest a little behind the plate.</text>
+<text x="420" y="318">The pipe narrows to a throat and then widens again.</text>
+<text x="420" y="338">The pressure is lowest in the throat.</text>
+<text x="20" y="378">The meter reads dp = p1 - p2. beta = d_o / d.</text>
+<text x="20" y="398">mass_flow turns dp into a flow. Illustration, not to scale.</text>
+</g>
+</svg>

@@ -3,6 +3,8 @@
 use crate::error::Error;
 use crate::float::Float;
 
+/// Tells you which kernel the batch functions use.
+///
 /// The kernel in use. NEON needs `simd` on ARM64. AVX2 also needs `std` and an AVX2 processor.
 ///
 /// # Usage
@@ -14,6 +16,11 @@ use crate::float::Float;
 /// ```
 /// assert!(["scalar", "avx2", "neon"].contains(&ricemath_fluid_fittings::batch_kernel()));
 /// ```
+///
+/// # How it fits
+///
+/// Read it before you time the [batch functions](#expansion_sudden_batch), for example
+/// [`pressure_drop_batch`](crate::pressure_drop_batch).
 ///
 /// # See also
 ///

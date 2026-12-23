@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" width="800" height="470" font-family="sans-serif" font-size="14" role="img">
+<title>Four ways a pipe changes size</title>
+<desc>Four small side views of a pipe with the flow from left to right. Top left: a sudden expansion from the small diameter d1 to the large diameter d2. Top right: a conical diffuser with a full cone angle. Bottom left: a sudden contraction from the large diameter d1 to the small diameter d2. Bottom right: a conical contraction with a full cone angle. Illustration, not to scale.</desc>
+<rect x="1" y="1" width="798" height="468" rx="10" fill="#f4f6f8" stroke="#aab4be"/>
+<g fill="#5b9bd5" fill-opacity="0.35" stroke="#2f5f8f" stroke-width="2" stroke-linejoin="round">
+<polygon points="20,85 160,85 160,55 360,55 360,165 160,165 160,135 20,135" transform="translate(10,10)"/>
+<polygon points="20,90 110,90 250,50 360,50 360,170 250,170 110,130 20,130" transform="translate(410,10)"/>
+<polygon points="20,55 180,55 180,85 360,85 360,135 180,135 180,165 20,165" transform="translate(10,240)"/>
+<polygon points="20,55 100,55 220,90 360,90 360,130 220,130 100,165 20,165" transform="translate(410,240)"/>
+</g>
+<g fill="none" stroke="#b45f06" stroke-width="1.5" stroke-dasharray="5 4">
+<path d="M450,120 L520,98 M450,120 L520,142" />
+<path d="M698.6,350 L630,330 M698.6,350 L630,370" transform="translate(0,0)"/>
+</g>
+<g fill="none" stroke="#b45f06" stroke-width="1"><path d="M494,122 L520,146 M657,364 L672,388"/></g>
+<g fill="none" stroke="#b45f06" stroke-width="1.5">
+<path d="M488.5,109 A40,40 0 0 1 488.5,131"/>
+<path d="M660.2,338.8 A40,40 0 0 0 660.2,361.2"/>
+</g>
+<g fill="#1f2933" font-weight="bold" font-size="15">
+<text x="20" y="32">Sudden expansion: expansion_sudden</text>
+<text x="420" y="32">Conical diffuser: diffuser_conical</text>
+<text x="20" y="262">Sudden contraction: contraction_sudden</text>
+<text x="420" y="262">Conical contraction: contraction_conical</text>
+</g>
+<g fill="#1f2933">
+<text x="60" y="124">d1</text>
+<text x="250" y="124">d2</text>
+<text x="428" y="94">d1</text>
+<text x="640" y="124">d2</text>
+<text x="70" y="354">d1</text>
+<text x="260" y="354">d2</text>
+<text x="450" y="354">d1</text>
+<text x="640" y="400" fill="#8a4a05">full angle</text>
+<text x="720" y="322">d2</text>
+<text x="20" y="214">K uses the speed in the small pipe, d1.</text>
+<text x="420" y="214">K uses the speed in the small pipe, d1.</text>
+<text x="20" y="444">K uses the speed in the small pipe, d2.</text>
+<text x="420" y="444">K uses the speed in the small pipe, d2.</text>
+<text x="500" y="158" fill="#8a4a05">full angle</text>
+</g>
+<g fill="#1f2933" stroke="#1f2933" stroke-width="2">
+<line x1="30" y1="50" x2="90" y2="50"/><polygon points="90,44 102,50 90,56" stroke-width="1"/>
+<line x1="430" y1="50" x2="490" y2="50"/><polygon points="490,44 502,50 490,56" stroke-width="1"/>
+<line x1="30" y1="280" x2="90" y2="280"/><polygon points="90,274 102,280 90,286" stroke-width="1"/>
+<line x1="430" y1="280" x2="490" y2="280"/><polygon points="490,274 502,280 490,286" stroke-width="1"/>
+</g>
+<g fill="#1f2933"><text x="108" y="54">flow</text><text x="508" y="54">flow</text><text x="108" y="284">flow</text><text x="508" y="284">flow</text></g>
+<text x="330" y="463" font-size="12" fill="#1f2933">Illustration, not to scale.</text>
+</svg>
