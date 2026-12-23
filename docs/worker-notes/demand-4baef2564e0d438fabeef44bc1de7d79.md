@@ -8,3 +8,4 @@ Added the failing compatibility and inventory tests first; generating data now. 
 - 2026-12-23T09:53:18Z launcher: no commit for 60 s; 245 s elapsed. Files changed so far: benches/plain_calls.rs, docs/worker-notes/demand-4baef2564e0d438fabeef44bc1de7d79.md, tests/plain_api_unchanged.rs, tools/oracle/gen_plain_api.py.
 The scope generator now documents numeric domains and calculates entrance, diffuser, orifice and endpoint seams at 50 digits. Found an equal-diameter boundary jump in contraction_beveled; it is documented without changing behavior.
 Generated 50-digit seam probes and recorded release benchmark medians. Focused tests now run against generated data; lint fixes and full gate execution are next.
+Focused Rust tests pass in 0.27 seconds; clippy passes. First full gate reached Python lint and found missing annotations in the new generator; fixed those without lint exceptions and will rerun.

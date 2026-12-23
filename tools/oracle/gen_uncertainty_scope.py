@@ -106,15 +106,14 @@ def beveled_limit(b: mp.mpf) -> mp.mpf:
 def seam_row(
     name: str,
     coordinate: str,
-    left: Callable,
-    right: Callable,
-    at: str,
+    branches: tuple[Callable, Callable, str],
     *,
     sigma: str = "0.01",
     slopes: tuple | None = None,
 ) -> str:
     """Return a seam row, using analytic branch extension derivatives."""
-    at = M(at)
+    left, right, point = branches
+    at = M(point)
     step = right(at) - left(at)
     dl, dr = slopes or (mp.diff(left, at), mp.diff(right, at))
     result = "corner" if abs(step) <= M("0.01") * M(sigma) else "jump"
@@ -170,13 +169,11 @@ def inventory() -> str:
 def probes() -> str:
     """Calculate independent 50-digit seam probes."""
     probes = [
-        seam_row("E1", "rc/d=1", rounded, lambda _: M("0.03"), "1"),
+        seam_row("E1", "rc/d=1", (rounded, lambda _: M("0.03"), "1")),
         seam_row(
             "E2",
             "t/d=0.05",
-            lambda r: M("1.12") - 22 * r + 216 * r * r + 80 * r**3,
-            lambda _: M("0.57"),
-            "0.05",
+            (lambda r: M("1.12") - 22 * r + 216 * r * r + 80 * r**3, lambda _: M("0.57"), "0.05"),
         ),
     ]
     for b, low, mid, high in [("0.4", 2, 2, 4), ("0.7", 3, 3, 5)]:
@@ -189,9 +186,7 @@ def probes() -> str:
             seam_row(
                 f"D{len(probes) - 1}",
                 f"angle=20 deg; beta={b}; fd=0.02",
-                left20,
-                right20,
-                "20",
+                (left20, right20, "20"),
                 slopes=(mp.diff(left20, 20), "-infinity" if b == "0.4" else mp.diff(right20, 20)),
             )
         )
@@ -199,9 +194,7 @@ def probes() -> str:
             seam_row(
                 f"D{len(probes) - 1}",
                 f"angle=60 deg; beta={b}; fd=0.02",
-                left60,
-                right60,
-                "60",
+                (left60, right60, "60"),
                 slopes=(mp.diff(left60, 60), "-infinity"),
             )
         )
@@ -211,9 +204,11 @@ def probes() -> str:
             seam_row(
                 f"D{len(probes) - 1}",
                 f"beta=0.5; angle={a} deg; fd=0.02",
-                lambda b, angle=angle, low=low: diffuser(angle, b, low),
-                lambda b, angle=angle, high=high: diffuser(angle, b, high),
-                "0.5",
+                (
+                    lambda b, angle=angle, low=low: diffuser(angle, b, low),
+                    lambda b, angle=angle, high=high: diffuser(angle, b, high),
+                    "0.5",
+                ),
             )
         )
     for label in ["Corner", "DAndHalfD", "Flange"]:
@@ -224,9 +219,7 @@ def probes() -> str:
             seam_row(
                 f"O{len(probes) - 7}",
                 f"d=0.07112 m; beta=0.5; Re=100000; {label}",
-                lambda _: M(0),
-                lambda _: M(0),
-                "0.07112",
+                (lambda _: M(0), lambda _: M(0), "0.07112"),
                 sigma="0.001",
                 slopes=(tap_slope + correction, tap_slope),
             )
@@ -237,9 +230,7 @@ def probes() -> str:
         seam_row(
             "N1",
             "tau=p2/p1=1; beta=0.5; kappa=1.4",
-            lambda _: M(1),
-            lambda _: M(1),
-            "1",
+            (lambda _: M(1), lambda _: M(1), "1"),
             sigma="0.001",
             slopes=(pressure_slope, "outside domain"),
         )
@@ -248,9 +239,7 @@ def probes() -> str:
         seam_row(
             "C1",
             "beta=d2/d1=1; d1=1; l=0.1; angle=45 deg",
-            beveled_limit,
-            lambda _: M(0),
-            "1",
+            (beveled_limit, lambda _: M(0), "1"),
             slopes=(mp.diff(beveled_limit, 1), "outside domain"),
         )
     )
