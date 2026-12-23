@@ -20,3 +20,4 @@ The gate rerun uses a writable local cache and is progressing through the existi
 The final-tree gate rerun has passed workspace/no_std tests and continues through cross-platform and binding checks. The 441-pin compatibility baseline and generated inventory remain unchanged.
 Writable-cache rerun passed Go staticcheck and golangci-lint with zero issues. The gate is now running race and binding checks.
 Go race tests and all cross builds passed; Java confirms coverage of all 79 header functions. Continuing the gate through the remaining bindings.
+Python binding package tests pin the root manifest and rejected the optional repository-test package exclusion. Removed that unnecessary Cargo.toml edit; no dependencies or manifest changes remain. Rerunning the gate with the writable cache.
