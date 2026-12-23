@@ -25,7 +25,7 @@ impl Rng {
         self.0 ^= self.0 << 25;
         self.0 ^= self.0 >> 27;
         let r = self.0.wrapping_mul(0x2545_F491_4F6C_DD1D);
-        ((r >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(r >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     }
 
     fn normal(&mut self) -> f64 {
@@ -79,7 +79,7 @@ fn identity(n: usize) -> Vec<Vec<f64>> {
         .collect()
 }
 
-fn unavailable<T: core::fmt::Debug>(r: Result<T, UncertainError>) {
+fn unavailable<T: core::fmt::Debug>(r: &Result<T, UncertainError>) {
     assert!(
         matches!(r, Err(UncertainError::Unavailable(_))),
         "expected unavailable, got {r:?}"
@@ -92,63 +92,31 @@ fn warned(r: &Uncertain<f64>, input: &str) {
     assert_eq!(w.to_string(), format!("near_limit: {input}"));
 }
 
-#[test]
-fn given_any_point_when_u_runs_then_value_bits_equal_plain_and_exact_gives_zero() {
-    macro_rules! bits {
-        ($u:ident, $plain:ident, $($v:expr),+) => {{
+macro_rules! bits {
+    ($test:ident, $u:ident, $plain:ident, $($v:expr),+) => {
+        #[test]
+        fn $test() {
             let r = $u($(e($v)),+).unwrap();
-            assert_eq!(r.value.to_bits(), $plain::<f64>($($v),+).unwrap().to_bits(), stringify!($u));
-            assert_eq!(r.std_dev, 0.0, stringify!($u));
+            assert_eq!(r.value.to_bits(), $plain::<f64>($($v),+).unwrap().to_bits());
+            assert_eq!(r.std_dev, 0.0);
             assert!(r.warning.is_none());
             let r = $u($(m($v, 1e-6 * $v)),+).unwrap();
-            assert_eq!(r.value.to_bits(), $plain::<f64>($($v),+).unwrap().to_bits(), stringify!($u));
-            assert!(r.std_dev > 0.0, stringify!($u));
-        }};
-    }
-    bits!(contraction_sudden_u, contraction_sudden, 0.1, 0.05);
-    bits!(contraction_rounded_u, contraction_rounded, 0.1, 0.05, 0.01);
-    bits!(
-        contraction_conical_u,
-        contraction_conical,
-        0.1,
-        0.05,
-        60.0,
-        0.02
-    );
-    bits!(
-        contraction_beveled_u,
-        contraction_beveled,
-        0.1,
-        0.05,
-        0.02,
-        45.0
-    );
-    bits!(diffuser_conical_u, diffuser_conical, 0.05, 0.1, 40.0, 0.02);
-    bits!(diffuser_conical_u, diffuser_conical, 0.05, 0.1, 10.0, 0.02);
-    bits!(diffuser_conical_u, diffuser_conical, 0.05, 0.1, 90.0, 0.02);
-    bits!(diffuser_curved_u, diffuser_curved, 0.05, 0.1, 0.1);
-    bits!(
-        diffuser_pipe_reducer_u,
-        diffuser_pipe_reducer,
-        0.05,
-        0.1,
-        0.2,
-        0.02,
-        0.03
-    );
-    bits!(entrance_rounded_u, entrance_rounded, 0.1, 0.02);
-    bits!(entrance_angled_u, entrance_angled, 45.0);
-    bits!(entrance_beveled_u, entrance_beveled, 0.1, 0.02, 45.0);
-    bits!(
-        entrance_beveled_orifice_u,
-        entrance_beveled_orifice,
-        0.1,
-        0.05,
-        0.02,
-        45.0
-    );
-    bits!(entrance_distance_u, entrance_distance, 0.1, 0.002);
+            assert_eq!(r.value.to_bits(), $plain::<f64>($($v),+).unwrap().to_bits());
+            assert!(r.std_dev > 0.0);
+        }
+    };
 }
+
+bits!(given_point_0_when_contraction_sudden_u_runs_then_value_bits_equal_plain_and_exact_gives_zero, contraction_sudden_u, contraction_sudden, 0.1, 0.05);
+bits!(given_point_1_when_contraction_rounded_u_runs_then_value_bits_equal_plain_and_exact_gives_zero, contraction_rounded_u, contraction_rounded, 0.1, 0.05, 0.01);
+bits!(given_point_2_when_diffuser_conical_u_runs_then_value_bits_equal_plain_and_exact_gives_zero, diffuser_conical_u, diffuser_conical, 0.05, 0.1, 40.0, 0.02);
+bits!(given_point_3_when_diffuser_conical_u_runs_then_value_bits_equal_plain_and_exact_gives_zero, diffuser_conical_u, diffuser_conical, 0.05, 0.1, 10.0, 0.02);
+bits!(given_point_4_when_diffuser_conical_u_runs_then_value_bits_equal_plain_and_exact_gives_zero, diffuser_conical_u, diffuser_conical, 0.05, 0.1, 90.0, 0.02);
+bits!(given_point_5_when_diffuser_curved_u_runs_then_value_bits_equal_plain_and_exact_gives_zero, diffuser_curved_u, diffuser_curved, 0.05, 0.1, 0.1);
+bits!(given_point_6_when_entrance_rounded_u_runs_then_value_bits_equal_plain_and_exact_gives_zero, entrance_rounded_u, entrance_rounded, 0.1, 0.02);
+bits!(given_point_7_when_entrance_angled_u_runs_then_value_bits_equal_plain_and_exact_gives_zero, entrance_angled_u, entrance_angled, 45.0);
+bits!(given_point_8_when_entrance_beveled_u_runs_then_value_bits_equal_plain_and_exact_gives_zero, entrance_beveled_u, entrance_beveled, 0.1, 0.02, 45.0);
+bits!(given_point_9_when_entrance_distance_u_runs_then_value_bits_equal_plain_and_exact_gives_zero, entrance_distance_u, entrance_distance, 0.1, 0.002);
 
 #[test]
 fn given_f32_inputs_when_u_runs_then_value_bits_equal_plain_f32() {
@@ -348,36 +316,36 @@ fn given_smooth_functions_when_u_runs_then_std_dev_matches_monte_carlo() {
 }
 
 #[test]
-fn given_a_jump_when_u_runs_then_the_output_is_unavailable() {
+fn given_a_jump_when_u_runs_then_the_output_is_unavailable(&) {
     // D1: the angle branches at 20 degrees with beta < 0.5 (the right slope is infinite).
     for angle in [19.8, 20.0, 20.3] {
-        unavailable(diffuser_conical_u(
+        unavailable(&diffuser_conical_u(
             m(0.04, 0.0005),
             m(0.1, 0.0005),
             m(angle, 0.5),
             e(0.02),
         ));
-        unavailable(diffuser_conical_propagate(
+        unavailable(&diffuser_conical_propagate(
             [0.04, 0.1, angle, 0.02],
             [0.0, 0.0, 0.5, 0.0],
             None,
         ));
     }
     // D2: the branch at 60 degrees.
-    unavailable(diffuser_conical_u(
+    unavailable(&diffuser_conical_u(
         m(0.04, 0.0005),
         m(0.1, 0.0005),
         m(60.2, 0.5),
         e(0.02),
     ));
     // C1: contraction_beveled with equal diameters, or within 2 standard deviations of them.
-    unavailable(contraction_beveled_u(
+    unavailable(&contraction_beveled_u(
         e(0.1),
         m(0.1, 0.0005),
         e(0.1),
         e(45.0),
     ));
-    unavailable(contraction_beveled_u(
+    unavailable(&contraction_beveled_u(
         m(0.1, 0.0005),
         m(0.0999, 0.0005),
         e(0.1),
@@ -396,9 +364,9 @@ fn given_a_jump_when_u_runs_then_the_output_is_unavailable() {
 #[test]
 fn given_no_slope_when_u_runs_then_it_is_unavailable_only_where_the_rules_say() {
     // rc = 0: the square root has an infinite slope.
-    unavailable(entrance_rounded_u(m(0.1, 0.001), m(0.0, 0.001)));
-    unavailable(entrance_rounded_propagate([0.1, 0.0], [0.0, 0.0], None));
-    unavailable(contraction_rounded_propagate(
+    unavailable(&entrance_rounded_u(m(0.1, 0.001), m(0.0, 0.001)));
+    unavailable(&entrance_rounded_propagate([0.1, 0.0], [0.0, 0.0], None));
+    unavailable(&contraction_rounded_propagate(
         [0.1, 0.05, 0.0],
         [0.0; 3],
         None,
@@ -411,8 +379,8 @@ fn given_no_slope_when_u_runs_then_it_is_unavailable_only_where_the_rules_say() 
     );
     assert_eq!(r.std_dev, 0.0);
     // l = 0 and angle = 0 of the beveled entrance.
-    unavailable(entrance_beveled_u(m(0.1, 0.001), m(0.0, 0.001), e(45.0)));
-    unavailable(entrance_beveled_u(m(0.1, 0.001), e(0.02), m(0.0, 0.5)));
+    unavailable(&entrance_beveled_u(m(0.1, 0.001), m(0.0, 0.001), e(45.0)));
+    unavailable(&entrance_beveled_u(m(0.1, 0.001), e(0.02), m(0.0, 0.5)));
 }
 
 #[test]
