@@ -5,6 +5,8 @@ Requires mpmath; no fluids source or accuracy fixture is read or changed.
 """
 
 import re
+from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 import mpmath as mp
@@ -63,14 +65,14 @@ SEAMS = {
 }
 
 
-def rounded(r):
+def rounded(r: mp.mpf) -> mp.mpf:
     """Evaluate the rounded entrance branch at a radius ratio."""
     s = M("0.30") * (1 - mp.sqrt(r)) + M("0.70") * (1 - r)
     l1 = M("0.622") * s**4
     return M("0.0696") * (1 - M("0.569") * r) * (1 + l1) ** 2 + l1**2
 
 
-def diffuser(a, b, branch):
+def diffuser(a: mp.mpf, b: mp.mpf, branch: int) -> mp.mpf:
     """Evaluate one conical diffuser branch from src/diffuser.rs."""
     h = a * mp.pi / 360
     e = (1 - b**2) ** 2
@@ -90,7 +92,7 @@ def diffuser(a, b, branch):
     return g * e
 
 
-def beveled_limit(b):
+def beveled_limit(b: mp.mpf) -> mp.mpf:
     """Cancel the equal-diameter factor before evaluating the left branch."""
     h = mp.pi / 8
     cb_factor = M("0.2") * mp.tan(h)
@@ -101,18 +103,38 @@ def beveled_limit(b):
     return lead_factor * sum(b**i for i in range(5)) * (1 + l1) ** 2 + l1**2
 
 
-def seam_row(name, coordinate, left, right, at, sigma="0.01", slopes=None):
+def seam_row(
+    name: str,
+    coordinate: str,
+    left: Callable,
+    right: Callable,
+    at: str,
+    *,
+    sigma: str = "0.01",
+    slopes: tuple | None = None,
+) -> str:
     """Return a seam row, using analytic branch extension derivatives."""
     at = M(at)
     step = right(at) - left(at)
-    dl, dr = slopes if slopes else (mp.diff(left, at), mp.diff(right, at))
+    dl, dr = slopes or (mp.diff(left, at), mp.diff(right, at))
     result = "corner" if abs(step) <= M("0.01") * M(sigma) else "jump"
     nums = [mp.nstr(x, 14) if not isinstance(x, str) else x for x in (step, dl, dr)]
     return f"| {name} | {coordinate} | {' | '.join(nums)} | {sigma} | {result} |"
 
 
-def generate():
-    """Build the inventory and independent 50-digit seam calculations."""
+def tap_terms(d: mp.mpf) -> mp.mpf:
+    """Diameter-dependent flange tap terms at beta=0.5 and Re=100000."""
+    beta = M("0.5")
+    a_term = (19000 * beta / M("100000")) ** M("0.8")
+    length = M("0.0254") / d
+    m2 = 2 * length / (1 - beta)
+    return (M("0.043") + M("0.080") * mp.exp(-10 * length) - M("0.123") * mp.exp(-7 * length)) * (
+        1 - M("0.11") * a_term
+    ) * beta**4 / (1 - beta**4) - M("0.031") * (m2 - M("0.8") * m2 ** M("1.1")) * beta ** M("1.3")
+
+
+def inventory() -> str:
+    """Build the inventory from public declarations."""
     rows = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
         for name in re.findall(r"^pub fn (\w+)", path.read_text(), re.MULTILINE):
@@ -137,10 +159,16 @@ def generate():
                 f"| `{name}` | {category} | {domain} | {seam} | `{path.relative_to(ROOT)}` |"
             )
     trait = (ROOT / "src/float.rs").read_text().split("macro_rules!")[0]
-    for name in re.findall(r"^    fn (\w+)", trait, re.MULTILINE):
-        rows.append(
-            f"| `Float::{name}` | out of scope | arithmetic/conversion helper of sealed trait | none | `src/float.rs` |"
-        )
+    rows.extend(
+        f"| `Float::{name}` | out of scope | arithmetic/conversion helper of sealed trait"
+        " | none | `src/float.rs` |"
+        for name in re.findall(r"^    fn (\w+)", trait, re.MULTILINE)
+    )
+    return "\n".join(rows)
+
+
+def probes() -> str:
+    """Calculate independent 50-digit seam probes."""
     probes = [
         seam_row("E1", "rc/d=1", rounded, lambda _: M("0.03"), "1"),
         seam_row(
@@ -153,10 +181,10 @@ def generate():
     ]
     for b, low, mid, high in [("0.4", 2, 2, 4), ("0.7", 3, 3, 5)]:
         beta = M(b)
-        left20 = lambda a, beta=beta: diffuser(a, beta, 1)
-        right20 = lambda a, beta=beta, mid=mid: diffuser(a, beta, mid)
-        left60 = lambda a, beta=beta, low=low: diffuser(a, beta, low)
-        right60 = lambda a, beta=beta, high=high: diffuser(a, beta, high)
+        left20 = partial(diffuser, b=beta, branch=1)
+        right20 = partial(diffuser, b=beta, branch=mid)
+        left60 = partial(diffuser, b=beta, branch=low)
+        right60 = partial(diffuser, b=beta, branch=high)
         probes.append(
             seam_row(
                 f"D{len(probes) - 1}",
@@ -188,26 +216,9 @@ def generate():
                 "0.5",
             )
         )
-    for label, tap_slope in [("Corner", M(0)), ("DAndHalfD", M(0)), ("Flange", M("0.0"))]:
-        # At fixed beta and Re, only flange tap lengths contribute a base slope.
-        # Its base is calculated by differentiating the explicit tap terms.
-        beta, re_d = M("0.5"), M("100000")
-        a_term = (19000 * beta / re_d) ** M("0.8")
-        if label == "Flange":
-
-            def tap_terms(d):
-                """Diameter-dependent tap terms at fixed beta and Re."""
-                length = M("0.0254") / d
-                m2 = 2 * length / (1 - beta)
-                return (
-                    M("0.043")
-                    + M("0.080") * mp.exp(-10 * length)
-                    - M("0.123") * mp.exp(-7 * length)
-                ) * (1 - M("0.11") * a_term) * beta**4 / (1 - beta**4) - M("0.031") * (
-                    m2 - M("0.8") * m2 ** M("1.1")
-                ) * beta ** M("1.3")
-
-            tap_slope = mp.diff(tap_terms, M("0.07112"))
+    for label in ["Corner", "DAndHalfD", "Flange"]:
+        beta = M("0.5")
+        tap_slope = mp.diff(tap_terms, M("0.07112")) if label == "Flange" else M(0)
         correction = -M("0.011") * (M("0.75") - beta) / M("0.0254")
         probes.append(
             seam_row(
@@ -243,10 +254,10 @@ def generate():
             slopes=(mp.diff(beveled_limit, 1), "outside domain"),
         )
     )
-    return "\n".join(rows), "\n".join(probes)
+    return "\n".join(probes)
 
 
-INVENTORY, PROBES = generate()
+INVENTORY, PROBES = inventory(), probes()
 HEADER = """# Uncertainty scope of the plain API
 
 This inventory describes possible uncertain-number wrappers. The plain API remains unchanged.
