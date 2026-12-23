@@ -60,7 +60,10 @@ func TestPropagateRejectsBadCorrelation(t *testing.T) {
 	in := []Measured[float64]{{Value: 3, StdDev: 0.1}, {Value: 4, StdDev: 0.2}}
 	lim := []Limit{Free("a"), Free("b")}
 	for _, r := range [][][]float64{
-		{{1, 0.5}, {0.4, 1}}, {{1, 2}, {2, 1}}, {{2, 0}, {0, 1}}, {{1, 0}},
+		{{1, 0.5}, {0.4, 1}},
+		{{1, 2}, {2, 1}},
+		{{2, 0}, {0, 1}},
+		{{1, 0}},
 		{{1, 0.9, 0}, {0.9, 1, 0}},
 	} {
 		if _, err := Propagate(12.0, nil, in, r, lim, product); err == nil {
@@ -179,12 +182,14 @@ func TestSeamCombinationsWithCorrelation(t *testing.T) {
 	// vectors; the selected one must be a whole vector of one combination.
 	grads := map[uint][]float64{0: {1, 1}, 1: {5, -1}, 2: {-1, 5}, 3: {2, 2}}
 	mk := func(i int) Seam {
-		return Seam{Name: []string{"x0", "x1"}[i],
+		return Seam{
+			Name: []string{"x0", "x1"}[i],
 			Q: func(x []float64) Dual {
 				d := []float64{0, 0}
 				d[i] = 1
 				return Dual{V: x[i], D: d}
-			}, C: 1, Project: func(x []float64) []float64 { y := append([]float64(nil), x...); y[i] = 1; return y }}
+			}, C: 1, Project: func(x []float64) []float64 { y := append([]float64(nil), x...); y[i] = 1; return y },
+		}
 	}
 	eval := func(x []float64, m uint) Dual { return Dual{V: 0, D: grads[m]} }
 	in := []Measured[float64]{{Value: 1.05, StdDev: 0.1}, {Value: 1.05, StdDev: 0.1}}
