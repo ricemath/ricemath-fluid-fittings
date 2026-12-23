@@ -190,6 +190,7 @@ var rustNames = map[string]any{
 // pendingGo lists the full name of each Rust function of src/uncertain/ (the uncertain forms)
 // that Go does not have yet. The Go row for uncertain numbers empties this list.
 var pendingGo = []string{
+	"contraction_beveled_propagate", "contraction_beveled_u", "contraction_conical_propagate", "contraction_conical_u", "contraction_rounded_propagate", "contraction_rounded_u", "contraction_sudden_propagate", "contraction_sudden_u", "diffuser_conical_propagate", "diffuser_conical_u", "diffuser_curved_propagate", "diffuser_curved_u", "diffuser_pipe_reducer_propagate", "diffuser_pipe_reducer_u", "entrance_angled_propagate", "entrance_angled_u", "entrance_beveled_orifice_propagate", "entrance_beveled_orifice_u", "entrance_beveled_propagate", "entrance_beveled_u", "entrance_distance_propagate", "entrance_distance_u", "entrance_rounded_propagate", "entrance_rounded_u",
 	"bend_miter_propagate", "bend_miter_u", "bend_rounded_propagate", "bend_rounded_u",
 	"change_k_basis_propagate", "change_k_basis_u",
 	"cv_to_k_propagate", "cv_to_k_u", "cv_to_kv_propagate", "cv_to_kv_u",
