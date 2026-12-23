@@ -53,7 +53,11 @@ The actual C header is `capi/include/ricemath_fluidfittings.h`.
 | `expansion_sudden_u` | in scope | 0 < d1 <= d2 | none inside domain; domain endpoints remain validation boundaries | `src/expansion.rs` |
 | `expansion_sudden_propagate` | in scope | 0 < d1 <= d2 | none inside domain; domain endpoints remain validation boundaries | `src/expansion.rs` |
 | `mass_flow` | in scope | 0 < d_o < d; dp, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F1: inherits O1-O3 for an orifice; fixed-point stopping surface | `src/flow.rs` |
+| `mass_flow_u` | in scope | 0 < d_o < d; dp, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F1: inherits O1-O3 for an orifice; fixed-point stopping surface | `src/flow.rs` |
+| `mass_flow_propagate` | in scope | 0 < d_o < d; dp, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F1: inherits O1-O3 for an orifice; fixed-point stopping surface | `src/flow.rs` |
 | `differential_pressure` | in scope | 0 < d_o < d; qm, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F2: inherits O1-O3 for an orifice | `src/flow.rs` |
+| `differential_pressure_u` | in scope | 0 < d_o < d; qm, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F2: inherits O1-O3 for an orifice | `src/flow.rs` |
+| `differential_pressure_propagate` | in scope | 0 < d_o < d; qm, rho, mu > 0; 0 < epsilon <= 1; meter fixed | F2: inherits O1-O3 for an orifice | `src/flow.rs` |
 | `isa_1932_nozzle_coefficient` | in scope | 0 < d_o < d; re_d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/nozzle.rs` |
 | `isa_1932_nozzle_coefficient_u` | in scope | 0 < d_o < d; re_d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/nozzle.rs` |
 | `isa_1932_nozzle_coefficient_propagate` | in scope | 0 < d_o < d; re_d > 0 | none inside domain; domain endpoints remain validation boundaries | `src/nozzle.rs` |
@@ -67,11 +71,23 @@ The actual C header is `capi/include/ricemath_fluidfittings.h`.
 | `nozzle_expansibility_u` | in scope | 0 < d_o < d; 0 < p2 <= p1; kappa > 1 | N1: equal-pressure removable limit | `src/nozzle.rs` |
 | `nozzle_expansibility_propagate` | in scope | 0 < d_o < d; 0 < p2 <= p1; kappa > 1 | N1: equal-pressure removable limit | `src/nozzle.rs` |
 | `orifice_coefficient` | in scope | 0 < d_o < d; re_d > 0; taps enum fixed | O1-O3; discrete taps are fixed, not uncertain | `src/orifice.rs` |
+| `orifice_coefficient_u` | in scope | 0 < d_o < d; re_d > 0; taps enum fixed | O1-O3; discrete taps are fixed, not uncertain | `src/orifice.rs` |
+| `orifice_coefficient_propagate` | in scope | 0 < d_o < d; re_d > 0; taps enum fixed | O1-O3; discrete taps are fixed, not uncertain | `src/orifice.rs` |
 | `orifice_expansibility` | in scope | 0 < d_o <= d; 0 < p2 <= p1; kappa > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
+| `orifice_expansibility_u` | in scope | 0 < d_o <= d; 0 < p2 <= p1; kappa > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
+| `orifice_expansibility_propagate` | in scope | 0 < d_o <= d; 0 < p2 <= p1; kappa > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
 | `orifice_pressure_loss` | in scope | 0 < d_o <= d; c > 0; dp >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
+| `orifice_pressure_loss_u` | in scope | 0 < d_o <= d; c > 0; dp >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
+| `orifice_pressure_loss_propagate` | in scope | 0 < d_o <= d; c > 0; dp >= 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
 | `orifice_loss_coefficient` | in scope | 0 < d_o <= d; c > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
+| `orifice_loss_coefficient_u` | in scope | 0 < d_o <= d; c > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
+| `orifice_loss_coefficient_propagate` | in scope | 0 < d_o <= d; c > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
 | `orifice_quarter_circle_coefficient` | in scope | 0 < d_o < d | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
+| `orifice_quarter_circle_coefficient_u` | in scope | 0 < d_o < d | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
+| `orifice_quarter_circle_coefficient_propagate` | in scope | 0 < d_o < d | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
 | `orifice_coefficient_from_loss` | in scope | 0 < d_o < d; k > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
+| `orifice_coefficient_from_loss_u` | in scope | 0 < d_o < d; k > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
+| `orifice_coefficient_from_loss_propagate` | in scope | 0 < d_o < d; k > 0 | none inside domain; domain endpoints remain validation boundaries | `src/orifice.rs` |
 | `cv_to_kv` | in scope | cv > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
 | `cv_to_kv_u` | in scope | cv > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
 | `cv_to_kv_propagate` | in scope | cv > 0 | none inside domain; domain endpoints remain validation boundaries | `src/valve.rs` |
