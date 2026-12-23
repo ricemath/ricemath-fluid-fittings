@@ -117,3 +117,24 @@ fn f32_form_rounds_once() {
     let d = ff::expansion::expansion_sudden_u(m(0.3_f32 as f64, 0.01_f32 as f64), m(0.7_f32 as f64, 0.01_f32 as f64)).unwrap();
     assert!((f64::from(r.std_dev) - d.std_dev).abs() <= 1e-7 * d.std_dev);
 }
+
+#[test]
+fn bend_gradients_match_finite_differences() {
+    let v = [0.1, 0.25, 70.0, 0.02];
+    let p = ff::bend::bend_rounded_propagate(v, [0.0; 4], None).unwrap();
+    let f = |i: usize, x: f64| {
+        let mut w = v;
+        w[i] = x;
+        ff::bend_rounded(w[0], w[1], w[2], w[3]).unwrap()
+    };
+    for i in 0..4 {
+        let w = fd(|x| f(i, x), v[i]);
+        assert!((p.gradient[i] - w).abs() <= 1e-6 * w.abs().max(1e-3), "{i}: {} {w}", p.gradient[i]);
+    }
+    let p = ff::bend::bend_miter_propagate([60.0], [0.0], None).unwrap();
+    let w = fd(|x| ff::bend_miter(x).unwrap(), 60.0);
+    assert!((p.gradient[0] - w).abs() <= 1e-8);
+    let r = ff::bend::bend_miter_u(m(179.0, 1.0)).unwrap();
+    assert_eq!(r.warning.map(|w| w.input), Some("angle"));
+    assert_eq!(r.value.to_bits(), ff::bend_miter(179.0_f64).unwrap().to_bits());
+}
