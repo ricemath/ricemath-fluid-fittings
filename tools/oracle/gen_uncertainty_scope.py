@@ -14,9 +14,12 @@ mp.mp.dps = 50
 M = mp.mpf
 
 DOMAINS = {
-    "cv_to_kv": "cv > 0", "kv_to_cv": "kv > 0",
-    "k_to_kv": "k, d > 0", "kv_to_k": "kv, d > 0",
-    "k_to_cv": "k, d > 0", "cv_to_k": "cv, d > 0",
+    "cv_to_kv": "cv > 0",
+    "kv_to_cv": "kv > 0",
+    "k_to_kv": "k, d > 0",
+    "kv_to_k": "kv, d > 0",
+    "k_to_cv": "k, d > 0",
+    "cv_to_k": "cv, d > 0",
     "change_k_basis": "k1 >= 0; d1, d2 > 0",
     "pressure_drop": "k >= 0; rho > 0; v any finite real",
     "k_from_pressure_drop": "dp >= 0; rho > 0; v != 0",
@@ -64,16 +67,16 @@ def rounded(r):
     """Evaluate the rounded entrance branch at a radius ratio."""
     s = M("0.30") * (1 - mp.sqrt(r)) + M("0.70") * (1 - r)
     l1 = M("0.622") * s**4
-    return M("0.0696") * (1 - M("0.569") * r) * (1 + l1)**2 + l1**2
+    return M("0.0696") * (1 - M("0.569") * r) * (1 + l1) ** 2 + l1**2
 
 
 def diffuser(a, b, branch):
     """Evaluate one conical diffuser branch from src/diffuser.rs."""
     h = a * mp.pi / 360
-    e = (1 - b**2)**2
+    e = (1 - b**2) ** 2
     fr = M("0.02") * (1 - b**4) / (8 * mp.sin(h))
     if branch == 1:
-        return M("8.30") * mp.tan(h)**M("1.75") * e + fr
+        return M("8.30") * mp.tan(h) ** M("1.75") * e + fr
     if branch in {2, 3}:
         g = M("1.366") * mp.sqrt(mp.sin((a - 15) * mp.pi / 90)) - M("0.170")
         if branch == 2:
@@ -91,11 +94,11 @@ def beveled_limit(b):
     """Cancel the equal-diameter factor before evaluating the left branch."""
     h = mp.pi / 8
     cb_factor = M("0.2") * mp.tan(h)
-    power = M("0.25")**M("0.8")
+    power = M("0.25") ** M("0.8")
     m_factor = M("0.215") * (1 + b) + M("0.785") * sum(b**i for i in range(5))
     l1 = M("0.622") * ((1 - b) + cb_factor * (power - 1)) * m_factor
     lead_factor = M("0.0696") * ((1 - b) + cb_factor * (mp.sin(h) - 1))
-    return lead_factor * sum(b**i for i in range(5)) * (1 + l1)**2 + l1**2
+    return lead_factor * sum(b**i for i in range(5)) * (1 + l1) ** 2 + l1**2
 
 
 def seam_row(name, coordinate, left, right, at, sigma="0.01", slopes=None):
@@ -114,19 +117,39 @@ def generate():
     for path in sorted((ROOT / "src").rglob("*.rs")):
         for name in re.findall(r"^pub fn (\w+)", path.read_text(), re.MULTILINE):
             if name in {"entrance_sharp", "exit_normal"}:
-                category, domain, seam = "out of scope", "constant helper; takes no real input", "none"
+                category, domain, seam = (
+                    "out of scope",
+                    "constant helper; takes no real input",
+                    "none",
+                )
             elif name.endswith("_batch") or name == "batch_kernel":
-                category, domain, seam = "out of scope", "batch slice API or dispatch helper", "scalar seams apply per lane"
+                category, domain, seam = (
+                    "out of scope",
+                    "batch slice API or dispatch helper",
+                    "scalar seams apply per lane",
+                )
             else:
                 category, domain = "in scope", DOMAINS[name]
-                seam = SEAMS.get(name, "none inside domain; domain endpoints remain validation boundaries")
-            rows.append(f"| `{name}` | {category} | {domain} | {seam} | `{path.relative_to(ROOT)}` |")
+                seam = SEAMS.get(
+                    name, "none inside domain; domain endpoints remain validation boundaries"
+                )
+            rows.append(
+                f"| `{name}` | {category} | {domain} | {seam} | `{path.relative_to(ROOT)}` |"
+            )
     trait = (ROOT / "src/float.rs").read_text().split("macro_rules!")[0]
     for name in re.findall(r"^    fn (\w+)", trait, re.MULTILINE):
-        rows.append(f"| `Float::{name}` | out of scope | arithmetic/conversion helper of sealed trait | none | `src/float.rs` |")
+        rows.append(
+            f"| `Float::{name}` | out of scope | arithmetic/conversion helper of sealed trait | none | `src/float.rs` |"
+        )
     probes = [
         seam_row("E1", "rc/d=1", rounded, lambda _: M("0.03"), "1"),
-        seam_row("E2", "t/d=0.05", lambda r: M("1.12")-22*r+216*r*r+80*r**3, lambda _: M("0.57"), "0.05"),
+        seam_row(
+            "E2",
+            "t/d=0.05",
+            lambda r: M("1.12") - 22 * r + 216 * r * r + 80 * r**3,
+            lambda _: M("0.57"),
+            "0.05",
+        ),
     ]
     for b, low, mid, high in [("0.4", 2, 2, 4), ("0.7", 3, 3, 5)]:
         beta = M(b)
@@ -134,29 +157,92 @@ def generate():
         right20 = lambda a, beta=beta, mid=mid: diffuser(a, beta, mid)
         left60 = lambda a, beta=beta, low=low: diffuser(a, beta, low)
         right60 = lambda a, beta=beta, high=high: diffuser(a, beta, high)
-        probes.append(seam_row(f"D{len(probes)-1}", f"angle=20 deg; beta={b}; fd=0.02", left20, right20, "20", slopes=(mp.diff(left20, 20), "-infinity" if b == "0.4" else mp.diff(right20, 20))))
-        probes.append(seam_row(f"D{len(probes)-1}", f"angle=60 deg; beta={b}; fd=0.02", left60, right60, "60", slopes=(mp.diff(left60, 60), "-infinity")))
+        probes.append(
+            seam_row(
+                f"D{len(probes) - 1}",
+                f"angle=20 deg; beta={b}; fd=0.02",
+                left20,
+                right20,
+                "20",
+                slopes=(mp.diff(left20, 20), "-infinity" if b == "0.4" else mp.diff(right20, 20)),
+            )
+        )
+        probes.append(
+            seam_row(
+                f"D{len(probes) - 1}",
+                f"angle=60 deg; beta={b}; fd=0.02",
+                left60,
+                right60,
+                "60",
+                slopes=(mp.diff(left60, 60), "-infinity"),
+            )
+        )
     for a, low, high in [("40", 2, 3), ("90", 4, 5)]:
         angle = M(a)
-        probes.append(seam_row(f"D{len(probes)-1}", f"beta=0.5; angle={a} deg; fd=0.02", lambda b, angle=angle, low=low: diffuser(angle, b, low), lambda b, angle=angle, high=high: diffuser(angle, b, high), "0.5"))
+        probes.append(
+            seam_row(
+                f"D{len(probes) - 1}",
+                f"beta=0.5; angle={a} deg; fd=0.02",
+                lambda b, angle=angle, low=low: diffuser(angle, b, low),
+                lambda b, angle=angle, high=high: diffuser(angle, b, high),
+                "0.5",
+            )
+        )
     for label, tap_slope in [("Corner", M(0)), ("DAndHalfD", M(0)), ("Flange", M("0.0"))]:
         # At fixed beta and Re, only flange tap lengths contribute a base slope.
         # Its base is calculated by differentiating the explicit tap terms.
         beta, re_d = M("0.5"), M("100000")
-        a_term = (19000 * beta / re_d)**M("0.8")
+        a_term = (19000 * beta / re_d) ** M("0.8")
         if label == "Flange":
+
             def tap_terms(d):
                 """Diameter-dependent tap terms at fixed beta and Re."""
                 length = M("0.0254") / d
                 m2 = 2 * length / (1 - beta)
-                return (M("0.043") + M("0.080") * mp.exp(-10*length) - M("0.123") * mp.exp(-7*length)) * (1-M("0.11")*a_term)*beta**4/(1-beta**4) - M("0.031")*(m2-M("0.8")*m2**M("1.1"))*beta**M("1.3")
+                return (
+                    M("0.043")
+                    + M("0.080") * mp.exp(-10 * length)
+                    - M("0.123") * mp.exp(-7 * length)
+                ) * (1 - M("0.11") * a_term) * beta**4 / (1 - beta**4) - M("0.031") * (
+                    m2 - M("0.8") * m2 ** M("1.1")
+                ) * beta ** M("1.3")
+
             tap_slope = mp.diff(tap_terms, M("0.07112"))
-        correction = -M("0.011") * (M("0.75")-beta)/M("0.0254")
-        probes.append(seam_row(f"O{len(probes)-7}", f"d=0.07112 m; beta=0.5; Re=100000; {label}", lambda _: M(0), lambda _: M(0), "0.07112", sigma="0.001", slopes=(tap_slope+correction, tap_slope)))
+        correction = -M("0.011") * (M("0.75") - beta) / M("0.0254")
+        probes.append(
+            seam_row(
+                f"O{len(probes) - 7}",
+                f"d=0.07112 m; beta=0.5; Re=100000; {label}",
+                lambda _: M(0),
+                lambda _: M(0),
+                "0.07112",
+                sigma="0.001",
+                slopes=(tap_slope + correction, tap_slope),
+            )
+        )
     beta, kappa = M("0.5"), M("1.4")
-    pressure_slope = (3*kappa-1)/(4*kappa) + beta**4/(kappa*(1-beta**4))
-    probes.append(seam_row("N1", "tau=p2/p1=1; beta=0.5; kappa=1.4", lambda _: M(1), lambda _: M(1), "1", sigma="0.001", slopes=(pressure_slope, "outside domain")))
-    probes.append(seam_row("C1", "beta=d2/d1=1; d1=1; l=0.1; angle=45 deg", beveled_limit, lambda _: M(0), "1", slopes=(mp.diff(beveled_limit, 1), "outside domain")))
+    pressure_slope = (3 * kappa - 1) / (4 * kappa) + beta**4 / (kappa * (1 - beta**4))
+    probes.append(
+        seam_row(
+            "N1",
+            "tau=p2/p1=1; beta=0.5; kappa=1.4",
+            lambda _: M(1),
+            lambda _: M(1),
+            "1",
+            sigma="0.001",
+            slopes=(pressure_slope, "outside domain"),
+        )
+    )
+    probes.append(
+        seam_row(
+            "C1",
+            "beta=d2/d1=1; d1=1; l=0.1; angle=45 deg",
+            beveled_limit,
+            lambda _: M(0),
+            "1",
+            slopes=(mp.diff(beveled_limit, 1), "outside domain"),
+        )
+    )
     return "\n".join(rows), "\n".join(probes)
 
 

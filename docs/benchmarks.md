@@ -81,3 +81,32 @@ To check the table format and README instructions without measuring:
 ```sh
 nice -n 10 cargo test --offline --locked -j 2 --bench batch
 ```
+
+## Plain scalar calls before uncertainty wrappers
+
+Measured on 2026-12-23 at source head `f308356bd`, using
+`rustc 1.100.1 (20ddd0171 2026-11-25)`, the default release profile, default
+features and no extra target flags. No library source changes accompany this baseline.
+
+```sh
+nice -n 10 cargo test --offline --locked -j 2 --release --bench plain_calls measurements -- --ignored --nocapture
+```
+
+| Function | Type | Nanoseconds per call |
+|---|---|---|
+| expansion_sudden | f64 | 7.79 |
+| change_k_basis | f64 | 9.41 |
+| pressure_drop | f64 | 7.75 |
+| expansion_sudden | f32 | 11.33 |
+| change_k_basis | f32 | 8.24 |
+| pressure_drop | f32 | 6.36 |
+
+These three common scalar operations cover geometry, reference-basis conversion and
+pressure calculation. The repository has no usage telemetry; this is a representative
+selection from the existing batch benchmark, not a measured popularity ranking.
+The harness warms each path with 10,000 calls, then records seven samples of
+1,000,000 calls and reports the median in nanoseconds per call. Inputs and returned
+Results pass through compiler barriers. Inputs are a=0.5, b=1, c=2, where the
+third input applies to basis and pressure. Timing includes the normal input checks
+and Result handling; it allocates no input buffers. Clock resolution, loop overhead
+and system load affect these short calls. The numbers are a baseline, not a speed guarantee.

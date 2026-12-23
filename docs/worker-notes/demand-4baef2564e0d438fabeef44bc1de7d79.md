@@ -7,3 +7,4 @@ Read the plan and provenance; found 38 scalar functions and the existing C heade
 Added the failing compatibility and inventory tests first; generating data now. Tests mutate each observed signature/bit pin in memory to prove changed and missing entries fail with the function name.
 - 2026-12-23T09:53:18Z launcher: no commit for 60 s; 245 s elapsed. Files changed so far: benches/plain_calls.rs, docs/worker-notes/demand-4baef2564e0d438fabeef44bc1de7d79.md, tests/plain_api_unchanged.rs, tools/oracle/gen_plain_api.py.
 The scope generator now documents numeric domains and calculates entrance, diffuser, orifice and endpoint seams at 50 digits. Found an equal-diameter boundary jump in contraction_beveled; it is documented without changing behavior.
+Generated 50-digit seam probes and recorded release benchmark medians. Focused tests now run against generated data; lint fixes and full gate execution are next.
