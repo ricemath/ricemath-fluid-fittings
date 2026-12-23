@@ -8,7 +8,7 @@ import re
 from collections.abc import Callable
 from functools import partial
 from pathlib import Path
-from typing import Protocol, Self
+from typing import SupportsFloat
 
 import mpmath as mp
 
@@ -65,29 +65,17 @@ SEAMS = {
 }
 
 
-class Real(Protocol):
-    """Arithmetic used by the oracle's dynamically constructed mpmath scalars."""
-
-    def __add__(self, other: object) -> Self: ...
-    def __radd__(self, other: object) -> Self: ...
-    def __sub__(self, other: object) -> Self: ...
-    def __rsub__(self, other: object) -> Self: ...
-    def __mul__(self, other: object) -> Self: ...
-    def __rmul__(self, other: object) -> Self: ...
-    def __truediv__(self, other: object) -> Self: ...
-    def __rtruediv__(self, other: object) -> Self: ...
-    def __pow__(self, other: object) -> Self: ...
-
-
-def rounded(r: Real) -> Real:
+def rounded(r: SupportsFloat) -> SupportsFloat:
     """Evaluate the rounded entrance branch at a radius ratio."""
+    r = M(r)
     s = M("0.30") * (1 - mp.sqrt(r)) + M("0.70") * (1 - r)
     l1 = M("0.622") * s**4
     return M("0.0696") * (1 - M("0.569") * r) * (1 + l1) ** 2 + l1**2
 
 
-def diffuser(a: Real, b: Real, branch: int) -> Real:
+def diffuser(a: SupportsFloat, b: SupportsFloat, branch: int) -> SupportsFloat:
     """Evaluate one conical diffuser branch from src/diffuser.rs."""
+    a, b = M(a), M(b)
     h = a * mp.pi / 360
     e = (1 - b**2) ** 2
     fr = M("0.02") * (1 - b**4) / (8 * mp.sin(h))
@@ -106,8 +94,9 @@ def diffuser(a: Real, b: Real, branch: int) -> Real:
     return g * e
 
 
-def beveled_limit(b: Real) -> Real:
+def beveled_limit(b: SupportsFloat) -> SupportsFloat:
     """Cancel the equal-diameter factor before evaluating the left branch."""
+    b = M(b)
     h = mp.pi / 8
     cb_factor = M("0.2") * mp.tan(h)
     power = M("0.25") ** M("0.8")
@@ -135,8 +124,9 @@ def seam_row(
     return f"| {name} | {coordinate} | {' | '.join(nums)} | {sigma} | {result} |"
 
 
-def tap_terms(d: Real) -> Real:
+def tap_terms(d: SupportsFloat) -> SupportsFloat:
     """Diameter-dependent flange tap terms at beta=0.5 and Re=100000."""
+    d = M(d)
     beta = M("0.5")
     a_term = (19000 * beta / M("100000")) ** M("0.8")
     length = M("0.0254") / d
@@ -146,8 +136,9 @@ def tap_terms(d: Real) -> Real:
     ) * beta**4 / (1 - beta**4) - M("0.031") * (m2 - M("0.8") * m2 ** M("1.1")) * beta ** M("1.3")
 
 
-def coefficient(d: Real, re_d: Real, taps: str, *, lower: bool) -> Real:
+def coefficient(d: SupportsFloat, re_d: SupportsFloat, taps: str, *, lower: bool) -> SupportsFloat:
     """Evaluate either diameter branch at fixed beta=0.5."""
+    d, re_d = M(d), M(re_d)
     b = M("0.5")
     l1, l2 = {
         "Corner": (M(0), M(0)),
@@ -180,8 +171,9 @@ def flow_probes() -> list[str]:
     w = h * mp.sqrt(2 * 1000 * rho)
     for taps in ("Corner", "DAndHalfD", "Flange"):
 
-        def residual(q: Real, *, taps: str = taps) -> Real:
+        def residual(q: SupportsFloat, *, taps: str = taps) -> SupportsFloat:
             """Implicit coefficient equation at the seam."""
+            q = M(q)
             return q - w * coefficient(d, 4 * q / (mp.pi * d * mu), taps, lower=False)
 
         q = mp.findroot(residual, (M("0.5"), M("2")))

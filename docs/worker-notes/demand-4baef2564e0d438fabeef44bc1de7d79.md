@@ -1,3 +1,4 @@
 This attempt fixes the reported static analysis findings in the uncertainty scope generator.
 Read repository scope and provenance rules before editing; preserve generated results and library behavior.
 Use the existing generator and Rust acceptance tests, then run the declared project gate.
+Reproduced all reported findings; fixed collection syntax and scoped precision. Direct mpmath type exports are dynamic, so a small arithmetic protocol describes the operations without a lint suppression. Focused Rust acceptance tests passed (3 tests, 0.31 s); checking regeneration and static analysis next.
