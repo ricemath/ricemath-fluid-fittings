@@ -6,4 +6,3 @@ function [result, err] = version()
 % Copyright (c) 2026 Kevin J. Rice
 [result, err] = ricemath_fluidfittings_call(nargout, 'version');
 end
-% drift
