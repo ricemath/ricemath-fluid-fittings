@@ -7,3 +7,4 @@ All reported analyzers now pass with no new functions; regenerated scope documen
 Full gate has passed prerequisite regression tests, fixture integrity, page/spec checks, Rust formatting, Clippy, and initial language lints; continuing through its remaining checks.
 The gate passed default and no_std Rust suites, including all three plain API acceptance tests; remaining cross-target and binding checks are running. No library source, fixtures, dependency, or generated document changed.
 Gate reached Go staticcheck after passing Rust, SIMD, cross-target, docs and C checks, then failed because its default external cache is read-only. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no gate checks are changed.
+The cache-adjusted full gate is progressing through its Rust test matrix; prior static analysis fixes remain clean and generated output remains unchanged.
