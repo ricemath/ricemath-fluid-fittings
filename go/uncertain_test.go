@@ -20,8 +20,8 @@ func TestPropagateCorrelatedAndExact(t *testing.T) {
 		r    [][]float64
 		want float64
 	}{
-		"omitted":    {nil, 0.4*0.4 + 0.6*0.6},
-		"identity":   {[][]float64{{1, 0}, {0, 1}}, 0.4*0.4 + 0.6*0.6},
+		"omitted":     {nil, 0.4*0.4 + 0.6*0.6},
+		"identity":    {[][]float64{{1, 0}, {0, 1}}, 0.4*0.4 + 0.6*0.6},
 		"nonidentity": {[][]float64{{1, 0.5}, {0.5, 1}}, 0.4*0.4 + 0.6*0.6 + 2*0.5*g[0]*g[1]*0.1*0.2},
 	} {
 		got, err := Propagate(12.0, nil, in, c.r, lim, product)
@@ -190,15 +190,17 @@ func TestSeamCombinationsWithCorrelation(t *testing.T) {
 	in := []Measured[float64]{{Value: 1.05, StdDev: 0.1}, {Value: 1.05, StdDev: 0.1}}
 	lim := []Limit{Free("x0"), Free("x1")}
 	for _, r := range [][][]float64{nil, {{1, 0.9}, {0.9, 1}}, {{1, -0.9}, {-0.9, 1}}} {
-		want, wantG := -1.0, []float64(nil)
+		want := -1.0
 		for _, g := range grads {
-			if s := stdOf(g, []float64{0.1, 0.1}, r); s > want {
-				want, wantG = s, g
-			}
+			want = math.Max(want, stdOf(g, []float64{0.1, 0.1}, r))
 		}
 		got, err := PropagateSeams(0.0, nil, in, r, lim, mustSeams(mk(0), mk(1)), eval)
-		if err != nil || !near(got.StdDev, want) || got.Gradient[0] != wantG[0] || got.Gradient[1] != wantG[1] {
-			t.Fatalf("r=%v: got %+v %v want %v %v", r, got, err, want, wantG)
+		whole := false
+		for _, g := range grads {
+			whole = whole || (got.Gradient[0] == g[0] && got.Gradient[1] == g[1] && near(stdOf(g, []float64{0.1, 0.1}, r), want))
+		}
+		if err != nil || !near(got.StdDev, want) || !whole {
+			t.Fatalf("r=%v: got %+v %v want %v", r, got, err, want)
 		}
 	}
 }
