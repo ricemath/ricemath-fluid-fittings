@@ -319,8 +319,8 @@ pub fn orifice_expansibility_propagate<T: Float>(
             [
                 -db * b / d,
                 db / d,
-                poly * e / (k * p1),
-                -poly * e / (k * p2),
+                -poly * e / (k * p1),
+                poly * e / (k * p2),
                 -poly * e * l / (k * k),
             ]
         },

@@ -105,7 +105,8 @@ fn given_any_point_when_u_runs_then_value_bits_equal_plain_and_exact_gives_zero(
         assert_eq!(r.value.to_bits(), want.to_bits());
         assert_eq!(r.std_dev, 0.0);
     }
-    let r = ff::orifice::orifice_expansibility_u(e(0.1_f32), e(0.05), e(2.0e5), e(1.8e5), e(1.4)).unwrap();
+    let x = Measured::<f32>::exact;
+    let r = ff::orifice::orifice_expansibility_u(x(0.1), x(0.05), x(2.0e5), x(1.8e5), x(1.4)).unwrap();
     let want = ff::orifice_expansibility(0.1_f32, 0.05, 2.0e5, 1.8e5, 1.4).unwrap();
     assert_eq!(r.value.to_bits(), want.to_bits());
     assert_eq!(r.std_dev, 0.0);
