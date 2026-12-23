@@ -16,3 +16,4 @@ Plan: gate fails at cargo fmt --check; run cargo fmt, then gate, fix remaining. 
 - 2026-12-23T19:26:30Z launcher: no commit for 60 s; 1011 s elapsed. Files changed so far: docs/worker-notes/demand-4570b31c96d64af59db80aae1f573aaf.md, go/valve_test.go, tests/uncertain_rest.rs.
 - 2026-12-23T19:27:32Z launcher: no commit for 60 s; 1072 s elapsed. Files changed so far: docs/worker-notes/demand-4570b31c96d64af59db80aae1f573aaf.md, go/valve_test.go, tests/uncertain_rest.rs.
 - 2026-12-23T19:28:37Z launcher: no commit for 61 s; 1138 s elapsed. Files changed so far: docs/worker-notes/demand-4570b31c96d64af59db80aae1f573aaf.md, go/valve_test.go, tests/uncertain_rest.rs.
+- 2026-12-23T19:29:40Z launcher: no commit for 61 s; 1201 s elapsed. Files changed so far: docs/worker-notes/demand-4570b31c96d64af59db80aae1f573aaf.md, go/valve_test.go, tests/uncertain_rest.rs.
