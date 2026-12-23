@@ -14,7 +14,7 @@ from typing import Any
 import mpmath
 from mpmath import mp, mpf
 
-mp.prec = 170
+mp.dps = 50
 
 Num = Any
 
