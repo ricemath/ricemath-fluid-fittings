@@ -11,6 +11,11 @@ use core::fmt;
 use crate::error::Error;
 use crate::float::Float;
 
+// The uncertain forms live in a folder: the Go parity test reads only `src/*.rs`.
+pub(crate) mod basis_u;
+pub(crate) mod bend_u;
+pub(crate) mod expansion_u;
+
 /// A measured number: a value and its standard deviation (same unit as the value).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Measured<T> {
