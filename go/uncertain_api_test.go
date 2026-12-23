@@ -91,7 +91,7 @@ func apiCases() []apiCase {
 			func(x []float64) (float64, error) { return EntranceBeveledOrifice(x[0], x[1], x[2], x[3]) },
 			func(m []m64) (u64, error) { return EntranceBeveledOrificeU(m[0], m[1], m[2], m[3]) },
 			EntranceBeveledOrificePropagate[float64]},
-		{"entrance_distance", []float64{0.1, 0.02},
+		{"entrance_distance", []float64{0.1, 0.002},
 			func(x []float64) (float64, error) { return EntranceDistance(x[0], x[1]) },
 			func(m []m64) (u64, error) { return EntranceDistanceU(m[0], m[1]) },
 			EntranceDistancePropagate[float64]},
@@ -372,7 +372,7 @@ func TestSeamBehavior(t *testing.T) {
 		t.Errorf("diffuser seam warning: %v", d)
 	}
 	// A jump gives an unavailable output with an inspectable error.
-	j, err := ContractionBeveledPropagate([]float64{0.1, 0.1, 0.05, 30}, []float64{0, 0.001, 0, 0}, nil)
+	j, err := ContractionBeveledPropagate([]float64{0.1, 0.0999999, 0.05, 30}, []float64{0, 0.001, 0, 0}, nil)
 	var ue *UnavailableError
 	if err != nil && (!errors.As(err, &ue) || !errors.Is(j.Err, ErrNoValue) || !math.IsNaN(j.Value)) {
 		t.Errorf("jump: %v %v", j, err)
