@@ -21,3 +21,4 @@ The final-tree gate rerun has passed workspace/no_std tests and continues throug
 Writable-cache rerun passed Go staticcheck and golangci-lint with zero issues. The gate is now running race and binding checks.
 Go race tests and all cross builds passed; Java confirms coverage of all 79 header functions. Continuing the gate through the remaining bindings.
 Python binding package tests pin the root manifest and rejected the optional repository-test package exclusion. Removed that unnecessary Cargo.toml edit; no dependencies or manifest changes remain. Rerunning the gate with the writable cache.
+- 2026-12-23T10:06:08Z launcher: no commit for 60 s; 1015 s elapsed. Files changed so far: CHANGELOG.md, benches/plain_calls.rs, docs/benchmarks.md, docs/uncertainty-scope.md, docs/worker-notes/demand-4baef2564e0d438fabeef44bc1de7d79.md, tests/data/plain_api.txt, tests/plain_api_unchanged.rs, tools/gate.sh, tools/oracle/gen_plain_api.py, tools/oracle/gen_uncertainty_scope.py.
