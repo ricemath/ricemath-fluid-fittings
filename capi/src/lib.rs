@@ -7,8 +7,8 @@
 
 use core::ffi::c_char;
 use ricemath_fluid_fittings::{Error, Meter, Taps};
-mod uncertain;
 mod propagate;
+mod uncertain;
 pub use propagate::{
     rm_fluidfittings_change_k_basis_propagate, rm_fluidfittings_k_from_pressure_drop_propagate,
     rm_fluidfittings_pressure_drop_propagate,

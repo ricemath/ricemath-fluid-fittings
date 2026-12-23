@@ -5,8 +5,9 @@
 //! output buffer unless the whole call succeeds.
 
 use super::{
-    Fault, RM_FLUIDFITTINGS_INVALID_INPUT, RM_FLUIDFITTINGS_NO_VALUE, RM_FLUIDFITTINGS_NULL_POINTER,
-    RM_FLUIDFITTINGS_UNKNOWN_ERROR, RmFluidfittingsErrorDetail, fault_of, finish, with_position,
+    Fault, RM_FLUIDFITTINGS_INVALID_INPUT, RM_FLUIDFITTINGS_NO_VALUE,
+    RM_FLUIDFITTINGS_NULL_POINTER, RM_FLUIDFITTINGS_UNKNOWN_ERROR, RmFluidfittingsErrorDetail,
+    fault_of, finish, with_position,
 };
 use ricemath_fluid_fittings::uncertain::{Propagated, UncertainError};
 
@@ -154,9 +155,24 @@ macro_rules! propagate_export {
     };
 }
 
-propagate_export!("Propagated K on a new diameter basis.", rm_fluidfittings_change_k_basis_propagate, 3,
-    ricemath_fluid_fittings::basis::change_k_basis_propagate::<f64>, ["k1", "d1", "d2"]);
-propagate_export!("Propagated pressure drop.", rm_fluidfittings_pressure_drop_propagate, 3,
-    ricemath_fluid_fittings::basis::pressure_drop_propagate::<f64>, ["k", "rho", "v"]);
-propagate_export!("Propagated K from pressure drop.", rm_fluidfittings_k_from_pressure_drop_propagate, 3,
-    ricemath_fluid_fittings::basis::k_from_pressure_drop_propagate::<f64>, ["dp", "rho", "v"]);
+propagate_export!(
+    "Propagated K on a new diameter basis.",
+    rm_fluidfittings_change_k_basis_propagate,
+    3,
+    ricemath_fluid_fittings::basis::change_k_basis_propagate::<f64>,
+    ["k1", "d1", "d2"]
+);
+propagate_export!(
+    "Propagated pressure drop.",
+    rm_fluidfittings_pressure_drop_propagate,
+    3,
+    ricemath_fluid_fittings::basis::pressure_drop_propagate::<f64>,
+    ["k", "rho", "v"]
+);
+propagate_export!(
+    "Propagated K from pressure drop.",
+    rm_fluidfittings_k_from_pressure_drop_propagate,
+    3,
+    ricemath_fluid_fittings::basis::k_from_pressure_drop_propagate::<f64>,
+    ["dp", "rho", "v"]
+);
