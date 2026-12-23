@@ -534,6 +534,17 @@ dotnet build csharp/tests/Tests.csproj --no-restore -warnaserror
 dotnet format csharp/tests/Tests.csproj --verify-no-changes --no-restore
 RICEMATH_FLUID_FITTINGS_LIB="$PWD/target/release/libricemath_fluid_fittings_capi.so" dotnet target/csharp/bin/Tests/Debug/net10.0/Tests.dll "$PWD"
 
+step "C# package: dotnet pack into target/nuget, replay from that package with no library variable"
+nuget_rid=$(python3 -c 'import platform; print({"Linux": "linux", "Darwin": "osx", "Windows": "win"}[platform.system()] + "-" + {"AMD64": "x64", "x86_64": "x64", "arm64": "arm64", "aarch64": "arm64"}[platform.machine()])')
+python3 -c 'import shutil; shutil.rmtree("target/nuget", ignore_errors=True); shutil.rmtree("target/nuget-native", ignore_errors=True)'
+mkdir -p "target/nuget-native/$nuget_rid/native"
+cp target/release/libricemath_fluid_fittings_capi.so "target/nuget-native/$nuget_rid/native/"
+dotnet pack csharp/src/RiceMath.FluidFittings.csproj -c Release -warnaserror -p:NativeRoot="$PWD/target/nuget-native" -o target/nuget
+python3 -I csharp/check_package.py
+env -u RICEMATH_FLUID_FITTINGS_LIB dotnet restore csharp/replay/Replay.csproj --configfile csharp/replay/NuGet.config -p:FluidFittingsVersion="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)"
+env -u RICEMATH_FLUID_FITTINGS_LIB dotnet build csharp/replay/Replay.csproj --no-restore -warnaserror -p:FluidFittingsVersion="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)"
+env -u RICEMATH_FLUID_FITTINGS_LIB dotnet target/csharp/bin/Replay/Debug/net10.0/Replay.dll "$PWD"
+
 step "Java jar: bundled native library, replay, platform error, cleanup and POM metadata"
 java_platform=$(python3 - <<'PYJAVA'
 import platform
