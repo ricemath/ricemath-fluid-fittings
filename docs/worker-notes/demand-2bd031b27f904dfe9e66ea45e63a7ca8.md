@@ -21,3 +21,4 @@ Plan: fix gate failure 'missing scope row: cv_to_k_propagate' by adding rows to 
 - 2026-12-23T11:59:55Z launcher: no commit for 60 s; 1241 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-2bd031b27f904dfe9e66ea45e63a7ca8.md.
 - 2026-12-23T12:00:55Z launcher: no commit for 60 s; 1301 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-2bd031b27f904dfe9e66ea45e63a7ca8.md.
 - 2026-12-23T12:01:56Z launcher: no commit for 60 s; 1362 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-2bd031b27f904dfe9e66ea45e63a7ca8.md.
+- 2026-12-23T12:02:56Z launcher: no commit for 60 s; 1422 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-2bd031b27f904dfe9e66ea45e63a7ca8.md.
