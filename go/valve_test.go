@@ -187,6 +187,31 @@ var rustNames = map[string]any{
 	"kv_to_k": KvToK[float64], "k_to_cv": KToCv[float64], "cv_to_k": CvToK[float64],
 }
 
+// pendingGo lists the full name of each Rust function of src/uncertain/ (the uncertain forms)
+// that Go does not have yet. The Go row for uncertain numbers empties this list.
+var pendingGo = []string{
+	"bend_miter_propagate", "bend_miter_u", "bend_rounded_propagate", "bend_rounded_u",
+	"change_k_basis_propagate", "change_k_basis_u",
+	"cv_to_k_propagate", "cv_to_k_u", "cv_to_kv_propagate", "cv_to_kv_u",
+	"differential_pressure_propagate", "differential_pressure_u",
+	"expansion_sudden_propagate", "expansion_sudden_u",
+	"isa_1932_nozzle_coefficient_propagate", "isa_1932_nozzle_coefficient_u",
+	"k_from_pressure_drop_propagate", "k_from_pressure_drop_u",
+	"k_to_cv_propagate", "k_to_cv_u", "k_to_kv_propagate", "k_to_kv_u",
+	"kv_to_cv_propagate", "kv_to_cv_u", "kv_to_k_propagate", "kv_to_k_u",
+	"long_radius_nozzle_coefficient_propagate", "long_radius_nozzle_coefficient_u",
+	"mass_flow_propagate", "mass_flow_u",
+	"nozzle_expansibility_propagate", "nozzle_expansibility_u",
+	"orifice_coefficient_from_loss_propagate", "orifice_coefficient_from_loss_u",
+	"orifice_coefficient_propagate", "orifice_coefficient_u",
+	"orifice_expansibility_propagate", "orifice_expansibility_u",
+	"orifice_loss_coefficient_propagate", "orifice_loss_coefficient_u",
+	"orifice_pressure_loss_propagate", "orifice_pressure_loss_u",
+	"orifice_quarter_circle_coefficient_propagate", "orifice_quarter_circle_coefficient_u",
+	"pressure_drop_propagate", "pressure_drop_u",
+	"venturi_nozzle_coefficient_propagate", "venturi_nozzle_coefficient_u",
+}
+
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	sources := repoDir(t, "src")
 	files, err := fs.Glob(sources, "*.rs")
@@ -216,6 +241,37 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 		if reflect.TypeOf(fn).Kind() != reflect.Func {
 			t.Errorf("%s is not a function", name)
+		}
+	}
+	uncertain := repoDir(t, "src/uncertain")
+	ufiles, err := fs.Glob(uncertain, "*.rs")
+	if err != nil || len(ufiles) == 0 {
+		t.Fatalf("no uncertain sources: %v", err)
+	}
+	foundU := map[string]bool{}
+	for _, f := range ufiles {
+		data, err := fs.ReadFile(uncertain, f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		src, _, _ := strings.Cut(string(data), "#[cfg(test)]")
+		for _, m := range re.FindAllStringSubmatch(src, -1) {
+			foundU[m[1]] = true
+		}
+	}
+	pending := map[string]bool{}
+	for _, name := range pendingGo {
+		pending[name] = true
+		if !foundU[name] && !found[name] {
+			t.Errorf("pendingGo name %s is no longer a Rust function", name)
+		}
+		if rustNames[name] != nil {
+			t.Errorf("pendingGo name %s has a Go function: remove it from the list", name)
+		}
+	}
+	for name := range foundU {
+		if rustNames[name] == nil && !pending[name] {
+			t.Errorf("Rust function %s has no Go port and is not in pendingGo", name)
 		}
 	}
 	if len(found) != 38 {
