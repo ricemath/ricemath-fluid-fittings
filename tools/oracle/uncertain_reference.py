@@ -9,18 +9,21 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import Any
 
 import mpmath
 from mpmath import mp, mpf
 
-mp.dps = 50
+mp.prec = 170
+
+Num = Any
 
 GAL = mpf("0.003785411784")
 PSI = mpf("0.45359237") * mpf("9.80665") / mpf("0.0254") ** 2
 MILLION = mpf(10) ** 6
 
 
-def isa(d: mpf, d_o: mpf, re: mpf) -> mpf:
+def isa(d: Num, d_o: Num, re: Num) -> Num:
     """ISA 1932 nozzle coefficient."""
     b = d_o / d
     return (
@@ -31,18 +34,18 @@ def isa(d: mpf, d_o: mpf, re: mpf) -> mpf:
     )
 
 
-def long_radius(d: mpf, d_o: mpf, re: mpf) -> mpf:
+def long_radius(d: Num, d_o: Num, re: Num) -> Num:
     """Long radius nozzle coefficient."""
     b = d_o / d
     return mpf("0.9965") - mpf("0.00653") * mp.sqrt(b) * mp.sqrt(MILLION / re)
 
 
-def venturi(d: mpf, d_o: mpf) -> mpf:
+def venturi(d: Num, d_o: Num) -> Num:
     """Venturi nozzle coefficient."""
     return mpf("0.9858") - mpf("0.196") * (d_o / d) ** mpf("4.5")
 
 
-def nozzle_eps(d: mpf, d_o: mpf, p1: mpf, p2: mpf, kappa: mpf) -> mpf:
+def nozzle_eps(d: Num, d_o: Num, p1: Num, p2: Num, kappa: Num) -> Num:
     """Nozzle expansibility."""
     b4 = (d_o / d) ** 4
     tau = p2 / p1
@@ -58,7 +61,7 @@ def nozzle_eps(d: mpf, d_o: mpf, p1: mpf, p2: mpf, kappa: mpf) -> mpf:
     )
 
 
-def orifice_eps(d: mpf, d_o: mpf, p1: mpf, p2: mpf, kappa: mpf) -> mpf:
+def orifice_eps(d: Num, d_o: Num, p1: Num, p2: Num, kappa: Num) -> Num:
     """Orifice expansibility."""
     b4 = (d_o / d) ** 4
     return 1 - (mpf("0.351") + mpf("0.256") * b4 + mpf("0.93") * b4 * b4) * (
@@ -66,31 +69,31 @@ def orifice_eps(d: mpf, d_o: mpf, p1: mpf, p2: mpf, kappa: mpf) -> mpf:
     )
 
 
-def _root(b: mpf, c: mpf) -> mpf:
+def _root(b: Num, c: Num) -> Num:
     return mp.sqrt(1 - b**4 * (1 - c * c))
 
 
-def pressure_loss(d: mpf, d_o: mpf, c: mpf, dp: mpf) -> mpf:
+def pressure_loss(d: Num, d_o: Num, c: Num, dp: Num) -> Num:
     """Permanent pressure loss of an orifice."""
     b = d_o / d
     r = _root(b, c)
     return (r - c * b * b) / (r + c * b * b) * dp
 
 
-def loss_k(d: mpf, d_o: mpf, c: mpf) -> mpf:
+def loss_k(d: Num, d_o: Num, c: Num) -> Num:
     """Loss coefficient of an orifice."""
     b = d_o / d
     return (_root(b, c) / (c * b * b) - 1) ** 2
 
 
-def quarter(d: mpf, d_o: mpf) -> mpf:
+def quarter(d: Num, d_o: Num) -> Num:
     """Quarter circle orifice coefficient."""
     b = d_o / d
     poly = (mpf("1.5084") * b - mpf("1.16158")) * b + mpf("0.3309")
     return poly * b + mpf("0.73823")
 
 
-def from_loss(d: mpf, d_o: mpf, k: mpf) -> mpf:
+def from_loss(d: Num, d_o: Num, k: Num) -> Num:
     """Orifice coefficient from the loss coefficient."""
     b = d_o / d
     b2 = b * b
@@ -98,32 +101,32 @@ def from_loss(d: mpf, d_o: mpf, k: mpf) -> mpf:
     return mp.sqrt(om4 / (b2 * b2 * (k + 2 * mp.sqrt(k))))
 
 
-def cv_kv(cv: mpf) -> mpf:
+def cv_kv(cv: Num) -> Num:
     """Cv to Kv."""
     return 60 * GAL * mp.sqrt(mpf(10) ** 5 / PSI) * cv
 
 
-def kv_cv(kv: mpf) -> mpf:
+def kv_cv(kv: Num) -> Num:
     """Kv to Cv."""
     return kv / (60 * GAL * mp.sqrt(mpf(10) ** 5 / PSI))
 
 
-def k_kv(k: mpf, d: mpf) -> mpf:
+def k_kv(k: Num, d: Num) -> Num:
     """K to Kv."""
     return 900 * mp.pi * d * d * mp.sqrt(200 / k)
 
 
-def kv_k(kv: mpf, d: mpf) -> mpf:
+def kv_k(kv: Num, d: Num) -> Num:
     """Kv to K."""
     return 200 * (900 * mp.pi * d * d / kv) ** 2
 
 
-def k_cv(k: mpf, d: mpf) -> mpf:
+def k_cv(k: Num, d: Num) -> Num:
     """K to Cv."""
     return kv_cv(k_kv(k, d))
 
 
-def cv_k(cv: mpf, d: mpf) -> mpf:
+def cv_k(cv: Num, d: Num) -> Num:
     """Cv to K."""
     return kv_k(cv_kv(cv), d)
 
