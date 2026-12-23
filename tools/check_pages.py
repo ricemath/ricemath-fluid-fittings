@@ -23,7 +23,7 @@ ENTRIES = (
     ("Kotlin (under construction)", f"{UC}#kotlin"),
     ("Fortran", "fortran/README.md"),
     ("MATLAB and Octave", "docs/matlab.md"),
-    ("C# and .NET (under construction)", f"{UC}#csharp"),
+    ("C# and .NET", "csharp/README.md"),
     ("Excel", "docs/excel.md"),
     ("PHP (under construction)", f"{UC}#php"),
     ("Swift (under construction)", f"{UC}#swift"),
@@ -58,6 +58,7 @@ PAGES = (
     "wasm/js/README.md",
     "go/README.md",
     "java/README.md",
+    "csharp/README.md",
     "r/README.md",
     "fortran/README.md",
 )
