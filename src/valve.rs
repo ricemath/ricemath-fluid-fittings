@@ -27,12 +27,12 @@ const GALLON_M3: f64 = 0.003_785_411_784;
 const PSI_PA: f64 = 0.453_592_37 * 9.806_65 / (0.0254 * 0.0254);
 
 /// `Kv / Cv` for the same valve: `60 * GALLON_M3 * sqrt(1e5 / PSI_PA)`.
-fn kv_per_cv<T: Float>() -> T {
+pub(crate) fn kv_per_cv<T: Float>() -> T {
     T::from_f64(60.0 * GALLON_M3 * libm::sqrt(100_000.0 / PSI_PA))
 }
 
 /// `900 pi`: the flow in m^3/h of a pipe of diameter 1 m at 1 m/s, over 4.
-fn kv_area<T: Float>() -> T {
+pub(crate) fn kv_area<T: Float>() -> T {
     T::from_f64(900.0 * core::f64::consts::PI)
 }
 
@@ -306,6 +306,8 @@ pub fn cv_to_k<T: Float>(cv: T, d: T) -> Result<T, Error> {
     check_positive("d", d)?;
     kv_to_k(value(cv * kv_per_cv())?, d)
 }
+
+pub use crate::uncertain::valve_u::*;
 
 #[cfg(test)]
 mod tests {

@@ -521,3 +521,4 @@ pub fn orifice_coefficient_from_loss<T: Float>(d: T, d_o: T, k: T) -> Result<T, 
     let gap4 = plate.one_minus_pow(4);
     value((gap4 / (fourth * (k + T::TWO * k.sqrt()))).sqrt())
 }
+pub use crate::uncertain::orifice_u::*;

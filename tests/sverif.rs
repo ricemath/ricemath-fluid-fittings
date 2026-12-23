@@ -1510,7 +1510,9 @@ for doc in ('c-api', 'wasm', 'go', 'python', 'perl', 'matlab', 'excel', 'excel-x
     assert f'{doc}: {len(api)}/38;' in report or f'{doc}: {len(api)}/38.' in report
 for suffix in ('', '_f32'):
     paths = [pathlib.Path(f'tests/fixtures/values{suffix}.tsv'),
-             *(p for p in pathlib.Path('tests/data').glob('*.tsv') if p.name.endswith('_f32.tsv') == bool(suffix))]
+             # tests/uncertain.rs replays uncertain_reference.tsv: it holds no plain results.
+             *(p for p in pathlib.Path('tests/data').glob('*.tsv')
+               if p.name != 'uncertain_reference.tsv' and p.name.endswith('_f32.tsv') == bool(suffix))]
     covered = set.union(*(check_specs.keys_of(str(p.resolve())) for p in paths))
     assert set(api) <= covered
 gate = read('tools/gate.sh').split('step "Excel: eslint (typescript-eslint strict) and prettier --check"')[1].split('require_tool eslint')[0]
