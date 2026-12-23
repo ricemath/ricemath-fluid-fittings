@@ -61,8 +61,8 @@ fn signatures() -> Result<Pins, Box<dyn core::error::Error>> {
 
 macro_rules! observe {
     ($pins:ident, $ty:ty) => {{
-        for point in [1_u32, 2, 3] {
-            let s = <$ty>::from(point as u16);
+        for point in [1_u16, 2, 3] {
+            let s = <$ty>::from(point);
             let d: $ty = 0.1 + 0.01 * s;
             let small = d * (0.3 + 0.1 * s);
             let angle = 25.0 + 10.0 * s;

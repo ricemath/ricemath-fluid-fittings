@@ -4,3 +4,4 @@ I will add a dependency-free scalar benchmark and record its method and measurem
 Focused Rust tests and the declared project gate will verify the change.
 - 2026-12-23T09:50:43Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-4baef2564e0d438fabeef44bc1de7d79.md.
 Read the plan and provenance; found 38 scalar functions and the existing C header spelling. Compatibility data will be generated from test stdout, independently of accuracy fixtures.
+Added the failing compatibility and inventory tests first; generating data now. Tests mutate each observed signature/bit pin in memory to prove changed and missing entries fail with the function name.
