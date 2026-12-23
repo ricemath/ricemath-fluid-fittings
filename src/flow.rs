@@ -258,3 +258,4 @@ fn coefficient<T: Float>(meter: Meter, d: T, d_o: T, re: T) -> Result<T, Error> 
         Meter::VenturiNozzle => venturi_nozzle_coefficient(d, d_o),
     }
 }
+pub use crate::uncertain::flow_u::*;
