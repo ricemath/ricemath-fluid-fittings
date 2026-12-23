@@ -18,6 +18,18 @@ internal static partial class Native
         : OperatingSystem.IsMacOS() ? "lib" + LibraryName + ".dylib"
         : "lib" + LibraryName + ".so";
 
+    private static string PortableRid()
+    {
+        string os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
+        string arch = RuntimeInformation.ProcessArchitecture switch
+        {
+            Architecture.Arm64 => "arm64",
+            Architecture.X64 => "x64",
+            _ => RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant(),
+        };
+        return os + "-" + arch;
+    }
+
     private static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {
         if (name != LibraryName)

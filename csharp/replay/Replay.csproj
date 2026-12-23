@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Replay</AssemblyName>
+    <RootNamespace>RiceMath.FluidFittings.Tests</RootNamespace>
+    <RestorePackagesPath>$(MSBuildThisFileDirectory)../../target/csharp/packages</RestorePackagesPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/Program.cs" />
+    <PackageReference Include="RiceMath.FluidFittings" Version="$(FluidFittingsVersion)" />
+  </ItemGroup>
+</Project>
