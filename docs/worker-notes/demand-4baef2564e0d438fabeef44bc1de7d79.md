@@ -26,3 +26,4 @@ Python binding package tests pin the root manifest and rejected the optional rep
 The optional manifest edit is removed. The full gate rerun has passed lint and Rust/no_std checks and is advancing to binding verification.
 The gate rerun passed Go and Java and advanced through Ada/SPARK. No additional change-related failures have appeared.
 Python package tests passed after restoring the manifest; the gate built the wheel and is checking fresh installation and result replay. Implementation and generated outputs remain stable.
+Python wheel/install checks completed and Perl passed 1178 tests. The gate is continuing through the remaining language wrappers.
