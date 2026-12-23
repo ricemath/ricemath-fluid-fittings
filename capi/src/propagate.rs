@@ -86,19 +86,23 @@ unsafe fn propagate_one<const N: usize>(
         };
         return finish(Err(fault), detail);
     }
+    // SAFETY: the caller promises `value` holds `N` values; it is not null.
+    let xs = unsafe { core::slice::from_raw_parts(value, N) };
+    // SAFETY: the caller promises `std_dev` holds `N` values; it is not null.
+    let us = unsafe { core::slice::from_raw_parts(std_dev, N) };
     let mut x = [0.0_f64; N];
     let mut u = [0.0_f64; N];
+    for ((dst, a), (dst_u, b)) in x.iter_mut().zip(xs).zip(u.iter_mut().zip(us)) {
+        *dst = *a;
+        *dst_u = *b;
+    }
     let mut r = [[0.0_f64; N]; N];
-    for i in 0..N {
-        // SAFETY: the caller promises `value` and `std_dev` hold `N` values; both are not null.
-        unsafe {
-            x[i] = value.add(i).read();
-            u[i] = std_dev.add(i).read();
-        }
-        if !corr.is_null() {
-            for j in 0..N {
-                // SAFETY: the caller promises `corr` holds `N * N` values.
-                r[i][j] = unsafe { corr.add(i * N + j).read() };
+    if !corr.is_null() {
+        // SAFETY: the caller promises `corr` holds `N * N` values.
+        let flat = unsafe { core::slice::from_raw_parts(corr, N * N) };
+        for (row, src) in r.iter_mut().zip(flat.chunks(N)) {
+            for (dst, a) in row.iter_mut().zip(src) {
+                *dst = *a;
             }
         }
     }
@@ -110,20 +114,32 @@ unsafe fn propagate_one<const N: usize>(
                 .output
                 .warning
                 .map_or(0, |w| with_position(1, position(w.input, &names)));
-            // SAFETY: the three outputs are not null; `grad` is checked; all are writable.
-            unsafe {
-                outs.value.write(p.output.value);
-                outs.std_dev.write(p.output.std_dev);
-                outs.note.write(note);
-                if !outs.grad.is_null() {
-                    for (i, g) in p.gradient.iter().enumerate() {
-                        outs.grad.add(i).write(*g);
-                    }
+            // SAFETY: the three outputs are not null and writable.
+            unsafe { put(outs.value, p.output.value) };
+            // SAFETY: as above.
+            unsafe { put(outs.std_dev, p.output.std_dev) };
+            // SAFETY: as above.
+            unsafe { put(outs.note, note) };
+            if !outs.grad.is_null() {
+                // SAFETY: `grad` is not null and the caller promises `N` writable values.
+                let dst = unsafe { core::slice::from_raw_parts_mut(outs.grad, N) };
+                for (d, g) in dst.iter_mut().zip(p.gradient.iter()) {
+                    *d = *g;
                 }
             }
             finish(Ok(()), detail)
         }
     }
+}
+
+/// Writes one value.
+///
+/// # Safety
+/// `p` is not null, aligned and writable.
+unsafe fn put<T>(p: *mut T, v: T) {
+    // SAFETY: the contract of this function.
+    unsafe { p.write(v) };
+}
 }
 
 macro_rules! propagate_export {
