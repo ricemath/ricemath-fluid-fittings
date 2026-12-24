@@ -86,7 +86,7 @@ def make(name: str, parameters: str) -> Callable[..., float]:
             code = native(*converted, ct.byref(out), ct.byref(detail))
         except ct.ArgumentError:
             # Only a non-number gets here; look for nominal and std_dev now.
-            if name.startswith("entrance_sharp") or name.startswith("exit_normal"):
+            if name.startswith(("entrance_sharp", "exit_normal")):
                 raise
             result = uncertain_call(name, names, list(bound.arguments.values()), function)
             if result is None:

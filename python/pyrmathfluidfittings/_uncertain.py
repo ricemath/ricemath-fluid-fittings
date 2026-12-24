@@ -27,11 +27,12 @@ def split(value: Any) -> tuple[float, float, bool] | None:
     if isinstance(value, Real) and not isinstance(value, bool):
         return float(value), 0.0, False
     nominal, std_dev = getattr(value, "nominal", None), getattr(value, "std_dev", None)
-    ok = (
+    if (
         isinstance(nominal, Real) and isinstance(std_dev, Real)
         and not isinstance(nominal, bool) and not isinstance(std_dev, bool)
-    )
-    return (float(nominal), float(std_dev), True) if ok else None
+    ):
+        return float(nominal), float(std_dev), True
+    return None
 
 
 def fail(kind: type, field: str, reason: str) -> Exception:

@@ -73,5 +73,5 @@ check("near_limit_complete", isinstance(near, Dbl))
 try:
     ff.bend_miter(make(90.0, 1.0, "a"))
     check("single_arg", True)
-except Exception as exc:  # report the class, never hide it
+except (TypeError, ValueError, ArithmeticError, ff.FluidFittingsError) as exc:  # report the class, never hide it
     print("FAIL single_arg", type(exc).__name__, exc)

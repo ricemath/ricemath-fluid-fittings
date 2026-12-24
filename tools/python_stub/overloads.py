@@ -40,14 +40,14 @@ def main() -> int:
     text = PATH.read_text()
     if "@overload" in text:
         return 0
-    pattern = re.compile(r"^def (\w+)\(([^)]*)\) -> float: \.\.\.$", re.M)
+    pattern = re.compile(r"^def (\w+)\(([^)]*)\) -> float: \.\.\.$", re.MULTILINE)
 
     def rewrite(match: re.Match[str]) -> str:
         name, params = match.group(1), match.group(2)
         if name in PLAIN_ONLY or not params.strip():
             return match.group(0)
         plain = f"@overload\ndef {name}({params}) -> float: ...\n"
-        return plain + f"@overload\ndef {name}({widen(params)}) -> _U: ..."
+        return plain + f"@overload\ndef {name}({widen(params)}) -> float | _U: ..."
 
     text = pattern.sub(rewrite, text)
     text = text.replace("from ._native import Detail\n", "from ._native import Detail\n" + HEADER, 1)
