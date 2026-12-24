@@ -1,9 +1,0 @@
-FFIT-RELEASE-WORKFLOW-AND-REGISTRY-TEXT: release.yml publishes with trusted publishing
-
-release.yml now runs a light check (tests, tag/version match, cargo package) and
-publishes from the crates-io environment with id-token: write and no stored token.
-The check job no longer runs tools/gate.sh. The node tests of the release
-workflow follow the new contract, and the Go and Perl install sentences name the
-registry install command first.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
