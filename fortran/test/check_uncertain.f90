@@ -97,6 +97,7 @@ contains
       call call_f64(trim(name), a, plain, status, known)
       call expect(status == 0 .and. transfer(plain, 0_c_int64_t) == transfer(out%value, 0_c_int64_t), &
                   trim(name) // ': nominal value is bit-identical to the plain result', failures)
+      if (status /= 0 .or. plain /= out%value) print '(a,i0,2es26.17)', trim(name), status, plain, out%value
       rows = rows + 1
     end do
     close (unit)
@@ -134,7 +135,9 @@ contains
     call expect(status == 0 .and. exact%std_dev == 0.0_c_double .and. exact%gradient(1) /= 0.0_c_double, &
                 'entirely exact inputs give zero std_dev and keep the gradient', failures)
     call contraction_sudden(measured(0.1_c_double, u(1)), measured(0.05_c_double, u(2)), out, status, &
-                            reshape([1.0_c_double, 0.0_c_double, 0.0_c_double], [3]))
+                            reshape([1.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 1.0_c_double, &
+                                     0.0_c_double, 0.0_c_double, 0.0_c_double, 1.0_c_double], [3, 3]))
+    call expect(status /= 0 .and. trim(out%field) == 'corr', 'a matrix of the wrong size is rejected', failures)
   end subroutine check_covariance
 
   subroutine check_diagnostics(failures)
