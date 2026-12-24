@@ -101,7 +101,7 @@ func seamStep(x []float64, mask0, near uint, seams []Seam, eval Eval) (float64, 
 // measured at the seam point. A corner (s at most 0.01 u) gives standard
 // deviation u + s with the chosen gradient scaled by (u + s) / u. A jump, or a
 // side with no finite slope, is unavailable.
-func seamGradient(x, u []float64, corr [][]float64, seams []Seam, eval Eval) ([]float64, outcome, string) {
+func seamGradient(x, u []float64, corr [][]float64, seams []Seam, eval Eval) (grad []float64, out outcome, note string) {
 	mask0, near, first := seamMasks(x, u, corr, seams)
 	nominal := eval(x, mask0)
 	if near == 0 {

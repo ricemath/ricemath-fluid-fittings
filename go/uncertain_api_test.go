@@ -425,11 +425,17 @@ func TestReplayUncertaintyReference(t *testing.T) {
 		if !ok {
 			t.Fatalf("unknown function %s", cells[0])
 		}
-		wantValue, _ := strconv.ParseFloat(cells[1], 64)
+		wantValue, err := strconv.ParseFloat(cells[1], 64)
+		if err != nil {
+			t.Fatalf("value %q: %v", cells[1], err)
+		}
 		var x, want []float64
 		for i := 2; i+1 < len(cells); i += 2 {
-			a, _ := strconv.ParseFloat(cells[i], 64)
-			g, _ := strconv.ParseFloat(cells[i+1], 64)
+			a, errA := strconv.ParseFloat(cells[i], 64)
+			g, errG := strconv.ParseFloat(cells[i+1], 64)
+			if errA != nil || errG != nil {
+				t.Fatalf("cells %q %q: %v %v", cells[i], cells[i+1], errA, errG)
+			}
 			x, want = append(x, a), append(want, g)
 		}
 		r, err := c.prop(x, make([]float64, len(x)), nil)
