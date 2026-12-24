@@ -46,16 +46,24 @@ fn declarations_put_the_plain_overload_first() {
         .find("changeKBasis(k1: Input, d1: Input, d2: Input): MeasuredResult;")
         .expect("measured overload");
     assert!(plain < measured);
-    assert!(DTS.contains("orificeCoefficient(d: Input, d_o: Input, re_d: Input, taps: number): MeasuredResult;"));
+    assert!(DTS.contains(
+        "orificeCoefficient(d: Input, d_o: Input, re_d: Input, taps: number): MeasuredResult;"
+    ));
 }
 
 #[test]
 fn numeric_path_checks_for_records_only_after_a_nonnumber() {
-    let at = JS.find("if (typeof args[i] !== 'number') return measured(name, args);").expect("guard");
-    let plain = JS[at..].find("return call(name, args);").expect("plain call");
+    let at = JS
+        .find("if (typeof args[i] !== 'number') return measured(name, args);")
+        .expect("guard");
+    let plain = JS[at..]
+        .find("return call(name, args);")
+        .expect("plain call");
     assert!(plain > 0);
     // The record test is a function used only by `measured`, never by `call`.
     let call = JS.find("const call = (name, args) => {").expect("call");
-    let call_end = JS[call..].find("The call with measured inputs").expect("measured");
+    let call_end = JS[call..]
+        .find("The call with measured inputs")
+        .expect("measured");
     assert!(!JS[call..call + call_end].contains("stdDev"));
 }
