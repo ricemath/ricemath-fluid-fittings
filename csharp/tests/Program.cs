@@ -15,7 +15,6 @@ internal static class Program
     private static int Main(string[] args)
     {
         string root = args.Length > 0 ? args[0] : FindRoot();
-        if (Environment.GetEnvironmentVariable("FF_DUMP") is not null) { Console.WriteLine(UncertainTests.DocExample()); }
         Coverage(root);
         Replay(root + "/tests/fixtures/values.tsv", false);
         Replay(root + "/tests/fixtures/values_f32.tsv", true);
