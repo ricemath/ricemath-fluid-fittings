@@ -1,4 +1,4 @@
-//! Python uncertain scalar calls, driven offline through tests/python_uncertain/drive.py.
+//! Python uncertain scalar calls, driven offline through `tests/python_uncertain/drive.py`.
 //! The driver needs the C library built in target/release (the repository build).
 
 use std::path::Path;
