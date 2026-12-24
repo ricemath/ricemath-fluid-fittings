@@ -53,6 +53,11 @@ public final class FluidFittingsException extends RuntimeException {
                 d.get(ValueLayout.JAVA_INT, 4), counts, values, text(d, 48, 32), text(d, 80, 128));
     }
 
+    static FluidFittingsException binding(ErrorKind kind, String field, String reason) {
+        return new FluidFittingsException(kind, -1, 0, new long[3],
+                new double[] {Double.NaN, Double.NaN}, field, reason);
+    }
+
     private static String text(MemorySegment d, long offset, int size) {
         byte[] bytes = new byte[size];
         MemorySegment.copy(d, ValueLayout.JAVA_BYTE, offset, bytes, 0, size);
