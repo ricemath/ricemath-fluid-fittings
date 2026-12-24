@@ -130,6 +130,9 @@ Error classes (all but `LibraryNotFoundError` derive from `FluidFittingsError`):
 | `UnknownError` | other | none |
 | `LibraryNotFoundError` | none (import time) | `OSError` |
 
+Warning class: `NearLimitWarning` derives from `UserWarning`. It is issued through `warnings.warn`; the
+last section of this page says when.
+
 Fields of an error: `status` (the C code), `kind`, `kind_name`, `name` (the argument), `reason`, `position`
 (0-based position of the argument, or `None`), and, when the C detail sets them, `expected`, `found`, `index`,
 `expected_value` and `found_value`.
