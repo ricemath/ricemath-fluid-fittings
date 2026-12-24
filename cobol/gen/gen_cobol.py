@@ -189,16 +189,15 @@ def uncertain_proc_copy(funcs: list) -> str:
             head = "    IF RM-U-USE-CORR = 1" if "REFERENCE" in corr else "    ELSE"
             if "REFERENCE" in corr:
                 s.append(para + ".")
-            s.append(head)
-            s.append(f'        CALL "rm_fluidfittings_{name}_propagate" USING')
+            s.extend((head, f'        CALL "rm_fluidfittings_{name}_propagate" USING'))
             if lead:
                 s.append("            BY VALUE RM-U-LEAD")
             s.append("            BY REFERENCE RM-U-X(1) BY REFERENCE RM-U-S(1)")
             if trail:
                 s.append("            BY VALUE RM-U-TRAIL")
-            s.append(f"            {corr} BY REFERENCE RM-U-VALUE BY REFERENCE RM-U-STD-DEV")
-            s.append("            BY REFERENCE RM-U-NOTE BY REFERENCE RM-U-GRAD(1)")
-            s.append("            BY REFERENCE RM-DETAIL RETURNING RM-U-STATUS")
+            s.extend((f"            {corr} BY REFERENCE RM-U-VALUE BY REFERENCE RM-U-STD-DEV",
+                      "            BY REFERENCE RM-U-NOTE BY REFERENCE RM-U-GRAD(1)",
+                      "            BY REFERENCE RM-DETAIL RETURNING RM-U-STATUS"))
         s += ["    END-IF", f"    *> {n} real input(s).", "    EXIT PARAGRAPH."]
     s += ["NOTE-TEXT-U.", "    IF RM-U-NOTE = 0",
           "        MOVE 0 TO RM-U-NOTE-KIND RM-U-NOTE-POSITION",
