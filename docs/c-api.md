@@ -64,7 +64,7 @@ The normal archive is first in the table and is the recommended one. It runs on 
 | `...-x86_64-pc-windows-msvc-x86-64-v4` | `x86_64-pc-windows-msvc` | `x86-64-v4` | Processors with AVX-512 |
 
 The level builds use `-C target-feature=-fma`, so the results have the same bits as the baseline build.
-The release replays the fixtures on each level library. If the build machine has no AVX-512, the `x86-64-v4` archive
+The release replays the reference results on each level library. If the build machine has no AVX-512, the `x86-64-v4` archive
 is built and not run, and the release text says so.
 To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`; it lists `x86-64-v3 (supported, searched)` and the like.
 A program stops on a processor below the level of its archive.

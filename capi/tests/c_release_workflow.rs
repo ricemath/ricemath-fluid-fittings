@@ -99,7 +99,7 @@ fn given_workflow_when_checked_then_triggers_targets_and_archives_are_present()
         "capi/tests/smoke.c",
         "test \"${tag_version#v}\" = \"$version\"",
         "test \"$capi_version\" = \"$version\"",
-        "test \"${#archives[@]}\" -eq 5",
+        "test \"${#archives[@]}\" -eq 10",
     ] {
         assert!(text.contains(expected), "missing: {expected}");
     }
