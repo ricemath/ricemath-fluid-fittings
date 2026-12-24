@@ -1,3 +1,4 @@
 Plan: add R uncertain S3 support (r/R/uncertain.R + C glue in r/src) mirroring python binding; tests as Rust test tests/r_uncertain.rs. 07:33:49
 R glue (r/src/ffit_uncertain.c), R wrapper (utils.R, functions.R guards), tests/r_uncertain.rs + drive.R written; running test next
 tests pass; running gate
+- 2026-12-24T07:38:27Z launcher: no commit for 63 s; 289 s elapsed. Files changed so far: docs/worker-notes/demand-19c0fca516054a2fbd7ec51cb21f1a67.md, java/src/main/java/com/ricemath/fluidfittings/ErrorKind.java, java/src/main/java/com/ricemath/fluidfittings/FluidFittingsException.java, java/src/main/java/com/ricemath/fluidfittings/Measured.java, java/src/main/java/com/ricemath/fluidfittings/MeasuredResult.java, java/src/main/java/com/ricemath/fluidfittings/Uncertain.java, java/src/test/java/UncertainTest.java, r/NAMESPACE, r/R/functions.R, r/R/utils.R, r/src/ffit.c, r/src/ffit_uncertain.c.
