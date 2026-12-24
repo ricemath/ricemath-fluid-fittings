@@ -104,8 +104,10 @@ function text(memory, address, max) {
  * @param {Record<string, any>} ex
  * @param {string} callExport
  * @param {readonly string[]} functionNames
+ * @param {string | null} propagateExport
+ * @param {readonly string[]} functionNames
  */
-function precision(ex, callExport, functionNames) {
+function precision(ex, callExport, functionNames, propagateExport) {
   const memory = ex.memory;
   /** @param {number} status */
   const fail = (status) => {
@@ -136,13 +138,83 @@ function precision(ex, callExport, functionNames) {
     return n === 1 ? values[0] : Object.freeze(Array.from(values));
   };
   /**
-   * @type {{call: typeof call} & Record<string,
-   *   ((...args: number[]) => number | readonly number[]) | typeof call>}
+   * The call with measured inputs: `{ value, stdDev }` records mixed with plain numbers.
+   * Without a record this is the plain call. Only f64 has the propagation export.
+   * @param {string} name
+   * @param {ArrayLike<any>} args
    */
-  const object = { call };
+  const measured = (name, args) => {
+    const list = Array.from(args);
+    const isRecord = (/** @type {any} */ x) =>
+      typeof x === 'object' && x !== null && 'value' in x && 'stdDev' in x;
+    const isUncertain = (/** @type {any} */ x) =>
+      typeof x === 'object' && x !== null && 'value' in x && 'std_dev' in x && !('stdDev' in x);
+    if (list.some(isUncertain)) {
+      throw new FluidFittingsError(
+        STATUS.INVALID_INPUT, 'invalid_input', '',
+        'an Uncertain object loses the correlation of its inputs: pass { value, stdDev } records',
+      );
+    }
+    if (!list.some(isRecord)) return call(name, list);
+    const number = functionNames.indexOf(name);
+    if (number < 0) {
+      throw new FluidFittingsError(STATUS.BAD_CALL, 'bad_call', '', `unknown function name: ${name}`);
+    }
+    if (propagateExport === null) {
+      throw new FluidFittingsError(STATUS.BAD_CALL, 'bad_call', '', 'measured inputs need the f64 object');
+    }
+    const row = TABLE.find((r) => r[1] === name);
+    const argNames = row ? row[2] : [];
+    const values = [];
+    const deviations = [];
+    list.forEach((x, i) => {
+      const plainEnum = argNames[i] === 'taps' || argNames[i] === 'meter';
+      if (isRecord(x) && !plainEnum) {
+        values.push(x.value);
+        deviations.push(x.stdDev);
+      } else {
+        values.push(isRecord(x) ? x.value : x);
+        if (!plainEnum) deviations.push(0);
+      }
+    });
+    const all = values.concat(deviations);
+    const at = ex.rm_fluidfittings_wasm_args(all.length);
+    if (at === 0 && all.length > 0) throw fail(STATUS.BAD_CALL);
+    new Float64Array(memory.buffer, at, all.length).set(all);
+    const status = ex[propagateExport](number);
+    if (status !== 0) throw fail(status);
+    const n = ex.rm_fluidfittings_wasm_result_len();
+    const r = Array.from(new Float64Array(memory.buffer, ex.rm_fluidfittings_wasm_result_ptr(), n));
+    const real = (row ? row[2] : []).filter((a) => a !== 'taps' && a !== 'meter');
+    const warnings = [];
+    if (r[2] > 0) {
+      warnings.push(`near_limit: ${real[r[2] - 1]}`);
+      console.warn(warnings[0]);
+    }
+    return Object.freeze({
+      value: r[0],
+      stdDev: r[1],
+      gradient: Object.freeze(r.slice(3)),
+      warnings: Object.freeze(warnings),
+      unavailable: Object.freeze({}),
+    });
+  };
+  /**
+   * @type {{call: Function} & Record<string, Function>}
+   */
+  const object = { call: (/** @type {string} */ name, /** @type {ArrayLike<any>} */ args) => {
+    for (let i = 0; i < args.length; i += 1) {
+      if (typeof args[i] !== 'number') return measured(name, args);
+    }
+    return call(name, args);
+  } };
   for (const [member, name] of TABLE) {
-    /** @param {...number} args */
-    object[member] = (...args) => call(name, args);
+    object[member] = (/** @type {any[]} */ ...args) => {
+      for (let i = 0; i < args.length; i += 1) {
+        if (typeof args[i] !== 'number') return measured(name, args);
+      }
+      return call(name, args);
+    };
   }
   return Object.freeze(object);
 }
@@ -202,7 +274,7 @@ export async function load(source) {
     version: text(memory, ex.rm_fluidfittings_wasm_version(), 64),
     exports: ex,
     functionNames: Object.freeze(functionNames),
-    f64: precision(ex, 'rm_fluidfittings_wasm_call', functionNames),
-    f32: precision(ex, 'rm_fluidfittings_wasm_call_f32', functionNames),
+    f64: precision(ex, 'rm_fluidfittings_wasm_call', functionNames, 'rm_fluidfittings_wasm_propagate'),
+    f32: precision(ex, 'rm_fluidfittings_wasm_call_f32', functionNames, null),
   };
 }
