@@ -18,7 +18,7 @@ fn text_block_after(text: &str, marker: &str) -> String {
 
 // Given the worked example on the page, when the gate runs it, then its output equals the text on the page.
 #[test]
-fn worked_example_output_equals_the_page() -> Result<(), Box<dyn std::error::Error>> {
+fn worked_example_output_equals_the_page() -> Result<(), Box<dyn core::error::Error>> {
     let plain = change_k_basis(0.5_f64, 0.025, 0.05)?;
     let k1 = Measured::new(0.5_f64, 0.05)?;
     let d1 = Measured::new(0.025, 0.0005)?;
@@ -26,7 +26,7 @@ fn worked_example_output_equals_the_page() -> Result<(), Box<dyn std::error::Err
     let out = format!(
         "plain = {plain}\nU = {}\nequal = {}\nstd_dev = {:.4}\n",
         r.value,
-        plain == r.value,
+        plain.to_bits() == r.value.to_bits(),
         r.std_dev
     );
     assert_eq!(
@@ -38,7 +38,7 @@ fn worked_example_output_equals_the_page() -> Result<(), Box<dyn std::error::Err
 
 // Given the warning example on the page, when the gate runs it, then its output equals the text on the page.
 #[test]
-fn warning_example_output_equals_the_page() -> Result<(), Box<dyn std::error::Error>> {
+fn warning_example_output_equals_the_page() -> Result<(), Box<dyn core::error::Error>> {
     let w = pressure_drop_u(
         Measured::exact(0.5_f64),
         Measured::new(1.0, 0.6)?,
@@ -53,7 +53,7 @@ fn warning_example_output_equals_the_page() -> Result<(), Box<dyn std::error::Er
 
 // Given the README example, when the gate runs it, then the uncertain value has the bits of the plain value.
 #[test]
-fn readme_example_has_the_plain_bits() -> Result<(), Box<dyn std::error::Error>> {
+fn readme_example_has_the_plain_bits() -> Result<(), Box<dyn core::error::Error>> {
     let plain = pressure_drop(0.5_f64, 1000.0, 2.0)?;
     let r = pressure_drop_u(
         Measured::new(0.5_f64, 0.05)?,
