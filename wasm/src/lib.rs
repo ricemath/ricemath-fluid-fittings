@@ -12,14 +12,14 @@ pub const RM_FLUIDFITTINGS_WASM_BAD_CALL: i32 = 100;
 /// The largest argument list, in values.
 pub const MAX_VALUES: usize = 16_777_216;
 /// Why a call gave no value.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub enum Fault {
     /// The call itself is wrong (status 100); the text says why.
     BadCall(&'static str),
     /// A core error, with its C library fault.
     Core(capi::Fault),
     /// An uncertainty fault with its finished detail record.
-    Uncertain(Detail),
+    Uncertain(Box<Detail>),
 }
 mod propagate;
 pub use propagate::propagate;
@@ -143,7 +143,7 @@ fn addr<P>(p: *const P) -> u32 {
 fn detail_of(fault: &Fault) -> Detail {
     match fault {
         Fault::Core(f) => f.detail(),
-        Fault::Uncertain(d) => *d,
+        Fault::Uncertain(d) => **d,
         Fault::BadCall(reason) => {
             let mut d = ZERO_DETAIL;
             d.code = RM_FLUIDFITTINGS_WASM_BAD_CALL;
@@ -193,7 +193,7 @@ rm_fluidfittings_wasm_args(count: u32) -> u32, "Clears results and allocates `co
 };
 rm_fluidfittings_wasm_call(function: u32) -> i32, "Calls function number `function` with the argument list as `f64`; returns the status.", { execute::<f64>(function) };
 rm_fluidfittings_wasm_call_f32(function: u32) -> i32, "Like `rm_fluidfittings_wasm_call`, with each argument rounded to `f32` and the core in `f32`.", { execute::<f32>(function) };
-rm_fluidfittings_wasm_propagate(function: u32) -> i32, "Propagates function number `function` over the argument list (plain arguments, then one deviation for each real input); the result is value, std_dev, note, gradient.", {
+rm_fluidfittings_wasm_propagate(function: u32) -> i32, "Propagates function number `function` over the argument list (plain arguments, then one deviation for each real input); the result is value, `std_dev`, note, gradient.", {
     with(|s| {
         s.result.clear();
         let result = if s.rejected_args {

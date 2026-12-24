@@ -48,7 +48,7 @@ fn fault_of(e: &UncertainError, names: &[&str]) -> Fault {
         UncertainError::Plain(p) => capi::fault_of(p, names).detail(),
         _ => uncertain_detail(UNKNOWN, "", ""),
     };
-    Fault::Uncertain(d)
+    Fault::Uncertain(Box::new(d))
 }
 
 type Run<const N: usize> =
@@ -154,4 +154,30 @@ table! {
     35 => ["d", "d_o", "l", "angle"], None, |v, s, _| entrance::entrance_beveled_orifice_propagate(v, s, None);
     36 => ["d", "d_o"], None, |v, s, _| orifice::orifice_quarter_circle_coefficient_propagate(v, s, None);
     37 => ["d", "d_o", "k"], None, |v, s, _| orifice::orifice_coefficient_from_loss_propagate(v, s, None);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn propagation_matches_the_core_and_keeps_the_count_rule() {
+        let mut out = Vec::new();
+        propagate(6, &[0.5, 0.1, 0.05, 0.0, 0.001, 0.0], &mut out).unwrap();
+        let p =
+            basis::change_k_basis_propagate([0.5_f64, 0.1, 0.05], [0.0, 0.001, 0.0], None).unwrap();
+        assert_eq!(out[0].to_bits(), p.output.value.to_bits());
+        assert_eq!(out[1].to_bits(), p.output.std_dev.to_bits());
+        assert_eq!(out[3..], p.gradient);
+        assert!(matches!(
+            propagate(6, &[0.5], &mut out),
+            Err(Fault::BadCall(_))
+        ));
+        assert!(matches!(
+            propagate(10, &[], &mut out),
+            Err(Fault::BadCall(_))
+        ));
+        let bad = propagate(6, &[0.5, 0.1, 0.05, 0.0, -1.0, 0.0], &mut out);
+        assert!(matches!(bad, Err(Fault::Uncertain(d)) if d.code == 513));
+    }
 }
