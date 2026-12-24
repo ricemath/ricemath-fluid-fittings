@@ -1912,6 +1912,26 @@ f32: code=0 out=103.353
 
 - **Method:** Solves the meter flow equation directly for the pressure difference.
 
+## Correlated propagation (optional)
+
+Include `ricemath_fluid_fittings_uncertain.h` to use the `_propagate` form of a function. The plain functions and header do not change. Each export is named `rm_fluidfittings_<name>_propagate` and is declared for every in-scope function (`orifice_coefficient` also takes `taps` after `std_dev`, `mass_flow` and `differential_pressure` take `meter` first, as in the plain call).
+
+```c
+int32_t rm_fluidfittings_contraction_sudden_propagate(const double *value, const double *std_dev,
+    const double *corr, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail);
+```
+
+- `value` and `std_dev` hold the real inputs in the order of the plain call. `std_dev` is in the units of the input (a temperature difference for a temperature). 0 means an exact input.
+- `corr` is a row-major n by n correlation matrix, or NULL for the identity.
+- The variance is the sum over i and j of `g[i] g[j] u[i] u[j] r[i][j]`.
+- `out_grad` is NULL or row-major (outputs by inputs). It holds the derivative for every input, also an exact one.
+- `out_value` has the bits of the plain result.
+- A negative, infinite or NaN `std_dev`, an invalid nominal input, a required NULL pointer, or a jump that leaves no output returns a status as in the table below. `detail.field` names `std_dev` for a bad deviation. No output buffer changes on an error.
+- Within two standard deviations of a range limit the call returns 0 and `out_note` is `1 + 256 * (k + 1)` (near_limit, input k).
+- At a seam the call uses the largest standard deviation u from all side combinations. When the step s is at most `0.01 u`, the result is the complete winning gradient with `std_dev` `u + s` and a near_limit note. A larger step marks that output unavailable (note kind 2, NaN value and `std_dev`). When no output remains the call fails.
+- The calls keep no shared state, so callers in different threads need no lock.
+
 ## Errors
 
 A call returns 0 on success. Else it returns `kind + 256 * (k + 1)`, where `k` is the 0-based position of the bad argument. When no argument is named, the status is the kind alone.
