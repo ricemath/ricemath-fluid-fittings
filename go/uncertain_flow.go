@@ -38,6 +38,8 @@ func meterSlopes(meter Meter, d, dO, re float64, small bool) (coef float64, slop
 			c = nan
 		}
 		return c, []float64{-db * b / d, db / d, 0.00653 * r / (2.0 * re)}
+	case MeterVenturiNozzle:
+		fallthrough
 	default:
 		db := -0.196 * 4.5 * math.Pow(b, 3.5)
 		c, err := VenturiNozzleCoefficient(d, dO)
