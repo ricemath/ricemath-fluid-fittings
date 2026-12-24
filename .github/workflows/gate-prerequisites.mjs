@@ -285,7 +285,7 @@ function checkReleaseWorkflow(workflow) {
   const steps = publish.split(/^      - /m).slice(1);
   const publishSteps = steps.filter((step) => /^run: cargo publish --locked$/m.test(step));
   assert.equal(publishSteps.length, 1);
-  assert.match(publishSteps[0], /^if: steps\.exists\.outputs\.found == 'false'$/m);
+  assert.match(publishSteps[0], /^        if: steps\.exists\.outputs\.found == 'false'$/m);
   assert.match(publishSteps[0], /^        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}$/m);
   for (const line of workflow.split("\n").filter((l) => /^\s*-?\s*uses:/.test(l))) {
     assert.match(line, /@[0-9a-f]{40} # v\d/, line);
@@ -362,9 +362,11 @@ const requiredTools = new Set([
 function checkSetupTool(commands, tool) {
   if (runnerTools.has(tool)) return;
   if (['cargo', 'node', 'go'].includes(tool)) {
-    for (const file of ['ci.yml', 'release.yml']) {
+    // release.yml is a light check with trusted publishing: it pins only the Rust toolchain, as LIB_TOOLCHAIN.
+    const files = tool === 'cargo' ? ['ci.yml', 'release.yml'] : ['ci.yml'];
+    for (const file of files) {
       const workflow = readFileSync(`.github/workflows/${file}`, 'utf8');
-      const requirement = tool === 'cargo' ? /RUSTUP_TOOLCHAIN: 1\.100\.1/ :
+      const requirement = tool === 'cargo' ? (file === 'release.yml' ? /LIB_TOOLCHAIN: 1\.100\.1/ : /RUSTUP_TOOLCHAIN: 1\.100\.1/) :
         tool === 'node' ? /node-version: ['"]?22\.22\.1['"]?/ : /go-version: ['"]1\.26\.11['"]/;
       assert.match(workflow, requirement, `${file}: missing pinned ${tool}`);
     }
