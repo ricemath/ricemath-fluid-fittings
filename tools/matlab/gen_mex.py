@@ -65,12 +65,12 @@ def generate() -> tuple[dict[str, str], list[str]]:
             table.extend(
                 [
                     f"static const char *const names_{name}[] = {{{real}}};",
-                    f"static int32_t measured_{name}(const double *value, const double *spread,",
-                    "    int32_t code, double *out, double *out_spread, int32_t *note,",
-                    "    double *grad, rm_fluidfittings_error_detail *detail) {",
+                    f"static int32_t measured_{name}(const double *value, const double *std_dev,",
+                    "    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,",
+                    "    double *out_grad, rm_fluidfittings_error_detail *detail) {",
                     *([] if discrete >= 0 else ["    (void)code;"]),
-                    f"{call_head}{lead}value, spread, {tail}NULL,",
-                    "        out, out_spread, note, grad, detail);",
+                    f"{call_head}{lead}value, std_dev, {tail}NULL,",
+                    "        out_value, out_std_dev, out_note, out_grad, detail);",
                     "}",
                 ]
             )

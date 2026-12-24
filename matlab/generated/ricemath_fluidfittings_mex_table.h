@@ -16,12 +16,12 @@ static void call_cv_to_kv_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_cv_to_kv[] = {"cv"};
-static int32_t measured_cv_to_kv(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_cv_to_kv(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_cv_to_kv_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_cv_to_kv_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_kv_to_cv(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -40,12 +40,12 @@ static void call_kv_to_cv_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_kv_to_cv[] = {"kv"};
-static int32_t measured_kv_to_cv(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_kv_to_cv(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_kv_to_cv_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_kv_to_cv_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_k_to_kv(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -64,12 +64,12 @@ static void call_k_to_kv_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_k_to_kv[] = {"k", "d"};
-static int32_t measured_k_to_kv(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_k_to_kv(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_k_to_kv_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_k_to_kv_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_kv_to_k(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -88,12 +88,12 @@ static void call_kv_to_k_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_kv_to_k[] = {"kv", "d"};
-static int32_t measured_kv_to_k(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_kv_to_k(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_kv_to_k_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_kv_to_k_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_k_to_cv(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -112,12 +112,12 @@ static void call_k_to_cv_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_k_to_cv[] = {"k", "d"};
-static int32_t measured_k_to_cv(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_k_to_cv(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_k_to_cv_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_k_to_cv_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_cv_to_k(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -136,12 +136,12 @@ static void call_cv_to_k_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_cv_to_k[] = {"cv", "d"};
-static int32_t measured_cv_to_k(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_cv_to_k(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_cv_to_k_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_cv_to_k_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_change_k_basis(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -160,12 +160,12 @@ static void call_change_k_basis_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_change_k_basis[] = {"k1", "d1", "d2"};
-static int32_t measured_change_k_basis(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_change_k_basis(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_change_k_basis_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_change_k_basis_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_pressure_drop(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -184,12 +184,12 @@ static void call_pressure_drop_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_pressure_drop[] = {"k", "rho", "v"};
-static int32_t measured_pressure_drop(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_pressure_drop(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_pressure_drop_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_pressure_drop_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_k_from_pressure_drop(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -208,12 +208,12 @@ static void call_k_from_pressure_drop_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_k_from_pressure_drop[] = {"dp", "rho", "v"};
-static int32_t measured_k_from_pressure_drop(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_k_from_pressure_drop(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_k_from_pressure_drop_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_k_from_pressure_drop_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_expansion_sudden(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -232,12 +232,12 @@ static void call_expansion_sudden_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_expansion_sudden[] = {"d1", "d2"};
-static int32_t measured_expansion_sudden(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_expansion_sudden(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_expansion_sudden_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_expansion_sudden_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_entrance_sharp(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -292,12 +292,12 @@ static void call_entrance_rounded_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_entrance_rounded[] = {"d", "rc"};
-static int32_t measured_entrance_rounded(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_entrance_rounded(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_entrance_rounded_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_entrance_rounded_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_entrance_angled(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -316,12 +316,12 @@ static void call_entrance_angled_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_entrance_angled[] = {"angle"};
-static int32_t measured_entrance_angled(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_entrance_angled(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_entrance_angled_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_entrance_angled_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_entrance_beveled(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -340,12 +340,12 @@ static void call_entrance_beveled_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_entrance_beveled[] = {"d", "l", "angle"};
-static int32_t measured_entrance_beveled(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_entrance_beveled(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_entrance_beveled_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_entrance_beveled_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_entrance_distance(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -364,12 +364,12 @@ static void call_entrance_distance_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_entrance_distance[] = {"d", "t"};
-static int32_t measured_entrance_distance(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_entrance_distance(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_entrance_distance_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_entrance_distance_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_contraction_sudden(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -388,12 +388,12 @@ static void call_contraction_sudden_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_contraction_sudden[] = {"d1", "d2"};
-static int32_t measured_contraction_sudden(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_contraction_sudden(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_contraction_sudden_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_contraction_sudden_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_contraction_rounded(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -412,12 +412,12 @@ static void call_contraction_rounded_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_contraction_rounded[] = {"d1", "d2", "rc"};
-static int32_t measured_contraction_rounded(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_contraction_rounded(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_contraction_rounded_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_contraction_rounded_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_contraction_conical(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -436,12 +436,12 @@ static void call_contraction_conical_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_contraction_conical[] = {"d1", "d2", "angle", "fd"};
-static int32_t measured_contraction_conical(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_contraction_conical(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_contraction_conical_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_contraction_conical_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_diffuser_conical(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -460,12 +460,12 @@ static void call_diffuser_conical_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_diffuser_conical[] = {"d1", "d2", "angle", "fd"};
-static int32_t measured_diffuser_conical(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_diffuser_conical(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_diffuser_conical_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_diffuser_conical_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_bend_rounded(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -484,12 +484,12 @@ static void call_bend_rounded_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_bend_rounded[] = {"d", "rc", "angle", "fd"};
-static int32_t measured_bend_rounded(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_bend_rounded(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_bend_rounded_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_bend_rounded_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_bend_miter(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -508,12 +508,12 @@ static void call_bend_miter_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_bend_miter[] = {"angle"};
-static int32_t measured_bend_miter(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_bend_miter(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_bend_miter_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_bend_miter_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_orifice_expansibility(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -532,12 +532,12 @@ static void call_orifice_expansibility_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_orifice_expansibility[] = {"d", "d_o", "p1", "p2", "kappa"};
-static int32_t measured_orifice_expansibility(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_orifice_expansibility(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_orifice_expansibility_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_orifice_expansibility_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_orifice_pressure_loss(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -556,12 +556,12 @@ static void call_orifice_pressure_loss_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_orifice_pressure_loss[] = {"d", "d_o", "c", "dp"};
-static int32_t measured_orifice_pressure_loss(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_orifice_pressure_loss(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_orifice_pressure_loss_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_orifice_pressure_loss_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_orifice_loss_coefficient(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -580,12 +580,12 @@ static void call_orifice_loss_coefficient_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_orifice_loss_coefficient[] = {"d", "d_o", "c"};
-static int32_t measured_orifice_loss_coefficient(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_orifice_loss_coefficient(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_orifice_loss_coefficient_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_orifice_loss_coefficient_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_isa_1932_nozzle_coefficient(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -604,12 +604,12 @@ static void call_isa_1932_nozzle_coefficient_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_isa_1932_nozzle_coefficient[] = {"d", "d_o", "re_d"};
-static int32_t measured_isa_1932_nozzle_coefficient(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_isa_1932_nozzle_coefficient(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_isa_1932_nozzle_coefficient_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_isa_1932_nozzle_coefficient_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_long_radius_nozzle_coefficient(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -628,12 +628,12 @@ static void call_long_radius_nozzle_coefficient_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_long_radius_nozzle_coefficient[] = {"d", "d_o", "re_d"};
-static int32_t measured_long_radius_nozzle_coefficient(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_long_radius_nozzle_coefficient(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_long_radius_nozzle_coefficient_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_long_radius_nozzle_coefficient_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_venturi_nozzle_coefficient(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -652,12 +652,12 @@ static void call_venturi_nozzle_coefficient_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_venturi_nozzle_coefficient[] = {"d", "d_o"};
-static int32_t measured_venturi_nozzle_coefficient(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_venturi_nozzle_coefficient(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_venturi_nozzle_coefficient_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_venturi_nozzle_coefficient_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_nozzle_expansibility(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -676,12 +676,12 @@ static void call_nozzle_expansibility_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_nozzle_expansibility[] = {"d", "d_o", "p1", "p2", "kappa"};
-static int32_t measured_nozzle_expansibility(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_nozzle_expansibility(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_nozzle_expansibility_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_nozzle_expansibility_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_orifice_coefficient(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -700,11 +700,11 @@ static void call_orifice_coefficient_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_orifice_coefficient[] = {"d", "d_o", "re_d"};
-static int32_t measured_orifice_coefficient(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
-    return rm_fluidfittings_orifice_coefficient_propagate(value, spread, code, NULL,
-        out, out_spread, note, grad, detail);
+static int32_t measured_orifice_coefficient(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
+    return rm_fluidfittings_orifice_coefficient_propagate(value, std_dev, code, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_mass_flow(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -723,11 +723,11 @@ static void call_mass_flow_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_mass_flow[] = {"d", "d_o", "dp", "rho", "mu", "epsilon"};
-static int32_t measured_mass_flow(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
-    return rm_fluidfittings_mass_flow_propagate(code, value, spread, NULL,
-        out, out_spread, note, grad, detail);
+static int32_t measured_mass_flow(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
+    return rm_fluidfittings_mass_flow_propagate(code, value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_differential_pressure(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -746,11 +746,11 @@ static void call_differential_pressure_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_differential_pressure[] = {"d", "d_o", "qm", "rho", "mu", "epsilon"};
-static int32_t measured_differential_pressure(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
-    return rm_fluidfittings_differential_pressure_propagate(code, value, spread, NULL,
-        out, out_spread, note, grad, detail);
+static int32_t measured_differential_pressure(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
+    return rm_fluidfittings_differential_pressure_propagate(code, value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_contraction_beveled(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -769,12 +769,12 @@ static void call_contraction_beveled_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_contraction_beveled[] = {"d1", "d2", "l", "angle"};
-static int32_t measured_contraction_beveled(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_contraction_beveled(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_contraction_beveled_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_contraction_beveled_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_diffuser_curved(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -793,12 +793,12 @@ static void call_diffuser_curved_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_diffuser_curved[] = {"d1", "d2", "l"};
-static int32_t measured_diffuser_curved(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_diffuser_curved(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_diffuser_curved_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_diffuser_curved_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_diffuser_pipe_reducer(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -817,12 +817,12 @@ static void call_diffuser_pipe_reducer_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_diffuser_pipe_reducer[] = {"d1", "d2", "l", "fd1", "fd2"};
-static int32_t measured_diffuser_pipe_reducer(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_diffuser_pipe_reducer(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_diffuser_pipe_reducer_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_diffuser_pipe_reducer_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_entrance_beveled_orifice(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -841,12 +841,12 @@ static void call_entrance_beveled_orifice_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_entrance_beveled_orifice[] = {"d", "d_o", "l", "angle"};
-static int32_t measured_entrance_beveled_orifice(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_entrance_beveled_orifice(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_entrance_beveled_orifice_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_entrance_beveled_orifice_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_orifice_quarter_circle_coefficient(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -865,12 +865,12 @@ static void call_orifice_quarter_circle_coefficient_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_orifice_quarter_circle_coefficient[] = {"d", "d_o"};
-static int32_t measured_orifice_quarter_circle_coefficient(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_orifice_quarter_circle_coefficient(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_orifice_quarter_circle_coefficient_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_orifice_quarter_circle_coefficient_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static void call_orifice_coefficient_from_loss(mxArray *out,
     const mxArray *const *inputs, size_t index, mxArray **fault) {
@@ -889,12 +889,12 @@ static void call_orifice_coefficient_from_loss_f32(mxArray *out,
     ((float *)mxGetData(out))[index] = result;
 }
 static const char *const names_orifice_coefficient_from_loss[] = {"d", "d_o", "k"};
-static int32_t measured_orifice_coefficient_from_loss(const double *value, const double *spread,
-    int32_t code, double *out, double *out_spread, int32_t *note,
-    double *grad, rm_fluidfittings_error_detail *detail) {
+static int32_t measured_orifice_coefficient_from_loss(const double *value, const double *std_dev,
+    int32_t code, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_fluidfittings_error_detail *detail) {
     (void)code;
-    return rm_fluidfittings_orifice_coefficient_from_loss_propagate(value, spread, NULL,
-        out, out_spread, note, grad, detail);
+    return rm_fluidfittings_orifice_coefficient_from_loss_propagate(value, std_dev, NULL,
+        out_value, out_std_dev, out_note, out_grad, detail);
 }
 static const binding bindings[] = {
     {"cv_to_kv", 1, call_cv_to_kv, call_cv_to_kv_f32, measured_cv_to_kv, names_cv_to_kv, -1},
