@@ -1,6 +1,7 @@
 """Driver run by tests/python_uncertain.rs: prints one `PASS name` line per checked behaviour."""
 
 import ctypes
+import importlib
 import math
 import struct
 import sys
