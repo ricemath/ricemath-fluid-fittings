@@ -61,6 +61,36 @@ my %part3 = (
 # Arguments that are not real numbers: they stay plain in every call.
 my %discrete = ( meter => 'meter', taps => 'taps' );
 
+# One real input: a plain number has no deviation, a record gives value and std_dev.
+sub _record {
+    my ( $name, $arg, $item ) = @_;
+    return ( $item, 0 ) if !ref $item;
+    croak "$name: $arg is an Uncertain object; passing it would lose the correlation. "
+        . 'Pass { value => ..., std_dev => ... } records instead'
+        if blessed $item;
+    croak "$name: $arg must be a number or { value => ..., std_dev => ... }"
+        if reftype $item ne 'HASH';
+    for my $key (qw(value std_dev)) {
+        croak "$name: $arg record needs a $key" if !defined $item->{$key};
+    }
+    for my $key ( keys %{$item} ) {
+        croak "$name: $arg record has unknown key $key" if $key ne 'value' && $key ne 'std_dev';
+    }
+    return ( $item->{value}, $item->{std_dev} );
+}
+
+# The note of the C library: kind + 256 * (position + 1).
+sub _check_note {
+    my ( $name, $note, $names ) = @_;
+    my $kind  = $note & 255;
+    my $place = int( $note / 256 ) - 1;
+    my $input = $place >= 0 && $place < @{$names} ? $names->[$place] : undef;
+    my $tail  = defined $input ? " $input" : q{};
+    croak "$name: unavailable output near input$tail" if $kind == 2;
+    carp "$name: near_limit$tail" if $kind == 1;
+    return $kind == 1 ? ( $input // q{} ) : undef;
+}
+
 # Measured call: a record { value => ..., std_dev => ... } stands for a real input.
 sub _measured {
     my ( $name, $symbol, $args, $suffix, @in ) = @_;
@@ -74,31 +104,13 @@ sub _measured {
             next;
         }
         push @names, $arg;
-        if ( !ref $item ) {
-            push @value, $item;
-            push @sd,    0;
-            next;
-        }
-        croak "$name: $arg is an Uncertain object; passing it would lose the correlation. "
-            . 'Pass { value => ..., std_dev => ... } records instead'
-            if blessed $item;
-        croak "$name: $arg must be a number or { value => ..., std_dev => ... }"
-            if reftype $item ne 'HASH';
-        for my $key (qw(value std_dev)) {
-            croak "$name: $arg record needs a $key" if !defined $item->{$key};
-        }
-        for my $key ( keys %{$item} ) {
-            croak "$name: $arg record has unknown key $key" if $key ne 'value' && $key ne 'std_dev';
-        }
-        push @value, $item->{value};
-        push @sd,    $item->{std_dev};
+        my ( $v, $u ) = _record( $name, $arg, $item );
+        push @value, $v;
+        push @sd,    $u;
     }
-    my $n = scalar @names;
     require FFI::Platypus::Buffer;
     my $call = Math::RiceMath::FluidFittings::FFI->propagate_function( $symbol, $mode );
-    my $v    = pack 'd<*', @value;
-    my $u    = pack 'd<*', @sd;
-    my $grad = "\0" x ( 8 * $n );
+    my ( $v, $u, $grad ) = ( pack( 'd<*', @value ), pack( 'd<*', @sd ), "\0" x ( 8 * @names ) );
     my ( $vp, $up, $gp ) = map { ( FFI::Platypus::Buffer::scalar_to_buffer($_) )[0] } $v, $u, $grad;
     my ( $out, $out_sd, $note ) = ( 0, 0, 0 );
     my $detail = Math::RiceMath::FluidFittings::FFI::Detail->new;
@@ -107,17 +119,11 @@ sub _measured {
     my $status = $call->call( @lead, $vp, $up, @tail, undef, \$out, \$out_sd, \$note, $gp,
         $detail->pointer );
     Math::RiceMath::FluidFittings::Error->throw( $status, $detail ) if $status;
-    my $kind  = $note & 255;
-    my $place = int( $note / 256 ) - 1;
-    my $input = $place >= 0 && $place < $n ? $names[$place] : undef;
-    croak "$name: unavailable output" . ( defined $input ? " near input $input" : q{} )
-        if $kind == 2;
-    carp "$name: near_limit" . ( defined $input ? " $input" : q{} ) if $kind == 1;
     return {
         value      => $out,
         std_dev    => $out_sd,
         gradient   => [ unpack 'd<*', $grad ],
-        near_limit => $kind == 1 ? ( $input // q{} ) : undef,
+        near_limit => _check_note( $name, $note, \@names ),
     };
 }
 
