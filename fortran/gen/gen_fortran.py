@@ -446,7 +446,7 @@ def uncertain_dispatch_module(props: dict) -> str:
     for n in names:
         lead, reals, trail = props[n]
         args = ["0_c_int32_t"] * len(lead)
-        args += ["measured(x(%d), u(%d))" % (i + 1, i + 1) for i in range(len(reals))]
+        args += [f"measured(x({i + 1}), u({i + 1}))" for i in range(len(reals))]
         args += ["0_c_int32_t"] * len(trail)
         s += ["    case ('" + n + "')",
               "      call " + n + "(" + ", ".join(args + ["out", "status", "corr"]) + ")"]
@@ -460,7 +460,7 @@ def uncertain_dispatch_module(props: dict) -> str:
           "    got = 0", "    status = -1", "    select case (name)"]
     for n in names:
         lead, reals, trail = props[n]
-        args = ["0_c_int32_t"] * len(lead) + ["x(%d)" % (i + 1) for i in range(len(reals))]
+        args = ["0_c_int32_t"] * len(lead) + [f"x({i + 1})" for i in range(len(reals))]
         args += ["0_c_int32_t"] * len(trail)
         s += ["    case ('" + n + "')",
               "      call " + n + "(" + ", ".join(args + ["got", "status"]) + ")"]
