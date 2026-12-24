@@ -9,6 +9,8 @@ function [result, err] = mass_flow(meter, d, d_o, dp, rho, mu, epsilon)
 % Input mu: real double/single array; Pa s.
 % Input epsilon: real double/single array; dimensionless.
 % Output: broadcast array; single if any input is single.
+% Measured: a scalar struct with fields value and std_dev may replace a number;
+% the result is then a struct with value, std_dev, gradient and near_limit.
 % Errors: ricemath:fluidfittings:<C kind>; message gives field and reason.
 % Copyright (c) 2026 Kevin J. Rice
 [result, err] = ricemath_fluidfittings_call(nargout, 'mass_flow', meter, d, d_o, dp, rho, mu, epsilon);
