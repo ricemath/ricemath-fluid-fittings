@@ -105,7 +105,6 @@ function text(memory, address, max) {
  * @param {string} callExport
  * @param {readonly string[]} functionNames
  * @param {string | null} propagateExport
- * @param {readonly string[]} functionNames
  */
 function precision(ex, callExport, functionNames, propagateExport) {
   const memory = ex.memory;
