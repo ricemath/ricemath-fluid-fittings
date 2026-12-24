@@ -142,11 +142,14 @@ def uncertain_data_copy() -> str:
     head = ("*> Data of the -U entries. Fill RM-U-X and RM-U-S (value and std_dev of each real "
             "input,\n"
             "*> in the order of the plain call), RM-U-LEAD or RM-U-TRAIL for an integer input, "
-            "then PERFORM\n")
-    return NOTE + head + """*> the entry. RM-U-USE-CORR = 1 uses the row-major matrix RM-U-CORR; 0 means identity.
-*> After the call: RM-U-STATUS, RM-U-VALUE, RM-U-STD-DEV, RM-U-NOTE, RM-U-GRAD(1..n).
-*> RM-U-NOTE is not zero when the caller must look at it (kind + 256 * (position + 1)).
-01 RM-U-X COMP-2 OCCURS 8 TIMES.
+            "then PERFORM\n"
+            "*> the entry. RM-U-USE-CORR = 1 uses the row-major matrix RM-U-CORR; "
+            "0 means identity.\n"
+            "*> After the call: RM-U-STATUS, RM-U-VALUE, RM-U-STD-DEV, RM-U-NOTE, "
+            "RM-U-GRAD(1..n).\n"
+            "*> RM-U-NOTE is not zero when the caller must look at it "
+            "(kind + 256 * (position + 1)).\n")
+    return NOTE + head + """01 RM-U-X COMP-2 OCCURS 8 TIMES.
 01 RM-U-S COMP-2 OCCURS 8 TIMES.
 01 RM-U-CORR COMP-2 OCCURS 64 TIMES.
 01 RM-U-USE-CORR PIC 9 VALUE 0.
