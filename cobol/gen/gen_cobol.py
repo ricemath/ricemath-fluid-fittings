@@ -139,12 +139,17 @@ def propagated() -> list[str]:
 
 def uncertain_data_copy() -> str:
     """Return the text of the copybook of the measured-call data."""
-    return NOTE + """*> Data of the -U entries. Fill RM-U-X and RM-U-S (value and std_dev of each real input,
-*> in the order of the plain call), RM-U-LEAD or RM-U-TRAIL for an integer input, then PERFORM
-*> the entry. RM-U-USE-CORR = 1 uses the row-major matrix RM-U-CORR; 0 means identity.
-*> After the call: RM-U-STATUS, RM-U-VALUE, RM-U-STD-DEV, RM-U-NOTE, RM-U-GRAD(1..n).
-*> RM-U-NOTE is not zero when the caller must look at it (kind + 256 * (position + 1)).
-01 RM-U-X COMP-2 OCCURS 8 TIMES.
+    head = ("*> Data of the -U entries. Fill RM-U-X and RM-U-S (value and std_dev of each real "
+            "input,\n"
+            "*> in the order of the plain call), RM-U-LEAD or RM-U-TRAIL for an integer input, "
+            "then PERFORM\n"
+            "*> the entry. RM-U-USE-CORR = 1 uses the row-major matrix RM-U-CORR; "
+            "0 means identity.\n"
+            "*> After the call: RM-U-STATUS, RM-U-VALUE, RM-U-STD-DEV, RM-U-NOTE, "
+            "RM-U-GRAD(1..n).\n"
+            "*> RM-U-NOTE is not zero when the caller must look at it "
+            "(kind + 256 * (position + 1)).\n")
+    return NOTE + head + """01 RM-U-X COMP-2 OCCURS 8 TIMES.
 01 RM-U-S COMP-2 OCCURS 8 TIMES.
 01 RM-U-CORR COMP-2 OCCURS 64 TIMES.
 01 RM-U-USE-CORR PIC 9 VALUE 0.
@@ -181,7 +186,8 @@ def _props(funcs: list) -> dict:
 
 def uncertain_proc_copy(funcs: list) -> str:
     """Return the text of the copybook of the -U entries (PROCEDURE DIVISION paragraphs)."""
-    s = [NOTE + "*> One paragraph per function: PERFORM NAME-U. The C _propagate function gets the arrays",
+    s = [NOTE + "*> One paragraph per function: PERFORM NAME-U. The C _propagate function gets the "
+         "arrays",
          "*> BY REFERENCE. NOTE-TEXT-U sets RM-U-NOTE-KIND and RM-U-NOTE-POSITION from RM-U-NOTE."]
     for name, (lead, trail, n) in _props(funcs).items():
         para = name.replace("_", "-").upper() + "-U"

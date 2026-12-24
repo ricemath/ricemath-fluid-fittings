@@ -76,10 +76,10 @@ def raw_module(funcs: list, props: dict) -> str:
          "    character(kind=c_char) :: field(32), reason(128)",
          "  end type c_error_detail"]
     body = []
-    for name, (lead, reals, trail) in props.items():
+    for name, (lead, _reals, trail) in props.items():
         s.append("  public :: c_" + name + "_propagate")
-        names = lead + ["x", "u"] + trail + ["corr", "out_value", "out_std_dev", "out_note",
-                                              "out_grad", "detail"]
+        names = [*lead, "x", "u", *trail, "corr", "out_value", "out_std_dev", "out_note",
+                 "out_grad", "detail"]
         body += ["    function c_" + name + "_propagate(" + ", ".join(names) + ") &",
                  '        bind(C, name="rm_fluidfittings_' + name + '_propagate") result(status)',
                  "      import :: c_int32_t, c_double, c_ptr, c_error_detail",
@@ -358,7 +358,8 @@ def wrapper_module(groups: dict, props: dict) -> str:
         pub.append("  public :: " + base)
         generics += ["  interface " + base, "    module procedure " + ", ".join(mods),
                      "  end interface " + base]
-    return (NOTE + HEAD + "\n".join(pub) + "\n" + TYPES + "\n" + "\n".join(generics) + "\n\ncontains\n\n"
+    return (NOTE + HEAD + "\n".join(pub) + "\n" + TYPES + "\n" + "\n".join(generics)
+            + "\n\ncontains\n\n"
             + "\n".join(procs) + MEASURED_TAIL + TAIL + "\nend module ricemath_fluidfittings\n")
 
 
@@ -366,7 +367,8 @@ def measured_proc(base: str, lead: list, reals: list, trail: list) -> list:
     """Return the lines of the measured specific of one function."""
     n = str(len(reals))
     dummies = lead + reals + trail
-    lines = ["  subroutine " + base + "_measured(" + ", ".join(dummies + ["out", "status", "corr"]) + ")"]
+    tail = ", ".join([*dummies, "out", "status", "corr"])
+    lines = ["  subroutine " + base + "_measured(" + tail + ")"]
     lines += ["    integer(c_int32_t), intent(in) :: " + a for a in lead + trail]
     lines += ["    type(measured), intent(in) :: " + ", ".join(reals),
               "    type(measured_out), intent(out) :: out",
@@ -383,8 +385,8 @@ def measured_proc(base: str, lead: list, reals: list, trail: list) -> list:
               "    detail%field = c_null_char",
               "    detail%reason = c_null_char",
               "    call prepare(out, " + n + ", corr, r, cp, status)"]
-    call = ", ".join(lead + ["x", "u"] + trail + ["cp", "out%value", "out%std_dev", "out%note",
-                                                  "out%gradient", "detail"])
+    call = ", ".join([*lead, "x", "u", *trail, "cp", "out%value", "out%std_dev", "out%note",
+                     "out%gradient", "detail"])
     lines += ["    if (status == 0) status = c_" + base + "_propagate(" + call + ")",
               "    call finish(out, status, detail, names)",
               "  end subroutine " + base + "_measured", ""]
@@ -449,7 +451,7 @@ def uncertain_dispatch_module(props: dict) -> str:
         args += [f"measured(x({i + 1}), u({i + 1}))" for i in range(len(reals))]
         args += ["0_c_int32_t"] * len(trail)
         s += ["    case ('" + n + "')",
-              "      call " + n + "(" + ", ".join(args + ["out", "status", "corr"]) + ")"]
+              "      call " + n + "(" + ", ".join([*args, "out", "status", "corr"]) + ")"]
     s += ["    case default", "      known = .false.", "    end select",
           "  end subroutine call_measured", "",
           "  subroutine call_plain(name, x, got, status)",
@@ -463,7 +465,7 @@ def uncertain_dispatch_module(props: dict) -> str:
         args = ["0_c_int32_t"] * len(lead) + [f"x({i + 1})" for i in range(len(reals))]
         args += ["0_c_int32_t"] * len(trail)
         s += ["    case ('" + n + "')",
-              "      call " + n + "(" + ", ".join(args + ["got", "status"]) + ")"]
+              "      call " + n + "(" + ", ".join([*args, "got", "status"]) + ")"]
     s += ["    end select", "  end subroutine call_plain", "", "end module uncertain_dispatch", ""]
     return "\n".join(s)
 
