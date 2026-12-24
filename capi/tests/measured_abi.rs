@@ -63,9 +63,8 @@ fn nominal_bits_equal_plain_call() {
         )
     };
     // SAFETY: as above.
-    let p = unsafe {
-        ffi::rm_fluidfittings_k_to_cv(2.0, 0.05, &raw mut plain, core::ptr::null_mut())
-    };
+    let p =
+        unsafe { ffi::rm_fluidfittings_k_to_cv(2.0, 0.05, &raw mut plain, core::ptr::null_mut()) };
     assert_eq!((s, p), (0, 0));
     assert_eq!(o.value.to_bits(), plain.to_bits());
     assert!(o.std_dev > 0.0);
