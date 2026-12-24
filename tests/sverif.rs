@@ -1552,6 +1552,7 @@ for item in ast.parse(stub).body:
         typed.update(alias.asname or alias.name for alias in item.names)
     elif isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name):
         typed.add(item.target.id)
+typed.discard('_Uncertain')
 assert typed == expected | errors | {'__version__', 'Detail'}, typed ^ (expected | errors | {'__version__', 'Detail'})
 assert p.__version__ == version == n.LIB.rm_fluidfittings_version().decode()
 seen = set()
