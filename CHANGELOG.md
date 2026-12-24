@@ -15,6 +15,9 @@ Changes after the last release:
 - Fortran: `measured` and `measured_out` types and same-name measured calls for every in-scope function
   (calls of the C `_propagate` exports), with an optional correlation matrix, gradients, `note_text`,
   `note_kind` and `note_position`. The plain procedures are kept as specifics and do not change.
+- MATLAB and Octave: every in-scope function takes scalar structs `struct('value', v, 'std_dev', u)` mixed
+  with plain numbers (through the MEX gateway and the C `_propagate` exports) and returns a struct with
+  value, std_dev, gradient and near_limit. A struct array is an error. Plain calls do not change.
 - JavaScript: every in-scope function takes `{ value, stdDev }` records mixed with plain numbers and
   returns value, stdDev and gradient (new WebAssembly export `rm_fluidfittings_wasm_propagate`).
   Plain calls do not change.

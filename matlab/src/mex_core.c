@@ -5,8 +5,15 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "ricemath_fluid_fittings_uncertain.h"
+#define MAX_REAL 16
 typedef void (*adapter)(mxArray *, const mxArray *const *, size_t, mxArray **);
-typedef struct { const char *name; int count; adapter f64; adapter f32; } binding;
+typedef int32_t (*measured_call)(const double *, const double *, int32_t, double *, double *,
+                                 int32_t *, double *, rm_fluidfittings_error_detail *);
+typedef struct {
+    const char *name; adapter f64; adapter f32;
+    measured_call measured; const char *const *real_names; int count; int discrete;
+} binding;
 static void bad_call(const char *reason) {
     mexErrMsgIdAndTxt("ricemath:fluidfittings:invalid_input", "%s", reason);
 }
@@ -60,6 +67,84 @@ static mxArray *function_names(void) {
     mxSetCell(result, (mwIndex)(count + 1), mxCreateString("functions"));
     return result;
 }
+static double measured_scalar(const mxArray *item) {
+    if ((!mxIsDouble(item) && !mxIsSingle(item)) || mxIsComplex(item) || mxIsSparse(item) ||
+        mxGetNumberOfElements(item) != 1) {
+        bad_call("Measured calls take real floating scalars and scalar structs");
+        return 0.0;
+    }
+    return read_value(item, 0);
+}
+static int has_struct(int nrhs, const mxArray *prhs[]) {
+    for (int arg = 1; arg < nrhs; ++arg) {
+        if (mxIsStruct(prhs[arg])) { return 1; }
+    }
+    return 0;
+}
+static mxArray *measured_result(const binding *entry, const char *name, int real,
+                                const double *grad, double out, double spread, int32_t note) {
+    const int32_t kind = note & 255;
+    const int32_t place = (note >> 8) - 1;
+    const char *input = place >= 0 && place < real ? entry->real_names[place] : "seam";
+    if (kind == 2) {
+        char message[200];
+        (void)snprintf(message, sizeof(message), "%s: unavailable output near input %s", name, input);
+        mexErrMsgIdAndTxt("ricemath:fluidfittings:unavailable", "%s", message);
+    }
+    const char *fields[] = {"value", "std_dev", "gradient", "near_limit"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 4, fields);
+    mxArray *gradient = mxCreateDoubleMatrix(1, (mwSize)real, mxREAL);
+    (void)memcpy(mxGetData(gradient), grad, (size_t)real * sizeof(double));
+    mxSetField(result, 0, "value", mxCreateDoubleScalar(out));
+    mxSetField(result, 0, "std_dev", mxCreateDoubleScalar(spread));
+    mxSetField(result, 0, "gradient", gradient);
+    mxSetField(result, 0, "near_limit", mxCreateString(kind == 1 ? input : ""));
+    return result;
+}
+/* Measured path: reached only after the numeric check found a nonnumber. */
+static mxArray *evaluate_measured(const binding *entry, const mxArray *prhs[], mxArray **fault) {
+    if (entry->measured == NULL) { bad_call("This function does not accept measured inputs"); return NULL; }
+    double value[MAX_REAL] = {0};
+    double spread[MAX_REAL] = {0};
+    int32_t code = 0;
+    int real = 0;
+    for (int arg = 0; arg < entry->count; ++arg) {
+        const mxArray *item = prhs[arg + 1];
+        if (arg == entry->discrete) {
+            if (mxIsStruct(item)) { bad_call("Selector must be a plain number"); return NULL; }
+            code = selector(measured_scalar(item));
+            continue;
+        }
+        if (mxIsStruct(item)) {
+            const mxArray *center = mxGetField(item, 0, "value");
+            const mxArray *deviation = mxGetField(item, 0, "std_dev");
+            if (mxGetNumberOfElements(item) != 1) {
+                bad_call("Struct arrays are not accepted; pass one scalar struct per input");
+                return NULL;
+            }
+            if (center == NULL || deviation == NULL || mxGetNumberOfFields(item) != 2) {
+                bad_call("A measured struct needs exactly the fields value and std_dev");
+                return NULL;
+            }
+            value[real] = measured_scalar(center);
+            spread[real] = measured_scalar(deviation);
+        } else {
+            value[real] = measured_scalar(item);
+        }
+        ++real;
+    }
+    double out = 0;
+    double out_spread = 0;
+    double grad[MAX_REAL] = {0};
+    int32_t note = 0;
+    rm_fluidfittings_error_detail detail;
+    const int32_t status = entry->measured(value, spread, code, &out, &out_spread, &note, grad, &detail);
+    if (status != 0) {
+        *fault = error_detail(status, &detail);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return measured_result(entry, entry->name, real, grad, out, out_spread, note);
+}
 static mxArray *evaluate(const binding *entry, int nrhs, const mxArray *prhs[], mxArray **fault) {
     if (nrhs - 1 != entry->count) { bad_call("Wrong number of inputs"); return NULL; }
     const mwSize scalar_shape[2] = {1, 1};
@@ -71,6 +156,7 @@ static mxArray *evaluate(const binding *entry, int nrhs, const mxArray *prhs[], 
             mxGetClassID(prhs[arg]) != precision || mxIsComplex(prhs[arg]) ||
             mxIsSparse(prhs[arg]) || mxGetNumberOfDimensions(prhs[arg]) != dimensions ||
             memcmp(shape, mxGetDimensions(prhs[arg]), (size_t)dimensions * sizeof(*shape)) != 0) {
+            if (has_struct(nrhs, prhs)) { return evaluate_measured(entry, prhs, fault); }
             bad_call("Gateway inputs must have equal shape and floating precision"); return NULL;
         }
     }
