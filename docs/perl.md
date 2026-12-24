@@ -1323,6 +1323,51 @@ differential_pressure(0, 0.1, 0.05, 0.5, 1000, 0.001, 1) = 78.0883159661
 
 - **Method:** Solves the meter flow equation directly for the pressure difference.
 
+## Uncertain inputs
+
+Every in-scope function accepts a record `{ value => ..., std_dev => ... }` in place of a number, in the same argument order as the plain call. You can mix records and plain numbers. A call with at least one record returns a hash reference with the keys `value`, `std_dev`, `gradient` (one number for each real input, in the argument order) and `near_limit` (the name of the input that is near a limit, or `undef`). The `_f32` twins do not accept records. The `meter` and `taps` arguments stay plain integers. The Rust core does the work through the C library, so Perl has no formula code.
+
+### Plain and measured calls side by side
+
+Both calls below take the same inputs in the same order. The `std_dev` of a record is in the unit of its value. For a temperature, give a standard deviation as a temperature difference. The plain call does not change: its signature, result and errors are the same as before. The library treats the inputs as independent. An input that is a plain number adds no variance.
+
+```perl
+my $plain = change_k_basis( 0.5, 0.025, 0.05 );
+my $r     = change_k_basis( { value => 0.5, std_dev => 0.05 },
+    { value => 0.025, std_dev => 0.0005 }, 0.05 );
+printf "plain = %.10g\n",  $plain;
+printf "value = %.10g\n",  $r->{value};
+printf "equal = %s\n",     $plain == $r->{value} ? 'true' : 'false';
+printf "std_dev = %.4g\n", $r->{std_dev};
+printf "gradient = %s\n",  join q{ }, map { sprintf '%.10g', $_ } @{ $r->{gradient} };
+```
+
+```text
+plain = 8
+value = 8
+equal = true
+std_dev = 1.024
+gradient = 16 -1280 640
+```
+
+### Correlated inputs
+
+When two inputs are not independent, use the gradient `g`, the deviations `u` in the unit of each input and the correlation `r` yourself. The variance is the sum over all pairs of `g[i] * u[i] * r[i][j] * g[j] * u[j]`. Here `d1` and `d2` move together (`r = 1`), so their effects cancel:
+
+```perl
+my @u = ( 0.05, 0.0005, 0.001 );
+my $c = change_k_basis( { value => 0.5, std_dev => $u[0] },
+    { value => 0.025, std_dev => $u[1] }, { value => 0.05, std_dev => $u[2] } );
+my @t = map { $c->{gradient}[$_] * $u[$_] } 0 .. 2;
+printf "std_dev = %.4g\n", sqrt( $t[0]**2 + ( $t[1] + $t[2] )**2 );
+```
+
+```text
+std_dev = 0.8
+```
+
+A negative, infinite or NaN `std_dev` raises `InvalidInput` with the field `std_dev`. A blessed Uncertain object raises an error, because it would lose the correlation. A value that is within two standard deviations of an input limit gives the full result and a `carp` warning with `near_limit` and the input name. A result that cannot be found because of a nearby jump raises an error, because each Perl function has one output (the core error kind is `NoValue`).
+
 ## Errors
 
 - A failed call throws an object. Catch it with `eval`, copy `$@` at once, and test it with `->isa` before you call its methods.
@@ -1420,51 +1465,6 @@ These notes are for people who work on the Perl module.
 - `perl/t/21-dist.t` copies the distribution to a temporary folder and runs `perl Makefile.PL`, `make distcheck` and `make dist`. It skips with a reason when `make` is missing. Nothing goes to CPAN.
 
 ---
-## Uncertain inputs
-
-Every in-scope function accepts a record `{ value => ..., std_dev => ... }` in place of a number, in the same argument order as the plain call. You can mix records and plain numbers. A call with at least one record returns a hash reference with the keys `value`, `std_dev`, `gradient` (one number for each real input, in the argument order) and `near_limit` (the name of the input that is near a limit, or `undef`). The `_f32` twins do not accept records. The `meter` and `taps` arguments stay plain integers. The Rust core does the work through the C library, so Perl has no formula code.
-
-### Plain and measured calls side by side
-
-Both calls below take the same inputs in the same order. The `std_dev` of a record is in the unit of its value. For a temperature, give a standard deviation as a temperature difference. The plain call does not change: its signature, result and errors are the same as before. The library treats the inputs as independent. An input that is a plain number adds no variance.
-
-```perl
-my $plain = change_k_basis( 0.5, 0.025, 0.05 );
-my $r     = change_k_basis( { value => 0.5, std_dev => 0.05 },
-    { value => 0.025, std_dev => 0.0005 }, 0.05 );
-printf "plain = %.10g\n",  $plain;
-printf "value = %.10g\n",  $r->{value};
-printf "equal = %s\n",     $plain == $r->{value} ? 'true' : 'false';
-printf "std_dev = %.4g\n", $r->{std_dev};
-printf "gradient = %s\n",  join q{ }, map { sprintf '%.10g', $_ } @{ $r->{gradient} };
-```
-
-```text
-plain = 8
-value = 8
-equal = true
-std_dev = 1.024
-gradient = 16 -1280 640
-```
-
-### Correlated inputs
-
-When two inputs are not independent, use the gradient `g`, the deviations `u` in the unit of each input and the correlation `r` yourself. The variance is the sum over all pairs of `g[i] * u[i] * r[i][j] * g[j] * u[j]`. Here `d1` and `d2` move together (`r = 1`), so their effects cancel:
-
-```perl
-my @u = ( 0.05, 0.0005, 0.001 );
-my $c = change_k_basis( { value => 0.5, std_dev => $u[0] },
-    { value => 0.025, std_dev => $u[1] }, { value => 0.05, std_dev => $u[2] } );
-my @t = map { $c->{gradient}[$_] * $u[$_] } 0 .. 2;
-printf "std_dev = %.4g\n", sqrt( $t[0]**2 + ( $t[1] + $t[2] )**2 );
-```
-
-```text
-std_dev = 0.8
-```
-
-A negative, infinite or NaN `std_dev` raises `InvalidInput` with the field `std_dev`. A blessed Uncertain object raises an error, because it would lose the correlation. A value that is within two standard deviations of an input limit gives the full result and a `carp` warning with `near_limit` and the input name. A result that cannot be found because of a nearby jump raises an error, because each Perl function has one output (the core error kind is `NoValue`).
-
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/LICENSE-APACHE), at your option.

@@ -1,4 +1,4 @@
-//! Structure of docs/perl.md and of the Perl measured path (the Perl tests need FFI::Platypus).
+//! Structure of docs/perl.md and of the Perl measured path (the Perl tests need `FFI::Platypus`).
 
 const PERL_DOC: &str = include_str!("../docs/perl.md");
 const PERL_SRC: &str = include_str!("../perl/lib/Math/RiceMath/FluidFittings.pm");
