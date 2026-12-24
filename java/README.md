@@ -120,6 +120,48 @@ d1
 must be finite and greater than 0
 ```
 
+## Uncertain inputs
+
+Every plain method that takes `double` inputs has a method of the same name that takes `Measured` inputs. A `Measured` is a value with its standard deviation. The method returns a `MeasuredResult`: the value, its standard deviation, the gradient for each input and a list of warnings. The plain calls do not change: they still return a bare `double` or `float`, with the same bits as before, and they need no cast.
+
+### Plain and measured calls side by side
+
+```java
+import com.ricemath.fluidfittings.FluidFittings;
+import com.ricemath.fluidfittings.Measured;
+import com.ricemath.fluidfittings.MeasuredResult;
+
+public class MeasuredExample {
+    public static void main(String[] args) {
+        double plain = FluidFittings.cvToKv(10.0);
+        MeasuredResult measured = FluidFittings.cvToKv(new Measured(10.0, 0.5));
+        System.out.println(String.format("%.6f", plain));
+        System.out.println(String.format("%.6f", measured.value()));
+        System.out.println(String.format("%.6f", measured.stdDev()));
+        System.out.println(String.format("%.6f", measured.gradients()[0]));
+    }
+}
+```
+
+Output:
+
+```text
+8.649777
+8.649777
+0.432489
+0.864978
+```
+
+The plain calls do not change. The value of the measured call has the same bits as the plain call. For an input that you know exactly, use `Measured.exact(10.0)`; its standard deviation is 0, so the result has a standard deviation of 0 when all inputs are exact. A plain `double` argument does not mix with a `Measured` argument in one call: wrap it with `Measured.exact`.
+
+### Warnings and unavailable outputs
+
+When an input is within two standard deviations of a limit or a corner of its range, the call still gives the result. `warnings()` then holds `near_limit: <input>`, and one `WARNING` line goes to the `java.util.logging` logger. For example, `FluidFittings.entranceAngled(new Measured(89.9, 0.1)).warnings()` is `[near_limit: angle]`.
+
+When the nominal value is outside its range, the method throws `FluidFittingsException` with the same input name and reason as the plain call. For example, `FluidFittings.entranceAngled(new Measured(-1.0, 0.1))` throws `INVALID_INPUT` with `field()` equal to `angle`.
+
+When the C library cannot give an output, `isAvailable()` is false. Then `value()` and `stdDev()` throw `FluidFittingsException` with `kind()` equal to `UNAVAILABLE` and `field()` equal to the name of the output.
+
 ## Functions
 
 Each function is a static method of `FluidFittings`. A method with `double` arguments returns a `double`. A method with `float` arguments has the same name and computes in single precision. It returns a `float`. The meter and the taps are the enums `Meter` and `Taps`. No function takes an array or a callback, and none returns a struct. `FluidFittings.version()` gives the version of the library as text.
