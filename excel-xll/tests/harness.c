@@ -21,11 +21,21 @@ static unsigned failures, registrations, frees;
 #define TYPE_S5 L"QBBBBB$"
 #define TYPE_E4 L"QBBBB$"
 #define TYPE_E7 L"QBBBBBBB$"
+#define TYPE_U1 L"QBB$"
+#define TYPE_U2 L"QBBBB$"
+#define TYPE_U3 L"QBBBBBB$"
+#define TYPE_U4 L"QBBBBBBBB$"
+#define TYPE_U5 L"QBBBBBBBBBB$"
+#define TYPE_T3 L"QBBBBBBB$"
+#define TYPE_M6 L"QBBBBBBBBBBBBB$"
 static int reject_registration;
 static const struct { const wchar_t *procedure, *name, *type; } rows[] = {
 #define UDF(fn, id, shape, help) {L"xll_" WIDE(#fn), L"FLUIDFITTINGS." WIDE(#id), TYPE_ ## shape},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(fn, id, shape, help) {L"xll_" WIDE(#fn) L"_u", L"FLUIDFITTINGS." WIDE(#id) L"_U", TYPE_ ## shape},
+#include "udf_list_u.h"
+#undef UDFU
 };
 static unsigned seen[sizeof rows / sizeof rows[0]];
 static void check(int ok) { if (!ok) { ++failures; fprintf(stderr, "check failed\n"); } }
