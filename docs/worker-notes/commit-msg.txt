@@ -1,3 +1,0 @@
-FFIT-UNCERTAIN-09-JAVA-3: Java README uncertainty section, executed doc example, gate hook
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
