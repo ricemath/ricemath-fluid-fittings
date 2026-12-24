@@ -85,9 +85,9 @@ sub _check_note {
     my $kind  = $note & 255;
     my $place = int( $note / 256 ) - 1;
     my $input = $place >= 0 && $place < @{$names} ? $names->[$place] : undef;
-    my $tail  = defined $input ? " $input" : q{};
+    my $tail  = defined $input                    ? " $input"        : q{};
     croak "$name: unavailable output near input$tail" if $kind == 2;
-    carp "$name: near_limit$tail" if $kind == 1;
+    carp "$name: near_limit$tail"                     if $kind == 1;
     return $kind == 1 ? ( $input // q{} ) : undef;
 }
 
