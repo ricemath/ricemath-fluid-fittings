@@ -81,7 +81,7 @@ static void note_cell(XLOPER12 *cell, XCHAR buffer[256], int32_t note) {
     cell->xltype = xltypeStr; cell->val.str = buffer;
     if (note != 0) {
         const char *text = rm_fluid_fittings_note_text(note);
-        while (text[length] != '\0' && length < 200) { buffer[length + 1] = (XCHAR)(unsigned char)text[length]; ++length; }
+        while (length < 200 && text[length] != '\0') { buffer[length + 1] = (XCHAR)(unsigned char)text[length]; ++length; }
         int32_t position = note / 256;
         if (position > 0 && position < 100) {
             const char *tail = " (input ";

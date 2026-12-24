@@ -31,8 +31,8 @@ static int near_value(double a, double b) {
 /* Given one row of the table, when its _U function runs, then value and std_dev agree. */
 static int check_reference_row(HMODULE module, char *line) {
     char *save = NULL;
-    char *name = strtok_r(line, "\t\r\n", &save);
-    char *field = strtok_r(NULL, "\t\r\n", &save);
+    const char *name = strtok_r(line, "\t\r\n", &save);
+    const char *field = strtok_r(NULL, "\t\r\n", &save);
     if (name == NULL || field == NULL) { return 0; }
     double want = strtod(field, NULL);
     double x[8] = {0}; double g[8] = {0}; unsigned n = 0;
