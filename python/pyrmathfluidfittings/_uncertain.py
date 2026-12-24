@@ -70,11 +70,11 @@ def call(name: str, parameters: list[str], values: list[Any], plain: Callable[..
     n = len(real)
     dbl = ct.POINTER(ct.c_double)
     selector_types = [ct.c_int32 for p in parameters if p in SELECTORS]
-    tail = [dbl, dbl, dbl, dbl, ct.POINTER(ct.c_int32), dbl, ct.POINTER(Detail)]
+    tail = [dbl, dbl, dbl, ct.POINTER(ct.c_int32), dbl, ct.POINTER(Detail)]
     taps_last = parameters[-1] in SELECTORS
     native.restype = ct.c_int32
     native.argtypes = (
-        [dbl, dbl, *selector_types, *tail[2:]] if taps_last else [*selector_types, *tail]
+        [dbl, dbl, *selector_types, *tail] if taps_last else [*selector_types, dbl, dbl, *tail]
     )
     for i in real:
         nominal, std_dev, _ = parts[i]  # type: ignore[misc]
