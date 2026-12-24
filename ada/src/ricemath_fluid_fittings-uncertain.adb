@@ -323,7 +323,9 @@ package body Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
    begin
       return
         Run
-          (Lift (Plain_Basis.K_From_Pressure_Drop (Dp.Value, Rho.Value, V.Value)),
+          (Lift
+             (Plain_Basis.K_From_Pressure_Drop
+                (Dp.Value, Rho.Value, V.Value)),
            X, U, 3, L, R, D (1) * 2.0 / (D (2) * (D (3) * D (3))));
    end K_From_Pressure_Drop;
 
@@ -350,7 +352,9 @@ package body Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
    begin
       return
         Run
-          (Lift (Plain_Bend.Bend_Rounded (D.Value, Rc.Value, Angle.Value, Fd.Value)),
+          (Lift
+             (Plain_Bend.Bend_Rounded
+                (D.Value, Rc.Value, Angle.Value, Fd.Value)),
            X, U, 4, L, R, F);
    end Bend_Rounded;
 
