@@ -1,3 +1,17 @@
+/* Uncertain propagation glue (capi/include/ricemath_fluid_fittings_uncertain.h). */
+#include <R.h>
+#include <Rinternals.h>
+#include <stdint.h>
+#include <string.h>
+#include "ricemath_fluidfittings.h"
+
+static int32_t whole(SEXP x) {
+    double v = Rf_asReal(x);
+    if (!(v >= -2147483648.0 && v <= 2147483647.0)) {
+        return -1;
+    }
+    return (int32_t)v;
+}
 
 /* ---- Uncertain propagation: one entry for every _propagate function. ---- */
 #include "ricemath_fluid_fittings_uncertain.h"

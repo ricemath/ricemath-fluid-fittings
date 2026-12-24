@@ -341,6 +341,8 @@ SEXP ffit_orifice_coefficient_from_loss(SEXP d, SEXP d_o, SEXP k) {
     return finish(status, out, &err);
 }
 
+SEXP ffit_propagate(SEXP, SEXP, SEXP, SEXP, SEXP);
+
 static const R_CallMethodDef calls[] = {
     {"ffit_kind_name", (DL_FUNC)&ffit_kind_name, 1},
     {"ffit_core_version", (DL_FUNC)&ffit_core_version, 0},
@@ -382,6 +384,7 @@ static const R_CallMethodDef calls[] = {
     {"ffit_entrance_beveled_orifice", (DL_FUNC)&ffit_entrance_beveled_orifice, 4},
     {"ffit_orifice_quarter_circle_coefficient", (DL_FUNC)&ffit_orifice_quarter_circle_coefficient, 2},
     {"ffit_orifice_coefficient_from_loss", (DL_FUNC)&ffit_orifice_coefficient_from_loss, 3},
+    {"ffit_propagate", (DL_FUNC)&ffit_propagate, 5},
     {NULL, NULL, 0}
 };
 
