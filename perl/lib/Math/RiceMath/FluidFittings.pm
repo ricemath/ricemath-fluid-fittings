@@ -4,7 +4,8 @@ use strict;
 use warnings;
 
 use Exporter 'import';
-use Carp                                 qw(croak);
+use Carp                                 qw(croak carp);
+use Scalar::Util                         qw(blessed reftype);
 use Math::RiceMath::FluidFittings::FFI   ();
 use Math::RiceMath::FluidFittings::Error ();
 
@@ -57,6 +58,69 @@ my %part3 = (
     cv_to_k                            => [qw(cv d)],
 );
 
+# Arguments that are not real numbers: they stay plain in every call.
+my %discrete = ( meter => 'meter', taps => 'taps' );
+
+# Measured call: a record { value => ..., std_dev => ... } stands for a real input.
+sub _measured {
+    my ( $name, $symbol, $args, $suffix, @in ) = @_;
+    croak "$name$suffix does not accept measured inputs; use $name" if $suffix;
+    my ( @value, @sd, @names, $mode, $code );
+    for my $i ( 0 .. $#in ) {
+        my ( $arg, $item ) = ( $args->[$i], $in[$i] );
+        if ( $discrete{$arg} ) {
+            croak "$name: $arg must be a plain integer, not a measured input" if ref $item;
+            ( $mode, $code ) = ( $discrete{$arg}, $item );
+            next;
+        }
+        push @names, $arg;
+        if ( !ref $item ) {
+            push @value, $item;
+            push @sd,    0;
+            next;
+        }
+        croak "$name: $arg is an Uncertain object; passing it would lose the correlation. "
+            . 'Pass { value => ..., std_dev => ... } records instead'
+            if blessed $item;
+        croak "$name: $arg must be a number or { value => ..., std_dev => ... }"
+            if reftype $item ne 'HASH';
+        for my $key (qw(value std_dev)) {
+            croak "$name: $arg record needs a $key" if !defined $item->{$key};
+        }
+        for my $key ( keys %{$item} ) {
+            croak "$name: $arg record has unknown key $key" if $key ne 'value' && $key ne 'std_dev';
+        }
+        push @value, $item->{value};
+        push @sd,    $item->{std_dev};
+    }
+    my $n = scalar @names;
+    require FFI::Platypus::Buffer;
+    my $call = Math::RiceMath::FluidFittings::FFI->propagate_function( $symbol, $mode );
+    my $v    = pack 'd<*', @value;
+    my $u    = pack 'd<*', @sd;
+    my $grad = "\0" x ( 8 * $n );
+    my ( $vp, $up, $gp ) = map { ( FFI::Platypus::Buffer::scalar_to_buffer($_) )[0] } $v, $u, $grad;
+    my ( $out, $out_sd, $note ) = ( 0, 0, 0 );
+    my $detail = Math::RiceMath::FluidFittings::FFI::Detail->new;
+    my @lead   = ( ( $mode // q{} ) eq 'meter' ? ($code) : () );
+    my @tail   = ( ( $mode // q{} ) eq 'taps'  ? ($code) : () );
+    my $status = $call->call( @lead, $vp, $up, @tail, undef, \$out, \$out_sd, \$note, $gp,
+        $detail->pointer );
+    Math::RiceMath::FluidFittings::Error->throw( $status, $detail ) if $status;
+    my $kind  = $note & 255;
+    my $place = int( $note / 256 ) - 1;
+    my $input = $place >= 0 && $place < $n ? $names[$place] : undef;
+    croak "$name: unavailable output" . ( defined $input ? " near input $input" : q{} )
+        if $kind == 2;
+    carp "$name: near_limit" . ( defined $input ? " $input" : q{} ) if $kind == 1;
+    return {
+        value      => $out,
+        std_dev    => $out_sd,
+        gradient   => [ unpack 'd<*', $grad ],
+        near_limit => $kind == 1 ? ( $input // q{} ) : undef,
+    };
+}
+
 for my $base ( sort keys %part3 ) {
     push @functions, [ $base, "rm_fluidfittings_$base", $part3{$base} ];
 }
@@ -70,6 +134,7 @@ for my $row (@functions) {
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the table-generated public functions.
         *{$name} = sub {
             croak "$name expects " . scalar( @{$args} ) . ' arguments' if @_ != @{$args};
+            return _measured( $base, $symbol, $args, $suffix, @_ ) if grep { ref } @_;
             $call //= Math::RiceMath::FluidFittings::FFI->function( $symbol . $suffix,
                 $type, scalar @{$args} );
             my $detail = Math::RiceMath::FluidFittings::FFI::Detail->new;

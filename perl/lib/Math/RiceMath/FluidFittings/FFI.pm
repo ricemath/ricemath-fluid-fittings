@@ -142,18 +142,38 @@ my %integer_at = (
     rm_fluidfittings_differential_pressure => [0],
 );
 
-sub function {
-    my ( $class, $name, $type, $count ) = @_;
-    my ($base) = $name =~ m{\A (.+?) (?: _f32 )? \z}xms;
-    my %int = map { $_ => 1 } @{ $integer_at{$base} // [] };
+sub _load {
+    my ($class) = @_;
     if ( !$ffi ) {
         require FFI::Platypus;
         my $loaded = FFI::Platypus->new( api => 2 );
         $loaded->lib( $class->library );
         $ffi = $loaded;
     }
+    return $ffi;
+}
+
+sub function {
+    my ( $class, $name, $type, $count ) = @_;
+    my ($base) = $name =~ m{\A (.+?) (?: _f32 )? \z}xms;
+    my %int = map { $_ => 1 } @{ $integer_at{$base} // [] };
+    _load($class);
     my @types = map { $int{$_} ? 'sint32' : $type } 0 .. $count - 1;
     return $ffi->function( $name, [ @types, "$type*", 'opaque' ], 'sint32' );
+}
+# Binds the measured entry point (the _propagate export) of one function. The discrete
+# argument is the meter (first) or the taps (after std_dev) as a sint32.
+sub propagate_function {
+    my ( $class, $name, $discrete ) = @_;
+    _load($class);
+    my @lead = ( $discrete // q{} ) eq 'meter' ? ('sint32') : ();
+    my @tail = ( $discrete // q{} ) eq 'taps'  ? ('sint32') : ();
+    return $ffi->function(
+        $name . '_propagate',
+        [ @lead, 'opaque', 'opaque', @tail, 'opaque', 'double*', 'double*', 'sint32*', 'opaque',
+            'opaque' ],
+        'sint32'
+    );
 }
 1;
 __END__
