@@ -97,7 +97,7 @@ fn given_cobc_when_the_example_runs_then_notes_and_errors_show_as_expected() {
     let exe = out_dir.join("uncertain_example");
     let rpath = format!("-Wl,-rpath,{}", lib.display());
     let compiled = Command::new("cobc")
-        .args(["-x", "-free", "-I", "cobol/copy", "-o"])
+        .args(["-x", "-free", "-fstatic-call", "-I", "cobol/copy", "-o"])
         .arg(&exe)
         .arg("cobol/examples/uncertain.cob")
         .arg("-L")
