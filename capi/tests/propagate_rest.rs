@@ -2,11 +2,9 @@
 //! bits of the Rust propagation, with the identity matrix and with a null matrix alike.
 
 use core::ptr::{null, null_mut};
-use ricemath_fluid_fittings::uncertain::{Propagated, UncertainError};
-use ricemath_fluid_fittings::{Meter, Taps, flow};
-use ricemath_fluid_fittings::{
-    bend, contraction, diffuser, entrance, expansion, nozzle, orifice, valve,
-};
+use ricemath_fluid_fittings::uncertain::Propagated;
+use ricemath_fluid_fittings::{Meter, Taps, flow, orifice};
+use ricemath_fluid_fittings::{bend, contraction, diffuser, entrance, expansion, nozzle, valve};
 use ricemath_fluid_fittings_capi as c;
 
 type Prop = unsafe extern "C" fn(
@@ -19,9 +17,6 @@ type Prop = unsafe extern "C" fn(
     *mut f64,
     *mut c::RmFluidfittingsErrorDetail,
 ) -> i32;
-
-type Rust<const N: usize> =
-    fn([f64; N], [f64; N], Option<&[[f64; N]; N]>) -> Result<Propagated<f64, N>, UncertainError>;
 
 struct Out {
     code: i32,
@@ -56,25 +51,39 @@ fn identity<const N: usize>() -> Vec<f64> {
         .collect()
 }
 
-fn same<const M: usize>(a: &Out, p: &Propagated<f64, M>, n: usize, grad: &[f64]) {
+/// Asserts that the output holds the bits of the Rust result.
+fn same<const M: usize>(a: &Out, p: &Propagated<f64, M>) {
     assert_eq!(a.code, 0);
     assert_eq!(a.value.to_bits(), p.output.value.to_bits());
     assert_eq!(a.std_dev.to_bits(), p.output.std_dev.to_bits());
-    assert_eq!(a.grad.len(), n);
-    for (g, w) in a.grad.iter().zip(grad) {
+    assert_eq!(a.grad.len(), M);
+    for (g, w) in a.grad.iter().zip(p.gradient.iter()) {
         assert_eq!(g.to_bits(), w.to_bits());
     }
+    assert_eq!(a.note == 0, p.output.warning.is_none());
 }
 
-/// One export against its Rust function with 1 percent standard deviations.
-fn check<const N: usize>(f: Prop, r: Rust<N>, x: [f64; N]) {
+/// Asserts that a failed call left every output as it was.
+fn untouched(a: &Out) {
+    assert_ne!(a.code, 0);
+    assert_eq!(
+        (a.value.to_bits(), a.std_dev.to_bits(), a.note),
+        (SENTINEL.to_bits(), SENTINEL.to_bits(), -9)
+    );
+    assert!(a.grad.iter().all(|g| g.to_bits() == SENTINEL.to_bits()));
+}
+
+/// The standard deviations: 1 percent, and the first input exact.
+fn deviations<const N: usize>(x: &[f64; N]) -> [f64; N] {
     let mut u = [0.0; N];
-    for (d, v) in u.iter_mut().zip(&x) {
+    for (d, v) in u.iter_mut().skip(1).zip(x.iter().skip(1)) {
         *d = 0.01 * v.abs();
     }
-    // The first input is exact, so exact inputs keep their gradient entry.
-    u[0] = 0.0;
-    let want = r(x, u, None).unwrap();
+    u
+}
+
+/// One export against its Rust result `want`.
+fn check<const N: usize>(f: Prop, want: &Propagated<f64, N>, x: [f64; N], u: [f64; N]) {
     let id = identity::<N>();
     for corr in [null(), id.as_ptr()] {
         // SAFETY: `x` and `u` hold N values, `id` holds N * N, each out pointer is writable.
@@ -82,189 +91,221 @@ fn check<const N: usize>(f: Prop, r: Rust<N>, x: [f64; N]) {
             |v, s, n, g| unsafe { f(x.as_ptr(), u.as_ptr(), corr, v, s, n, g, null_mut()) },
             N,
         );
-        same(&a, &want, N, &want.gradient);
-        assert_eq!(a.note == 0, want.output.warning.is_none());
-        assert!(a.grad.iter().all(|g| g.is_finite()));
+        same(&a, want);
     }
-    // A bad deviation leaves every output untouched.
     let mut bad = u;
-    bad[N - 1] = f64::NAN;
+    if let Some(last) = bad.last_mut() {
+        *last = f64::NAN;
+    }
     // SAFETY: as above.
     let a = run(
         |v, s, n, g| unsafe { f(x.as_ptr(), bad.as_ptr(), null(), v, s, n, g, null_mut()) },
         N,
     );
-    assert_ne!(a.code, 0);
-    assert_eq!(
-        (a.value, a.std_dev, a.note, a.grad[0]),
-        (SENTINEL, SENTINEL, -9, SENTINEL)
-    );
-    // A null value pointer is an error.
+    untouched(&a);
     // SAFETY: a null pointer is rejected before any read.
     let a = run(
         |v, s, n, g| unsafe { f(null(), u.as_ptr(), null(), v, s, n, g, null_mut()) },
         N,
     );
-    assert_ne!(a.code, 0);
-    assert_eq!(a.value.to_bits(), SENTINEL.to_bits());
+    untouched(&a);
 }
 
-#[test]
-fn every_plain_export_matches_rust() {
-    check(
-        c::rm_fluidfittings_orifice_expansibility_propagate,
-        orifice::orifice_expansibility_propagate::<f64>,
-        [0.1, 0.05, 2e5, 1.8e5, 1.4],
-    );
-    check(
-        c::rm_fluidfittings_orifice_pressure_loss_propagate,
-        orifice::orifice_pressure_loss_propagate::<f64>,
-        [0.1, 0.05, 0.6, 1e4],
-    );
-    check(
-        c::rm_fluidfittings_orifice_loss_coefficient_propagate,
-        orifice::orifice_loss_coefficient_propagate::<f64>,
-        [0.1, 0.05, 0.6],
-    );
-    check(
-        c::rm_fluidfittings_orifice_quarter_circle_coefficient_propagate,
-        orifice::orifice_quarter_circle_coefficient_propagate::<f64>,
-        [0.1, 0.05],
-    );
-    check(
-        c::rm_fluidfittings_orifice_coefficient_from_loss_propagate,
-        orifice::orifice_coefficient_from_loss_propagate::<f64>,
-        [0.1, 0.05, 2.0],
-    );
-    check(
-        c::rm_fluidfittings_bend_rounded_propagate,
-        bend::bend_rounded_propagate::<f64>,
-        [0.1, 0.15, 90.0, 0.02],
-    );
-    check(
-        c::rm_fluidfittings_bend_miter_propagate,
-        bend::bend_miter_propagate::<f64>,
-        [60.0],
-    );
-    check(
-        c::rm_fluidfittings_contraction_sudden_propagate,
-        contraction::contraction_sudden_propagate::<f64>,
-        [0.2, 0.1],
-    );
-    check(
-        c::rm_fluidfittings_contraction_rounded_propagate,
-        contraction::contraction_rounded_propagate::<f64>,
-        [0.2, 0.1, 0.02],
-    );
-    check(
-        c::rm_fluidfittings_contraction_conical_propagate,
-        contraction::contraction_conical_propagate::<f64>,
-        [0.2, 0.1, 30.0, 0.02],
-    );
-    check(
-        c::rm_fluidfittings_contraction_beveled_propagate,
-        contraction::contraction_beveled_propagate::<f64>,
-        [0.2, 0.1, 0.05, 30.0],
-    );
-    check(
-        c::rm_fluidfittings_diffuser_conical_propagate,
-        diffuser::diffuser_conical_propagate::<f64>,
-        [0.1, 0.2, 10.0, 0.02],
-    );
-    check(
-        c::rm_fluidfittings_diffuser_curved_propagate,
-        diffuser::diffuser_curved_propagate::<f64>,
-        [0.1, 0.2, 0.5],
-    );
-    check(
-        c::rm_fluidfittings_diffuser_pipe_reducer_propagate,
-        diffuser::diffuser_pipe_reducer_propagate::<f64>,
-        [0.1, 0.2, 0.5, 0.02, 0.02],
-    );
-    check(
-        c::rm_fluidfittings_entrance_rounded_propagate,
-        entrance::entrance_rounded_propagate::<f64>,
-        [0.1, 0.02],
-    );
-    check(
-        c::rm_fluidfittings_entrance_angled_propagate,
-        entrance::entrance_angled_propagate::<f64>,
-        [45.0],
-    );
-    check(
-        c::rm_fluidfittings_entrance_beveled_propagate,
-        entrance::entrance_beveled_propagate::<f64>,
-        [0.1, 0.05, 30.0],
-    );
-    check(
-        c::rm_fluidfittings_entrance_beveled_orifice_propagate,
-        entrance::entrance_beveled_orifice_propagate::<f64>,
-        [0.1, 0.05, 0.05, 30.0],
-    );
-    check(
-        c::rm_fluidfittings_entrance_distance_propagate,
-        entrance::entrance_distance_propagate::<f64>,
-        [0.1, 0.05],
-    );
-    check(
-        c::rm_fluidfittings_expansion_sudden_propagate,
-        expansion::expansion_sudden_propagate::<f64>,
-        [0.1, 0.2],
-    );
-    check(
-        c::rm_fluidfittings_isa_1932_nozzle_coefficient_propagate,
-        nozzle::isa_1932_nozzle_coefficient_propagate::<f64>,
-        [0.1, 0.05, 1e5],
-    );
-    check(
-        c::rm_fluidfittings_long_radius_nozzle_coefficient_propagate,
-        nozzle::long_radius_nozzle_coefficient_propagate::<f64>,
-        [0.1, 0.05, 1e5],
-    );
-    check(
-        c::rm_fluidfittings_venturi_nozzle_coefficient_propagate,
-        nozzle::venturi_nozzle_coefficient_propagate::<f64>,
-        [0.1, 0.05],
-    );
-    check(
-        c::rm_fluidfittings_nozzle_expansibility_propagate,
-        nozzle::nozzle_expansibility_propagate::<f64>,
-        [0.1, 0.05, 2e5, 1.8e5, 1.4],
-    );
-    check(
-        c::rm_fluidfittings_cv_to_kv_propagate,
-        valve::cv_to_kv_propagate::<f64>,
-        [10.0],
-    );
-    check(
-        c::rm_fluidfittings_kv_to_cv_propagate,
-        valve::kv_to_cv_propagate::<f64>,
-        [10.0],
-    );
-    check(
-        c::rm_fluidfittings_k_to_kv_propagate,
-        valve::k_to_kv_propagate::<f64>,
-        [2.0, 0.05],
-    );
-    check(
-        c::rm_fluidfittings_kv_to_k_propagate,
-        valve::kv_to_k_propagate::<f64>,
-        [10.0, 0.05],
-    );
-    check(
-        c::rm_fluidfittings_k_to_cv_propagate,
-        valve::k_to_cv_propagate::<f64>,
-        [2.0, 0.05],
-    );
-    check(
-        c::rm_fluidfittings_cv_to_k_propagate,
-        valve::cv_to_k_propagate::<f64>,
-        [10.0, 0.05],
-    );
+macro_rules! plain_test {
+    ($test:ident, $export:ident, $rust:path, $x:expr) => {
+        #[test]
+        fn $test() {
+            let x = $x;
+            let u = deviations(&x);
+            let want = $rust(x, u, None).unwrap();
+            check(c::$export, &want, x, u);
+        }
+    };
 }
 
+plain_test!(
+    orifice_expansibility,
+    rm_fluidfittings_orifice_expansibility_propagate,
+    orifice::orifice_expansibility_propagate::<f64>,
+    [0.1, 0.05, 2e5, 1.8e5, 1.4]
+);
+plain_test!(
+    orifice_pressure_loss,
+    rm_fluidfittings_orifice_pressure_loss_propagate,
+    orifice::orifice_pressure_loss_propagate::<f64>,
+    [0.1, 0.05, 0.6, 1e4]
+);
+plain_test!(
+    orifice_loss_coefficient,
+    rm_fluidfittings_orifice_loss_coefficient_propagate,
+    orifice::orifice_loss_coefficient_propagate::<f64>,
+    [0.1, 0.05, 0.6]
+);
+plain_test!(
+    orifice_quarter_circle,
+    rm_fluidfittings_orifice_quarter_circle_coefficient_propagate,
+    orifice::orifice_quarter_circle_coefficient_propagate::<f64>,
+    [0.1, 0.05]
+);
+plain_test!(
+    orifice_from_loss,
+    rm_fluidfittings_orifice_coefficient_from_loss_propagate,
+    orifice::orifice_coefficient_from_loss_propagate::<f64>,
+    [0.1, 0.05, 2.0]
+);
+plain_test!(
+    bend_rounded,
+    rm_fluidfittings_bend_rounded_propagate,
+    bend::bend_rounded_propagate::<f64>,
+    [0.1, 0.15, 90.0, 0.02]
+);
+plain_test!(
+    bend_miter,
+    rm_fluidfittings_bend_miter_propagate,
+    bend::bend_miter_propagate::<f64>,
+    [60.0]
+);
+plain_test!(
+    contraction_sudden,
+    rm_fluidfittings_contraction_sudden_propagate,
+    contraction::contraction_sudden_propagate::<f64>,
+    [0.2, 0.1]
+);
+plain_test!(
+    contraction_rounded,
+    rm_fluidfittings_contraction_rounded_propagate,
+    contraction::contraction_rounded_propagate::<f64>,
+    [0.2, 0.1, 0.02]
+);
+plain_test!(
+    contraction_conical,
+    rm_fluidfittings_contraction_conical_propagate,
+    contraction::contraction_conical_propagate::<f64>,
+    [0.2, 0.1, 30.0, 0.02]
+);
+plain_test!(
+    contraction_beveled,
+    rm_fluidfittings_contraction_beveled_propagate,
+    contraction::contraction_beveled_propagate::<f64>,
+    [0.2, 0.1, 0.05, 30.0]
+);
+plain_test!(
+    diffuser_conical,
+    rm_fluidfittings_diffuser_conical_propagate,
+    diffuser::diffuser_conical_propagate::<f64>,
+    [0.1, 0.2, 10.0, 0.02]
+);
+plain_test!(
+    diffuser_curved,
+    rm_fluidfittings_diffuser_curved_propagate,
+    diffuser::diffuser_curved_propagate::<f64>,
+    [0.1, 0.2, 0.5]
+);
+plain_test!(
+    diffuser_pipe_reducer,
+    rm_fluidfittings_diffuser_pipe_reducer_propagate,
+    diffuser::diffuser_pipe_reducer_propagate::<f64>,
+    [0.1, 0.2, 0.5, 0.02, 0.02]
+);
+plain_test!(
+    entrance_rounded,
+    rm_fluidfittings_entrance_rounded_propagate,
+    entrance::entrance_rounded_propagate::<f64>,
+    [0.1, 0.02]
+);
+plain_test!(
+    entrance_angled,
+    rm_fluidfittings_entrance_angled_propagate,
+    entrance::entrance_angled_propagate::<f64>,
+    [45.0]
+);
+plain_test!(
+    entrance_beveled,
+    rm_fluidfittings_entrance_beveled_propagate,
+    entrance::entrance_beveled_propagate::<f64>,
+    [0.1, 0.05, 30.0]
+);
+plain_test!(
+    entrance_beveled_orifice,
+    rm_fluidfittings_entrance_beveled_orifice_propagate,
+    entrance::entrance_beveled_orifice_propagate::<f64>,
+    [0.1, 0.05, 0.05, 30.0]
+);
+plain_test!(
+    entrance_distance,
+    rm_fluidfittings_entrance_distance_propagate,
+    entrance::entrance_distance_propagate::<f64>,
+    [0.1, 0.05]
+);
+plain_test!(
+    expansion_sudden,
+    rm_fluidfittings_expansion_sudden_propagate,
+    expansion::expansion_sudden_propagate::<f64>,
+    [0.1, 0.2]
+);
+plain_test!(
+    isa_1932,
+    rm_fluidfittings_isa_1932_nozzle_coefficient_propagate,
+    nozzle::isa_1932_nozzle_coefficient_propagate::<f64>,
+    [0.1, 0.05, 1e5]
+);
+plain_test!(
+    long_radius,
+    rm_fluidfittings_long_radius_nozzle_coefficient_propagate,
+    nozzle::long_radius_nozzle_coefficient_propagate::<f64>,
+    [0.1, 0.05, 1e5]
+);
+plain_test!(
+    venturi,
+    rm_fluidfittings_venturi_nozzle_coefficient_propagate,
+    nozzle::venturi_nozzle_coefficient_propagate::<f64>,
+    [0.1, 0.05]
+);
+plain_test!(
+    nozzle_expansibility,
+    rm_fluidfittings_nozzle_expansibility_propagate,
+    nozzle::nozzle_expansibility_propagate::<f64>,
+    [0.1, 0.05, 2e5, 1.8e5, 1.4]
+);
+plain_test!(
+    cv_to_kv,
+    rm_fluidfittings_cv_to_kv_propagate,
+    valve::cv_to_kv_propagate::<f64>,
+    [10.0]
+);
+plain_test!(
+    kv_to_cv,
+    rm_fluidfittings_kv_to_cv_propagate,
+    valve::kv_to_cv_propagate::<f64>,
+    [10.0]
+);
+plain_test!(
+    k_to_kv,
+    rm_fluidfittings_k_to_kv_propagate,
+    valve::k_to_kv_propagate::<f64>,
+    [2.0, 0.05]
+);
+plain_test!(
+    kv_to_k,
+    rm_fluidfittings_kv_to_k_propagate,
+    valve::kv_to_k_propagate::<f64>,
+    [10.0, 0.05]
+);
+plain_test!(
+    k_to_cv,
+    rm_fluidfittings_k_to_cv_propagate,
+    valve::k_to_cv_propagate::<f64>,
+    [2.0, 0.05]
+);
+plain_test!(
+    cv_to_k,
+    rm_fluidfittings_cv_to_k_propagate,
+    valve::cv_to_k_propagate::<f64>,
+    [10.0, 0.05]
+);
+
 #[test]
-fn taps_and_meter_codes() {
+fn taps_codes() {
     let x = [0.1, 0.05, 1e5];
     let u = [0.0, 0.0005, 1e3];
     for (code, taps) in [(0, Taps::Corner), (1, Taps::Flange), (2, Taps::DAndHalfD)] {
@@ -286,7 +327,7 @@ fn taps_and_meter_codes() {
             },
             3,
         );
-        same(&a, &want, 3, &want.gradient);
+        same(&a, &want);
     }
     // SAFETY: as above.
     let a = run(
@@ -305,24 +346,28 @@ fn taps_and_meter_codes() {
         },
         3,
     );
-    assert_ne!(a.code, 0);
-    assert_eq!((a.value, a.note, a.grad[2]), (SENTINEL, -9, SENTINEL));
+    untouched(&a);
+}
 
+#[test]
+fn meter_codes() {
     let m = [0.1, 0.05, 100.0, 998.0, 1e-3, 1.0];
-    let mu = [0.0, 0.0005, 1.0, 1.0, 1e-5, 0.0];
-    for (code, meter) in [
+    let q = [0.1, 0.05, 0.8, 998.0, 1e-3, 1.0];
+    let u = [0.0, 0.0005, 1.0, 1.0, 1e-5, 0.0];
+    let meters = [
         (0, Meter::Orifice(Taps::Corner)),
         (3, Meter::Isa1932Nozzle),
         (5, Meter::VenturiNozzle),
-    ] {
-        let want = flow::mass_flow_propagate::<f64>(meter, m, mu, None).unwrap();
+    ];
+    for (code, meter) in meters {
+        let want = flow::mass_flow_propagate::<f64>(meter, m, u, None).unwrap();
         // SAFETY: the arrays hold 6 values; each out pointer is writable.
         let a = run(
             |v, s, n, g| unsafe {
                 c::rm_fluidfittings_mass_flow_propagate(
                     code,
                     m.as_ptr(),
-                    mu.as_ptr(),
+                    u.as_ptr(),
                     null(),
                     v,
                     s,
@@ -333,16 +378,15 @@ fn taps_and_meter_codes() {
             },
             6,
         );
-        same(&a, &want, 6, &want.gradient);
-        let q = [0.1, 0.05, 0.8, 998.0, 1e-3, 1.0];
-        let want = flow::differential_pressure_propagate::<f64>(meter, q, mu, None).unwrap();
+        same(&a, &want);
+        let want = flow::differential_pressure_propagate::<f64>(meter, q, u, None).unwrap();
         // SAFETY: as above.
         let a = run(
             |v, s, n, g| unsafe {
                 c::rm_fluidfittings_differential_pressure_propagate(
                     code,
                     q.as_ptr(),
-                    mu.as_ptr(),
+                    u.as_ptr(),
                     null(),
                     v,
                     s,
@@ -353,7 +397,7 @@ fn taps_and_meter_codes() {
             },
             6,
         );
-        same(&a, &want, 6, &want.gradient);
+        same(&a, &want);
     }
     // SAFETY: as above.
     let a = run(
@@ -361,7 +405,7 @@ fn taps_and_meter_codes() {
             c::rm_fluidfittings_mass_flow_propagate(
                 6,
                 m.as_ptr(),
-                mu.as_ptr(),
+                u.as_ptr(),
                 null(),
                 v,
                 s,
@@ -372,6 +416,5 @@ fn taps_and_meter_codes() {
         },
         6,
     );
-    assert_ne!(a.code, 0);
-    assert_eq!((a.value, a.note, a.grad[5]), (SENTINEL, -9, SENTINEL));
+    untouched(&a);
 }
