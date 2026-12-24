@@ -78,7 +78,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
             measured = f"measured_{name}, names_{name}"
             discrete_tail = str(discrete)
         entries.append(
-            f'    {{"{name}", call_{name}, call_{name}_f32, {measured}, {len(args)}, {discrete_tail}}}'
+            f'    {{"{name}", call_{name}, call_{name}_f32, {measured}, '
+            f"{len(args)}, {discrete_tail}}}"
         )
         help_lines = [
             f"% {name.upper()} {doc}",
