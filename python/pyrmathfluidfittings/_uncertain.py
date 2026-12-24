@@ -104,5 +104,5 @@ def call(name: str, parameters: list[str], values: list[Any], plain: Callable[..
     result = plain(*nominals)  # the plain path gives the exact nominal bits, also for _f32
     for slot, i in enumerate(real):
         if parts[i][2]:  # type: ignore[index]
-            result = result + grad[slot] * (values[i] - parts[i][0])  # type: ignore[index]
+            result += grad[slot] * (values[i] - parts[i][0])  # type: ignore[index]
     return result
