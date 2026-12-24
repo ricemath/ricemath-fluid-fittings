@@ -1405,6 +1405,35 @@ A failed call throws `FluidFittingsError`. It has four fields:
 - A result must be finite in the chosen precision. A result that is not finite gives `no_value`.
 - Use one module instance for each thread.
 
+## Measured inputs
+
+Each function also takes a measured number: a record `{ value, stdDev }` in place of a plain number. The standard deviation has the unit of the value. A temperature difference is a difference of two temperatures in one unit, so give its standard deviation in that unit. The function name and the order of the arguments do not change. Plain numbers and records can be mixed. Only the `f64` object takes records.
+
+Plain call and measured call, side by side:
+
+```js
+import { load } from '@ricemath/fluid-fittings';
+
+const m = await load();
+console.log(m.f64.changeKBasis(0.5, 0.1, 0.05));
+const r = m.f64.changeKBasis(0.5, { value: 0.1, stdDev: 0.001 }, 0.05);
+console.log(r.value, r.stdDev, r.gradient);
+```
+
+The plain call does not change: the same signature, the same errors, the same bits and the same speed. The call checks for records only when an argument is not a number. This version treats the inputs as independent. The result has `value` (the same bits as the plain result), `stdDev`, `gradient` (one partial derivative for each real input, in argument order), `warnings` and `unavailable`.
+
+For inputs that are not independent, use the gradient. The variance is the sum over i and j of `gradient[i] * gradient[j] * stdDev[i] * stdDev[j] * r[i][j]`, with `r` the correlation matrix and the deviations in the unit of each input. For independent inputs `r` is the identity.
+
+```js
+const g = r.gradient;
+const sd = [0, 0.001, 0];
+const rho = 0.8; // correlation of inputs 1 and 2, for example two diameters from one gauge
+const sd2 = [0, 0.001, 0.001];
+const variance = g[1] * g[1] * sd[1] * sd[1] + g[2] * g[2] * sd2[2] * sd2[2] + 2 * rho * g[1] * g[2] * sd2[1] * sd2[2];
+```
+
+A call that loses the correlation, for example an object with a `std_dev` field, throws `FluidFittingsError`. A deviation that is negative, infinite or NaN throws an error that names `std_dev`. When an input plus or minus two standard deviations leaves its range, the result has a `near_limit` entry in `warnings` and `console.warn` gets the same text. When a jump is near, the call throws with the reason, because every function has one output.
+
 ## Accuracy
 
 The checks compared the results of the library with reference values from formulas worked out with high-precision arithmetic (60 digits). The [validation report](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/validation-report.json) covers 32 functions: 2,905 `f64` rows and 2,857 `f32` rows. Many rows also compare with the `fluids` Python package.

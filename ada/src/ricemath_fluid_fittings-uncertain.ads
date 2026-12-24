@@ -20,7 +20,7 @@ package Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
    type Correlation is array (1 .. Max_Inputs, 1 .. Max_Inputs) of Real;
    --  Entry (I, J) is the correlation of input I and input J, in plain
    --  argument order. The default is the identity.
-   Identity : constant Correlation :=
+   Identity   : constant Correlation :=
      [for I in 1 .. Max_Inputs =>
         [for J in 1 .. Max_Inputs => (if I = J then 1.0 else 0.0)]];
 
@@ -73,28 +73,26 @@ package Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
 
    --  Invalid_Input named "std_dev" for a negative, infinite or NaN
    --  deviation (the Reason names the input); else the plain errors.
-   function Change_K_Basis (K1, D1, D2 : Measured; R : Correlation := Identity)
-     return Call_Result;
-   function Pressure_Drop (K, Rho, V : Measured; R : Correlation := Identity)
-     return Call_Result;
+   function Change_K_Basis
+     (K1, D1, D2 : Measured; R : Correlation := Identity) return Call_Result;
+   function Pressure_Drop
+     (K, Rho, V : Measured; R : Correlation := Identity) return Call_Result;
    function K_From_Pressure_Drop
-     (Dp, Rho, V : Measured; R : Correlation := Identity)
-     return Call_Result;
+     (Dp, Rho, V : Measured; R : Correlation := Identity) return Call_Result;
    function Bend_Rounded
      (D, Rc, Angle, Fd : Measured; R : Correlation := Identity)
-     return Call_Result;
-   function Bend_Miter (Angle : Measured; R : Correlation := Identity)
-     return Call_Result;
+      return Call_Result;
+   function Bend_Miter
+     (Angle : Measured; R : Correlation := Identity) return Call_Result;
    function Expansion_Sudden
-     (D1, D2 : Measured; R : Correlation := Identity)
-     return Call_Result;
+     (D1, D2 : Measured; R : Correlation := Identity) return Call_Result;
 
-   function Cv_To_Kv (Cv : Measured; R : Correlation := Identity)
-     return Call_Result;
-   function Kv_To_Cv (Kv : Measured; R : Correlation := Identity)
-     return Call_Result;
-   function K_To_Kv (K, D : Measured; R : Correlation := Identity)
-     return Call_Result;
+   function Cv_To_Kv
+     (Cv : Measured; R : Correlation := Identity) return Call_Result;
+   function Kv_To_Cv
+     (Kv : Measured; R : Correlation := Identity) return Call_Result;
+   function K_To_Kv
+     (K, D : Measured; R : Correlation := Identity) return Call_Result;
 
 private
    --  Forward-mode value with a derivative for each input.
