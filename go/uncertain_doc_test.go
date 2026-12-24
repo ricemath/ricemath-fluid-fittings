@@ -24,5 +24,8 @@ func ExampleChangeKBasisU() {
 	fmt.Printf("equal = %t\n", plain == result.Value)
 	fmt.Printf("std_dev = %.4g\n", result.StdDev)
 	// Output:
-	// x
+	// plain = 8
+	// U = 8
+	// equal = true
+	// std_dev = 1.024
 }
