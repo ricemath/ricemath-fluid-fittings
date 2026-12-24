@@ -424,6 +424,37 @@ def dispatch_module(groups: dict) -> str:
     return "\n".join(s)
 
 
+def uncertain_dispatch_module(props: dict) -> str:
+    """Return the text of the measured replay dispatch module."""
+    lines = (ROOT / "tests/data/uncertain_reference.tsv").read_text().splitlines()
+    names = []
+    for line in lines:
+        name = line.split("\t")[0]
+        if line and not line.startswith("#") and name not in names:
+            names.append(name)
+    s = [NOTE + "module uncertain_dispatch",
+         "  use, intrinsic :: iso_c_binding",
+         "  use ricemath_fluidfittings", "  implicit none", "contains", "",
+         "  subroutine call_measured(name, x, u, corr, out, status, known)",
+         "    character(len=*), intent(in) :: name",
+         "    real(c_double), intent(in) :: x(:), u(:)",
+         "    real(c_double), intent(in), optional :: corr(:, :)",
+         "    type(measured_out), intent(out) :: out",
+         "    integer(c_int32_t), intent(out) :: status",
+         "    logical, intent(out) :: known",
+         "    known = .true.", "    status = 0", "    select case (name)"]
+    for n in names:
+        lead, reals, trail = props[n]
+        args = ["0_c_int32_t"] * len(lead)
+        args += ["measured(x(%d), u(%d))" % (i + 1, i + 1) for i in range(len(reals))]
+        args += ["0_c_int32_t"] * len(trail)
+        s += ["    case ('" + n + "')",
+              "      call " + n + "(" + ", ".join(args + ["out", "status", "corr"]) + ")"]
+    s += ["    case default", "      known = .false.", "    end select",
+          "  end subroutine call_measured", "", "end module uncertain_dispatch", ""]
+    return "\n".join(s)
+
+
 def main() -> None:
     """Write the three Fortran files."""
     funcs = parse()
@@ -431,6 +462,7 @@ def main() -> None:
     props = prop_info(groups, parse_props())
     (ROOT / "fortran/src/ricemath_fluidfittings_c.f90").write_text(raw_module(funcs, props))
     (ROOT / "fortran/src/ricemath_fluidfittings.f90").write_text(wrapper_module(groups, props))
+    (ROOT / "fortran/test/uncertain_dispatch.f90").write_text(uncertain_dispatch_module(props))
     (ROOT / "fortran/test/replay_dispatch.f90").write_text(dispatch_module(groups))
     print(len(groups), "functions")
 
