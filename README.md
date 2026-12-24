@@ -1655,7 +1655,7 @@ You can skip this section. Everything above works with plain numbers, and the pl
 use ricemath_fluid_fittings::basis::pressure_drop_u;
 use ricemath_fluid_fittings::uncertain::Measured;
 let plain = ricemath_fluid_fittings::pressure_drop(0.5_f64, 1000.0, 2.0)?;
-let r = pressure_drop_u(Measured::new(0.5, 0.05)?, Measured::exact(1000.0), Measured::exact(2.0))?;
+let r = pressure_drop_u(Measured::new(0.5_f64, 0.05)?, Measured::exact(1000.0), Measured::exact(2.0))?;
 assert_eq!(r.value, plain);
 ```
 

@@ -12,7 +12,6 @@ The task groups follow [the README](../../README.md#what-you-can-compute).
 - [Compute expansion, contraction and diffuser losses](expansion-and-contraction-loss-coefficients.md): Use Borda-Carnot for a sudden expansion or Rennels and Hudson for reducers and conical diffusers.
 - [Compute rounded and miter bend losses](pipe-bend-loss-coefficients.md): Calculate elbow K with Rennels and Hudson using bend angle, radius and a supplied Darcy factor.
 - [Compute ISO 5167 orifice and nozzle flow](iso-5167-orifice-and-nozzle-flow.md): Select Reader-Harris/Gallagher or a nozzle correlation, calculate mass flow or differential pressure, and distinguish permanent orifice loss.
-
 - [Numbers with an uncertainty](numbers-with-an-uncertainty.md): Optional. Give each measured input a standard deviation and get one for the result.
 
 ## Which function do I need?
@@ -33,5 +32,6 @@ The task groups follow [the README](../../README.md#what-you-can-compute).
 | How do I select an ISA 1932, long radius or Venturi nozzle coefficient? | `isa_1932_nozzle_coefficient`, `long_radius_nozzle_coefficient`, `venturi_nozzle_coefficient` | [ISO 5167-3 nozzles](iso-5167-orifice-and-nozzle-flow.md) |
 | How do I correct gas flow for expansibility or expansion factor epsilon? | `orifice_expansibility`, `nozzle_expansibility` | [Gas expansibility](iso-5167-orifice-and-nozzle-flow.md) |
 | What is the permanent orifice pressure loss or pipe-based K? | `orifice_pressure_loss`, `orifice_loss_coefficient` | [Permanent orifice loss](iso-5167-orifice-and-nozzle-flow.md) |
+| How do I get a standard deviation for a result, when my inputs are measured? | the `_u` form of each function | [Numbers with an uncertainty](numbers-with-an-uncertainty.md) |
 
 Each guide includes a runnable example, input domains, units, errors and observed formula errors from [the validation report](../validation-report.json). Correlation validity ranges are documented, not checked. [PLAN.md](../../PLAN.md#correlations-validity-ranges-and-error-rules) records recalled ranges and missing measurement uncertainties; source books and standards were not read.
