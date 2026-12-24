@@ -451,7 +451,20 @@ def uncertain_dispatch_module(props: dict) -> str:
         s += ["    case ('" + n + "')",
               "      call " + n + "(" + ", ".join(args + ["out", "status", "corr"]) + ")"]
     s += ["    case default", "      known = .false.", "    end select",
-          "  end subroutine call_measured", "", "end module uncertain_dispatch", ""]
+          "  end subroutine call_measured", "",
+          "  subroutine call_plain(name, x, got, status)",
+          "    character(len=*), intent(in) :: name",
+          "    real(c_double), intent(in) :: x(:)",
+          "    real(c_double), intent(out) :: got",
+          "    integer(c_int32_t), intent(out) :: status",
+          "    got = 0", "    status = -1", "    select case (name)"]
+    for n in names:
+        lead, reals, trail = props[n]
+        args = ["0_c_int32_t"] * len(lead) + ["x(%d)" % (i + 1) for i in range(len(reals))]
+        args += ["0_c_int32_t"] * len(trail)
+        s += ["    case ('" + n + "')",
+              "      call " + n + "(" + ", ".join(args + ["got", "status"]) + ")"]
+    s += ["    end select", "  end subroutine call_plain", "", "end module uncertain_dispatch", ""]
     return "\n".join(s)
 
 
