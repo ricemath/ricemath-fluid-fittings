@@ -78,6 +78,38 @@ Each calculation is a `call` with the inputs first, then the result, then `statu
 
 `version()` gives the version of the library.
 
+## Measured inputs
+
+Use this section when your inputs come from measurements and you want to know how far the result can be wrong. The plain calls above do not change. Their signatures, results and errors stay the same.
+
+Each function with a real input also takes `type(measured)` arguments under the same name. A `measured` holds `value` and `std_dev` in the unit of the plain input. A temperature `std_dev` is a difference. A `std_dev` of 0 means the input is exact. Give the inputs in the plain order. `taps` and `meter` stay plain integers. The result is a `type(measured_out)`. Measured calls use `real(c_double)`.
+
+Side by side:
+
+```fortran
+use, intrinsic :: iso_c_binding, only: c_double, c_int32_t
+use ricemath_fluidfittings
+real(c_double) :: k
+type(measured_out) :: r
+integer(c_int32_t) :: status
+
+call contraction_sudden(0.1_c_double, 0.05_c_double, k, status)
+call contraction_sudden(measured(0.1_c_double, 0.001_c_double), &
+                        measured(0.05_c_double, 0.001_c_double), r, status)
+! r%value equals k bit for bit. r%std_dev is the standard deviation of the result.
+! r%gradient(i) is the slope of the result for input i, in the plain order.
+```
+
+You can give a correlation matrix as a last argument, for example `call contraction_sudden(a, b, r, status, corr)`. It is `n` by `n` for `n` real inputs, with 1 on the diagonal. Without it, the inputs are not correlated.
+
+How to read the result:
+
+- `status` has the same meaning as for a plain call. A negative, infinite or NaN `std_dev` gives a non-zero `status`, and `r%field` is `std_dev`. On error `r%value` and `r%std_dev` are NaN.
+- `r%note` is 0 when there is nothing to report. Read it every time. `note_text(r)` gives the text, for example `near_limit: ... (input d2)`.
+- `note_kind(r%note)` is `RM_NOTE_NEAR_LIMIT` (1) when an input is within two standard deviations of the edge of its range or of a jump in the formula. The call succeeds and `r%std_dev` is made larger to cover the edge.
+- `note_kind(r%note)` is `RM_NOTE_UNAVAILABLE` (2) when no result can be given. A call whose only result is unavailable returns an error `status`.
+- `note_position(r%note)` is the 0-based position of the input, or -1.
+
 ## Functions
 
 Every number is a `real(c_double)` or a `real(c_float)`. Use one of the two in a call. `status`, `taps` and `meter` are `integer(c_int32_t)`.

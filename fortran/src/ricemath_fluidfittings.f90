@@ -55,35 +55,63 @@ module ricemath_fluidfittings
   public :: orifice_quarter_circle_coefficient
   public :: orifice_coefficient_from_loss
 
+  public :: measured, measured_out, note_text, note_kind, note_position
+  integer(c_int32_t), parameter, public :: RM_NOTE_NEAR_LIMIT = 1, RM_NOTE_UNAVAILABLE = 2
+
+  type, public :: measured
+    !! A measured value and its standard deviation, both in the unit of the plain input.
+    !! A temperature deviation is a difference. A deviation of 0 means the input is exact.
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+  end type measured
+
+  type, public :: measured_out
+    !! The result of a measured call: value, std_dev, note, and the gradient of the value
+    !! with respect to each real input in plain argument order.
+    !! note is 0 when there is nothing to report, else kind + 256 * (position + 1).
+    !! After a failed call value and std_dev are NaN, and field and reason say what was wrong.
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+    integer(c_int32_t) :: note = 0
+    real(c_double), allocatable :: gradient(:)
+    character(len=16) :: input_name = ''
+    character(len=32) :: field = ''
+    character(len=128) :: reason = ''
+  end type measured_out
+
+  interface note_text
+    module procedure note_text_code, note_text_out
+  end interface note_text
+
   interface cv_to_kv
-    module procedure cv_to_kv_f64, cv_to_kv_f32
+    module procedure cv_to_kv_f64, cv_to_kv_f32, cv_to_kv_measured
   end interface cv_to_kv
   interface kv_to_cv
-    module procedure kv_to_cv_f64, kv_to_cv_f32
+    module procedure kv_to_cv_f64, kv_to_cv_f32, kv_to_cv_measured
   end interface kv_to_cv
   interface k_to_kv
-    module procedure k_to_kv_f64, k_to_kv_f32
+    module procedure k_to_kv_f64, k_to_kv_f32, k_to_kv_measured
   end interface k_to_kv
   interface kv_to_k
-    module procedure kv_to_k_f64, kv_to_k_f32
+    module procedure kv_to_k_f64, kv_to_k_f32, kv_to_k_measured
   end interface kv_to_k
   interface k_to_cv
-    module procedure k_to_cv_f64, k_to_cv_f32
+    module procedure k_to_cv_f64, k_to_cv_f32, k_to_cv_measured
   end interface k_to_cv
   interface cv_to_k
-    module procedure cv_to_k_f64, cv_to_k_f32
+    module procedure cv_to_k_f64, cv_to_k_f32, cv_to_k_measured
   end interface cv_to_k
   interface change_k_basis
-    module procedure change_k_basis_f64, change_k_basis_f32
+    module procedure change_k_basis_f64, change_k_basis_f32, change_k_basis_measured
   end interface change_k_basis
   interface pressure_drop
-    module procedure pressure_drop_f64, pressure_drop_f32
+    module procedure pressure_drop_f64, pressure_drop_f32, pressure_drop_measured
   end interface pressure_drop
   interface k_from_pressure_drop
-    module procedure k_from_pressure_drop_f64, k_from_pressure_drop_f32
+    module procedure k_from_pressure_drop_f64, k_from_pressure_drop_f32, k_from_pressure_drop_measured
   end interface k_from_pressure_drop
   interface expansion_sudden
-    module procedure expansion_sudden_f64, expansion_sudden_f32
+    module procedure expansion_sudden_f64, expansion_sudden_f32, expansion_sudden_measured
   end interface expansion_sudden
   interface entrance_sharp
     module procedure entrance_sharp_f64, entrance_sharp_f32
@@ -92,82 +120,82 @@ module ricemath_fluidfittings
     module procedure exit_normal_f64, exit_normal_f32
   end interface exit_normal
   interface entrance_rounded
-    module procedure entrance_rounded_f64, entrance_rounded_f32
+    module procedure entrance_rounded_f64, entrance_rounded_f32, entrance_rounded_measured
   end interface entrance_rounded
   interface entrance_angled
-    module procedure entrance_angled_f64, entrance_angled_f32
+    module procedure entrance_angled_f64, entrance_angled_f32, entrance_angled_measured
   end interface entrance_angled
   interface entrance_beveled
-    module procedure entrance_beveled_f64, entrance_beveled_f32
+    module procedure entrance_beveled_f64, entrance_beveled_f32, entrance_beveled_measured
   end interface entrance_beveled
   interface entrance_distance
-    module procedure entrance_distance_f64, entrance_distance_f32
+    module procedure entrance_distance_f64, entrance_distance_f32, entrance_distance_measured
   end interface entrance_distance
   interface contraction_sudden
-    module procedure contraction_sudden_f64, contraction_sudden_f32
+    module procedure contraction_sudden_f64, contraction_sudden_f32, contraction_sudden_measured
   end interface contraction_sudden
   interface contraction_rounded
-    module procedure contraction_rounded_f64, contraction_rounded_f32
+    module procedure contraction_rounded_f64, contraction_rounded_f32, contraction_rounded_measured
   end interface contraction_rounded
   interface contraction_conical
-    module procedure contraction_conical_f64, contraction_conical_f32
+    module procedure contraction_conical_f64, contraction_conical_f32, contraction_conical_measured
   end interface contraction_conical
   interface diffuser_conical
-    module procedure diffuser_conical_f64, diffuser_conical_f32
+    module procedure diffuser_conical_f64, diffuser_conical_f32, diffuser_conical_measured
   end interface diffuser_conical
   interface bend_rounded
-    module procedure bend_rounded_f64, bend_rounded_f32
+    module procedure bend_rounded_f64, bend_rounded_f32, bend_rounded_measured
   end interface bend_rounded
   interface bend_miter
-    module procedure bend_miter_f64, bend_miter_f32
+    module procedure bend_miter_f64, bend_miter_f32, bend_miter_measured
   end interface bend_miter
   interface orifice_expansibility
-    module procedure orifice_expansibility_f64, orifice_expansibility_f32
+    module procedure orifice_expansibility_f64, orifice_expansibility_f32, orifice_expansibility_measured
   end interface orifice_expansibility
   interface orifice_pressure_loss
-    module procedure orifice_pressure_loss_f64, orifice_pressure_loss_f32
+    module procedure orifice_pressure_loss_f64, orifice_pressure_loss_f32, orifice_pressure_loss_measured
   end interface orifice_pressure_loss
   interface orifice_loss_coefficient
-    module procedure orifice_loss_coefficient_f64, orifice_loss_coefficient_f32
+    module procedure orifice_loss_coefficient_f64, orifice_loss_coefficient_f32, orifice_loss_coefficient_measured
   end interface orifice_loss_coefficient
   interface isa_1932_nozzle_coefficient
-    module procedure isa_1932_nozzle_coefficient_f64, isa_1932_nozzle_coefficient_f32
+    module procedure isa_1932_nozzle_coefficient_f64, isa_1932_nozzle_coefficient_f32, isa_1932_nozzle_coefficient_measured
   end interface isa_1932_nozzle_coefficient
   interface long_radius_nozzle_coefficient
-    module procedure long_radius_nozzle_coefficient_f64, long_radius_nozzle_coefficient_f32
+    module procedure long_radius_nozzle_coefficient_f64, long_radius_nozzle_coefficient_f32, long_radius_nozzle_coefficient_measured
   end interface long_radius_nozzle_coefficient
   interface venturi_nozzle_coefficient
-    module procedure venturi_nozzle_coefficient_f64, venturi_nozzle_coefficient_f32
+    module procedure venturi_nozzle_coefficient_f64, venturi_nozzle_coefficient_f32, venturi_nozzle_coefficient_measured
   end interface venturi_nozzle_coefficient
   interface nozzle_expansibility
-    module procedure nozzle_expansibility_f64, nozzle_expansibility_f32
+    module procedure nozzle_expansibility_f64, nozzle_expansibility_f32, nozzle_expansibility_measured
   end interface nozzle_expansibility
   interface orifice_coefficient
-    module procedure orifice_coefficient_f64, orifice_coefficient_f32
+    module procedure orifice_coefficient_f64, orifice_coefficient_f32, orifice_coefficient_measured
   end interface orifice_coefficient
   interface mass_flow
-    module procedure mass_flow_f64, mass_flow_f32
+    module procedure mass_flow_f64, mass_flow_f32, mass_flow_measured
   end interface mass_flow
   interface differential_pressure
-    module procedure differential_pressure_f64, differential_pressure_f32
+    module procedure differential_pressure_f64, differential_pressure_f32, differential_pressure_measured
   end interface differential_pressure
   interface contraction_beveled
-    module procedure contraction_beveled_f64, contraction_beveled_f32
+    module procedure contraction_beveled_f64, contraction_beveled_f32, contraction_beveled_measured
   end interface contraction_beveled
   interface diffuser_curved
-    module procedure diffuser_curved_f64, diffuser_curved_f32
+    module procedure diffuser_curved_f64, diffuser_curved_f32, diffuser_curved_measured
   end interface diffuser_curved
   interface diffuser_pipe_reducer
-    module procedure diffuser_pipe_reducer_f64, diffuser_pipe_reducer_f32
+    module procedure diffuser_pipe_reducer_f64, diffuser_pipe_reducer_f32, diffuser_pipe_reducer_measured
   end interface diffuser_pipe_reducer
   interface entrance_beveled_orifice
-    module procedure entrance_beveled_orifice_f64, entrance_beveled_orifice_f32
+    module procedure entrance_beveled_orifice_f64, entrance_beveled_orifice_f32, entrance_beveled_orifice_measured
   end interface entrance_beveled_orifice
   interface orifice_quarter_circle_coefficient
-    module procedure orifice_quarter_circle_coefficient_f64, orifice_quarter_circle_coefficient_f32
+    module procedure orifice_quarter_circle_coefficient_f64, orifice_quarter_circle_coefficient_f32, orifice_quarter_circle_coefficient_measured
   end interface orifice_quarter_circle_coefficient
   interface orifice_coefficient_from_loss
-    module procedure orifice_coefficient_from_loss_f64, orifice_coefficient_from_loss_f32
+    module procedure orifice_coefficient_from_loss_f64, orifice_coefficient_from_loss_f32, orifice_coefficient_from_loss_measured
   end interface orifice_coefficient_from_loss
 
 contains
@@ -190,6 +218,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine cv_to_kv_f32
 
+  subroutine cv_to_kv_measured(cv, out, status, corr)
+    type(measured), intent(in) :: cv
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(1), u(1)
+    real(c_double), target :: r(1 * 1)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(1) = [character(len=16) :: 'cv']
+    x = [cv%value]
+    u = [cv%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 1, corr, r, cp, status)
+    if (status == 0) status = c_cv_to_kv_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine cv_to_kv_measured
+
   subroutine kv_to_cv_f64(kv, out, status)
     real(c_double), intent(in) :: kv
     real(c_double), intent(out) :: out
@@ -207,6 +254,25 @@ contains
     status = c_kv_to_cv_f32(kv, out, c_null_ptr)
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine kv_to_cv_f32
+
+  subroutine kv_to_cv_measured(kv, out, status, corr)
+    type(measured), intent(in) :: kv
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(1), u(1)
+    real(c_double), target :: r(1 * 1)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(1) = [character(len=16) :: 'kv']
+    x = [kv%value]
+    u = [kv%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 1, corr, r, cp, status)
+    if (status == 0) status = c_kv_to_cv_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine kv_to_cv_measured
 
   subroutine k_to_kv_f64(k, d, out, status)
     real(c_double), intent(in) :: k
@@ -228,6 +294,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine k_to_kv_f32
 
+  subroutine k_to_kv_measured(k, d, out, status, corr)
+    type(measured), intent(in) :: k, d
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(2), u(2)
+    real(c_double), target :: r(2 * 2)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(2) = [character(len=16) :: 'k', 'd']
+    x = [k%value, d%value]
+    u = [k%std_dev, d%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 2, corr, r, cp, status)
+    if (status == 0) status = c_k_to_kv_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine k_to_kv_measured
+
   subroutine kv_to_k_f64(kv, d, out, status)
     real(c_double), intent(in) :: kv
     real(c_double), intent(in) :: d
@@ -247,6 +332,25 @@ contains
     status = c_kv_to_k_f32(kv, d, out, c_null_ptr)
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine kv_to_k_f32
+
+  subroutine kv_to_k_measured(kv, d, out, status, corr)
+    type(measured), intent(in) :: kv, d
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(2), u(2)
+    real(c_double), target :: r(2 * 2)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(2) = [character(len=16) :: 'kv', 'd']
+    x = [kv%value, d%value]
+    u = [kv%std_dev, d%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 2, corr, r, cp, status)
+    if (status == 0) status = c_kv_to_k_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine kv_to_k_measured
 
   subroutine k_to_cv_f64(k, d, out, status)
     real(c_double), intent(in) :: k
@@ -268,6 +372,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine k_to_cv_f32
 
+  subroutine k_to_cv_measured(k, d, out, status, corr)
+    type(measured), intent(in) :: k, d
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(2), u(2)
+    real(c_double), target :: r(2 * 2)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(2) = [character(len=16) :: 'k', 'd']
+    x = [k%value, d%value]
+    u = [k%std_dev, d%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 2, corr, r, cp, status)
+    if (status == 0) status = c_k_to_cv_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine k_to_cv_measured
+
   subroutine cv_to_k_f64(cv, d, out, status)
     real(c_double), intent(in) :: cv
     real(c_double), intent(in) :: d
@@ -287,6 +410,25 @@ contains
     status = c_cv_to_k_f32(cv, d, out, c_null_ptr)
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine cv_to_k_f32
+
+  subroutine cv_to_k_measured(cv, d, out, status, corr)
+    type(measured), intent(in) :: cv, d
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(2), u(2)
+    real(c_double), target :: r(2 * 2)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(2) = [character(len=16) :: 'cv', 'd']
+    x = [cv%value, d%value]
+    u = [cv%std_dev, d%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 2, corr, r, cp, status)
+    if (status == 0) status = c_cv_to_k_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine cv_to_k_measured
 
   subroutine change_k_basis_f64(k1, d1, d2, out, status)
     real(c_double), intent(in) :: k1
@@ -310,6 +452,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine change_k_basis_f32
 
+  subroutine change_k_basis_measured(k1, d1, d2, out, status, corr)
+    type(measured), intent(in) :: k1, d1, d2
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(3), u(3)
+    real(c_double), target :: r(3 * 3)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(3) = [character(len=16) :: 'k1', 'd1', 'd2']
+    x = [k1%value, d1%value, d2%value]
+    u = [k1%std_dev, d1%std_dev, d2%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 3, corr, r, cp, status)
+    if (status == 0) status = c_change_k_basis_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine change_k_basis_measured
+
   subroutine pressure_drop_f64(k, rho, v, out, status)
     real(c_double), intent(in) :: k
     real(c_double), intent(in) :: rho
@@ -331,6 +492,25 @@ contains
     status = c_pressure_drop_f32(k, rho, v, out, c_null_ptr)
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine pressure_drop_f32
+
+  subroutine pressure_drop_measured(k, rho, v, out, status, corr)
+    type(measured), intent(in) :: k, rho, v
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(3), u(3)
+    real(c_double), target :: r(3 * 3)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(3) = [character(len=16) :: 'k', 'rho', 'v']
+    x = [k%value, rho%value, v%value]
+    u = [k%std_dev, rho%std_dev, v%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 3, corr, r, cp, status)
+    if (status == 0) status = c_pressure_drop_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine pressure_drop_measured
 
   subroutine k_from_pressure_drop_f64(dp, rho, v, out, status)
     real(c_double), intent(in) :: dp
@@ -354,6 +534,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine k_from_pressure_drop_f32
 
+  subroutine k_from_pressure_drop_measured(dp, rho, v, out, status, corr)
+    type(measured), intent(in) :: dp, rho, v
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(3), u(3)
+    real(c_double), target :: r(3 * 3)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(3) = [character(len=16) :: 'dp', 'rho', 'v']
+    x = [dp%value, rho%value, v%value]
+    u = [dp%std_dev, rho%std_dev, v%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 3, corr, r, cp, status)
+    if (status == 0) status = c_k_from_pressure_drop_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine k_from_pressure_drop_measured
+
   subroutine expansion_sudden_f64(d1, d2, out, status)
     real(c_double), intent(in) :: d1
     real(c_double), intent(in) :: d2
@@ -373,6 +572,25 @@ contains
     status = c_expansion_sudden_f32(d1, d2, out, c_null_ptr)
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine expansion_sudden_f32
+
+  subroutine expansion_sudden_measured(d1, d2, out, status, corr)
+    type(measured), intent(in) :: d1, d2
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(2), u(2)
+    real(c_double), target :: r(2 * 2)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(2) = [character(len=16) :: 'd1', 'd2']
+    x = [d1%value, d2%value]
+    u = [d1%std_dev, d2%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 2, corr, r, cp, status)
+    if (status == 0) status = c_expansion_sudden_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine expansion_sudden_measured
 
   subroutine entrance_sharp_f64(out, status)
     real(c_double), intent(out) :: out
@@ -426,6 +644,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine entrance_rounded_f32
 
+  subroutine entrance_rounded_measured(d, rc, out, status, corr)
+    type(measured), intent(in) :: d, rc
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(2), u(2)
+    real(c_double), target :: r(2 * 2)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(2) = [character(len=16) :: 'd', 'rc']
+    x = [d%value, rc%value]
+    u = [d%std_dev, rc%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 2, corr, r, cp, status)
+    if (status == 0) status = c_entrance_rounded_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine entrance_rounded_measured
+
   subroutine entrance_angled_f64(angle, out, status)
     real(c_double), intent(in) :: angle
     real(c_double), intent(out) :: out
@@ -443,6 +680,25 @@ contains
     status = c_entrance_angled_f32(angle, out, c_null_ptr)
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine entrance_angled_f32
+
+  subroutine entrance_angled_measured(angle, out, status, corr)
+    type(measured), intent(in) :: angle
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(1), u(1)
+    real(c_double), target :: r(1 * 1)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(1) = [character(len=16) :: 'angle']
+    x = [angle%value]
+    u = [angle%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 1, corr, r, cp, status)
+    if (status == 0) status = c_entrance_angled_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine entrance_angled_measured
 
   subroutine entrance_beveled_f64(d, l, angle, out, status)
     real(c_double), intent(in) :: d
@@ -466,6 +722,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine entrance_beveled_f32
 
+  subroutine entrance_beveled_measured(d, l, angle, out, status, corr)
+    type(measured), intent(in) :: d, l, angle
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(3), u(3)
+    real(c_double), target :: r(3 * 3)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(3) = [character(len=16) :: 'd', 'l', 'angle']
+    x = [d%value, l%value, angle%value]
+    u = [d%std_dev, l%std_dev, angle%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 3, corr, r, cp, status)
+    if (status == 0) status = c_entrance_beveled_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine entrance_beveled_measured
+
   subroutine entrance_distance_f64(d, t, out, status)
     real(c_double), intent(in) :: d
     real(c_double), intent(in) :: t
@@ -486,6 +761,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine entrance_distance_f32
 
+  subroutine entrance_distance_measured(d, t, out, status, corr)
+    type(measured), intent(in) :: d, t
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(2), u(2)
+    real(c_double), target :: r(2 * 2)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(2) = [character(len=16) :: 'd', 't']
+    x = [d%value, t%value]
+    u = [d%std_dev, t%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 2, corr, r, cp, status)
+    if (status == 0) status = c_entrance_distance_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine entrance_distance_measured
+
   subroutine contraction_sudden_f64(d1, d2, out, status)
     real(c_double), intent(in) :: d1
     real(c_double), intent(in) :: d2
@@ -505,6 +799,25 @@ contains
     status = c_contraction_sudden_f32(d1, d2, out, c_null_ptr)
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine contraction_sudden_f32
+
+  subroutine contraction_sudden_measured(d1, d2, out, status, corr)
+    type(measured), intent(in) :: d1, d2
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(2), u(2)
+    real(c_double), target :: r(2 * 2)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(2) = [character(len=16) :: 'd1', 'd2']
+    x = [d1%value, d2%value]
+    u = [d1%std_dev, d2%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 2, corr, r, cp, status)
+    if (status == 0) status = c_contraction_sudden_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine contraction_sudden_measured
 
   subroutine contraction_rounded_f64(d1, d2, rc, out, status)
     real(c_double), intent(in) :: d1
@@ -527,6 +840,25 @@ contains
     status = c_contraction_rounded_f32(d1, d2, rc, out, c_null_ptr)
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine contraction_rounded_f32
+
+  subroutine contraction_rounded_measured(d1, d2, rc, out, status, corr)
+    type(measured), intent(in) :: d1, d2, rc
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(3), u(3)
+    real(c_double), target :: r(3 * 3)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(3) = [character(len=16) :: 'd1', 'd2', 'rc']
+    x = [d1%value, d2%value, rc%value]
+    u = [d1%std_dev, d2%std_dev, rc%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 3, corr, r, cp, status)
+    if (status == 0) status = c_contraction_rounded_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine contraction_rounded_measured
 
   subroutine contraction_conical_f64(d1, d2, angle, fd, out, status)
     real(c_double), intent(in) :: d1
@@ -552,6 +884,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine contraction_conical_f32
 
+  subroutine contraction_conical_measured(d1, d2, angle, fd, out, status, corr)
+    type(measured), intent(in) :: d1, d2, angle, fd
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(4), u(4)
+    real(c_double), target :: r(4 * 4)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(4) = [character(len=16) :: 'd1', 'd2', 'angle', 'fd']
+    x = [d1%value, d2%value, angle%value, fd%value]
+    u = [d1%std_dev, d2%std_dev, angle%std_dev, fd%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 4, corr, r, cp, status)
+    if (status == 0) status = c_contraction_conical_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine contraction_conical_measured
+
   subroutine diffuser_conical_f64(d1, d2, angle, fd, out, status)
     real(c_double), intent(in) :: d1
     real(c_double), intent(in) :: d2
@@ -575,6 +926,25 @@ contains
     status = c_diffuser_conical_f32(d1, d2, angle, fd, out, c_null_ptr)
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine diffuser_conical_f32
+
+  subroutine diffuser_conical_measured(d1, d2, angle, fd, out, status, corr)
+    type(measured), intent(in) :: d1, d2, angle, fd
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(4), u(4)
+    real(c_double), target :: r(4 * 4)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(4) = [character(len=16) :: 'd1', 'd2', 'angle', 'fd']
+    x = [d1%value, d2%value, angle%value, fd%value]
+    u = [d1%std_dev, d2%std_dev, angle%std_dev, fd%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 4, corr, r, cp, status)
+    if (status == 0) status = c_diffuser_conical_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine diffuser_conical_measured
 
   subroutine bend_rounded_f64(d, rc, angle, fd, out, status)
     real(c_double), intent(in) :: d
@@ -600,6 +970,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine bend_rounded_f32
 
+  subroutine bend_rounded_measured(d, rc, angle, fd, out, status, corr)
+    type(measured), intent(in) :: d, rc, angle, fd
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(4), u(4)
+    real(c_double), target :: r(4 * 4)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(4) = [character(len=16) :: 'd', 'rc', 'angle', 'fd']
+    x = [d%value, rc%value, angle%value, fd%value]
+    u = [d%std_dev, rc%std_dev, angle%std_dev, fd%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 4, corr, r, cp, status)
+    if (status == 0) status = c_bend_rounded_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine bend_rounded_measured
+
   subroutine bend_miter_f64(angle, out, status)
     real(c_double), intent(in) :: angle
     real(c_double), intent(out) :: out
@@ -617,6 +1006,25 @@ contains
     status = c_bend_miter_f32(angle, out, c_null_ptr)
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine bend_miter_f32
+
+  subroutine bend_miter_measured(angle, out, status, corr)
+    type(measured), intent(in) :: angle
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(1), u(1)
+    real(c_double), target :: r(1 * 1)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(1) = [character(len=16) :: 'angle']
+    x = [angle%value]
+    u = [angle%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 1, corr, r, cp, status)
+    if (status == 0) status = c_bend_miter_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine bend_miter_measured
 
   subroutine orifice_expansibility_f64(d, d_o, p1, p2, kappa, out, status)
     real(c_double), intent(in) :: d
@@ -644,6 +1052,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine orifice_expansibility_f32
 
+  subroutine orifice_expansibility_measured(d, d_o, p1, p2, kappa, out, status, corr)
+    type(measured), intent(in) :: d, d_o, p1, p2, kappa
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(5), u(5)
+    real(c_double), target :: r(5 * 5)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(5) = [character(len=16) :: 'd', 'd_o', 'p1', 'p2', 'kappa']
+    x = [d%value, d_o%value, p1%value, p2%value, kappa%value]
+    u = [d%std_dev, d_o%std_dev, p1%std_dev, p2%std_dev, kappa%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 5, corr, r, cp, status)
+    if (status == 0) status = c_orifice_expansibility_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine orifice_expansibility_measured
+
   subroutine orifice_pressure_loss_f64(d, d_o, c, dp, out, status)
     real(c_double), intent(in) :: d
     real(c_double), intent(in) :: d_o
@@ -668,6 +1095,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine orifice_pressure_loss_f32
 
+  subroutine orifice_pressure_loss_measured(d, d_o, c, dp, out, status, corr)
+    type(measured), intent(in) :: d, d_o, c, dp
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(4), u(4)
+    real(c_double), target :: r(4 * 4)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(4) = [character(len=16) :: 'd', 'd_o', 'c', 'dp']
+    x = [d%value, d_o%value, c%value, dp%value]
+    u = [d%std_dev, d_o%std_dev, c%std_dev, dp%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 4, corr, r, cp, status)
+    if (status == 0) status = c_orifice_pressure_loss_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine orifice_pressure_loss_measured
+
   subroutine orifice_loss_coefficient_f64(d, d_o, c, out, status)
     real(c_double), intent(in) :: d
     real(c_double), intent(in) :: d_o
@@ -689,6 +1135,25 @@ contains
     status = c_orifice_loss_coefficient_f32(d, d_o, c, out, c_null_ptr)
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine orifice_loss_coefficient_f32
+
+  subroutine orifice_loss_coefficient_measured(d, d_o, c, out, status, corr)
+    type(measured), intent(in) :: d, d_o, c
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(3), u(3)
+    real(c_double), target :: r(3 * 3)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(3) = [character(len=16) :: 'd', 'd_o', 'c']
+    x = [d%value, d_o%value, c%value]
+    u = [d%std_dev, d_o%std_dev, c%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 3, corr, r, cp, status)
+    if (status == 0) status = c_orifice_loss_coefficient_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine orifice_loss_coefficient_measured
 
   subroutine isa_1932_nozzle_coefficient_f64(d, d_o, re_d, out, status)
     real(c_double), intent(in) :: d
@@ -712,6 +1177,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine isa_1932_nozzle_coefficient_f32
 
+  subroutine isa_1932_nozzle_coefficient_measured(d, d_o, re_d, out, status, corr)
+    type(measured), intent(in) :: d, d_o, re_d
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(3), u(3)
+    real(c_double), target :: r(3 * 3)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(3) = [character(len=16) :: 'd', 'd_o', 're_d']
+    x = [d%value, d_o%value, re_d%value]
+    u = [d%std_dev, d_o%std_dev, re_d%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 3, corr, r, cp, status)
+    if (status == 0) status = c_isa_1932_nozzle_coefficient_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine isa_1932_nozzle_coefficient_measured
+
   subroutine long_radius_nozzle_coefficient_f64(d, d_o, re_d, out, status)
     real(c_double), intent(in) :: d
     real(c_double), intent(in) :: d_o
@@ -734,6 +1218,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine long_radius_nozzle_coefficient_f32
 
+  subroutine long_radius_nozzle_coefficient_measured(d, d_o, re_d, out, status, corr)
+    type(measured), intent(in) :: d, d_o, re_d
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(3), u(3)
+    real(c_double), target :: r(3 * 3)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(3) = [character(len=16) :: 'd', 'd_o', 're_d']
+    x = [d%value, d_o%value, re_d%value]
+    u = [d%std_dev, d_o%std_dev, re_d%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 3, corr, r, cp, status)
+    if (status == 0) status = c_long_radius_nozzle_coefficient_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine long_radius_nozzle_coefficient_measured
+
   subroutine venturi_nozzle_coefficient_f64(d, d_o, out, status)
     real(c_double), intent(in) :: d
     real(c_double), intent(in) :: d_o
@@ -753,6 +1256,25 @@ contains
     status = c_venturi_nozzle_coefficient_f32(d, d_o, out, c_null_ptr)
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine venturi_nozzle_coefficient_f32
+
+  subroutine venturi_nozzle_coefficient_measured(d, d_o, out, status, corr)
+    type(measured), intent(in) :: d, d_o
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(2), u(2)
+    real(c_double), target :: r(2 * 2)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(2) = [character(len=16) :: 'd', 'd_o']
+    x = [d%value, d_o%value]
+    u = [d%std_dev, d_o%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 2, corr, r, cp, status)
+    if (status == 0) status = c_venturi_nozzle_coefficient_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine venturi_nozzle_coefficient_measured
 
   subroutine nozzle_expansibility_f64(d, d_o, p1, p2, kappa, out, status)
     real(c_double), intent(in) :: d
@@ -780,6 +1302,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine nozzle_expansibility_f32
 
+  subroutine nozzle_expansibility_measured(d, d_o, p1, p2, kappa, out, status, corr)
+    type(measured), intent(in) :: d, d_o, p1, p2, kappa
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(5), u(5)
+    real(c_double), target :: r(5 * 5)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(5) = [character(len=16) :: 'd', 'd_o', 'p1', 'p2', 'kappa']
+    x = [d%value, d_o%value, p1%value, p2%value, kappa%value]
+    u = [d%std_dev, d_o%std_dev, p1%std_dev, p2%std_dev, kappa%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 5, corr, r, cp, status)
+    if (status == 0) status = c_nozzle_expansibility_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine nozzle_expansibility_measured
+
   subroutine orifice_coefficient_f64(d, d_o, re_d, taps, out, status)
     real(c_double), intent(in) :: d
     real(c_double), intent(in) :: d_o
@@ -803,6 +1344,26 @@ contains
     status = c_orifice_coefficient_f32(d, d_o, re_d, taps, out, c_null_ptr)
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine orifice_coefficient_f32
+
+  subroutine orifice_coefficient_measured(d, d_o, re_d, taps, out, status, corr)
+    integer(c_int32_t), intent(in) :: taps
+    type(measured), intent(in) :: d, d_o, re_d
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(3), u(3)
+    real(c_double), target :: r(3 * 3)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(3) = [character(len=16) :: 'd', 'd_o', 're_d']
+    x = [d%value, d_o%value, re_d%value]
+    u = [d%std_dev, d_o%std_dev, re_d%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 3, corr, r, cp, status)
+    if (status == 0) status = c_orifice_coefficient_propagate(x, u, taps, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine orifice_coefficient_measured
 
   subroutine mass_flow_f64(meter, d, d_o, dp, rho, mu, epsilon, out, status)
     integer(c_int32_t), intent(in) :: meter
@@ -834,6 +1395,26 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine mass_flow_f32
 
+  subroutine mass_flow_measured(meter, d, d_o, dp, rho, mu, epsilon, out, status, corr)
+    integer(c_int32_t), intent(in) :: meter
+    type(measured), intent(in) :: d, d_o, dp, rho, mu, epsilon
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(6), u(6)
+    real(c_double), target :: r(6 * 6)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(6) = [character(len=16) :: 'd', 'd_o', 'dp', 'rho', 'mu', 'epsilon']
+    x = [d%value, d_o%value, dp%value, rho%value, mu%value, epsilon%value]
+    u = [d%std_dev, d_o%std_dev, dp%std_dev, rho%std_dev, mu%std_dev, epsilon%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 6, corr, r, cp, status)
+    if (status == 0) status = c_mass_flow_propagate(meter, x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine mass_flow_measured
+
   subroutine differential_pressure_f64(meter, d, d_o, qm, rho, mu, epsilon, out, status)
     integer(c_int32_t), intent(in) :: meter
     real(c_double), intent(in) :: d
@@ -864,6 +1445,26 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine differential_pressure_f32
 
+  subroutine differential_pressure_measured(meter, d, d_o, qm, rho, mu, epsilon, out, status, corr)
+    integer(c_int32_t), intent(in) :: meter
+    type(measured), intent(in) :: d, d_o, qm, rho, mu, epsilon
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(6), u(6)
+    real(c_double), target :: r(6 * 6)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(6) = [character(len=16) :: 'd', 'd_o', 'qm', 'rho', 'mu', 'epsilon']
+    x = [d%value, d_o%value, qm%value, rho%value, mu%value, epsilon%value]
+    u = [d%std_dev, d_o%std_dev, qm%std_dev, rho%std_dev, mu%std_dev, epsilon%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 6, corr, r, cp, status)
+    if (status == 0) status = c_differential_pressure_propagate(meter, x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine differential_pressure_measured
+
   subroutine contraction_beveled_f64(d1, d2, l, angle, out, status)
     real(c_double), intent(in) :: d1
     real(c_double), intent(in) :: d2
@@ -888,6 +1489,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine contraction_beveled_f32
 
+  subroutine contraction_beveled_measured(d1, d2, l, angle, out, status, corr)
+    type(measured), intent(in) :: d1, d2, l, angle
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(4), u(4)
+    real(c_double), target :: r(4 * 4)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(4) = [character(len=16) :: 'd1', 'd2', 'l', 'angle']
+    x = [d1%value, d2%value, l%value, angle%value]
+    u = [d1%std_dev, d2%std_dev, l%std_dev, angle%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 4, corr, r, cp, status)
+    if (status == 0) status = c_contraction_beveled_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine contraction_beveled_measured
+
   subroutine diffuser_curved_f64(d1, d2, l, out, status)
     real(c_double), intent(in) :: d1
     real(c_double), intent(in) :: d2
@@ -909,6 +1529,25 @@ contains
     status = c_diffuser_curved_f32(d1, d2, l, out, c_null_ptr)
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine diffuser_curved_f32
+
+  subroutine diffuser_curved_measured(d1, d2, l, out, status, corr)
+    type(measured), intent(in) :: d1, d2, l
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(3), u(3)
+    real(c_double), target :: r(3 * 3)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(3) = [character(len=16) :: 'd1', 'd2', 'l']
+    x = [d1%value, d2%value, l%value]
+    u = [d1%std_dev, d2%std_dev, l%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 3, corr, r, cp, status)
+    if (status == 0) status = c_diffuser_curved_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine diffuser_curved_measured
 
   subroutine diffuser_pipe_reducer_f64(d1, d2, l, fd1, fd2, out, status)
     real(c_double), intent(in) :: d1
@@ -936,6 +1575,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine diffuser_pipe_reducer_f32
 
+  subroutine diffuser_pipe_reducer_measured(d1, d2, l, fd1, fd2, out, status, corr)
+    type(measured), intent(in) :: d1, d2, l, fd1, fd2
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(5), u(5)
+    real(c_double), target :: r(5 * 5)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(5) = [character(len=16) :: 'd1', 'd2', 'l', 'fd1', 'fd2']
+    x = [d1%value, d2%value, l%value, fd1%value, fd2%value]
+    u = [d1%std_dev, d2%std_dev, l%std_dev, fd1%std_dev, fd2%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 5, corr, r, cp, status)
+    if (status == 0) status = c_diffuser_pipe_reducer_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine diffuser_pipe_reducer_measured
+
   subroutine entrance_beveled_orifice_f64(d, d_o, l, angle, out, status)
     real(c_double), intent(in) :: d
     real(c_double), intent(in) :: d_o
@@ -960,6 +1618,25 @@ contains
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine entrance_beveled_orifice_f32
 
+  subroutine entrance_beveled_orifice_measured(d, d_o, l, angle, out, status, corr)
+    type(measured), intent(in) :: d, d_o, l, angle
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(4), u(4)
+    real(c_double), target :: r(4 * 4)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(4) = [character(len=16) :: 'd', 'd_o', 'l', 'angle']
+    x = [d%value, d_o%value, l%value, angle%value]
+    u = [d%std_dev, d_o%std_dev, l%std_dev, angle%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 4, corr, r, cp, status)
+    if (status == 0) status = c_entrance_beveled_orifice_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine entrance_beveled_orifice_measured
+
   subroutine orifice_quarter_circle_coefficient_f64(d, d_o, out, status)
     real(c_double), intent(in) :: d
     real(c_double), intent(in) :: d_o
@@ -979,6 +1656,25 @@ contains
     status = c_orifice_quarter_circle_coefficient_f32(d, d_o, out, c_null_ptr)
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine orifice_quarter_circle_coefficient_f32
+
+  subroutine orifice_quarter_circle_coefficient_measured(d, d_o, out, status, corr)
+    type(measured), intent(in) :: d, d_o
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(2), u(2)
+    real(c_double), target :: r(2 * 2)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(2) = [character(len=16) :: 'd', 'd_o']
+    x = [d%value, d_o%value]
+    u = [d%std_dev, d_o%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 2, corr, r, cp, status)
+    if (status == 0) status = c_orifice_quarter_circle_coefficient_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine orifice_quarter_circle_coefficient_measured
 
   subroutine orifice_coefficient_from_loss_f64(d, d_o, k, out, status)
     real(c_double), intent(in) :: d
@@ -1001,6 +1697,117 @@ contains
     status = c_orifice_coefficient_from_loss_f32(d, d_o, k, out, c_null_ptr)
     if (status /= 0) out = ieee_value(out, ieee_quiet_nan)
   end subroutine orifice_coefficient_from_loss_f32
+
+  subroutine orifice_coefficient_from_loss_measured(d, d_o, k, out, status, corr)
+    type(measured), intent(in) :: d, d_o, k
+    type(measured_out), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double) :: x(3), u(3)
+    real(c_double), target :: r(3 * 3)
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    character(len=16), parameter :: names(3) = [character(len=16) :: 'd', 'd_o', 'k']
+    x = [d%value, d_o%value, k%value]
+    u = [d%std_dev, d_o%std_dev, k%std_dev]
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    call prepare(out, 3, corr, r, cp, status)
+    if (status == 0) status = c_orifice_coefficient_from_loss_propagate(x, u, cp, out%value, out%std_dev, out%note, out%gradient, detail)
+    call finish(out, status, detail, names)
+  end subroutine orifice_coefficient_from_loss_measured
+
+  subroutine prepare(out, n, corr, r, cp, status)
+    !! Set the outputs to the failed state and flatten corr row by row.
+    type(measured_out), intent(out) :: out
+    integer, intent(in) :: n
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double), intent(out), target :: r(:)
+    type(c_ptr), intent(out) :: cp
+    integer(c_int32_t), intent(out) :: status
+    real(c_double) :: nan
+    nan = ieee_value(nan, ieee_quiet_nan)
+    out%value = nan
+    out%std_dev = nan
+    allocate (out%gradient(n))
+    out%gradient = nan
+    r = 0.0_c_double
+    cp = c_null_ptr
+    status = 0
+    if (present(corr)) then
+      if (size(corr, 1) /= n .or. size(corr, 2) /= n) then
+        status = RM_INVALID_INPUT
+        out%field = 'corr'
+        out%reason = 'the correlation matrix must be n by n'
+      else
+        r = reshape(transpose(corr), [n * n])
+        cp = c_loc(r)
+      end if
+    end if
+  end subroutine prepare
+
+  subroutine finish(out, status, detail, names)
+    !! Read the field and reason of a failure, or the input name of a note.
+    type(measured_out), intent(inout) :: out
+    integer(c_int32_t), intent(in) :: status
+    type(c_error_detail), intent(in) :: detail
+    character(len=*), intent(in) :: names(:)
+    real(c_double) :: nan
+    integer :: pos, i
+    nan = ieee_value(nan, ieee_quiet_nan)
+    if (status /= 0) then
+      out%value = nan
+      out%std_dev = nan
+      out%gradient = nan
+      out%note = 0
+      if (detail%field(1) /= c_null_char) then
+        out%field = ''
+        out%reason = ''
+        do i = 1, 32
+          if (detail%field(i) == c_null_char) exit
+          out%field(i:i) = detail%field(i)
+        end do
+        do i = 1, 128
+          if (detail%reason(i) == c_null_char) exit
+          out%reason(i:i) = detail%reason(i)
+        end do
+      end if
+    else if (out%note >= 256) then
+      pos = out%note / 256
+      if (pos >= 1 .and. pos <= size(names)) out%input_name = names(pos)
+    end if
+  end subroutine finish
+
+  function note_text_code(note) result(text)
+    !! The text of a note code.
+    integer(c_int32_t), intent(in) :: note
+    character(len=:), allocatable :: text
+    text = c_string(c_note_text(note))
+  end function note_text_code
+
+  function note_text_out(out) result(text)
+    !! The text of the note of a result, with the name of the input when there is one.
+    type(measured_out), intent(in) :: out
+    character(len=:), allocatable :: text
+    text = c_string(c_note_text(out%note))
+    if (len_trim(out%input_name) > 0) text = text // ' (input ' // trim(out%input_name) // ')'
+  end function note_text_out
+
+  integer(c_int32_t) function note_kind(note)
+    !! The kind of a note: 0 none, 1 near_limit, 2 unavailable.
+    integer(c_int32_t), intent(in) :: note
+    note_kind = iand(note, 255_c_int32_t)
+  end function note_kind
+
+  integer(c_int32_t) function note_position(note)
+    !! The 0-based position of the input of a note, or -1 when there is none.
+    integer(c_int32_t), intent(in) :: note
+    if (note >= 256) then
+      note_position = note / 256 - 1
+    else
+      note_position = -1
+    end if
+  end function note_position
 
   integer(c_int32_t) function error_kind(status)
     !! The kind of a status: 1 invalid input, 2 no value, 3 no convergence, 4 null pointer, 5 panic, 6 unknown.
