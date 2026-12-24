@@ -115,7 +115,7 @@ sub _measured {
     my ( $out, $out_sd, $note ) = ( 0, 0, 0 );
     my $detail = Math::RiceMath::FluidFittings::FFI::Detail->new;
     my @lead   = ( ( $mode // q{} ) eq 'meter' ? ($code) : () );
-    my @tail   = ( ( $mode // q{} ) eq 'taps'  ? ($code) : () );
+    my @tail   = ( ( $mode // q{} ) eq 'taps' ? ($code) : () );
     my $status = $call->call( @lead, $vp, $up, @tail, undef, \$out, \$out_sd, \$note, $gp,
         $detail->pointer );
     Math::RiceMath::FluidFittings::Error->throw( $status, $detail ) if $status;
