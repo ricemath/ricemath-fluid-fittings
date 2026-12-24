@@ -9,7 +9,6 @@ import math
 import warnings
 from collections.abc import Callable
 from numbers import Real
-from typing import Any
 
 from ._errors import InvalidInputError, NoValueError, check
 from ._native import LIB, Detail
@@ -22,7 +21,7 @@ class NearLimitWarning(UserWarning):
     """An input interval, or a seam near an input, limits the propagated deviation."""
 
 
-def split(value: Any) -> tuple[float, float, bool] | None:
+def split(value: object) -> tuple[float, float, bool] | None:
     """Return (nominal, std_dev, uncertain) for a number or an object with both attributes."""
     if isinstance(value, Real) and not isinstance(value, bool):
         return float(value), 0.0, False
@@ -42,7 +41,7 @@ def fail(kind: type, field: str, reason: str) -> Exception:
     return kind(1 if kind is InvalidInputError else 2, detail)
 
 
-def correlation(items: list[Any]) -> Any:
+def correlation(items: list[object]) -> "ct.Array[ct.c_double] | None":
     """Build the row-major matrix: 1 for the same object, covariance when the objects supply it."""
     n = len(items)
     matrix = (ct.c_double * (n * n))()
@@ -60,8 +59,10 @@ def correlation(items: list[Any]) -> Any:
     return matrix if needed else None
 
 
-def call(name: str, parameters: list[str], values: list[Any], plain: Callable[..., float]) -> Any:
-    """Propagate uncertain arguments; return None when an argument is neither number nor uncertain."""
+def call(
+    name: str, parameters: list[str], values: list[object], plain: Callable[..., float]
+) -> object:
+    """Propagate uncertain arguments; return None for an argument that is no number."""
     parts = [split(v) for v in values]
     if any(p is None for p in parts) or not any(p[2] for p in parts):  # type: ignore[index]
         return None

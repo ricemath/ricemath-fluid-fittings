@@ -3,8 +3,6 @@ from typing import Protocol, TypeVar, overload
 from ._native import Detail
 
 class _Uncertain(Protocol):
-    """Any object with a numeric nominal and std_dev, such as a pyrmathuncertain number."""
-
     @property
     def nominal(self) -> float: ...
     @property

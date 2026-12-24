@@ -15,8 +15,6 @@ PLAIN_ONLY = {"entrance_sharp", "entrance_sharp_f32", "exit_normal", "exit_norma
 HEADER = '''from typing import Protocol, TypeVar, overload
 
 class _Uncertain(Protocol):
-    """Any object with a numeric nominal and std_dev, such as a pyrmathuncertain number."""
-
     @property
     def nominal(self) -> float: ...
     @property
