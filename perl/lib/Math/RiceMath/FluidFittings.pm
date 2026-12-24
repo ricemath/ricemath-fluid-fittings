@@ -140,7 +140,7 @@ for my $row (@functions) {
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the table-generated public functions.
         *{$name} = sub {
             croak "$name expects " . scalar( @{$args} ) . ' arguments' if @_ != @{$args};
-            return _measured( $base, $symbol, $args, $suffix, @_ ) if grep { ref } @_;
+            return _measured( $base, $symbol, $args, $suffix, @_ )     if grep {ref} @_;
             $call //= Math::RiceMath::FluidFittings::FFI->function( $symbol . $suffix,
                 $type, scalar @{$args} );
             my $detail = Math::RiceMath::FluidFittings::FFI::Detail->new;

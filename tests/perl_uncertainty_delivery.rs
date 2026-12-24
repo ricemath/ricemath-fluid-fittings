@@ -30,7 +30,7 @@ fn side_by_side_section_pairs_calls_and_states_the_rules() {
 
 #[test]
 fn numeric_path_checks_for_a_reference_before_the_plain_call() {
-    let check = PERL_SRC.find("grep { ref } @_").expect("ref test");
+    let check = PERL_SRC.find("grep {ref} @_").expect("ref test");
     let plain = PERL_SRC.find("->function(").expect("plain call");
     assert!(check < plain);
     assert!(PERL_SRC.contains("would lose the correlation"));
