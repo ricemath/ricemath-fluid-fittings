@@ -10,7 +10,7 @@ This page is for the Go package `fluidfittings`. It has 38 functions. Each funct
 
 ## Install
 
-The Go package is not released yet. `go get` does not work yet. Build it from a checkout:
+Install it with `go get ricemath.com/fluid-fittings@v0.1.2`. Or build it from a checkout:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-fluid-fittings.git
@@ -1520,7 +1520,7 @@ Newest first. These notes list what a Go user can see. The full list is in [CHAN
 
 ### Unreleased
 
-- The Go package is in the `go/` folder of the repository. Build it from a checkout. `go get` does not work yet.
+- The Go package is in the `go/` folder of the repository. Install it with `go get ricemath.com/fluid-fittings@v0.1.2`, or build it from a checkout.
 - This page has a section for each function.
 
 ### 0.1.2

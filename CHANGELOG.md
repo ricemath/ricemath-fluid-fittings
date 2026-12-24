@@ -28,7 +28,7 @@ Changes after the last release:
 - Optional `simd` feature: AVX2 batch kernels with runtime dispatch and scalar fallback.
   Each lane keeps the scalar result bits and errors.
 
-- Go package files in `go/` (build from a checkout; `go get` does not work yet).
+- Go package files in `go/` (install with `go get ricemath.com/fluid-fittings@v0.1.2`, or build from a checkout).
 - Plain-language pages for the library and for every function in `docs/pages/`.
 
 ## 0.1.1 (2026-12-08)
