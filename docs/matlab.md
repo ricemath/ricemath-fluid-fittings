@@ -1487,6 +1487,60 @@ Octave/MATLAB broadcasting and may have host-specific identifiers.
 
 For an example with `try` and `catch`, see [Quick start](#quick-start).
 
+## Measured inputs
+
+Every function that the core can propagate accepts a scalar struct with the fields `value` and `std_dev` in place of a number, in the same argument order as the plain call. You can mix structs and plain numbers. A plain number has a deviation of 0. The gateway looks at a struct only after a plain input has failed the numeric check, so a plain call costs the same as before. A call with at least one struct returns a struct with the fields `value`, `std_dev`, `gradient` (one number for each real input, in the argument order) and `near_limit` (the name of the input that is near a limit, or an empty string). The `meter` and `taps` codes stay plain numbers. Struct arrays are an error. A measured call works on scalars only and returns `double`.
+
+### Plain and measured calls side by side
+
+The plain call does not change. The measured call treats the inputs as independent: the variance is the sum of the squares of the gradient times the deviation of each input.
+
+```matlab
+f = @(varargin) ricemath.fluidfittings.change_k_basis(varargin{:});
+plain = f(0.5, 0.025, 0.05);
+r = f(struct('value', 0.5, 'std_dev', 0.05), 0.025, struct('value', 0.05, 'std_dev', 0.001));
+fprintf('plain = %.10g\n', plain);
+fprintf('value = %.10g\n', r.value);
+fprintf('equal = %d\n', plain == r.value);
+fprintf('std_dev = %.4g\n', r.std_dev);
+fprintf('gradient = %s\n', sprintf('%.10g ', r.gradient));
+```
+
+```text
+plain = 8
+value = 8
+equal = 1
+std_dev = 1.024
+gradient = 16 -1280 640 
+```
+
+### Correlated inputs
+
+When two inputs are not independent, use the gradient `g`, the deviations `u` in the unit of each input and the correlation `r` yourself. The variance is the sum over all pairs of `g(i) * u(i) * r(i, j) * g(j) * u(j)`. Here `d1` and `d2` move together (`r = 1`), so their effects cancel:
+
+```matlab
+u = [0.05, 0.0005, 0.001];
+c = ricemath.fluidfittings.change_k_basis(struct('value', 0.5, 'std_dev', u(1)), ...
+    struct('value', 0.025, 'std_dev', u(2)), struct('value', 0.05, 'std_dev', u(3)));
+t = c.gradient .* u;
+fprintf('std_dev = %.4g\n', sqrt(t(1)^2 + (t(2) + t(3))^2));
+```
+
+```text
+std_dev = 0.8
+```
+
+### Errors, limits and jumps
+
+- A struct array, or a struct without exactly the fields `value` and `std_dev`, throws `ricemath:fluidfittings:invalid_input`.
+- A negative, infinite or NaN `std_dev` throws `ricemath:fluidfittings:invalid_input` with the field `std_dev` in the message. A nominal point that the core rejects keeps the core error reason.
+- A value that is within two standard deviations of an input limit gives the full result and a warning with the identifier `ricemath:fluidfittings:near_limit`, the text `near_limit` and the input name.
+- A result that cannot be found because of a nearby jump throws `ricemath:fluidfittings:unavailable`. Each function has one output, so the loss of an affected output is the loss of the only output.
+
+### A RiceMath Uncertain handle stored as a double
+
+A RiceMath `Uncertain` handle that is stored in a plain `double` variable cannot be recognized. The gateway sees a number and treats it as an exact input, so the correlation is lost without a message. Pass `struct('value', ..., 'std_dev', ...)` for each measured input, and use the gradient for correlated inputs as shown above.
+
 ## Number types
 
 - Inputs are full real arrays of class `double` or `single`. Sparse, complex and other classes are errors.
