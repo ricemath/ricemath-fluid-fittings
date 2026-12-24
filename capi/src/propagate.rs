@@ -12,11 +12,11 @@ use super::{
 use ricemath_fluid_fittings::uncertain::{Propagated, UncertainError};
 
 /// The 0-based position of an input name.
-fn position(input: &str, names: &[&str]) -> Option<usize> {
+pub(super) fn position(input: &str, names: &[&str]) -> Option<usize> {
     names.iter().position(|n| *n == input)
 }
 
-fn fault_of_uncertain(e: &UncertainError, names: &[&str]) -> Fault {
+pub(super) fn fault_of_uncertain(e: &UncertainError, names: &[&str]) -> Fault {
     match e {
         UncertainError::BadStdDev { input } => Fault {
             code: with_position(RM_FLUIDFITTINGS_INVALID_INPUT, position(input, names)),

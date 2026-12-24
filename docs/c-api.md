@@ -2002,6 +2002,33 @@ k_to_kv(-1, 0.1): code=257 kind=1 name=invalid_input argument=0
 field=k reason=must be finite and greater than 0
 ```
 
+## Numbers with an uncertainty
+
+The optional header `ricemath_fluid_fittings_uncertain.h` adds a measured call for the functions below. This page of the manual covers the first group; the other functions follow in a later release. The plain header and the plain calls are unchanged.
+
+A measured call has the name of the plain call plus `_u` (double) or `_f32_u` (float), for example `rm_fluid_fittings_cv_to_kv_u`. Each real input becomes an `rm_measured` (`value`, `std_dev`). The other arguments keep their place. The result is one `rm_measured_out` (`value`, `std_dev`, `note`). The error detail is last. Units are the units of the plain call, and `std_dev` has the unit of its value.
+
+The functions with a measured call: `cv_to_kv`, `kv_to_cv`, `k_to_kv`, `kv_to_k`, `k_to_cv`, `cv_to_k`, `change_k_basis`, `pressure_drop`, `k_from_pressure_drop`, `expansion_sudden`, `entrance_rounded`, `entrance_angled`, `entrance_beveled`, `entrance_beveled_orifice`, `entrance_distance`, `contraction_sudden`, `contraction_rounded`, `contraction_conical`, `contraction_beveled`, `bend_rounded`, `bend_miter`, `diffuser_conical`, `diffuser_curved` and `diffuser_pipe_reducer`.
+
+| Plain call | Measured call |
+|---|---|
+| `rm_fluidfittings_k_to_cv(k, d, &out, &detail)` | `rm_fluid_fittings_k_to_cv_u(k, d, &out, &detail)` with `rm_measured k, d` and `rm_measured_out out` |
+
+```c
+double plain;
+rm_measured_out m;
+rm_measured k = {2.0, 0.1}, d = {0.05, 0.001};
+rm_fluidfittings_error_detail detail;
+rm_fluidfittings_k_to_cv(2.0, 0.05, &plain, &detail);
+if (rm_fluid_fittings_k_to_cv_u(k, d, &m, &detail) == 0 && m.note == 0) {
+    /* m.value equals plain bit for bit; m.std_dev is the uncertainty of the result. */
+}
+```
+
+Always read `note`, even when the status is 0. A note of 0 means nothing to report. Kind 1 (`near_limit`) means an input is within 2 standard deviations of a limit of its range; the result is still valid. A call with a note returns status 0. `rm_fluid_fittings_note_text` gives the text. When no result can be given (a jump of the only output) the status is not 0 and `*out` does not change. A negative or NaN `std_dev` is an invalid input and its detail field is `std_dev`.
+
+The lower-level form is the `_propagate` call: it takes arrays of values and standard deviations, an optional correlation matrix and an optional gradient.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

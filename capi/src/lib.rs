@@ -7,6 +7,7 @@
 
 use core::ffi::c_char;
 use ricemath_fluid_fittings::{Error, Meter, Taps};
+pub mod measured;
 mod propagate;
 mod uncertain;
 pub use propagate::*;
