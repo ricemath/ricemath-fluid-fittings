@@ -12,13 +12,10 @@ from numbers import Real
 
 from ._errors import InvalidInputError, NoValueError, check
 from ._native import LIB, Detail
+from ._warning import NearLimitWarning
 
 SELECTORS = {"meter", "taps"}
 NOTE_NEAR_LIMIT, NOTE_UNAVAILABLE = 1, 2
-
-
-class NearLimitWarning(UserWarning):
-    """An input interval, or a seam near an input, limits the propagated deviation."""
 
 
 def split(value: object) -> tuple[float, float, bool] | None:
