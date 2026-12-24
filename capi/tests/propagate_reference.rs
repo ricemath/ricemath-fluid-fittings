@@ -106,17 +106,23 @@ fn near(got: f64, want: f64) -> bool {
 type Row = (String, f64, Vec<f64>, Vec<f64>);
 
 fn rows() -> Vec<Row> {
-    DATA.lines()
+    let mut out = Vec::new();
+    for l in DATA
+        .lines()
         .filter(|l| !l.starts_with('#') && !l.is_empty())
-        .map(|l| {
-            let cells: Vec<&str> = l.split('\t').collect();
-            let value = cells[1].parse().unwrap();
-            let pairs: Vec<f64> = cells[2..].iter().map(|s| s.parse().unwrap()).collect();
-            let x = pairs.iter().step_by(2).copied().collect();
-            let g = pairs.iter().skip(1).step_by(2).copied().collect();
-            (cells[0].to_string(), value, x, g)
-        })
-        .collect()
+    {
+        let mut cells = l.split('\t');
+        let name = cells.next().unwrap_or_default().to_string();
+        let mut nums = cells.map(|s| s.parse::<f64>().unwrap_or(f64::NAN));
+        let value = nums.next().unwrap_or(f64::NAN);
+        let (mut x, mut g) = (Vec::new(), Vec::new());
+        while let (Some(a), Some(b)) = (nums.next(), nums.next()) {
+            x.push(a);
+            g.push(b);
+        }
+        out.push((name, value, x, g));
+    }
+    out
 }
 
 #[test]
@@ -218,7 +224,7 @@ fn given_bad_deviations_or_null_pointers_when_propagated_then_outputs_are_kept()
     assert_ne!(code, 0);
     let a = call(f, &[-1.0, 0.05], &[0.0, 0.0], None, true);
     assert_ne!(a.code, 0);
-    assert_eq!(a.value, SENTINEL);
+    assert_eq!(a.value.to_bits(), SENTINEL.to_bits());
 }
 
 #[test]
