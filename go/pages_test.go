@@ -116,7 +116,8 @@ var uncertaintyHelpers = map[string]bool{
 	"NewMeasured": true, "Exact": true, "Outputs": true, "Propagate": true, "PropagateSeams": true,
 }
 
-// goDocsExports returns the exported generic calculation functions of the package.
+// goDocsExports returns the exported generic calculation functions of the package. The U and
+// Propagate forms of each function are described on the uncertainty page, not in a section each.
 func goDocsExports(t *testing.T) map[string]bool {
 	t.Helper()
 	files, err := filepath.Glob("*.go")
@@ -134,7 +135,7 @@ func goDocsExports(t *testing.T) map[string]bool {
 			t.Fatal(err)
 		}
 		for _, m := range pattern.FindAllStringSubmatch(string(data), -1) {
-			if !uncertaintyHelpers[m[1]] {
+			if !uncertaintyHelpers[m[1]] && !strings.HasSuffix(m[1], "Propagate") && !strings.HasSuffix(m[1], "U") {
 				out[m[1]] = true
 			}
 		}
