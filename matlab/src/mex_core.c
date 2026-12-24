@@ -102,8 +102,7 @@ static mxArray *measured_result(const binding *entry, const char *name, int real
     return result;
 }
 /* Measured path: reached only after the numeric check found a nonnumber. */
-static mxArray *evaluate_measured(const binding *entry, int nrhs, const mxArray *prhs[],
-                                  mxArray **fault) {
+static mxArray *evaluate_measured(const binding *entry, const mxArray *prhs[], mxArray **fault) {
     if (entry->measured == NULL) { bad_call("This function does not accept measured inputs"); return NULL; }
     double value[MAX_REAL] = {0};
     double spread[MAX_REAL] = {0};
@@ -157,7 +156,7 @@ static mxArray *evaluate(const binding *entry, int nrhs, const mxArray *prhs[], 
             mxGetClassID(prhs[arg]) != precision || mxIsComplex(prhs[arg]) ||
             mxIsSparse(prhs[arg]) || mxGetNumberOfDimensions(prhs[arg]) != dimensions ||
             memcmp(shape, mxGetDimensions(prhs[arg]), (size_t)dimensions * sizeof(*shape)) != 0) {
-            if (has_struct(nrhs, prhs)) { return evaluate_measured(entry, nrhs, prhs, fault); }
+            if (has_struct(nrhs, prhs)) { return evaluate_measured(entry, prhs, fault); }
             bad_call("Gateway inputs must have equal shape and floating precision"); return NULL;
         }
     }
