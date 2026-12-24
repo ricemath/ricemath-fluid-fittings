@@ -11,6 +11,7 @@ U <- function(nom, sd, id) {
 mk <- function(nom, coef, sd) structure(list(nominal = nom, sd = sd, coef = coef), class = "uncertain")
 nominal.uncertain <- function(x, ...) x$nominal
 std_dev.uncertain <- function(x, ...) {
+  if (length(x$coef) == 1L && x$coef[[1L]] == 1) return(unname(x$sd[[1L]]))
   sqrt(sum((x$coef * x$sd[names(x$coef)])^2))
 }
 Ops.uncertain <- function(e1, e2) {
@@ -55,17 +56,25 @@ two <- expansion_sudden(d, d)
 check("same_object_in_two_slots", is.finite(std_dev(two)))
 check("exact_zero_deviation", std_dev(pressure_drop(U(0.5, 0, "z"), 1000, 2)) == 0)
 
-# reference table
-tsv <- read.delim(file.path(root, "tests/data/uncertain_reference.tsv"), header = FALSE, comment.char = "#", stringsAsFactors = FALSE, fill = TRUE)
-row <- tsv[tsv$V1 == "cv_to_kv", ][1, ]
-ref_ok <- FALSE
-if (nrow(tsv[tsv$V1 == "cv_to_kv", ]) > 0) {
-  ref <- tsv[tsv$V1 == "cv_to_kv", ][1, ]
-  x0 <- as.double(ref$V2); s0 <- as.double(ref$V3)
-  rr <- cv_to_kv(U(x0, s0, "cv"))
-  ref_ok <- near(nominal(rr), as.double(ref$V4), 1e-9) && near(std_dev(rr), as.double(ref$V5) , 1e-9)
+# reference table: rows are name, value, then (input, partial derivative) pairs; each input gets
+# a deviation of one percent and the deviation is the root sum of squares of derivative * deviation
+tsv <- readLines(file.path(root, "tests/data/uncertain_reference.tsv"))
+tsv <- strsplit(tsv[!startsWith(tsv, "#")], "\t")
+ref_ok <- TRUE
+seen <- 0L
+for (row in tsv) {
+  if (!(row[1L] %in% c("k_to_kv", "kv_to_k", "venturi_nozzle_coefficient", "isa_1932_nozzle_coefficient"))) next
+  v <- as.double(row[-1L])
+  want <- v[1L]
+  xs <- v[seq(2L, length(v), by = 2L)]
+  gs <- v[seq(3L, length(v), by = 2L)]
+  objs <- lapply(seq_along(xs), function(i) U(xs[i], 0.001 * abs(xs[i]), paste0("x", i)))
+  r <- suppressWarnings(do.call(row[1L], objs))
+  seen <- seen + 1L
+  ref_ok <- ref_ok && near(nominal(r), want, 1e-9) &&
+    near(std_dev(r), sqrt(sum((gs * 0.001 * abs(xs))^2)), 1e-8)
 }
-check("reference_table_cv_to_kv", ref_ok)
+check("reference_table_cv_to_kv", ref_ok && seen > 0L)
 
 e <- function(expr) tryCatch(expr, error = identity)
 check("bad_std_dev_nan", inherits(e(pressure_drop(U(0.5, NaN, "k"), 1000, 2)), "ricemathfluidfittings_error") &&

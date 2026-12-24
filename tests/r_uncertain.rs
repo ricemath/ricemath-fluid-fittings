@@ -25,7 +25,8 @@ fn run() -> String {
         .output();
     match install {
         Ok(o) if o.status.success() => {}
-        _ => return String::from("SKIP R is not available"),
+        Ok(o) => return format!("FAIL install: {}", String::from_utf8_lossy(&o.stderr)),
+        Err(_) => return String::from("SKIP R is not available"),
     }
     let out = Command::new("Rscript")
         .arg("tests/r_uncertain/drive.R")
