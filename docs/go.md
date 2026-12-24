@@ -291,3 +291,39 @@ choosing a package for throughput. The first good basis fixture has K equal to z
 ## Uncertain inputs
 
 Each of the 45 in-scope functions has a `U` form and a `Propagate` form, for example `ChangeKBasisU` and `ChangeKBasisPropagate`. The `U` form takes one `Measured` for each input in the plain argument order. The `Propagate` form takes a slice of values, a slice of standard deviations and an optional correlation matrix (nil is the identity matrix). The nominal result has the same bits as the plain call. Errors can be read with `errors.As`, and a warning shows in the `String` of the result.
+
+### Plain and U calls side by side
+
+Both calls below take the same inputs in the same order. Each `Measured` value holds a value and its
+standard deviation, in the unit of the value. For a temperature, give a standard deviation as a
+temperature difference. The plain call does not change: its signature and result are the same as before.
+
+```go
+plain, err := fluidfittings.ChangeKBasis(0.5, 0.025, 0.05)
+if err != nil {
+	panic(err)
+}
+k1 := fluidfittings.Measured[float64]{Value: 0.5, StdDev: 0.05}
+d1 := fluidfittings.Measured[float64]{Value: 0.025, StdDev: 0.0005}
+d2 := fluidfittings.Exact(0.05)
+result, err := fluidfittings.ChangeKBasisU(k1, d1, d2)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("plain = %.10g\n", plain)
+fmt.Printf("U = %.10g\n", result.Value)
+fmt.Printf("equal = %t\n", plain == result.Value)
+fmt.Printf("std_dev = %.4g\n", result.StdDev)
+```
+
+```text
+plain = 8
+U = 8
+equal = true
+std_dev = 1.024
+```
+
+`Exact` gives a standard deviation of 0. `NewMeasured` returns a `*StdDevError` for a negative, infinite or
+NaN standard deviation. A `Warning` of kind `WarningNearLimit` shows when the value plus or minus two
+standard deviations leaves the input range. An output that cannot be found has NaN in `Value` and
+`StdDev`, a nil `Gradient` and an `Err` that is a `*UnavailableError`.
