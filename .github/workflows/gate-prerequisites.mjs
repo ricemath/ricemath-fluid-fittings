@@ -257,50 +257,57 @@ test("crates.io package step fails when cargo fails", () => {
   assert.match(result.stderr, /cargo package --list failed/);
 });
 
-// Given the release workflow, when checked, then only the publish step uses the organization secret.
+// Given the release workflow, when checked, then it publishes by trusted publishing from a v tag with no stored secret.
 function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
-  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
-  assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule/);
-  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
-  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
+  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n/m);
+  assert.doesNotMatch(workflow, /pull_request|schedule/);
+  assert.doesNotMatch(workflow, /secrets\./);
   const publish = workflow.match(/^  publish-crate:\n(?:(?!^  \S)[\s\S])*/m)?.[0] ?? "";
   const check = workflow.slice(workflow.indexOf("\n  check:"), workflow.indexOf("\n  publish-crate:"));
   assert.match(publish, /^    needs: check$/m);
+  assert.match(publish, /^    if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /^    permissions:\n      contents: read$/m);
-  assert.match(check, /run: nice -n 10 tools\/gate\.sh/);
+  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
+  assert.equal((workflow.match(/id-token: write/g) ?? []).length, 1);
+  assert.doesNotMatch(check, /id-token/);
+  assert.doesNotMatch(check, /tools\/gate\.sh/);
+  assert.match(check, /run: cargo package --locked/);
+  assert.match(check, /if: startsWith\(github\.ref, 'refs\/tags\/'\)/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
-  assert.match(check, /run: cargo publish --dry-run --locked/);
+  assert.match(publish, /"https:\/\/index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}"/);
   assert.match(publish, /^        id: exists$/m);
-  assert.match(publish, /https:\/\/index\.crates\.io\/ri\/ce\/ricemath-fluid-fittings/);
   assert.match(publish, /echo "found=true" >> "\$GITHUB_OUTPUT"/);
   assert.match(publish, /echo "found=false" >> "\$GITHUB_OUTPUT"/);
+  assert.match(publish, /^        id: auth$/m);
+  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@[0-9a-f]{40} # v\d/);
+  assert.equal((workflow.match(/CARGO_REGISTRY_TOKEN:/g) ?? []).length, 1);
   const steps = publish.split(/^      - /m).slice(1);
-  const publishSteps = steps.filter((step) => /^        run: cargo publish --locked$/m.test(step));
+  const publishSteps = steps.filter((step) => /^run: cargo publish --locked$/m.test(step));
   assert.equal(publishSteps.length, 1);
-  assert.match(publishSteps[0], /^if: steps\.exists\.outputs\.found == 'false'$/m);
-  assert.match(publishSteps[0], /        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
+  assert.match(publishSteps[0], /^        if: steps\.exists\.outputs\.found == 'false'$/m);
+  assert.match(publishSteps[0], /^        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}$/m);
   for (const line of workflow.split("\n").filter((l) => /^\s*-?\s*uses:/.test(l))) {
-    assert.match(line, /@[0-9a-f]{40} # v\d/, line);
+    assert.match(line, /@[0-9a-f]{40} # (v\d|stable)/, line);
   }
 }
 
-test("release workflow publishes from a v tag with the organization token only", () => {
+test("release workflow publishes from a v tag by trusted publishing with no stored secret", () => {
   checkReleaseWorkflow(readFileSync(".github/workflows/release.yml", "utf8"));
 });
 
-// Given a misplaced token, when checked, then job and second-step secret use both fail.
-for (const location of ["job", "second step"]) {
-  test(`release workflow rejects a token at ${location} level`, () => {
+// Given a mutated release workflow, when checked, then a stored secret, a misplaced id-token or a missing environment fails.
+const releaseMutations = {
+  "stored secret": (w) => w.replace("${{ steps.auth.outputs.token }}", "${{ secrets.CARGO_REGISTRY_TOKEN }}"),
+  "id-token in the check job": (w) => w
+    .replace("      id-token: write\n", "")
+    .replace("    runs-on: ubuntu-24.04\n    steps:", "    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n    steps:"),
+  "missing environment": (w) => w.replace("    environment: crates-io\n", ""),
+};
+for (const [name, mutate] of Object.entries(releaseMutations)) {
+  test(`release workflow rejects a ${name} mutation`, () => {
     const workflow = readFileSync(".github/workflows/release.yml", "utf8");
-    const token = "          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n";
-    const misplaced = location === "job"
-      ? "    env:\n" + token.slice(4)
-      : "      - run: echo misplaced\n        env:\n" + token;
-    const changed = workflow.replace("        env:\n" + token, "")
-      .replace("  publish-crate:\n", "  publish-crate:\n" + (location === "job" ? misplaced : ""));
-    const invalid = location === "job" ? changed : changed + misplaced;
+    const invalid = mutate(workflow);
     assert.notEqual(invalid, workflow);
     assert.throws(() => checkReleaseWorkflow(invalid), { name: "AssertionError" });
   });
@@ -355,9 +362,11 @@ const requiredTools = new Set([
 function checkSetupTool(commands, tool) {
   if (runnerTools.has(tool)) return;
   if (['cargo', 'node', 'go'].includes(tool)) {
-    for (const file of ['ci.yml', 'release.yml']) {
+    // release.yml is a light check with trusted publishing: it pins only the Rust toolchain, as LIB_TOOLCHAIN.
+    const files = tool === 'cargo' ? ['ci.yml', 'release.yml'] : ['ci.yml'];
+    for (const file of files) {
       const workflow = readFileSync(`.github/workflows/${file}`, 'utf8');
-      const requirement = tool === 'cargo' ? /RUSTUP_TOOLCHAIN: 1\.100\.1/ :
+      const requirement = tool === 'cargo' ? (file === 'release.yml' ? /LIB_TOOLCHAIN: 1\.100\.1/ : /RUSTUP_TOOLCHAIN: 1\.100\.1/) :
         tool === 'node' ? /node-version: ['"]?22\.22\.1['"]?/ : /go-version: ['"]1\.26\.11['"]/;
       assert.match(workflow, requirement, `${file}: missing pinned ${tool}`);
     }

@@ -1435,7 +1435,7 @@ Newest first. These notes list what a Perl user can see. The full list is in [CH
 
 ### Unreleased
 
-- The Perl module is in the `perl/` folder of the repository. It is not on CPAN. Build the C library from a checkout.
+- The Perl module is on CPAN. Install it with `cpanm Math::RiceMath::FluidFittings`, or build the C library from a checkout.
 - This page has a section for each function.
 
 ### 0.1.1

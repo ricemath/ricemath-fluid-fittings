@@ -4,8 +4,14 @@
 
 Changes after the last release:
 
+- Java: `Measured` inputs and `MeasuredResult` for every in-scope method, same-name overloads, and a README
+  section with plain and measured calls side by side. Plain calls do not change. The gate runs the documented example.
+
 - Ada: `Uncertain` package with `Measured` inputs, same-name overloads for the basis, bend, expansion and
   valve functions (partial: other in-scope functions are not yet done), result gradients and `Note` with `Image`.
+- COBOL: generated copybooks `RMFFUDAT` and `RMFFUNC` with a `-U` paragraph for every in-scope function
+  (arrays passed by reference to the C `_propagate` exports), gradient and note fields, `NOTE-TEXT-U`,
+  the example `cobol/examples/uncertain.cob` and `cobol/README.md`. Plain calls do not change.
 - Fortran: `measured` and `measured_out` types and same-name measured calls for every in-scope function
   (calls of the C `_propagate` exports), with an optional correlation matrix, gradients, `note_text`,
   `note_kind` and `note_position`. The plain procedures are kept as specifics and do not change.
@@ -31,7 +37,7 @@ Changes after the last release:
 - Optional `simd` feature: AVX2 batch kernels with runtime dispatch and scalar fallback.
   Each lane keeps the scalar result bits and errors.
 
-- Go package files in `go/` (build from a checkout; `go get` does not work yet).
+- Go package files in `go/` (install with `go get ricemath.com/fluid-fittings@v0.1.2`, or build from a checkout).
 - Plain-language pages for the library and for every function in `docs/pages/`.
 
 ## 0.1.1 (2026-12-08)
