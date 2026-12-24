@@ -22,12 +22,12 @@ function copyExcel(): string {
   return dir;
 }
 
-await test("functions.json matches the JSDoc and holds 38 functions", () => {
+await test("functions.json matches the JSDoc and holds 74 functions", () => {
   assert.equal(run("functions-json", "--check").status, 0);
   const json = JSON.parse(readFileSync(path.join(excel, "generated/functions.json"), "utf8")) as {
     functions: unknown[];
   };
-  assert.equal(json.functions.length, 38);
+  assert.equal(json.functions.length, 74);
 });
 
 await test("one changed @param makes --check fail and name the function", () => {
@@ -71,6 +71,6 @@ await test("the map of register.ts holds every id of functions.json and no other
     functions: { id: string }[];
   };
   const source = readFileSync(path.join(excel, "src/register.ts"), "utf8");
-  const mapped = [...source.matchAll(/\["([A-Z0-9_]+)",\s*fn\./g)].map((m) => m[1]);
+  const mapped = [...source.matchAll(/\["([A-Z0-9_]+)",\s*(?:fn|un)\./g)].map((m) => m[1]);
   assert.deepEqual([...mapped].sort(), json.functions.map((f) => f.id).sort());
 });

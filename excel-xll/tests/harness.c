@@ -21,11 +21,21 @@ static unsigned failures, registrations, frees;
 #define TYPE_S5 L"QBBBBB$"
 #define TYPE_E4 L"QBBBB$"
 #define TYPE_E7 L"QBBBBBBB$"
+#define TYPE_U1 L"QBB$"
+#define TYPE_U2 L"QBBBB$"
+#define TYPE_U3 L"QBBBBBB$"
+#define TYPE_U4 L"QBBBBBBBB$"
+#define TYPE_U5 L"QBBBBBBBBBB$"
+#define TYPE_T3 L"QBBBBBBB$"
+#define TYPE_M6 L"QBBBBBBBBBBBBB$"
 static int reject_registration;
 static const struct { const wchar_t *procedure, *name, *type; } rows[] = {
 #define UDF(fn, id, shape, help) {L"xll_" WIDE(#fn), L"FLUIDFITTINGS." WIDE(#id), TYPE_ ## shape},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(fn, id, shape, help) {L"xll_" WIDE(#fn) L"_u", L"FLUIDFITTINGS." WIDE(#id) L"_U", TYPE_ ## shape},
+#include "udf_list_u.h"
+#undef UDFU
 };
 static unsigned seen[sizeof rows / sizeof rows[0]];
 static void check(int ok) { if (!ok) { ++failures; fprintf(stderr, "check failed\n"); } }
@@ -107,6 +117,7 @@ static void test_udfs(HMODULE module) {
 #include "replay.h"
 
 #include "docs.h"
+#include "uncertain.h"
 
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
@@ -123,6 +134,7 @@ int main(int argc, char **argv) {
     test_coverage(module); test_samples(module); test_replay_edges(module);
     replay(module, argc > 2 ? argv[2] : NULL);
     test_udfs(module); test_edges(module); test_docs(module);
+    test_uncertain(module, argc > 4 ? argv[4] : NULL);
     reject_registration = 1;
     if (open.raw != NULL) { check(open.call() == 0); check(frees == 2); }
     if (close.raw != NULL) { check(close.call() == 1); }

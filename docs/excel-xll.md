@@ -80,6 +80,60 @@ result is the unit named in the function (Kv: m³/h, Cv: US gal/min, K: dimensio
 `PRESSURE_DROP`, `DIFFERENTIAL_PRESSURE` and `ORIFICE_PRESSURE_LOSS` return Pa;
 `MASS_FLOW` returns kg/s. Discharge coefficients and expansibilities are dimensionless.
 
+## Uncertainty (optional)
+
+The functions above do not change, and existing formulas do not change. For a measured input, each function that has an input to measure has a second function with `_U` at the end, for example `FLUIDFITTINGS.CHANGE_K_BASIS_U`. The same name cannot work, because a cell holds one number. The arguments are the inputs in the same order, then one standard deviation for each input (not for the integer codes `taps` and `meter`). An empty standard deviation cell counts as 0.
+
+The result is a row of three cells: value, std_dev and note. Enter it as an array formula over three cells in one row. The note is empty or holds the `near_limit` warning with the position of the input. An unavailable output has `#N/A` in the first two cells and the reason in the note cell. A refused call (for example a negative std_dev) gives `#NUM!`; the XLL has no channel for the reason text, so the reason is in the add-in page and the C library.
+
+Plain and uncertain call, side by side:
+
+```text
+=FLUIDFITTINGS.CHANGE_K_BASIS(0.5, 0.1, 0.05)
+=FLUIDFITTINGS.CHANGE_K_BASIS_U(0.5, 0.1, 0.05, 0, 0.001, 0)
+```
+
+The harness compares each `_U` function with `tests/data/uncertain_reference.tsv`. It calls `rm_fluidfittings_<name>_propagate` in `capi/include/ricemath_fluid_fittings_uncertain.h`.
+
+| Function | Arguments | UDF |
+|---|---|---|
+| `FLUIDFITTINGS.CHANGE_K_BASIS_U` | k1, d1, d2, then k1_sd, d1_sd, d2_sd | `change_k_basis_u` |
+| `FLUIDFITTINGS.PRESSURE_DROP_U` | k, rho, v, then k_sd, rho_sd, v_sd | `pressure_drop_u` |
+| `FLUIDFITTINGS.K_FROM_PRESSURE_DROP_U` | dp, rho, v, then dp_sd, rho_sd, v_sd | `k_from_pressure_drop_u` |
+| `FLUIDFITTINGS.BEND_ROUNDED_U` | d, rc, angle, fd, then d_sd, rc_sd, angle_sd, fd_sd | `bend_rounded_u` |
+| `FLUIDFITTINGS.BEND_MITER_U` | angle, then angle_sd | `bend_miter_u` |
+| `FLUIDFITTINGS.CONTRACTION_SUDDEN_U` | d1, d2, then d1_sd, d2_sd | `contraction_sudden_u` |
+| `FLUIDFITTINGS.CONTRACTION_ROUNDED_U` | d1, d2, rc, then d1_sd, d2_sd, rc_sd | `contraction_rounded_u` |
+| `FLUIDFITTINGS.CONTRACTION_CONICAL_U` | d1, d2, angle, fd, then d1_sd, d2_sd, angle_sd, fd_sd | `contraction_conical_u` |
+| `FLUIDFITTINGS.CONTRACTION_BEVELED_U` | d1, d2, l, angle, then d1_sd, d2_sd, l_sd, angle_sd | `contraction_beveled_u` |
+| `FLUIDFITTINGS.DIFFUSER_CONICAL_U` | d1, d2, angle, fd, then d1_sd, d2_sd, angle_sd, fd_sd | `diffuser_conical_u` |
+| `FLUIDFITTINGS.DIFFUSER_CURVED_U` | d1, d2, l, then d1_sd, d2_sd, l_sd | `diffuser_curved_u` |
+| `FLUIDFITTINGS.DIFFUSER_PIPE_REDUCER_U` | d1, d2, l, fd1, fd2, then d1_sd, d2_sd, l_sd, fd1_sd, fd2_sd | `diffuser_pipe_reducer_u` |
+| `FLUIDFITTINGS.ENTRANCE_ROUNDED_U` | d, rc, then d_sd, rc_sd | `entrance_rounded_u` |
+| `FLUIDFITTINGS.ENTRANCE_ANGLED_U` | angle, then angle_sd | `entrance_angled_u` |
+| `FLUIDFITTINGS.ENTRANCE_BEVELED_U` | d, l, angle, then d_sd, l_sd, angle_sd | `entrance_beveled_u` |
+| `FLUIDFITTINGS.ENTRANCE_BEVELED_ORIFICE_U` | d, d_o, l, angle, then d_sd, d_o_sd, l_sd, angle_sd | `entrance_beveled_orifice_u` |
+| `FLUIDFITTINGS.ENTRANCE_DISTANCE_U` | d, t, then d_sd, t_sd | `entrance_distance_u` |
+| `FLUIDFITTINGS.EXPANSION_SUDDEN_U` | d1, d2, then d1_sd, d2_sd | `expansion_sudden_u` |
+| `FLUIDFITTINGS.ISA_1932_NOZZLE_COEFFICIENT_U` | d, d_o, re_d, then d_sd, d_o_sd, re_d_sd | `isa_1932_nozzle_coefficient_u` |
+| `FLUIDFITTINGS.LONG_RADIUS_NOZZLE_COEFFICIENT_U` | d, d_o, re_d, then d_sd, d_o_sd, re_d_sd | `long_radius_nozzle_coefficient_u` |
+| `FLUIDFITTINGS.VENTURI_NOZZLE_COEFFICIENT_U` | d, d_o, then d_sd, d_o_sd | `venturi_nozzle_coefficient_u` |
+| `FLUIDFITTINGS.NOZZLE_EXPANSIBILITY_U` | d, d_o, p1, p2, kappa, then d_sd, d_o_sd, p1_sd, p2_sd, kappa_sd | `nozzle_expansibility_u` |
+| `FLUIDFITTINGS.ORIFICE_COEFFICIENT_U` | d, d_o, re_d, taps, then d_sd, d_o_sd, re_d_sd | `orifice_coefficient_u` |
+| `FLUIDFITTINGS.ORIFICE_EXPANSIBILITY_U` | d, d_o, p1, p2, kappa, then d_sd, d_o_sd, p1_sd, p2_sd, kappa_sd | `orifice_expansibility_u` |
+| `FLUIDFITTINGS.ORIFICE_PRESSURE_LOSS_U` | d, d_o, c, dp, then d_sd, d_o_sd, c_sd, dp_sd | `orifice_pressure_loss_u` |
+| `FLUIDFITTINGS.ORIFICE_LOSS_COEFFICIENT_U` | d, d_o, c, then d_sd, d_o_sd, c_sd | `orifice_loss_coefficient_u` |
+| `FLUIDFITTINGS.ORIFICE_QUARTER_CIRCLE_COEFFICIENT_U` | d, d_o, then d_sd, d_o_sd | `orifice_quarter_circle_coefficient_u` |
+| `FLUIDFITTINGS.ORIFICE_COEFFICIENT_FROM_LOSS_U` | d, d_o, k, then d_sd, d_o_sd, k_sd | `orifice_coefficient_from_loss_u` |
+| `FLUIDFITTINGS.MASS_FLOW_U` | meter, d, d_o, dp, rho, mu, epsilon, then d_sd, d_o_sd, dp_sd, rho_sd, mu_sd, epsilon_sd | `mass_flow_u` |
+| `FLUIDFITTINGS.DIFFERENTIAL_PRESSURE_U` | meter, d, d_o, qm, rho, mu, epsilon, then d_sd, d_o_sd, qm_sd, rho_sd, mu_sd, epsilon_sd | `differential_pressure_u` |
+| `FLUIDFITTINGS.CV_TO_KV_U` | cv, then cv_sd | `cv_to_kv_u` |
+| `FLUIDFITTINGS.KV_TO_CV_U` | kv, then kv_sd | `kv_to_cv_u` |
+| `FLUIDFITTINGS.K_TO_KV_U` | k, d, then k_sd, d_sd | `k_to_kv_u` |
+| `FLUIDFITTINGS.KV_TO_K_U` | kv, d, then kv_sd, d_sd | `kv_to_k_u` |
+| `FLUIDFITTINGS.K_TO_CV_U` | k, d, then k_sd, d_sd | `k_to_cv_u` |
+| `FLUIDFITTINGS.CV_TO_K_U` | cv, d, then cv_sd, d_sd | `cv_to_k_u` |
+
 ## Errors
 
 Invalid numeric inputs, including invalid enum codes, and non-finite results give

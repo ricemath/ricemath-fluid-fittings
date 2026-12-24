@@ -55,7 +55,7 @@ await test("Given functions.json, when the document is read, then it names every
   const json = JSON.parse(
     readFileSync(path.join(root, "excel/generated/functions.json"), "utf8"),
   ) as { functions: { id: string }[] };
-  assert.equal(json.functions.length, 38);
+  assert.equal(json.functions.length, 74);
   for (const { id } of json.functions) {
     assert.ok(doc.includes(`FLUIDFITTINGS.${id}\``), `the document lacks ${id}`);
   }

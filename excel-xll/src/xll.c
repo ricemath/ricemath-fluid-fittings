@@ -1,5 +1,6 @@
 #include "xll_abi.h"
 #include "ricemath_fluidfittings.h"
+#include "ricemath_fluid_fittings_uncertain.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stdint.h>
@@ -13,6 +14,13 @@
 #define TYPE_S5 L"QBBBBB$"
 #define TYPE_E4 L"QBBBB$"
 #define TYPE_E7 L"QBBBBBBB$"
+#define TYPE_U1 L"QBB$"
+#define TYPE_U2 L"QBBBB$"
+#define TYPE_U3 L"QBBBBBB$"
+#define TYPE_U4 L"QBBBBBBBB$"
+#define TYPE_U5 L"QBBBBBBBBBB$"
+#define TYPE_T3 L"QBBBBBBB$"
+#define TYPE_M6 L"QBBBBBBBBBBBBB$"
 #define TYPE_S3 L"QBBB$"
 #define TYPE_S4 L"QBBBB$"
 typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
@@ -65,10 +73,81 @@ static int32_t enum_code(double value, int32_t maximum) {
 #define UDF(fn, id, shape, help) SHAPE_ ## shape(fn)
 #include "udf_list.h"
 #undef UDF
+/* The _U functions: one row of value, std_dev and note. The note is empty, or the text of the
+ * near_limit warning with the 1-based position of the input. An unavailable output has #N/A in
+ * the first two cells and the reason in the note cell. A refused call is one error value. */
+static void note_cell(XLOPER12 *cell, XCHAR buffer[256], int32_t note) {
+    uint64_t length = 0;
+    cell->xltype = xltypeStr; cell->val.str = buffer;
+    if (note != 0) {
+        const char *text = rm_fluid_fittings_note_text(note);
+        while (length < 200 && text[length] != '\0') { buffer[length + 1] = (XCHAR)(unsigned char)text[length]; ++length; }
+        int32_t position = note / 256;
+        if (position > 0 && position < 100) {
+            const char *tail = " (input ";
+            for (uint64_t i = 0; tail[i] != '\0'; ++i) { buffer[length + 1] = (XCHAR)(unsigned char)tail[i]; ++length; }
+            if (position >= 10) { buffer[length + 1] = (XCHAR)('0' + position / 10); ++length; }
+            buffer[length + 1] = (XCHAR)('0' + position % 10); ++length;
+            buffer[length + 1] = (XCHAR)')'; ++length;
+        }
+    }
+    buffer[0] = (XCHAR)length;
+}
+static XLOPER12 *finish_u(int32_t status, const rm_measured_out *out) {
+    static _Thread_local XLOPER12 cells[3];
+    static _Thread_local XCHAR text[256];
+    if (status != RM_FLUIDFITTINGS_OK) { return finish(status, 0); }
+    int unavailable = (out->note & 255) == RM_FLUID_FITTINGS_NOTE_UNAVAILABLE;
+    for (uint64_t i = 0; i < 2; ++i) {
+        cells[i].xltype = unavailable ? xltypeErr : xltypeNum;
+        if (unavailable) { cells[i].val.err = xlerrNA; }
+        else { cells[i].val.num = i == 0 ? out->value : out->std_dev; }
+    }
+    note_cell(&cells[2], text, out->note);
+    result.xltype = xltypeMulti;
+    result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = 3;
+    return &result;
+}
+#define PU_2 double a0, double a1
+#define AU_2 a0, a1
+#define PU_4 double a0, double a1, double a2, double a3
+#define AU_4 a0, a1, a2, a3
+#define PU_6 PU_4, double a4, double a5
+#define AU_6 AU_4, a4, a5
+#define PU_7 PU_6, double a6
+#define AU_7 AU_6, a6
+#define PU_8 PU_6, double a6, double a7
+#define AU_8 AU_6, a6, a7
+#define PU_10 PU_8, double a8, double a9
+#define AU_10 AU_8, a8, a9
+#define PU_13 PU_10, double a10, double a11, double a12
+#define AU_13 AU_10, a10, a11, a12
+#define CALL_PLAIN(fn, n) rm_fluidfittings_ ## fn ## _propagate(a, a + (n), NULL, &out.value, &out.std_dev, &out.note, NULL, &detail)
+#define CALL_TAPS(fn, n) rm_fluidfittings_ ## fn ## _propagate(a, a + (n) + 1, enum_code(a[n], 2), NULL, &out.value, &out.std_dev, &out.note, NULL, &detail)
+#define CALL_METER(fn, n) rm_fluidfittings_ ## fn ## _propagate(enum_code(a[0], 5), a + 1, a + (n) + 1, NULL, &out.value, &out.std_dev, &out.note, NULL, &detail)
+#define DEFINE_UDFU(fn, total, call) \
+    __declspec(dllexport) XLOPER12 *xll_ ## fn ## _u(PU_ ## total); \
+    XLOPER12 *xll_ ## fn ## _u(PU_ ## total) { \
+        const double a[total] = {AU_ ## total}; rm_measured_out out = {0, 0, 0}; \
+        rm_fluidfittings_error_detail detail = {0}; \
+        int32_t status = call; return finish_u(status, &out); }
+#define SHAPEU_U1(fn) DEFINE_UDFU(fn, 2, CALL_PLAIN(fn, 1))
+#define SHAPEU_U2(fn) DEFINE_UDFU(fn, 4, CALL_PLAIN(fn, 2))
+#define SHAPEU_U3(fn) DEFINE_UDFU(fn, 6, CALL_PLAIN(fn, 3))
+#define SHAPEU_U4(fn) DEFINE_UDFU(fn, 8, CALL_PLAIN(fn, 4))
+#define SHAPEU_U5(fn) DEFINE_UDFU(fn, 10, CALL_PLAIN(fn, 5))
+#define SHAPEU_T3(fn) DEFINE_UDFU(fn, 7, CALL_TAPS(fn, 3))
+#define SHAPEU_M6(fn) DEFINE_UDFU(fn, 13, CALL_METER(fn, 6))
+#define UDFU(fn, id, shape, help) SHAPEU_ ## shape(fn)
+#include "udf_list_u.h"
+#undef UDFU
 static const struct { const XCHAR *procedure, *name, *type, *help; } rows[] = {
 #define UDF(fn, id, shape, help) {L"xll_" WIDE(#fn), L"FLUIDFITTINGS." WIDE(#id), TYPE_ ## shape, WIDE(help)},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(fn, id, shape, help) {L"xll_" WIDE(#fn) L"_u", L"FLUIDFITTINGS." WIDE(#id) L"_U", TYPE_ ## shape, WIDE(help)},
+#include "udf_list_u.h"
+#undef UDFU
 };
 static int string(XLOPER12 *value, XCHAR buffer[256], const XCHAR *text) {
     uint64_t length = wcslen(text);

@@ -1367,6 +1367,68 @@ A failed call shows an Excel error with a hover message. The hover message is th
 - `meter` and `taps` are whole-number codes. `taps` is 0 for corner, 1 for flange, 2 for D and D/2. `meter` is 0, 1 or 2 for an orifice with those taps; 3 for ISA 1932, 4 for long radius, 5 for Venturi nozzle.
 - This page shows 12 significant digits.
 
+## Uncertainty (optional)
+
+This section is for readers who have a standard deviation for a measured input. The functions above do not change. A formula that you already have gives the same result as before.
+
+A cell holds one number, so the same function name cannot give a number with an uncertainty. For this, each function that has an input to measure has a second function with `_U` at the end. The arguments are the inputs in the same order as the plain function, then one standard deviation for each input in the same order. The standard deviation has the unit of its input. An empty cell counts as 0, which is an exact input. The integer codes `taps` and `meter` have no standard deviation.
+
+The result is one row of three cells: the value, the standard deviation, and a note. The value has the same bits as the result of the plain function. The note cell is empty, or it holds the text of a `near_limit` warning: the input, plus or minus 2 standard deviations, leaves its range, and the result is still full. If an output is unavailable, the first two cells show `#N/A` and the note cell gives the reason. A negative, infinite or not-a-number standard deviation shows the same error as a bad input, and the hover message names `std_dev`.
+
+The plain formula and the `_U` formula, side by side. The first cell of the `_U` formula spills over three cells:
+
+```text
+=FLUIDFITTINGS.CHANGE_K_BASIS(0.5, 0.1, 0.05)
+=FLUIDFITTINGS.CHANGE_K_BASIS_U(0.5, 0.1, 0.05, 0, 0.001, 0)
+```
+```text
+0.03125
+0.03125   0.00125   (empty note)
+```
+
+The second formula says that `d1` is 0.1 with a standard deviation of 0.001, and that `k1` and `d2` are exact. In the Office add-in the result spills to three cells. In the XLL, enter the formula as an array formula over three cells in one row.
+
+| Function | Arguments |
+|---|---|
+| `FLUIDFITTINGS.CHANGE_K_BASIS_U` | k1, d1, d2, then k1_sd, d1_sd, d2_sd |
+| `FLUIDFITTINGS.PRESSURE_DROP_U` | k, rho, v, then k_sd, rho_sd, v_sd |
+| `FLUIDFITTINGS.K_FROM_PRESSURE_DROP_U` | dp, rho, v, then dp_sd, rho_sd, v_sd |
+| `FLUIDFITTINGS.BEND_ROUNDED_U` | d, rc, angle, fd, then d_sd, rc_sd, angle_sd, fd_sd |
+| `FLUIDFITTINGS.BEND_MITER_U` | angle, then angle_sd |
+| `FLUIDFITTINGS.CONTRACTION_SUDDEN_U` | d1, d2, then d1_sd, d2_sd |
+| `FLUIDFITTINGS.CONTRACTION_ROUNDED_U` | d1, d2, rc, then d1_sd, d2_sd, rc_sd |
+| `FLUIDFITTINGS.CONTRACTION_CONICAL_U` | d1, d2, angle, fd, then d1_sd, d2_sd, angle_sd, fd_sd |
+| `FLUIDFITTINGS.CONTRACTION_BEVELED_U` | d1, d2, l, angle, then d1_sd, d2_sd, l_sd, angle_sd |
+| `FLUIDFITTINGS.DIFFUSER_CONICAL_U` | d1, d2, angle, fd, then d1_sd, d2_sd, angle_sd, fd_sd |
+| `FLUIDFITTINGS.DIFFUSER_CURVED_U` | d1, d2, l, then d1_sd, d2_sd, l_sd |
+| `FLUIDFITTINGS.DIFFUSER_PIPE_REDUCER_U` | d1, d2, l, fd1, fd2, then d1_sd, d2_sd, l_sd, fd1_sd, fd2_sd |
+| `FLUIDFITTINGS.ENTRANCE_ROUNDED_U` | d, rc, then d_sd, rc_sd |
+| `FLUIDFITTINGS.ENTRANCE_ANGLED_U` | angle, then angle_sd |
+| `FLUIDFITTINGS.ENTRANCE_BEVELED_U` | d, l, angle, then d_sd, l_sd, angle_sd |
+| `FLUIDFITTINGS.ENTRANCE_BEVELED_ORIFICE_U` | d, d_o, l, angle, then d_sd, d_o_sd, l_sd, angle_sd |
+| `FLUIDFITTINGS.ENTRANCE_DISTANCE_U` | d, t, then d_sd, t_sd |
+| `FLUIDFITTINGS.EXPANSION_SUDDEN_U` | d1, d2, then d1_sd, d2_sd |
+| `FLUIDFITTINGS.ISA_1932_NOZZLE_COEFFICIENT_U` | d, d_o, re_d, then d_sd, d_o_sd, re_d_sd |
+| `FLUIDFITTINGS.LONG_RADIUS_NOZZLE_COEFFICIENT_U` | d, d_o, re_d, then d_sd, d_o_sd, re_d_sd |
+| `FLUIDFITTINGS.VENTURI_NOZZLE_COEFFICIENT_U` | d, d_o, then d_sd, d_o_sd |
+| `FLUIDFITTINGS.NOZZLE_EXPANSIBILITY_U` | d, d_o, p1, p2, kappa, then d_sd, d_o_sd, p1_sd, p2_sd, kappa_sd |
+| `FLUIDFITTINGS.ORIFICE_COEFFICIENT_U` | d, d_o, re_d, taps, then d_sd, d_o_sd, re_d_sd |
+| `FLUIDFITTINGS.ORIFICE_EXPANSIBILITY_U` | d, d_o, p1, p2, kappa, then d_sd, d_o_sd, p1_sd, p2_sd, kappa_sd |
+| `FLUIDFITTINGS.ORIFICE_PRESSURE_LOSS_U` | d, d_o, c, dp, then d_sd, d_o_sd, c_sd, dp_sd |
+| `FLUIDFITTINGS.ORIFICE_LOSS_COEFFICIENT_U` | d, d_o, c, then d_sd, d_o_sd, c_sd |
+| `FLUIDFITTINGS.ORIFICE_QUARTER_CIRCLE_COEFFICIENT_U` | d, d_o, then d_sd, d_o_sd |
+| `FLUIDFITTINGS.ORIFICE_COEFFICIENT_FROM_LOSS_U` | d, d_o, k, then d_sd, d_o_sd, k_sd |
+| `FLUIDFITTINGS.MASS_FLOW_U` | meter, d, d_o, dp, rho, mu, epsilon, then d_sd, d_o_sd, dp_sd, rho_sd, mu_sd, epsilon_sd |
+| `FLUIDFITTINGS.DIFFERENTIAL_PRESSURE_U` | meter, d, d_o, qm, rho, mu, epsilon, then d_sd, d_o_sd, qm_sd, rho_sd, mu_sd, epsilon_sd |
+| `FLUIDFITTINGS.CV_TO_KV_U` | cv, then cv_sd |
+| `FLUIDFITTINGS.KV_TO_CV_U` | kv, then kv_sd |
+| `FLUIDFITTINGS.K_TO_KV_U` | k, d, then k_sd, d_sd |
+| `FLUIDFITTINGS.KV_TO_K_U` | kv, d, then kv_sd, d_sd |
+| `FLUIDFITTINGS.K_TO_CV_U` | k, d, then k_sd, d_sd |
+| `FLUIDFITTINGS.CV_TO_K_U` | cv, d, then cv_sd, d_sd |
+
+Functions that Excel does not have today are not in scope for `_U`: `batch_kernel`, `change_k_basis_batch`, `expansion_sudden_batch`, `k_from_pressure_drop_batch` and `pressure_drop_batch` (the batch functions are in the Rust library only). `ENTRANCE_SHARP` and `EXIT_NORMAL` have no input, so they have no `_U` function.
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/validation-report.json) compares the results of the Rust core with an independent reference. It covers 32 functions: 2,905 f64 rows and 2,857 f32 rows. Each row gives the largest error that was found, in units of the machine epsilon of the type (the smallest relative step of that type). The largest error is 27.98 for f64 and 17.93 for f32. Both are for `differential_pressure`. The add-in test replays the rows of the Rust core through the WebAssembly module and the add-in code. These checks show that the code matches the formulas. They do not show how accurate a measurement is.

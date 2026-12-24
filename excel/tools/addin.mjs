@@ -53,7 +53,9 @@ function parseFunctions(root) {
         name: id,
         description,
         parameters,
-        result: { type: "number", dimensionality: "scalar" },
+        result: id.endsWith("_U")
+          ? { type: "any", dimensionality: "matrix" }
+          : { type: "number", dimensionality: "scalar" },
       });
     }
   }
