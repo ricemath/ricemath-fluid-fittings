@@ -84,6 +84,55 @@ RM_FF_PROPAGATE(kv_to_k);
 RM_FF_PROPAGATE(k_to_cv);
 RM_FF_PROPAGATE(cv_to_k);
 #undef RM_FF_PROPAGATE
+/* Measured calls: each real input is an rm_measured, the result is rm_measured_out (rm_measured_out_f32 for _f32_u); the other arguments keep the plain order; detail is last. */
+int32_t rm_fluid_fittings_cv_to_kv_u(rm_measured cv, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_cv_to_kv_f32_u(rm_measured_f32 cv, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_kv_to_cv_u(rm_measured kv, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_kv_to_cv_f32_u(rm_measured_f32 kv, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_k_to_kv_u(rm_measured k, rm_measured d, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_k_to_kv_f32_u(rm_measured_f32 k, rm_measured_f32 d, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_kv_to_k_u(rm_measured kv, rm_measured d, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_kv_to_k_f32_u(rm_measured_f32 kv, rm_measured_f32 d, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_k_to_cv_u(rm_measured k, rm_measured d, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_k_to_cv_f32_u(rm_measured_f32 k, rm_measured_f32 d, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_cv_to_k_u(rm_measured cv, rm_measured d, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_cv_to_k_f32_u(rm_measured_f32 cv, rm_measured_f32 d, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_change_k_basis_u(rm_measured k1, rm_measured d1, rm_measured d2, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_change_k_basis_f32_u(rm_measured_f32 k1, rm_measured_f32 d1, rm_measured_f32 d2, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_pressure_drop_u(rm_measured k, rm_measured rho, rm_measured v, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_pressure_drop_f32_u(rm_measured_f32 k, rm_measured_f32 rho, rm_measured_f32 v, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_k_from_pressure_drop_u(rm_measured dp, rm_measured rho, rm_measured v, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_k_from_pressure_drop_f32_u(rm_measured_f32 dp, rm_measured_f32 rho, rm_measured_f32 v, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_expansion_sudden_u(rm_measured d1, rm_measured d2, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_expansion_sudden_f32_u(rm_measured_f32 d1, rm_measured_f32 d2, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_entrance_rounded_u(rm_measured d, rm_measured rc, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_entrance_rounded_f32_u(rm_measured_f32 d, rm_measured_f32 rc, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_entrance_angled_u(rm_measured angle, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_entrance_angled_f32_u(rm_measured_f32 angle, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_entrance_beveled_u(rm_measured d, rm_measured l, rm_measured angle, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_entrance_beveled_f32_u(rm_measured_f32 d, rm_measured_f32 l, rm_measured_f32 angle, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_entrance_beveled_orifice_u(rm_measured d, rm_measured d_o, rm_measured l, rm_measured angle, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_entrance_beveled_orifice_f32_u(rm_measured_f32 d, rm_measured_f32 d_o, rm_measured_f32 l, rm_measured_f32 angle, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_entrance_distance_u(rm_measured d, rm_measured t, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_entrance_distance_f32_u(rm_measured_f32 d, rm_measured_f32 t, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_contraction_sudden_u(rm_measured d1, rm_measured d2, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_contraction_sudden_f32_u(rm_measured_f32 d1, rm_measured_f32 d2, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_contraction_rounded_u(rm_measured d1, rm_measured d2, rm_measured rc, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_contraction_rounded_f32_u(rm_measured_f32 d1, rm_measured_f32 d2, rm_measured_f32 rc, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_contraction_conical_u(rm_measured d1, rm_measured d2, rm_measured angle, rm_measured fd, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_contraction_conical_f32_u(rm_measured_f32 d1, rm_measured_f32 d2, rm_measured_f32 angle, rm_measured_f32 fd, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_contraction_beveled_u(rm_measured d1, rm_measured d2, rm_measured l, rm_measured angle, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_contraction_beveled_f32_u(rm_measured_f32 d1, rm_measured_f32 d2, rm_measured_f32 l, rm_measured_f32 angle, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_bend_rounded_u(rm_measured d, rm_measured rc, rm_measured angle, rm_measured fd, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_bend_rounded_f32_u(rm_measured_f32 d, rm_measured_f32 rc, rm_measured_f32 angle, rm_measured_f32 fd, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_bend_miter_u(rm_measured angle, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_bend_miter_f32_u(rm_measured_f32 angle, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_diffuser_conical_u(rm_measured d1, rm_measured d2, rm_measured angle, rm_measured fd, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_diffuser_conical_f32_u(rm_measured_f32 d1, rm_measured_f32 d2, rm_measured_f32 angle, rm_measured_f32 fd, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_diffuser_curved_u(rm_measured d1, rm_measured d2, rm_measured l, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_diffuser_curved_f32_u(rm_measured_f32 d1, rm_measured_f32 d2, rm_measured_f32 l, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_diffuser_pipe_reducer_u(rm_measured d1, rm_measured d2, rm_measured l, rm_measured fd1, rm_measured fd2, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_diffuser_pipe_reducer_f32_u(rm_measured_f32 d1, rm_measured_f32 d2, rm_measured_f32 l, rm_measured_f32 fd1, rm_measured_f32 fd2, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
