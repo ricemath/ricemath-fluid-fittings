@@ -19,8 +19,8 @@ package Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
    --  Entry (I, J) is the correlation of input I and input J, in plain
    --  argument order. The default is the identity.
    Identity : constant Correlation :=
-     [others => [others => 0.0]]
-       with Import => False;
+     [for I in 1 .. Max_Inputs =>
+        [for J in 1 .. Max_Inputs => (if I = J then 1.0 else 0.0)]];
 
    --  A value with its standard deviation in the unit of the value. A
    --  temperature deviation is a difference. Zero means exact.
