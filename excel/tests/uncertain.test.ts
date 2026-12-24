@@ -73,3 +73,10 @@ await test("Given an integer code, when the _U function runs, then the code has 
   const out = un.orifice_coefficient_u(0.1, 0.05, 100000, 0, 0, 0, 0);
   assert.ok(Object.is(out[0]?.[0], plain.orifice_coefficient(0.1, 0.05, 100000, 0)));
 });
+
+await test("Given the example of docs/excel.md, when it runs, then the row is as printed", () => {
+  const out = un.change_k_basis_u(0.5, 0.1, 0.05, 0, 0.001, 0);
+  assert.equal(out[0]?.[0], 0.03125);
+  assert.ok(Math.abs(Number(out[0]?.[1]) - 0.00125) < 1e-12);
+  assert.equal(out[0]?.[2], "");
+});
