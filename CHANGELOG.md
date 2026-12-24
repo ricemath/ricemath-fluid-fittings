@@ -4,6 +4,9 @@
 
 Changes after the last release:
 
+- Optional C `_propagate` exports for every in-scope function: correlated propagation with a row-major
+  correlation matrix, an optional gradient, near_limit and unavailable notes.
+
 - NuGet package `RiceMath.FluidFittings` with the C library for linux-x64, linux-arm64,
   osx-x64, osx-arm64 and win-x64, and the workflow `nuget.yml` that publishes it on a `v*` tag.
 

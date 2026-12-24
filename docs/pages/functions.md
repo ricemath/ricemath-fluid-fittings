@@ -882,6 +882,8 @@ assert!(r.std_dev > 0.0);
 
 A warning `near_limit: <input>` means the value plus or minus 2 standard deviations leaves the range of that input, or reaches a place where the formula changes in a way that does not change the result (a corner). The result is still complete. Where the formula changes in a way that does change the result (a jump), or where the slope is infinite, the output is unavailable and the call gives an error that says why. Never a wrong `+/-`.
 
+The C library has the same `_propagate` form as `rm_fluidfittings_<name>_propagate` for every function in this section. It takes flat arrays `value`, `std_dev` and an optional row-major `corr` (NULL means no link), and returns the value, the standard deviation, a note and an optional gradient. See the C guide for the exact call.
+
 The `_u` form of each function:
 
 - `cv_to_kv_u(cv)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
