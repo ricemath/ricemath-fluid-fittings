@@ -20,7 +20,10 @@ fn run() -> String {
         .arg(format!("--library={}", lib.display()))
         .arg("r")
         .env("RICEMATH_CAPI_DIR", &capi)
-        .env("RICEMATH_CAPI_INCLUDE", Path::new(root).join("capi/include"))
+        .env(
+            "RICEMATH_CAPI_INCLUDE",
+            Path::new(root).join("capi/include"),
+        )
         .current_dir(root)
         .output();
     match install {
