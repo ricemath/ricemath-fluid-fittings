@@ -168,3 +168,35 @@ cv_to_kv_f32(10) = 8.64978
 k_to_kv(-1, 0.1): code=257 kind=1 name=invalid_input argument=0
 field=k reason=must be finite and greater than 0
 ```
+
+## Uncertain inputs
+
+A function also takes an uncertain number in place of a plain number: any object with a numeric `nominal` and a
+finite `std_dev` of 0 or more, with the `+`, `-` and `*` operators of your uncertainty package. The plain call
+does not change: it takes plain numbers, returns a `float` with the same bits as before and does not import
+`pyrmathuncertain`. Every function that `docs/uncertainty-scope.md` marks in scope has this form.
+
+### Plain and uncertain calls side by side
+
+```python
+import pyrmathfluidfittings as ff
+
+plain = ff.pressure_drop(0.5, 1000.0, 2.0)
+k = measured(nominal=0.5, std_dev=0.05)  # an uncertain number from your uncertainty package
+result = ff.pressure_drop(k, 1000.0, 2.0)
+print(plain, result.nominal == plain, result.std_dev)
+```
+
+```text
+1000.0 True 100.0
+```
+
+The plain call does not change. The two calls use the same function name and the same argument order. The
+uncertain call changes only the measured inputs, and its nominal result has the bits of the plain result.
+
+- Shared input: when one uncertain input is used in two calls, the difference of the results has the standard
+  deviation of the combined derivative, not that of two independent values.
+- C errors: the call raises the error class of the binding, and `error.name` is the input or output. A negative,
+  infinite or NaN `std_dev` raises `InvalidInputError`. An output that cannot be found raises `NoValueError`.
+- Limits and corners: near a corner or an input limit the call returns the result and issues
+  `NearLimitWarning`, which derives from `UserWarning`, through `warnings.warn`.

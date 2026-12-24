@@ -527,11 +527,11 @@ Not in this language: expansion_sudden_batch, change_k_basis_batch, pressure_dro
 
 ## Uncertain inputs
 
-A function also takes an uncertain number (an object of class `uncertain`, with the generics `nominal()` and `std_dev()`) in place of one number. The plain call does not change: it still takes plain numbers and returns a plain double with the same bits as before. No uncertainty package is loaded unless you use one.
+A function also takes an uncertain number (an object of class `uncertain`, with the generics `nominal()` and `std_dev()`) in place of one number. The plain call does not change. It still takes plain numbers and returns a plain double with the same bits as before. No uncertainty package is loaded unless you use one.
 
 ### Plain and uncertain calls side by side
 
-Both calls below use the same function name and the same argument order. The uncertain call changes only the measured input, here `k`.
+The plain call does not change. Both calls below use the same function name and the same argument order. The uncertain call changes only the measured input, here `k`.
 
 ```r
 plain <- pressure_drop(0.5, 1000, 2)

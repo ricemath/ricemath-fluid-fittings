@@ -1470,11 +1470,11 @@ Newest first. The [full change log](https://github.com/ricemath/ricemath-fluid-f
 Questions and faults: the [issues page](https://github.com/ricemath/ricemath-fluid-fittings/issues).
 ## Uncertain inputs
 
-A function also takes an uncertain number in place of a plain number. An uncertain number is any object with a numeric `nominal` and a numeric `std_dev` (zero or more, finite), and with the `+`, `-` and `*` operators that your uncertainty package gives it. The plain call does not change: it still takes plain numbers and returns a plain `float` with the same bits as before. The package `pyrmathuncertain` is not imported unless you use it.
+A function also takes an uncertain number in place of a plain number. An uncertain number is any object with a numeric `nominal` and a numeric `std_dev` (zero or more, finite), and with the `+`, `-` and `*` operators that your uncertainty package gives it. The plain call does not change. It still takes plain numbers and returns a plain `float` with the same bits as before. The package `pyrmathuncertain` is not imported unless you use it.
 
 ### Plain and uncertain calls side by side
 
-Both calls below use the same function name and the same argument order. The uncertain call changes only the measured inputs, here `k`.
+The plain call does not change. Both calls below use the same function name and the same argument order. The uncertain call changes only the measured inputs, here `k`.
 
 ```python
 import pyrmathfluidfittings as ff
