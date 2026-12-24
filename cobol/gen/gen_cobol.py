@@ -158,6 +158,7 @@ def uncertain_data_copy() -> str:
 01 RM-U-NOTE-KIND PIC S9(9) COMP-5 VALUE 0.
 01 RM-U-NOTE-POSITION PIC S9(9) COMP-5 VALUE 0.
 01 RM-U-NOTE-PTR USAGE POINTER.
+01 RM-U-NULL USAGE POINTER VALUE NULL.
 """
 
 
@@ -184,7 +185,7 @@ def uncertain_proc_copy(funcs: list) -> str:
          "*> BY REFERENCE. NOTE-TEXT-U sets RM-U-NOTE-KIND and RM-U-NOTE-POSITION from RM-U-NOTE."]
     for name, (lead, trail, n) in _props(funcs).items():
         para = name.replace("_", "-").upper() + "-U"
-        for corr in ("BY REFERENCE RM-U-CORR", "BY VALUE NULL"):
+        for corr in ("BY REFERENCE RM-U-CORR(1)", "BY VALUE RM-U-NULL"):
             head = "    IF RM-U-USE-CORR = 1" if "REFERENCE" in corr else "    ELSE"
             if "REFERENCE" in corr:
                 s.append(para + ".")
@@ -192,11 +193,11 @@ def uncertain_proc_copy(funcs: list) -> str:
             s.append(f'        CALL "rm_fluidfittings_{name}_propagate" USING')
             if lead:
                 s.append("            BY VALUE RM-U-LEAD")
-            s.append("            BY REFERENCE RM-U-X BY REFERENCE RM-U-S")
+            s.append("            BY REFERENCE RM-U-X(1) BY REFERENCE RM-U-S(1)")
             if trail:
                 s.append("            BY VALUE RM-U-TRAIL")
             s.append(f"            {corr} BY REFERENCE RM-U-VALUE BY REFERENCE RM-U-STD-DEV")
-            s.append("            BY REFERENCE RM-U-NOTE BY REFERENCE RM-U-GRAD")
+            s.append("            BY REFERENCE RM-U-NOTE BY REFERENCE RM-U-GRAD(1)")
             s.append("            BY REFERENCE RM-DETAIL RETURNING RM-U-STATUS")
         s += ["    END-IF", f"    *> {n} real input(s).", "    EXIT PARAGRAPH."]
     s += ["NOTE-TEXT-U.", "    IF RM-U-NOTE = 0",
