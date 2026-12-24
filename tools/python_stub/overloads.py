@@ -1,4 +1,6 @@
-"""Rewrite python/pyrmathfluidfittings/__init__.pyi: plain overload first, uncertain overload second.
+"""Rewrite the package stub: plain overload first, uncertain overload second.
+
+The stub is python/pyrmathfluidfittings/__init__.pyi.
 
 Run once from the repository root: python3 -I tools/python_stub/overloads.py
 The script is idempotent: a stub that already has overloads is left unchanged.
@@ -37,6 +39,7 @@ def widen(params: str) -> str:
 
 
 def main() -> int:
+    """Rewrite the stub once and return the exit status."""
     text = PATH.read_text()
     if "@overload" in text:
         return 0
@@ -50,8 +53,9 @@ def main() -> int:
         return plain + f"@overload\ndef {name}({widen(params)}) -> float | _U: ..."
 
     text = pattern.sub(rewrite, text)
-    text = text.replace("from ._native import Detail\n", "from ._native import Detail\n" + HEADER, 1)
-    text = text.replace('__all__ = [\n', '__all__ = [\n    "NearLimitWarning",\n', 1)
+    anchor = "from ._native import Detail\n"
+    text = text.replace(anchor, anchor + HEADER, 1)
+    text = text.replace("__all__ = [\n", '__all__ = [\n    "NearLimitWarning",\n', 1)
     PATH.write_text(text)
     return 0
 
