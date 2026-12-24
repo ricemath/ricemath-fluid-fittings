@@ -35,3 +35,4 @@ $ok = eval { change_k_basis_f32( { value => 0.5, std_dev => 0.1 }, 0.025, 0.05 )
 ok( !$ok, 'f32 twin refuses records' );
 
 done_testing;
+1;
