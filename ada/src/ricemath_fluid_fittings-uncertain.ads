@@ -88,6 +88,67 @@ package Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
      return Call_Result;
 
 private
+   --  Forward-mode value with a derivative for each input.
+   type Dual is record
+      V : Real;
+      D : Vector;
+   end record;
+   type Duals is array (1 .. Max_Inputs) of Dual;
+
+   Zeros : constant Vector := [others => 0.0];
+   --  An input limit: a deviation whose two-sigma interval leaves the range
+   --  gives a Near_Limit note.
+   type Limit is record
+      Name   : String (1 .. 8) := [others => ' '];
+      Length : Natural := 0;
+      Has_Lo : Boolean := False;
+      Has_Hi : Boolean := False;
+      Lo, Hi : Real := 0.0;
+   end record;
+   type Limits is array (1 .. Max_Inputs) of Limit;
+
+   function K (X : Real) return Dual;
+   function Vars (X : Vector) return Duals;
+   function Chain (A : Dual; F, Df : Real) return Dual;
+   function "+" (A, B : Dual) return Dual;
+   function "-" (A, B : Dual) return Dual;
+   function "*" (A, B : Dual) return Dual;
+   function "/" (A, B : Dual) return Dual;
+   function "+" (A : Dual; B : Real) return Dual;
+   function "-" (A : Dual; B : Real) return Dual;
+   function "*" (A : Dual; B : Real) return Dual;
+   function "/" (A : Dual; B : Real) return Dual;
+   function "+" (A : Real; B : Dual) return Dual;
+   function "-" (A : Real; B : Dual) return Dual;
+   function "*" (A : Real; B : Dual) return Dual;
+   function "/" (A : Real; B : Dual) return Dual;
+   function Sqrt (A : Dual) return Dual;
+   function Sin (A : Dual) return Dual;
+   function Cos (A : Dual) return Dual;
+   function Exp (A : Dual) return Dual;
+   function Ln (A : Dual) return Dual;
+   function Pow (A, E : Dual) return Dual;
+   function Finite (A : Dual) return Boolean;
+   function Above (Name : String; Lo : Real) return Limit;
+   function Between (Name : String; Lo, Hi : Real) return Limit;
+   procedure Require (Item : Output);
+   function Lift (P : Plain_Basis.N.Result) return N.Result;
+   function Lift (P : Plain_Bend.N.Result) return N.Result;
+   function Lift (P : Plain_Expansion.N.Result) return N.Result;
+   function Failed (F : Error) return Call_Result;
+   function Pre_Check
+     (Std : Vector; Lim : Limits; Count : Positive; R : Correlation)
+      return Call_Result;
+   function Deviation_Of
+     (G, U : Vector; Count : Positive; R : Correlation) return Real;
+   function Run
+     (Plain : N.Result;
+      X, U  : Vector;
+      Count : Positive;
+      Lim   : Limits;
+      R     : Correlation;
+      F     : Dual) return Call_Result;
+
    type Output is record
       Available : Boolean := False;
       Nominal   : Real := 0.0;

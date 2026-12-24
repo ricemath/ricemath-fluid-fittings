@@ -1,14 +1,6 @@
 package body Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
    use N;
 
-   --  Forward-mode value with a derivative for each input.
-   type Dual is record
-      V : Real;
-      D : Vector;
-   end record;
-   type Duals is array (1 .. Max_Inputs) of Dual;
-
-   Zeros : constant Vector := [others => 0.0];
 
    function K (X : Real) return Dual
    is (V => X, D => Zeros);
@@ -110,16 +102,6 @@ package body Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
       return True;
    end Finite;
 
-   --  An input limit: a deviation whose two-sigma interval leaves the range
-   --  gives a Near_Limit note.
-   type Limit is record
-      Name   : String (1 .. 8) := [others => ' '];
-      Length : Natural := 0;
-      Has_Lo : Boolean := False;
-      Has_Hi : Boolean := False;
-      Lo, Hi : Real := 0.0;
-   end record;
-   type Limits is array (1 .. Max_Inputs) of Limit;
 
    function Above (Name : String; Lo : Real) return Limit is
       R : Limit;
