@@ -54,16 +54,17 @@ fn nominal_bits_equal_plain_call() {
     let mut o = out();
     let mut plain = 0.0_f64;
     // SAFETY: all pointers are valid for one value; detail is null (allowed).
-    let (s, p) = unsafe {
-        (
-            ffi::measured::rm_fluid_fittings_k_to_cv_u(
-                m(2.0, 0.1),
-                m(0.05, 0.001),
-                &raw mut o,
-                core::ptr::null_mut(),
-            ),
-            ffi::rm_fluidfittings_k_to_cv(2.0, 0.05, &raw mut plain, core::ptr::null_mut()),
+    let s = unsafe {
+        ffi::measured::rm_fluid_fittings_k_to_cv_u(
+            m(2.0, 0.1),
+            m(0.05, 0.001),
+            &raw mut o,
+            core::ptr::null_mut(),
         )
+    };
+    // SAFETY: as above.
+    let p = unsafe {
+        ffi::rm_fluidfittings_k_to_cv(2.0, 0.05, &raw mut plain, core::ptr::null_mut())
     };
     assert_eq!((s, p), (0, 0));
     assert_eq!(o.value.to_bits(), plain.to_bits());
