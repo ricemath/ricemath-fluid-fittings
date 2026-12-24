@@ -11,7 +11,7 @@ func BendRoundedU[T Float](d, rc, angle, fd Measured[T]) (Uncertain[T], error) {
 // BendRoundedPropagate is BendRounded with the full gradient [dd, drc, dangle, dfd].
 func BendRoundedPropagate[T Float](values, stdDevs []T, corr [][]float64) (Uncertain[T], error) {
 	return run(values, stdDevs, corr,
-		[]Limit{Above("d", 0), Above("rc", 0), angleLimit("angle", 180), Above("fd", 0)},
+		[]Limit{Above("d", 0), Above("rc", 0), angleLimit(180), Above("fd", 0)},
 		func(v []T) (T, error) { return BendRounded(v[0], v[1], v[2], v[3]) },
 		func(x []float64) []float64 {
 			d, rc, th, fd := x[0], x[1], x[2], x[3]
@@ -39,7 +39,7 @@ func BendMiterU[T Float](angle Measured[T]) (Uncertain[T], error) {
 
 // BendMiterPropagate is BendMiter with the full gradient [dangle].
 func BendMiterPropagate[T Float](values, stdDevs []T, corr [][]float64) (Uncertain[T], error) {
-	return run(values, stdDevs, corr, []Limit{angleLimit("angle", 180)},
+	return run(values, stdDevs, corr, []Limit{angleLimit(180)},
 		func(v []T) (T, error) { return BendMiter(v[0]) },
 		func(x []float64) []float64 {
 			k := math.Pi / 360.0

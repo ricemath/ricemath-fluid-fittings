@@ -73,7 +73,7 @@ func DiffuserConicalU[T Float](d1, d2, angle, fd Measured[T]) (Uncertain[T], err
 // DiffuserConicalPropagate is DiffuserConical with the full gradient
 // [dd1, dd2, dangle, dfd].
 func DiffuserConicalPropagate[T Float](values, stdDevs []T, corr [][]float64) (Uncertain[T], error) {
-	limits := diffuserLimits([]Limit{Above("d1", 0), Above("d2", 0), angleLimit("angle", 180), Above("fd", 0)}, values)
+	limits := diffuserLimits([]Limit{Above("d1", 0), Above("d2", 0), angleLimit(180), Above("fd", 0)}, values)
 	return runSeams(values, stdDevs, corr, limits,
 		func(v []T) (T, error) { return DiffuserConical(v[0], v[1], v[2], v[3]) },
 		seamsDiffuserConical, evalDiffuserConical)

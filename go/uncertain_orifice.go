@@ -33,19 +33,23 @@ func seamGradientD(d, sd float64, u []float64, corr [][]float64, grad func(small
 	return grad(d < orificeSeamD), false
 }
 
+// tapLengths returns the tap distances and their slopes in d.
+func tapLengths(taps Taps, d float64) (l1, l2, dl1, dl2 float64) {
+	switch taps {
+	case TapsCorner:
+		return 0, 0, 0, 0
+	case TapsDAndHalfD:
+		return 1.0, 0.47, 0, 0
+	case TapsFlange:
+		l := 0.0254 / d
+		return l, l, -l / d, -l / d
+	}
+	return 0, 0, 0, 0
+}
+
 func coefficientSlopes(d, dO, re float64, taps Taps, small bool) []float64 {
 	b := dO / d
-	var l1, l2 float64
-	switch taps {
-	case TapsDAndHalfD:
-		l1, l2 = 1.0, 0.47
-	case TapsFlange:
-		l1, l2 = 0.0254/d, 0.0254/d
-	}
-	var dl1, dl2 float64
-	if taps == TapsFlange {
-		dl1, dl2 = -l1/d, -l2/d
-	}
+	l1, l2, dl1, dl2 := tapLengths(taps, d)
 	a := math.Pow(19_000.0*b/re, 0.8)
 	aB := 0.8 * a / b
 	aRe := -0.8 * a / re

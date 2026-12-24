@@ -53,7 +53,7 @@ func EntranceAngledU[T Float](angle Measured[T]) (Uncertain[T], error) {
 
 // EntranceAngledPropagate is EntranceAngled with the full gradient [dangle].
 func EntranceAngledPropagate[T Float](values, stdDevs []T, corr [][]float64) (Uncertain[T], error) {
-	return runSeams(values, stdDevs, corr, []Limit{angleLimit("angle", 90)},
+	return runSeams(values, stdDevs, corr, []Limit{angleLimit(90)},
 		func(v []T) (T, error) { return EntranceAngled(v[0]) },
 		nil, evalEntranceAngled)
 }
@@ -79,7 +79,7 @@ func EntranceBeveledU[T Float](d, l, angle Measured[T]) (Uncertain[T], error) {
 // EntranceBeveledPropagate is EntranceBeveled with the full gradient [dd, dl, dangle].
 func EntranceBeveledPropagate[T Float](values, stdDevs []T, corr [][]float64) (Uncertain[T], error) {
 	return runSeams(values, stdDevs, corr,
-		[]Limit{Above("d", 0), Above("l", 0), angleLimit("angle", 90)},
+		[]Limit{Above("d", 0), Above("l", 0), angleLimit(90)},
 		func(v []T) (T, error) { return EntranceBeveled(v[0], v[1], v[2]) },
 		nil, evalEntranceBeveled)
 }
@@ -106,7 +106,7 @@ func EntranceBeveledOrificeU[T Float](d, dO, l, angle Measured[T]) (Uncertain[T]
 // EntranceBeveledOrificePropagate is EntranceBeveledOrifice with the full
 // gradient [dd, dd_o, dl, dangle].
 func EntranceBeveledOrificePropagate[T Float](values, stdDevs []T, corr [][]float64) (Uncertain[T], error) {
-	limits := []Limit{Above("d", 0), Above("d_o", 0), Above("l", 0), angleLimit("angle", 90)}
+	limits := []Limit{Above("d", 0), Above("d_o", 0), Above("l", 0), angleLimit(90)}
 	if len(values) == 4 {
 		limits[0].Lo, limits[0].HasLo = float64(values[1]), true
 		limits[1].Hi, limits[1].HasHi = float64(values[0]), true

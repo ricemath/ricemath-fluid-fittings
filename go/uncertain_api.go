@@ -28,8 +28,8 @@ func split[T Float](ms ...Measured[T]) (values, stdDevs []T) {
 }
 
 // angleLimit is the range (0, hi] of an angle in degrees.
-func angleLimit(name string, hi float64) Limit {
-	l := Above(name, 0)
+func angleLimit(hi float64) Limit {
+	l := Above("angle", 0)
 	l.Hi, l.HasHi = hi, true
 	return l
 }

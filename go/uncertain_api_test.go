@@ -27,7 +27,7 @@ type apiCase struct {
 
 var orificeMeter = NewOrificeMeter(TapsCorner)
 
-func apiCases() []apiCase {
+func apiCases0() []apiCase {
 	return []apiCase{
 		{
 			"change_k_basis",
@@ -92,6 +92,11 @@ func apiCases() []apiCase {
 			func(m []m64) (u64, error) { return ContractionBeveledU(m[0], m[1], m[2], m[3]) },
 			ContractionBeveledPropagate[float64],
 		},
+	}
+}
+
+func apiCases1() []apiCase {
+	return []apiCase{
 		{
 			"diffuser_conical",
 			[]float64{0.05, 0.1, 10, 0.02},
@@ -155,6 +160,11 @@ func apiCases() []apiCase {
 			func(m []m64) (u64, error) { return ExpansionSuddenU(m[0], m[1]) },
 			ExpansionSuddenPropagate[float64],
 		},
+	}
+}
+
+func apiCases2() []apiCase {
+	return []apiCase{
 		{
 			"mass_flow",
 			[]float64{0.1, 0.05, 10000, 1000, 0.001, 1},
@@ -226,6 +236,11 @@ func apiCases() []apiCase {
 			func(m []m64) (u64, error) { return OrificePressureLossU(m[0], m[1], m[2], m[3]) },
 			OrificePressureLossPropagate[float64],
 		},
+	}
+}
+
+func apiCases3() []apiCase {
+	return []apiCase{
 		{
 			"orifice_loss_coefficient",
 			[]float64{0.1, 0.05, 0.6},
@@ -290,6 +305,15 @@ func apiCases() []apiCase {
 			CvToKPropagate[float64],
 		},
 	}
+}
+
+func apiCases() []apiCase {
+	var all []apiCase
+	all = append(all, apiCases0()...)
+	all = append(all, apiCases1()...)
+	all = append(all, apiCases2()...)
+	all = append(all, apiCases3()...)
+	return all
 }
 
 func relSD(x []float64, f float64) []float64 {

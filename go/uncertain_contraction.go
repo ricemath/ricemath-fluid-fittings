@@ -92,7 +92,7 @@ func ContractionConicalU[T Float](d1, d2, angle, fd Measured[T]) (Uncertain[T], 
 // ContractionConicalPropagate is ContractionConical with the full gradient
 // [dd1, dd2, dangle, dfd].
 func ContractionConicalPropagate[T Float](values, stdDevs []T, corr [][]float64) (Uncertain[T], error) {
-	limits := ratioLimits([]Limit{Above("d1", 0), Above("d2", 0), angleLimit("angle", 180), Above("fd", 0)}, values)
+	limits := ratioLimits([]Limit{Above("d1", 0), Above("d2", 0), angleLimit(180), Above("fd", 0)}, values)
 	return runSeams(values, stdDevs, corr, limits,
 		func(v []T) (T, error) { return ContractionConical(v[0], v[1], v[2], v[3]) },
 		nil, evalContractionConical)
@@ -133,7 +133,7 @@ func ContractionBeveledU[T Float](d1, d2, l, angle Measured[T]) (Uncertain[T], e
 // ContractionBeveledPropagate is ContractionBeveled with the full gradient
 // [dd1, dd2, dl, dangle].
 func ContractionBeveledPropagate[T Float](values, stdDevs []T, corr [][]float64) (Uncertain[T], error) {
-	limits := ratioLimits([]Limit{Above("d1", 0), Above("d2", 0), Above("l", 0), angleLimit("angle", 180)}, values)
+	limits := ratioLimits([]Limit{Above("d1", 0), Above("d2", 0), Above("l", 0), angleLimit(180)}, values)
 	return runSeams(values, stdDevs, corr, limits,
 		func(v []T) (T, error) { return ContractionBeveled(v[0], v[1], v[2], v[3]) },
 		seamsContractionBeveled, evalContractionBeveled)
