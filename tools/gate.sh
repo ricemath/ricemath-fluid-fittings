@@ -524,7 +524,7 @@ python3 -c 'import shutil; shutil.rmtree("target/java", ignore_errors=True)'
 mkdir -p target/java/classes target/java/test target/java/doc
 javac -Xlint:all -Werror --release 22 -d target/java/classes java/src/main/java/com/ricemath/fluidfittings/*.java
 javac -Xlint:all -Werror --release 22 -cp target/java/classes -d target/java/test java/src/test/java/*.java
-for java_test in CoverageTest ReplayTest ErrorTest ThreadTest com.ricemath.fluidfittings.UncertainTest com.ricemath.fluidfittings.OverloadTest; do
+for java_test in CoverageTest ReplayTest ErrorTest ThreadTest com.ricemath.fluidfittings.UncertainTest com.ricemath.fluidfittings.OverloadTest com.ricemath.fluidfittings.DocExampleTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-fittings.lib="$PWD/target/release/libricemath_fluid_fittings_capi.so" -cp target/java/classes:target/java/test "$java_test"
 done
 java_doc=$(javadoc -Xdoclint:all --release 22 -quiet -d target/java/doc java/src/main/java/com/ricemath/fluidfittings/*.java 2>&1) || { printf '%s\n' "$java_doc"; exit 1; }

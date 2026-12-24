@@ -4,6 +4,9 @@
 
 Changes after the last release:
 
+- Java: `Measured` inputs and `MeasuredResult` for every in-scope method, same-name overloads, and a README
+  section with plain and measured calls side by side. Plain calls do not change. The gate runs the documented example.
+
 - Ada: `Uncertain` package with `Measured` inputs, same-name overloads for the basis, bend, expansion and
   valve functions (partial: other in-scope functions are not yet done), result gradients and `Note` with `Image`.
 - Fortran: `measured` and `measured_out` types and same-name measured calls for every in-scope function
