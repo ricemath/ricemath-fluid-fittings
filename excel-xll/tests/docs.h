@@ -3,6 +3,9 @@ static const char *const doc_ids[] = {
 #define UDF(fn, id, shape, help) "| `FLUIDFITTINGS." #id "` |",
 #include "udf_list.h"
 #undef UDF
+#define UDFU(fn, id, shape, help) "| `FLUIDFITTINGS." #id "_U` |",
+#include "udf_list_u.h"
+#undef UDFU
 };
 static const struct {
     const char *function, *formula;
