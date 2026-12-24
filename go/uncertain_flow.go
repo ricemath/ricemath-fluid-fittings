@@ -11,7 +11,7 @@ func flowLimits(name string, d, dO float64) []Limit {
 }
 
 // meterSlopes returns the coefficient and its slopes in d, d_o and Re.
-func meterSlopes(meter Meter, d, dO, re float64, small bool) (float64, []float64) {
+func meterSlopes(meter Meter, d, dO, re float64, small bool) (coef float64, slopes []float64) {
 	b := dO / d
 	nan := math.NaN()
 	switch meter.Kind {
@@ -38,8 +38,6 @@ func meterSlopes(meter Meter, d, dO, re float64, small bool) (float64, []float64
 			c = nan
 		}
 		return c, []float64{-db * b / d, db / d, 0.00653 * r / (2.0 * re)}
-	case MeterVenturiNozzle:
-		fallthrough
 	default:
 		db := -0.196 * 4.5 * math.Pow(b, 3.5)
 		c, err := VenturiNozzleCoefficient(d, dO)

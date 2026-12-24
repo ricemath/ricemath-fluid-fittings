@@ -133,7 +133,11 @@ func TestNearLimitIsNotInvalidNominal(t *testing.T) {
 	}
 	// No warning when the input is exact.
 	in[0].StdDev = 0
-	if got, _ = Propagate(1.0, nil, in, nil, lim, product); got.Warning != nil {
+	got, err = Propagate(1.0, nil, in, nil, lim, product)
+	if err != nil {
+		t.Fatalf("exact input: %v", err)
+	}
+	if got.Warning != nil {
 		t.Fatalf("warning for an exact input: %+v", got)
 	}
 }
