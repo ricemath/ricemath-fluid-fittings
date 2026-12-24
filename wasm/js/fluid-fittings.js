@@ -164,7 +164,9 @@ function precision(ex, callExport, functionNames, propagateExport) {
     }
     const row = TABLE.find((r) => r[1] === name);
     const argNames = row ? row[2] : [];
+    /** @type {number[]} */
     const values = [];
+    /** @type {number[]} */
     const deviations = [];
     list.forEach((x, i) => {
       const plainEnum = argNames[i] === 'taps' || argNames[i] === 'meter';
