@@ -204,7 +204,132 @@ TAIL = """
 """
 
 
-def wrapper_module(groups: dict) -> str:
+TYPES = """
+  public :: measured, measured_out, note_text, note_kind, note_position
+  integer(c_int32_t), parameter, public :: RM_NOTE_NEAR_LIMIT = 1, RM_NOTE_UNAVAILABLE = 2
+
+  type, public :: measured
+    !! A measured value and its standard deviation, both in the unit of the plain input.
+    !! A temperature deviation is a difference. A deviation of 0 means the input is exact.
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+  end type measured
+
+  type, public :: measured_out
+    !! The result of a measured call: value, std_dev, note, and the gradient of the value
+    !! with respect to each real input in plain argument order.
+    !! note is 0 when there is nothing to report, else kind + 256 * (position + 1).
+    !! After a failed call value and std_dev are NaN, and field and reason say what was wrong.
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+    integer(c_int32_t) :: note = 0
+    real(c_double), allocatable :: gradient(:)
+    character(len=16) :: input_name = ''
+    character(len=32) :: field = ''
+    character(len=128) :: reason = ''
+  end type measured_out
+
+  interface note_text
+    module procedure note_text_code, note_text_out
+  end interface note_text
+"""
+
+MEASURED_TAIL = """
+  subroutine prepare(out, n, corr, r, cp, status)
+    !! Set the outputs to the failed state and flatten corr row by row.
+    type(measured_out), intent(out) :: out
+    integer, intent(in) :: n
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double), intent(out), target :: r(:)
+    type(c_ptr), intent(out) :: cp
+    integer(c_int32_t), intent(out) :: status
+    real(c_double) :: nan
+    nan = ieee_value(nan, ieee_quiet_nan)
+    out%value = nan
+    out%std_dev = nan
+    allocate (out%gradient(n))
+    out%gradient = nan
+    r = 0.0_c_double
+    cp = c_null_ptr
+    status = 0
+    if (present(corr)) then
+      if (size(corr, 1) /= n .or. size(corr, 2) /= n) then
+        status = RM_INVALID_INPUT
+        out%field = 'corr'
+        out%reason = 'the correlation matrix must be n by n'
+      else
+        r = reshape(transpose(corr), [n * n])
+        cp = c_loc(r)
+      end if
+    end if
+  end subroutine prepare
+
+  subroutine finish(out, status, detail, names)
+    !! Read the field and reason of a failure, or the input name of a note.
+    type(measured_out), intent(inout) :: out
+    integer(c_int32_t), intent(in) :: status
+    type(c_error_detail), intent(in) :: detail
+    character(len=*), intent(in) :: names(:)
+    real(c_double) :: nan
+    integer :: pos, i
+    nan = ieee_value(nan, ieee_quiet_nan)
+    if (status /= 0) then
+      out%value = nan
+      out%std_dev = nan
+      out%gradient = nan
+      out%note = 0
+      if (detail%field(1) /= c_null_char) then
+        out%field = ''
+        out%reason = ''
+        do i = 1, 32
+          if (detail%field(i) == c_null_char) exit
+          out%field(i:i) = detail%field(i)
+        end do
+        do i = 1, 128
+          if (detail%reason(i) == c_null_char) exit
+          out%reason(i:i) = detail%reason(i)
+        end do
+      end if
+    else if (out%note >= 256) then
+      pos = out%note / 256
+      if (pos >= 1 .and. pos <= size(names)) out%input_name = names(pos)
+    end if
+  end subroutine finish
+
+  function note_text_code(note) result(text)
+    !! The text of a note code.
+    integer(c_int32_t), intent(in) :: note
+    character(len=:), allocatable :: text
+    text = c_string(c_note_text(note))
+  end function note_text_code
+
+  function note_text_out(out) result(text)
+    !! The text of the note of a result, with the name of the input when there is one.
+    type(measured_out), intent(in) :: out
+    character(len=:), allocatable :: text
+    text = c_string(c_note_text(out%note))
+    if (len_trim(out%input_name) > 0) text = text // ' (input ' // trim(out%input_name) // ')'
+  end function note_text_out
+
+  integer(c_int32_t) function note_kind(note)
+    !! The kind of a note: 0 none, 1 near_limit, 2 unavailable.
+    integer(c_int32_t), intent(in) :: note
+    note_kind = iand(note, 255_c_int32_t)
+  end function note_kind
+
+  integer(c_int32_t) function note_position(note)
+    !! The 0-based position of the input of a note, or -1 when there is none.
+    integer(c_int32_t), intent(in) :: note
+    if (note >= 256) then
+      note_position = note / 256 - 1
+    else
+      note_position = -1
+    end if
+  end function note_position
+"""
+
+
+def wrapper_module(groups: dict, props: dict) -> str:
     """Return the text of the wrapper module."""
     pub, generics, procs = [], [], []
     for base, forms in groups.items():
@@ -227,11 +352,43 @@ def wrapper_module(groups: dict) -> str:
                   "    if (status /= 0) out = ieee_value(out, ieee_quiet_nan)",
                   "  end subroutine " + pname, ""]
             procs += p
+        if base in props:
+            mods.append(base + "_measured")
+            procs += measured_proc(base, *props[base])
         pub.append("  public :: " + base)
         generics += ["  interface " + base, "    module procedure " + ", ".join(mods),
                      "  end interface " + base]
-    return (NOTE + HEAD + "\n".join(pub) + "\n\n" + "\n".join(generics) + "\n\ncontains\n\n"
-            + "\n".join(procs) + TAIL + "\nend module ricemath_fluidfittings\n")
+    return (NOTE + HEAD + "\n".join(pub) + "\n" + TYPES + "\n" + "\n".join(generics) + "\n\ncontains\n\n"
+            + "\n".join(procs) + MEASURED_TAIL + TAIL + "\nend module ricemath_fluidfittings\n")
+
+
+def measured_proc(base: str, lead: list, reals: list, trail: list) -> list:
+    """Return the lines of the measured specific of one function."""
+    n = str(len(reals))
+    dummies = lead + reals + trail
+    lines = ["  subroutine " + base + "_measured(" + ", ".join(dummies + ["out", "status", "corr"]) + ")"]
+    lines += ["    integer(c_int32_t), intent(in) :: " + a for a in lead + trail]
+    lines += ["    type(measured), intent(in) :: " + ", ".join(reals),
+              "    type(measured_out), intent(out) :: out",
+              "    integer(c_int32_t), intent(out) :: status",
+              "    real(c_double), intent(in), optional :: corr(:, :)",
+              "    real(c_double) :: x(" + n + "), u(" + n + ")",
+              "    real(c_double), target :: r(" + n + " * " + n + ")",
+              "    type(c_ptr) :: cp",
+              "    type(c_error_detail) :: detail",
+              "    character(len=16), parameter :: names(" + n + ") = [character(len=16) :: "
+              + ", ".join("'" + a + "'" for a in reals) + "]",
+              "    x = [" + ", ".join(a + "%value" for a in reals) + "]",
+              "    u = [" + ", ".join(a + "%std_dev" for a in reals) + "]",
+              "    detail%field = c_null_char",
+              "    detail%reason = c_null_char",
+              "    call prepare(out, " + n + ", corr, r, cp, status)"]
+    call = ", ".join(lead + ["x", "u"] + trail + ["cp", "out%value", "out%std_dev", "out%note",
+                                                  "out%gradient", "detail"])
+    lines += ["    if (status == 0) status = c_" + base + "_propagate(" + call + ")",
+              "    call finish(out, status, detail, names)",
+              "  end subroutine " + base + "_measured", ""]
+    return lines
 
 
 def dispatch_module(groups: dict) -> str:
@@ -271,8 +428,9 @@ def main() -> None:
     """Write the three Fortran files."""
     funcs = parse()
     groups = split(funcs)
-    (ROOT / "fortran/src/ricemath_fluidfittings_c.f90").write_text(raw_module(funcs))
-    (ROOT / "fortran/src/ricemath_fluidfittings.f90").write_text(wrapper_module(groups))
+    props = prop_info(groups, parse_props())
+    (ROOT / "fortran/src/ricemath_fluidfittings_c.f90").write_text(raw_module(funcs, props))
+    (ROOT / "fortran/src/ricemath_fluidfittings.f90").write_text(wrapper_module(groups, props))
     (ROOT / "fortran/test/replay_dispatch.f90").write_text(dispatch_module(groups))
     print(len(groups), "functions")
 

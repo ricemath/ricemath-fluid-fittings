@@ -3,7 +3,49 @@ module ricemath_fluidfittings_c
   use, intrinsic :: iso_c_binding
   implicit none
   private
-  public :: c_error_kind, c_error_kind_name, c_version
+  public :: c_error_kind, c_error_kind_name, c_version, c_note_text, c_error_detail
+  type, bind(C) :: c_error_detail
+    integer(c_int32_t) :: code, set
+    integer(c_int64_t) :: expected, found, index
+    real(c_double) :: expected_value, found_value
+    character(kind=c_char) :: field(32), reason(128)
+  end type c_error_detail
+  public :: c_change_k_basis_propagate
+  public :: c_pressure_drop_propagate
+  public :: c_k_from_pressure_drop_propagate
+  public :: c_orifice_coefficient_propagate
+  public :: c_mass_flow_propagate
+  public :: c_differential_pressure_propagate
+  public :: c_orifice_expansibility_propagate
+  public :: c_orifice_pressure_loss_propagate
+  public :: c_orifice_loss_coefficient_propagate
+  public :: c_orifice_quarter_circle_coefficient_propagate
+  public :: c_orifice_coefficient_from_loss_propagate
+  public :: c_bend_rounded_propagate
+  public :: c_bend_miter_propagate
+  public :: c_contraction_sudden_propagate
+  public :: c_contraction_rounded_propagate
+  public :: c_contraction_conical_propagate
+  public :: c_contraction_beveled_propagate
+  public :: c_diffuser_conical_propagate
+  public :: c_diffuser_curved_propagate
+  public :: c_diffuser_pipe_reducer_propagate
+  public :: c_entrance_rounded_propagate
+  public :: c_entrance_angled_propagate
+  public :: c_entrance_beveled_propagate
+  public :: c_entrance_beveled_orifice_propagate
+  public :: c_entrance_distance_propagate
+  public :: c_expansion_sudden_propagate
+  public :: c_isa_1932_nozzle_coefficient_propagate
+  public :: c_long_radius_nozzle_coefficient_propagate
+  public :: c_venturi_nozzle_coefficient_propagate
+  public :: c_nozzle_expansibility_propagate
+  public :: c_cv_to_kv_propagate
+  public :: c_kv_to_cv_propagate
+  public :: c_k_to_kv_propagate
+  public :: c_kv_to_k_propagate
+  public :: c_k_to_cv_propagate
+  public :: c_cv_to_k_propagate
   public :: c_cv_to_kv
   public :: c_cv_to_kv_f32
   public :: c_kv_to_cv
@@ -81,6 +123,369 @@ module ricemath_fluidfittings_c
   public :: c_orifice_coefficient_from_loss
   public :: c_orifice_coefficient_from_loss_f32
   interface
+    function c_change_k_basis_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_change_k_basis_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_change_k_basis_propagate
+    function c_pressure_drop_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_pressure_drop_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_pressure_drop_propagate
+    function c_k_from_pressure_drop_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_k_from_pressure_drop_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_k_from_pressure_drop_propagate
+    function c_orifice_coefficient_propagate(x, u, taps, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_orifice_coefficient_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      integer(c_int32_t), value :: taps
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_orifice_coefficient_propagate
+    function c_mass_flow_propagate(meter, x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_mass_flow_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      integer(c_int32_t), value :: meter
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_mass_flow_propagate
+    function c_differential_pressure_propagate(meter, x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_differential_pressure_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      integer(c_int32_t), value :: meter
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_differential_pressure_propagate
+    function c_orifice_expansibility_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_orifice_expansibility_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_orifice_expansibility_propagate
+    function c_orifice_pressure_loss_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_orifice_pressure_loss_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_orifice_pressure_loss_propagate
+    function c_orifice_loss_coefficient_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_orifice_loss_coefficient_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_orifice_loss_coefficient_propagate
+    function c_orifice_quarter_circle_coefficient_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_orifice_quarter_circle_coefficient_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_orifice_quarter_circle_coefficient_propagate
+    function c_orifice_coefficient_from_loss_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_orifice_coefficient_from_loss_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_orifice_coefficient_from_loss_propagate
+    function c_bend_rounded_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_bend_rounded_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_bend_rounded_propagate
+    function c_bend_miter_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_bend_miter_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_bend_miter_propagate
+    function c_contraction_sudden_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_contraction_sudden_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_contraction_sudden_propagate
+    function c_contraction_rounded_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_contraction_rounded_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_contraction_rounded_propagate
+    function c_contraction_conical_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_contraction_conical_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_contraction_conical_propagate
+    function c_contraction_beveled_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_contraction_beveled_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_contraction_beveled_propagate
+    function c_diffuser_conical_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_diffuser_conical_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_diffuser_conical_propagate
+    function c_diffuser_curved_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_diffuser_curved_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_diffuser_curved_propagate
+    function c_diffuser_pipe_reducer_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_diffuser_pipe_reducer_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_diffuser_pipe_reducer_propagate
+    function c_entrance_rounded_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_entrance_rounded_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_entrance_rounded_propagate
+    function c_entrance_angled_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_entrance_angled_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_entrance_angled_propagate
+    function c_entrance_beveled_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_entrance_beveled_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_entrance_beveled_propagate
+    function c_entrance_beveled_orifice_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_entrance_beveled_orifice_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_entrance_beveled_orifice_propagate
+    function c_entrance_distance_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_entrance_distance_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_entrance_distance_propagate
+    function c_expansion_sudden_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_expansion_sudden_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_expansion_sudden_propagate
+    function c_isa_1932_nozzle_coefficient_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_isa_1932_nozzle_coefficient_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_isa_1932_nozzle_coefficient_propagate
+    function c_long_radius_nozzle_coefficient_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_long_radius_nozzle_coefficient_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_long_radius_nozzle_coefficient_propagate
+    function c_venturi_nozzle_coefficient_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_venturi_nozzle_coefficient_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_venturi_nozzle_coefficient_propagate
+    function c_nozzle_expansibility_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_nozzle_expansibility_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_nozzle_expansibility_propagate
+    function c_cv_to_kv_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_cv_to_kv_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_cv_to_kv_propagate
+    function c_kv_to_cv_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_kv_to_cv_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_kv_to_cv_propagate
+    function c_k_to_kv_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_k_to_kv_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_k_to_kv_propagate
+    function c_kv_to_k_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_kv_to_k_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_kv_to_k_propagate
+    function c_k_to_cv_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_k_to_cv_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_k_to_cv_propagate
+    function c_cv_to_k_propagate(x, u, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_fluidfittings_cv_to_k_propagate") result(status)
+      import :: c_int32_t, c_double, c_ptr, c_error_detail
+      integer(c_int32_t) :: status
+      real(c_double), intent(in) :: x(*), u(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(inout) :: out_note
+      type(c_error_detail), intent(inout) :: detail
+    end function c_cv_to_k_propagate
     function c_cv_to_kv(cv, out, detail) &
         bind(C, name="rm_fluidfittings_cv_to_kv") result(status)
       import :: c_int32_t, c_double, c_float, c_ptr
@@ -845,6 +1250,11 @@ module ricemath_fluidfittings_c
       integer(c_int32_t), value :: code
       type(c_ptr) :: p
     end function c_error_kind_name
+    function c_note_text(note) bind(C, name="rm_fluid_fittings_note_text") result(p)
+      import :: c_int32_t, c_ptr
+      integer(c_int32_t), value :: note
+      type(c_ptr) :: p
+    end function c_note_text
     function c_version() bind(C, name="rm_fluidfittings_version") result(p)
       import :: c_ptr
       type(c_ptr) :: p
