@@ -4,6 +4,9 @@
 
 Changes after the last release:
 
+- Ada: `Uncertain` package with `Measured` inputs, same-name overloads for the basis, bend, expansion and
+  valve functions (partial: other in-scope functions are not yet done), result gradients and `Note` with `Image`.
+
 - Optional C `_propagate` exports for every in-scope function: correlated propagation with a row-major
   correlation matrix, an optional gradient, near_limit and unavailable notes.
 
