@@ -525,6 +525,36 @@ For `meter`, give 0, 1 or 2 for an orifice plate with corner, flange or D and D/
 
 Not in this language: expansion_sudden_batch, change_k_basis_batch, pressure_drop_batch, k_from_pressure_drop_batch, batch_kernel
 
+## Uncertain inputs
+
+A function also takes an uncertain number (an object of class `uncertain`, with the generics `nominal()` and `std_dev()`) in place of one number. The plain call does not change. It still takes plain numbers and returns a plain double with the same bits as before. No uncertainty package is loaded unless you use one.
+
+### Plain and uncertain calls side by side
+
+The plain call does not change. Both calls below use the same function name and the same argument order. The uncertain call changes only the measured input, here `k`.
+
+```r
+plain <- pressure_drop(0.5, 1000, 2)
+# k is an uncertain number from your uncertainty package: nominal 0.5, std_dev 0.05
+result <- pressure_drop(k, 1000, 2)
+plain
+nominal(result) == plain
+std_dev(result)
+```
+
+Output:
+
+```text
+[1] 1000
+[1] TRUE
+[1] 100
+```
+
+- The nominal result has the bits of the plain result.
+- When two calls use one uncertain input, subtract their results and the standard deviation is that of the combined derivative, not that of two independent values.
+- A failure of the C function stops with an R error of class `ricemathfluidfittings_error`, and its `field` names the input or output. A bad `std_dev` is an error with `std_dev` in the message. A selector such as `meter` must be a plain number.
+- Near a corner or an input limit, the call returns the result and signals a warning of class `ricemathfluidfittings_near_limit`.
+
 ## Release notes
 
 - 0.1.1: first R package.

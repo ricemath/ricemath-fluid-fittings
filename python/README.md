@@ -1468,6 +1468,36 @@ Newest first. The [full change log](https://github.com/ricemath/ricemath-fluid-f
 ## Help
 
 Questions and faults: the [issues page](https://github.com/ricemath/ricemath-fluid-fittings/issues).
+## Uncertain inputs
+
+A function also takes an uncertain number in place of a plain number. An uncertain number is any object with a numeric `nominal` and a numeric `std_dev` (zero or more, finite), and with the `+`, `-` and `*` operators that your uncertainty package gives it. The plain call does not change. It still takes plain numbers and returns a plain `float` with the same bits as before. The package `pyrmathuncertain` is not imported unless you use it.
+
+### Plain and uncertain calls side by side
+
+The plain call does not change. Both calls below use the same function name and the same argument order. The uncertain call changes only the measured inputs, here `k`.
+
+```python
+import pyrmathfluidfittings as ff
+
+plain = ff.pressure_drop(0.5, 1000.0, 2.0)
+k = measured(nominal=0.5, std_dev=0.05)  # an uncertain number from your uncertainty package
+result = ff.pressure_drop(k, 1000.0, 2.0)
+print(plain)
+print(result.nominal == plain)
+print(result.std_dev)
+```
+
+```text
+1000.0
+True
+100.0
+```
+
+- The nominal result has the bits of the plain result.
+- The result is built from the derivatives of the C library and the operators of your object. When two calls use one uncertain input, subtract their results and the standard deviation is that of the combined derivative, not that of two independent values.
+- The function raises the error class of the binding, with the name of the input or output in `error.name`, when the C function gives an error. A bad `std_dev` (negative, infinite or NaN) raises `InvalidInputError` with `std_dev` in the message. An output that cannot be found raises `NoValueError`.
+- Near a corner or an input limit, the call returns the result and issues a `NearLimitWarning` (a `UserWarning`).
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
