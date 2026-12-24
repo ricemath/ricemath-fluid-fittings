@@ -1,0 +1,6 @@
+FFIT-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3: MATLAB measured struct inputs through the MEX gateway
+
+The generator writes a measured adapter for each function with a propagate export.
+The gateway looks at structs only after the numeric check fails.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
