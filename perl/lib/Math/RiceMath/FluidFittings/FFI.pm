@@ -161,6 +161,7 @@ sub function {
     my @types = map { $int{$_} ? 'sint32' : $type } 0 .. $count - 1;
     return $ffi->function( $name, [ @types, "$type*", 'opaque' ], 'sint32' );
 }
+
 # Binds the measured entry point (the _propagate export) of one function. The discrete
 # argument is the meter (first) or the taps (after std_dev) as a sint32.
 sub propagate_function {
@@ -170,8 +171,9 @@ sub propagate_function {
     my @tail = ( $discrete // q{} ) eq 'taps'  ? ('sint32') : ();
     return $ffi->function(
         $name . '_propagate',
-        [ @lead, 'opaque', 'opaque', @tail, 'opaque', 'double*', 'double*', 'sint32*', 'opaque',
-            'opaque' ],
+        [   @lead,     'opaque',  'opaque', @tail, 'opaque', 'double*',
+            'double*', 'sint32*', 'opaque', 'opaque'
+        ],
         'sint32'
     );
 }
