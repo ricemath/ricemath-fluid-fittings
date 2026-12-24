@@ -1,13 +1,16 @@
 import { call, engine } from "./engine.ts";
 
 type Cell = number | string;
-type Record2 = { value: number; stdDev: number };
-type Measured = {
+interface Record2 {
+  value: number;
+  stdDev: number;
+}
+interface Measured {
   value: number;
   stdDev: number;
   warnings: readonly string[];
   unavailable: Record<string, string>;
-};
+}
 type Invoke = (...args: (number | Record2)[]) => Measured;
 
 /**
