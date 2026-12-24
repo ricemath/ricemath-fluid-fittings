@@ -61,10 +61,11 @@ PAGES = (
     "csharp/README.md",
     "r/README.md",
     "fortran/README.md",
+    "docs/guide/numbers-with-an-uncertainty.md",
 )
 NOT_FUNCTIONS = {"Error", "Float", "Meter", "Taps", "VERSION"}
 TECH = "## Technical notes"
-SKIP_PAGES = ("functions.md", "under-construction.md")
+SKIP_PAGES = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
 
 
 def norm(name: str) -> str:

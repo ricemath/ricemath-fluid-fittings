@@ -13,6 +13,8 @@ The task groups follow [the README](../../README.md#what-you-can-compute).
 - [Compute rounded and miter bend losses](pipe-bend-loss-coefficients.md): Calculate elbow K with Rennels and Hudson using bend angle, radius and a supplied Darcy factor.
 - [Compute ISO 5167 orifice and nozzle flow](iso-5167-orifice-and-nozzle-flow.md): Select Reader-Harris/Gallagher or a nozzle correlation, calculate mass flow or differential pressure, and distinguish permanent orifice loss.
 
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): Optional. Give each measured input a standard deviation and get one for the result.
+
 ## Which function do I need?
 
 | Question or search term | Public function | Guide |
