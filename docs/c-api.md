@@ -51,11 +51,29 @@ The Windows archive has the name `ricemath-fluid-fittings-capi-<version>-<target
 | `aarch64-apple-darwin` | macOS, Apple silicon | `.dylib` and `.a` |
 | `x86_64-pc-windows-msvc` | Windows, Intel or AMD 64-bit, MSVC | `.dll` and `.dll.lib`; static `.lib` when produced |
 
+Archives for a fixed processor level add `-<level>` after the target, for example
+`ricemath-fluid-fittings-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3.tar.gz`.
+The normal archive is first in the table and is the recommended one. It runs on every processor of its target.
+
+| Archive | Target | Level | Use |
+|---|---|---|---|
+| `ricemath-fluid-fittings-capi-<version>-<target>` | all 6 targets above, including `aarch64-pc-windows-msvc` (Windows, Arm 64-bit) | baseline | Normal and recommended |
+| `...-x86_64-unknown-linux-gnu-x86-64-v3` | `x86_64-unknown-linux-gnu` | `x86-64-v3` | Processors with AVX2, BMI2 and FMA |
+| `...-x86_64-unknown-linux-gnu-x86-64-v4` | `x86_64-unknown-linux-gnu` | `x86-64-v4` | Processors with AVX-512 |
+| `...-x86_64-pc-windows-msvc-x86-64-v3` | `x86_64-pc-windows-msvc` | `x86-64-v3` | Processors with AVX2, BMI2 and FMA |
+| `...-x86_64-pc-windows-msvc-x86-64-v4` | `x86_64-pc-windows-msvc` | `x86-64-v4` | Processors with AVX-512 |
+
+The level builds use `-C target-feature=-fma`, so the results have the same bits as the baseline build.
+The release replays the fixtures on each level library. If the build machine has no AVX-512, the `x86-64-v4` archive
+is built and not run, and the release text says so.
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`; it lists `x86-64-v3 (supported, searched)` and the like.
+A program stops on a processor below the level of its archive.
+
 Each archive contains `include/ricemath_fluidfittings.h`, the libraries in `lib/`, and `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 The `.dll.lib` file is the import library for the Windows DLL.
 Use a system runtime compatible with Ubuntu 24.04 or macOS 15 for those archives.
 
-Download all five archives and `SHA256SUMS.txt` from the same release.
+Download all ten archives and `SHA256SUMS.txt` from the same release.
 Run this command in the download folder with GNU `sha256sum`:
 
 ```sh

@@ -71,7 +71,15 @@ fn given_workflow_when_checked_then_triggers_targets_and_archives_are_present()
         .lines()
         .filter_map(|line| line.trim().strip_prefix("- target: "))
         .collect();
-    assert_eq!(targets, TARGETS);
+    assert_eq!(targets.len(), 10);
+    assert_eq!(targets[..5], TARGETS);
+    assert_eq!(targets[5], "aarch64-pc-windows-msvc");
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(matrix.matches(&format!("level: {level}")).count(), 2);
+    }
+    assert_eq!(matrix.matches("level: baseline").count(), 6);
+    assert!(text.contains("RUSTFLAGS=-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!text.contains("target-cpu=native"));
 
     for expected in [
         "cargo build --offline --locked --release",
@@ -130,6 +138,9 @@ fn given_c_api_document_when_read_then_archives_and_verification_are_explained()
     let text = read("docs/c-api.md")?;
     for expected in [
         "## Prebuilt archives",
+        "Normal and recommended",
+        "x86-64-v4",
+        "/lib64/ld-linux-x86-64.so.2 --help",
         "https://github.com/ricemath/ricemath-fluid-fittings/releases",
         "ricemath-fluid-fittings-capi-<version>-<target>",
         ".tar.gz",
@@ -141,6 +152,7 @@ fn given_c_api_document_when_read_then_archives_and_verification_are_explained()
     for target in TARGETS {
         assert!(text.contains(target));
     }
+    assert!(text.contains("aarch64-pc-windows-msvc"));
     Ok(())
 }
 
