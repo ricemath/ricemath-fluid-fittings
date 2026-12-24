@@ -1,3 +1,0 @@
-FFIT-UNCERTAIN-06-ADA-FORTRAN-COBOL-3: COBOL -U entries, note example, README and test
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
