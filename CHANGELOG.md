@@ -9,6 +9,9 @@ Changes after the last release:
 
 - Ada: `Uncertain` package with `Measured` inputs, same-name overloads for the basis, bend, expansion and
   valve functions (partial: other in-scope functions are not yet done), result gradients and `Note` with `Image`.
+- COBOL: generated copybooks `RMFFUDAT` and `RMFFUNC` with a `-U` paragraph for every in-scope function
+  (arrays passed by reference to the C `_propagate` exports), gradient and note fields, `NOTE-TEXT-U`,
+  the example `cobol/examples/uncertain.cob` and `cobol/README.md`. Plain calls do not change.
 - Fortran: `measured` and `measured_out` types and same-name measured calls for every in-scope function
   (calls of the C `_propagate` exports), with an optional correlation matrix, gradients, `note_text`,
   `note_kind` and `note_position`. The plain procedures are kept as specifics and do not change.
