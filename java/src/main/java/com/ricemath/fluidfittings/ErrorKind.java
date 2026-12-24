@@ -12,6 +12,8 @@ public enum ErrorKind {
     NULL_POINTER,
     /** The core call panicked. */
     PANIC,
+    /** An output has no value; the result is unavailable. */
+    UNAVAILABLE,
     /** An error that this version does not know. */
     UNKNOWN_ERROR;
 
