@@ -1154,4 +1154,475 @@ public final class FluidFittings {
         return (float) call("rm_fluidfittings_orifice_coefficient_from_loss_f32", true, d, dO, k);
     }
 
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param cv the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult cvToKv(Measured cv) {
+        return Uncertain.cvToKvPropagate(Uncertain.values(cv), Uncertain.deviations(cv), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param kv the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult kvToCv(Measured kv) {
+        return Uncertain.kvToCvPropagate(Uncertain.values(kv), Uncertain.deviations(kv), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param k the measured input
+     * @param d the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult kToKv(Measured k, Measured d) {
+        return Uncertain.kToKvPropagate(Uncertain.values(k, d), Uncertain.deviations(k, d), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param kv the measured input
+     * @param d the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult kvToK(Measured kv, Measured d) {
+        return Uncertain.kvToKPropagate(Uncertain.values(kv, d), Uncertain.deviations(kv, d), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param k the measured input
+     * @param d the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult kToCv(Measured k, Measured d) {
+        return Uncertain.kToCvPropagate(Uncertain.values(k, d), Uncertain.deviations(k, d), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param cv the measured input
+     * @param d the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult cvToK(Measured cv, Measured d) {
+        return Uncertain.cvToKPropagate(Uncertain.values(cv, d), Uncertain.deviations(cv, d), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param k1 the measured input
+     * @param d1 the measured input
+     * @param d2 the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult changeKBasis(Measured k1, Measured d1, Measured d2) {
+        return Uncertain.changeKBasisPropagate(Uncertain.values(k1, d1, d2), Uncertain.deviations(k1, d1, d2), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param k the measured input
+     * @param rho the measured input
+     * @param v the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult pressureDrop(Measured k, Measured rho, Measured v) {
+        return Uncertain.pressureDropPropagate(Uncertain.values(k, rho, v), Uncertain.deviations(k, rho, v), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param dp the measured input
+     * @param rho the measured input
+     * @param v the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult kFromPressureDrop(Measured dp, Measured rho, Measured v) {
+        return Uncertain.kFromPressureDropPropagate(Uncertain.values(dp, rho, v), Uncertain.deviations(dp, rho, v), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d1 the measured input
+     * @param d2 the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult expansionSudden(Measured d1, Measured d2) {
+        return Uncertain.expansionSuddenPropagate(Uncertain.values(d1, d2), Uncertain.deviations(d1, d2), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d the measured input
+     * @param rc the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult entranceRounded(Measured d, Measured rc) {
+        return Uncertain.entranceRoundedPropagate(Uncertain.values(d, rc), Uncertain.deviations(d, rc), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param angle the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult entranceAngled(Measured angle) {
+        return Uncertain.entranceAngledPropagate(Uncertain.values(angle), Uncertain.deviations(angle), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d the measured input
+     * @param l the measured input
+     * @param angle the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult entranceBeveled(Measured d, Measured l, Measured angle) {
+        return Uncertain.entranceBeveledPropagate(Uncertain.values(d, l, angle), Uncertain.deviations(d, l, angle), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d the measured input
+     * @param t the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult entranceDistance(Measured d, Measured t) {
+        return Uncertain.entranceDistancePropagate(Uncertain.values(d, t), Uncertain.deviations(d, t), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d1 the measured input
+     * @param d2 the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult contractionSudden(Measured d1, Measured d2) {
+        return Uncertain.contractionSuddenPropagate(Uncertain.values(d1, d2), Uncertain.deviations(d1, d2), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d1 the measured input
+     * @param d2 the measured input
+     * @param rc the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult contractionRounded(Measured d1, Measured d2, Measured rc) {
+        return Uncertain.contractionRoundedPropagate(Uncertain.values(d1, d2, rc), Uncertain.deviations(d1, d2, rc), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d1 the measured input
+     * @param d2 the measured input
+     * @param angle the measured input
+     * @param fd the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult contractionConical(Measured d1, Measured d2, Measured angle, Measured fd) {
+        return Uncertain.contractionConicalPropagate(Uncertain.values(d1, d2, angle, fd), Uncertain.deviations(d1, d2, angle, fd), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d1 the measured input
+     * @param d2 the measured input
+     * @param angle the measured input
+     * @param fd the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult diffuserConical(Measured d1, Measured d2, Measured angle, Measured fd) {
+        return Uncertain.diffuserConicalPropagate(Uncertain.values(d1, d2, angle, fd), Uncertain.deviations(d1, d2, angle, fd), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d the measured input
+     * @param rc the measured input
+     * @param angle the measured input
+     * @param fd the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult bendRounded(Measured d, Measured rc, Measured angle, Measured fd) {
+        return Uncertain.bendRoundedPropagate(Uncertain.values(d, rc, angle, fd), Uncertain.deviations(d, rc, angle, fd), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param angle the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult bendMiter(Measured angle) {
+        return Uncertain.bendMiterPropagate(Uncertain.values(angle), Uncertain.deviations(angle), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d the measured input
+     * @param dO the measured input
+     * @param p1 the measured input
+     * @param p2 the measured input
+     * @param kappa the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult orificeExpansibility(Measured d, Measured dO, Measured p1, Measured p2, Measured kappa) {
+        return Uncertain.orificeExpansibilityPropagate(Uncertain.values(d, dO, p1, p2, kappa), Uncertain.deviations(d, dO, p1, p2, kappa), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d the measured input
+     * @param dO the measured input
+     * @param c the measured input
+     * @param dp the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult orificePressureLoss(Measured d, Measured dO, Measured c, Measured dp) {
+        return Uncertain.orificePressureLossPropagate(Uncertain.values(d, dO, c, dp), Uncertain.deviations(d, dO, c, dp), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d the measured input
+     * @param dO the measured input
+     * @param c the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult orificeLossCoefficient(Measured d, Measured dO, Measured c) {
+        return Uncertain.orificeLossCoefficientPropagate(Uncertain.values(d, dO, c), Uncertain.deviations(d, dO, c), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d the measured input
+     * @param dO the measured input
+     * @param reD the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult isa1932NozzleCoefficient(Measured d, Measured dO, Measured reD) {
+        return Uncertain.isa1932NozzleCoefficientPropagate(Uncertain.values(d, dO, reD), Uncertain.deviations(d, dO, reD), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d the measured input
+     * @param dO the measured input
+     * @param reD the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult longRadiusNozzleCoefficient(Measured d, Measured dO, Measured reD) {
+        return Uncertain.longRadiusNozzleCoefficientPropagate(Uncertain.values(d, dO, reD), Uncertain.deviations(d, dO, reD), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d the measured input
+     * @param dO the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult venturiNozzleCoefficient(Measured d, Measured dO) {
+        return Uncertain.venturiNozzleCoefficientPropagate(Uncertain.values(d, dO), Uncertain.deviations(d, dO), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d the measured input
+     * @param dO the measured input
+     * @param p1 the measured input
+     * @param p2 the measured input
+     * @param kappa the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult nozzleExpansibility(Measured d, Measured dO, Measured p1, Measured p2, Measured kappa) {
+        return Uncertain.nozzleExpansibilityPropagate(Uncertain.values(d, dO, p1, p2, kappa), Uncertain.deviations(d, dO, p1, p2, kappa), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d the measured input
+     * @param dO the measured input
+     * @param reD the measured input
+     * @param taps the fixed taps
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult orificeCoefficient(Measured d, Measured dO, Measured reD, Taps taps) {
+        return Uncertain.orificeCoefficientPropagate(Uncertain.values(d, dO, reD), Uncertain.deviations(d, dO, reD), taps, null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d the measured input
+     * @param dO the measured input
+     * @param dp the measured input
+     * @param rho the measured input
+     * @param mu the measured input
+     * @param epsilon the measured input
+     * @param meter the fixed meter
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult massFlow(Meter meter, Measured d, Measured dO, Measured dp, Measured rho, Measured mu, Measured epsilon) {
+        return Uncertain.massFlowPropagate(meter, Uncertain.values(d, dO, dp, rho, mu, epsilon), Uncertain.deviations(d, dO, dp, rho, mu, epsilon), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d the measured input
+     * @param dO the measured input
+     * @param qm the measured input
+     * @param rho the measured input
+     * @param mu the measured input
+     * @param epsilon the measured input
+     * @param meter the fixed meter
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult differentialPressure(Meter meter, Measured d, Measured dO, Measured qm, Measured rho, Measured mu, Measured epsilon) {
+        return Uncertain.differentialPressurePropagate(meter, Uncertain.values(d, dO, qm, rho, mu, epsilon), Uncertain.deviations(d, dO, qm, rho, mu, epsilon), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d1 the measured input
+     * @param d2 the measured input
+     * @param l the measured input
+     * @param angle the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult contractionBeveled(Measured d1, Measured d2, Measured l, Measured angle) {
+        return Uncertain.contractionBeveledPropagate(Uncertain.values(d1, d2, l, angle), Uncertain.deviations(d1, d2, l, angle), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d1 the measured input
+     * @param d2 the measured input
+     * @param l the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult diffuserCurved(Measured d1, Measured d2, Measured l) {
+        return Uncertain.diffuserCurvedPropagate(Uncertain.values(d1, d2, l), Uncertain.deviations(d1, d2, l), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d1 the measured input
+     * @param d2 the measured input
+     * @param l the measured input
+     * @param fd1 the measured input
+     * @param fd2 the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult diffuserPipeReducer(Measured d1, Measured d2, Measured l, Measured fd1, Measured fd2) {
+        return Uncertain.diffuserPipeReducerPropagate(Uncertain.values(d1, d2, l, fd1, fd2), Uncertain.deviations(d1, d2, l, fd1, fd2), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d the measured input
+     * @param dO the measured input
+     * @param l the measured input
+     * @param angle the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult entranceBeveledOrifice(Measured d, Measured dO, Measured l, Measured angle) {
+        return Uncertain.entranceBeveledOrificePropagate(Uncertain.values(d, dO, l, angle), Uncertain.deviations(d, dO, l, angle), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d the measured input
+     * @param dO the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult orificeQuarterCircleCoefficient(Measured d, Measured dO) {
+        return Uncertain.orificeQuarterCircleCoefficientPropagate(Uncertain.values(d, dO), Uncertain.deviations(d, dO), null);
+    }
+
+    /**
+     * Same as the plain method, with every real input measured; propagates the uncertainty.
+     *
+     * @param d the measured input
+     * @param dO the measured input
+     * @param k the measured input
+     * @return the value, standard deviation, gradient and warnings
+     * @throws FluidFittingsException when the C library rejects the input
+     */
+    public static MeasuredResult orificeCoefficientFromLoss(Measured d, Measured dO, Measured k) {
+        return Uncertain.orificeCoefficientFromLossPropagate(Uncertain.values(d, dO, k), Uncertain.deviations(d, dO, k), null);
+    }
 }
