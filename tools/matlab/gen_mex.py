@@ -58,7 +58,10 @@ def generate() -> tuple[dict[str, str], list[str]]:
             discrete = next((i for i, (kind, _) in enumerate(args) if kind == "int32_t"), -1)
             lead = "code, " if discrete == 0 else ""
             tail = "code, " if discrete > 0 else ""
-            real = ", ".join(f'"{n}"' for (kind, _), n in zip(args, names) if kind != "int32_t")
+            real = ", ".join(
+                f'"{n}"' for (kind, _), n in zip(args, names, strict=True) if kind != "int32_t"
+            )
+            call_head = f"    return rm_fluidfittings_{name}_propagate("
             table.extend(
                 [
                     f"static const char *const names_{name}[] = {{{real}}};",
@@ -66,7 +69,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
                     "    int32_t code, double *out, double *out_spread, int32_t *note,",
                     "    double *grad, rm_fluidfittings_error_detail *detail) {",
                     *([] if discrete >= 0 else ["    (void)code;"]),
-                    f"    return rm_fluidfittings_{name}_propagate({lead}value, spread, {tail}NULL,",
+                    f"{call_head}{lead}value, spread, {tail}NULL,",
                     "        out, out_spread, note, grad, detail);",
                     "}",
                 ]
