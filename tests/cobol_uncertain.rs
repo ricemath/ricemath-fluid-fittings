@@ -29,7 +29,8 @@ fn propagated() -> Vec<String> {
 }
 
 #[test]
-fn given_the_c_exports_when_the_copybook_is_read_then_each_has_a_u_entry_with_arrays_by_reference() {
+fn given_the_c_exports_when_the_copybook_is_read_then_each_has_a_u_entry_with_arrays_by_reference()
+{
     let names = propagated();
     assert!(names.len() >= 30, "{names:?}");
     for name in &names {
