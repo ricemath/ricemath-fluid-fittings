@@ -53,7 +53,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
                     "}",
                 ]
             )
-        measured = "NULL, NULL, -1"
+        measured = "NULL, NULL"
+        discrete_tail = "-1"
         if name in propagating:
             discrete = next((i for i, (kind, _) in enumerate(args) if kind == "int32_t"), -1)
             lead = "code, " if discrete == 0 else ""
@@ -74,9 +75,10 @@ def generate() -> tuple[dict[str, str], list[str]]:
                     "}",
                 ]
             )
-            measured = f"measured_{name}, names_{name}, {discrete}"
+            measured = f"measured_{name}, names_{name}"
+            discrete_tail = str(discrete)
         entries.append(
-            f'    {{"{name}", {len(args)}, call_{name}, call_{name}_f32, {measured}}}'
+            f'    {{"{name}", call_{name}, call_{name}_f32, {measured}, {len(args)}, {discrete_tail}}}'
         )
         help_lines = [
             f"% {name.upper()} {doc}",

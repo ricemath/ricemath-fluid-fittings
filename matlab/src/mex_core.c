@@ -11,8 +11,8 @@ typedef void (*adapter)(mxArray *, const mxArray *const *, size_t, mxArray **);
 typedef int32_t (*measured_call)(const double *, const double *, int32_t, double *, double *,
                                  int32_t *, double *, rm_fluidfittings_error_detail *);
 typedef struct {
-    const char *name; int count; adapter f64; adapter f32;
-    measured_call measured; const char *const *real_names; int discrete;
+    const char *name; adapter f64; adapter f32;
+    measured_call measured; const char *const *real_names; int count; int discrete;
 } binding;
 static void bad_call(const char *reason) {
     mexErrMsgIdAndTxt("ricemath:fluidfittings:invalid_input", "%s", reason);
