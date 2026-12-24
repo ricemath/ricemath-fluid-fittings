@@ -1,0 +1,3 @@
+FFIT-UNCERTAIN-04-PYTHON-AND-R-1: use augmented assignment in the uncertain sum
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
