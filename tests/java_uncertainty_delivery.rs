@@ -6,8 +6,12 @@ const EXAMPLE: &str = include_str!("../java/src/test/java/DocExampleTest.java");
 
 #[test]
 fn plain_call_comes_before_any_uncertainty_text() {
-    let plain = README.find("FluidFittings.cvToKv(10.0)").expect("plain example");
-    let section = README.find("## Uncertain inputs").expect("uncertainty section");
+    let plain = README
+        .find("FluidFittings.cvToKv(10.0)")
+        .expect("plain example");
+    let section = README
+        .find("## Uncertain inputs")
+        .expect("uncertainty section");
     assert!(plain < section);
     let intro = README[..plain].to_lowercase();
     assert!(!intro.contains("uncertain") && !intro.contains("standard deviation"));
@@ -36,7 +40,12 @@ fn documented_numbers_are_checked_by_the_executed_example() {
 
 #[test]
 fn gate_runs_the_java_uncertainty_tests() {
-    for test in ["DocExampleTest", "UncertainTest", "OverloadTest", "ReplayTest"] {
+    for test in [
+        "DocExampleTest",
+        "UncertainTest",
+        "OverloadTest",
+        "ReplayTest",
+    ] {
         assert!(GATE.contains(test), "{test}");
     }
 }
