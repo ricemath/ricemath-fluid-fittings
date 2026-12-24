@@ -46,8 +46,8 @@ fn numeric_path_checks_the_class_before_it_looks_at_a_struct() {
 fn every_propagating_function_has_a_measured_adapter() {
     let adapters = MEX_TABLE.matches("static int32_t measured_").count();
     assert!(adapters >= 35, "{adapters} adapters");
-    assert!(MEX_TABLE.contains("_propagate(code, value, spread, NULL"));
-    assert!(MEX_TABLE.contains("_propagate(value, spread, code, NULL"));
+    assert!(MEX_TABLE.contains("_propagate(code, value, std_dev, NULL"));
+    assert!(MEX_TABLE.contains("_propagate(value, std_dev, code, NULL"));
 }
 
 #[test]
