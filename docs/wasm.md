@@ -169,6 +169,20 @@ try {
 }
 ```
 
+## Measured inputs
+
+The module has one more export, `rm_fluidfittings_wasm_propagate(function)`. It uses the numbers of the functions above (not 10 and 11, which take no input). The argument list is the plain argument list, then one standard deviation for each real input; the meter and taps codes keep their place and have no deviation. The result list is value, std_dev, note and the full gradient. The note is 0, or the 1-based position of the input of a `near_limit` warning. A fault gives a status and an error record as for the plain call; the field is `std_dev` for a bad deviation. The core does the propagation (`*_propagate` of the Rust library). The wrapper computes nothing.
+
+### Plain and measured calls side by side
+
+```js
+const plain = m.f64.changeKBasis(0.5, 0.1, 0.05);
+const measured = m.f64.changeKBasis(0.5, { value: 0.1, stdDev: 0.001 }, 0.05);
+console.log(plain, measured.value, measured.stdDev, measured.gradient);
+```
+
+The plain call does not change. A call checks for `{ value, stdDev }` records only when an argument is not a number. The inputs are independent. For correlated inputs, use the gradient: the variance is the sum over i and j of `gradient[i] * gradient[j] * stdDev[i] * stdDev[j] * r[i][j]`. Deviations are in the unit of each input; for a temperature difference give the deviation in the unit of the temperatures. A `near_limit` text goes to `warnings` and to `console.warn`. A near jump throws with its reason, because each function has one output. The `.d.ts` file has the plain signature first, then the overload with records. Tests: `wasm/tests/uncertain.mjs`.
+
 ## Rules
 
 - Use one module instance per thread. Its argument list, result list and error record are reused by each call.
