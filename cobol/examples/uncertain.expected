@@ -1,1 +1,10 @@
-placeholder
+change_k_basis value =  8.0000
+change_k_basis std_dev =  0.1599
+gradient of k1 =  6.0000
+status = 0
+note kind = 1 input position = 0
+note = near_limit: an input is near the edge of the validated range
+status = 257
+field = std_dev
+status = 257
+field = cv
