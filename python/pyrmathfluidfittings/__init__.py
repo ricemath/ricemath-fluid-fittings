@@ -18,6 +18,9 @@ else:
 
     _public = {name: value for name, value in vars(_errors).items() if name.endswith("Error")}
     _public.update(EXPORTS)
+    from ._uncertain import NearLimitWarning
+
+    _public["NearLimitWarning"] = NearLimitWarning
     _public["LibraryNotFoundError"] = LibraryNotFoundError
     _public["__version__"] = LIB.rm_fluidfittings_version().decode()
 
