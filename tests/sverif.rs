@@ -1539,7 +1539,8 @@ scalar = c.c_float if suffix else c.c_double
 bits = lambda v: struct.pack('>d', v).hex()
 expected = {name + s for name in api for s in ('', '_f32')}
 errors = {'FluidFittingsError', 'InvalidInputError', 'NoValueError', 'NoConvergenceError',
-          'NullPointerError', 'PanicError', 'UnknownError', 'LibraryNotFoundError'}
+          'NullPointerError', 'PanicError', 'UnknownError', 'LibraryNotFoundError',
+          'NearLimitWarning'}
 assert len(p.__all__) == len(set(p.__all__))
 assert set(p.__all__) == expected | errors | {'__version__'}
 stub = pathlib.Path('python/pyrmathfluidfittings/__init__.pyi').read_text()
