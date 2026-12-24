@@ -132,23 +132,15 @@ internal sealed class UncertainTests(Action<bool, string> check)
 
     private void Unavailable()
     {
-        // A jump at a seam: an exact-nominal point at the equal-diameter shortcut with a large spread.
-        UncertainResult r = FluidFittings.ContractionBeveled(new Measured(0.1, 0.01), new Measured(0.1, 0.01), Measured.Exact(0.0), Measured.Exact(90.0));
-        if (!r.IsAvailable)
+        // A jump at a seam on a function with one output is an error that gives the reason.
+        try
         {
-            try
-            {
-                _ = r.Value;
-                check(false, "unavailable value must throw");
-            }
-            catch (FluidFittingsException e)
-            {
-                check(e.Kind == ErrorKind.Unavailable && e.Reason.Length > 0, "unavailable gives the reason");
-            }
+            FluidFittings.ContractionBeveled(new Measured(0.1, 0.01), new Measured(0.1, 0.01), Measured.Exact(0.0), Measured.Exact(90.0));
+            check(false, "jump at a seam must fail");
         }
-        else
+        catch (FluidFittingsException e)
         {
-            check(r.Warnings.Count > 0 || r.StdDev >= 0.0, "seam result is a corner or normal");
+            check(e.Kind == ErrorKind.NoValue && e.Message.Contains("standard deviations", StringComparison.Ordinal), "jump gives the reason");
         }
     }
 
