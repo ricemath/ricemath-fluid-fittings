@@ -1,6 +1,5 @@
 #include "xll_abi.h"
-#include "ricemath_fluid_fittings_uncertain.h"
-#include <math.h>
+#include "ricemath_fluidfittings.h"
 #include <stdio.h>
 #include <string.h>
 #include <minwindef.h>

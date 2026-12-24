@@ -7,7 +7,7 @@ import { setEngine } from "../src/engine.ts";
 import * as plain from "../src/functions.ts";
 import * as un from "../src/uncertain.ts";
 
-const wasmPath = process.env["RICEMATH_FLUID_FITTINGS_WASM"];
+const wasmPath = process.env.RICEMATH_FLUID_FITTINGS_WASM;
 assert.ok(wasmPath, "RICEMATH_FLUID_FITTINGS_WASM must name the wasm module");
 setEngine(await load(await readFile(wasmPath)));
 
@@ -75,8 +75,8 @@ await test("Given an integer code, when the _U function runs, then the code has 
 });
 
 await test("Given the example of docs/excel.md, when it runs, then the row is as printed", () => {
-  const out = un.change_k_basis_u(0.5, 0.1, 0.05, 0, 0.001, 0);
-  assert.equal(out[0]?.[0], 0.03125);
-  assert.ok(Math.abs(Number(out[0]?.[1]) - 0.00125) < 1e-12);
-  assert.equal(out[0]?.[2], "");
+  const cells = un.change_k_basis_u(0.5, 0.1, 0.05, 0, 0.001, 0).flat();
+  assert.equal(cells[0], 0.03125);
+  assert.ok(Math.abs(Number(cells[1]) - 0.00125) < 1e-12);
+  assert.equal(cells[2], "");
 });

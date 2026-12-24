@@ -1,4 +1,5 @@
 #include "xll_abi.h"
+#include "ricemath_fluidfittings.h"
 #include "ricemath_fluid_fittings_uncertain.h"
 #include <minwindef.h>
 #include <libloaderapi.h>

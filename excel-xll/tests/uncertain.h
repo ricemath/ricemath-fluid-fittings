@@ -1,4 +1,9 @@
 /* Included by harness.c: the _U functions against the reference table and the C library. */
+#include "ricemath_fluid_fittings_uncertain.h"
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 static const XLOPER12 *invoke_u(FARPROC raw, unsigned count, const double *a) {
     union { FARPROC raw;
         XLOPER12 *(*c2)(double, double);
@@ -30,10 +35,10 @@ static int check_reference_row(HMODULE module, char *line) {
     char *field = strtok_r(NULL, "\t\r\n", &save);
     if (name == NULL || field == NULL) { return 0; }
     double want = strtod(field, NULL);
-    double x[8]; double g[8]; unsigned n = 0;
+    double x[8] = {0}; double g[8] = {0}; unsigned n = 0;
     for (;;) {
-        char *xs = strtok_r(NULL, "\t\r\n", &save);
-        char *gs = strtok_r(NULL, "\t\r\n", &save);
+        const char *xs = strtok_r(NULL, "\t\r\n", &save);
+        const char *gs = strtok_r(NULL, "\t\r\n", &save);
         if (xs == NULL || gs == NULL || n >= 5) { break; }
         x[n] = strtod(xs, NULL); g[n] = strtod(gs, NULL); ++n;
     }
@@ -41,7 +46,7 @@ static int check_reference_row(HMODULE module, char *line) {
     (void)snprintf(symbol, sizeof symbol, "xll_%s_u", name);
     FARPROC proc = GetProcAddress(module, symbol);
     if (proc == NULL) { return 0; }
-    double args[10]; double variance = 0;
+    double args[10] = {0}; double variance = 0;
     for (unsigned i = 0; i < n; ++i) {
         args[i] = x[i]; args[n + i] = i % 2 == 0 ? 0.001 * fabs(x[i]) : 0;
         variance += g[i] * g[i] * args[n + i] * args[n + i];
