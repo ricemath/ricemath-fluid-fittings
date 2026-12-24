@@ -8,7 +8,7 @@ end
 %!endfunction
 
 %!test
-%! % Given the reference table, when structs replace numbers, then value, gradient and variance agree.
+%! % Given the reference table, when structs replace numbers, then results agree with it.
 %! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 %! lines = strsplit(fileread(fullfile(root, 'tests', 'data', 'uncertain_reference.tsv')), "\n");
 %! count = 0;
