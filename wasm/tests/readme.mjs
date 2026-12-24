@@ -20,6 +20,7 @@ const SECTIONS = [
   '## Functions',
   '## Errors',
   '## Number types',
+  '## Measured inputs',
   '## Accuracy',
   '## Release notes',
   '## Help',

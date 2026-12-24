@@ -167,6 +167,9 @@ fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
             Err(Fault::BadCall(why)) => {
                 return Err(format!("{name}: row {count}: bad call: {why}"));
             }
+            Err(Fault::Uncertain(_)) => {
+                return Err(format!("{name}: row {count}: unexpected uncertainty fault"));
+            }
             Err(Fault::Core(fault)) => {
                 let d = fault.detail();
                 let field = field_text(&d.field);

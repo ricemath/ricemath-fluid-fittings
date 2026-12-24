@@ -596,6 +596,7 @@ awk 'f==0 && $0=="<!-- expected output of wasm/js/example.mjs -->" {f=1; next} f
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 RICEMATH_FLUID_FITTINGS_WASM="$PWD/target/wasm/ricemath_fluid_fittings_wasm.wasm" node --test wasm/tests/readme.mjs
+node wasm/tests/uncertain.mjs target/wasm/ricemath_fluid_fittings_wasm.wasm
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python

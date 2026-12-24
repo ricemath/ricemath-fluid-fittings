@@ -4,6 +4,10 @@
 
 Changes after the last release:
 
+- JavaScript: every in-scope function takes `{ value, stdDev }` records mixed with plain numbers and
+  returns value, stdDev and gradient (new WebAssembly export `rm_fluidfittings_wasm_propagate`).
+  Plain calls do not change.
+
 - Optional C `_propagate` exports for every in-scope function: correlated propagation with a row-major
   correlation matrix, an optional gradient, near_limit and unavailable notes.
 

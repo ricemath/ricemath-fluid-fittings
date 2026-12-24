@@ -12,13 +12,17 @@ pub const RM_FLUIDFITTINGS_WASM_BAD_CALL: i32 = 100;
 /// The largest argument list, in values.
 pub const MAX_VALUES: usize = 16_777_216;
 /// Why a call gave no value.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub enum Fault {
     /// The call itself is wrong (status 100); the text says why.
     BadCall(&'static str),
     /// A core error, with its C library fault.
     Core(capi::Fault),
+    /// An uncertainty fault with its finished detail record.
+    Uncertain(Box<Detail>),
 }
+mod propagate;
+pub use propagate::propagate;
 /// The code of an enum argument (meter or taps): the integer value, or -1 for any other value.
 fn code_of(v: f64) -> i32 {
     (0..=5)
@@ -139,6 +143,7 @@ fn addr<P>(p: *const P) -> u32 {
 fn detail_of(fault: &Fault) -> Detail {
     match fault {
         Fault::Core(f) => f.detail(),
+        Fault::Uncertain(d) => **d,
         Fault::BadCall(reason) => {
             let mut d = ZERO_DETAIL;
             d.code = RM_FLUIDFITTINGS_WASM_BAD_CALL;
@@ -188,6 +193,18 @@ rm_fluidfittings_wasm_args(count: u32) -> u32, "Clears results and allocates `co
 };
 rm_fluidfittings_wasm_call(function: u32) -> i32, "Calls function number `function` with the argument list as `f64`; returns the status.", { execute::<f64>(function) };
 rm_fluidfittings_wasm_call_f32(function: u32) -> i32, "Like `rm_fluidfittings_wasm_call`, with each argument rounded to `f32` and the core in `f32`.", { execute::<f32>(function) };
+rm_fluidfittings_wasm_propagate(function: u32) -> i32, "Propagates function number `function` over the argument list (plain arguments, then one deviation for each real input); the result is value, `std_dev`, note, gradient.", {
+    with(|s| {
+        s.result.clear();
+        let result = if s.rejected_args {
+            Err(Fault::BadCall("the argument list is too long"))
+        } else {
+            propagate(function, &s.args, &mut s.result)
+        };
+        s.detail = result.err().as_ref().map_or(ZERO_DETAIL, detail_of);
+        s.detail.code
+    })
+};
 rm_fluidfittings_wasm_result_ptr() -> u32, "Address of the result list of the last call (`f64` values).", { with(|s| addr(s.result.as_ptr())) };
 rm_fluidfittings_wasm_result_len() -> u32, "Number of values in the result list of the last call (0 after an error).", { with(|s| u32::try_from(s.result.len()).unwrap_or(0)) };
 rm_fluidfittings_wasm_error_ptr() -> u32, "Address of the detail record of the last call (the C library struct `RmFluidfittingsErrorDetail`).", { with(|s| addr(&raw const s.detail)) };
