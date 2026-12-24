@@ -17,9 +17,16 @@ int main(void) {
     const double zero[2] = { 0.0, 0.0 };
     const double wide[2] = { 0.0, 0.03 };
     const double bad[2] = { 0.0, -1.0 };
-    double v = -7.25, s = -7.25, g[2] = { -7.25, -7.25 };
-    double v2 = 0.0, s2 = 0.0, g2[2] = { 0.0, 0.0 }, var;
-    int32_t note = -9, note2 = -9, st;
+    double v = -7.25;
+    double s = -7.25;
+    double g[2] = { -7.25, -7.25 };
+    double v2 = 0.0;
+    double s2 = 0.0;
+    double g2[2] = { 0.0, 0.0 };
+    double var;
+    int32_t note = -9;
+    int32_t note2 = -9;
+    int32_t st;
 
     st = rm_fluidfittings_contraction_sudden_propagate(x, u, NULL, &v, &s, &note, g, NULL);
     check(st == 0 && note == 0 && s > 0.0, "null matrix");
@@ -39,6 +46,8 @@ int main(void) {
     check(st != 0 && v2 == -7.25 && s2 == -7.25 && note2 == -9, "negative std_dev keeps outputs");
     st = rm_fluidfittings_contraction_sudden_propagate(NULL, u, NULL, &v2, &s2, &note2, g2, NULL);
     check(st != 0 && v2 == -7.25, "NULL value pointer");
-    if (!failed) puts("ok");
+    if (!failed) {
+        puts("ok");
+    }
     return failed;
 }
