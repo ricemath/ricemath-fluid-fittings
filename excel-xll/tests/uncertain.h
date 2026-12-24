@@ -1,5 +1,4 @@
 /* Included by harness.c: the _U functions against the reference table and the C library. */
-typedef XLOPER12 *(*UCall)(void);
 static const XLOPER12 *invoke_u(FARPROC raw, unsigned count, const double *a) {
     union { FARPROC raw;
         XLOPER12 *(*c2)(double, double);
@@ -91,8 +90,8 @@ static void test_uncertain(HMODULE module, const char *path) {
         value = invoke_u(proc, 6, bad);
         check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
         /* Given an input within 2 std_dev of its limit, the note names near_limit. */
-        const double near[6] = {0.5, 0.1, 0.05, 0, 0.06, 0};
-        value = invoke_u(proc, 6, near);
+        const double close[6] = {0.5, 0.1, 0.05, 0, 0.06, 0};
+        value = invoke_u(proc, 6, close);
         check(value != NULL && value->xltype == xltypeMulti && value->val.array.lparray[2].val.str[0] > 8);
     }
 }
