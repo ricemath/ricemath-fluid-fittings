@@ -173,6 +173,11 @@ package body Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
        then Checked (P.Value)
        else (False, P.Fault_Kind, P.Name_Length, P.Reason_Length, P.Fault));
 
+   function Lift (P : Plain_Valve.N.Result) return N.Result
+   is (if P.Success
+       then Checked (P.Value)
+       else (False, P.Fault_Kind, P.Name_Length, P.Reason_Length, P.Fault));
+
    function Failed (F : Error) return Call_Result
    is (False, F.Kind, F.Name_Length, F.Reason_Length, F);
 
@@ -390,4 +395,53 @@ package body Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
           (Lift (Plain_Expansion.Expansion_Sudden (D1.Value, D2.Value)),
            X, U, 2, L, R, Om * Om);
    end Expansion_Sudden;
+
+   function Cv_To_Kv
+     (Cv : Measured; R : Correlation := Identity) return Call_Result
+   is
+      X : constant Vector := [Cv.Value, others => 0.0];
+      U : constant Vector := [Cv.Std_Dev, others => 0.0];
+      --  The conversion is linear: the slope is the plain value at one.
+      Slope : constant N.Result := Lift (Plain_Valve.Cv_To_Kv (1.0));
+      L : constant Limits := [Above ("cv", 0.0), others => <>];
+      W : constant Duals := Vars (X);
+   begin
+      return
+        Run
+          (Lift (Plain_Valve.Cv_To_Kv (Cv.Value)),
+           X, U, 1, L, R, W (1) * Slope.Value);
+   end Cv_To_Kv;
+
+   function Kv_To_Cv
+     (Kv : Measured; R : Correlation := Identity) return Call_Result
+   is
+      X : constant Vector := [Kv.Value, others => 0.0];
+      U : constant Vector := [Kv.Std_Dev, others => 0.0];
+      Slope : constant N.Result := Lift (Plain_Valve.Kv_To_Cv (1.0));
+      L : constant Limits := [Above ("kv", 0.0), others => <>];
+      W : constant Duals := Vars (X);
+   begin
+      return
+        Run
+          (Lift (Plain_Valve.Kv_To_Cv (Kv.Value)),
+           X, U, 1, L, R, W (1) * Slope.Value);
+   end Kv_To_Cv;
+
+   function K_To_Kv
+     (K, D : Measured; R : Correlation := Identity) return Call_Result
+   is
+      X : constant Vector := [K.Value, D.Value, others => 0.0];
+      U : constant Vector := [K.Std_Dev, D.Std_Dev, others => 0.0];
+      --  Kv = area * d * d * sqrt (200 / k); area from the plain value.
+      Area : constant N.Result := Lift (Plain_Valve.K_To_Kv (200.0, 1.0));
+      L : constant Limits :=
+        [Above ("k", 0.0), Above ("d", 0.0), others => <>];
+      W : constant Duals := Vars (X);
+   begin
+      return
+        Run
+          (Lift (Plain_Valve.K_To_Kv (K.Value, D.Value)),
+           X, U, 2, L, R,
+           Area.Value * (W (2) * W (2)) * Sqrt (200.0 / W (1)));
+   end K_To_Kv;
 end Ricemath_Fluid_Fittings.Uncertain;

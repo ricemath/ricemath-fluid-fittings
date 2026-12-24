@@ -1,6 +1,7 @@
 with Ricemath_Fluid_Fittings.Basis;
 with Ricemath_Fluid_Fittings.Bend;
 with Ricemath_Fluid_Fittings.Expansion;
+with Ricemath_Fluid_Fittings.Valve;
 
 generic
    type Real is digits <>;
@@ -12,6 +13,7 @@ package Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
    package Plain_Basis is new Basis (Real);
    package Plain_Bend is new Bend (Real);
    package Plain_Expansion is new Expansion (Real);
+   package Plain_Valve is new Valve (Real);
 
    Max_Inputs : constant := 8;
    type Vector is array (1 .. Max_Inputs) of Real;
@@ -87,6 +89,13 @@ package Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
      (D1, D2 : Measured; R : Correlation := Identity)
      return Call_Result;
 
+   function Cv_To_Kv (Cv : Measured; R : Correlation := Identity)
+     return Call_Result;
+   function Kv_To_Cv (Kv : Measured; R : Correlation := Identity)
+     return Call_Result;
+   function K_To_Kv (K, D : Measured; R : Correlation := Identity)
+     return Call_Result;
+
 private
    --  Forward-mode value with a derivative for each input.
    type Dual is record
@@ -135,6 +144,7 @@ private
    function Lift (P : Plain_Basis.N.Result) return N.Result;
    function Lift (P : Plain_Bend.N.Result) return N.Result;
    function Lift (P : Plain_Expansion.N.Result) return N.Result;
+   function Lift (P : Plain_Valve.N.Result) return N.Result;
    function Failed (F : Error) return Call_Result;
    function Pre_Check
      (Std : Vector; Lim : Limits; Count : Positive; R : Correlation)
