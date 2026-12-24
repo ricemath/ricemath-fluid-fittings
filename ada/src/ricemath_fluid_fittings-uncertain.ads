@@ -1,0 +1,168 @@
+with Ricemath_Fluid_Fittings.Basis;
+with Ricemath_Fluid_Fittings.Bend;
+with Ricemath_Fluid_Fittings.Expansion;
+with Ricemath_Fluid_Fittings.Valve;
+
+generic
+   type Real is digits <>;
+package Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
+   --  Measured inputs use IEEE arithmetic and forward-mode derivatives.
+   --  The plain subprograms are unchanged; the overloads here take Measured
+   --  arguments in the same order and return a Call_Result.
+   package N is new Numerics (Real);
+   package Plain_Basis is new Basis (Real);
+   package Plain_Bend is new Bend (Real);
+   package Plain_Expansion is new Expansion (Real);
+   package Plain_Valve is new Valve (Real);
+
+   Max_Inputs : constant := 8;
+   type Vector is array (1 .. Max_Inputs) of Real;
+   type Correlation is array (1 .. Max_Inputs, 1 .. Max_Inputs) of Real;
+   --  Entry (I, J) is the correlation of input I and input J, in plain
+   --  argument order. The default is the identity.
+   Identity   : constant Correlation :=
+     [for I in 1 .. Max_Inputs =>
+        [for J in 1 .. Max_Inputs => (if I = J then 1.0 else 0.0)]];
+
+   --  A value with its standard deviation in the unit of the value. A
+   --  temperature deviation is a difference. Zero means exact.
+   type Measured is record
+      Value   : Real;
+      Std_Dev : Real;
+   end record;
+
+   function Exact (Value : Real) return Measured
+   is (Value => Value, Std_Dev => 0.0);
+
+   Unavailable : exception;
+   --  Raised when the value of an unavailable output is read.
+
+   type Note_Kind is (No_Note, Near_Limit);
+   type Note is record
+      Kind   : Note_Kind := No_Note;
+      Length : Natural := 0;
+      Input  : String (1 .. 8) := [others => ' '];
+   end record;
+   --  "" without a note, else "near_limit: <input>".
+   function Image (Item : Note) return String;
+
+   type Output is private;
+   function Is_Available (Item : Output) return Boolean;
+   --  Value, Std_Dev, Note: raise Unavailable for an unavailable output.
+   function Value (Item : Output) return Real;
+   function Std_Dev (Item : Output) return Real;
+   function Note_Of (Item : Output) return Note;
+   function Reason (Item : Output) return String;
+
+   type Call_Result
+     (Success       : Boolean;
+      Fault_Kind    : Error_Kind;
+      Name_Length   : Natural;
+      Reason_Length : Natural)
+   is record
+      case Success is
+         when True =>
+            Result   : Output;
+            Count    : Positive;
+            Gradient : Vector;
+
+         when False =>
+            Fault : Error (Fault_Kind, Name_Length, Reason_Length);
+      end case;
+   end record;
+
+   --  Invalid_Input named "std_dev" for a negative, infinite or NaN
+   --  deviation (the Reason names the input); else the plain errors.
+   function Change_K_Basis
+     (K1, D1, D2 : Measured; R : Correlation := Identity) return Call_Result;
+   function Pressure_Drop
+     (K, Rho, V : Measured; R : Correlation := Identity) return Call_Result;
+   function K_From_Pressure_Drop
+     (Dp, Rho, V : Measured; R : Correlation := Identity) return Call_Result;
+   function Bend_Rounded
+     (D, Rc, Angle, Fd : Measured; R : Correlation := Identity)
+      return Call_Result;
+   function Bend_Miter
+     (Angle : Measured; R : Correlation := Identity) return Call_Result;
+   function Expansion_Sudden
+     (D1, D2 : Measured; R : Correlation := Identity) return Call_Result;
+
+   function Cv_To_Kv
+     (Cv : Measured; R : Correlation := Identity) return Call_Result;
+   function Kv_To_Cv
+     (Kv : Measured; R : Correlation := Identity) return Call_Result;
+   function K_To_Kv
+     (K, D : Measured; R : Correlation := Identity) return Call_Result;
+
+private
+   --  Forward-mode value with a derivative for each input.
+   type Dual is record
+      V : Real;
+      D : Vector;
+   end record;
+   type Duals is array (1 .. Max_Inputs) of Dual;
+
+   Zeros : constant Vector := [others => 0.0];
+   --  An input limit: a deviation whose two-sigma interval leaves the range
+   --  gives a Near_Limit note.
+   type Limit is record
+      Name   : String (1 .. 8) := [others => ' '];
+      Length : Natural := 0;
+      Has_Lo : Boolean := False;
+      Has_Hi : Boolean := False;
+      Lo, Hi : Real := 0.0;
+   end record;
+   type Limits is array (1 .. Max_Inputs) of Limit;
+
+   function K (X : Real) return Dual;
+   function Vars (X : Vector) return Duals;
+   function Chain (A : Dual; F, Df : Real) return Dual;
+   function "+" (A, B : Dual) return Dual;
+   function "-" (A, B : Dual) return Dual;
+   function "*" (A, B : Dual) return Dual;
+   function "/" (A, B : Dual) return Dual;
+   function "+" (A : Dual; B : Real) return Dual;
+   function "-" (A : Dual; B : Real) return Dual;
+   function "*" (A : Dual; B : Real) return Dual;
+   function "/" (A : Dual; B : Real) return Dual;
+   function "+" (A : Real; B : Dual) return Dual;
+   function "-" (A : Real; B : Dual) return Dual;
+   function "*" (A : Real; B : Dual) return Dual;
+   function "/" (A : Real; B : Dual) return Dual;
+   function Sqrt (A : Dual) return Dual;
+   function Sin (A : Dual) return Dual;
+   function Cos (A : Dual) return Dual;
+   function Exp (A : Dual) return Dual;
+   function Ln (A : Dual) return Dual;
+   function Pow (A, E : Dual) return Dual;
+   function Finite (A : Dual) return Boolean;
+   function Above (Name : String; Lo : Real) return Limit;
+   function Between (Name : String; Lo, Hi : Real) return Limit;
+   procedure Require (Item : Output);
+   function Lift (P : Plain_Basis.N.Result) return N.Result;
+   function Lift (P : Plain_Bend.N.Result) return N.Result;
+   function Lift (P : Plain_Expansion.N.Result) return N.Result;
+   function Lift (P : Plain_Valve.N.Result) return N.Result;
+   function Failed (F : Error) return Call_Result;
+   function Pre_Check
+     (Std : Vector; Lim : Limits; Count : Positive; R : Correlation)
+      return Call_Result;
+   function Deviation_Of
+     (G, U : Vector; Count : Positive; R : Correlation) return Real;
+   function Run
+     (Plain : N.Result;
+      X, U  : Vector;
+      Count : Positive;
+      Lim   : Limits;
+      R     : Correlation;
+      F     : Dual) return Call_Result;
+
+   type Output is record
+      Available : Boolean := False;
+      Nominal   : Real := 0.0;
+      Deviation : Real := 0.0;
+      Mark      : Note;
+      Why       : String (1 .. 64) := [others => ' '];
+      Why_Len   : Natural := 0;
+   end record;
+end Ricemath_Fluid_Fittings.Uncertain;

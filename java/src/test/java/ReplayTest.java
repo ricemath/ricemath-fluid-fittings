@@ -40,7 +40,7 @@ public final class ReplayTest {
             name += "F32";
         }
         for (Method m : FluidFittings.class.getMethods()) {
-            if (m.getName().equals(name) && (m.getReturnType() == float.class) == single) {
+            if (m.getName().equals(name) && m.getReturnType() != com.ricemath.fluidfittings.MeasuredResult.class && (m.getReturnType() == float.class) == single) {
                 return m;
             }
         }

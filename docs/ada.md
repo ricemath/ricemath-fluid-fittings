@@ -1190,6 +1190,26 @@ function Differential_Pressure (Instrument : Meter;
 Result : constant Flow_64.N.Result := Flow_64.Differential_Pressure (Gauge, 0.1, 0.05, 2.0, 998.0, 0.001, 1.0);
 ```
 
+## Measured inputs
+
+A call can take measured inputs. A measured input has a `Value` and a
+`Std_Dev` in the unit of the value. For a temperature, the deviation is a
+difference. The plain calls do not change. Both forms are shown here.
+
+```ada
+package U is new Ricemath_Fluid_Fittings.Uncertain (Long_Float);
+Plain   : constant Basis_64.N.Result := Basis_64.Change_K_Basis (0.5, 0.1, 0.05);
+Counted : constant U.Call_Result :=
+  U.Change_K_Basis ((0.5, 0.01), (0.1, 0.001), (0.05, 0.001));
+```
+
+The arguments keep the plain order. An input with no deviation uses
+`U.Exact (Value)`. The result holds the value, `Std_Dev` and the gradient.
+Correlation is the identity unless you pass a matrix as the last argument.
+`Note_Of (Result)` gives a `Note`; `Image (Note)` is empty, or reads
+`near_limit: d2` when two standard deviations leave the range of an input.
+Reading an unavailable output raises `Unavailable`.
+
 ## Release notes
 
 Version 0.1.1: the first Ada version. It has the public functions of the Rust
