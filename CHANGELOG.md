@@ -4,6 +4,7 @@
 
 Changes after the last release:
 
+- COBOL: the gate builds and runs the replay test and the measured example with `cobc -x -Wall`; a missing `cobc` is an error.
 - Excel: a `_U` function beside each of the 36 in-scope functions (add-in and XLL). The arguments are the inputs, then one
   standard deviation for each input; the result is a row of value, std_dev and note. Plain calls do not change.
   Both are compared with `tests/data/uncertain_reference.tsv`.
