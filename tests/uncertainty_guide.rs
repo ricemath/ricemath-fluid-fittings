@@ -29,7 +29,10 @@ fn worked_example_output_equals_the_page() -> Result<(), Box<dyn std::error::Err
         plain == r.value,
         r.std_dev
     );
-    assert_eq!(out, text_block_after(PAGE, "Rust, plain call and uncertain call"));
+    assert_eq!(
+        out,
+        text_block_after(PAGE, "Rust, plain call and uncertain call")
+    );
     Ok(())
 }
 
@@ -52,7 +55,11 @@ fn warning_example_output_equals_the_page() -> Result<(), Box<dyn std::error::Er
 #[test]
 fn readme_example_has_the_plain_bits() -> Result<(), Box<dyn std::error::Error>> {
     let plain = pressure_drop(0.5_f64, 1000.0, 2.0)?;
-    let r = pressure_drop_u(Measured::new(0.5_f64, 0.05)?, Measured::exact(1000.0), Measured::exact(2.0))?;
+    let r = pressure_drop_u(
+        Measured::new(0.5_f64, 0.05)?,
+        Measured::exact(1000.0),
+        Measured::exact(2.0),
+    )?;
     assert_eq!(r.value.to_bits(), plain.to_bits());
     assert!((r.std_dev - 100.0).abs() < 1e-9);
     Ok(())
@@ -63,7 +70,12 @@ fn readme_example_has_the_plain_bits() -> Result<(), Box<dyn std::error::Error>>
 fn page_section_order() {
     let heads: Vec<&str> = PAGE.lines().filter(|l| l.starts_with("## ")).collect();
     assert_eq!(heads[1], "## Without uncertainty nothing changes");
-    for h in ["## A warning", "## An output that is unavailable", "## Correlated inputs", "## The method is first order"] {
+    for h in [
+        "## A warning",
+        "## An output that is unavailable",
+        "## Correlated inputs",
+        "## The method is first order",
+    ] {
         assert!(heads.contains(&h), "missing {h}");
     }
     assert!(PAGE.contains("The inputs count as independent"));
@@ -73,7 +85,9 @@ fn page_section_order() {
 #[test]
 fn readme_plain_call_comes_first() {
     let plain = README.find("## Quick start").unwrap_or(usize::MAX);
-    let later = README.find("## Numbers with an uncertainty (optional)").unwrap_or(0);
+    let later = README
+        .find("## Numbers with an uncertainty (optional)")
+        .unwrap_or(0);
     assert!(plain < later);
     assert!(!README[..later].contains("uncertain"));
     assert!(README.contains("numbers-with-an-uncertainty.md"));
