@@ -21,5 +21,8 @@ else:
     _public["LibraryNotFoundError"] = LibraryNotFoundError
     _public["__version__"] = LIB.rm_fluidfittings_version().decode()
 
+from ._warning import NearLimitWarning
+
+_public["NearLimitWarning"] = NearLimitWarning
 globals().update(_public)
 globals()["__all__"] = list(_public)

@@ -79,7 +79,7 @@ def test_every_function_has_a_section() -> None:
     text = readme_text()
     stub = (PYTHON / "pyrmathfluidfittings" / "__init__.pyi").read_text(encoding="utf-8")
     names = re.findall(r"^def (\w+)\(", stub, re.MULTILINE)
-    names = [n for n in names if not n.endswith("_f32")]
+    names = list(dict.fromkeys(n for n in names if not n.endswith("_f32")))
     assert len(names) == 38
     for name in names:
         head = f"\n### `{name}`\n"

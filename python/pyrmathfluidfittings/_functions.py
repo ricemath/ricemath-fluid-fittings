@@ -6,6 +6,7 @@ from inspect import Parameter, Signature
 
 from ._errors import check
 from ._native import FUNCTIONS, LIB, Detail
+from ._uncertain import call as uncertain_call
 
 PUBLIC = [
     "change_k_basis",
@@ -71,6 +72,7 @@ def make(name: str, parameters: str) -> Callable[..., float]:
         Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float) for p in parameters.split()
     ]
     signature = Signature(params, return_annotation=float)
+    names = parameters.split()
 
     def function(*args: float, **kwargs: float) -> float:
         bound = signature.bind(*args, **kwargs)
@@ -80,7 +82,17 @@ def make(name: str, parameters: str) -> Callable[..., float]:
             int(v) if kind is ct.c_int32 else v
             for v, kind in zip(bound.arguments.values(), native.argtypes, strict=False)
         ]
-        check(native(*converted, ct.byref(out), ct.byref(detail)), detail)
+        try:
+            code = native(*converted, ct.byref(out), ct.byref(detail))
+        except ct.ArgumentError:
+            # Only a non-number gets here; look for nominal and std_dev now.
+            if name.startswith(("entrance_sharp", "exit_normal")):
+                raise
+            result = uncertain_call(name, names, list(bound.arguments.values()), function)
+            if result is None:
+                raise
+            return result
+        check(code, detail)
         return out.value
 
     function.__name__ = function.__qualname__ = name
