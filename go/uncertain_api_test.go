@@ -1,6 +1,7 @@
 package fluidfittings
 
 import (
+	"bytes"
 	"errors"
 	"math"
 	"os"
@@ -342,10 +343,7 @@ func identity(n int) [][]float64 {
 }
 
 func TestScopeIsCovered(t *testing.T) {
-	doc, err := os.ReadFile("../docs/uncertainty-scope.md")
-	if err != nil {
-		t.Fatal(err)
-	}
+	doc := repoFile(t, "docs/uncertainty-scope.md")
 	have := map[string]bool{}
 	for _, c := range apiCases() {
 		have[c.name+"_u"], have[c.name+"_propagate"] = true, true
@@ -408,7 +406,7 @@ func TestFloat32Nominal(t *testing.T) {
 }
 
 func TestReplayUncertaintyReference(t *testing.T) {
-	data, err := os.ReadFile("../tests/data/uncertain_reference.tsv")
+	data, err := os.ReadFile("testdata/uncertain_reference.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -510,5 +508,16 @@ func TestSeamBehavior(t *testing.T) {
 	var ue *UnavailableError
 	if err != nil && (!errors.As(err, &ue) || !errors.Is(j.Err, ErrNoValue) || !math.IsNaN(j.Value)) {
 		t.Errorf("jump: %v %v", j, err)
+	}
+}
+
+func TestReferenceCopyEqualsSource(t *testing.T) {
+	src := repoFile(t, "tests/data/uncertain_reference.tsv")
+	cp, err := os.ReadFile("testdata/uncertain_reference.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(src, cp) {
+		t.Error("go/testdata/uncertain_reference.tsv differs from tests/data/uncertain_reference.tsv")
 	}
 }
