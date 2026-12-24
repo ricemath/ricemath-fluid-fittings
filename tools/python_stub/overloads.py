@@ -12,7 +12,7 @@ from pathlib import Path
 
 PATH = Path("python/pyrmathfluidfittings/__init__.pyi")
 PLAIN_ONLY = {"entrance_sharp", "entrance_sharp_f32", "exit_normal", "exit_normal_f32"}
-HEADER = '''from typing import Protocol, TypeVar, overload
+HEADER = """from typing import Protocol, TypeVar, overload
 
 class _Uncertain(Protocol):
     @property
@@ -23,7 +23,7 @@ class _Uncertain(Protocol):
 _U = TypeVar("_U", bound=_Uncertain)
 
 class NearLimitWarning(UserWarning): ...
-'''
+"""
 
 
 def widen(params: str) -> str:

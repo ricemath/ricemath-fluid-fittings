@@ -27,8 +27,10 @@ def split(value: object) -> tuple[float, float, bool] | None:
         return float(value), 0.0, False
     nominal, std_dev = getattr(value, "nominal", None), getattr(value, "std_dev", None)
     if (
-        isinstance(nominal, Real) and isinstance(std_dev, Real)
-        and not isinstance(nominal, bool) and not isinstance(std_dev, bool)
+        isinstance(nominal, Real)
+        and isinstance(std_dev, Real)
+        and not isinstance(nominal, bool)
+        and not isinstance(std_dev, bool)
     ):
         return float(nominal), float(std_dev), True
     return None
@@ -98,7 +100,9 @@ def call(
     check(status, detail)
     kind, position = note.value & 255, (note.value >> 8) - 1
     if kind == NOTE_UNAVAILABLE:
-        raise fail(NoValueError, name, "output unavailable: a seam is too close to the nominal point")
+        raise fail(
+            NoValueError, name, "output unavailable: a seam is too close to the nominal point"
+        )
     if kind == NOTE_NEAR_LIMIT:
         who = parameters[real[position]] if 0 <= position < n else "an input"
         warnings.warn(f"{name}: input {who} is near a limit", NearLimitWarning, stacklevel=3)
