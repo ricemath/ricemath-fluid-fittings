@@ -16,7 +16,12 @@ fn propagated() -> Vec<String> {
         if let Some(rest) = line.strip_prefix("RM_FF_PROPAGATE(") {
             names.extend(rest.split(')').next().map(str::to_owned));
         } else if let Some(rest) = line.strip_prefix("int32_t rm_fluidfittings_") {
-            names.extend(rest.split("_propagate(").next().filter(|_| rest.contains("_propagate(")).map(str::to_owned));
+            names.extend(
+                rest.split("_propagate(")
+                    .next()
+                    .filter(|_| rest.contains("_propagate("))
+                    .map(str::to_owned),
+            );
         }
     }
     names
@@ -27,10 +32,18 @@ fn given_the_c_exports_when_the_module_is_read_then_each_has_a_same_name_measure
     let names = propagated();
     assert!(names.len() >= 30, "{names:?}");
     for name in &names {
-        let generic = format!("interface {name}\n    module procedure {name}_f64, {name}_f32, {name}_measured");
+        let generic = format!(
+            "interface {name}\n    module procedure {name}_f64, {name}_f32, {name}_measured"
+        );
         assert!(MODULE.contains(&generic), "{name}: generic interface");
-        assert!(MODULE.contains(&format!("subroutine {name}_measured(")), "{name}");
-        assert!(RAW.contains(&format!("rm_fluidfittings_{name}_propagate")), "{name}: raw bind");
+        assert!(
+            MODULE.contains(&format!("subroutine {name}_measured(")),
+            "{name}"
+        );
+        assert!(
+            RAW.contains(&format!("rm_fluidfittings_{name}_propagate")),
+            "{name}: raw bind"
+        );
     }
 }
 
@@ -38,19 +51,33 @@ fn given_the_c_exports_when_the_module_is_read_then_each_has_a_same_name_measure
 fn given_the_scope_when_compared_then_every_in_scope_function_with_a_real_input_is_covered() {
     let names = propagated();
     for line in SCOPE.lines().filter(|l| l.contains("| in scope |")) {
-        let cell = line.split('|').nth(1).unwrap_or_default().trim().trim_matches('`');
+        let cell = line
+            .split('|')
+            .nth(1)
+            .unwrap_or_default()
+            .trim()
+            .trim_matches('`');
         if cell.ends_with("_u") || cell.ends_with("_propagate") {
             continue;
         }
-        assert!(names.iter().any(|n| n == cell), "{cell} has no measured call");
+        assert!(
+            names.iter().any(|n| n == cell),
+            "{cell} has no measured call"
+        );
     }
 }
 
 #[test]
 fn given_the_plain_specifics_when_the_module_is_read_then_they_remain() {
     for name in propagated() {
-        assert!(MODULE.contains(&format!("subroutine {name}_f64(")), "{name}");
-        assert!(MODULE.contains(&format!("subroutine {name}_f32(")), "{name}");
+        assert!(
+            MODULE.contains(&format!("subroutine {name}_f64(")),
+            "{name}"
+        );
+        assert!(
+            MODULE.contains(&format!("subroutine {name}_f32(")),
+            "{name}"
+        );
     }
 }
 
@@ -61,10 +88,16 @@ fn given_the_guidance_when_read_then_the_plain_example_comes_first_without_uncer
     assert!(plain < measured);
     let first = &README[..measured];
     for word in ["uncertain", "std_dev", "measured", "gradient", "near_limit"] {
-        assert!(!first.to_lowercase().contains(word), "{word} before the measured section");
+        assert!(
+            !first.to_lowercase().contains(word),
+            "{word} before the measured section"
+        );
     }
     for word in ["uncertain", "std_dev", "measured"] {
-        assert!(!QUICKSTART.to_lowercase().contains(word), "{word} in the plain example");
+        assert!(
+            !QUICKSTART.to_lowercase().contains(word),
+            "{word} in the plain example"
+        );
     }
 }
 
