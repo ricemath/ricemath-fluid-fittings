@@ -1,5 +1,7 @@
 useDynLib(ricemathfluidfittings, .registration = TRUE, .fixes = "C_")
 export(ffit_version, ffit_kind_name)
+export(nominal, std_dev, correlation)
+S3method(correlation, default)
 export(cv_to_kv)
 export(kv_to_cv)
 export(k_to_kv)
