@@ -142,7 +142,7 @@ unsafe fn put<T>(p: *mut T, v: T) {
 }
 
 macro_rules! propagate_export {
-    ($doc:literal, $name:ident, $n:literal, $path:path, [$($a:literal),*]) => {
+    ($doc:expr, $name:ident, $n:literal, $path:path, [$($a:literal),*]) => {
         #[doc = $doc]
         ///
         /// `value` and `std_dev` hold the inputs in the order of the plain call; `corr` is
@@ -215,7 +215,7 @@ macro_rules! propagate_export_taps {
             detail: *mut RmFluidfittingsErrorDetail,
         ) -> i32 {
             let outs = Outs { value: out_value, std_dev: out_std_dev, note: out_note, grad: out_grad };
-            let f = |x, u, r| {
+            let f = |x: [f64; $n], u: [f64; $n], r: Option<&[[f64; $n]; $n]>| {
                 let t = taps_of(taps).map_err(UncertainError::Plain)?;
                 $path(x, u, t, r)
             };
@@ -248,7 +248,7 @@ macro_rules! propagate_export_meter {
             detail: *mut RmFluidfittingsErrorDetail,
         ) -> i32 {
             let outs = Outs { value: out_value, std_dev: out_std_dev, note: out_note, grad: out_grad };
-            let f = |x, u, r| {
+            let f = |x: [f64; $n], u: [f64; $n], r: Option<&[[f64; $n]; $n]>| {
                 let m = meter_of(meter).map_err(UncertainError::Plain)?;
                 $path(m, x, u, r)
             };

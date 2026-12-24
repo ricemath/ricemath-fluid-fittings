@@ -47,6 +47,43 @@ const char *rm_fluid_fittings_note_text(int32_t note);
 int32_t rm_fluidfittings_change_k_basis_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_pressure_drop_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_k_from_pressure_drop_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidfittings_error_detail *detail);
+/* orifice_coefficient: taps (0 corner, 1 flange, 2 D and D/2) follows std_dev. */
+int32_t rm_fluidfittings_orifice_coefficient_propagate(const double *value, const double *std_dev, int32_t taps, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidfittings_error_detail *detail);
+/* mass_flow and differential_pressure: meter (0 to 5) comes first, as in the plain call. */
+int32_t rm_fluidfittings_mass_flow_propagate(int32_t meter, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_differential_pressure_propagate(int32_t meter, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidfittings_error_detail *detail);
+#define RM_FF_PROPAGATE(name) int32_t rm_fluidfittings_##name##_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidfittings_error_detail *detail)
+RM_FF_PROPAGATE(orifice_expansibility);
+RM_FF_PROPAGATE(orifice_pressure_loss);
+RM_FF_PROPAGATE(orifice_loss_coefficient);
+RM_FF_PROPAGATE(orifice_quarter_circle_coefficient);
+RM_FF_PROPAGATE(orifice_coefficient_from_loss);
+RM_FF_PROPAGATE(bend_rounded);
+RM_FF_PROPAGATE(bend_miter);
+RM_FF_PROPAGATE(contraction_sudden);
+RM_FF_PROPAGATE(contraction_rounded);
+RM_FF_PROPAGATE(contraction_conical);
+RM_FF_PROPAGATE(contraction_beveled);
+RM_FF_PROPAGATE(diffuser_conical);
+RM_FF_PROPAGATE(diffuser_curved);
+RM_FF_PROPAGATE(diffuser_pipe_reducer);
+RM_FF_PROPAGATE(entrance_rounded);
+RM_FF_PROPAGATE(entrance_angled);
+RM_FF_PROPAGATE(entrance_beveled);
+RM_FF_PROPAGATE(entrance_beveled_orifice);
+RM_FF_PROPAGATE(entrance_distance);
+RM_FF_PROPAGATE(expansion_sudden);
+RM_FF_PROPAGATE(isa_1932_nozzle_coefficient);
+RM_FF_PROPAGATE(long_radius_nozzle_coefficient);
+RM_FF_PROPAGATE(venturi_nozzle_coefficient);
+RM_FF_PROPAGATE(nozzle_expansibility);
+RM_FF_PROPAGATE(cv_to_kv);
+RM_FF_PROPAGATE(kv_to_cv);
+RM_FF_PROPAGATE(k_to_kv);
+RM_FF_PROPAGATE(kv_to_k);
+RM_FF_PROPAGATE(k_to_cv);
+RM_FF_PROPAGATE(cv_to_k);
+#undef RM_FF_PROPAGATE
 #ifdef __cplusplus
 }
 #endif
