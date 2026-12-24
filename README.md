@@ -1647,6 +1647,20 @@ Not in this language: batch_kernel, change_k_basis_batch, expansion_sudden_batch
 
 The batch functions are in the Rust library only.
 
+## Numbers with an uncertainty (optional)
+
+You can skip this section. Everything above works with plain numbers, and the plain calls do not change. If your inputs are measurements, the `_u` form of a function takes a value and a standard deviation for each input, in the order of the plain function. The result has the same value as the plain call, and a standard deviation.
+
+```rust
+use ricemath_fluid_fittings::basis::pressure_drop_u;
+use ricemath_fluid_fittings::uncertain::Measured;
+let plain = ricemath_fluid_fittings::pressure_drop(0.5_f64, 1000.0, 2.0)?;
+let r = pressure_drop_u(Measured::new(0.5_f64, 0.05)?, Measured::exact(1000.0), Measured::exact(2.0))?;
+assert_eq!(r.value, plain);
+```
+
+Read [numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/guide/numbers-with-an-uncertainty.md) for warnings, corners and correlated inputs.
+
 ## Release notes
 
 Newest first. These notes list what a Rust user can see. Read the [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md).

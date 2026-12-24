@@ -42,6 +42,7 @@ fn readme_sections_and_root_function_index() {
             "## Number types",
             "## Accuracy",
             "## Sources",
+            "## Numbers with an uncertainty (optional)",
             "## Release notes",
             "## Help",
         ]
@@ -295,6 +296,9 @@ fn readme_and_guide_links_resolve() {
         for link in text.split("](").skip(1) {
             let (target, _) = link.split_once(')').expect("closed Markdown link");
             let path = target.split('#').next().expect("link path");
+            if !page.ends_with("README.md") && path.starts_with("https://") {
+                continue;
+            }
             if page.ends_with("README.md") {
                 if path.is_empty() {
                     continue;
