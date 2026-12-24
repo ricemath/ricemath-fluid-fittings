@@ -110,6 +110,12 @@ func TestPagesHaveASectionForEachFunction(t *testing.T) {
 	}
 }
 
+// uncertaintyHelpers are the generic helpers of the uncertain types. They are not calculation
+// functions and have no section of their own.
+var uncertaintyHelpers = map[string]bool{
+	"NewMeasured": true, "Exact": true, "Outputs": true, "Propagate": true, "PropagateSeams": true,
+}
+
 // goDocsExports returns the exported generic calculation functions of the package.
 func goDocsExports(t *testing.T) map[string]bool {
 	t.Helper()
@@ -128,7 +134,9 @@ func goDocsExports(t *testing.T) map[string]bool {
 			t.Fatal(err)
 		}
 		for _, m := range pattern.FindAllStringSubmatch(string(data), -1) {
-			out[m[1]] = true
+			if !uncertaintyHelpers[m[1]] {
+				out[m[1]] = true
+			}
 		}
 	}
 	if len(out) != 38 {
