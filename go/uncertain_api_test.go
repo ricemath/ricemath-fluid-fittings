@@ -308,7 +308,7 @@ func apiCases3() []apiCase {
 }
 
 func apiCases() []apiCase {
-	var all []apiCase
+	all := make([]apiCase, 0, 64)
 	all = append(all, apiCases0()...)
 	all = append(all, apiCases1()...)
 	all = append(all, apiCases2()...)
