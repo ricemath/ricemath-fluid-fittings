@@ -1081,6 +1081,1716 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "CHANGE_K_BASIS_U",
+      "name": "CHANGE_K_BASIS_U",
+      "description": "Same as CHANGE_K_BASIS with uncertainty: refer a loss coefficient to a new diameter at the same flow and pressure loss. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "k1",
+          "description": "Dimensionless loss coefficient, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1",
+          "description": "Original diameter, finite and positive, in the same length unit as d2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "New diameter, finite and positive, in the same length unit as d1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k1_sd",
+          "description": "Standard deviation of k1, in the unit of k1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1_sd",
+          "description": "Standard deviation of d1, in the unit of d1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2_sd",
+          "description": "Standard deviation of d2, in the unit of d2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRESSURE_DROP_U",
+      "name": "PRESSURE_DROP_U",
+      "description": "Same as PRESSURE_DROP with uncertainty: compute pressure loss from a coefficient, density and reference velocity. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Dimensionless loss coefficient, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density in kg/m^3, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Reference velocity in m/s, finite; zero and negative values are allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_sd",
+          "description": "Standard deviation of k, in the unit of k; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_sd",
+          "description": "Standard deviation of rho, in the unit of rho; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_sd",
+          "description": "Standard deviation of v, in the unit of v; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "K_FROM_PRESSURE_DROP_U",
+      "name": "K_FROM_PRESSURE_DROP_U",
+      "description": "Same as K_FROM_PRESSURE_DROP with uncertainty: infer a loss coefficient from pressure loss, density and reference velocity. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "dp",
+          "description": "Pressure drop in Pa, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density in kg/m^3, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Reference velocity in m/s, finite and nonzero; either sign is allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_sd",
+          "description": "Standard deviation of dp, in the unit of dp; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_sd",
+          "description": "Standard deviation of rho, in the unit of rho; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_sd",
+          "description": "Standard deviation of v, in the unit of v; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BEND_ROUNDED_U",
+      "name": "BEND_ROUNDED_U",
+      "description": "Same as BEND_ROUNDED with uncertainty: compute a smooth bend loss coefficient referred to the pipe velocity. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as rc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rc",
+          "description": "Bend radius, finite and positive, in the same length unit as d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Bend angle in degrees, finite and greater than 0 and at most 180.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd",
+          "description": "Dimensionless Darcy friction factor, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rc_sd",
+          "description": "Standard deviation of rc, in the unit of rc; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_sd",
+          "description": "Standard deviation of angle, in the unit of angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd_sd",
+          "description": "Standard deviation of fd, in the unit of fd; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BEND_MITER_U",
+      "name": "BEND_MITER_U",
+      "description": "Same as BEND_MITER with uncertainty: compute a miter bend loss coefficient referred to the pipe velocity. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "Bend angle in degrees, finite and greater than 0 and at most 180.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_sd",
+          "description": "Standard deviation of angle, in the unit of angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONTRACTION_SUDDEN_U",
+      "name": "CONTRACTION_SUDDEN_U",
+      "description": "Same as CONTRACTION_SUDDEN with uncertainty: compute a sudden contraction loss coefficient referred to velocity in d2. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Upstream diameter, finite and positive, in the same length unit as d2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Downstream diameter, finite and positive, at most d1, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1_sd",
+          "description": "Standard deviation of d1, in the unit of d1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2_sd",
+          "description": "Standard deviation of d2, in the unit of d2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONTRACTION_ROUNDED_U",
+      "name": "CONTRACTION_ROUNDED_U",
+      "description": "Same as CONTRACTION_ROUNDED with uncertainty: compute a rounded contraction loss coefficient referred to velocity in d2. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Upstream diameter, finite and positive, in the same length unit as d2 and rc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Downstream diameter, finite and positive, at most d1, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rc",
+          "description": "Inlet radius, finite and nonnegative, at most d2, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1_sd",
+          "description": "Standard deviation of d1, in the unit of d1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2_sd",
+          "description": "Standard deviation of d2, in the unit of d2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rc_sd",
+          "description": "Standard deviation of rc, in the unit of rc; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONTRACTION_CONICAL_U",
+      "name": "CONTRACTION_CONICAL_U",
+      "description": "Same as CONTRACTION_CONICAL with uncertainty: compute a conical contraction loss coefficient referred to velocity in d2. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Upstream diameter, finite and positive, in the same length unit as d2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Downstream diameter, finite and positive, at most d1, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Full cone angle in degrees, finite and greater than 0 and at most 180.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd",
+          "description": "Dimensionless Darcy friction factor, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1_sd",
+          "description": "Standard deviation of d1, in the unit of d1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2_sd",
+          "description": "Standard deviation of d2, in the unit of d2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_sd",
+          "description": "Standard deviation of angle, in the unit of angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd_sd",
+          "description": "Standard deviation of fd, in the unit of fd; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONTRACTION_BEVELED_U",
+      "name": "CONTRACTION_BEVELED_U",
+      "description": "Same as CONTRACTION_BEVELED with uncertainty: compute a beveled contraction loss coefficient referred to velocity in d2. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Upstream diameter, finite and positive, in the same length unit as d2 and l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Downstream diameter, finite and positive, less than d1, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Bevel length, finite and nonnegative, in the same unit as the diameters.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Full bevel angle in degrees, finite and greater than 0 and less than 180.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1_sd",
+          "description": "Standard deviation of d1, in the unit of d1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2_sd",
+          "description": "Standard deviation of d2, in the unit of d2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l_sd",
+          "description": "Standard deviation of l, in the unit of l; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_sd",
+          "description": "Standard deviation of angle, in the unit of angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIFFUSER_CONICAL_U",
+      "name": "DIFFUSER_CONICAL_U",
+      "description": "Same as DIFFUSER_CONICAL with uncertainty: compute a conical diffuser loss coefficient referred to velocity in d1. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Upstream diameter, finite and positive, at most d2, in the same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Downstream diameter, finite and positive, in the same length unit as d1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Full cone angle in degrees, finite and greater than 0 and at most 180.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd",
+          "description": "Dimensionless Darcy friction factor, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1_sd",
+          "description": "Standard deviation of d1, in the unit of d1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2_sd",
+          "description": "Standard deviation of d2, in the unit of d2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_sd",
+          "description": "Standard deviation of angle, in the unit of angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd_sd",
+          "description": "Standard deviation of fd, in the unit of fd; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIFFUSER_CURVED_U",
+      "name": "DIFFUSER_CURVED_U",
+      "description": "Same as DIFFUSER_CURVED with uncertainty: compute a curved diffuser loss coefficient referred to velocity in d1. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Upstream diameter, finite and positive, at most d2, in the same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Downstream diameter, finite and positive, in the same length unit as d1 and l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Diffuser length, finite and nonnegative, in the same unit as the diameters.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1_sd",
+          "description": "Standard deviation of d1, in the unit of d1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2_sd",
+          "description": "Standard deviation of d2, in the unit of d2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l_sd",
+          "description": "Standard deviation of l, in the unit of l; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIFFUSER_PIPE_REDUCER_U",
+      "name": "DIFFUSER_PIPE_REDUCER_U",
+      "description": "Same as DIFFUSER_PIPE_REDUCER with uncertainty: compute an expanding pipe reducer loss coefficient referred to velocity in d1. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Upstream diameter, finite and positive, less than d2, in the same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Downstream diameter, finite and positive, in the same length unit as d1 and l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Reducer length, finite and positive, in the same unit as the diameters.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd1",
+          "description": "Upstream dimensionless Darcy friction factor, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd2",
+          "description": "Downstream dimensionless Darcy friction factor, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1_sd",
+          "description": "Standard deviation of d1, in the unit of d1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2_sd",
+          "description": "Standard deviation of d2, in the unit of d2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l_sd",
+          "description": "Standard deviation of l, in the unit of l; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd1_sd",
+          "description": "Standard deviation of fd1, in the unit of fd1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd2_sd",
+          "description": "Standard deviation of fd2, in the unit of fd2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ENTRANCE_ROUNDED_U",
+      "name": "ENTRANCE_ROUNDED_U",
+      "description": "Same as ENTRANCE_ROUNDED with uncertainty: compute a rounded entrance loss coefficient referred to the pipe velocity. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as rc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rc",
+          "description": "Inlet radius, finite and nonnegative, in the same length unit as d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rc_sd",
+          "description": "Standard deviation of rc, in the unit of rc; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ENTRANCE_ANGLED_U",
+      "name": "ENTRANCE_ANGLED_U",
+      "description": "Same as ENTRANCE_ANGLED with uncertainty: compute an angled entrance loss coefficient referred to the pipe velocity. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "Entrance angle in degrees, finite and greater than 0 and at most 90.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_sd",
+          "description": "Standard deviation of angle, in the unit of angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ENTRANCE_BEVELED_U",
+      "name": "ENTRANCE_BEVELED_U",
+      "description": "Same as ENTRANCE_BEVELED with uncertainty: compute a beveled entrance loss coefficient referred to the pipe velocity. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Bevel length, finite and nonnegative, in the same length unit as d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Bevel angle in degrees, finite and between 0 and 90 inclusive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l_sd",
+          "description": "Standard deviation of l, in the unit of l; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_sd",
+          "description": "Standard deviation of angle, in the unit of angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ENTRANCE_BEVELED_ORIFICE_U",
+      "name": "ENTRANCE_BEVELED_ORIFICE_U",
+      "description": "Same as ENTRANCE_BEVELED_ORIFICE with uncertainty: compute a beveled orifice entrance loss coefficient referred to the pipe velocity. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as d_o and l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Orifice diameter, finite and positive, at most d, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Bevel length, finite and nonnegative, in the same unit as the diameters.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Bevel angle in degrees, finite and between 0 and 90 inclusive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o_sd",
+          "description": "Standard deviation of d_o, in the unit of d_o; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l_sd",
+          "description": "Standard deviation of l, in the unit of l; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_sd",
+          "description": "Standard deviation of angle, in the unit of angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ENTRANCE_DISTANCE_U",
+      "name": "ENTRANCE_DISTANCE_U",
+      "description": "Same as ENTRANCE_DISTANCE with uncertainty: compute a projecting entrance loss coefficient referred to the pipe velocity. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Wall thickness or distance, finite and nonnegative, in the same length unit as d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXPANSION_SUDDEN_U",
+      "name": "EXPANSION_SUDDEN_U",
+      "description": "Same as EXPANSION_SUDDEN with uncertainty: compute a sudden expansion loss coefficient referred to velocity in d1. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Upstream diameter, finite and positive, at most d2, in the same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Downstream diameter, finite and positive, in the same length unit as d1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1_sd",
+          "description": "Standard deviation of d1, in the unit of d1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2_sd",
+          "description": "Standard deviation of d2, in the unit of d2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ISA_1932_NOZZLE_COEFFICIENT_U",
+      "name": "ISA_1932_NOZZLE_COEFFICIENT_U",
+      "description": "Same as ISA_1932_NOZZLE_COEFFICIENT with uncertainty: compute the ISA 1932 nozzle discharge coefficient. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as d_o.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Throat diameter, finite and positive, less than d, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_d",
+          "description": "Dimensionless pipe Reynolds number, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o_sd",
+          "description": "Standard deviation of d_o, in the unit of d_o; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_d_sd",
+          "description": "Standard deviation of re_d, in the unit of re_d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LONG_RADIUS_NOZZLE_COEFFICIENT_U",
+      "name": "LONG_RADIUS_NOZZLE_COEFFICIENT_U",
+      "description": "Same as LONG_RADIUS_NOZZLE_COEFFICIENT with uncertainty: compute the long radius nozzle discharge coefficient. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as d_o.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Throat diameter, finite and positive, less than d, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_d",
+          "description": "Dimensionless pipe Reynolds number, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o_sd",
+          "description": "Standard deviation of d_o, in the unit of d_o; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_d_sd",
+          "description": "Standard deviation of re_d, in the unit of re_d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VENTURI_NOZZLE_COEFFICIENT_U",
+      "name": "VENTURI_NOZZLE_COEFFICIENT_U",
+      "description": "Same as VENTURI_NOZZLE_COEFFICIENT with uncertainty: compute the venturi nozzle discharge coefficient. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as d_o.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Throat diameter, finite and positive, less than d, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o_sd",
+          "description": "Standard deviation of d_o, in the unit of d_o; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NOZZLE_EXPANSIBILITY_U",
+      "name": "NOZZLE_EXPANSIBILITY_U",
+      "description": "Same as NOZZLE_EXPANSIBILITY with uncertainty: compute the nozzle gas expansibility factor. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter, finite and positive, in the same length unit as d_o.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Throat diameter, finite and positive, less than d, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1",
+          "description": "Upstream absolute pressure, finite and positive, in the same pressure unit as p2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "Downstream absolute pressure, finite and positive, at most p1, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kappa",
+          "description": "Dimensionless isentropic exponent, finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o_sd",
+          "description": "Standard deviation of d_o, in the unit of d_o; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1_sd",
+          "description": "Standard deviation of p1, in the unit of p1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2_sd",
+          "description": "Standard deviation of p2, in the unit of p2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kappa_sd",
+          "description": "Standard deviation of kappa, in the unit of kappa; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ORIFICE_COEFFICIENT_U",
+      "name": "ORIFICE_COEFFICIENT_U",
+      "description": "Same as ORIFICE_COEFFICIENT with uncertainty: compute the sharp-edged orifice discharge coefficient. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Bore diameter in m, finite and positive, less than d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_d",
+          "description": "Dimensionless pipe Reynolds number, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "taps",
+          "description": "Integer tap code: 0 Corner, 1 Flange, 2 DAndHalfD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o_sd",
+          "description": "Standard deviation of d_o, in the unit of d_o; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_d_sd",
+          "description": "Standard deviation of re_d, in the unit of re_d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ORIFICE_EXPANSIBILITY_U",
+      "name": "ORIFICE_EXPANSIBILITY_U",
+      "description": "Same as ORIFICE_EXPANSIBILITY with uncertainty: compute the orifice gas expansibility factor. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Bore diameter in m, finite and positive, at most d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1",
+          "description": "Upstream absolute pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "Downstream absolute pressure in Pa, finite and positive, at most p1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kappa",
+          "description": "Dimensionless isentropic exponent, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o_sd",
+          "description": "Standard deviation of d_o, in the unit of d_o; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1_sd",
+          "description": "Standard deviation of p1, in the unit of p1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2_sd",
+          "description": "Standard deviation of p2, in the unit of p2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kappa_sd",
+          "description": "Standard deviation of kappa, in the unit of kappa; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ORIFICE_PRESSURE_LOSS_U",
+      "name": "ORIFICE_PRESSURE_LOSS_U",
+      "description": "Same as ORIFICE_PRESSURE_LOSS with uncertainty: compute the permanent orifice pressure loss. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Bore diameter in m, finite and positive, at most d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Dimensionless discharge coefficient, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp",
+          "description": "Measured differential pressure in Pa, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o_sd",
+          "description": "Standard deviation of d_o, in the unit of d_o; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviation of c, in the unit of c; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_sd",
+          "description": "Standard deviation of dp, in the unit of dp; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ORIFICE_LOSS_COEFFICIENT_U",
+      "name": "ORIFICE_LOSS_COEFFICIENT_U",
+      "description": "Same as ORIFICE_LOSS_COEFFICIENT with uncertainty: compute the permanent orifice loss coefficient on pipe velocity. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Bore diameter in m, finite and positive, at most d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Dimensionless discharge coefficient, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o_sd",
+          "description": "Standard deviation of d_o, in the unit of d_o; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviation of c, in the unit of c; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ORIFICE_QUARTER_CIRCLE_COEFFICIENT_U",
+      "name": "ORIFICE_QUARTER_CIRCLE_COEFFICIENT_U",
+      "description": "Same as ORIFICE_QUARTER_CIRCLE_COEFFICIENT with uncertainty: compute the quarter-circle orifice discharge coefficient. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Bore diameter in m, finite and positive, less than d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o_sd",
+          "description": "Standard deviation of d_o, in the unit of d_o; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ORIFICE_COEFFICIENT_FROM_LOSS_U",
+      "name": "ORIFICE_COEFFICIENT_FROM_LOSS_U",
+      "description": "Same as ORIFICE_COEFFICIENT_FROM_LOSS with uncertainty: recover the orifice discharge coefficient from permanent loss. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Bore diameter in m, finite and positive, less than d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless loss coefficient on pipe velocity, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o_sd",
+          "description": "Standard deviation of d_o, in the unit of d_o; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_sd",
+          "description": "Standard deviation of k, in the unit of k; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MASS_FLOW_U",
+      "name": "MASS_FLOW_U",
+      "description": "Same as MASS_FLOW with uncertainty: compute mass flow from measured differential pressure. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "meter",
+          "description": "Integer meter code: 0 OrificeCorner, 1 OrificeFlange, 2 OrificeDAndHalfD; 3 Isa1932Nozzle, 4 LongRadiusNozzle, 5 VenturiNozzle.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Bore diameter in m, finite and positive, less than d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp",
+          "description": "Measured differential pressure in Pa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Upstream density in kg/m^3, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity in Pa s, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "epsilon",
+          "description": "Dimensionless expansibility, finite, greater than 0 and at most 1; 1 for liquids.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o_sd",
+          "description": "Standard deviation of d_o, in the unit of d_o; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_sd",
+          "description": "Standard deviation of dp, in the unit of dp; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_sd",
+          "description": "Standard deviation of rho, in the unit of rho; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_sd",
+          "description": "Standard deviation of mu, in the unit of mu; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "epsilon_sd",
+          "description": "Standard deviation of epsilon, in the unit of epsilon; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIFFERENTIAL_PRESSURE_U",
+      "name": "DIFFERENTIAL_PRESSURE_U",
+      "description": "Same as DIFFERENTIAL_PRESSURE with uncertainty: compute differential pressure from mass flow. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "meter",
+          "description": "Integer meter code: 0 OrificeCorner, 1 OrificeFlange, 2 OrificeDAndHalfD; 3 Isa1932Nozzle, 4 LongRadiusNozzle, 5 VenturiNozzle.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o",
+          "description": "Bore diameter in m, finite and positive, less than d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qm",
+          "description": "Mass flow in kg/s, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Upstream density in kg/m^3, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity in Pa s, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "epsilon",
+          "description": "Dimensionless expansibility, finite, greater than 0 and at most 1; 1 for liquids.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_o_sd",
+          "description": "Standard deviation of d_o, in the unit of d_o; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qm_sd",
+          "description": "Standard deviation of qm, in the unit of qm; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_sd",
+          "description": "Standard deviation of rho, in the unit of rho; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_sd",
+          "description": "Standard deviation of mu, in the unit of mu; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "epsilon_sd",
+          "description": "Standard deviation of epsilon, in the unit of epsilon; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CV_TO_KV_U",
+      "name": "CV_TO_KV_U",
+      "description": "Same as CV_TO_KV with uncertainty: convert a US valve flow coefficient to metric. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "cv",
+          "description": "US flow coefficient in US gal/min at 1 psi, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cv_sd",
+          "description": "Standard deviation of cv, in the unit of cv; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KV_TO_CV_U",
+      "name": "KV_TO_CV_U",
+      "description": "Same as KV_TO_CV with uncertainty: convert a metric valve flow coefficient to US units. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "kv",
+          "description": "Metric flow coefficient in m^3/h at 1 bar, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kv_sd",
+          "description": "Standard deviation of kv, in the unit of kv; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "K_TO_KV_U",
+      "name": "K_TO_KV_U",
+      "description": "Same as K_TO_KV with uncertainty: convert a pipe loss coefficient to a metric flow coefficient. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Dimensionless loss coefficient on pipe velocity, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_sd",
+          "description": "Standard deviation of k, in the unit of k; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KV_TO_K_U",
+      "name": "KV_TO_K_U",
+      "description": "Same as KV_TO_K with uncertainty: convert a metric flow coefficient to a pipe loss coefficient. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "kv",
+          "description": "Metric flow coefficient in m^3/h at 1 bar, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kv_sd",
+          "description": "Standard deviation of kv, in the unit of kv; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "K_TO_CV_U",
+      "name": "K_TO_CV_U",
+      "description": "Same as K_TO_CV with uncertainty: convert a pipe loss coefficient to a US flow coefficient. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Dimensionless loss coefficient on pipe velocity, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_sd",
+          "description": "Standard deviation of k, in the unit of k; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CV_TO_K_U",
+      "name": "CV_TO_K_U",
+      "description": "Same as CV_TO_K with uncertainty: convert a US flow coefficient to a pipe loss coefficient. One row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "cv",
+          "description": "US flow coefficient in US gal/min at 1 psi, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Pipe diameter in m, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cv_sd",
+          "description": "Standard deviation of cv, in the unit of cv; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, in the unit of d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
