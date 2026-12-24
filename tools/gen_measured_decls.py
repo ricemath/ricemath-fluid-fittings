@@ -5,13 +5,16 @@ Usage: python3 -I tools/gen_measured_decls.py capi/src/measured.rs
 
 import re
 import sys
+from pathlib import Path
 
 
 def main() -> None:
-    text = open(sys.argv[1], encoding="utf-8").read()
+    """Read the export list and print one declaration per export."""
+    text = Path(sys.argv[1]).read_text(encoding="utf-8")
     pat = re.compile(
-        r"^\s+\w+::\w+, (rm_fluid_fittings_\w+_u), (rm_fluid_fittings_\w+_f32_u), \d+, \[([^\]]*)\];$",
-        re.M,
+        r"^\s+\w+::\w+, (rm_fluid_fittings_\w+_u), (rm_fluid_fittings_\w+_f32_u), "
+        r"\d+, \[([^\]]*)\];$",
+        re.MULTILINE,
     )
     for m in pat.finditer(text):
         args = [a.strip() for a in m.group(3).split(",")]
