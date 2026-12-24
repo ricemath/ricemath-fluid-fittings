@@ -16,8 +16,8 @@ fn run() -> String {
         return String::from("SKIP no temporary folder");
     }
     let install = Command::new("R")
-        .args(["CMD", "INSTALL", "--no-docs", "--library"])
-        .arg(&lib)
+        .args(["CMD", "INSTALL", "--no-docs"])
+        .arg(format!("--library={}", lib.display()))
         .arg("r")
         .env("RICEMATH_CAPI_DIR", &capi)
         .env("RICEMATH_CAPI_INCLUDE", Path::new(root).join("capi/include"))
