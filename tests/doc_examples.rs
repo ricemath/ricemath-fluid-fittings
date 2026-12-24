@@ -42,6 +42,7 @@ fn readme_sections_and_root_function_index() {
             "## Number types",
             "## Accuracy",
             "## Sources",
+            "## Numbers with an uncertainty (optional)",
             "## Release notes",
             "## Help",
         ]

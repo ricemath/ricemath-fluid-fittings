@@ -884,6 +884,8 @@ A warning `near_limit: <input>` means the value plus or minus 2 standard deviati
 
 The C library has the same `_propagate` form as `rm_fluidfittings_<name>_propagate` for every function in this section. It takes flat arrays `value`, `std_dev` and an optional row-major `corr` (NULL means no link), and returns the value, the standard deviation, a note and an optional gradient. See the C guide for the exact call.
 
+The functions `entrance_sharp`, `exit_normal`, the `_batch` functions and `batch_kernel` take plain numbers only. Read [numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/guide/numbers-with-an-uncertainty.md) for what a standard deviation means, how a warning looks and what to do with an unavailable output.
+
 The `_u` form of each function:
 
 - `cv_to_kv_u(cv)`: Warns when an input is within 2 standard deviations of its range; no seam inside the range.
