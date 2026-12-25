@@ -633,7 +633,8 @@ is
       L    : constant Limits :=
         [Above ("cv", 0.0), Above ("d", 0.0), others => <>];
       W    : constant Duals := Vars (X);
-      Q    : constant Dual := Area.Value * (W (2) * W (2)) / (W (1) * Per.Value);
+      Q    : constant Dual :=
+        Area.Value * (W (2) * W (2)) / (W (1) * Per.Value);
    begin
       return
         Run
@@ -666,7 +667,8 @@ is
       U : constant Vector := [D.Std_Dev, Rc.Std_Dev, others => 0.0];
       W : constant Duals := Vars (X);
       P : constant Duals := Vars ([D.Value, D.Value, others => 0.0]);
-      L : constant Limits := [Above ("d", 0.0), Above ("rc", 0.0), others => <>];
+      L : constant Limits :=
+        [Above ("d", 0.0), Above ("rc", 0.0), others => <>];
    begin
       return
         Run_Seam
@@ -751,7 +753,7 @@ is
       Cb    : constant Dual := (1.0 - G) * Pow (G, K (1.0) / (T + 1.0));
       Expo  : constant Dual := (1.0 - Pow (T, K (0.25))) / 2.0;
       Lam   : constant Dual := (1.0 - Cb * Pow (T, Expo)) * 0.622 + 1.0;
-      Delta : constant Dual := Lam - B * B;
+      Diff : constant Dual := Lam - B * B;
       Lm    : constant Limits :=
         [Above ("d", D_O.Value),
          Between ("d_o", 0.0, D.Value),
@@ -768,7 +770,7 @@ is
            4,
            Lm,
            R,
-           (1.0 - Cb * T) * Lam * Lam * 0.0696 + Delta * Delta);
+           (1.0 - Cb * T) * Lam * Lam * 0.0696 + Diff * Diff);
    end Entrance_Beveled_Orifice;
 
    --  Distance entrance with r = t / d: the polynomial for r <= 0.05.
@@ -787,7 +789,8 @@ is
       W : constant Duals := Vars (X);
       P : constant Duals :=
         Vars ([D.Value, D.Value * 0.05, others => 0.0]);
-      L : constant Limits := [Above ("d", 0.0), Above ("t", 0.0), others => <>];
+      L : constant Limits :=
+        [Above ("d", 0.0), Above ("t", 0.0), others => <>];
    begin
       return
         Run_Seam
