@@ -1267,4 +1267,787 @@ is
            + W (4) * W (3) * 1.2 * Sqrt (1.0 + Z * Z) / (W (2) * 8.0)
            + W (5) * (W (3) / W (2)) * B2 * B2 * 0.20);
    end Diffuser_Pipe_Reducer;
+
+   --  Meter functions. The gradient of each is written out as slopes, as in
+   --  the Rust crate; a gradient is built only when the plain call passed.
+
+   Seam_D : constant Real := 0.07112;
+
+   function Beta_Limits
+     (D, D_O : Real;
+      Third  : Limit := (others => <>);
+      Fourth : Limit := (others => <>);
+      Fifth  : Limit := (others => <>);
+      Sixth  : Limit := (others => <>)) return Limits
+   is ([Above ("d", D_O),
+        Between ("d_o", 0.0, D),
+        Third,
+        Fourth,
+        Fifth,
+        Sixth,
+        others => <>]);
+
+   function Isa_Slopes (D, D_O, Re : Real) return Vector is
+      B     : constant Real := D_O / D;
+      Q     : constant Real := Powf (1.0e6 / Re, 1.15);
+      Slope : constant Real := 0.00175 * B * B - 0.0033 * Powf (B, 4.15);
+      Db    : constant Real :=
+        -0.2262 * 4.1 * Powf (B, 3.1)
+        - (0.0035 * B - 0.0033 * 4.15 * Powf (B, 3.15)) * Q;
+   begin
+      return [-Db * B / D, Db / D, Slope * 1.15 * Q / Re, others => 0.0];
+   end Isa_Slopes;
+
+   function Long_Radius_Slopes (D, D_O, Re : Real) return Vector is
+      B  : constant Real := D_O / D;
+      Rt : constant Real := Sqrt (B * 1.0e6 / Re);
+      Db : constant Real := -0.00653 * Rt / (2.0 * B);
+   begin
+      return [-Db * B / D, Db / D, 0.00653 * Rt / (2.0 * Re), others => 0.0];
+   end Long_Radius_Slopes;
+
+   function Venturi_Slopes (D, D_O : Real) return Vector is
+      B  : constant Real := D_O / D;
+      Db : constant Real := -0.196 * 4.5 * Powf (B, 3.5);
+   begin
+      return [-Db * B / D, Db / D, others => 0.0];
+   end Venturi_Slopes;
+
+   --  Slopes of the expansibility of a nozzle for (d, p1, p2, kappa) with
+   --  the ratio beta already folded in: element 1 is the slope for beta.
+   function Nozzle_Exp_Slopes (Eps, B, P1, P2, Kp : Real) return Vector is
+      U      : constant Real := (P1 - P2) / P1;
+      Small  : constant Boolean := U < 1.0e-7;
+      B4     : constant Real := B * B * B * B;
+      Om4    : constant Real := 1.0 - B4;
+      T      : constant Real := (if Small then 0.0 else Ln_1p (-U));
+      G      : constant Real := Exp (2.0 * T / Kp);
+      H      : constant Real := Exp (T * (Kp - 1.0) / Kp);
+      W      : constant Real := -Exp_M1 (T * (Kp - 1.0) / Kp);
+      Den    : constant Real := 1.0 - B4 * G;
+      S_Beta : constant Real :=
+        (if Small
+         then 0.0
+         else -4.0 * B * B * B / Om4 + 4.0 * B * B * B * G / Den);
+      Dt     : constant Real :=
+        (if Small
+         then 0.0
+         else
+           2.0 / Kp + 2.0 * B4 * G / (Kp * Den) - H * (Kp - 1.0) / (Kp * W));
+      S_U    : constant Real :=
+        (if Small
+         then -1.5 / Kp - 2.0 * B4 / (Kp * Om4)
+         else -Dt / (1.0 - U) - 1.0 / U);
+      S_K    : constant Real :=
+        (if Small
+         then 0.0
+         else
+           1.0 / Kp
+           - 1.0 / (Kp - 1.0)
+           - 2.0 * T / (Kp * Kp)
+           - B4 * G * 2.0 * T / (Kp * Kp) / Den
+           - H * T / (Kp * Kp * W));
+      Half   : constant Real := Eps / 2.0;
+   begin
+      return
+        [Half * S_Beta,
+         Half * S_U * P2 / (P1 * P1),
+         -Half * S_U / P1,
+         Half * S_K,
+         others => 0.0];
+   end Nozzle_Exp_Slopes;
+
+   function Orifice_Exp_Slopes (D, D_O, P1, P2, Kp : Real) return Vector is
+      B    : constant Real := D_O / D;
+      B4   : constant Real := Powf (B, 4.0);
+      Poly : constant Real := 0.351 + 0.256 * B4 + 0.93 * B4 * B4;
+      L    : constant Real := Ln (P2 / P1);
+      E    : constant Real := Exp (L / Kp);
+      Db   : constant Real :=
+        -(1.024 * B * B * B + 7.44 * Powf (B, 7.0)) * (1.0 - E);
+   begin
+      return
+        [-Db * B / D,
+         Db / D,
+         -Poly * E / (Kp * P1),
+         Poly * E / (Kp * P2),
+         -Poly * E * L / (Kp * Kp),
+         others => 0.0];
+   end Orifice_Exp_Slopes;
+
+   type Loss_Parts is record
+      Om4, Q, Cb                : Real;
+      Om_B, Q_B, Cb_B, Q_C, Cb_C : Real;
+   end record;
+
+   function Loss_Terms (B, C : Real) return Loss_Parts is
+      B2  : constant Real := B * B;
+      B3  : constant Real := B2 * B;
+      Om4 : constant Real := 1.0 - B2 * B2;
+      Cb  : constant Real := C * B2;
+      Q   : constant Real := Sqrt (Om4 + Cb * Cb);
+   begin
+      return
+        (Om4  => Om4,
+         Q    => Q,
+         Cb   => Cb,
+         Om_B => -4.0 * B3,
+         Q_B  => (-4.0 * B3 + 4.0 * C * C * B3) / (2.0 * Q),
+         Cb_B => 2.0 * C * B,
+         Q_C  => Cb * B2 / Q,
+         Cb_C => B2);
+   end Loss_Terms;
+
+   --  Slopes of the Reader-Harris/Gallagher coefficient for (d, d_o, re_d).
+   --  Small selects the term that is added below the seam at d = 0.07112 m.
+   function Coefficient_Slopes
+     (D, D_O, Re : Real; Arrangement : Taps; Small : Boolean) return Vector
+   is
+      B    : constant Real := D_O / D;
+      L1   : constant Real :=
+        (case Arrangement is
+           when Corner => 0.0,
+           when D_And_Half_D => 1.0,
+           when Flange => 0.0254 / D);
+      L2   : constant Real :=
+        (case Arrangement is
+           when Corner => 0.0,
+           when D_And_Half_D => 0.47,
+           when Flange => 0.0254 / D);
+      Dl1  : constant Real := (if Arrangement = Flange then -L1 / D else 0.0);
+      Dl2  : constant Real := (if Arrangement = Flange then -L2 / D else 0.0);
+      A    : constant Real := Powf (19_000.0 * B / Re, 0.8);
+      A_B  : constant Real := 0.8 * A / B;
+      A_Re : constant Real := -0.8 * A / Re;
+      T2   : constant Real := 0.000_521 * Powf (1.0e6 * B / Re, 0.7);
+      Bb   : constant Real := 0.0188 + 0.0063 * A;
+      Pw   : constant Real := Powf (B, 3.5);
+      Qq   : constant Real := Powf (1.0e6 / Re, 0.3);
+      Tap  : constant Real :=
+        0.043 + 0.08 * Exp (-10.0 * L1) - 0.123 * Exp (-7.0 * L1);
+      Tap_L : constant Real := -0.8 * Exp (-10.0 * L1) + 0.861 * Exp (-7.0 * L1);
+      F    : constant Real := 1.0 - 0.11 * A;
+      B4   : constant Real := Powf (B, 4.0);
+      Om4  : constant Real := 1.0 - B4;
+      G    : constant Real := B4 / Om4;
+      G_B  : constant Real := 4.0 * Powf (B, 3.0) / (Om4 * Om4);
+      M2   : constant Real := 2.0 * L2 / (1.0 - B);
+      E    : constant Real := M2 - 0.8 * Powf (M2, 1.1);
+      E_M  : constant Real := 1.0 - 0.88 * Powf (M2, 0.1);
+      M2_B : constant Real := 2.0 * L2 / ((1.0 - B) * (1.0 - B));
+      M2_L : constant Real := 2.0 / (1.0 - B);
+      C_B  : Real :=
+        0.0522 * B - 1.728 * Powf (B, 7.0)
+        + 0.7 * T2 / B
+        + 0.0063 * A_B * Pw * Qq + Bb * 3.5 * Pw / B * Qq
+        + Tap * (-0.11 * A_B) * G + Tap * F * G_B
+        - 0.031 * (E_M * M2_B * Powf (B, 1.3) + E * 1.3 * Powf (B, 0.3));
+      C_Re : constant Real :=
+        -0.7 * T2 / Re
+        + 0.0063 * A_Re * Pw * Qq - Bb * Pw * 0.3 * Qq / Re
+        + Tap * (-0.11 * A_Re) * G;
+      C_L1 : constant Real := Tap_L * F * G;
+      C_L2 : constant Real := -0.031 * E_M * M2_L * Powf (B, 1.3);
+      C_D  : Real := 0.0;
+   begin
+      if Small then
+         C_B := C_B - 0.011 * (2.8 - D / 0.0254);
+         C_D := -0.011 * (0.75 - B) / 0.0254;
+      end if;
+      return
+        [-C_B * B / D + C_D + C_L1 * Dl1 + C_L2 * Dl2,
+         C_B / D,
+         C_Re,
+         others => 0.0];
+   end Coefficient_Slopes;
+
+   function Isa_1932_Nozzle_Coefficient
+     (D, D_O, Re_D : Measured; R : Correlation := Identity)
+      return Call_Result
+   is
+      X : constant Vector := [D.Value, D_O.Value, Re_D.Value, others => 0.0];
+      U : constant Vector :=
+        [D.Std_Dev, D_O.Std_Dev, Re_D.Std_Dev, others => 0.0];
+      L : constant Limits :=
+        Beta_Limits (D.Value, D_O.Value, Above ("re_d", 0.0));
+      P : constant Plain_Nozzle.N.Result :=
+        Plain_Nozzle.Isa_1932_Nozzle_Coefficient
+          (D.Value, D_O.Value, Re_D.Value);
+   begin
+      return
+        Run
+          (Lift (P),
+           X,
+           U,
+           3,
+           L,
+           R,
+           Grad
+             (0.0,
+              (if P.Success
+               then Isa_Slopes (D.Value, D_O.Value, Re_D.Value)
+               else Zeros)));
+   end Isa_1932_Nozzle_Coefficient;
+
+   function Long_Radius_Nozzle_Coefficient
+     (D, D_O, Re_D : Measured; R : Correlation := Identity)
+      return Call_Result
+   is
+      X : constant Vector := [D.Value, D_O.Value, Re_D.Value, others => 0.0];
+      U : constant Vector :=
+        [D.Std_Dev, D_O.Std_Dev, Re_D.Std_Dev, others => 0.0];
+      L : constant Limits :=
+        Beta_Limits (D.Value, D_O.Value, Above ("re_d", 0.0));
+      P : constant Plain_Nozzle.N.Result :=
+        Plain_Nozzle.Long_Radius_Nozzle_Coefficient
+          (D.Value, D_O.Value, Re_D.Value);
+   begin
+      return
+        Run
+          (Lift (P),
+           X,
+           U,
+           3,
+           L,
+           R,
+           Grad
+             (0.0,
+              (if P.Success
+               then Long_Radius_Slopes (D.Value, D_O.Value, Re_D.Value)
+               else Zeros)));
+   end Long_Radius_Nozzle_Coefficient;
+
+   function Venturi_Nozzle_Coefficient
+     (D, D_O : Measured; R : Correlation := Identity) return Call_Result
+   is
+      X : constant Vector := [D.Value, D_O.Value, others => 0.0];
+      U : constant Vector := [D.Std_Dev, D_O.Std_Dev, others => 0.0];
+      L : constant Limits := Beta_Limits (D.Value, D_O.Value);
+      P : constant Plain_Nozzle.N.Result :=
+        Plain_Nozzle.Venturi_Nozzle_Coefficient (D.Value, D_O.Value);
+   begin
+      return
+        Run
+          (Lift (P),
+           X,
+           U,
+           2,
+           L,
+           R,
+           Grad
+             (0.0,
+              (if P.Success
+               then Venturi_Slopes (D.Value, D_O.Value)
+               else Zeros)));
+   end Venturi_Nozzle_Coefficient;
+
+   function Nozzle_Expansibility
+     (D, D_O, P1, P2, Kappa : Measured; R : Correlation := Identity)
+      return Call_Result
+   is
+      X : constant Vector :=
+        [D.Value, D_O.Value, P1.Value, P2.Value, Kappa.Value, others => 0.0];
+      U : constant Vector :=
+        [D.Std_Dev,
+         D_O.Std_Dev,
+         P1.Std_Dev,
+         P2.Std_Dev,
+         Kappa.Std_Dev,
+         others => 0.0];
+      L : constant Limits :=
+        Beta_Limits
+          (D.Value,
+           D_O.Value,
+           Above ("p1", Real'Max (P2.Value, 0.0)),
+           Between ("p2", 0.0, P1.Value),
+           Above ("kappa", 1.0));
+      P : constant Plain_Nozzle.N.Result :=
+        Plain_Nozzle.Nozzle_Expansibility
+          (D.Value, D_O.Value, P1.Value, P2.Value, Kappa.Value);
+      B : constant Real := D_O.Value / D.Value;
+      S : constant Vector :=
+        (if P.Success
+         then
+           Nozzle_Exp_Slopes
+             (P.Value, B, P1.Value, P2.Value, Kappa.Value)
+         else Zeros);
+   begin
+      return
+        Run
+          (Lift (P),
+           X,
+           U,
+           5,
+           L,
+           R,
+           Grad
+             (0.0,
+              [-S (1) * B / D.Value, S (1) / D.Value, S (2), S (3), S (4),
+               others => 0.0]));
+   end Nozzle_Expansibility;
+
+   function Orifice_Expansibility
+     (D, D_O, P1, P2, Kappa : Measured; R : Correlation := Identity)
+      return Call_Result
+   is
+      X : constant Vector :=
+        [D.Value, D_O.Value, P1.Value, P2.Value, Kappa.Value, others => 0.0];
+      U : constant Vector :=
+        [D.Std_Dev,
+         D_O.Std_Dev,
+         P1.Std_Dev,
+         P2.Std_Dev,
+         Kappa.Std_Dev,
+         others => 0.0];
+      L : constant Limits :=
+        Beta_Limits
+          (D.Value,
+           D_O.Value,
+           Above ("p1", Real'Max (P2.Value, 0.0)),
+           Between ("p2", 0.0, P1.Value),
+           Above ("kappa", 0.0));
+      P : constant Plain_Orifice.N.Result :=
+        Plain_Orifice.Orifice_Expansibility
+          (D.Value, D_O.Value, P1.Value, P2.Value, Kappa.Value);
+   begin
+      return
+        Run
+          (Lift (P),
+           X,
+           U,
+           5,
+           L,
+           R,
+           Grad
+             (0.0,
+              (if P.Success
+               then
+                 Orifice_Exp_Slopes
+                   (D.Value, D_O.Value, P1.Value, P2.Value, Kappa.Value)
+               else Zeros)));
+   end Orifice_Expansibility;
+
+   function Orifice_Pressure_Loss
+     (D, D_O, C, Dp : Measured; R : Correlation := Identity)
+      return Call_Result
+   is
+      X : constant Vector :=
+        [D.Value, D_O.Value, C.Value, Dp.Value, others => 0.0];
+      U : constant Vector :=
+        [D.Std_Dev, D_O.Std_Dev, C.Std_Dev, Dp.Std_Dev, others => 0.0];
+      L : constant Limits :=
+        Beta_Limits
+          (D.Value, D_O.Value, Above ("c", 0.0), Above ("dp", 0.0));
+      P : constant Plain_Orifice.N.Result :=
+        Plain_Orifice.Orifice_Pressure_Loss
+          (D.Value, D_O.Value, C.Value, Dp.Value);
+      B : constant Real := D_O.Value / D.Value;
+      T : constant Loss_Parts :=
+        (if P.Success
+         then Loss_Terms (B, C.Value)
+         else (others => 0.0));
+      S : constant Real := T.Q + T.Cb;
+      F : constant Real := T.Om4 / (S * S) * Dp.Value;
+      Fb : constant Real :=
+        Dp.Value
+        * (T.Om_B / (S * S)
+           - 2.0 * T.Om4 * (T.Q_B + T.Cb_B) / (S * S * S));
+      Fc : constant Real :=
+        Dp.Value * (-2.0 * T.Om4 * (T.Q_C + T.Cb_C) / (S * S * S));
+   begin
+      return
+        Run
+          (Lift (P),
+           X,
+           U,
+           4,
+           L,
+           R,
+           Grad
+             (0.0,
+              (if P.Success
+               then
+                 [-Fb * B / D.Value, Fb / D.Value, Fc, F / Dp.Value,
+                  others => 0.0]
+               else Zeros)));
+   end Orifice_Pressure_Loss;
+
+   function Orifice_Loss_Coefficient
+     (D, D_O, C : Measured; R : Correlation := Identity) return Call_Result
+   is
+      X : constant Vector := [D.Value, D_O.Value, C.Value, others => 0.0];
+      U : constant Vector :=
+        [D.Std_Dev, D_O.Std_Dev, C.Std_Dev, others => 0.0];
+      L : constant Limits :=
+        Beta_Limits (D.Value, D_O.Value, Above ("c", 0.0));
+      P : constant Plain_Orifice.N.Result :=
+        Plain_Orifice.Orifice_Loss_Coefficient (D.Value, D_O.Value, C.Value);
+      B : constant Real := D_O.Value / D.Value;
+      T : constant Loss_Parts :=
+        (if P.Success
+         then Loss_Terms (B, C.Value)
+         else (others => 0.0));
+      S   : constant Real := T.Q + T.Cb;
+      Den : constant Real := S * T.Cb;
+      G   : constant Real := T.Om4 / Den;
+      Gb  : constant Real :=
+        T.Om_B / Den
+        - T.Om4 * ((T.Q_B + T.Cb_B) * T.Cb + S * T.Cb_B) / (Den * Den);
+      Gc  : constant Real :=
+        -T.Om4 * ((T.Q_C + T.Cb_C) * T.Cb + S * T.Cb_C) / (Den * Den);
+   begin
+      return
+        Run
+          (Lift (P),
+           X,
+           U,
+           3,
+           L,
+           R,
+           Grad
+             (0.0,
+              (if P.Success
+               then
+                 [-2.0 * G * Gb * B / D.Value,
+                  2.0 * G * Gb / D.Value,
+                  2.0 * G * Gc,
+                  others => 0.0]
+               else Zeros)));
+   end Orifice_Loss_Coefficient;
+
+   function Orifice_Quarter_Circle_Coefficient
+     (D, D_O : Measured; R : Correlation := Identity) return Call_Result
+   is
+      X : constant Vector := [D.Value, D_O.Value, others => 0.0];
+      U : constant Vector := [D.Std_Dev, D_O.Std_Dev, others => 0.0];
+      L : constant Limits := Beta_Limits (D.Value, D_O.Value);
+      P : constant Plain_Orifice.N.Result :=
+        Plain_Orifice.Orifice_Quarter_Circle_Coefficient
+          (D.Value, D_O.Value);
+      B  : constant Real := D_O.Value / D.Value;
+      Db : constant Real := (4.5252 * B - 2.32316) * B + 0.3309;
+   begin
+      return
+        Run
+          (Lift (P),
+           X,
+           U,
+           2,
+           L,
+           R,
+           Grad
+             (0.0,
+              (if P.Success
+               then [-Db * B / D.Value, Db / D.Value, others => 0.0]
+               else Zeros)));
+   end Orifice_Quarter_Circle_Coefficient;
+
+   function Orifice_Coefficient_From_Loss
+     (D, D_O, K : Measured; R : Correlation := Identity) return Call_Result
+   is
+      X : constant Vector := [D.Value, D_O.Value, K.Value, others => 0.0];
+      U : constant Vector :=
+        [D.Std_Dev, D_O.Std_Dev, K.Std_Dev, others => 0.0];
+      L : constant Limits :=
+        Beta_Limits (D.Value, D_O.Value, Above ("k", 0.0));
+      P : constant Plain_Orifice.N.Result :=
+        Plain_Orifice.Orifice_Coefficient_From_Loss
+          (D.Value, D_O.Value, K.Value);
+      B  : constant Real := D_O.Value / D.Value;
+      B4 : constant Real := B * B * B * B;
+      Sk : constant Real := (if P.Success then Sqrt (K.Value) else 1.0);
+      Cc : constant Real :=
+        (if P.Success
+         then Sqrt ((1.0 - B4) / (B4 * (K.Value + 2.0 * Sk)))
+         else 0.0);
+      Db : constant Real :=
+        0.5 * Cc * (-4.0 * B * B * B / (1.0 - B4) - 4.0 / B);
+      Dk : constant Real :=
+        -0.5 * Cc * (1.0 + 1.0 / Sk) / (K.Value + 2.0 * Sk);
+   begin
+      return
+        Run
+          (Lift (P),
+           X,
+           U,
+           3,
+           L,
+           R,
+           Grad
+             (0.0,
+              (if P.Success
+               then [-Db * B / D.Value, Db / D.Value, Dk, others => 0.0]
+               else Zeros)));
+   end Orifice_Coefficient_From_Loss;
+
+   --  The orifice coefficient with a corner at d = 0.07112 m. Q is minus d,
+   --  so that Low applies for d >= the seam and High below it.
+   function Orifice_Coefficient
+     (D, D_O, Re_D : Measured;
+      Arrangement  : Taps;
+      R            : Correlation := Identity) return Call_Result
+   is
+      X : constant Vector := [D.Value, D_O.Value, Re_D.Value, others => 0.0];
+      U : constant Vector :=
+        [D.Std_Dev, D_O.Std_Dev, Re_D.Std_Dev, others => 0.0];
+      W : constant Duals := Vars (X);
+      L : constant Limits :=
+        Beta_Limits (D.Value, D_O.Value, Above ("re_d", 0.0));
+      P : constant Plain_Orifice.N.Result :=
+        Plain_Orifice.Orifice_Coefficient
+          (D.Value, D_O.Value, Re_D.Value, Arrangement);
+      Small : constant Vector :=
+        (if P.Success
+         then
+           Coefficient_Slopes
+             (D.Value, D_O.Value, Re_D.Value, Arrangement, True)
+         else Zeros);
+      Large : constant Vector :=
+        (if P.Success
+         then
+           Coefficient_Slopes
+             (D.Value, D_O.Value, Re_D.Value, Arrangement, False)
+         else Zeros);
+   begin
+      return
+        Run_Seam
+          (Lift (P),
+           X,
+           U,
+           3,
+           L,
+           R,
+           W (1) * (-1.0),
+           -Seam_D,
+           Grad (0.0, Large),
+           Grad (0.0, Small),
+           0.0,
+           "d");
+   end Orifice_Coefficient;
+
+   --  The slopes of the coefficient of a meter, with its value.
+   type Coefficient is record
+      C : Real;
+      G : Vector;
+   end record;
+
+   function Meter_Slopes
+     (Instrument : Meter; D, D_O, Re : Real; Small : Boolean)
+      return Coefficient
+   is
+      Plain_O : constant Plain_Orifice.N.Result :=
+        Plain_Orifice.Orifice_Coefficient
+          (D,
+           D_O,
+           Re,
+           (if Instrument.Kind = Orifice
+            then Instrument.Arrangement
+            else Corner));
+      Plain_I : constant Plain_Nozzle.N.Result :=
+        Plain_Nozzle.Isa_1932_Nozzle_Coefficient (D, D_O, Re);
+      Plain_L : constant Plain_Nozzle.N.Result :=
+        Plain_Nozzle.Long_Radius_Nozzle_Coefficient (D, D_O, Re);
+      Plain_V : constant Plain_Nozzle.N.Result :=
+        Plain_Nozzle.Venturi_Nozzle_Coefficient (D, D_O);
+   begin
+      case Instrument.Kind is
+         when Orifice =>
+            return
+              (C => (if Plain_O.Success then Plain_O.Value else Zero),
+               G =>
+                 Coefficient_Slopes
+                   (D, D_O, Re, Instrument.Arrangement, Small));
+
+         when Isa_1932_Nozzle =>
+            return
+              (C => (if Plain_I.Success then Plain_I.Value else Zero),
+               G => Isa_Slopes (D, D_O, Re));
+
+         when Long_Radius_Nozzle =>
+            return
+              (C => (if Plain_L.Success then Plain_L.Value else Zero),
+               G => Long_Radius_Slopes (D, D_O, Re));
+
+         when Venturi_Nozzle =>
+            return
+              (C => (if Plain_V.Success then Plain_V.Value else Zero),
+               G => Venturi_Slopes (D, D_O));
+      end case;
+   end Meter_Slopes;
+
+   --  Slopes of the mass flow (Mass is True) or of the pressure drop for
+   --  X = (d, d_o, load, rho, mu, epsilon). The mass flow uses the implicit
+   --  slopes at the converged flow, never a derivative of the loop.
+   function Flow_Slopes
+     (Instrument : Meter;
+      X          : Vector;
+      Mass       : Boolean;
+      Small      : Boolean;
+      Flow_Value : Real) return Vector
+   is
+      D    : constant Real := X (1);
+      D_O  : constant Real := X (2);
+      Load : constant Real := X (3);
+      Rho  : constant Real := X (4);
+      Mu   : constant Real := X (5);
+      Eps  : constant Real := X (6);
+      B    : constant Real := D_O / D;
+      B3   : constant Real := B * B * B;
+      Om4  : constant Real := 1.0 - B * B3;
+      H_D  : constant Real := -2.0 * B * B3 / (D * Om4);
+      H_Do : constant Real := 2.0 / D_O + 2.0 * B3 / (D * Om4);
+      Re   : constant Real :=
+        4.0 * (if Mass then Flow_Value else Load) / (Pi * D * Mu);
+      S    : constant Coefficient := Meter_Slopes (Instrument, D, D_O, Re, Small);
+      C    : constant Real := S.C;
+      Cd   : constant Real := S.G (1);
+      Cdo  : constant Real := S.G (2);
+      Cre  : constant Real := S.G (3);
+   begin
+      if Mass then
+         declare
+            W   : constant Real := Flow_Value / C;
+            Den : constant Real := 1.0 - W * Cre * Re / Flow_Value;
+         begin
+            return
+              [(W * H_D * C + W * (Cd - Cre * Re / D)) / Den,
+               (W * H_Do * C + W * Cdo) / Den,
+               W * C / (2.0 * Load) / Den,
+               W * C / (2.0 * Rho) / Den,
+               W * (-Cre * Re / Mu) / Den,
+               W * C / Eps / Den,
+               others => 0.0];
+         end;
+      end if;
+      declare
+         H : constant Real := Eps * (Pi * 0.25) * D_O * D_O / Sqrt (Om4);
+         F : constant Real := C * H;
+         P : constant Real := (Load / F) * (Load / F) / (2.0 * Rho);
+      begin
+         return
+           [P * (-2.0 * (Cd - Cre * Re / D) / C - 2.0 * H_D),
+            P * (-2.0 * Cdo / C - 2.0 * H_Do),
+            P * (2.0 / Load - 2.0 * Cre * Re / (Load * C)),
+            -P / Rho,
+            P * 2.0 * Cre * Re / (C * Mu),
+            -2.0 * P / Eps,
+            others => 0.0];
+      end;
+   end Flow_Slopes;
+
+   function Flow_Call
+     (Instrument : Meter;
+      Plain      : N.Result;
+      Flow_Value : Real;
+      Mass       : Boolean;
+      Load_Name  : String;
+      Inputs     : Vector;
+      U          : Vector;
+      R          : Correlation) return Call_Result
+   is
+      L : constant Limits :=
+        Beta_Limits
+          (Inputs (1),
+           Inputs (2),
+           Above (Load_Name, 0.0),
+           Above ("rho", 0.0),
+           Above ("mu", 0.0),
+           Between ("epsilon", 0.0, 1.0));
+      Ok : constant Boolean := Plain.Success;
+      Large : constant Vector :=
+        (if Ok
+         then Flow_Slopes (Instrument, Inputs, Mass, False, Flow_Value)
+         else Zeros);
+      Small : constant Vector :=
+        (if Ok and then Instrument.Kind = Orifice
+         then Flow_Slopes (Instrument, Inputs, Mass, True, Flow_Value)
+         else Zeros);
+      W : constant Duals := Vars (Inputs);
+   begin
+      if Instrument.Kind = Orifice then
+         return
+           Run_Seam
+             (Plain,
+              Inputs,
+              U,
+              6,
+              L,
+              R,
+              W (1) * (-1.0),
+              -Seam_D,
+              Grad (0.0, Large),
+              Grad (0.0, Small),
+              0.0,
+              "d");
+      end if;
+      return Run (Plain, Inputs, U, 6, L, R, Grad (0.0, Large));
+   end Flow_Call;
+
+   function Mass_Flow
+     (Instrument : Meter;
+      D, D_O, Dp, Rho, Mu, Epsilon : Measured;
+      R : Correlation := Identity) return Call_Result
+   is
+      P : constant Plain_Flow.N.Result :=
+        Plain_Flow.Mass_Flow
+          (Instrument,
+           D.Value,
+           D_O.Value,
+           Dp.Value,
+           Rho.Value,
+           Mu.Value,
+           Epsilon.Value);
+   begin
+      return
+        Flow_Call
+          (Instrument,
+           Lift (P),
+           (if P.Success then P.Value else Zero),
+           True,
+           "dp",
+           [D.Value, D_O.Value, Dp.Value, Rho.Value, Mu.Value, Epsilon.Value,
+            others => 0.0],
+           [D.Std_Dev,
+            D_O.Std_Dev,
+            Dp.Std_Dev,
+            Rho.Std_Dev,
+            Mu.Std_Dev,
+            Epsilon.Std_Dev,
+            others => 0.0],
+           R);
+   end Mass_Flow;
+
+   function Differential_Pressure
+     (Instrument : Meter;
+      D, D_O, Qm, Rho, Mu, Epsilon : Measured;
+      R : Correlation := Identity) return Call_Result
+   is
+      P : constant Plain_Flow.N.Result :=
+        Plain_Flow.Differential_Pressure
+          (Instrument,
+           D.Value,
+           D_O.Value,
+           Qm.Value,
+           Rho.Value,
+           Mu.Value,
+           Epsilon.Value);
+   begin
+      return
+        Flow_Call
+          (Instrument,
+           Lift (P),
+           (if P.Success then P.Value else Zero),
+           False,
+           "qm",
+           [D.Value, D_O.Value, Qm.Value, Rho.Value, Mu.Value, Epsilon.Value,
+            others => 0.0],
+           [D.Std_Dev,
+            D_O.Std_Dev,
+            Qm.Std_Dev,
+            Rho.Std_Dev,
+            Mu.Std_Dev,
+            Epsilon.Std_Dev,
+            others => 0.0],
+           R);
+   end Differential_Pressure;
 end Ricemath_Fluid_Fittings.Uncertain;
