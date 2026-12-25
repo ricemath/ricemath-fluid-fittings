@@ -9,7 +9,6 @@ description = "Calculate the pressure loss of pipe fittings and valves, and read
 keywords = ["pipe", "fitting", "pressure loss", "loss coefficient", "valve", "Cv", "Kv", "orifice", "nozzle", "flow meter", "fluid mechanics", "ISO 5167"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
