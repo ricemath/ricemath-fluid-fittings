@@ -13,11 +13,12 @@ BANNED = (".so", ".dylib", ".dll", ".a", ".lib", ".pyd")
 
 
 def problems(names: list[str]) -> list[str]:
-    """The faults of a list of archive member names, with the top folder removed."""
+    """Return the faults of a list of archive member names."""
     inside = {name.split("/", 1)[1] for name in names if "/" in name}
     found = [f"missing: {need}" for need in REQUIRED if need not in inside]
     found += [f"built file: {name}" for name in sorted(inside) if name.endswith(BANNED)]
-    found += ["a _lib/ folder is in the archive"] if any("/_lib/" in f"/{n}" for n in inside) else []
+    if any("/_lib/" in f"/{n}" for n in inside):
+        found.append("a _lib/ folder is in the archive")
     return found
 
 
