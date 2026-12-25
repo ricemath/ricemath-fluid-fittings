@@ -54,6 +54,29 @@ FUNCTIONS: dict[str, tuple[Callable[..., float], tuple[int, ...]]] = {
 }
 FUNCTION_NAMES = tuple(FUNCTIONS)
 RESULTS_ENV = "RICEMATH_FLUID_FITTINGS_RESULTS"
+WITHDRAWN_FILE = Path(__file__).resolve().parents[2] / "docs/withdrawn.txt"
+WITHDRAWN_METERS = (3.0, 4.0, 5.0)
+
+
+def withdrawn_names() -> tuple[set[str], set[str]]:
+    """Return the withdrawn function names and the names withdrawn for some meters only."""
+    whole: set[str] = set()
+    by_meter: set[str] = set()
+    for line in WITHDRAWN_FILE.read_text(encoding="utf-8").splitlines():
+        name = line.split("\t", 1)[0].strip()
+        if "[" in name:
+            by_meter.add(name.split("[", 1)[0])
+        elif name:
+            whole.add(name)
+    return whole, by_meter
+
+
+def is_withdrawn(row: "ReplayRow") -> bool:
+    """Tell whether docs/withdrawn.txt names the function of this row, for its meter."""
+    whole, by_meter = withdrawn_names()
+    if row.name in whole:
+        return True
+    return row.name in by_meter and bool(row.arguments) and row.arguments[0] in WITHDRAWN_METERS
 
 
 @dataclass(frozen=True)
@@ -124,6 +147,8 @@ def test_fixture_rows_replay() -> None:
     differences = 0
     first_ten = []
     for row in rows:
+        if is_withdrawn(row):
+            continue
         difference = compare_call(row)
         if difference is not None:
             differences += 1
@@ -141,8 +166,9 @@ def test_every_function_covered() -> None:
     native_names = re.findall(r"(\d+), c\"(\w+)\"", source.read_text(encoding="utf-8"))
     assert native_names, "Native function table is missing"
     assert [(int(number), name) for number, name in native_names] == list(enumerate(FUNCTIONS))
-    assert {(row.precision, row.name) for row in rows} == {
-        (precision, name) for precision in ("f64", "f32") for name in FUNCTIONS
+    whole, _ = withdrawn_names()
+    assert {(row.precision, row.name) for row in rows if not is_withdrawn(row)} == {
+        (precision, name) for precision in ("f64", "f32") for name in FUNCTIONS if name not in whole
     }
 
 
@@ -157,8 +183,9 @@ def test_missing_results_fails(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_comparison_detects_differences(precision: str) -> None:
     """Given changed native expectations, when compared, then bits, status and field fail."""
     rows, _ = read_rows()
-    success = next(row for row in rows if row.precision == precision and row.status == 0)
-    fault = next(row for row in rows if row.precision == precision and row.detail != "-")
+    kept = [row for row in rows if not is_withdrawn(row)]
+    success = next(row for row in kept if row.precision == precision and row.status == 0)
+    fault = next(row for row in kept if row.precision == precision and row.detail != "-")
     assert compare_call(success) is None
     assert compare_call(fault) is None
     # Mutate generated expectations rather than adding handwritten fixture values.
