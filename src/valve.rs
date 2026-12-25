@@ -78,7 +78,6 @@ pub(crate) fn kv_area<T: Float>() -> T {
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: The definitions of the flow coefficients Kv and Cv and of the US gallon and the psi (exact units); IEC 60534-2-1 (control valve sizing), named for the Kv definition; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/valve.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn cv_to_kv<T: Float>(cv: T) -> Result<T, Error> {
-    #[allow(unreachable_code)]
     if true { return Err(Error::InvalidInput { name: "withdrawn", reason: "withdrawn" }); }
     check_positive("cv", cv)?;
     value(cv * kv_per_cv())
@@ -126,7 +125,6 @@ pub fn cv_to_kv<T: Float>(cv: T) -> Result<T, Error> {
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: The definitions of the flow coefficients Kv and Cv and of the US gallon and the psi (exact units); IEC 60534-2-1 (control valve sizing), named for the Kv definition; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/valve.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn kv_to_cv<T: Float>(kv: T) -> Result<T, Error> {
-    #[allow(unreachable_code)]
     if true { return Err(Error::InvalidInput { name: "withdrawn", reason: "withdrawn" }); }
     check_positive("kv", kv)?;
     value(kv / kv_per_cv())
@@ -177,9 +175,11 @@ pub fn kv_to_cv<T: Float>(kv: T) -> Result<T, Error> {
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: The definitions of the flow coefficients Kv and Cv and of the US gallon and the psi (exact units); IEC 60534-2-1 (control valve sizing), named for the Kv definition; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/valve.yaml` for validation routes and domain versus recalled validity ranges.
-pub fn k_to_kv<T: Float>(k: T, d: T) -> Result<T, Error> {
-    #[allow(unreachable_code)]
-    if true { return Err(Error::InvalidInput { name: "withdrawn", reason: "withdrawn" }); }
+/// Temporary proof.
+pub fn k_to_kv<T: Float>(a: T, _b: T) -> Result<T, Error> { let _ = a; Err(Error::InvalidInput { name: "withdrawn", reason: "withdrawn" }) }
+
+/// Temporary proof.
+pub fn k_to_kv_inner<T: Float>(k: T, d: T) -> Result<T, Error> {
     check_positive("k", k)?;
     check_positive("d", d)?;
     value(kv_area::<T>() * d * d * (T::from_f64(200.0) / k).sqrt())
@@ -230,9 +230,11 @@ pub fn k_to_kv<T: Float>(k: T, d: T) -> Result<T, Error> {
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: The definitions of the flow coefficients Kv and Cv and of the US gallon and the psi (exact units); IEC 60534-2-1 (control valve sizing), named for the Kv definition; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/valve.yaml` for validation routes and domain versus recalled validity ranges.
-pub fn kv_to_k<T: Float>(kv: T, d: T) -> Result<T, Error> {
-    #[allow(unreachable_code)]
-    if true { return Err(Error::InvalidInput { name: "withdrawn", reason: "withdrawn" }); }
+/// Temporary proof.
+pub fn kv_to_k<T: Float>(a: T, _b: T) -> Result<T, Error> { let _ = a; Err(Error::InvalidInput { name: "withdrawn", reason: "withdrawn" }) }
+
+/// Temporary proof.
+pub fn kv_to_k_inner<T: Float>(kv: T, d: T) -> Result<T, Error> {
     check_positive("kv", kv)?;
     check_positive("d", d)?;
     let q = kv_area::<T>() * d * d / kv;
@@ -278,7 +280,7 @@ pub fn kv_to_k<T: Float>(kv: T, d: T) -> Result<T, Error> {
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: The definitions of the flow coefficients Kv and Cv and of the US gallon and the psi (exact units); IEC 60534-2-1 (control valve sizing), named for the Kv definition; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/valve.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn k_to_cv<T: Float>(k: T, d: T) -> Result<T, Error> {
-    let kv = k_to_kv(k, d)?;
+    let kv = k_to_kv_inner(k, d)?;
     value(kv / kv_per_cv())
 }
 
@@ -324,7 +326,7 @@ pub fn k_to_cv<T: Float>(k: T, d: T) -> Result<T, Error> {
 pub fn cv_to_k<T: Float>(cv: T, d: T) -> Result<T, Error> {
     check_positive("cv", cv)?;
     check_positive("d", d)?;
-    kv_to_k(value(cv * kv_per_cv())?, d)
+    kv_to_k_inner(value(cv * kv_per_cv())?, d)
 }
 
 pub use crate::uncertain::valve_u::*;
