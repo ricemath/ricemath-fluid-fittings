@@ -121,3 +121,9 @@ print(ff.FluidFittingsError.__module__)
 
 Each result has the same bits as the result of the Rust core.
 The test `python/tests/test_replay.py` replays every fixture row in f64 and f32 and compares the bits.
+
+## Source package and free-threaded Python
+
+The source package holds the Rust sources of the library, of the C layer and of the pyo3 module, and it holds no built C library.
+The pyo3 module keeps the C exports in its own file, and the ctypes layer loads that file as its last choice; `tools/gen_keep.py` writes the list of exports from the C header.
+Free-threaded Python 3.14t uses the cargo feature `free-threaded` in place of the default feature `abi3`, because the abi3 wheels do not work there, and the module then declares that it does not need the GIL.

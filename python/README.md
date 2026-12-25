@@ -1499,6 +1499,14 @@ True
 - Near a corner or an input limit, the call returns the result and issues a `NearLimitWarning` (a `UserWarning`).
 
 
+## Platforms and packages
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows with Python 3.11 or later | wheels (abi3) | on PyPI |
+| Other platforms that have Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t | wheels built for 3.14t | built by the release workflow; not on PyPI yet |
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
