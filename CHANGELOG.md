@@ -4,6 +4,7 @@
 
 Changes after the last release:
 
+- C library: `_u` and `_f32_u` measured exports for the nine nozzle and orifice functions that gained uncertain forms (`isa_1932_nozzle_coefficient`, `long_radius_nozzle_coefficient`, `venturi_nozzle_coefficient`, `nozzle_expansibility`, `orifice_expansibility`, `orifice_pressure_loss`, `orifice_loss_coefficient`, `orifice_quarter_circle_coefficient`, `orifice_coefficient_from_loss`); their f64 `_propagate` exports already existed. The Python keep list is regenerated from the header.
 - Ada: Measured overloads for `Kv_To_K`, `K_To_Cv`, `Cv_To_K` and the five `Entrance_*` functions (the first half of the missing set; the diffuser, contraction and other entrance forms follow). Rounded and distance entrances keep the seam rule.
 - Ada: Measured overloads for `Contraction_Sudden`, `Contraction_Rounded`, `Contraction_Conical`, `Contraction_Beveled`, `Diffuser_Conical`, `Diffuser_Curved` and `Diffuser_Pipe_Reducer` (the rest of the missing set; every function with a `_u` form in the C header now has an Ada overload). The beveled contraction and the conical diffuser keep the seam rules.
 - Ada coverage test (`tests/ada_coverage.rs`, run by the gate): every function of the C header with a `_u` or `_propagate` form must have a same-name subprogram in the Ada uncertainty spec, or a reasoned entry in the test's exception list. A test on a temporary copy of `ada/` proves that a removed form fails the test and is named. The orifice, nozzle and flow functions (12) still have no Ada form, so the test is red until they are written.

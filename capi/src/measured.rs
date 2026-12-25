@@ -155,4 +155,13 @@ measured_list! {
     diffuser::diffuser_conical_propagate, rm_fluid_fittings_diffuser_conical_u, rm_fluid_fittings_diffuser_conical_f32_u, 4, [d1, d2, angle, fd];
     diffuser::diffuser_curved_propagate, rm_fluid_fittings_diffuser_curved_u, rm_fluid_fittings_diffuser_curved_f32_u, 3, [d1, d2, l];
     diffuser::diffuser_pipe_reducer_propagate, rm_fluid_fittings_diffuser_pipe_reducer_u, rm_fluid_fittings_diffuser_pipe_reducer_f32_u, 5, [d1, d2, l, fd1, fd2];
+    nozzle::isa_1932_nozzle_coefficient_propagate, rm_fluid_fittings_isa_1932_nozzle_coefficient_u, rm_fluid_fittings_isa_1932_nozzle_coefficient_f32_u, 3, [d, d_o, re_d];
+    nozzle::long_radius_nozzle_coefficient_propagate, rm_fluid_fittings_long_radius_nozzle_coefficient_u, rm_fluid_fittings_long_radius_nozzle_coefficient_f32_u, 3, [d, d_o, re_d];
+    nozzle::venturi_nozzle_coefficient_propagate, rm_fluid_fittings_venturi_nozzle_coefficient_u, rm_fluid_fittings_venturi_nozzle_coefficient_f32_u, 2, [d, d_o];
+    nozzle::nozzle_expansibility_propagate, rm_fluid_fittings_nozzle_expansibility_u, rm_fluid_fittings_nozzle_expansibility_f32_u, 5, [d, d_o, p1, p2, kappa];
+    orifice::orifice_expansibility_propagate, rm_fluid_fittings_orifice_expansibility_u, rm_fluid_fittings_orifice_expansibility_f32_u, 5, [d, d_o, p1, p2, kappa];
+    orifice::orifice_pressure_loss_propagate, rm_fluid_fittings_orifice_pressure_loss_u, rm_fluid_fittings_orifice_pressure_loss_f32_u, 4, [d, d_o, c, dp];
+    orifice::orifice_loss_coefficient_propagate, rm_fluid_fittings_orifice_loss_coefficient_u, rm_fluid_fittings_orifice_loss_coefficient_f32_u, 3, [d, d_o, c];
+    orifice::orifice_quarter_circle_coefficient_propagate, rm_fluid_fittings_orifice_quarter_circle_coefficient_u, rm_fluid_fittings_orifice_quarter_circle_coefficient_f32_u, 2, [d, d_o];
+    orifice::orifice_coefficient_from_loss_propagate, rm_fluid_fittings_orifice_coefficient_from_loss_u, rm_fluid_fittings_orifice_coefficient_from_loss_f32_u, 3, [d, d_o, k];
 }

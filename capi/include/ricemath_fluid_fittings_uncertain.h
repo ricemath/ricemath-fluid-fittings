@@ -133,6 +133,24 @@ int32_t rm_fluid_fittings_diffuser_curved_u(rm_measured d1, rm_measured d2, rm_m
 int32_t rm_fluid_fittings_diffuser_curved_f32_u(rm_measured_f32 d1, rm_measured_f32 d2, rm_measured_f32 l, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluid_fittings_diffuser_pipe_reducer_u(rm_measured d1, rm_measured d2, rm_measured l, rm_measured fd1, rm_measured fd2, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluid_fittings_diffuser_pipe_reducer_f32_u(rm_measured_f32 d1, rm_measured_f32 d2, rm_measured_f32 l, rm_measured_f32 fd1, rm_measured_f32 fd2, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_isa_1932_nozzle_coefficient_u(rm_measured d, rm_measured d_o, rm_measured re_d, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_isa_1932_nozzle_coefficient_f32_u(rm_measured_f32 d, rm_measured_f32 d_o, rm_measured_f32 re_d, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_long_radius_nozzle_coefficient_u(rm_measured d, rm_measured d_o, rm_measured re_d, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_long_radius_nozzle_coefficient_f32_u(rm_measured_f32 d, rm_measured_f32 d_o, rm_measured_f32 re_d, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_venturi_nozzle_coefficient_u(rm_measured d, rm_measured d_o, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_venturi_nozzle_coefficient_f32_u(rm_measured_f32 d, rm_measured_f32 d_o, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_nozzle_expansibility_u(rm_measured d, rm_measured d_o, rm_measured p1, rm_measured p2, rm_measured kappa, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_nozzle_expansibility_f32_u(rm_measured_f32 d, rm_measured_f32 d_o, rm_measured_f32 p1, rm_measured_f32 p2, rm_measured_f32 kappa, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_orifice_expansibility_u(rm_measured d, rm_measured d_o, rm_measured p1, rm_measured p2, rm_measured kappa, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_orifice_expansibility_f32_u(rm_measured_f32 d, rm_measured_f32 d_o, rm_measured_f32 p1, rm_measured_f32 p2, rm_measured_f32 kappa, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_orifice_pressure_loss_u(rm_measured d, rm_measured d_o, rm_measured c, rm_measured dp, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_orifice_pressure_loss_f32_u(rm_measured_f32 d, rm_measured_f32 d_o, rm_measured_f32 c, rm_measured_f32 dp, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_orifice_loss_coefficient_u(rm_measured d, rm_measured d_o, rm_measured c, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_orifice_loss_coefficient_f32_u(rm_measured_f32 d, rm_measured_f32 d_o, rm_measured_f32 c, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_orifice_quarter_circle_coefficient_u(rm_measured d, rm_measured d_o, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_orifice_quarter_circle_coefficient_f32_u(rm_measured_f32 d, rm_measured_f32 d_o, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_orifice_coefficient_from_loss_u(rm_measured d, rm_measured d_o, rm_measured k, rm_measured_out *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluid_fittings_orifice_coefficient_from_loss_f32_u(rm_measured_f32 d, rm_measured_f32 d_o, rm_measured_f32 k, rm_measured_out_f32 *out, rm_fluidfittings_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
