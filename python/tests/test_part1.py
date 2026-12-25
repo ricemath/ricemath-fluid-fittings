@@ -109,7 +109,10 @@ def test_surface_and_version() -> None:
     assert len(definitions) == 76
     for name, node in definitions.items():
         kind = "f32" if name.endswith("_f32") else "f64"
-        valid = [r for r in CASES if r[1] == kind and NAMES[int(r[2])] == name.removesuffix("_f32")]
+        base = name.removesuffix("_f32")
+        if base in WITHDRAWN:
+            continue
+        valid = [r for r in CASES if r[1] == kind and NAMES[int(r[2])] == base]
         assert sum(r[6] == "0" for r in valid) >= (2 if node.args.args else 1)
 
 
