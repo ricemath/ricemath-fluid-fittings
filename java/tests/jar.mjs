@@ -69,9 +69,10 @@ test("Maven publishes only v tags after all native platforms replay the combined
   assert.match(publish, /if: steps.central.outputs.publish == 'true'[\s\S]*?Sign and publish/);
   const native = workflow.slice(workflow.indexOf("\n  native:"), workflow.indexOf("\n  package:"));
   const targets = (text) => [...text.matchAll(/- target: (\S+)/g)].map((m) => m[1]);
-  assert.deepEqual(targets(native), targets(cRelease));
+  // The Java jar uses the 5 normal targets; c-release also has Windows ARM64 and level builds.
+  assert.deepEqual(targets(native), targets(cRelease).slice(0, 5));
   const runners = (text) => [...text.matchAll(/-? ?os: (\S+)/g)].map((m) => m[1]);
-  assert.deepEqual(runners(native), runners(cRelease.slice(0, cRelease.indexOf("\n  release:"))));
+  assert.deepEqual(runners(native), runners(cRelease.slice(0, cRelease.indexOf("\n  release:"))).slice(0, 5));
   const replay = workflow.slice(workflow.indexOf("\n  replay:"), workflow.indexOf("\n  publish:"));
   assert.deepEqual(runners(replay), runners(native));
   assert.match(replay, /name: java-jars/);
