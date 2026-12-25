@@ -28,6 +28,7 @@ ENTRIES = (
     ("PHP (under construction)", f"{UC}#php"),
     ("Swift (under construction)", f"{UC}#swift"),
     ("Visual Basic (under construction)", f"{UC}#vb"),
+    ("COBOL", "cobol/README.md"),
 )
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({BASE}{p})" for n, p in ENTRIES)
 FOOTER = (
