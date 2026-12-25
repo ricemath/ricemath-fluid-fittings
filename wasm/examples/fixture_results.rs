@@ -53,6 +53,25 @@ const FILES: [(&str, &str); 10] = [
     ),
 ];
 
+/// The list of withdrawn functions (name, TAB, reason; a name with `[meters]` is withdrawn for them only).
+const WITHDRAWN: &str = include_str!("../../docs/withdrawn.txt");
+
+/// The meter numbers of `Isa1932Nozzle`, `LongRadiusNozzle` and `VenturiNozzle`.
+const WITHDRAWN_METERS: [f64; 3] = [3.0, 4.0, 5.0];
+
+/// Tells whether docs/withdrawn.txt names the function (for the meter in `args`, if the entry has meters).
+fn is_withdrawn(function: &str, args: &[f64]) -> bool {
+    WITHDRAWN.lines().any(|line| {
+        let entry = line.split('\t').next().unwrap_or("");
+        match entry.split_once('[') {
+            Some((name, _)) => {
+                name == function && args.first().is_some_and(|m| WITHDRAWN_METERS.contains(m))
+            }
+            None => entry == function,
+        }
+    })
+}
+
 fn hex(values: &[f64]) -> String {
     if values.is_empty() {
         return "-".to_string();
@@ -138,6 +157,10 @@ fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
         }
         let at = error_at.ok_or_else(|| format!("{name}: no column line before a row"))?;
         let (number, all, want) = parse_row(name, line, at)?;
+        // A row of a withdrawn function is not replayed (docs/WITHDRAWN.md).
+        if is_withdrawn(line.split('\t').next().unwrap_or(""), &all) {
+            continue;
+        }
         // A file shared by functions of different arity pads its columns: the function takes
         // the leading values, as many as its count (the one count that is not a bad call).
         let mut results = Vec::new();
