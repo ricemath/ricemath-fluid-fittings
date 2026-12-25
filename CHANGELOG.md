@@ -6,6 +6,7 @@ Changes after the last release:
 
 - Ada: Measured overloads for `Kv_To_K`, `K_To_Cv`, `Cv_To_K` and the five `Entrance_*` functions (the first half of the missing set; the diffuser, contraction and other entrance forms follow). Rounded and distance entrances keep the seam rule.
 - Ada: Measured overloads for `Contraction_Sudden`, `Contraction_Rounded`, `Contraction_Conical`, `Contraction_Beveled`, `Diffuser_Conical`, `Diffuser_Curved` and `Diffuser_Pipe_Reducer` (the rest of the missing set; every function with a `_u` form in the C header now has an Ada overload). The beveled contraction and the conical diffuser keep the seam rules.
+- Ada coverage test (`tests/ada_coverage.rs`, run by the gate): every function of the C header with a `_u` or `_propagate` form must have a same-name subprogram in the Ada uncertainty spec, or a reasoned entry in the test's exception list. A test on a temporary copy of `ada/` proves that a removed form fails the test and is named. The orifice, nozzle and flow functions (12) still have no Ada form, so the test is red until they are written.
 - Python: the release workflow builds a source package (no built C library inside) and wheels for free-threaded Python 3.14t; both are uploaded as `extra-` artifacts and not published.
 - COBOL: the gate builds and runs the replay test and the measured example with `cobc -x -Wall`; a missing `cobc` is an error.
 - C archives: Windows on ARM64, and `x86-64-v3` and `x86-64-v4` builds for Linux and Windows x86-64; the normal archives stay baseline.
