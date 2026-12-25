@@ -23,38 +23,37 @@ def doc_of(lines: list[str], index: int) -> str:
     return "\n".join(docs)
 
 
+def check_entry(raw: str, texts: dict, src_dir: str) -> list[str]:
+    """Return the problems of one list line."""
+    fields = raw.split("\t")
+    if len(fields) != 2 or not fields[1].strip():
+        return [f"bad line (need name, TAB, reason): {raw!r}"]
+    name = fields[0].split("[")[0]
+    head = "/// Withdrawn" if "[" in fields[0] else "/// Withdrawn: "
+    pattern = re.compile(r"\s*pub fn " + re.escape(name) + r"\s*[<(]")
+    problems = []
+    found = False
+    for lines in texts.values():
+        for i, line in enumerate(lines):
+            if not pattern.match(line):
+                continue
+            found = True
+            doc = doc_of(lines, i)
+            if not doc.split("\n")[0].startswith(head):
+                problems.append(f"{name}: rustdoc does not start with {head.strip()!r}")
+            if PAGE not in doc:
+                problems.append(f"{name}: rustdoc has no link to {PAGE}")
+    if not found:
+        problems.append(f"{name}: not found in {src_dir}")
+    return problems
+
+
 def check(list_file: str, src_dir: str) -> list[str]:
     """Return the problems found."""
     texts = {p: p.read_text(encoding="utf-8").split("\n") for p in Path(src_dir).rglob("*.rs")}
-    problems = []
-    seen = 0
-    for raw in Path(list_file).read_text(encoding="utf-8").splitlines():
-        if not raw.strip():
-            continue
-        fields = raw.split("\t")
-        if len(fields) != 2 or not fields[1].strip():
-            problems.append(f"bad line (need name, TAB, reason): {raw!r}")
-            continue
-        seen += 1
-        name = fields[0].split("[")[0]
-        partial = "[" in fields[0]
-        pattern = re.compile(r"\s*pub fn " + re.escape(name) + r"\s*[<(]")
-        found = False
-        for lines in texts.values():
-            for i, line in enumerate(lines):
-                if not pattern.match(line):
-                    continue
-                found = True
-                doc = doc_of(lines, i)
-                first = doc.split("\n")[0]
-                head = "/// Withdrawn" if partial else "/// Withdrawn: "
-                if not first.startswith(head):
-                    problems.append(f"{name}: rustdoc does not start with {head.strip()!r}")
-                if PAGE not in doc:
-                    problems.append(f"{name}: rustdoc has no link to {PAGE}")
-        if not found:
-            problems.append(f"{name}: not found in {src_dir}")
-    if seen == 0:
+    rows = [r for r in Path(list_file).read_text(encoding="utf-8").splitlines() if r.strip()]
+    problems = [m for raw in rows for m in check_entry(raw, texts, src_dir)]
+    if not rows:
         problems.append("the list is empty")
     return problems
 
