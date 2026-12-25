@@ -406,6 +406,9 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+step "Ada coverage: every uncertainty form of the C header has an Ada form"
+cargo test --offline --locked $J --test ada_coverage
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 

@@ -13,4 +13,5 @@ private
    procedure Plain_Bits (T : in out Test);
    procedure Correlation_And_Notes (T : in out Test);
    procedure Contraction_Diffuser (T : in out Test);
+   procedure Meter_Forms (T : in out Test);
 end Uncertain_Tests;

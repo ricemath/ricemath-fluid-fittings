@@ -1210,6 +1210,40 @@ Correlation is the identity unless you pass a matrix as the last argument.
 `near_limit: d2` when two standard deviations leave the range of an input.
 Reading an unavailable output raises `Unavailable`.
 
+### Meter functions with measured inputs
+
+These twelve functions take measured inputs in the plain argument order:
+`Orifice_Coefficient` (the taps come after the three measured values),
+`Orifice_Expansibility`, `Orifice_Pressure_Loss`, `Orifice_Loss_Coefficient`,
+`Orifice_Quarter_Circle_Coefficient`, `Orifice_Coefficient_From_Loss`,
+`Isa_1932_Nozzle_Coefficient`, `Long_Radius_Nozzle_Coefficient`,
+`Venturi_Nozzle_Coefficient`, `Nozzle_Expansibility`, `Mass_Flow` and
+`Differential_Pressure` (the meter comes first). `Mass_Flow` takes
+`Epsilon` where the plain call takes `Expansibility`. For an orifice meter
+the coefficient has a corner at `D` = 0.07112 m: within two standard
+deviations of it the result has the note `near_limit: d`.
+
+A plain call and a call with an uncertainty, for the same function:
+
+```ada
+Plain   : constant Orifice_64.N.Result :=
+  Orifice_64.Orifice_Quarter_Circle_Coefficient (0.1, 0.05);
+Counted : constant U.Call_Result :=
+  U.Orifice_Quarter_Circle_Coefficient ((0.1, 0.0005), (0.05, 0.0005));
+```
+
+```ada
+Plain   : constant Flow_64.N.Result :=
+  Flow_64.Mass_Flow (Gauge, 0.1, 0.05, 10_000.0, 998.0, 0.001, 1.0);
+Counted : constant U.Call_Result :=
+  U.Mass_Flow
+    (Gauge, (0.1, 0.0005), (0.05, 0.0005), (10_000.0, 100.0),
+     Exact (998.0), Exact (0.001), Exact (1.0));
+```
+
+The same pattern holds for the other ten functions: give each input a
+`(Value, Std_Dev)` pair, or `U.Exact (Value)` for an input with no deviation.
+
 ## Release notes
 
 Version 0.1.1: the first Ada version. It has the public functions of the Rust

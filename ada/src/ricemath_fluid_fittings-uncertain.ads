@@ -4,6 +4,9 @@ with Ricemath_Fluid_Fittings.Contraction;
 with Ricemath_Fluid_Fittings.Diffuser;
 with Ricemath_Fluid_Fittings.Entrance;
 with Ricemath_Fluid_Fittings.Expansion;
+with Ricemath_Fluid_Fittings.Flow;
+with Ricemath_Fluid_Fittings.Nozzle;
+with Ricemath_Fluid_Fittings.Orifice_Plate;
 with Ricemath_Fluid_Fittings.Valve;
 
 generic
@@ -19,6 +22,9 @@ package Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
    package Plain_Diffuser is new Diffuser (Real);
    package Plain_Entrance is new Entrance (Real);
    package Plain_Expansion is new Expansion (Real);
+   package Plain_Flow is new Flow (Real);
+   package Plain_Nozzle is new Nozzle (Real);
+   package Plain_Orifice is new Orifice_Plate (Real);
    package Plain_Valve is new Valve (Real);
 
    Max_Inputs : constant := 8;
@@ -142,6 +148,44 @@ package Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
      (D1, D2, L, Fd1, Fd2 : Measured; R : Correlation := Identity)
       return Call_Result;
 
+   --  Meter functions. Orifice_Coefficient, Mass_Flow and
+   --  Differential_Pressure of an orifice meter have a corner at d = 0.07112
+   --  m: within two deviations of it the result has a near_limit note.
+   function Orifice_Coefficient
+     (D, D_O, Re_D : Measured; Arrangement : Taps; R : Correlation := Identity)
+      return Call_Result;
+   function Orifice_Expansibility
+     (D, D_O, P1, P2, Kappa : Measured; R : Correlation := Identity)
+      return Call_Result;
+   function Orifice_Pressure_Loss
+     (D, D_O, C, Dp : Measured; R : Correlation := Identity)
+      return Call_Result;
+   function Orifice_Loss_Coefficient
+     (D, D_O, C : Measured; R : Correlation := Identity) return Call_Result;
+   function Orifice_Quarter_Circle_Coefficient
+     (D, D_O : Measured; R : Correlation := Identity) return Call_Result;
+   function Orifice_Coefficient_From_Loss
+     (D, D_O, K : Measured; R : Correlation := Identity) return Call_Result;
+   function Isa_1932_Nozzle_Coefficient
+     (D, D_O, Re_D : Measured; R : Correlation := Identity) return Call_Result;
+   function Long_Radius_Nozzle_Coefficient
+     (D, D_O, Re_D : Measured; R : Correlation := Identity) return Call_Result;
+   function Venturi_Nozzle_Coefficient
+     (D, D_O : Measured; R : Correlation := Identity) return Call_Result;
+   function Nozzle_Expansibility
+     (D, D_O, P1, P2, Kappa : Measured; R : Correlation := Identity)
+      return Call_Result;
+   function Mass_Flow
+     (Instrument                   : Meter;
+      D, D_O, Dp, Rho, Mu, Epsilon : Measured;
+      R                            : Correlation := Identity)
+      return Call_Result;
+   function Differential_Pressure
+     (Instrument                   : Meter;
+      D, D_O, Qm, Rho, Mu, Epsilon : Measured;
+      R                            : Correlation := Identity)
+      return Call_Result;
+
 private
    --  Forward-mode value with a derivative for each input.
    type Dual is record
@@ -163,6 +207,7 @@ private
    type Limits is array (1 .. Max_Inputs) of Limit;
 
    function K (X : Real) return Dual;
+   function Grad (V : Real; G : Vector) return Dual;
    function Vars (X : Vector) return Duals;
    function Chain (A : Dual; F, Df : Real) return Dual;
    function "+" (A, B : Dual) return Dual;
@@ -194,6 +239,9 @@ private
    function Lift (P : Plain_Entrance.N.Result) return N.Result;
    function Lift (P : Plain_Expansion.N.Result) return N.Result;
    function Lift (P : Plain_Valve.N.Result) return N.Result;
+   function Lift (P : Plain_Flow.N.Result) return N.Result;
+   function Lift (P : Plain_Nozzle.N.Result) return N.Result;
+   function Lift (P : Plain_Orifice.N.Result) return N.Result;
    function Failed (F : Error) return Call_Result;
    function Pre_Check
      (Std : Vector; Lim : Limits; Count : Positive; R : Correlation)
@@ -221,6 +269,48 @@ private
       Low, High : Dual;
       Step      : Real;
       Seam_Name : String) return Call_Result;
+
+   --  Slopes of the meter functions (see the body).
+   type Loss_Parts is record
+      Om4, Q, Cb                 : Real;
+      Om_B, Q_B, Cb_B, Q_C, Cb_C : Real;
+   end record;
+   type Coefficient is record
+      C : Real;
+      G : Vector;
+   end record;
+   function Beta_Limits
+     (D, D_O : Real;
+      Third  : Limit := (others => <>);
+      Fourth : Limit := (others => <>);
+      Fifth  : Limit := (others => <>);
+      Sixth  : Limit := (others => <>)) return Limits;
+   function Isa_Slopes (D, D_O, Re : Real) return Vector;
+   function Long_Radius_Slopes (D, D_O, Re : Real) return Vector;
+   function Venturi_Slopes (D, D_O : Real) return Vector;
+   function Nozzle_Exp_Slopes (Eps, B, P1, P2, Kp : Real) return Vector;
+   function Orifice_Exp_Slopes (D, D_O, P1, P2, Kp : Real) return Vector;
+   function Loss_Terms (B, C : Real) return Loss_Parts;
+   function Coefficient_Slopes
+     (D, D_O, Re : Real; Arrangement : Taps; Small : Boolean) return Vector;
+   function Meter_Slopes
+     (Instrument : Meter; D, D_O, Re : Real; Small : Boolean)
+      return Coefficient;
+   function Flow_Slopes
+     (Instrument : Meter;
+      X          : Vector;
+      Mass       : Boolean;
+      Small      : Boolean;
+      Flow_Value : Real) return Vector;
+   function Flow_Call
+     (Instrument : Meter;
+      Plain      : N.Result;
+      Flow_Value : Real;
+      Mass       : Boolean;
+      Load_Name  : String;
+      Inputs     : Vector;
+      U          : Vector;
+      R          : Correlation) return Call_Result;
 
    type Output is record
       Available : Boolean := False;
