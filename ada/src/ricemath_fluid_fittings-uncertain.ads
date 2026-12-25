@@ -1,5 +1,7 @@
 with Ricemath_Fluid_Fittings.Basis;
 with Ricemath_Fluid_Fittings.Bend;
+with Ricemath_Fluid_Fittings.Contraction;
+with Ricemath_Fluid_Fittings.Diffuser;
 with Ricemath_Fluid_Fittings.Entrance;
 with Ricemath_Fluid_Fittings.Expansion;
 with Ricemath_Fluid_Fittings.Valve;
@@ -13,6 +15,8 @@ package Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
    package N is new Numerics (Real);
    package Plain_Basis is new Basis (Real);
    package Plain_Bend is new Bend (Real);
+   package Plain_Contraction is new Contraction (Real);
+   package Plain_Diffuser is new Diffuser (Real);
    package Plain_Entrance is new Entrance (Real);
    package Plain_Expansion is new Expansion (Real);
    package Plain_Valve is new Valve (Real);
@@ -117,6 +121,27 @@ package Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
    function Entrance_Distance
      (D, T : Measured; R : Correlation := Identity) return Call_Result;
 
+   function Contraction_Sudden
+     (D1, D2 : Measured; R : Correlation := Identity) return Call_Result;
+   function Contraction_Rounded
+     (D1, D2, Rc : Measured; R : Correlation := Identity) return Call_Result;
+   function Contraction_Conical
+     (D1, D2, Angle, Fd : Measured; R : Correlation := Identity)
+      return Call_Result;
+   --  Contraction_Beveled has a seam at d2 = d1, where the formula jumps.
+   function Contraction_Beveled
+     (D1, D2, L, Angle : Measured; R : Correlation := Identity)
+      return Call_Result;
+   --  Diffuser_Conical has seams at angle 20 and 60 and at d1 / d2 = 0.5.
+   function Diffuser_Conical
+     (D1, D2, Angle, Fd : Measured; R : Correlation := Identity)
+      return Call_Result;
+   function Diffuser_Curved
+     (D1, D2, L : Measured; R : Correlation := Identity) return Call_Result;
+   function Diffuser_Pipe_Reducer
+     (D1, D2, L, Fd1, Fd2 : Measured; R : Correlation := Identity)
+      return Call_Result;
+
 private
    --  Forward-mode value with a derivative for each input.
    type Dual is record
@@ -164,6 +189,8 @@ private
    procedure Require (Item : Output);
    function Lift (P : Plain_Basis.N.Result) return N.Result;
    function Lift (P : Plain_Bend.N.Result) return N.Result;
+   function Lift (P : Plain_Contraction.N.Result) return N.Result;
+   function Lift (P : Plain_Diffuser.N.Result) return N.Result;
    function Lift (P : Plain_Entrance.N.Result) return N.Result;
    function Lift (P : Plain_Expansion.N.Result) return N.Result;
    function Lift (P : Plain_Valve.N.Result) return N.Result;
