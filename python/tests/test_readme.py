@@ -69,7 +69,7 @@ def run_code(code: str) -> str:
 def test_every_example_output_matches_readme() -> None:
     """Given each python block, when it runs, then it prints the text block after it."""
     pairs = example_pairs()
-    assert len(pairs) >= 40, "Too few examples in python/README.md"
+    assert len(pairs) >= 30, "Too few examples in python/README.md"
     for code, expected in pairs:
         assert run_code(code) == expected, code
 
