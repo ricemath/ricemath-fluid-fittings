@@ -9,3 +9,4 @@ Fix two ruff S603/ruff findings in _native.py:58 and test_threads_four.py:31; ru
 - 2026-12-25T05:11:49Z launcher: no commit for 60 s; 517 s elapsed. Files changed so far: docs/worker-notes/demand-20399a01bdd6494ca2ec6e4d0d49db9d.md, python/pyrmathfluidfittings/_native.py, python/tests/test_threads_four.py.
 - 2026-12-25T05:12:49Z launcher: no commit for 60 s; 577 s elapsed. Files changed so far: docs/worker-notes/demand-20399a01bdd6494ca2ec6e4d0d49db9d.md, python/pyrmathfluidfittings/_native.py, python/tests/test_threads_four.py.
 - 2026-12-25T05:13:50Z launcher: no commit for 60 s; 638 s elapsed. Files changed so far: docs/worker-notes/demand-20399a01bdd6494ca2ec6e4d0d49db9d.md, python/pyrmathfluidfittings/_native.py, python/tests/test_threads_four.py.
+Fixed D401 docstring and S603 (asyncio subprocess); ruff clean; gate running.
