@@ -5,6 +5,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
@@ -48,6 +51,9 @@ fn page() -> PathBuf {
 
 #[test]
 fn passes_on_real_files() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = run(&page(), &root().join("capi/include"));
     assert!(
         out.status.success(),
@@ -58,6 +64,9 @@ fn passes_on_real_files() {
 
 #[test]
 fn fails_and_names_function_when_u_form_removed() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let dir = temp("u");
     let include = header_copy(&dir, "rm_fluid_fittings_bend_miter_u(");
     let out = run(&page(), &include);
@@ -69,6 +78,9 @@ fn fails_and_names_function_when_u_form_removed() {
 
 #[test]
 fn fails_and_names_function_when_propagate_form_removed() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let dir = temp("p");
     let include = header_copy(&dir, "RM_FF_PROPAGATE(diffuser_curved)");
     let out = run(&page(), &include);
@@ -80,6 +92,9 @@ fn fails_and_names_function_when_propagate_form_removed() {
 
 #[test]
 fn out_of_scope_function_without_form_does_not_fail() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let dir = temp("o");
     let include = dir.join("include");
     fs::create_dir_all(&include).expect("include dir");

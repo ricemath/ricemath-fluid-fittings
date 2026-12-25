@@ -56,6 +56,10 @@ fn include_line(header: &str, other: &std::path::Path) -> String {
     }
 }
 
+mod tool_present;
+use tool_present::tool_present;
+
+#[cfg(unix)]
 fn compile(compiler: &str, std: &str, first: &str, second: &str, tag: &str) -> Res {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let other = dir.join("other_measured.h");
@@ -82,7 +86,11 @@ fn compile(compiler: &str, std: &str, first: &str, second: &str, tag: &str) -> R
 }
 
 #[test]
+#[cfg(unix)]
 fn share_frozen_measured_types() -> Res {
+    if !tool_present("gcc", "--version") || !tool_present("g++", "--version") {
+        return Ok(());
+    }
     for (compiler, std) in [("gcc", "c99"), ("g++", "c++11")] {
         compile(compiler, std, OPTIONAL, "other", &format!("{compiler}_a"))?;
         compile(compiler, std, "other", OPTIONAL, &format!("{compiler}_b"))?;
