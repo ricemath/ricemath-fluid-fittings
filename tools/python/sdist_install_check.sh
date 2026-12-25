@@ -43,5 +43,5 @@ assert module is not None, "no pyo3 module file"
 assert Path(native.LIB._name).resolve() == module.resolve(), (native.LIB._name, str(module))
 print("ctypes layer loaded", module)
 PY
-RICEMATH_FLUID_FITTINGS_RESULTS="$results" "$py" -m pytest -q -p no:cacheprovider "$root/python/tests/test_replay.py"
+PYRMATHFLUIDFITTINGS_LAYER=pyo3 RICEMATH_FLUID_FITTINGS_RESULTS="$results" "$py" -m pytest -q -p no:cacheprovider "$root/python/tests/test_replay.py"
 echo "sdist install check passed"
