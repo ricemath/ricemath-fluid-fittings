@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
 import pyrmathfluidfittings as ff
-from test_replay import FUNCTIONS, ReplayRow, read_rows
+from test_replay import FUNCTIONS, ReplayRow, read_rows, withdrawn_names
 
 # The C library has no state, each call makes its own detail struct, and ctypes
 # releases the interpreter lock during the native call, so the threads really overlap.
@@ -33,8 +33,9 @@ def test_threads_equal_serial() -> None:
     started = monotonic()
     rows, declared = read_rows()
     assert len(rows) == declared > 0
+    whole, _ = withdrawn_names()
     assert {(row.precision, row.name) for row in rows} == {
-        (precision, name) for precision in ("f64", "f32") for name in FUNCTIONS
+        (precision, name) for precision in ("f64", "f32") for name in FUNCTIONS if name not in whole
     }
     serial = [outcome(row) for row in rows]
     assert any(item[0] == "error" for item in serial)
