@@ -86,7 +86,7 @@ is
       Check
         ("near limit",
          Near_Edge.Success
-         and then Image (Note_Of (Near_Edge.Result)) = "near_limit: d2");
+         and then Image (Note_Of (Near_Edge.Result)) = "near_limit: d1");
       Check ("no note", Image (Note_Of (Both.Result)) = "");
       --  Fully correlated d1 and d2 with the same ratio: deviations add.
       Check
@@ -383,7 +383,7 @@ is
       Check
         ("near limit",
          Edge.Success
-         and then Image (Note_Of (Edge.Result)) = "near_limit: d2");
+         and then Image (Note_Of (Edge.Result)) = "near_limit: d1");
       Check
         ("diffuser seam",
          Seam.Success

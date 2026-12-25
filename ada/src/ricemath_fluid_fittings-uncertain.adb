@@ -1212,9 +1212,14 @@ is
       return Call_Result
    is
       X  : constant Vector :=
-        [D1.Value, D2.Value, L.Value, Fd1.Value, Fd2.Value];
+        [D1.Value, D2.Value, L.Value, Fd1.Value, Fd2.Value, others => 0.0];
       U  : constant Vector :=
-        [D1.Std_Dev, D2.Std_Dev, L.Std_Dev, Fd1.Std_Dev, Fd2.Std_Dev];
+        [D1.Std_Dev,
+         D2.Std_Dev,
+         L.Std_Dev,
+         Fd1.Std_Dev,
+         Fd2.Std_Dev,
+         others => 0.0];
       W  : constant Duals := Vars (X);
       Z  : constant Dual := (W (2) - W (1)) / (W (3) * 1.2);
       B  : constant Dual := W (1) / W (2);
