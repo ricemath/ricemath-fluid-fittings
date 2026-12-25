@@ -4,6 +4,7 @@
 
 Changes after the last release:
 
+- Ada: Measured overloads for `Kv_To_K`, `K_To_Cv`, `Cv_To_K` and the five `Entrance_*` functions (the first half of the missing set; the diffuser, contraction and other entrance forms follow). Rounded and distance entrances keep the seam rule.
 - Python: the release workflow builds a source package (no built C library inside) and wheels for free-threaded Python 3.14t; both are uploaded as `extra-` artifacts and not published.
 - COBOL: the gate builds and runs the replay test and the measured example with `cobc -x -Wall`; a missing `cobc` is an error.
 - C archives: Windows on ARM64, and `x86-64-v3` and `x86-64-v4` builds for Linux and Windows x86-64; the normal archives stay baseline.
