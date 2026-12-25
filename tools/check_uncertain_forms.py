@@ -11,6 +11,11 @@ import sys
 ROW = re.compile(r"^\| `([a-z0-9_]+)` \| (in scope|out of scope) \|")
 
 
+# These take a discrete enum argument (meter or taps), so the C header gives them
+# only the _propagate form and no measured _u form.
+PROPAGATE_ONLY = ("mass_flow", "differential_pressure", "orifice_coefficient")
+
+
 def scope_rows(path):
     rows = {}
     with open(path, encoding="utf-8") as handle:
@@ -45,7 +50,9 @@ def missing(rows, text):
         if not in_scope:
             continue
         if name.endswith("_u"):
-            if not has_u(text, name[:-2]):
+            base = name[:-2]
+            ok = has_propagate(text, base) if base in PROPAGATE_ONLY else has_u(text, base)
+            if not ok:
                 found.append(name)
         elif name.endswith("_propagate"):
             if not has_propagate(text, name[: -len("_propagate")]):

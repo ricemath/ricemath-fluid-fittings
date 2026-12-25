@@ -4,11 +4,9 @@
 
 Changes after the last release:
 
-<<<<<<< HEAD
 - C library: `_u` and `_f32_u` measured exports for the nine nozzle and orifice functions that gained uncertain forms (`isa_1932_nozzle_coefficient`, `long_radius_nozzle_coefficient`, `venturi_nozzle_coefficient`, `nozzle_expansibility`, `orifice_expansibility`, `orifice_pressure_loss`, `orifice_loss_coefficient`, `orifice_quarter_circle_coefficient`, `orifice_coefficient_from_loss`); their f64 `_propagate` exports already existed. The Python keep list is regenerated from the header.
-=======
 - Ada: Measured overloads for `Kv_To_K`, `K_To_Cv`, `Cv_To_K` and the five `Entrance_*` functions (the first half of the missing set; the diffuser, contraction and other entrance forms follow). Rounded and distance entrances keep the seam rule.
->>>>>>> 75a2547e3e1fdf6f9878bab75fdcd3dec9a9479b
+- Gate: `tools/check_uncertain_forms.py` fails when a function that `docs/uncertainty-scope.md` lists as in scope has no `_u` or `_propagate` form in the C header.
 - Python: the release workflow builds a source package (no built C library inside) and wheels for free-threaded Python 3.14t; both are uploaded as `extra-` artifacts and not published.
 - COBOL: the gate builds and runs the replay test and the measured example with `cobc -x -Wall`; a missing `cobc` is an error.
 - C archives: Windows on ARM64, and `x86-64-v3` and `x86-64-v4` builds for Linux and Windows x86-64; the normal archives stay baseline.
