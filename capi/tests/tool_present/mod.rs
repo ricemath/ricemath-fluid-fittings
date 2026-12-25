@@ -10,7 +10,10 @@ pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
     );
     if !starts {
         // Written through io::stderr: the gate denies clippy::print_stderr.
-        let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("SKIP: {program} is not installed\n"));
+        let _ = std::io::Write::write_fmt(
+            &mut std::io::stderr(),
+            format_args!("SKIP: {program} is not installed\n"),
+        );
     }
     starts
 }
