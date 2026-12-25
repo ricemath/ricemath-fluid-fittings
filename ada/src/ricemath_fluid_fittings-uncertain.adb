@@ -177,6 +177,10 @@ is
    is (if P.Success
        then Checked (P.Value)
        else (False, P.Fault_Kind, P.Name_Length, P.Reason_Length, P.Fault));
+   function Lift (P : Plain_Entrance.N.Result) return N.Result
+   is (if P.Success
+       then Checked (P.Value)
+       else (False, P.Fault_Kind, P.Name_Length, P.Reason_Length, P.Fault));
    function Lift (P : Plain_Expansion.N.Result) return N.Result
    is (if P.Success
        then Checked (P.Value)
@@ -248,7 +252,8 @@ is
       Count : Positive;
       Lim   : Limits;
       R     : Correlation;
-      F     : Dual) return Call_Result
+      F     : Dual;
+      Extra : Note := (others => <>)) return Call_Result
    is
       Pre  : constant Call_Result := Pre_Check (U, Lim, Count, R);
       Mark : Note;
@@ -276,6 +281,9 @@ is
             end if;
          end if;
       end loop;
+      if Mark.Kind = No_Note then
+         Mark := Extra;
+      end if;
       return
         (True,
          No_Value,
@@ -290,6 +298,69 @@ is
          Count,
          F.D);
    end Run;
+
+   Seam_Reason : constant String := "the formula changes within 2 deviations";
+
+   function Run_Seam
+     (Plain     : N.Result;
+      X, U      : Vector;
+      Count     : Positive;
+      Lim       : Limits;
+      R         : Correlation;
+      Q         : Dual;
+      C         : Real;
+      Low, High : Dual;
+      Step      : Real;
+      Seam_Name : String) return Call_Result
+   is
+      Pre     : constant Call_Result := Pre_Check (U, Lim, Count, R);
+      Sd      : constant Real := Deviation_Of (Q.D, U, Count, R);
+      Nominal : constant Dual := (if Q.V > C then High else Low);
+      Gone    : Output;
+   begin
+      if not Pre.Success then
+         return Pre;
+      elsif not Plain.Success then
+         return Failed (Plain.Fault);
+      elsif Sd > Zero and then abs (Q.V - C) <= Two * Sd then
+         if Finite (Low)
+           and then Finite (High)
+           and then (Low.V /= High.V or else Low.D /= High.D)
+         then
+            declare
+               Dev_Low  : constant Real := Deviation_Of (Low.D, U, Count, R);
+               Dev_High : constant Real := Deviation_Of (High.D, U, Count, R);
+               Best     : constant Dual :=
+                 (if Dev_High > Dev_Low then High else Low);
+               Uu       : constant Real := Real'Max (Dev_Low, Dev_High);
+            begin
+               if Is_Finite (Step)
+                 and then (Step <= 0.01 * Uu or else (Step = Zero))
+               then
+                  declare
+                     Scaled : Dual := Best;
+                     Factor : constant Real :=
+                       (if Uu > Zero then (Uu + Step) / Uu else One);
+                     Mark   : Note :=
+                       (Near_Limit, Seam_Name'Length, [others => ' ']);
+                  begin
+                     Mark.Input (1 .. Seam_Name'Length) := Seam_Name;
+                     for I in Scaled.D'Range loop
+                        Scaled.D (I) := Scaled.D (I) * Factor;
+                     end loop;
+                     return Run (Plain, X, U, Count, Lim, R, Scaled, Mark);
+                  end;
+               end if;
+            end;
+         elsif Finite (Low) and then Finite (High) then
+            return Run (Plain, X, U, Count, Lim, R, Nominal);
+         end if;
+         Gone.Why (1 .. Seam_Reason'Length) := Seam_Reason;
+         Gone.Why_Len := Seam_Reason'Length;
+         return (True, No_Value, 0, 0, Gone, Count, Zeros);
+      end if;
+      return Run (Plain, X, U, Count, Lim, R, Nominal);
+   end Run_Seam;
 
    function Change_K_Basis
      (K1, D1, D2 : Measured; R : Correlation := Identity) return Call_Result
@@ -508,4 +579,231 @@ is
            R,
            Area.Value * (W (2) * W (2)) * Sqrt (200.0 / W (1)));
    end K_To_Kv;
+   function Kv_To_K
+     (Kv, D : Measured; R : Correlation := Identity) return Call_Result
+   is
+      X    : constant Vector := [Kv.Value, D.Value, others => 0.0];
+      U    : constant Vector := [Kv.Std_Dev, D.Std_Dev, others => 0.0];
+      Area : constant N.Result := Lift (Plain_Valve.K_To_Kv (200.0, 1.0));
+      L    : constant Limits :=
+        [Above ("kv", 0.0), Above ("d", 0.0), others => <>];
+      W    : constant Duals := Vars (X);
+      Q    : constant Dual := Area.Value * (W (2) * W (2)) / W (1);
+   begin
+      return
+        Run
+          (Lift (Plain_Valve.Kv_To_K (Kv.Value, D.Value)),
+           X,
+           U,
+           2,
+           L,
+           R,
+           200.0 * (Q * Q));
+   end Kv_To_K;
+
+   function K_To_Cv
+     (K, D : Measured; R : Correlation := Identity) return Call_Result
+   is
+      X    : constant Vector := [K.Value, D.Value, others => 0.0];
+      U    : constant Vector := [K.Std_Dev, D.Std_Dev, others => 0.0];
+      Area : constant N.Result := Lift (Plain_Valve.K_To_Kv (200.0, 1.0));
+      Per  : constant N.Result := Lift (Plain_Valve.Cv_To_Kv (1.0));
+      L    : constant Limits :=
+        [Above ("k", 0.0), Above ("d", 0.0), others => <>];
+      W    : constant Duals := Vars (X);
+   begin
+      return
+        Run
+          (Lift (Plain_Valve.K_To_Cv (K.Value, D.Value)),
+           X,
+           U,
+           2,
+           L,
+           R,
+           Area.Value * (W (2) * W (2)) * Sqrt (200.0 / W (1)) / Per.Value);
+   end K_To_Cv;
+
+   function Cv_To_K
+     (Cv, D : Measured; R : Correlation := Identity) return Call_Result
+   is
+      X    : constant Vector := [Cv.Value, D.Value, others => 0.0];
+      U    : constant Vector := [Cv.Std_Dev, D.Std_Dev, others => 0.0];
+      Area : constant N.Result := Lift (Plain_Valve.K_To_Kv (200.0, 1.0));
+      Per  : constant N.Result := Lift (Plain_Valve.Cv_To_Kv (1.0));
+      L    : constant Limits :=
+        [Above ("cv", 0.0), Above ("d", 0.0), others => <>];
+      W    : constant Duals := Vars (X);
+      Q    : constant Dual :=
+        Area.Value * (W (2) * W (2)) / (W (1) * Per.Value);
+   begin
+      return
+        Run
+          (Lift (Plain_Valve.Cv_To_K (Cv.Value, D.Value)),
+           X,
+           U,
+           2,
+           L,
+           R,
+           200.0 * (Q * Q));
+   end Cv_To_K;
+
+   --  Rounded entrance with r = rc / d: the formula for r <= 1.
+   function Rounded_Formula (W : Duals) return Dual;
+   function Rounded_Formula (W : Duals) return Dual is
+      Rr  : constant Dual := W (2) / W (1);
+      Om  : constant Dual := 1.0 - Rr;
+      S   : constant Dual := Om * 0.30 / (Sqrt (Rr) + 1.0) + Om * 0.70;
+      S2  : constant Dual := S * S;
+      L1  : constant Dual := S2 * S2 * 0.622;
+      Lam : constant Dual := L1 + 1.0;
+   begin
+      return (1.0 - Rr * 0.569) * Lam * Lam * 0.0696 + L1 * L1;
+   end Rounded_Formula;
+
+   function Entrance_Rounded
+     (D, Rc : Measured; R : Correlation := Identity) return Call_Result
+   is
+      X : constant Vector := [D.Value, Rc.Value, others => 0.0];
+      U : constant Vector := [D.Std_Dev, Rc.Std_Dev, others => 0.0];
+      W : constant Duals := Vars (X);
+      P : constant Duals := Vars ([D.Value, D.Value, others => 0.0]);
+      L : constant Limits :=
+        [Above ("d", 0.0), Above ("rc", 0.0), others => <>];
+   begin
+      return
+        Run_Seam
+          (Lift (Plain_Entrance.Entrance_Rounded (D.Value, Rc.Value)),
+           X,
+           U,
+           2,
+           L,
+           R,
+           W (2) / W (1),
+           1.0,
+           Rounded_Formula (W),
+           K (0.03),
+           abs (Rounded_Formula (P).V - 0.03),
+           "rc");
+   end Entrance_Rounded;
+
+   function Entrance_Angled
+     (Angle : Measured; R : Correlation := Identity) return Call_Result
+   is
+      X : constant Vector := [Angle.Value, others => 0.0];
+      U : constant Vector := [Angle.Std_Dev, others => 0.0];
+      W : constant Duals := Vars (X);
+      C : constant Dual := Cos (W (1) * (Pi / 180.0));
+      L : constant Limits := [Between ("angle", 0.0, 90.0), others => <>];
+   begin
+      return
+        Run
+          (Lift (Plain_Entrance.Entrance_Angled (Angle.Value)),
+           X,
+           U,
+           1,
+           L,
+           R,
+           C * (C * 0.20 + 0.30) + 0.57);
+   end Entrance_Angled;
+
+   function Entrance_Beveled
+     (D, L, Angle : Measured; R : Correlation := Identity) return Call_Result
+   is
+      X    : constant Vector := [D.Value, L.Value, Angle.Value, others => 0.0];
+      U    : constant Vector :=
+        [D.Std_Dev, L.Std_Dev, Angle.Std_Dev, others => 0.0];
+      W    : constant Duals := Vars (X);
+      Xr   : constant Dual := W (2) / W (1);
+      A    : constant Dual := W (3) / 90.0;
+      Cb   : constant Dual := (1.0 - A) * Pow (A, K (1.0) / (Xr + 1.0));
+      Expo : constant Dual := (1.0 - Pow (Xr, K (0.25))) / 2.0;
+      L1   : constant Dual := (1.0 - Cb * Pow (Xr, Expo) * 1.5) * 0.622;
+      Lam  : constant Dual := L1 + 1.0;
+      Lm   : constant Limits :=
+        [Above ("d", 0.0),
+         Above ("l", 0.0),
+         Between ("angle", 0.0, 90.0),
+         others => <>];
+   begin
+      return
+        Run
+          (Lift
+             (Plain_Entrance.Entrance_Beveled (D.Value, L.Value, Angle.Value)),
+           X,
+           U,
+           3,
+           Lm,
+           R,
+           (1.0 - Cb * Xr) * Lam * Lam * 0.0696 + L1 * L1);
+   end Entrance_Beveled;
+
+   function Entrance_Beveled_Orifice
+     (D, D_O, L, Angle : Measured; R : Correlation := Identity)
+      return Call_Result
+   is
+      X    : constant Vector :=
+        [D.Value, D_O.Value, L.Value, Angle.Value, others => 0.0];
+      U    : constant Vector :=
+        [D.Std_Dev, D_O.Std_Dev, L.Std_Dev, Angle.Std_Dev, others => 0.0];
+      W    : constant Duals := Vars (X);
+      B    : constant Dual := W (2) / W (1);
+      T    : constant Dual := W (3) / W (2);
+      G    : constant Dual := W (4) / 90.0;
+      Cb   : constant Dual := (1.0 - G) * Pow (G, K (1.0) / (T + 1.0));
+      Expo : constant Dual := (1.0 - Pow (T, K (0.25))) / 2.0;
+      Lam  : constant Dual := (1.0 - Cb * Pow (T, Expo)) * 0.622 + 1.0;
+      Diff : constant Dual := Lam - B * B;
+      Lm   : constant Limits :=
+        [Above ("d", D_O.Value),
+         Between ("d_o", 0.0, D.Value),
+         Above ("l", 0.0),
+         Between ("angle", 0.0, 90.0),
+         others => <>];
+   begin
+      return
+        Run
+          (Lift
+             (Plain_Entrance.Entrance_Beveled_Orifice
+                (D.Value, D_O.Value, L.Value, Angle.Value)),
+           X,
+           U,
+           4,
+           Lm,
+           R,
+           (1.0 - Cb * T) * Lam * Lam * 0.0696 + Diff * Diff);
+   end Entrance_Beveled_Orifice;
+
+   --  Distance entrance with r = t / d: the polynomial for r <= 0.05.
+   function Distance_Formula (W : Duals) return Dual;
+   function Distance_Formula (W : Duals) return Dual is
+      Rr : constant Dual := W (2) / W (1);
+   begin
+      return K (1.12) + Rr * (K (-22.0) + Rr * (K (216.0) + Rr * 80.0));
+   end Distance_Formula;
+
+   function Entrance_Distance
+     (D, T : Measured; R : Correlation := Identity) return Call_Result
+   is
+      X : constant Vector := [D.Value, T.Value, others => 0.0];
+      U : constant Vector := [D.Std_Dev, T.Std_Dev, others => 0.0];
+      W : constant Duals := Vars (X);
+      P : constant Duals := Vars ([D.Value, D.Value * 0.05, others => 0.0]);
+      L : constant Limits :=
+        [Above ("d", 0.0), Above ("t", 0.0), others => <>];
+   begin
+      return
+        Run_Seam
+          (Lift (Plain_Entrance.Entrance_Distance (D.Value, T.Value)),
+           X,
+           U,
+           2,
+           L,
+           R,
+           W (2) / W (1),
+           0.05,
+           Distance_Formula (W),
+           K (0.57),
+           abs (Distance_Formula (P).V - 0.57),
+           "t");
+   end Entrance_Distance;
 end Ricemath_Fluid_Fittings.Uncertain;

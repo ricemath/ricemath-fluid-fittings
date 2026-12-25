@@ -9,4 +9,7 @@ is
 private
    type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
    procedure Measured_Basis (T : in out Test);
+   procedure Reference_Rows (T : in out Test);
+   procedure Plain_Bits (T : in out Test);
+   procedure Correlation_And_Notes (T : in out Test);
 end Uncertain_Tests;

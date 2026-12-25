@@ -1,5 +1,6 @@
 with Ricemath_Fluid_Fittings.Basis;
 with Ricemath_Fluid_Fittings.Bend;
+with Ricemath_Fluid_Fittings.Entrance;
 with Ricemath_Fluid_Fittings.Expansion;
 with Ricemath_Fluid_Fittings.Valve;
 
@@ -12,6 +13,7 @@ package Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
    package N is new Numerics (Real);
    package Plain_Basis is new Basis (Real);
    package Plain_Bend is new Bend (Real);
+   package Plain_Entrance is new Entrance (Real);
    package Plain_Expansion is new Expansion (Real);
    package Plain_Valve is new Valve (Real);
 
@@ -93,6 +95,27 @@ package Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
      (Kv : Measured; R : Correlation := Identity) return Call_Result;
    function K_To_Kv
      (K, D : Measured; R : Correlation := Identity) return Call_Result;
+   function Kv_To_K
+     (Kv, D : Measured; R : Correlation := Identity) return Call_Result;
+   function K_To_Cv
+     (K, D : Measured; R : Correlation := Identity) return Call_Result;
+   function Cv_To_K
+     (Cv, D : Measured; R : Correlation := Identity) return Call_Result;
+
+   --  Entrance_Rounded and Entrance_Distance have a seam: within two
+   --  deviations of it the result has a near_limit note, or is unavailable
+   --  when the formula jumps.
+   function Entrance_Rounded
+     (D, Rc : Measured; R : Correlation := Identity) return Call_Result;
+   function Entrance_Angled
+     (Angle : Measured; R : Correlation := Identity) return Call_Result;
+   function Entrance_Beveled
+     (D, L, Angle : Measured; R : Correlation := Identity) return Call_Result;
+   function Entrance_Beveled_Orifice
+     (D, D_O, L, Angle : Measured; R : Correlation := Identity)
+      return Call_Result;
+   function Entrance_Distance
+     (D, T : Measured; R : Correlation := Identity) return Call_Result;
 
 private
    --  Forward-mode value with a derivative for each input.
@@ -141,6 +164,7 @@ private
    procedure Require (Item : Output);
    function Lift (P : Plain_Basis.N.Result) return N.Result;
    function Lift (P : Plain_Bend.N.Result) return N.Result;
+   function Lift (P : Plain_Entrance.N.Result) return N.Result;
    function Lift (P : Plain_Expansion.N.Result) return N.Result;
    function Lift (P : Plain_Valve.N.Result) return N.Result;
    function Failed (F : Error) return Call_Result;
@@ -155,7 +179,21 @@ private
       Count : Positive;
       Lim   : Limits;
       R     : Correlation;
-      F     : Dual) return Call_Result;
+      F     : Dual;
+      Extra : Note := (others => <>)) return Call_Result;
+   --  A formula with one seam: Low applies when Q <= C, High above it.
+   --  Step is the jump of the value on the seam.
+   function Run_Seam
+     (Plain     : N.Result;
+      X, U      : Vector;
+      Count     : Positive;
+      Lim       : Limits;
+      R         : Correlation;
+      Q         : Dual;
+      C         : Real;
+      Low, High : Dual;
+      Step      : Real;
+      Seam_Name : String) return Call_Result;
 
    type Output is record
       Available : Boolean := False;
