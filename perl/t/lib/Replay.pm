@@ -40,14 +40,16 @@ my ( %withdrawn_whole, %withdrawn_meter );
 {
     my $file = __FILE__;
     $file =~ s{[^/]*\z}{}xms;
-    open my $fh, '<', "${file}../../../docs/withdrawn.txt" or croak "docs/withdrawn.txt: $!";
-    while ( my $line = <$fh> ) {
-        my ($name) = split /\t/xms, $line;
-        next if !defined $name || !length $name;
-        if   ( $name =~ /\A(\w+)\[/xms ) { $withdrawn_meter{$1}    = 1 }
-        else                             { $withdrawn_whole{$name} = 1 }
+    # The CPAN tarball has no docs/ folder: then nothing is withdrawn and the replay tests skip anyway.
+    if ( open my $fh, '<', "${file}../../../docs/withdrawn.txt" ) {
+        while ( my $line = <$fh> ) {
+            my ($name) = split /\t/xms, $line;
+            next if !defined $name || !length $name;
+            if   ( $name =~ /\A(\w+)\[/xms ) { $withdrawn_meter{$1}    = 1 }
+            else                             { $withdrawn_whole{$name} = 1 }
+        }
+        close $fh or croak "docs/withdrawn.txt: $!";
     }
-    close $fh or croak "docs/withdrawn.txt: $!";
 }
 
 sub withdrawn_names { my @sorted = sort keys %withdrawn_whole; return @sorted }
