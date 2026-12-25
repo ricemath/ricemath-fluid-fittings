@@ -68,91 +68,109 @@ fn call64(name: &str, x: &[f64], u: &[f64]) -> Res {
     };
     // SAFETY: `o` is writable for one value; `detail` is null (allowed).
     let code = match name {
-        "isa_1932_nozzle_coefficient" => unsafe {
+        "isa_1932_nozzle_coefficient" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_isa_1932_nozzle_coefficient_u(
-                m64(x[0], u[0]),
-                m64(x[1], u[1]),
-                m64(x[2], u[2]),
+                m64(at(x, 0), at(u, 0)),
+                m64(at(x, 1), at(u, 1)),
+                m64(at(x, 2), at(u, 2)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        "long_radius_nozzle_coefficient" => unsafe {
+        "long_radius_nozzle_coefficient" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_long_radius_nozzle_coefficient_u(
-                m64(x[0], u[0]),
-                m64(x[1], u[1]),
-                m64(x[2], u[2]),
+                m64(at(x, 0), at(u, 0)),
+                m64(at(x, 1), at(u, 1)),
+                m64(at(x, 2), at(u, 2)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        "venturi_nozzle_coefficient" => unsafe {
+        "venturi_nozzle_coefficient" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_venturi_nozzle_coefficient_u(
-                m64(x[0], u[0]),
-                m64(x[1], u[1]),
+                m64(at(x, 0), at(u, 0)),
+                m64(at(x, 1), at(u, 1)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        "nozzle_expansibility" => unsafe {
+        "nozzle_expansibility" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_nozzle_expansibility_u(
-                m64(x[0], u[0]),
-                m64(x[1], u[1]),
-                m64(x[2], u[2]),
-                m64(x[3], u[3]),
-                m64(x[4], u[4]),
+                m64(at(x, 0), at(u, 0)),
+                m64(at(x, 1), at(u, 1)),
+                m64(at(x, 2), at(u, 2)),
+                m64(at(x, 3), at(u, 3)),
+                m64(at(x, 4), at(u, 4)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        "orifice_expansibility" => unsafe {
+        "orifice_expansibility" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_orifice_expansibility_u(
-                m64(x[0], u[0]),
-                m64(x[1], u[1]),
-                m64(x[2], u[2]),
-                m64(x[3], u[3]),
-                m64(x[4], u[4]),
+                m64(at(x, 0), at(u, 0)),
+                m64(at(x, 1), at(u, 1)),
+                m64(at(x, 2), at(u, 2)),
+                m64(at(x, 3), at(u, 3)),
+                m64(at(x, 4), at(u, 4)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        "orifice_pressure_loss" => unsafe {
+        "orifice_pressure_loss" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_orifice_pressure_loss_u(
-                m64(x[0], u[0]),
-                m64(x[1], u[1]),
-                m64(x[2], u[2]),
-                m64(x[3], u[3]),
+                m64(at(x, 0), at(u, 0)),
+                m64(at(x, 1), at(u, 1)),
+                m64(at(x, 2), at(u, 2)),
+                m64(at(x, 3), at(u, 3)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        "orifice_loss_coefficient" => unsafe {
+        "orifice_loss_coefficient" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_orifice_loss_coefficient_u(
-                m64(x[0], u[0]),
-                m64(x[1], u[1]),
-                m64(x[2], u[2]),
+                m64(at(x, 0), at(u, 0)),
+                m64(at(x, 1), at(u, 1)),
+                m64(at(x, 2), at(u, 2)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        "orifice_quarter_circle_coefficient" => unsafe {
+        "orifice_quarter_circle_coefficient" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_orifice_quarter_circle_coefficient_u(
-                m64(x[0], u[0]),
-                m64(x[1], u[1]),
+                m64(at(x, 0), at(u, 0)),
+                m64(at(x, 1), at(u, 1)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        "orifice_coefficient_from_loss" => unsafe {
+        "orifice_coefficient_from_loss" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_orifice_coefficient_from_loss_u(
-                m64(x[0], u[0]),
-                m64(x[1], u[1]),
-                m64(x[2], u[2]),
+                m64(at(x, 0), at(u, 0)),
+                m64(at(x, 1), at(u, 1)),
+                m64(at(x, 2), at(u, 2)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        other => panic!("unknown function {other}"),
+        _ => Res::none(),
     };
     Res {
         code,
@@ -170,91 +188,109 @@ fn call32(name: &str, x: &[f64], u: &[f64]) -> Res {
     };
     // SAFETY: `o` is writable for one value; `detail` is null (allowed).
     let code = match name {
-        "isa_1932_nozzle_coefficient" => unsafe {
+        "isa_1932_nozzle_coefficient" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_isa_1932_nozzle_coefficient_f32_u(
-                m32(x[0], u[0]),
-                m32(x[1], u[1]),
-                m32(x[2], u[2]),
+                m32(at(x, 0), at(u, 0)),
+                m32(at(x, 1), at(u, 1)),
+                m32(at(x, 2), at(u, 2)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        "long_radius_nozzle_coefficient" => unsafe {
+        "long_radius_nozzle_coefficient" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_long_radius_nozzle_coefficient_f32_u(
-                m32(x[0], u[0]),
-                m32(x[1], u[1]),
-                m32(x[2], u[2]),
+                m32(at(x, 0), at(u, 0)),
+                m32(at(x, 1), at(u, 1)),
+                m32(at(x, 2), at(u, 2)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        "venturi_nozzle_coefficient" => unsafe {
+        "venturi_nozzle_coefficient" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_venturi_nozzle_coefficient_f32_u(
-                m32(x[0], u[0]),
-                m32(x[1], u[1]),
+                m32(at(x, 0), at(u, 0)),
+                m32(at(x, 1), at(u, 1)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        "nozzle_expansibility" => unsafe {
+        "nozzle_expansibility" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_nozzle_expansibility_f32_u(
-                m32(x[0], u[0]),
-                m32(x[1], u[1]),
-                m32(x[2], u[2]),
-                m32(x[3], u[3]),
-                m32(x[4], u[4]),
+                m32(at(x, 0), at(u, 0)),
+                m32(at(x, 1), at(u, 1)),
+                m32(at(x, 2), at(u, 2)),
+                m32(at(x, 3), at(u, 3)),
+                m32(at(x, 4), at(u, 4)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        "orifice_expansibility" => unsafe {
+        "orifice_expansibility" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_orifice_expansibility_f32_u(
-                m32(x[0], u[0]),
-                m32(x[1], u[1]),
-                m32(x[2], u[2]),
-                m32(x[3], u[3]),
-                m32(x[4], u[4]),
+                m32(at(x, 0), at(u, 0)),
+                m32(at(x, 1), at(u, 1)),
+                m32(at(x, 2), at(u, 2)),
+                m32(at(x, 3), at(u, 3)),
+                m32(at(x, 4), at(u, 4)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        "orifice_pressure_loss" => unsafe {
+        "orifice_pressure_loss" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_orifice_pressure_loss_f32_u(
-                m32(x[0], u[0]),
-                m32(x[1], u[1]),
-                m32(x[2], u[2]),
-                m32(x[3], u[3]),
+                m32(at(x, 0), at(u, 0)),
+                m32(at(x, 1), at(u, 1)),
+                m32(at(x, 2), at(u, 2)),
+                m32(at(x, 3), at(u, 3)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        "orifice_loss_coefficient" => unsafe {
+        "orifice_loss_coefficient" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_orifice_loss_coefficient_f32_u(
-                m32(x[0], u[0]),
-                m32(x[1], u[1]),
-                m32(x[2], u[2]),
+                m32(at(x, 0), at(u, 0)),
+                m32(at(x, 1), at(u, 1)),
+                m32(at(x, 2), at(u, 2)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        "orifice_quarter_circle_coefficient" => unsafe {
+        "orifice_quarter_circle_coefficient" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_orifice_quarter_circle_coefficient_f32_u(
-                m32(x[0], u[0]),
-                m32(x[1], u[1]),
+                m32(at(x, 0), at(u, 0)),
+                m32(at(x, 1), at(u, 1)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        "orifice_coefficient_from_loss" => unsafe {
+        "orifice_coefficient_from_loss" => {
+            // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+            unsafe {
             c::measured::rm_fluid_fittings_orifice_coefficient_from_loss_f32_u(
-                m32(x[0], u[0]),
-                m32(x[1], u[1]),
-                m32(x[2], u[2]),
+                m32(at(x, 0), at(u, 0)),
+                m32(at(x, 1), at(u, 1)),
+                m32(at(x, 2), at(u, 2)),
                 &raw mut o,
                 null_mut(),
             )
         },
-        other => panic!("unknown function {other}"),
+        _ => Res::none(),
     };
     Res {
         code,
@@ -269,76 +305,76 @@ fn call_core(name: &str, x: &[f64], u: &[f64]) -> Option<(f64, f64, bool)> {
     match name {
         "isa_1932_nozzle_coefficient" => {
             ricemath_fluid_fittings::nozzle::isa_1932_nozzle_coefficient_u(
-                core(x[0], u[0]),
-                core(x[1], u[1]),
-                core(x[2], u[2]),
+                core(at(x, 0), at(u, 0)),
+                core(at(x, 1), at(u, 1)),
+                core(at(x, 2), at(u, 2)),
             )
             .ok()
             .map(|r| (r.value, r.std_dev, r.warning.is_some()))
         }
         "long_radius_nozzle_coefficient" => {
             ricemath_fluid_fittings::nozzle::long_radius_nozzle_coefficient_u(
-                core(x[0], u[0]),
-                core(x[1], u[1]),
-                core(x[2], u[2]),
+                core(at(x, 0), at(u, 0)),
+                core(at(x, 1), at(u, 1)),
+                core(at(x, 2), at(u, 2)),
             )
             .ok()
             .map(|r| (r.value, r.std_dev, r.warning.is_some()))
         }
         "venturi_nozzle_coefficient" => {
             ricemath_fluid_fittings::nozzle::venturi_nozzle_coefficient_u(
-                core(x[0], u[0]),
-                core(x[1], u[1]),
+                core(at(x, 0), at(u, 0)),
+                core(at(x, 1), at(u, 1)),
             )
             .ok()
             .map(|r| (r.value, r.std_dev, r.warning.is_some()))
         }
         "nozzle_expansibility" => ricemath_fluid_fittings::nozzle::nozzle_expansibility_u(
-            core(x[0], u[0]),
-            core(x[1], u[1]),
-            core(x[2], u[2]),
-            core(x[3], u[3]),
-            core(x[4], u[4]),
+            core(at(x, 0), at(u, 0)),
+            core(at(x, 1), at(u, 1)),
+            core(at(x, 2), at(u, 2)),
+            core(at(x, 3), at(u, 3)),
+            core(at(x, 4), at(u, 4)),
         )
         .ok()
         .map(|r| (r.value, r.std_dev, r.warning.is_some())),
         "orifice_expansibility" => ricemath_fluid_fittings::orifice::orifice_expansibility_u(
-            core(x[0], u[0]),
-            core(x[1], u[1]),
-            core(x[2], u[2]),
-            core(x[3], u[3]),
-            core(x[4], u[4]),
+            core(at(x, 0), at(u, 0)),
+            core(at(x, 1), at(u, 1)),
+            core(at(x, 2), at(u, 2)),
+            core(at(x, 3), at(u, 3)),
+            core(at(x, 4), at(u, 4)),
         )
         .ok()
         .map(|r| (r.value, r.std_dev, r.warning.is_some())),
         "orifice_pressure_loss" => ricemath_fluid_fittings::orifice::orifice_pressure_loss_u(
-            core(x[0], u[0]),
-            core(x[1], u[1]),
-            core(x[2], u[2]),
-            core(x[3], u[3]),
+            core(at(x, 0), at(u, 0)),
+            core(at(x, 1), at(u, 1)),
+            core(at(x, 2), at(u, 2)),
+            core(at(x, 3), at(u, 3)),
         )
         .ok()
         .map(|r| (r.value, r.std_dev, r.warning.is_some())),
         "orifice_loss_coefficient" => ricemath_fluid_fittings::orifice::orifice_loss_coefficient_u(
-            core(x[0], u[0]),
-            core(x[1], u[1]),
-            core(x[2], u[2]),
+            core(at(x, 0), at(u, 0)),
+            core(at(x, 1), at(u, 1)),
+            core(at(x, 2), at(u, 2)),
         )
         .ok()
         .map(|r| (r.value, r.std_dev, r.warning.is_some())),
         "orifice_quarter_circle_coefficient" => {
             ricemath_fluid_fittings::orifice::orifice_quarter_circle_coefficient_u(
-                core(x[0], u[0]),
-                core(x[1], u[1]),
+                core(at(x, 0), at(u, 0)),
+                core(at(x, 1), at(u, 1)),
             )
             .ok()
             .map(|r| (r.value, r.std_dev, r.warning.is_some()))
         }
         "orifice_coefficient_from_loss" => {
             ricemath_fluid_fittings::orifice::orifice_coefficient_from_loss_u(
-                core(x[0], u[0]),
-                core(x[1], u[1]),
-                core(x[2], u[2]),
+                core(at(x, 0), at(u, 0)),
+                core(at(x, 1), at(u, 1)),
+                core(at(x, 2), at(u, 2)),
             )
             .ok()
             .map(|r| (r.value, r.std_dev, r.warning.is_some()))

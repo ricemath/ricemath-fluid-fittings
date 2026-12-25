@@ -4,6 +4,7 @@
 
 Changes after the last release:
 
+- C library: `_u` and `_f32_u` measured exports for the nine nozzle and orifice functions that gained uncertain forms (`isa_1932_nozzle_coefficient`, `long_radius_nozzle_coefficient`, `venturi_nozzle_coefficient`, `nozzle_expansibility`, `orifice_expansibility`, `orifice_pressure_loss`, `orifice_loss_coefficient`, `orifice_quarter_circle_coefficient`, `orifice_coefficient_from_loss`); their f64 `_propagate` exports already existed. The Python keep list is regenerated from the header.
 - Python: the release workflow builds a source package (no built C library inside) and wheels for free-threaded Python 3.14t; both are uploaded as `extra-` artifacts and not published.
 - COBOL: the gate builds and runs the replay test and the measured example with `cobc -x -Wall`; a missing `cobc` is an error.
 - C archives: Windows on ARM64, and `x86-64-v3` and `x86-64-v4` builds for Linux and Windows x86-64; the normal archives stay baseline.
