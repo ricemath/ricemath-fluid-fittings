@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fail when a function that the scope page names as in scope has no _u or _propagate form in the C header.
 
 Usage: check_uncertain_forms.py [scope_page] [include_dir]
