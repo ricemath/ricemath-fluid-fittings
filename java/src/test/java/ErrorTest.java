@@ -17,7 +17,7 @@ public final class ErrorTest {
 
     public static void main(String[] args) {
         try {
-            FluidFittings.cvToKv(-1.0);
+            FluidFittings.cvToK(-1.0, 0.05);
             check(false, "no exception for cv = -1");
         } catch (FluidFittingsException e) {
             check(e.kind() == ErrorKind.INVALID_INPUT, "kind " + e.kind());
@@ -34,12 +34,12 @@ public final class ErrorTest {
             check(e.argumentPosition() == 1, "float position " + e.argumentPosition());
         }
         try {
-            FluidFittings.massFlow(Meter.VENTURI_NOZZLE, 0.1, 0.05, -5.0, 1000.0, 0.001, 1.0);
+            FluidFittings.massFlow(Meter.ORIFICE_CORNER_TAPS, 0.1, 0.05, -5.0, 1000.0, 0.001, 1.0);
             check(false, "no exception for dp < 0");
         } catch (FluidFittingsException e) {
             check(e.field().equals("dp"), "mass flow field " + e.field());
         }
-        check(FluidFittings.cvToKv(1.0) > 0.86, "the process still works");
+        check(FluidFittings.cvToK(1.0, 0.05) > 0.86, "the process still works");
         check(!FluidFittings.version().isEmpty(), "version");
         System.out.println("ErrorTest: ok");
     }

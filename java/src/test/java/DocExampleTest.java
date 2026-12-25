@@ -16,15 +16,15 @@ public final class DocExampleTest {
 
     public static void main(String[] args) {
         // Plain and measured calls side by side.
-        double plain = FluidFittings.cvToKv(10.0);
-        MeasuredResult measured = FluidFittings.cvToKv(new Measured(10.0, 0.5));
+        double plain = FluidFittings.cvToK(10.0, 0.05);
+        MeasuredResult measured = FluidFittings.cvToK(new Measured(10.0, 0.5), Measured.exact(0.05));
         check(String.format("%.6f", plain).equals("8.649777"), "plain " + plain);
         check(Double.doubleToRawLongBits(measured.value()) == Double.doubleToRawLongBits(plain), "bits");
         check(String.format("%.6f", measured.stdDev()).equals("0.432489"), "stdDev " + measured.stdDev());
         check(String.format("%.6f", measured.gradients()[0]).equals("0.864978"), "gradient");
 
         // Measured.exact: a zero standard deviation.
-        MeasuredResult exact = FluidFittings.cvToKv(Measured.exact(10.0));
+        MeasuredResult exact = FluidFittings.cvToK(Measured.exact(10.0), Measured.exact(0.05));
         check(exact.stdDev() == 0.0, "exact");
 
         // Warning near an input limit.

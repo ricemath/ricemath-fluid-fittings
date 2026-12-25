@@ -10,18 +10,18 @@ public final class ThreadTest {
     }
 
     public static void main(String[] args) throws Exception {
-        double want = FluidFittings.cvToKv(2.5);
+        double want = FluidFittings.cvToK(2.5, 0.05);
         double wantK = FluidFittings.contractionSudden(0.2, 0.1);
         AtomicInteger bad = new AtomicInteger();
         List<Thread> threads = new ArrayList<>();
         for (int t = 0; t < 4; t++) {
             Thread th = new Thread(() -> {
                 for (int i = 0; i < 5000; i++) {
-                    if (FluidFittings.cvToKv(2.5) != want || FluidFittings.contractionSudden(0.2, 0.1) != wantK) {
+                    if (FluidFittings.cvToK(2.5, 0.05) != want || FluidFittings.contractionSudden(0.2, 0.1) != wantK) {
                         bad.incrementAndGet();
                     }
                     try {
-                        FluidFittings.cvToKv(-1.0);
+                        FluidFittings.cvToK(-1.0, 0.05);
                         bad.incrementAndGet();
                     } catch (FluidFittingsException e) {
                         if (!e.field().equals("cv")) {

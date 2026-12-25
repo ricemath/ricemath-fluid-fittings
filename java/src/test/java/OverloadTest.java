@@ -44,9 +44,9 @@ public final class OverloadTest {
         check(Double.doubleToRawLongBits(a.value())
                 == Double.doubleToRawLongBits(FluidFittings.changeKBasis(0.5, 0.1, 0.2)), "bits");
         check(a.stdDev() == 0.0, "exact stdDev");
-        MeasuredResult b = FluidFittings.cvToKv(new Measured(10.0, 0.5));
+        MeasuredResult b = FluidFittings.cvToK(new Measured(10.0, 0.5), Measured.exact(0.05));
         check(Double.doubleToRawLongBits(b.value())
-                == Double.doubleToRawLongBits(FluidFittings.cvToKv(10.0)), "cvToKv bits");
+                == Double.doubleToRawLongBits(FluidFittings.cvToK(10.0, 0.05)), "cvToK bits");
         check(Math.abs(b.stdDev() - 0.5 * b.gradients()[0]) < 1e-12, "stdDev from gradient");
 
         // Fixed taps and meter take the C-side position.
