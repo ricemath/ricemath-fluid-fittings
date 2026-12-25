@@ -51,7 +51,7 @@ use Carp                          qw(croak);
 use Math::RiceMath::FluidFittings qw(cv_to_k expansion_sudden pressure_drop_f32
     orifice_coefficient mass_flow k_to_cv);
 
-printf "cv_to_k(10, 0.05) = %.12g\n",               cv_to_k( 10, 0.05 );
+printf "cv_to_k(10, 0.05) = %.12g\n",                cv_to_k( 10, 0.05 );
 printf "expansion_sudden(0.05, 0.1) = %.12g\n",      expansion_sudden( 0.05, 0.1 );
 printf "pressure_drop_f32(2, 1000, 3) = %.12g Pa\n", pressure_drop_f32( 2, 1000, 3 );
 printf "orifice_coefficient = %.12g\n",              orifice_coefficient( 0.1, 0.05, 100_000, 0 );
