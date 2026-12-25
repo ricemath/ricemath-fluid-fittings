@@ -1,5 +1,8 @@
 with Ricemath_Fluid_Fittings.Basis;
 with Ricemath_Fluid_Fittings.Bend;
+with Ricemath_Fluid_Fittings.Contraction;
+with Ricemath_Fluid_Fittings.Diffuser;
+with Ricemath_Fluid_Fittings.Entrance;
 with Ricemath_Fluid_Fittings.Expansion;
 with Ricemath_Fluid_Fittings.Valve;
 
@@ -12,6 +15,9 @@ package Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
    package N is new Numerics (Real);
    package Plain_Basis is new Basis (Real);
    package Plain_Bend is new Bend (Real);
+   package Plain_Contraction is new Contraction (Real);
+   package Plain_Diffuser is new Diffuser (Real);
+   package Plain_Entrance is new Entrance (Real);
    package Plain_Expansion is new Expansion (Real);
    package Plain_Valve is new Valve (Real);
 
@@ -93,6 +99,48 @@ package Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
      (Kv : Measured; R : Correlation := Identity) return Call_Result;
    function K_To_Kv
      (K, D : Measured; R : Correlation := Identity) return Call_Result;
+   function Kv_To_K
+     (Kv, D : Measured; R : Correlation := Identity) return Call_Result;
+   function K_To_Cv
+     (K, D : Measured; R : Correlation := Identity) return Call_Result;
+   function Cv_To_K
+     (Cv, D : Measured; R : Correlation := Identity) return Call_Result;
+
+   --  Entrance_Rounded and Entrance_Distance have a seam: within two
+   --  deviations of it the result has a near_limit note, or is unavailable
+   --  when the formula jumps.
+   function Entrance_Rounded
+     (D, Rc : Measured; R : Correlation := Identity) return Call_Result;
+   function Entrance_Angled
+     (Angle : Measured; R : Correlation := Identity) return Call_Result;
+   function Entrance_Beveled
+     (D, L, Angle : Measured; R : Correlation := Identity) return Call_Result;
+   function Entrance_Beveled_Orifice
+     (D, D_O, L, Angle : Measured; R : Correlation := Identity)
+      return Call_Result;
+   function Entrance_Distance
+     (D, T : Measured; R : Correlation := Identity) return Call_Result;
+
+   function Contraction_Sudden
+     (D1, D2 : Measured; R : Correlation := Identity) return Call_Result;
+   function Contraction_Rounded
+     (D1, D2, Rc : Measured; R : Correlation := Identity) return Call_Result;
+   function Contraction_Conical
+     (D1, D2, Angle, Fd : Measured; R : Correlation := Identity)
+      return Call_Result;
+   --  Contraction_Beveled has a seam at d2 = d1, where the formula jumps.
+   function Contraction_Beveled
+     (D1, D2, L, Angle : Measured; R : Correlation := Identity)
+      return Call_Result;
+   --  Diffuser_Conical has seams at angle 20 and 60 and at d1 / d2 = 0.5.
+   function Diffuser_Conical
+     (D1, D2, Angle, Fd : Measured; R : Correlation := Identity)
+      return Call_Result;
+   function Diffuser_Curved
+     (D1, D2, L : Measured; R : Correlation := Identity) return Call_Result;
+   function Diffuser_Pipe_Reducer
+     (D1, D2, L, Fd1, Fd2 : Measured; R : Correlation := Identity)
+      return Call_Result;
 
 private
    --  Forward-mode value with a derivative for each input.
@@ -141,6 +189,9 @@ private
    procedure Require (Item : Output);
    function Lift (P : Plain_Basis.N.Result) return N.Result;
    function Lift (P : Plain_Bend.N.Result) return N.Result;
+   function Lift (P : Plain_Contraction.N.Result) return N.Result;
+   function Lift (P : Plain_Diffuser.N.Result) return N.Result;
+   function Lift (P : Plain_Entrance.N.Result) return N.Result;
    function Lift (P : Plain_Expansion.N.Result) return N.Result;
    function Lift (P : Plain_Valve.N.Result) return N.Result;
    function Failed (F : Error) return Call_Result;
@@ -155,7 +206,21 @@ private
       Count : Positive;
       Lim   : Limits;
       R     : Correlation;
-      F     : Dual) return Call_Result;
+      F     : Dual;
+      Extra : Note := (others => <>)) return Call_Result;
+   --  A formula with one seam: Low applies when Q <= C, High above it.
+   --  Step is the jump of the value on the seam.
+   function Run_Seam
+     (Plain     : N.Result;
+      X, U      : Vector;
+      Count     : Positive;
+      Lim       : Limits;
+      R         : Correlation;
+      Q         : Dual;
+      C         : Real;
+      Low, High : Dual;
+      Step      : Real;
+      Seam_Name : String) return Call_Result;
 
    type Output is record
       Available : Boolean := False;

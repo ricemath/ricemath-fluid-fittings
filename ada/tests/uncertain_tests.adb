@@ -1,7 +1,12 @@
+with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Caller;
 with Ricemath_Fluid_Fittings;
 with Ricemath_Fluid_Fittings.Basis;
+with Ricemath_Fluid_Fittings.Contraction;
+with Ricemath_Fluid_Fittings.Diffuser;
+with Ricemath_Fluid_Fittings.Entrance;
+with Ricemath_Fluid_Fittings.Valve;
 with Ricemath_Fluid_Fittings.Uncertain;
 
 package body Uncertain_Tests
@@ -12,6 +17,10 @@ is
    use AUnit.Assertions;
    package U is new Ricemath_Fluid_Fittings.Uncertain (Long_Float);
    package B is new Ricemath_Fluid_Fittings.Basis (Long_Float);
+   package E is new Ricemath_Fluid_Fittings.Entrance (Long_Float);
+   package V is new Ricemath_Fluid_Fittings.Valve (Long_Float);
+   package C is new Ricemath_Fluid_Fittings.Contraction (Long_Float);
+   package F is new Ricemath_Fluid_Fittings.Diffuser (Long_Float);
    use U;
 
    procedure Check (Name : String; Good : Boolean);
@@ -92,6 +101,302 @@ is
                  .Result)));
    end Measured_Basis;
 
+   type Fields is array (1 .. 12) of Long_Float;
+
+   --  The overload of the second batch that a reference row names.
+   procedure Call_Of
+     (Key : String; F : Fields; Res : out Call_Result; Known : out Boolean);
+   procedure Call_Of
+     (Key : String; F : Fields; Res : out Call_Result; Known : out Boolean)
+   is
+      function M (I : Positive) return Measured
+      is (Exact (F (2 * I)));
+   begin
+      Known := True;
+      if Key = "kv_to_k" then
+         Res := Kv_To_K (M (1), M (2));
+      elsif Key = "k_to_cv" then
+         Res := K_To_Cv (M (1), M (2));
+      elsif Key = "cv_to_k" then
+         Res := Cv_To_K (M (1), M (2));
+      elsif Key = "entrance_rounded" then
+         Res := Entrance_Rounded (M (1), M (2));
+      elsif Key = "entrance_angled" then
+         Res := Entrance_Angled (M (1));
+      elsif Key = "entrance_beveled" then
+         Res := Entrance_Beveled (M (1), M (2), M (3));
+      elsif Key = "entrance_beveled_orifice" then
+         Res := Entrance_Beveled_Orifice (M (1), M (2), M (3), M (4));
+      elsif Key = "entrance_distance" then
+         Res := Entrance_Distance (M (1), M (2));
+      elsif Key = "contraction_sudden" then
+         Res := Contraction_Sudden (M (1), M (2));
+      elsif Key = "contraction_rounded" then
+         Res := Contraction_Rounded (M (1), M (2), M (3));
+      elsif Key = "contraction_conical" then
+         Res := Contraction_Conical (M (1), M (2), M (3), M (4));
+      elsif Key = "contraction_beveled" then
+         Res := Contraction_Beveled (M (1), M (2), M (3), M (4));
+      elsif Key = "diffuser_conical" then
+         Res := Diffuser_Conical (M (1), M (2), M (3), M (4));
+      elsif Key = "diffuser_curved" then
+         Res := Diffuser_Curved (M (1), M (2), M (3));
+      elsif Key = "diffuser_pipe_reducer" then
+         Res := Diffuser_Pipe_Reducer (M (1), M (2), M (3), M (4), M (5));
+      else
+         Known := False;
+         Res := Entrance_Angled (Exact (45.0));
+      end if;
+   end Call_Of;
+
+   --  Given the second batch of overloads, when each reference row is
+   --  replayed, then value and gradient agree to 1e-9.
+   procedure Reference_Rows (T : in out Test) is
+      pragma Unreferenced (T);
+      use Ada.Text_IO;
+      File : File_Type;
+      Rows : Natural := 0;
+
+      function Close_To (A, B : Long_Float) return Boolean
+      is (abs (A - B) <= 1.0E-9 * Long_Float'Max (abs B, 1.0E-300));
+   begin
+      Open (File, In_File, "tests/data/uncertain_reference.tsv");
+      while not End_Of_File (File) loop
+         declare
+            Line  : constant String := Get_Line (File);
+            Start : Positive := Line'First;
+            Key   : String (1 .. 40);
+            Klen  : Natural := 0;
+            F     : Fields := [others => 0.0];
+            Count : Natural := 0;
+            Res   : Call_Result := Entrance_Angled (Exact (45.0));
+            Known : Boolean;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for I in Line'Range loop
+                  if Line (I) = ASCII.HT or else I = Line'Last then
+                     declare
+                        Stop : constant Natural :=
+                          (if Line (I) = ASCII.HT then I - 1 else I);
+                        Part : constant String := Line (Start .. Stop);
+                     begin
+                        if Klen = 0 then
+                           Klen := Part'Length;
+                           Key (1 .. Klen) := Part;
+                        else
+                           Count := Count + 1;
+                           F (Count) := Long_Float'Value (Part);
+                        end if;
+                        Start := I + 1;
+                     end;
+                  end if;
+               end loop;
+               Call_Of (Key (1 .. Klen), F, Res, Known);
+               if Known then
+                  Rows := Rows + 1;
+                  Check (Key (1 .. Klen) & " ok", Res.Success);
+                  Check
+                    (Key (1 .. Klen) & " value",
+                     Close_To (Value (Res.Result), F (1)));
+                  for I in 1 .. Res.Count loop
+                     Check
+                       (Key (1 .. Klen) & " gradient",
+                        Close_To (Res.Gradient (I), F (2 * I + 1)));
+                  end loop;
+               end if;
+            end if;
+         end;
+      end loop;
+      Close (File);
+      Check ("reference rows replayed", Rows >= 29);
+   end Reference_Rows;
+
+   --  Given zero deviations, when each overload runs, then the value has
+   --  the bits of the plain call.
+   procedure Plain_Bits (T : in out Test) is
+      pragma Unreferenced (T);
+   begin
+      Check
+        ("kv_to_k",
+         Value (Kv_To_K (Exact (30.0), Exact (0.05)).Result)
+         = V.Kv_To_K (30.0, 0.05).Value);
+      Check
+        ("k_to_cv",
+         Value (K_To_Cv (Exact (5.0), Exact (0.05)).Result)
+         = V.K_To_Cv (5.0, 0.05).Value);
+      Check
+        ("cv_to_k",
+         Value (Cv_To_K (Exact (30.0), Exact (0.05)).Result)
+         = V.Cv_To_K (30.0, 0.05).Value);
+      Check
+        ("rounded",
+         Value (Entrance_Rounded (Exact (0.1), Exact (0.02)).Result)
+         = E.Entrance_Rounded (0.1, 0.02).Value);
+      Check
+        ("angled",
+         Value (Entrance_Angled (Exact (45.0)).Result)
+         = E.Entrance_Angled (45.0).Value);
+      Check
+        ("distance",
+         Value (Entrance_Distance (Exact (0.1), Exact (0.002)).Result)
+         = E.Entrance_Distance (0.1, 0.002).Value);
+      Check
+        ("beveled",
+         Value
+           (Entrance_Beveled (Exact (0.1), Exact (0.02), Exact (30.0)).Result)
+         = E.Entrance_Beveled (0.1, 0.02, 30.0).Value);
+      Check
+        ("orifice",
+         Value
+           (Entrance_Beveled_Orifice
+              (Exact (0.1), Exact (0.05), Exact (0.02), Exact (30.0))
+              .Result)
+         = E.Entrance_Beveled_Orifice (0.1, 0.05, 0.02, 30.0).Value);
+   end Plain_Bits;
+
+   --  Given correlated inputs, a near limit and a seam, when the overloads
+   --  run, then the correlation, the note and the seam rule are kept.
+   procedure Correlation_And_Notes (T : in out Test) is
+      pragma Unreferenced (T);
+      Full    : constant Correlation :=
+        [1      => [1 => 1.0, 2 => 1.0, others => 0.0],
+         2      => [1 => 1.0, 2 => 1.0, others => 0.0],
+         others => [others => 0.0]];
+      Same    : constant Call_Result :=
+        Kv_To_K ((30.0, 0.3), (0.05, 0.0005), Full);
+      Alone   : constant Call_Result := Kv_To_K ((30.0, 0.3), (0.05, 0.0005));
+      Edge    : constant Call_Result := K_To_Cv (Exact (5.0), (0.05, 0.03));
+      Bad     : constant Call_Result :=
+        Entrance_Distance (Exact (0.0), Exact (0.1));
+      Corner  : constant Call_Result :=
+        Entrance_Distance ((0.1, 0.001), (0.005, 0.0001));
+      Rounded : constant Call_Result :=
+        Entrance_Rounded ((0.1, 0.001), (0.1, 0.001));
+      Far     : constant Call_Result :=
+        Entrance_Rounded (Exact (0.1), (0.02, 0.0001));
+      G1      : constant Long_Float := Same.Gradient (1) * 0.3;
+      G2      : constant Long_Float := Same.Gradient (2) * 0.0005;
+   begin
+      Check
+        ("full correlation",
+         Near
+           (Std_Dev (Same.Result),
+            Ricemath_Fluid_Fittings.Float_64.Sqrt ((G1 + G2) * (G1 + G2))));
+      Check
+        ("correlation differs",
+         Std_Dev (Same.Result) /= Std_Dev (Alone.Result));
+      Check
+        ("near limit",
+         Edge.Success
+         and then Image (Note_Of (Edge.Result)) = "near_limit: d");
+      Check
+        ("plain error kept", not Bad.Success and then Bad.Fault.Name = "d");
+      Check
+        ("distance seam note",
+         Corner.Success
+         and then (not Is_Available (Corner.Result)
+                   or else Image (Note_Of (Corner.Result)) = "near_limit: t"));
+      Check
+        ("rounded seam note",
+         Rounded.Success
+         and then (not Is_Available (Rounded.Result)
+                   or else Image (Note_Of (Rounded.Result))
+                           = "near_limit: rc"));
+      Check
+        ("away from the seam",
+         Far.Success and then Image (Note_Of (Far.Result)) = "");
+   end Correlation_And_Notes;
+
+   --  Given the contraction and diffuser overloads, when they run with
+   --  plain inputs, correlation, seams and limits, then bits, variance,
+   --  notes and the unavailable output follow the Rust core.
+   procedure Contraction_Diffuser (T : in out Test) is
+      pragma Unreferenced (T);
+      Corr   : constant Correlation :=
+        [1      => [1 => 1.0, 2 => 1.0, others => 0.0],
+         2      => [1 => 1.0, 2 => 1.0, others => 0.0],
+         others => [others => 0.0]];
+      Sudden : constant Call_Result :=
+        Contraction_Sudden ((0.1, 0.001), (0.05, 0.001));
+      Both   : constant Call_Result :=
+        Contraction_Sudden ((0.1, 0.001), (0.05, 0.001), Corr);
+      Edge   : constant Call_Result :=
+        Contraction_Sudden ((0.1, 0.001), (0.0999, 0.001));
+      Seam   : constant Call_Result :=
+        Diffuser_Conical ((0.05, 0.0), (0.1, 0.0), (20.0, 0.5), (0.02, 0.0));
+      Jump   : constant Call_Result :=
+        Contraction_Beveled
+          ((0.1, 0.0), (0.0999999, 0.00001), (0.02, 0.0), (45.0, 0.0));
+      Dev_G  : Long_Float := 0.0;
+   begin
+      Check
+        ("sudden bits",
+         Value (Contraction_Sudden (Exact (0.1), Exact (0.05)).Result)
+         = C.Contraction_Sudden (0.1, 0.05).Value);
+      Check
+        ("rounded bits",
+         Value
+           (Contraction_Rounded (Exact (0.1), Exact (0.05), Exact (0.01))
+              .Result)
+         = C.Contraction_Rounded (0.1, 0.05, 0.01).Value);
+      Check
+        ("conical bits",
+         Value
+           (Contraction_Conical
+              (Exact (0.1), Exact (0.05), Exact (60.0), Exact (0.02))
+              .Result)
+         = C.Contraction_Conical (0.1, 0.05, 60.0, 0.02).Value);
+      Check
+        ("beveled bits",
+         Value
+           (Contraction_Beveled
+              (Exact (0.1), Exact (0.05), Exact (0.02), Exact (45.0))
+              .Result)
+         = C.Contraction_Beveled (0.1, 0.05, 0.02, 45.0).Value);
+      Check
+        ("diffuser conical bits",
+         Value
+           (Diffuser_Conical
+              (Exact (0.05), Exact (0.1), Exact (40.0), Exact (0.02))
+              .Result)
+         = F.Diffuser_Conical (0.05, 0.1, 40.0, 0.02).Value);
+      Check
+        ("curved bits",
+         Value
+           (Diffuser_Curved (Exact (0.05), Exact (0.1), Exact (0.1)).Result)
+         = F.Diffuser_Curved (0.05, 0.1, 0.1).Value);
+      Check
+        ("pipe reducer bits",
+         Value
+           (Diffuser_Pipe_Reducer
+              (Exact (0.05),
+               Exact (0.1),
+               Exact (0.2),
+               Exact (0.02),
+               Exact (0.02))
+              .Result)
+         = F.Diffuser_Pipe_Reducer (0.05, 0.1, 0.2, 0.02, 0.02).Value);
+      --  Full covariance: the correlated variance is (g1 u1 + g2 u2) ^ 2.
+      Check ("sudden ok", Sudden.Success and then Both.Success);
+      Dev_G := abs (Sudden.Gradient (1) * 0.001 + Sudden.Gradient (2) * 0.001);
+      Check ("correlated variance", Near (Std_Dev (Both.Result), Dev_G));
+      Check
+        ("near limit",
+         Edge.Success
+         and then Image (Note_Of (Edge.Result)) = "near_limit: d1");
+      Check
+        ("diffuser seam",
+         Seam.Success
+         and then (not Is_Available (Seam.Result)
+                   or else Image (Note_Of (Seam.Result))
+                           = "near_limit: angle"));
+      Check
+        ("beveled jump", Jump.Success and then not Is_Available (Jump.Result));
+      Check
+        ("plain error kept",
+         not Contraction_Sudden (Exact (0.05), Exact (0.1)).Success);
+   end Contraction_Diffuser;
+
    package Caller is new AUnit.Test_Caller (Test);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -99,6 +404,14 @@ is
         new AUnit.Test_Suites.Test_Suite;
    begin
       S.Add_Test (Caller.Create ("measured overloads", Measured_Basis'Access));
+      S.Add_Test (Caller.Create ("reference rows", Reference_Rows'Access));
+      S.Add_Test (Caller.Create ("plain bits", Plain_Bits'Access));
+      S.Add_Test
+        (Caller.Create
+           ("correlation and notes", Correlation_And_Notes'Access));
+      S.Add_Test
+        (Caller.Create
+           ("contraction and diffuser", Contraction_Diffuser'Access));
       return S;
    end Suite;
 end Uncertain_Tests;
