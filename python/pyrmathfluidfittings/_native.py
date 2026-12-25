@@ -1,6 +1,7 @@
 """C ABI types, ordered prototypes and repository-local loader."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -53,26 +54,38 @@ PROTOTYPES += [
 ]
 
 
+def module_file() -> Path | None:
+    """The file of the pyo3 module, found without an import; it keeps the C exports."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec and spec.origin else None
+
+
 def load() -> ct.CDLL:
-    """Load the override, the library inside the installed wheel, or the repository build."""
+    """Load the override, the wheel library, the repository build, or the pyo3 module file."""
     suffix = {"darwin": "dylib", "win32": "dll"}.get(sys.platform, "so")
     prefix = "" if sys.platform == "win32" else "lib"
     filename = f"{prefix}ricemath_fluid_fittings_capi.{suffix}"
     bundled = Path(__file__).resolve().parent / "_lib" / filename
     fallback = Path(__file__).resolve().parents[2] / "target/release" / filename
     override = os.environ.get("RICEMATH_FLUID_FITTINGS_LIB")
+    module = module_file()
     if override:
         path = Path(override).resolve()
     elif bundled.is_file():
         path = bundled
-    else:
+    elif fallback.is_file() or module is None:
         path = fallback
+    else:
+        path = module
     try:
         lib = ct.CDLL(str(path))
     except OSError as exc:
         msg = (
             f"Cannot load RICEMATH_FLUID_FITTINGS_LIB={override!r}; "
-            f"wheel library: {bundled}; default: {fallback}: {exc}"
+            f"wheel library: {bundled}; default: {fallback}; module file: {module}: {exc}"
         )
         raise LibraryNotFoundError(msg) from exc
     for name, result, args in PROTOTYPES:
