@@ -62,9 +62,10 @@ def main() -> int:
     """Write keep.rs, or in check mode report a stale file without writing."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--file", type=Path, default=ROOT / TARGET, help="the keep.rs to check")
     args = parser.parse_args()
     text = generate()
-    target = ROOT / TARGET
+    target = args.file
     if args.check:
         if not target.is_file() or target.read_text(encoding="utf-8") != text:
             sys.stderr.write(f"{TARGET} is stale: run python3 -I tools/gen_keep.py\n")
