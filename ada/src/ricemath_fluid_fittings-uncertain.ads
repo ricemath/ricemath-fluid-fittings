@@ -152,9 +152,8 @@ package Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
    --  Differential_Pressure of an orifice meter have a corner at d = 0.07112
    --  m: within two deviations of it the result has a near_limit note.
    function Orifice_Coefficient
-     (D, D_O, Re_D : Measured;
-      Arrangement  : Taps;
-      R            : Correlation := Identity) return Call_Result;
+     (D, D_O, Re_D : Measured; Arrangement : Taps; R : Correlation := Identity)
+      return Call_Result;
    function Orifice_Expansibility
      (D, D_O, P1, P2, Kappa : Measured; R : Correlation := Identity)
       return Call_Result;
@@ -168,24 +167,24 @@ package Ricemath_Fluid_Fittings.Uncertain with SPARK_Mode => Off is
    function Orifice_Coefficient_From_Loss
      (D, D_O, K : Measured; R : Correlation := Identity) return Call_Result;
    function Isa_1932_Nozzle_Coefficient
-     (D, D_O, Re_D : Measured; R : Correlation := Identity)
-      return Call_Result;
+     (D, D_O, Re_D : Measured; R : Correlation := Identity) return Call_Result;
    function Long_Radius_Nozzle_Coefficient
-     (D, D_O, Re_D : Measured; R : Correlation := Identity)
-      return Call_Result;
+     (D, D_O, Re_D : Measured; R : Correlation := Identity) return Call_Result;
    function Venturi_Nozzle_Coefficient
      (D, D_O : Measured; R : Correlation := Identity) return Call_Result;
    function Nozzle_Expansibility
      (D, D_O, P1, P2, Kappa : Measured; R : Correlation := Identity)
       return Call_Result;
    function Mass_Flow
-     (Instrument : Meter;
+     (Instrument                   : Meter;
       D, D_O, Dp, Rho, Mu, Epsilon : Measured;
-      R : Correlation := Identity) return Call_Result;
+      R                            : Correlation := Identity)
+      return Call_Result;
    function Differential_Pressure
-     (Instrument : Meter;
+     (Instrument                   : Meter;
       D, D_O, Qm, Rho, Mu, Epsilon : Measured;
-      R : Correlation := Identity) return Call_Result;
+      R                            : Correlation := Identity)
+      return Call_Result;
 
 private
    --  Forward-mode value with a derivative for each input.
@@ -293,8 +292,7 @@ private
    function Orifice_Exp_Slopes (D, D_O, P1, P2, Kp : Real) return Vector;
    function Loss_Terms (B, C : Real) return Loss_Parts;
    function Coefficient_Slopes
-     (D, D_O, Re : Real; Arrangement : Taps; Small : Boolean)
-      return Vector;
+     (D, D_O, Re : Real; Arrangement : Taps; Small : Boolean) return Vector;
    function Meter_Slopes
      (Instrument : Meter; D, D_O, Re : Real; Small : Boolean)
       return Coefficient;

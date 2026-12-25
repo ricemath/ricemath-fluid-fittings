@@ -423,26 +423,26 @@ is
    procedure Meter_Forms (T : in out Test) is
       pragma Unreferenced (T);
       Orifice_Meter : constant Ricemath_Fluid_Fittings.Meter :=
-        (Kind => Ricemath_Fluid_Fittings.Orifice,
+        (Kind        => Ricemath_Fluid_Fittings.Orifice,
          Arrangement => Ricemath_Fluid_Fittings.Flange);
       Venturi_Meter : constant Ricemath_Fluid_Fittings.Meter :=
         (Kind => Ricemath_Fluid_Fittings.Venturi_Nozzle);
-      Plain : constant O.N.Result :=
+      Plain         : constant O.N.Result :=
         O.Orifice_Coefficient
           (0.2, 0.1, 1.0E5, Ricemath_Fluid_Fittings.Corner);
-      Exact_Call : constant Call_Result :=
+      Exact_Call    : constant Call_Result :=
         Orifice_Coefficient
           (Exact (0.2),
            Exact (0.1),
            Exact (1.0E5),
            Ricemath_Fluid_Fittings.Corner);
-      Seam : constant Call_Result :=
+      Seam          : constant Call_Result :=
         Orifice_Coefficient
           ((0.0712, 0.0005),
            Exact (0.03),
            Exact (1.0E5),
            Ricemath_Fluid_Fittings.Corner);
-      Base : constant Fields :=
+      Base          : constant Fields :=
         [0.1, 0.05, 10_000.0, 998.0, 1.0E-3, 0.99, others => 0.0];
 
       function Mass
@@ -462,7 +462,8 @@ is
                  Exact (Y (3)),
                  Exact (Y (4)),
                  Exact (Y (5)),
-                 Exact (Y (6))).Result);
+                 Exact (Y (6)))
+                .Result);
       end Mass;
 
       Mass_Call : constant Call_Result :=
@@ -474,7 +475,7 @@ is
            Exact (Base (4)),
            Exact (Base (5)),
            Exact (Base (6)));
-      Press : constant Call_Result :=
+      Press     : constant Call_Result :=
         Differential_Pressure
           (Venturi_Meter,
            Exact (0.1),
@@ -506,8 +507,8 @@ is
       Check ("pressure ok", Press.Success);
       Check
         ("pressure slope for qm",
-         abs (Press.Gradient (3) - 2.0 * Value (Press.Result) / 2.0) <=
-         1.0E-3 * Value (Press.Result));
+         abs (Press.Gradient (3) - 2.0 * Value (Press.Result) / 2.0)
+         <= 1.0E-3 * Value (Press.Result));
       Check
         ("bad throat kept",
          not Venturi_Nozzle_Coefficient (Exact (0.05), Exact (0.1)).Success);
