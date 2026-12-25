@@ -27,7 +27,7 @@ is( $differences, 0, 'every R line has equal status, bits, and detail field' );
 # Given the file, when counted, then END and coverage agree in both precisions.
 is( scalar @{$rows}, $declared, 'R count equals END' );
 ok( $declared > 0, 'the replay is not empty' );
-my %withdrawn = map { $_ => 1 } Replay::withdrawn_names();
+my %withdrawn = map  { $_ => 1 } Replay::withdrawn_names();
 my @names     = grep { !$withdrawn{$_} } Replay::function_names();
 for my $precision (qw(f64 f32)) {
     is( [ sort keys %{ $seen{$precision} // {} } ],
@@ -52,8 +52,16 @@ is( [ sort @Math::RiceMath::FluidFittings::EXPORT_OK ],
 
 # Mutate generated expectations to prove that each comparison can fail.
 for my $precision (qw(f64 f32)) {
-    my ($success) = grep { $_->{precision} eq $precision && !$_->{status} && !Replay::is_withdrawn( $_->{name}, @{ $_->{arguments} } ) } @{$rows};
-    my ($fault)   = grep { $_->{precision} eq $precision && $_->{detail} ne '-' && !Replay::is_withdrawn( $_->{name}, @{ $_->{arguments} } ) } @{$rows};
+    my ($success) = grep {
+               $_->{precision} eq $precision
+            && !$_->{status}
+            && !Replay::is_withdrawn( $_->{name}, @{ $_->{arguments} } )
+    } @{$rows};
+    my ($fault) = grep {
+               $_->{precision} eq $precision
+            && $_->{detail} ne '-'
+            && !Replay::is_withdrawn( $_->{name}, @{ $_->{arguments} } )
+    } @{$rows};
     ok( $success && $fault, "$precision has success and named error rows" ) or next;
     my %bits = %{$success};
     $bits{results} =~ s/([0-9a-f])\z/$1 eq '0' ? '1' : '0'/exms;

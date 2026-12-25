@@ -46,7 +46,10 @@ if ( !defined $path || !eval { require FFI::Platypus; 1 } ) {
 }
 else {
     my $k = Math::RiceMath::FluidFittings::cv_to_k( 10, 0.05 );
-    is( Math::RiceMath::FluidFittings::k_to_cv( $k, 0.05 ), float( 10, tolerance => 1e-9 ), 'cv_to_k round trip' );
+    is( Math::RiceMath::FluidFittings::k_to_cv( $k, 0.05 ),
+        float( 10, tolerance => 1e-9 ),
+        'cv_to_k round trip'
+    );
     is( Math::RiceMath::FluidFittings::pressure_drop( 2, 1000, 3 ), 9000, 'pressure_drop' );
     ok( dies { Math::RiceMath::FluidFittings::cv_to_k( -1, 0.05 ) }, 'domain error throws' );
 }

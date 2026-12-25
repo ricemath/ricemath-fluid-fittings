@@ -44,8 +44,8 @@ my ( %withdrawn_whole, %withdrawn_meter );
     while ( my $line = <$fh> ) {
         my ($name) = split /\t/xms, $line;
         next if !defined $name || !length $name;
-        if ( $name =~ /\A(\w+)\[/xms ) { $withdrawn_meter{$1} = 1 }
-        else                            { $withdrawn_whole{$name} = 1 }
+        if   ( $name =~ /\A(\w+)\[/xms ) { $withdrawn_meter{$1}    = 1 }
+        else                             { $withdrawn_whole{$name} = 1 }
     }
     close $fh or croak "docs/withdrawn.txt: $!";
 }
@@ -122,7 +122,7 @@ sub read_rows {
 }
 
 sub compare_call {
-    my ($row)     = @_;
+    my ($row) = @_;
     return if is_withdrawn( $row->{name}, @{ $row->{arguments} } );
     my $entry     = $functions{ $row->{name} };
     my @arguments = @{ $row->{arguments} };

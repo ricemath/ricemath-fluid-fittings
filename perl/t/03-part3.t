@@ -54,7 +54,7 @@ for my $line (@rows) {
     next if ( $seen{$name} // 0 ) >= 2;
     my @args = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $args;
     next if Replay::is_withdrawn( $names{$id}, @args );
-    my $fn   = Math::RiceMath::FluidFittings->can($name);
+    my $fn = Math::RiceMath::FluidFittings->can($name);
     ok( $fn, "$name exists" ) or next;
     my $got    = $fn->(@args);
     my $want   = unpack 'd>', pack 'H*', $bits;
@@ -68,10 +68,10 @@ for my $name ( map { ( $_, "${_}_f32" ) } grep { !Replay::is_withdrawn($_) } val
 
 # One error case per module: expansion, nozzle, orifice, flow, valve.
 for my $case (
-    [ 'expansion_sudden',           [ 0, 1 ],                          'd1' ],
-    [ 'orifice_loss_coefficient',   [ 0, 0.05, 0.6 ],                  'd' ],
-    [ 'mass_flow',                  [ 0, 0, 0.05, 100, 998, 1e-3, 1 ], 'd' ],
-    [ 'cv_to_k',                    [ -1, 0.05 ],                      'cv' ],
+    [ 'expansion_sudden',         [ 0, 1 ],                          'd1' ],
+    [ 'orifice_loss_coefficient', [ 0, 0.05, 0.6 ],                  'd' ],
+    [ 'mass_flow',                [ 0, 0, 0.05, 100, 998, 1e-3, 1 ], 'd' ],
+    [ 'cv_to_k',                  [ -1, 0.05 ],                      'cv' ],
     )
 {
     my ( $name, $args, $field ) = @{$case};
