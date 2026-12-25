@@ -233,3 +233,10 @@ External books and standards were not read. The scope table does not claim their
 ## Release notes
 
 Added an inventory for uncertainty planning; no library source or plain behavior changed.
+
+## Ada
+
+Every function of the C header with a `_u` or `_propagate` form has a same-name overload in the Ada package
+`Ricemath_Fluid_Fittings.Uncertain` (ada/src). No function is outside the Ada scope, so the exception list of
+`tests/ada_coverage.rs` is empty. That test, run by `tools/gate.sh`, fails and names the function when a form
+is missing.
