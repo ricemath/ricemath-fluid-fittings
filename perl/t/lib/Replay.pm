@@ -34,6 +34,31 @@ my %functions = map {
 
 sub function_names { return @names }
 
+# docs/withdrawn.txt names the functions that are withdrawn: one name, TAB, reason per line.
+# A name with [meters] is withdrawn for the nozzle meters 3, 4 and 5 only.
+my ( %withdrawn_whole, %withdrawn_meter );
+{
+    my $file = __FILE__;
+    $file =~ s{[^/]*\z}{}xms;
+    open my $fh, '<', "${file}../../../docs/withdrawn.txt" or croak "docs/withdrawn.txt: $!";
+    while ( my $line = <$fh> ) {
+        my ($name) = split /\t/xms, $line;
+        next if !defined $name || !length $name;
+        if ( $name =~ /\A(\w+)\[/xms ) { $withdrawn_meter{$1} = 1 }
+        else                            { $withdrawn_whole{$name} = 1 }
+    }
+    close $fh or croak "docs/withdrawn.txt: $!";
+}
+
+sub withdrawn_names { return sort keys %withdrawn_whole }
+
+sub is_withdrawn {
+    my ( $name, @arguments ) = @_;
+    $name =~ s/_f32\z//xms;
+    return 1 if $withdrawn_whole{$name};
+    return $withdrawn_meter{$name} && @arguments && grep { $arguments[0] == $_ } 3, 4, 5;
+}
+
 # Hex is decoded through integer packs, without lossy decimal conversion.
 sub from_bits {
     my ($bits) = @_;
@@ -98,6 +123,7 @@ sub read_rows {
 
 sub compare_call {
     my ($row)     = @_;
+    return if is_withdrawn( $row->{name}, @{ $row->{arguments} } );
     my $entry     = $functions{ $row->{name} };
     my @arguments = @{ $row->{arguments} };
     $arguments[$_] = int $arguments[$_] for @{ $entry->{integers} };

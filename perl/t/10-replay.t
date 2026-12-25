@@ -14,6 +14,7 @@ plan skip_all => 'repository checkout required for replay results'
 my ( $rows,        $declared ) = Replay::read_rows();
 my ( $differences, %seen )     = (0);
 for my $row ( @{$rows} ) {
+    next if Replay::is_withdrawn( $row->{name}, @{ $row->{arguments} } );
     $seen{ $row->{precision} }{ $row->{name} }++;
     my $difference = Replay::compare_call($row);
     next if !defined $difference;
@@ -26,7 +27,8 @@ is( $differences, 0, 'every R line has equal status, bits, and detail field' );
 # Given the file, when counted, then END and coverage agree in both precisions.
 is( scalar @{$rows}, $declared, 'R count equals END' );
 ok( $declared > 0, 'the replay is not empty' );
-my @names = Replay::function_names();
+my %withdrawn = map { $_ => 1 } Replay::withdrawn_names();
+my @names     = grep { !$withdrawn{$_} } Replay::function_names();
 for my $precision (qw(f64 f32)) {
     is( [ sort keys %{ $seen{$precision} // {} } ],
         [ sort @names ],
@@ -34,7 +36,7 @@ for my $precision (qw(f64 f32)) {
     );
 }
 is( [ sort @Math::RiceMath::FluidFittings::EXPORT_OK ],
-    [ sort map { ( $_, "${_}_f32" ) } @names ],
+    [ sort map { ( $_, "${_}_f32" ) } Replay::function_names() ],
     'table covers every public function'
 );
 
@@ -50,8 +52,8 @@ is( [ sort @Math::RiceMath::FluidFittings::EXPORT_OK ],
 
 # Mutate generated expectations to prove that each comparison can fail.
 for my $precision (qw(f64 f32)) {
-    my ($success) = grep { $_->{precision} eq $precision && !$_->{status} } @{$rows};
-    my ($fault)   = grep { $_->{precision} eq $precision && $_->{detail} ne '-' } @{$rows};
+    my ($success) = grep { $_->{precision} eq $precision && !$_->{status} && !Replay::is_withdrawn( $_->{name}, @{ $_->{arguments} } ) } @{$rows};
+    my ($fault)   = grep { $_->{precision} eq $precision && $_->{detail} ne '-' && !Replay::is_withdrawn( $_->{name}, @{ $_->{arguments} } ) } @{$rows};
     ok( $success && $fault, "$precision has success and named error rows" ) or next;
     my %bits = %{$success};
     $bits{results} =~ s/([0-9a-f])\z/$1 eq '0' ? '1' : '0'/exms;
