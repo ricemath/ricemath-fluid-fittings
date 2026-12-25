@@ -51,7 +51,9 @@ FUNCTIONS = [name for name in FUNCTIONS if name not in WITHDRAWN]
 
 def rows(name: str, kind: str, *, fault: bool) -> list[list[str]]:
     """Return the result rows of one function, kind and outcome."""
-    chosen = [r for r in ROWS if NAMES[int(r[2])] == name and r[1] == kind and (r[6] != "0") == fault]
+    chosen = [
+        r for r in ROWS if NAMES[int(r[2])] == name and r[1] == kind and (r[6] != "0") == fault
+    ]
     if name in ("mass_flow", "differential_pressure"):
         chosen = [r for r in chosen if values(r[4])[0] not in (3.0, 4.0, 5.0)]
     return chosen

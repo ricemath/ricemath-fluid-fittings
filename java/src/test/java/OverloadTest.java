@@ -47,7 +47,7 @@ public final class OverloadTest {
         MeasuredResult b = FluidFittings.cvToK(new Measured(10.0, 0.5), Measured.exact(0.05));
         check(Double.doubleToRawLongBits(b.value())
                 == Double.doubleToRawLongBits(FluidFittings.cvToK(10.0, 0.05)), "cvToK bits");
-        check(Math.abs(b.stdDev() - 0.5 * b.gradients()[0]) < 1e-12, "stdDev from gradient");
+        check(Math.abs(b.stdDev() - 0.5 * Math.abs(b.gradients()[0])) < 1e-12, "stdDev from gradient");
 
         // Fixed taps and meter take the C-side position.
         MeasuredResult c = FluidFittings.orificeCoefficient(new Measured(0.07, 1e-4),
