@@ -692,6 +692,21 @@ awk 'f==0 && $0=="<!-- expected output of fortran/examples/quickstart.f90 -->" {
 test -s target/fortran/quickstart.expected
 diff -u target/fortran/quickstart.expected target/fortran/quickstart.actual
 
+step "COBOL: cobc -x -Wall builds the replay test and the example, both run against the C library (cobol/)"
+require_tool cobc
+cargo build --offline --locked $J --release -p ricemath-fluid-fittings-capi
+cobol_before=$(find cobol -type f -exec cksum {} + | sort)
+python3 -I cobol/gen/gen_cobol.py
+cobol_after=$(find cobol -type f -exec cksum {} + | sort)
+[ "$cobol_before" = "$cobol_after" ] || fail "the COBOL files differ from the output of cobol/gen/gen_cobol.py"
+mkdir -p target/cobol
+cobol_lib=target/release/libricemath_fluid_fittings_capi.a
+cobc -x -free -Wall -fstatic-call -I cobol/copy -o target/cobol/replay cobol/test/replay.cob cobol/src/RMFFDISP.cob "$cobol_lib" -ldl -lpthread -lm
+target/cobol/replay | tee target/cobol/replay.log
+grep -q '^all checks passed$' target/cobol/replay.log || fail "the COBOL replay test did not report a result"
+cobc -x -free -Wall -fstatic-call -I cobol/copy -o target/cobol/uncertain cobol/examples/uncertain.cob "$cobol_lib" -ldl -lpthread -lm
+target/cobol/uncertain > target/cobol/uncertain.actual
+diff -u cobol/examples/uncertain.expected target/cobol/uncertain.actual
 step "R: install the package (r/) and run the testthat tests"
 cargo build --offline --locked $J --release -p ricemath-fluid-fittings-capi
 mkdir -p target/r target/perl
