@@ -64,7 +64,11 @@ fn ada_subprograms(ada_dir: &Path) -> BTreeSet<String> {
     for entry in fs::read_dir(&src).expect("ada/src readable") {
         let path = entry.expect("entry").path();
         let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
-        if !name.contains("uncertain") || !name.ends_with(".ads") {
+        if !name.contains("uncertain")
+            || !path
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("ads"))
+        {
             continue;
         }
         let text = fs::read_to_string(&path)
