@@ -10,7 +10,22 @@ The Java package is `com.ricemath.fluidfittings`. It calls the C library `ricema
 
 ## Install
 
-Add the dependency with Maven:
+Until the package is on Maven Central, build it from the source. You need Java 22 or later and a Rust toolchain. Run these steps in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-fluid-fittings-capi
+mkdir -p out/classes
+javac --release 22 -d out/classes $(find java/src/main/java -name '*.java')
+jar --create --file out/ricemath-fluid-fittings.jar -C out/classes .
+```
+
+The C library is in `target/release/`: `libricemath_fluid_fittings_capi.so` on Linux, `libricemath_fluid_fittings_capi.dylib` on macOS and `ricemath_fluid_fittings_capi.dll` on Windows. This jar does not include it. Put `out/ricemath-fluid-fittings.jar` on your class path. Set the system property `ricemath.fluid-fittings.lib` to the path of the C library, for example:
+
+```sh
+java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-fittings.lib=target/release/libricemath_fluid_fittings_capi.so -cp out/ricemath-fluid-fittings.jar:. YourProgram
+```
+
+When the package is on Maven Central, this command installs it. Add the dependency with Maven:
 
 ```xml
 <dependency>
@@ -20,7 +35,7 @@ Add the dependency with Maven:
 </dependency>
 ```
 
-Or with Gradle:
+When the package is on Maven Central, you can also use Gradle:
 
 ```groovy
 implementation 'com.ricemath:ricemath-fluid-fittings:0.1.2'

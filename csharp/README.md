@@ -10,7 +10,17 @@ The assembly is `RiceMath.FluidFittings`. It targets `net10.0`. It calls the C l
 
 ## Install
 
-Add the NuGet package. It holds the C library, so you install nothing else:
+Until the package is on NuGet, build it from the source. You need the .NET 10 SDK and a Rust toolchain. Run these steps in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-fluid-fittings-capi
+dotnet build csharp/src/RiceMath.FluidFittings.csproj
+dotnet add <your project> reference csharp/src/RiceMath.FluidFittings.csproj
+```
+
+The C library is in `target/release/`. Set the environment variable `RICEMATH_FLUID_FITTINGS_LIB` to the path of that file, for example `export RICEMATH_FLUID_FITTINGS_LIB=$PWD/target/release/libricemath_fluid_fittings_capi.so`. The file name for each system is in the list below.
+
+When the package is on NuGet, this command installs it. The package holds the C library, so you install nothing else:
 
 ```text
 dotnet add package RiceMath.FluidFittings

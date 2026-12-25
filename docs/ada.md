@@ -13,23 +13,28 @@ https://ricemath.com/fluidfittings.
 
 ## Install
 
-With Alire:
-
-```sh
-alr with ricemath_fluid_fittings
-```
-
-From a clone of the repository:
+The library is not in the Alire index yet. Use a copy of this repository:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-fluid-fittings.git
+```
+
+With Alire, add the crate from the copy. The crate name is in `ada/alire.toml`:
+
+```sh
+alr with ricemath_fluid_fittings --use=<path of the copy>/ada
+```
+
+Or build with the project file:
+
+```sh
 cd ricemath-fluid-fittings
 gprbuild -P ada/ricemath_fluid_fittings.gpr
 ```
 
 The build writes to `target/ada`. In your own project file, add
-`with "ricemath_fluid_fittings";` when you use Alire. When you use a clone,
-add `with "path/to/ada/ricemath_fluid_fittings.gpr";`.
+`with "ricemath_fluid_fittings";` when you use Alire. When you use the project
+file directly, add `with "path/to/ada/ricemath_fluid_fittings.gpr";`.
 
 ## Use
 
