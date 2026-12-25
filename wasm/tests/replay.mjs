@@ -70,8 +70,15 @@ for (const line of lines) {
 }
 if (differences > 0) fail(`${differences} rows differ`);
 if (rows !== Number(declared[1])) fail(`${rows} lines, but ${end}`);
+// A function that docs/withdrawn.txt names whole (no `[meters]` part) has no replayed line.
+const withdrawn = new Set(
+  (await readFile(new URL('../../docs/withdrawn.txt', import.meta.url), 'utf8'))
+    .split('\n')
+    .map((l) => l.split('\t')[0])
+    .filter((e) => e !== '' && !e.includes('[')),
+);
 for (let i = 0; i < m.functionNames.length; i += 1) {
-  if (!seen.has(i)) fail(`function ${i} (${m.functionNames[i]}) has no line`);
+  if (!seen.has(i) && !withdrawn.has(m.functionNames[i])) fail(`function ${i} (${m.functionNames[i]}) has no line`);
 }
 
 // Three named members give the bits of `call`, and the same error.
