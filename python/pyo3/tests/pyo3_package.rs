@@ -96,9 +96,7 @@ fn pyo3_package_manifest_is_pinned_and_linted() -> Result<(), String> {
     assert!(table(&manifest, "[lib]").contains(&"crate-type = [\"cdylib\"]"));
     assert!(table(&manifest, "[lib]").contains(&"name = \"_native_pyo3\""));
     let deps = table(&manifest, "[dependencies]");
-    assert!(deps.contains(
-        &"pyo3 = { version = \"=0.30.1\", features = [\"abi3-py311\", \"extension-module\"] }"
-    ));
+    assert!(deps.contains(&"pyo3 = { version = \"=0.30.1\", features = [\"extension-module\"] }"));
     assert_eq!(
         table(&manifest, "[workspace.lints.rust]"),
         table(&root, "[workspace.lints.rust]")

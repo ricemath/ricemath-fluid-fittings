@@ -621,6 +621,19 @@ python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${wheels[0]}"
 PYRMATH_WHEEL="$PWD/${wheels[0]}" PYRMATH_WHEEL_PYTHON="$PWD/target/wheel-venv/bin/python" cargo test --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --test pyo3_wheel -- --ignored
 
+step "Python: pyo3 keep list is generated from the C headers"
+python3 -I tools/gen_keep.py --check
+step "Python: pyo3 module checks for free-threaded Python (cargo check, normal Python)"
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
+step "Python: source package holds Rust sources and no built library, installs without a C library"
+sdist_dir=target/sdist-gate
+mkdir -p "$sdist_dir"
+find "$sdist_dir" -maxdepth 1 -name '*.tar.gz' -delete
+(cd python && maturin sdist --out "../$sdist_dir")
+python3 -I tools/python/check_sdist.py "$sdist_dir"
+cargo run --offline --locked --quiet -p ricemath-fluid-fittings-wasm --example fixture_results > "$sdist_dir/fixture_results.tsv"
+timeout 120 bash tools/python/sdist_install_check.sh "$sdist_dir" "$sdist_dir/fixture_results.tsv"
+
 step "Perl: perl -c and podchecker (perl/)"
 find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort | while read -r f; do
   perl -Iperl/lib -c "$f"
