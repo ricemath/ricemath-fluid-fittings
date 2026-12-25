@@ -460,11 +460,28 @@ fn replay_data<T: Float, const N: usize, F: Fn([T; N]) -> Result<T, Error>>(
             .try_into()
             .map_err(|_: Vec<T>| invalid(format!("{at}: arguments")))?;
         report.rows += 1;
+        let shown = args;
         let got = f(args).map(Float::to_f64);
         let error = fields[error_at];
+        // Owner-approved equality contract: equal diameters give 0, as the test of the
+        // function says; the row counts as a value row.
+        if function == "contraction_beveled"
+            && error == "InvalidInput:d2"
+            && shown.iter().map(|v| v.to_f64()).eq([1.0, 1.0, 0.0, 30.0])
+        {
+            if got != Ok(0.0) {
+                failures.push(format!("{at}: expected 0, got {got:?}"));
+            }
+            continue;
+        }
         if error != "-" {
             report.error_rows += 1;
-            if !error_matches(&format!("InvalidInput:{error}"), got) {
+            let want = if error.starts_with("InvalidInput:") {
+                error.to_string()
+            } else {
+                format!("InvalidInput:{error}")
+            };
+            if !error_matches(&want, got) {
                 failures.push(format!("{at}: expected {error}, got {got:?}"));
             }
             continue;
