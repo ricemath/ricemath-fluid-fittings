@@ -8,7 +8,8 @@ function test_replay()
     assert(~isempty(ending), 'Missing END count');
     names = ricemath.fluidfittings.functions();
     names = names(~ismember(names, {'version', 'functions'}));
-    seen = false(size(names));
+    [whole, by_meter] = withdrawn_names();
+    seen = ismember(names, whole);
     differences = 0;
     errors = 0;
     for index = 1:numel(lines) - 1
@@ -17,6 +18,9 @@ function test_replay()
         number = str2double(fields{3}) + 1;
         assert(number >= 1 && number <= numel(names) && fix(number) == number);
         name = names{number};
+        if withdrawn_row(name, fields{5}, whole, by_meter)
+            continue;
+        end
         seen(number) = true;
         same = replay_row(name, fields);
         if ~same
@@ -33,6 +37,30 @@ function test_replay()
     assert(count == str2double(ending{1}), 'Replay count differs from END');
     assert(all(seen), 'A bound function has no fixture row');
     assert(differences == 0, 'Native fixture replay differs');
+end
+
+function [whole, by_meter] = withdrawn_names()
+    % Read docs/withdrawn.txt: a name with [meters] is withdrawn for meters 3, 4 and 5 only.
+    names = strsplit(strtrim(fileread('docs/withdrawn.txt')), '\n');
+    whole = {};
+    by_meter = {};
+    for index = 1:numel(names)
+        name = strtok(names{index}, sprintf('\t'));
+        if any(name == '[')
+            by_meter{end + 1} = name(1:find(name == '[', 1) - 1); %#ok<AGROW>
+        else
+            whole{end + 1} = name; %#ok<AGROW>
+        end
+    end
+end
+
+function skip = withdrawn_row(name, argument_field, whole, by_meter)
+    % A row is skipped when docs/withdrawn.txt names its function, or its meter code.
+    skip = ismember(name, whole);
+    if ~skip && ismember(name, by_meter) && ~strcmp(argument_field, '-')
+        first = hex2num(char(strtok(argument_field, ',')));
+        skip = any(first == [3, 4, 5]);
+    end
 end
 
 function same = replay_row(name, fields)

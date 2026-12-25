@@ -23,10 +23,10 @@ end
 %! assert(size(ricemath.fluidfittings.pressure_drop([1; 2], 1000, [2, 3, 4])), [2, 3]);
 %! assert(ricemath.fluidfittings.pressure_drop([1; 2], 1000, [2, 3]), ...
 %!        [2000, 4500; 4000, 9000]);
-%! assert(isa(ricemath.fluidfittings.cv_to_kv(single([1, 2])), 'single'));
-%! assert(isempty(ricemath.fluidfittings.cv_to_kv(zeros(0, 2))));
+%! assert(isa(ricemath.fluidfittings.cv_to_k(single([1, 2]), 0.05), 'single'));
+%! assert(isempty(ricemath.fluidfittings.cv_to_k(zeros(0, 2), 0.05)));
 %! try
-%!     ricemath.fluidfittings.cv_to_kv(-1);
+%!     ricemath.fluidfittings.cv_to_k(-1, 0.05);
 %!     error('test:missing_error', 'Expected an input error');
 %! catch fault
 %!     assert(fault.identifier, 'ricemath:fluidfittings:invalid_input');
@@ -35,10 +35,10 @@ end
 %!test
 %! % Expected bits come from the single native Rust fixture_results run in the gate.
 %! rows = strsplit(fileread(getenv('RICEMATH_FLUID_FITTINGS_RESULTS')), '\n');
-%! names = {'cv_to_kv', 'pressure_drop', 'expansion_sudden'};
+%! names = {'cv_to_k', 'pressure_drop', 'expansion_sudden'};
 %! for precision = {'f64', 'f32'}
 %!     for index = 1:3
-%!         numbers = [0, 7, 9];
+%!         numbers = [5, 7, 9];
 %!         prefix = sprintf('R\t%s\t%d\t', precision{1}, numbers(index));
 %!         row = rows{find(strncmp(rows, prefix, numel(prefix)), 1)};
 %!         fields = strsplit(row, '\t');
@@ -65,10 +65,10 @@ end
 %! assert(status, 0);
 
 %!test
-%! calls = {@() ricemath.fluidfittings.cv_to_kv(int32(1)), ...
+%! calls = {@() ricemath.fluidfittings.cv_to_k(int32(1), 0.05), ...
 %!          @() ricemath.fluidfittings.orifice_coefficient(0.1, 0.05, 1e5, 0.5), ...
 %!          @() ricemath_fluidfittings_mex('unknown'), ...
-%!          @() ricemath_fluidfittings_mex('cv_to_kv')};
+%!          @() ricemath_fluidfittings_mex('cv_to_k')};
 %! for index = 1:numel(calls)
 %!     try
 %!         calls{index}();
