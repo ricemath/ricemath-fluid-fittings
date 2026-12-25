@@ -365,6 +365,9 @@ python3 -I tools/check_pages.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "each in-scope function has a _u or _propagate form in the C header (standard-library check)"
+python3 -I tools/check_uncertain_forms.py
+
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
