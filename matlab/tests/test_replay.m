@@ -19,7 +19,7 @@ function test_replay()
         assert(number >= 1 && number <= numel(names) && fix(number) == number);
         name = names{number};
         if withdrawn_row(name, fields{5}, whole, by_meter)
-            continue;
+            continue
         end
         seen(number) = true;
         same = replay_row(name, fields);
