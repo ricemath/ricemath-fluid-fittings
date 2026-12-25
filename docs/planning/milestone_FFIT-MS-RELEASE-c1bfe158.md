@@ -1,0 +1,37 @@
+# Milestone FFIT-MS-RELEASE-c1bfe158: Release: the next version
+
+- FFIT-CSHARP-1-BINDING-TESTS-AND-PAGE | fluidfittings: C# binding in csharp/ over the C library, with replay tests and the user page | 7e7b88319e65f25208ce1cfc5c5a810fad790c52
+  - FFIT-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | fluidfittings: Java jar with the C library for each platform, and the Maven Central workflow | 0984bbd747f2602da01094a4c63c326370d5cb1d
+    - FFIT-JAVA-1-BINDING-TESTS-AND-PAGE | fluidfittings: Java binding in java/ over the C library, with replay tests and the user page | 4523cb929c272d3837d646e9f18355febdb8f4e8
+- FFIT-CSHARP-2-NUGET-PACKAGE-AND-WORKFLOW | fluidfittings: NuGet package with the C library for each platform, and its publish workflow | a030db9670f13b555b67ed13d677f641d41375bb
+- FFIT-UNCERTAIN-03-C-ABI | fluidfittings: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+  - FFIT-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS | fluidfittings: Rust functions with _u take and return numbers with an uncertainty (part 2 of 2) | 49d3ca9543509918abffd57551ad531e14a03a49
+    - FFIT-UNCERTAIN-02-RUST-U-FUNCTIONS | fluidfittings: Rust functions with _u take and return numbers with an uncertainty (part 1 of 2) | 6bacbf12ea5debbc304107fdf0c762d0875aa530
+      - FFIT-UNCERTAIN-01-PLAIN-CALLS-PINNED | fluidfittings: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | 7f1cb23ebefb811e281f916350966dd3b8eee1c8
+  - FFIT-UNCERTAIN-02-REST-RUST-U-FUNCTIONS | Rest: fluidfittings: Rust functions with _u take and return numbers with an uncertainty (part 1 of 2) | 4ba6112ed3942e17d363c9c0a30526c63f705961
+  - FFIT-UNCERTAIN-03-C-ABI-1 | fluidfittings: Add the optional C uncertainty types and note interface | 054915cd6c6291d197fce6ce74a9441a333cccbd
+  - FFIT-UNCERTAIN-03-C-ABI-2 | fluidfittings: Export correlated C propagation for every in-scope function | e687dddfa3c5d77ded755be1fa36874428d28c68
+  - FFIT-UNCERTAIN-03-C-ABI-3 | fluidfittings: Add measured C calls in both precisions and document their use | 4defc9c45686cba70deb25dec9369891014fd359
+- FFIT-UNCERTAIN-04-PYTHON-AND-R | fluidfittings: Python and R functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - FFIT-UNCERTAIN-04-PYTHON-AND-R-1 | fluidfittings: Accept uncertain scalar inputs in Python and verify C propagation | b4d908767cec2b7bfc6e033f5cea92202e8cdb7a
+  - FFIT-UNCERTAIN-04-PYTHON-AND-R-2 | fluidfittings: Accept uncertain scalar inputs in R with shared propagation semantics | f126242be72de307737faeee6974442151fd1a06
+  - FFIT-UNCERTAIN-04-PYTHON-AND-R-3 | fluidfittings: Document plain and uncertain calls and verify the complete offline gate | 30bb4f13ab4dc944116bd42392a30e00600e34d8
+- FFIT-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB | fluidfittings: JavaScript, Perl and MATLAB functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - FFIT-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-1 | fluidfittings: Accept measured inputs in JavaScript through WebAssembly | 67da13f748ad3b3e5e800dc55e30d0d8c7686354
+  - FFIT-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2 | fluidfittings: Accept measured inputs in Perl under existing function names | e9a3d9701d63fbb1471b311d0f8689f276eba763
+  - FFIT-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3 | fluidfittings: Accept measured MATLAB structs and verify all language bindings | 736ce19730b43d80c2bf41015dbf6253a036b565
+- FFIT-UNCERTAIN-06-ADA-FORTRAN-COBOL | fluidfittings: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | none (closed without a recorded merge)
+  - FFIT-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | fluidfittings: Add same-name measured calls and output notes to Ada | 2e9e5acb902d79adb10adb4e06658e9711b1796b
+  - FFIT-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | fluidfittings: Add same-name measured procedures and output notes to Fortran | eac4347b72ba5e5e8d022dcc2cd4491716630d25
+  - FFIT-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | fluidfittings: Add COBOL -U calls and verify all available bindings | 4c56bf74b02e48b3a46a9dcd24043dc47af832cc
+- FFIT-UNCERTAIN-07-GO | fluidfittings: Go functions with the suffix U take and return numbers with an uncertainty | none (closed without a recorded merge)
+  - FFIT-UNCERTAIN-07-GO-1 | fluidfittings: Implement native Go uncertainty types and propagation | 32e6d51fdf94d8a6fe558f33d0b8c8c780590a9c
+  - FFIT-UNCERTAIN-07-GO-2 | fluidfittings: Add U and Propagate functions for every in-scope Go calculation | 509a69c90a2f7d37ddf89d1db7228e6e8f2ae14e
+  - FFIT-UNCERTAIN-07-GO-3 | fluidfittings: Document Go uncertainty calls and verify the complete offline gate | 40bf4e1ee246c5bf55529a1f7e3864fb05393903
+- FFIT-UNCERTAIN-08-EXCEL | fluidfittings: Excel functions with _U take values and standard deviations from cells | bb1a07f67010900d9e86d7df8fc5bf318a118f7b
+- FFIT-UNCERTAIN-09-JAVA | fluidfittings: Java methods accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - FFIT-UNCERTAIN-09-JAVA-1 | fluidfittings: Add Java measured values and native propagation support | 156e99f8f9fa018cc3197ee14c3086f6670f7a47
+  - FFIT-UNCERTAIN-09-JAVA-2 | fluidfittings: Add same-name Java overloads for every scoped method | 51e3559d75bf731629fa386573a6ed2ed5a4b6d1
+  - FFIT-UNCERTAIN-09-JAVA-3 | fluidfittings: Document and gate the complete Java uncertainty interface | 298250602028de5e67aa1711b2cd963dc075d5b4
+- FFIT-UNCERTAIN-10-USER-DOCUMENTATION | fluidfittings: user pages explain numbers with an uncertainty and that plain calls do not change | f744c1c03996ee1ca57c17059f125266caa5b947
+- FFIT-UNCERTAIN-11-CSHARP | fluidfittings: C# methods accept uncertain numbers under the same name | 42dae46b32dc1e410df99703022141f9ec85abb0
