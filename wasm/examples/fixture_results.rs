@@ -169,6 +169,31 @@ fn core_fault(
     ))
 }
 
+fn judge(
+    outcome: Result<(), Fault>,
+    equality_row: bool,
+    results: &[impl Copy + Into<f64>],
+    name: &str,
+    count: usize,
+    want: &str,
+) -> Result<(u32, String), String> {
+    Ok(match outcome {
+        Ok(()) if equality_row => {
+            exact_zero(results, name, count)?;
+            (0, "-".to_string())
+        }
+        Ok(()) if want == "-" => (0, "-".to_string()),
+        Ok(()) => return Err(format!("{name}: row {count} gave a value, wanted {want}")),
+        Err(Fault::BadCall(why)) => {
+            return Err(format!("{name}: row {count}: bad call: {why}"));
+        }
+        Err(Fault::Uncertain(_)) => {
+            return Err(format!("{name}: row {count}: unexpected uncertainty fault"));
+        }
+        Err(Fault::Core(fault)) => core_fault(&fault, name, count, want)?,
+    })
+}
+
 fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
     let kind = if name.ends_with("_f32.tsv") {
         "f32"
@@ -211,21 +236,7 @@ fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
         let outcome = run(&args);
         count += 1;
         let equality_row = is_equality_row(name, &args, want);
-        let (status, detail) = match outcome {
-            Ok(()) if equality_row => {
-                exact_zero(&results, name, count)?;
-                (0, "-".to_string())
-            }
-            Ok(()) if want == "-" => (0, "-".to_string()),
-            Ok(()) => return Err(format!("{name}: row {count} gave a value, wanted {want}")),
-            Err(Fault::BadCall(why)) => {
-                return Err(format!("{name}: row {count}: bad call: {why}"));
-            }
-            Err(Fault::Uncertain(_)) => {
-                return Err(format!("{name}: row {count}: unexpected uncertainty fault"));
-            }
-            Err(Fault::Core(fault)) => core_fault(&fault, name, count, want)?,
-        };
+        let (status, detail) = judge(outcome, equality_row, &results, name, count, want)?;
         let _ = writeln!(
             out,
             "R\t{kind}\t{number}\t{name}:{count}\t{}\t{}\t{status}\t{detail}",
