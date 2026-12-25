@@ -140,11 +140,11 @@ fn exact_zero<T: Copy + Into<f64>>(results: &[T], name: &str, count: usize) -> R
 
 /// Checks a core fault against the fixture column; returns the status and the field text.
 fn core_fault(
-    fault: &capi::Fault,
+    fault: &ricemath_fluid_fittings_capi::Fault,
     name: &str,
     count: usize,
     want: &str,
-) -> Result<(u32, String), String> {
+) -> Result<(i32, String), String> {
     let d = fault.detail();
     let field = field_text(&d.field);
     // The column is `NoValue`, `InvalidInput:<name>` or (some files) the bare name.
