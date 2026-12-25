@@ -58,6 +58,9 @@ use crate::nozzle::{
 };
 use crate::orifice::orifice_coefficient;
 
+// Closed by the owner's decision of 2026-12-25 for the meters named below. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn for the meters `Isa1932Nozzle`, `LongRadiusNozzle` and `VenturiNozzle`: they depend on a withdrawn nozzle coefficient; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The orifice meters stay.
+///
 /// Tells you how much fluid flows in a pipe when you measured the pressure difference across a
 /// meter. Use it to read a flow from a meter gauge.
 ///
@@ -142,6 +145,9 @@ pub fn mass_flow<T: Float>(
     })
 }
 
+// Closed by the owner's decision of 2026-12-25 for the meters named below. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn for the meters `Isa1932Nozzle`, `LongRadiusNozzle` and `VenturiNozzle`: they depend on a withdrawn nozzle coefficient; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The orifice meters stay.
+///
 /// Tells you the pressure difference that a meter shows for a given flow. Use it to check what a
 /// gauge must read.
 ///

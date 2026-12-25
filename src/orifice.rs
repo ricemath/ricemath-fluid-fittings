@@ -407,6 +407,9 @@ pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error
     value(g * g)
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: The free paper takes the equation from a paid document, and one constant differs; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole
 /// edge. It is made for slow, thick fluids.
 ///

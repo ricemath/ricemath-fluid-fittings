@@ -24,6 +24,9 @@ fn pipe_limit(d_o: f64) -> Limit {
     above("d", d_o)
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: The only free source of the fitted numbers takes them from a paid standard (dependent form); see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// # Usage
 ///
 /// [`isa_1932_nozzle_coefficient`] with an uncertainty for each input.
@@ -53,6 +56,9 @@ pub fn isa_1932_nozzle_coefficient_u<T: Float>(
     isa_1932_nozzle_coefficient_propagate(v, s, None).map(|p| p.output)
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: The only free source of the fitted numbers takes them from a paid standard (dependent form); see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// # Usage
 ///
 /// [`isa_1932_nozzle_coefficient`] with the full gradient `[d, d_o, re_d]`.
@@ -99,6 +105,9 @@ pub fn isa_1932_nozzle_coefficient_propagate<T: Float>(
     )
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: The only free source of the fitted numbers takes them from a paid standard (dependent form); see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// # Usage
 ///
 /// [`long_radius_nozzle_coefficient`] with an uncertainty for each input.
@@ -128,6 +137,9 @@ pub fn long_radius_nozzle_coefficient_u<T: Float>(
     long_radius_nozzle_coefficient_propagate(v, s, None).map(|p| p.output)
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: The only free source of the fitted numbers takes them from a paid standard (dependent form); see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// # Usage
 ///
 /// [`long_radius_nozzle_coefficient`] with the full gradient `[d, d_o, re_d]`.
@@ -172,6 +184,9 @@ pub fn long_radius_nozzle_coefficient_propagate<T: Float>(
     )
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: The only free source of the fitted numbers takes them from a paid standard (dependent form); see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// # Usage
 ///
 /// [`venturi_nozzle_coefficient`] with an uncertainty for each input.
@@ -200,6 +215,9 @@ pub fn venturi_nozzle_coefficient_u<T: Float>(
     venturi_nozzle_coefficient_propagate(v, s, None).map(|p| p.output)
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: The only free source of the fitted numbers takes them from a paid standard (dependent form); see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// # Usage
 ///
 /// [`venturi_nozzle_coefficient`] with the full gradient `[d, d_o]`.

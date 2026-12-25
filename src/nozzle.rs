@@ -49,6 +49,9 @@
 use crate::error::{Error, Ratio, check_positive, ratio, value};
 use crate::float::Float;
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: The only free source of the fitted numbers takes them from a paid standard; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// Tells you the discharge coefficient of an ISA 1932 nozzle. Use it to turn a pressure difference
 /// into a flow.
 ///
@@ -111,6 +114,9 @@ pub fn isa_1932_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T,
     value(T::from_f64(0.9900) - T::from_f64(0.2262) * beta.powf(T::from_f64(4.1)) - correction)
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: The only free source of the fitted numbers takes them from a paid standard; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// Tells you the discharge coefficient of a long radius nozzle. Use it to turn a pressure
 /// difference into a flow.
 ///
@@ -171,6 +177,9 @@ pub fn long_radius_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result
     value(T::from_f64(0.9965) - T::from_f64(0.00653) * root)
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: The only free source of the fitted numbers takes them from a paid standard; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds
 /// number, so it takes no flow input.
 ///

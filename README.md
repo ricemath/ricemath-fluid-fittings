@@ -82,6 +82,8 @@ The function returns `Error::InvalidInput`, and `name` says which argument is wr
 
 ## Functions
 
+Note: some functions are withdrawn because they lack a clear free source; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+
 <a id="function-index"></a>
 
 The table lists all 38 functions that [the crate root](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/src/lib.rs) re-exports. Click a name to read its section.

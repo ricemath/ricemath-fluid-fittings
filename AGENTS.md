@@ -5,7 +5,7 @@
 ## 1. Sources (provenance)
 
 1. Read only the sources in `PROVENANCE.md`. To add a source: check its licence, then add a row to
-   `PROVENANCE.md` first.
+   `PROVENANCE.md` first. A paid standard is not a source (see rule 7).
 2. fluids (Python package, MIT) is a reference value source only. Call its public functions; do not read
    its source code or its docstrings, and do not copy or port its code.
 3. Do not read, download, run or copy GPL or LGPL code. Do not copy a constant table from a book (Crane
@@ -16,6 +16,7 @@
    crate without the owner's approval. Tests may call `libm`.
 6. Code and comments name no build box, no person other than the copyright holder and the authors of cited
    sources, and no development branch.
+7. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures. Functions in docs/withdrawn.txt are closed: do not implement, repair, extend, test for values or port them, and do not add them to a language.
 
 ## 2. Fixture rule
 

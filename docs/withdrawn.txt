@@ -1,0 +1,30 @@
+isa_1932_nozzle_coefficient	the only free source of the fitted numbers takes them from a paid standard
+isa_1932_nozzle_coefficient_propagate	the only free source of the fitted numbers takes them from a paid standard (dependent form)
+isa_1932_nozzle_coefficient_u	the only free source of the fitted numbers takes them from a paid standard (dependent form)
+long_radius_nozzle_coefficient	the only free source of the fitted numbers takes them from a paid standard
+long_radius_nozzle_coefficient_propagate	the only free source of the fitted numbers takes them from a paid standard (dependent form)
+long_radius_nozzle_coefficient_u	the only free source of the fitted numbers takes them from a paid standard (dependent form)
+venturi_nozzle_coefficient	the only free source of the fitted numbers takes them from a paid standard
+venturi_nozzle_coefficient_propagate	the only free source of the fitted numbers takes them from a paid standard (dependent form)
+venturi_nozzle_coefficient_u	the only free source of the fitted numbers takes them from a paid standard (dependent form)
+orifice_quarter_circle_coefficient	the free paper takes the equation from a paid document, and one constant differs
+orifice_quarter_circle_coefficient_propagate	the free paper takes the equation from a paid document, and one constant differs (dependent form)
+orifice_quarter_circle_coefficient_u	the free paper takes the equation from a paid document, and one constant differs (dependent form)
+cv_to_kv	no free primary source was found for the definition of Kv
+cv_to_kv_propagate	no free primary source was found for the definition of Kv (dependent form)
+cv_to_kv_u	no free primary source was found for the definition of Kv (dependent form)
+kv_to_cv	no free primary source was found for the definition of Kv
+kv_to_cv_propagate	no free primary source was found for the definition of Kv (dependent form)
+kv_to_cv_u	no free primary source was found for the definition of Kv (dependent form)
+k_to_kv	no free primary source was found for the definition of Kv
+k_to_kv_propagate	no free primary source was found for the definition of Kv (dependent form)
+k_to_kv_u	no free primary source was found for the definition of Kv (dependent form)
+kv_to_k	no free primary source was found for the definition of Kv
+kv_to_k_propagate	no free primary source was found for the definition of Kv (dependent form)
+kv_to_k_u	no free primary source was found for the definition of Kv (dependent form)
+mass_flow[Isa1932Nozzle,LongRadiusNozzle,VenturiNozzle]	the meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle depend on a withdrawn nozzle coefficient
+mass_flow_propagate[Isa1932Nozzle,LongRadiusNozzle,VenturiNozzle]	the meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle depend on a withdrawn nozzle coefficient
+mass_flow_u[Isa1932Nozzle,LongRadiusNozzle,VenturiNozzle]	the meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle depend on a withdrawn nozzle coefficient
+differential_pressure[Isa1932Nozzle,LongRadiusNozzle,VenturiNozzle]	the meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle depend on a withdrawn nozzle coefficient
+differential_pressure_propagate[Isa1932Nozzle,LongRadiusNozzle,VenturiNozzle]	the meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle depend on a withdrawn nozzle coefficient
+differential_pressure_u[Isa1932Nozzle,LongRadiusNozzle,VenturiNozzle]	the meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle depend on a withdrawn nozzle coefficient
