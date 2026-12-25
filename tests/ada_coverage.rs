@@ -32,8 +32,12 @@ fn header_functions(text: &str) -> BTreeSet<String> {
             }
             continue;
         }
-        let Some(p) = line.find("rm_fluid") else { continue };
-        let Some(open) = line[p..].find('(') else { continue };
+        let Some(p) = line.find("rm_fluid") else {
+            continue;
+        };
+        let Some(open) = line[p..].find('(') else {
+            continue;
+        };
         let ident = &line[p..p + open];
         let Some(rest) = ident
             .strip_prefix("rm_fluid_fittings_")
@@ -63,7 +67,9 @@ fn ada_subprograms(ada_dir: &Path) -> BTreeSet<String> {
         if !name.contains("uncertain") || !name.ends_with(".ads") {
             continue;
         }
-        let text = fs::read_to_string(&path).expect("spec readable").to_ascii_lowercase();
+        let text = fs::read_to_string(&path)
+            .expect("spec readable")
+            .to_ascii_lowercase();
         let mut words = text.split(|c: char| !is_ident(c)).filter(|w| !w.is_empty());
         while let Some(w) = words.next() {
             if w == "function" || w == "procedure" {
@@ -81,8 +87,14 @@ fn check(header: &str, ada_dir: &Path, exceptions: &[(&str, &str)]) -> Result<()
     let mut problems = Vec::new();
     for (name, reason) in exceptions {
         let r = reason.trim().to_ascii_lowercase();
-        if r.len() < 20 || r.contains("not written yet") || r.contains("todo") || r.contains("not yet") {
-            problems.push(format!("exception {name}: reason is not a real reason: {reason:?}"));
+        if r.len() < 20
+            || r.contains("not written yet")
+            || r.contains("todo")
+            || r.contains("not yet")
+        {
+            problems.push(format!(
+                "exception {name}: reason is not a real reason: {reason:?}"
+            ));
         }
     }
     let ada = ada_subprograms(ada_dir);
@@ -94,7 +106,11 @@ fn check(header: &str, ada_dir: &Path, exceptions: &[(&str, &str)]) -> Result<()
             problems.push(format!("function {f} has no Ada form"));
         }
     }
-    if problems.is_empty() { Ok(()) } else { Err(problems.join("\n")) }
+    if problems.is_empty() {
+        Ok(())
+    } else {
+        Err(problems.join("\n"))
+    }
 }
 
 fn header_text() -> String {
@@ -120,7 +136,11 @@ fn temp_dir(tag: &str) -> PathBuf {
 fn header_has_functions() {
     let f = header_functions(&header_text());
     assert!(f.len() >= 30, "parsed only {}", f.len());
-    assert!(f.contains("cv_to_kv") && f.contains("orifice_expansibility") && f.contains("contraction_sudden"));
+    assert!(
+        f.contains("cv_to_kv")
+            && f.contains("orifice_expansibility")
+            && f.contains("contraction_sudden")
+    );
 }
 
 #[test]
@@ -137,14 +157,28 @@ fn removing_one_ada_form_fails_and_names_it() {
     let spec = dir.join("src/ricemath_fluid_fittings-uncertain.ads");
     let text = fs::read_to_string(&spec).expect("read");
     assert!(text.contains("function Contraction_Sudden"));
-    fs::write(&spec, text.replace("function Contraction_Sudden", "function Contraction_Sudden_Removed")).expect("write");
+    fs::write(
+        &spec,
+        text.replace(
+            "function Contraction_Sudden",
+            "function Contraction_Sudden_Removed",
+        ),
+    )
+    .expect("write");
     let err = check(&header_text(), &dir, EXCEPTIONS).expect_err("must fail");
     let _ = fs::remove_dir_all(&dir);
-    assert!(err.contains("function contraction_sudden has no Ada form"), "{err}");
+    assert!(
+        err.contains("function contraction_sudden has no Ada form"),
+        "{err}"
+    );
 }
 
 #[test]
 fn not_written_yet_is_not_a_reason() {
-    let r = check(&header_text(), &root().join("ada"), &[("cv_to_kv", "Not written yet")]);
+    let r = check(
+        &header_text(),
+        &root().join("ada"),
+        &[("cv_to_kv", "Not written yet")],
+    );
     assert!(r.expect_err("must fail").contains("not a real reason"));
 }
