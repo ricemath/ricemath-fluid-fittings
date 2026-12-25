@@ -1304,11 +1304,11 @@ fn documentation_spec_test_and_dataset_inventory() {
 #[test]
 #[cfg(unix)]
 fn excel_lint_reason_scan_checks_real_input() {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
     if !tool_present("awk", "--version") {
         return;
     }
-    use std::io::Write;
-    use std::process::{Command, Stdio};
 
     for (directive, valid) in [
         ("const value = 1;\n", true),
