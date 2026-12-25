@@ -138,6 +138,37 @@ fn exact_zero<T: Copy + Into<f64>>(results: &[T], name: &str, count: usize) -> R
     ))
 }
 
+/// Checks a core fault against the fixture column; returns the status and the field text.
+fn core_fault(
+    fault: &capi::Fault,
+    name: &str,
+    count: usize,
+    want: &str,
+) -> Result<(u32, String), String> {
+    let d = fault.detail();
+    let field = field_text(&d.field);
+    // The column is `NoValue`, `InvalidInput:<name>` or (some files) the bare name.
+    let ok = if want == "NoValue" {
+        d.code & 255 == 2
+    } else {
+        d.code & 255 == 1 && field == want.strip_prefix("InvalidInput:").unwrap_or(want)
+    };
+    if !ok {
+        return Err(format!(
+            "{name}: row {count}: error {} {field}, wanted {want}",
+            d.code
+        ));
+    }
+    Ok((
+        d.code,
+        if field.is_empty() {
+            "-".to_string()
+        } else {
+            field
+        },
+    ))
+}
+
 fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
     let kind = if name.ends_with("_f32.tsv") {
         "f32"
@@ -193,30 +224,7 @@ fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
             Err(Fault::Uncertain(_)) => {
                 return Err(format!("{name}: row {count}: unexpected uncertainty fault"));
             }
-            Err(Fault::Core(fault)) => {
-                let d = fault.detail();
-                let field = field_text(&d.field);
-                // The column is `NoValue`, `InvalidInput:<name>` or (some files) the bare name.
-                let ok = if want == "NoValue" {
-                    d.code & 255 == 2
-                } else {
-                    d.code & 255 == 1 && field == want.strip_prefix("InvalidInput:").unwrap_or(want)
-                };
-                if !ok {
-                    return Err(format!(
-                        "{name}: row {count}: error {} {field}, wanted {want}",
-                        d.code
-                    ));
-                }
-                (
-                    d.code,
-                    if field.is_empty() {
-                        "-".to_string()
-                    } else {
-                        field
-                    },
-                )
-            }
+            Err(Fault::Core(fault)) => core_fault(&fault, name, count, want)?,
         };
         let _ = writeln!(
             out,
