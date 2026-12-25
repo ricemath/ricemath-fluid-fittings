@@ -933,7 +933,11 @@ is
               4,
               L,
               R,
-              Sh * Om5 * Lam * Lam * 0.0696
+              Sh
+              * Om5
+              * Lam
+              * Lam
+              * 0.0696
               + L1 * L1
               + W (4) * (1.0 - B2 * B2) / (Sh * 8.0));
       end;
@@ -947,8 +951,7 @@ is
       Om5   : Dual;
       Half  : constant Dual := W (4) * (Pi / 360.0);
       Tan_H : constant Dual := Sin (Half) / Cos (Half);
-      Cb    : constant Dual :=
-        (W (3) / W (2)) * 2.0 * B * Tan_H / (1.0 - B);
+      Cb    : constant Dual := (W (3) / W (2)) * 2.0 * B * Tan_H / (1.0 - B);
       Power : constant Dual := Pow (W (4) / 180.0, K (0.8));
    begin
       Poly_M (B, M, Om5);
@@ -1008,15 +1011,15 @@ is
    type Seam_Mask is mod 8;
    function Conical_Formula (X : Vector; Mask : Seam_Mask) return Dual;
    function Conical_Formula (X : Vector; Mask : Seam_Mask) return Dual is
-      W     : constant Duals := Vars (X);
-      B     : constant Dual := W (1) / W (2);
-      B2    : constant Dual := B * B;
-      B4    : constant Dual := B2 * B2;
-      Om2   : constant Dual := 1.0 - B2;
-      E     : constant Dual := Om2 * Om2;
-      H     : constant Dual := W (3) * (Pi / 360.0);
-      Fr    : constant Dual := W (4) * (1.0 - B4) / (Sin (H) * 8.0);
-      High  : constant Boolean := (Mask and 4) /= 0;
+      W    : constant Duals := Vars (X);
+      B    : constant Dual := W (1) / W (2);
+      B2   : constant Dual := B * B;
+      B4   : constant Dual := B2 * B2;
+      Om2  : constant Dual := 1.0 - B2;
+      E    : constant Dual := Om2 * Om2;
+      H    : constant Dual := W (3) * (Pi / 360.0);
+      Fr   : constant Dual := W (4) * (1.0 - B4) / (Sin (H) * 8.0);
+      High : constant Boolean := (Mask and 4) /= 0;
    begin
       if (Mask and 2) /= 0 then
          declare
@@ -1024,8 +1027,7 @@ is
             G    : constant Dual :=
               (if High
                then 1.205 - Root * 0.20
-               else
-                 1.205 - (0.0625 - B4) * 3.28 - B4 * B * B * Root * 12.8);
+               else 1.205 - (0.0625 - B4) * 3.28 - B4 * B * B * Root * 12.8);
          begin
             return G * E;
          end;
@@ -1036,8 +1038,7 @@ is
             G  : constant Dual :=
               (if High
                then G0
-               else
-                 G0 - (0.0625 - B4) * Sqrt ((W (3) - 20.0) / 40.0) * 3.28);
+               else G0 - (0.0625 - B4) * Sqrt ((W (3) - 20.0) / 40.0) * 3.28);
          begin
             return G * E + Fr;
          end;
@@ -1049,39 +1050,36 @@ is
      (D1, D2, Angle, Fd : Measured; R : Correlation := Identity)
       return Call_Result
    is
-      X      : constant Vector :=
+      X     : constant Vector :=
         [D1.Value, D2.Value, Angle.Value, Fd.Value, others => 0.0];
-      U      : constant Vector :=
+      U     : constant Vector :=
         [D1.Std_Dev, D2.Std_Dev, Angle.Std_Dev, Fd.Std_Dev, others => 0.0];
-      W      : constant Duals := Vars (X);
-      Lm     : constant Limits :=
+      W     : constant Duals := Vars (X);
+      Lm    : constant Limits :=
         [Between ("d1", 0.0, D2.Value),
          Between ("d2", D1.Value, Real'Safe_Last),
          Between ("angle", 0.0, 180.0),
          Above ("fd", 0.0),
          others => <>];
-      Plain  : constant N.Result :=
+      Plain : constant N.Result :=
         Lift
           (Plain_Diffuser.Diffuser_Conical
              (D1.Value, D2.Value, Angle.Value, Fd.Value));
-      Pre    : constant Call_Result := Pre_Check (U, Lm, 4, R);
-      Names  : constant array (1 .. 3) of String (1 .. 5) :=
+      Pre   : constant Call_Result := Pre_Check (U, Lm, 4, R);
+      Names : constant array (1 .. 3) of String (1 .. 5) :=
         ["angle", "angle", "d1   "];
-      Lens   : constant array (1 .. 3) of Natural := [5, 5, 2];
-      Cs     : constant array (1 .. 3) of Real := [20.0, 60.0, 0.5];
-      Qs     : constant Duals :=
-        [1      => W (3),
-         2      => W (3),
-         3      => W (1) / W (2),
-         others => K (0.0)];
-      Proj   : constant array (1 .. 3) of Vector :=
+      Lens  : constant array (1 .. 3) of Natural := [5, 5, 2];
+      Cs    : constant array (1 .. 3) of Real := [20.0, 60.0, 0.5];
+      Qs    : constant Duals :=
+        [1 => W (3), 2 => W (3), 3 => W (1) / W (2), others => K (0.0)];
+      Proj  : constant array (1 .. 3) of Vector :=
         [[D1.Value, D2.Value, 20.0, Fd.Value, others => 0.0],
          [D1.Value, D2.Value, 60.0, Fd.Value, others => 0.0],
          [D2.Value * 0.5, D2.Value, Angle.Value, Fd.Value, others => 0.0]];
-      Mask0  : Seam_Mask := 0;
-      Near   : Seam_Mask := 0;
-      First  : Natural := 0;
-      Gone   : Output;
+      Mask0 : Seam_Mask := 0;
+      Near  : Seam_Mask := 0;
+      First : Natural := 0;
+      Gone  : Output;
    begin
       if not Pre.Success then
          return Pre;
@@ -1090,13 +1088,13 @@ is
       end if;
       for S in 1 .. 3 loop
          if Qs (S).V > Cs (S) then
-            Mask0 := Mask0 or Seam_Mask (2 ** (S - 1));
+            Mask0 := Mask0 or Seam_Mask (2**(S - 1));
          end if;
          declare
             Sd : constant Real := Deviation_Of (Qs (S).D, U, 4, R);
          begin
             if Sd > Zero and then abs (Qs (S).V - Cs (S)) <= Two * Sd then
-               Near := Near or Seam_Mask (2 ** (S - 1));
+               Near := Near or Seam_Mask (2**(S - 1));
                if First = 0 then
                   First := S;
                end if;
@@ -1126,7 +1124,8 @@ is
                      return (True, No_Value, 0, 0, Gone, 4, Zeros);
                   end if;
                   Differs :=
-                    Differs or else Cand.V /= Nominal.V
+                    Differs
+                    or else Cand.V /= Nominal.V
                     or else Cand.D /= Nominal.D;
                   Uc := Deviation_Of (Cand.D, U, 4, R);
                   if Uc > Best_U then
@@ -1140,9 +1139,9 @@ is
             return Run (Plain, X, U, 4, Lm, R, Nominal);
          end if;
          for S in 1 .. 3 loop
-            if (Near and Seam_Mask (2 ** (S - 1))) /= 0 then
+            if (Near and Seam_Mask (2**(S - 1))) /= 0 then
                declare
-                  Bit  : constant Seam_Mask := Seam_Mask (2 ** (S - 1));
+                  Bit  : constant Seam_Mask := Seam_Mask (2**(S - 1));
                   Base : constant Seam_Mask := Mask0 and not Bit;
                   A    : constant Dual := Conical_Formula (Proj (S), Base);
                   Bb   : constant Dual :=
@@ -1238,7 +1237,10 @@ is
            5,
            Lm,
            R,
-           W (4) * W (3) / W (1) * 0.20
+           W (4)
+           * W (3)
+           / W (1)
+           * 0.20
            + W (4) * W (3) * 1.2 * Sqrt (1.0 + Z * Z) / (W (2) * 8.0)
            + W (5) * (W (3) / W (2)) * B2 * B2 * 0.20);
    end Diffuser_Pipe_Reducer;

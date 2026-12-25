@@ -3,6 +3,8 @@ with AUnit.Assertions;
 with AUnit.Test_Caller;
 with Ricemath_Fluid_Fittings;
 with Ricemath_Fluid_Fittings.Basis;
+with Ricemath_Fluid_Fittings.Contraction;
+with Ricemath_Fluid_Fittings.Diffuser;
 with Ricemath_Fluid_Fittings.Entrance;
 with Ricemath_Fluid_Fittings.Valve;
 with Ricemath_Fluid_Fittings.Uncertain;
@@ -17,6 +19,8 @@ is
    package B is new Ricemath_Fluid_Fittings.Basis (Long_Float);
    package E is new Ricemath_Fluid_Fittings.Entrance (Long_Float);
    package V is new Ricemath_Fluid_Fittings.Valve (Long_Float);
+   package C is new Ricemath_Fluid_Fittings.Contraction (Long_Float);
+   package F is new Ricemath_Fluid_Fittings.Diffuser (Long_Float);
    use U;
 
    procedure Check (Name : String; Good : Boolean);
@@ -125,6 +129,20 @@ is
          Res := Entrance_Beveled_Orifice (M (1), M (2), M (3), M (4));
       elsif Key = "entrance_distance" then
          Res := Entrance_Distance (M (1), M (2));
+      elsif Key = "contraction_sudden" then
+         Res := Contraction_Sudden (M (1), M (2));
+      elsif Key = "contraction_rounded" then
+         Res := Contraction_Rounded (M (1), M (2), M (3));
+      elsif Key = "contraction_conical" then
+         Res := Contraction_Conical (M (1), M (2), M (3), M (4));
+      elsif Key = "contraction_beveled" then
+         Res := Contraction_Beveled (M (1), M (2), M (3), M (4));
+      elsif Key = "diffuser_conical" then
+         Res := Diffuser_Conical (M (1), M (2), M (3), M (4));
+      elsif Key = "diffuser_curved" then
+         Res := Diffuser_Curved (M (1), M (2), M (3));
+      elsif Key = "diffuser_pipe_reducer" then
+         Res := Diffuser_Pipe_Reducer (M (1), M (2), M (3), M (4), M (5));
       else
          Known := False;
          Res := Entrance_Angled (Exact (45.0));
@@ -190,7 +208,7 @@ is
          end;
       end loop;
       Close (File);
-      Check ("reference rows replayed", Rows >= 15);
+      Check ("reference rows replayed", Rows >= 29);
    end Reference_Rows;
 
    --  Given zero deviations, when each overload runs, then the value has
@@ -289,6 +307,96 @@ is
          Far.Success and then Image (Note_Of (Far.Result)) = "");
    end Correlation_And_Notes;
 
+   --  Given the contraction and diffuser overloads, when they run with
+   --  plain inputs, correlation, seams and limits, then bits, variance,
+   --  notes and the unavailable output follow the Rust core.
+   procedure Contraction_Diffuser (T : in out Test) is
+      pragma Unreferenced (T);
+      Corr   : constant Correlation :=
+        [1      => [1 => 1.0, 2 => 1.0, others => 0.0],
+         2      => [1 => 1.0, 2 => 1.0, others => 0.0],
+         others => [others => 0.0]];
+      Sudden : constant Call_Result :=
+        Contraction_Sudden ((0.1, 0.001), (0.05, 0.001));
+      Both   : constant Call_Result :=
+        Contraction_Sudden ((0.1, 0.001), (0.05, 0.001), Corr);
+      Edge   : constant Call_Result :=
+        Contraction_Sudden ((0.1, 0.001), (0.0999, 0.001));
+      Seam   : constant Call_Result :=
+        Diffuser_Conical ((0.05, 0.0), (0.1, 0.0), (20.0, 0.5), (0.02, 0.0));
+      Jump   : constant Call_Result :=
+        Contraction_Beveled
+          ((0.1, 0.0), (0.0999999, 0.00001), (0.02, 0.0), (45.0, 0.0));
+      Dev_G  : Long_Float := 0.0;
+   begin
+      Check
+        ("sudden bits",
+         Value (Contraction_Sudden (Exact (0.1), Exact (0.05)).Result)
+         = C.Contraction_Sudden (0.1, 0.05).Value);
+      Check
+        ("rounded bits",
+         Value
+           (Contraction_Rounded (Exact (0.1), Exact (0.05), Exact (0.01))
+              .Result)
+         = C.Contraction_Rounded (0.1, 0.05, 0.01).Value);
+      Check
+        ("conical bits",
+         Value
+           (Contraction_Conical
+              (Exact (0.1), Exact (0.05), Exact (60.0), Exact (0.02))
+              .Result)
+         = C.Contraction_Conical (0.1, 0.05, 60.0, 0.02).Value);
+      Check
+        ("beveled bits",
+         Value
+           (Contraction_Beveled
+              (Exact (0.1), Exact (0.05), Exact (0.02), Exact (45.0))
+              .Result)
+         = C.Contraction_Beveled (0.1, 0.05, 0.02, 45.0).Value);
+      Check
+        ("diffuser conical bits",
+         Value
+           (Diffuser_Conical
+              (Exact (0.05), Exact (0.1), Exact (40.0), Exact (0.02))
+              .Result)
+         = F.Diffuser_Conical (0.05, 0.1, 40.0, 0.02).Value);
+      Check
+        ("curved bits",
+         Value
+           (Diffuser_Curved (Exact (0.05), Exact (0.1), Exact (0.1)).Result)
+         = F.Diffuser_Curved (0.05, 0.1, 0.1).Value);
+      Check
+        ("pipe reducer bits",
+         Value
+           (Diffuser_Pipe_Reducer
+              (Exact (0.05),
+               Exact (0.1),
+               Exact (0.2),
+               Exact (0.02),
+               Exact (0.02))
+              .Result)
+         = F.Diffuser_Pipe_Reducer (0.05, 0.1, 0.2, 0.02, 0.02).Value);
+      --  Full covariance: the correlated variance is (g1 u1 + g2 u2) ^ 2.
+      Check ("sudden ok", Sudden.Success and then Both.Success);
+      Dev_G := abs (Sudden.Gradient (1) * 0.001 + Sudden.Gradient (2) * 0.001);
+      Check ("correlated variance", Near (Std_Dev (Both.Result), Dev_G));
+      Check
+        ("near limit",
+         Edge.Success
+         and then Image (Note_Of (Edge.Result)) = "near_limit: d2");
+      Check
+        ("diffuser seam",
+         Seam.Success
+         and then (not Is_Available (Seam.Result)
+                   or else Image (Note_Of (Seam.Result))
+                           = "near_limit: angle"));
+      Check
+        ("beveled jump", Jump.Success and then not Is_Available (Jump.Result));
+      Check
+        ("plain error kept",
+         not Contraction_Sudden (Exact (0.05), Exact (0.1)).Success);
+   end Contraction_Diffuser;
+
    package Caller is new AUnit.Test_Caller (Test);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -301,6 +409,9 @@ is
       S.Add_Test
         (Caller.Create
            ("correlation and notes", Correlation_And_Notes'Access));
+      S.Add_Test
+        (Caller.Create
+           ("contraction and diffuser", Contraction_Diffuser'Access));
       return S;
    end Suite;
 end Uncertain_Tests;
