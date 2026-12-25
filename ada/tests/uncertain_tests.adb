@@ -1,7 +1,11 @@
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Caller;
 with Ricemath_Fluid_Fittings;
 with Ricemath_Fluid_Fittings.Basis;
+with Ricemath_Fluid_Fittings.Entrance;
+with Ricemath_Fluid_Fittings.Valve;
 with Ricemath_Fluid_Fittings.Uncertain;
 
 package body Uncertain_Tests
@@ -12,6 +16,8 @@ is
    use AUnit.Assertions;
    package U is new Ricemath_Fluid_Fittings.Uncertain (Long_Float);
    package B is new Ricemath_Fluid_Fittings.Basis (Long_Float);
+   package E is new Ricemath_Fluid_Fittings.Entrance (Long_Float);
+   package V is new Ricemath_Fluid_Fittings.Valve (Long_Float);
    use U;
 
    procedure Check (Name : String; Good : Boolean);
