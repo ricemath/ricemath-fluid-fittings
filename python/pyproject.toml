@@ -49,4 +49,3 @@ manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathfluidfittings._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathfluidfittings"]
-features = ["pyo3/abi3-py311"]

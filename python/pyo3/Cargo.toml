@@ -16,8 +16,15 @@ test = false
 doctest = false
 
 [dependencies]
-pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
+pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 ricemath-fluid-fittings = { path = "../.." }
+# As a Rust library only: src/keep.rs keeps the C exports in the module file.
+ricemath-fluid-fittings-capi = { path = "../../capi" }
+
+[features]
+default = ["abi3"]
+abi3 = ["pyo3/abi3-py311"]
+free-threaded = []
 
 [workspace]
 
