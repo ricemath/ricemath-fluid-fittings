@@ -91,10 +91,10 @@ ffit_kind_name(code)
 \value{A single number. When the C library rejects an input, the function stops with an error of class \code{ricemathfluidfittings_error}; use \code{tryCatch} to catch it. \code{ffit_version} gives the version of the C library.}
 \details{
 \itemize{
-\item \code{cv_to_kv}: Kv from Cv; m^3/h.
-\item \code{kv_to_cv}: Cv from Kv; US gal/min.
-\item \code{k_to_kv}: Kv from K and the pipe diameter; m^3/h.
-\item \code{kv_to_k}: K from Kv and the pipe diameter; dimensionless K.
+\item \code{cv_to_kv}: Kv from Cv; m^3/h. Withdrawn: see docs/WITHDRAWN.md in the repository.
+\item \code{kv_to_cv}: Cv from Kv; US gal/min. Withdrawn: see docs/WITHDRAWN.md in the repository.
+\item \code{k_to_kv}: Kv from K and the pipe diameter; m^3/h. Withdrawn: see docs/WITHDRAWN.md in the repository.
+\item \code{kv_to_k}: K from Kv and the pipe diameter; dimensionless K. Withdrawn: see docs/WITHDRAWN.md in the repository.
 \item \code{k_to_cv}: Cv from K and the pipe diameter; US gal/min.
 \item \code{cv_to_k}: K from Cv and the pipe diameter; dimensionless K.
 \item \code{change_k_basis}: K on a new diameter basis; dimensionless K.
@@ -116,9 +116,9 @@ ffit_kind_name(code)
 \item \code{orifice_expansibility}: Expansibility of an orifice plate; dimensionless epsilon.
 \item \code{orifice_pressure_loss}: Permanent pressure loss of an orifice plate; Pa.
 \item \code{orifice_loss_coefficient}: Loss coefficient of an orifice plate; dimensionless K.
-\item \code{isa_1932_nozzle_coefficient}: Discharge coefficient of an ISA 1932 nozzle; dimensionless C.
-\item \code{long_radius_nozzle_coefficient}: Discharge coefficient of a long radius nozzle; dimensionless C.
-\item \code{venturi_nozzle_coefficient}: Discharge coefficient of a venturi nozzle; dimensionless C.
+\item \code{isa_1932_nozzle_coefficient}: Discharge coefficient of an ISA 1932 nozzle; dimensionless C. Withdrawn: see docs/WITHDRAWN.md in the repository.
+\item \code{long_radius_nozzle_coefficient}: Discharge coefficient of a long radius nozzle; dimensionless C. Withdrawn: see docs/WITHDRAWN.md in the repository.
+\item \code{venturi_nozzle_coefficient}: Discharge coefficient of a venturi nozzle; dimensionless C. Withdrawn: see docs/WITHDRAWN.md in the repository.
 \item \code{nozzle_expansibility}: Expansibility of a nozzle; dimensionless epsilon.
 \item \code{orifice_coefficient}: Discharge coefficient of an orifice plate; dimensionless C. taps is 0 (corner), 1 (flange) or 2 (D and D/2).
 \item \code{mass_flow}: Mass flow of a meter from the pressure difference; kg/s. meter is 0 to 5 (RM_FLUIDFITTINGS_METER_*).
@@ -127,7 +127,7 @@ ffit_kind_name(code)
 \item \code{diffuser_curved}: K of diffuser curved; dimensionless K.
 \item \code{diffuser_pipe_reducer}: K of diffuser pipe reducer; dimensionless K.
 \item \code{entrance_beveled_orifice}: K of entrance beveled orifice; dimensionless K.
-\item \code{orifice_quarter_circle_coefficient}: Discharge coefficient of a quarter-circle orifice; dimensionless C.
+\item \code{orifice_quarter_circle_coefficient}: Discharge coefficient of a quarter-circle orifice; dimensionless C. Withdrawn: see docs/WITHDRAWN.md in the repository.
 \item \code{orifice_coefficient_from_loss}: Discharge coefficient of an orifice plate from its loss coefficient; dimensionless C.
 }
 }
