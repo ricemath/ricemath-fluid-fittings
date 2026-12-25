@@ -271,6 +271,49 @@ private
       Step      : Real;
       Seam_Name : String) return Call_Result;
 
+   --  Slopes of the meter functions (see the body).
+   type Loss_Parts is record
+      Om4, Q, Cb                 : Real;
+      Om_B, Q_B, Cb_B, Q_C, Cb_C : Real;
+   end record;
+   type Coefficient is record
+      C : Real;
+      G : Vector;
+   end record;
+   function Beta_Limits
+     (D, D_O : Real;
+      Third  : Limit := (others => <>);
+      Fourth : Limit := (others => <>);
+      Fifth  : Limit := (others => <>);
+      Sixth  : Limit := (others => <>)) return Limits;
+   function Isa_Slopes (D, D_O, Re : Real) return Vector;
+   function Long_Radius_Slopes (D, D_O, Re : Real) return Vector;
+   function Venturi_Slopes (D, D_O : Real) return Vector;
+   function Nozzle_Exp_Slopes (Eps, B, P1, P2, Kp : Real) return Vector;
+   function Orifice_Exp_Slopes (D, D_O, P1, P2, Kp : Real) return Vector;
+   function Loss_Terms (B, C : Real) return Loss_Parts;
+   function Coefficient_Slopes
+     (D, D_O, Re : Real; Arrangement : Taps; Small : Boolean)
+      return Vector;
+   function Meter_Slopes
+     (Instrument : Meter; D, D_O, Re : Real; Small : Boolean)
+      return Coefficient;
+   function Flow_Slopes
+     (Instrument : Meter;
+      X          : Vector;
+      Mass       : Boolean;
+      Small      : Boolean;
+      Flow_Value : Real) return Vector;
+   function Flow_Call
+     (Instrument : Meter;
+      Plain      : N.Result;
+      Flow_Value : Real;
+      Mass       : Boolean;
+      Load_Name  : String;
+      Inputs     : Vector;
+      U          : Vector;
+      R          : Correlation) return Call_Result;
+
    type Output is record
       Available : Boolean := False;
       Nominal   : Real := 0.0;

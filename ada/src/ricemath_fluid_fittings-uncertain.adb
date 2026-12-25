@@ -1375,11 +1375,6 @@ is
          others => 0.0];
    end Orifice_Exp_Slopes;
 
-   type Loss_Parts is record
-      Om4, Q, Cb                : Real;
-      Om_B, Q_B, Cb_B, Q_C, Cb_C : Real;
-   end record;
-
    function Loss_Terms (B, C : Real) return Loss_Parts is
       B2  : constant Real := B * B;
       B3  : constant Real := B2 * B;
@@ -1425,7 +1420,8 @@ is
       Qq   : constant Real := Powf (1.0e6 / Re, 0.3);
       Tap  : constant Real :=
         0.043 + 0.08 * Exp (-10.0 * L1) - 0.123 * Exp (-7.0 * L1);
-      Tap_L : constant Real := -0.8 * Exp (-10.0 * L1) + 0.861 * Exp (-7.0 * L1);
+      Tap_L : constant Real :=
+        -0.8 * Exp (-10.0 * L1) + 0.861 * Exp (-7.0 * L1);
       F    : constant Real := 1.0 - 0.11 * A;
       B4   : constant Real := Powf (B, 4.0);
       Om4  : constant Real := 1.0 - B4;
@@ -1825,12 +1821,6 @@ is
            "d");
    end Orifice_Coefficient;
 
-   --  The slopes of the coefficient of a meter, with its value.
-   type Coefficient is record
-      C : Real;
-      G : Vector;
-   end record;
-
    function Meter_Slopes
      (Instrument : Meter; D, D_O, Re : Real; Small : Boolean)
       return Coefficient
@@ -1898,7 +1888,8 @@ is
       H_Do : constant Real := 2.0 / D_O + 2.0 * B3 / (D * Om4);
       Re   : constant Real :=
         4.0 * (if Mass then Flow_Value else Load) / (Pi * D * Mu);
-      S    : constant Coefficient := Meter_Slopes (Instrument, D, D_O, Re, Small);
+      S    : constant Coefficient :=
+        Meter_Slopes (Instrument, D, D_O, Re, Small);
       C    : constant Real := S.C;
       Cd   : constant Real := S.G (1);
       Cdo  : constant Real := S.G (2);
