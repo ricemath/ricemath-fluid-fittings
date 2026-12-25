@@ -453,6 +453,8 @@ pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: ISO 15377, Measurement of fluid flow by means of pressure-differential devices, orifice plates and nozzles; fluids 1.3.1 (MIT), public function values only. All locator: missing; read: none. See `spec/orifice_more.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
+    #[allow(unreachable_code)]
+    if true { return Err(Error::InvalidInput { name: "withdrawn", reason: "withdrawn" }); }
     let plate = ratio("d_o", d_o, "d", d)?;
     if d_o >= d {
         return Err(Error::InvalidInput {
