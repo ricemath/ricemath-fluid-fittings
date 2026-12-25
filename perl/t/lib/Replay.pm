@@ -40,7 +40,8 @@ my ( %withdrawn_whole, %withdrawn_meter );
 {
     my $file = __FILE__;
     $file =~ s{[^/]*\z}{}xms;
-    # The CPAN tarball has no docs/ folder: then nothing is withdrawn and the replay tests skip anyway.
+
+    # The CPAN tarball has no docs/ folder: nothing is withdrawn there.
     if ( open my $fh, '<', "${file}../../../docs/withdrawn.txt" ) {
         while ( my $line = <$fh> ) {
             my ($name) = split /\t/xms, $line;
