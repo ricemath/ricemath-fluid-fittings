@@ -6,6 +6,9 @@ is
    function K (X : Real) return Dual
    is (V => X, D => Zeros);
 
+   function Grad (V : Real; G : Vector) return Dual
+   is (V => V, D => G);
+
    function Vars (X : Vector) return Duals is
       R : Duals := [others => (V => 0.0, D => Zeros)];
    begin
@@ -197,6 +200,21 @@ is
        else (False, P.Fault_Kind, P.Name_Length, P.Reason_Length, P.Fault));
 
    function Lift (P : Plain_Valve.N.Result) return N.Result
+   is (if P.Success
+       then Checked (P.Value)
+       else (False, P.Fault_Kind, P.Name_Length, P.Reason_Length, P.Fault));
+
+   function Lift (P : Plain_Flow.N.Result) return N.Result
+   is (if P.Success
+       then Checked (P.Value)
+       else (False, P.Fault_Kind, P.Name_Length, P.Reason_Length, P.Fault));
+
+   function Lift (P : Plain_Nozzle.N.Result) return N.Result
+   is (if P.Success
+       then Checked (P.Value)
+       else (False, P.Fault_Kind, P.Name_Length, P.Reason_Length, P.Fault));
+
+   function Lift (P : Plain_Orifice.N.Result) return N.Result
    is (if P.Success
        then Checked (P.Value)
        else (False, P.Fault_Kind, P.Name_Length, P.Reason_Length, P.Fault));
