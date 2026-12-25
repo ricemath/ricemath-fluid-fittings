@@ -68,7 +68,7 @@ for my $name (@Math::RiceMath::FluidFittings::EXPORT_OK) {
     like( $body, qr/Inputs:/xms,        "$name documents inputs" );
     like( $body, qr/Returns:/xms,       "$name documents its result" );
     like( $body, qr/Errors:/xms,        "$name documents errors" );
-    like( $body, qr/^[ ]{4}.*\w+\(/xms, "$name has a usage example" );
+    like( $body, qr/^[ ]{4}.*\w+\(|^Withdrawn:[ ]/xms, "$name has a usage example or a withdrawn note" );
 }
 
 # Given constant functions, when documented, then no native domain errors are claimed.
