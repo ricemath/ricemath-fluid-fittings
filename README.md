@@ -1620,7 +1620,7 @@ The crate allocates nothing and uses `libm` for transcendental math. No unsafe c
 
 ## Accuracy
 
-[The validation report](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/validation-report.json) covers 32 functions: 2,905 `f64` rows and 2,857 `f32` rows. These include 445 error rows for each type.
+[The validation report](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/validation-report.json) has a line for each function that has reference rows, for `f64` and for `f32`, with the number of rows, the number of error rows and the largest error.
 
 - What was compared: each result of the crate against a reference value. A Python program computed the reference value at 60 digits (mpmath) and checked it at 100 digits.
 - Many rows also have a reference value from the Python package fluids 1.3.1 in float64: 2,068 `f64` rows and 2,034 `f32` rows. The exact K, Kv and Cv conversions differ from the rounded constant of fluids, and some rows have no fluids value.

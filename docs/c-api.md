@@ -1979,7 +1979,7 @@ A call returns 0 on success. Else it returns `kind + 256 * (k + 1)`, where `k` i
 
 ## Accuracy
 
-The checks compared the results of the library with reference values from formulas worked out with high-precision arithmetic (60 digits). The [validation report](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/validation-report.json) covers 32 functions: 2,905 `f64` rows and 2,857 `f32` rows. Many rows also compare with the `fluids` Python package.
+The checks compared the results of the library with reference values from formulas worked out with high-precision arithmetic (60 digits). The [validation report](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/validation-report.json) has a line for each function that has reference rows, for `f64` and for `f32`. Many rows also compare with the `fluids` Python package.
 The largest error is 27.98 for `f64` and 17.93 for `f32`. The unit is machine epsilon times a scale for the function, not a percent. Machine epsilon is the smallest step between two numbers next to 1.
 Each C result has the bits of the Rust result.
 These values compare calculations with formulas. They do not compare predictions with measurements.

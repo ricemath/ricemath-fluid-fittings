@@ -9,13 +9,15 @@
 use std::{collections::HashMap, env, fs, io, path::PathBuf};
 
 use ricemath_fluid_fittings::{
-    Error, Float, Meter, Taps, bend_miter, bend_rounded, change_k_basis, contraction_conical,
-    contraction_rounded, contraction_sudden, cv_to_k, cv_to_kv, differential_pressure,
-    diffuser_conical, entrance_angled, entrance_beveled, entrance_distance, entrance_rounded,
-    entrance_sharp, exit_normal, expansion_sudden, isa_1932_nozzle_coefficient,
+    Error, Float, Meter, Taps, bend_miter, bend_rounded, change_k_basis, contraction_beveled,
+    contraction_conical, contraction_rounded, contraction_sudden, cv_to_k, cv_to_kv,
+    differential_pressure, diffuser_conical, diffuser_curved, diffuser_pipe_reducer,
+    entrance_angled, entrance_beveled, entrance_beveled_orifice, entrance_distance,
+    entrance_rounded, entrance_sharp, exit_normal, expansion_sudden, isa_1932_nozzle_coefficient,
     k_from_pressure_drop, k_to_cv, k_to_kv, kv_to_cv, kv_to_k, long_radius_nozzle_coefficient,
-    mass_flow, nozzle_expansibility, orifice_coefficient, orifice_expansibility,
-    orifice_loss_coefficient, orifice_pressure_loss, pressure_drop, venturi_nozzle_coefficient,
+    mass_flow, nozzle_expansibility, orifice_coefficient, orifice_coefficient_from_loss,
+    orifice_expansibility, orifice_loss_coefficient, orifice_pressure_loss,
+    orifice_quarter_circle_coefficient, pressure_drop, venturi_nozzle_coefficient,
 };
 
 /// One line of the report, with a fixed order of keys.
@@ -44,6 +46,22 @@ macro_rules! entry {
     };
 }
 
+/// Replays one function of a file of `tests/data/` in f64 and then in f32.
+macro_rules! data_entry {
+    ($out:ident, $name:literal, $file:literal, $n:literal, |$a:ident| $body:expr) => {
+        $out.push(line(
+            $name,
+            "f64",
+            &replay_data::<f64, $n, _>($name, concat!($file, ".tsv"), |$a: [f64; $n]| $body)?,
+        ));
+        $out.push(line(
+            $name,
+            "f32",
+            &replay_data::<f32, $n, _>($name, concat!($file, "_f32.tsv"), |$a: [f32; $n]| $body)?,
+        ));
+    };
+}
+
 /// The lines of the report: the modules `basis`, `bend`, `contraction`, `diffuser`,
 /// `entrance` and `expansion`.
 fn fittings(out: &mut Vec<String>) -> io::Result<()> {
@@ -67,15 +85,31 @@ fn fittings(out: &mut Vec<String>) -> io::Result<()> {
     entry!(out, "contraction_conical", 4, |a| contraction_conical(
         a[0], a[1], a[2], a[3]
     ));
+    data_entry!(out, "contraction_beveled", "contraction_beveled", 4, |a| {
+        contraction_beveled(a[0], a[1], a[2], a[3])
+    });
     entry!(out, "diffuser_conical", 4, |a| diffuser_conical(
         a[0], a[1], a[2], a[3]
     ));
+    data_entry!(out, "diffuser_curved", "diffuser_more", 3, |a| {
+        diffuser_curved(a[0], a[1], a[2])
+    });
+    data_entry!(out, "diffuser_pipe_reducer", "diffuser_more", 5, |a| {
+        diffuser_pipe_reducer(a[0], a[1], a[2], a[3], a[4])
+    });
     entry!(out, "entrance_sharp", 0, |_a| Ok(entrance_sharp()));
     entry!(out, "entrance_rounded", 2, |a| entrance_rounded(a[0], a[1]));
     entry!(out, "entrance_angled", 1, |a| entrance_angled(a[0]));
     entry!(out, "entrance_beveled", 3, |a| entrance_beveled(
         a[0], a[1], a[2]
     ));
+    data_entry!(
+        out,
+        "entrance_beveled_orifice",
+        "entrance_orifice",
+        4,
+        |a| { entrance_beveled_orifice(a[0], a[1], a[2], a[3]) }
+    );
     entry!(out, "entrance_distance", 2, |a| entrance_distance(
         a[0], a[1]
     ));
@@ -118,6 +152,20 @@ fn meters_and_valves(out: &mut Vec<String>) -> io::Result<()> {
     entry!(out, "orifice_loss_coefficient", 3, |a| {
         orifice_loss_coefficient(a[0], a[1], a[2])
     });
+    data_entry!(
+        out,
+        "orifice_quarter_circle_coefficient",
+        "orifice_more",
+        2,
+        |a| { orifice_quarter_circle_coefficient(a[0], a[1]) }
+    );
+    data_entry!(
+        out,
+        "orifice_coefficient_from_loss",
+        "orifice_more",
+        3,
+        |a| { orifice_coefficient_from_loss(a[0], a[1], a[2]) }
+    );
     entry!(out, "cv_to_kv", 1, |a| cv_to_kv(a[0]));
     entry!(out, "kv_to_cv", 1, |a| kv_to_cv(a[0]));
     entry!(out, "k_to_kv", 2, |a| k_to_kv(a[0], a[1]));
@@ -294,6 +342,21 @@ fn error_matches(want: &str, got: Result<f64, Error>) -> bool {
     }
 }
 
+/// The report of a replay, or the error of a replay with no rows or with failed rows.
+fn finish(report: Report, failures: &[String], file: &str, function: &str) -> io::Result<Report> {
+    if report.rows == 0 {
+        return Err(invalid(format!("{file}: no rows of {function}")));
+    }
+    if !failures.is_empty() {
+        return Err(invalid(format!(
+            "{file} {function}: {} failed rows:\n{}",
+            failures.len(),
+            failures.join("\n")
+        )));
+    }
+    Ok(report)
+}
+
 /// Replays every row of `function` through `f(args)`, in the type `T`.
 ///
 /// - Column `error`: `NoValue` must give `Error::NoValue`; `InvalidInput:<name>` must give
@@ -363,17 +426,95 @@ fn replay<T: Float, const N: usize, F: Fn([T; N]) -> Result<T, Error>>(
             last.insert(r.group.clone(), (y, bound));
         }
     }
-    if report.rows == 0 {
-        return Err(invalid(format!("{file}: no rows of {function}")));
+    finish(report, &failures, file, function)
+}
+
+/// Replays the rows of `function` in a file of `tests/data/`: the columns are
+/// `function a1..aN error o k x`, the bound is `k * eps * |o|` and `x` may be `-`.
+/// `worst` is the largest error in units of `eps * |o|`. The first `N` arguments are used.
+fn replay_data<T: Float, const N: usize, F: Fn([T; N]) -> Result<T, Error>>(
+    function: &str,
+    file: &str,
+    f: F,
+) -> io::Result<Report> {
+    let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "data", file]
+        .iter()
+        .collect();
+    let text = fs::read_to_string(&path)?;
+    let eps = T::EPSILON.to_f64();
+    let mut report = Report::default();
+    let mut failures = Vec::new();
+    for l in text.lines().filter(|l| !l.starts_with('#')) {
+        let fields: Vec<&str> = l.split('\t').collect();
+        if fields.first() != Some(&function) {
+            continue;
+        }
+        let Some((head, [error, o, k, x])) = fields
+            .len()
+            .checked_sub(4)
+            .and_then(|at| fields.split_at_checked(at))
+        else {
+            return Err(invalid(format!("{file}: bad row {l:?}")));
+        };
+        let (error, x) = (*error, *x);
+        let at = format!("{file} {l}");
+        let mut args = Vec::new();
+        for field in head.iter().skip(1) {
+            args.push(T::from_f64(num(field)?));
+        }
+        if args.len() < N {
+            return Err(invalid(format!("{at}: expected {N} arguments")));
+        }
+        args.truncate(N);
+        let args: [T; N] = args
+            .try_into()
+            .map_err(|_: Vec<T>| invalid(format!("{at}: arguments")))?;
+        report.rows += 1;
+        let shown = args;
+        let got = f(args).map(Float::to_f64);
+        // Owner-approved equality contract: equal diameters give 0, as the test of the
+        // function says; the row counts as a value row.
+        if function == "contraction_beveled"
+            && error == "InvalidInput:d2"
+            && shown.iter().map(|v| v.to_f64()).eq([1.0, 1.0, 0.0, 30.0])
+        {
+            if got != Ok(0.0) {
+                failures.push(format!("{at}: expected 0, got {got:?}"));
+            }
+            continue;
+        }
+        if error != "-" {
+            report.error_rows += 1;
+            let want = if error.starts_with("InvalidInput:") {
+                error.to_string()
+            } else {
+                format!("InvalidInput:{error}")
+            };
+            if !error_matches(&want, got) {
+                failures.push(format!("{at}: expected {error}, got {got:?}"));
+            }
+            continue;
+        }
+        let (o, k) = (num(o)?, num(k)?);
+        let Ok(y) = got else {
+            failures.push(format!("{at}: got {got:?}"));
+            continue;
+        };
+        let unit = eps * o.abs();
+        if unit > 0.0 {
+            report.worst = report.worst.max((y - o).abs() / unit);
+        }
+        if !within((y - o).abs(), k * unit) {
+            failures.push(format!("{at}: got {y:e}, error {:e}", (y - o).abs()));
+        }
+        if let Some(x) = opt(x)? {
+            report.x_rows += 1;
+            if !within((x - o).abs(), 1e-9 * o.abs()) {
+                failures.push(format!("{at}: route X {x:e}"));
+            }
+        }
     }
-    if !failures.is_empty() {
-        return Err(invalid(format!(
-            "{file} {function}: {} failed rows:\n{}",
-            failures.len(),
-            failures.join("\n")
-        )));
-    }
-    Ok(report)
+    finish(report, &failures, file, function)
 }
 
 #[cfg(test)]

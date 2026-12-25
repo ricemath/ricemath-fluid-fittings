@@ -1552,7 +1552,7 @@ A RiceMath `Uncertain` handle that is stored in a plain `double` variable cannot
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/validation-report.json) compares the results of the Rust core with an independent reference. It covers 32 functions: 2,905 f64 rows and 2,857 f32 rows.
+The [validation report](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/validation-report.json) compares the results of the Rust core with an independent reference. It has a line for each function that has reference rows, for f64 and for f32.
 Each row gives the largest error that was found, in units of the machine epsilon of the type (the smallest relative step of that type).
 The largest error is 27.98 for f64 and 17.93 for f32. Both are for `differential_pressure`.
 The MATLAB and Octave package replays every row of the Rust core and gets equal bits. These checks show that the code matches the formulas. They do not show how accurate a measurement is.
