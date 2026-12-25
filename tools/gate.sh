@@ -726,6 +726,9 @@ grep -q '^all checks passed$' target/cobol/replay.log || fail "the COBOL replay 
 cobc -x -free -Wall -fstatic-call -I cobol/copy -o target/cobol/uncertain cobol/examples/uncertain.cob "$cobol_lib" -ldl -lpthread -lm
 target/cobol/uncertain > target/cobol/uncertain.actual
 diff -u cobol/examples/uncertain.expected target/cobol/uncertain.actual
+cobc -x -free -Wall -fstatic-call -I cobol/copy -o target/cobol/functions cobol/examples/functions.cob "$cobol_lib" -ldl -lpthread -lm
+target/cobol/functions > target/cobol/functions.actual
+diff -u cobol/examples/functions.expected target/cobol/functions.actual
 step "R: install the package (r/) and run the testthat tests"
 cargo build --offline --locked $J --release -p ricemath-fluid-fittings-capi
 mkdir -p target/r target/perl

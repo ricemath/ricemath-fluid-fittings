@@ -1,0 +1,8 @@
+cv_to_kv(10) =       8.6498
+pressure_drop(0.5, 998, 2) =     998.0000
+expansion_sudden(0.05, 0.1) =       0.5625
+entrance_sharp() =       0.5700
+bend_miter(45) =       0.3042
+orifice_loss_coefficient(0.1, 0.05, 0.6) =      30.6027
+venturi_nozzle_coefficient(0.1, 0.05) =       0.9771
+mass_flow(5, 0.1, 0.05, 100, 998, 0.001, 1) =       0.8853

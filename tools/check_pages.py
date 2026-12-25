@@ -62,6 +62,7 @@ PAGES = (
     "csharp/README.md",
     "r/README.md",
     "fortran/README.md",
+    "cobol/README.md",
     "docs/guide/numbers-with-an-uncertainty.md",
 )
 NOT_FUNCTIONS = {"Error", "Float", "Meter", "Taps", "VERSION"}
@@ -223,6 +224,7 @@ def self_test() -> int:
     assert check_functions_page("", ["rafter_length"])
     lib = "pub use a::{b_c,\n    D, e};\npub use f::g;\npub use error::Error;"
     assert public_functions(lib) == ["b_c", "e", "g"]
+    assert "cobol/README.md" in PAGES
     print("check_pages: self-test ok")
     return 0
 
