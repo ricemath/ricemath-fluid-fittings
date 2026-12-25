@@ -75,6 +75,49 @@ End Module
 
 Both print `8.649777`.
 
+## Numbers with an uncertainty
+
+Use this section only if you have a standard deviation for your inputs. The plain calls above do not change: same signatures, same results, same errors.
+
+### Plain and measured calls side by side
+
+A measured number is `Measured(value, stdDev)`, in the unit of the value. For a measured call, give one `Measured` for each real input, in the order of the plain call. `Measured.Exact(x)` is an exact input (standard deviation 0). The result is an `UncertainResult` with `Value`, `StdDev`, `Gradient` and `Warnings`. `Value` has the same bits as the plain result.
+
+```csharp
+using System.Globalization;
+using RiceMath.FluidFittings;
+
+CultureInfo c = CultureInfo.InvariantCulture;
+Console.WriteLine(FluidFittings.CvToKv(10.0).ToString("F6", c));
+UncertainResult r = FluidFittings.CvToKv(new Measured(10.0, 0.5));
+Console.WriteLine(r.Value.ToString("F6", c));
+Console.WriteLine(r.StdDev.ToString("F6", c));
+Console.WriteLine(r);
+Console.WriteLine(FluidFittings.BendMiter(new Measured(179.0, 1.0)));
+```
+
+Output:
+
+```text
+8.649777
+8.649777
+0.432489
+8.649777 +/- 0.4324888
+2.979692 +/- 0.0006167979 (near_limit: angle)
+```
+
+The plain calls do not change. A `double` or `float` argument still picks the plain method; there is no implicit conversion to `Measured`.
+
+A warning `near_limit: angle` means that the nominal value plus or minus 2 standard deviations leaves the range of that input. The result is complete; read `Warnings` or `ToString()`. A nominal value outside the range is an error, as in the plain call. A negative, infinite or NaN standard deviation throws `FluidFittingsException` with `Kind` equal to `ErrorKind.InvalidStdDev` and `Field` equal to `std_dev`.
+
+A jump of the formula within 2 standard deviations of the nominal point has no reliable standard deviation. A method with one output throws `FluidFittingsException` with the reason. An output that is unavailable reports `IsAvailable` as false, and reading `Value`, `StdDev` or `Gradient` throws `ErrorKind.Unavailable` with the reason.
+
+For correlated inputs, call the method with the ending `Propagate`. It takes `ReadOnlySpan<double>` for the values and the standard deviations, and an optional row-major correlation matrix (empty for the identity):
+
+```csharp
+UncertainResult c = FluidFittings.KToKvPropagate([2.0, 0.05], [0.1, 0.002], [1.0, 0.9, 0.9, 1.0]);
+```
+
 ## Errors
 
 When the C library rejects an input, the method throws `FluidFittingsException`. Your program goes on. The exception has these parts:

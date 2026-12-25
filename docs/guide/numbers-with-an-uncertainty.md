@@ -109,7 +109,7 @@ const measured = m.f64.changeKBasis(0.5, { value: 0.1, stdDev: 0.001 }, 0.05);
 console.log(plain, measured.value, measured.stdDev);
 ```
 
-MATLAB and Octave take the same measured inputs and count them as independent. Java uses `new Measured(10.0, 0.5)` in place of `10.0`. Excel has the `_U` formulas. Each language page shows its own call with its output.
+MATLAB and Octave take the same measured inputs and count them as independent. Java uses `new Measured(10.0, 0.5)` in place of `10.0`. C# uses `new Measured(10.0, 0.5)` in place of `10.0`, and `Measured.Exact(10.0)` for an exact input. Excel has the `_U` formulas. Each language page shows its own call with its output.
 
 ## A warning
 
@@ -129,7 +129,7 @@ println!("{w}");
 1 +/- 0.6 (warning: near_limit: rho)
 ```
 
-Java gives `[near_limit: angle]` in `warnings()`. Perl gives the input name in the key `near_limit`. Python issues a `NearLimitWarning`. JavaScript writes the text to `warnings` and to `console.warn`.
+Java gives `[near_limit: angle]` in `warnings()`. C# gives `near_limit: angle` in `Warnings` and in `ToString()`. Perl gives the input name in the key `near_limit`. Python issues a `NearLimitWarning`. JavaScript writes the text to `warnings` and to `console.warn`.
 
 Some functions change their formula at a place inside the range. Near such a corner, where the two sides give nearly the same value, you get the result with the warning, and the larger `std_dev` of the two sides.
 

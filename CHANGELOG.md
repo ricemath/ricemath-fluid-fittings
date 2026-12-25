@@ -7,6 +7,9 @@ Changes after the last release:
 - Excel: a `_U` function beside each of the 36 in-scope functions (add-in and XLL). The arguments are the inputs, then one
   standard deviation for each input; the result is a row of value, std_dev and note. Plain calls do not change.
   Both are compared with `tests/data/uncertain_reference.tsv`.
+- C#: `Measured` inputs and `UncertainResult` for every in-scope method, same-name overloads, `*Propagate` methods with a
+  correlation matrix, new error kinds `InvalidStdDev` and `Unavailable`, and a README section with plain and measured
+  calls side by side. Plain calls do not change. The gate runs the documented example.
 - Java: `Measured` inputs and `MeasuredResult` for every in-scope method, same-name overloads, and a README
   section with plain and measured calls side by side. Plain calls do not change. The gate runs the documented example.
 

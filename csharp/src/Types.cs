@@ -20,6 +20,12 @@ public enum ErrorKind
 
     /// <summary>An error that this version does not know.</summary>
     UnknownError = 6,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    InvalidStdDev = 7,
+
+    /// <summary>An output of a measured call has no value (a jump at a seam).</summary>
+    Unavailable = 8,
 }
 
 /// <summary>The pressure taps of an orifice plate.</summary>

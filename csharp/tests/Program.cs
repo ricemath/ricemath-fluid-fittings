@@ -20,6 +20,7 @@ internal static class Program
         Replay(root + "/tests/fixtures/values_f32.tsv", true);
         Errors();
         Example();
+        RunUncertain(root);
         Threads();
         if (Failures.Count > 0)
         {
@@ -265,6 +266,13 @@ internal static class Program
         }
 
         Check(FluidFittings.Version.Length > 0, "errors: empty version");
+    }
+
+    private static void RunUncertain(string root)
+    {
+        new UncertainTests(Check).Run(root);
+        string readme = File.ReadAllText(root + "/csharp/README.md");
+        Check(readme.Contains(UncertainTests.DocExample().Replace("\r", "", StringComparison.Ordinal), StringComparison.Ordinal), "README: uncertain example output differs from the page");
     }
 
     private static void Example()
