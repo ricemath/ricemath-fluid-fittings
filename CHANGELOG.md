@@ -5,9 +5,13 @@
 Changes after the last release:
 
 - COBOL: the gate builds and runs the replay test and the measured example with `cobc -x -Wall`; a missing `cobc` is an error.
+- C archives: Windows on ARM64, and `x86-64-v3` and `x86-64-v4` builds for Linux and Windows x86-64; the normal archives stay baseline.
 - Excel: a `_U` function beside each of the 36 in-scope functions (add-in and XLL). The arguments are the inputs, then one
   standard deviation for each input; the result is a row of value, std_dev and note. Plain calls do not change.
   Both are compared with `tests/data/uncertain_reference.tsv`.
+- C#: `Measured` inputs and `UncertainResult` for every in-scope method, same-name overloads, `*Propagate` methods with a
+  correlation matrix, new error kinds `InvalidStdDev` and `Unavailable`, and a README section with plain and measured
+  calls side by side. Plain calls do not change. The gate runs the documented example.
 - Java: `Measured` inputs and `MeasuredResult` for every in-scope method, same-name overloads, and a README
   section with plain and measured calls side by side. Plain calls do not change. The gate runs the documented example.
 
