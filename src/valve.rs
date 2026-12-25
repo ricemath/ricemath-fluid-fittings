@@ -36,6 +36,9 @@ pub(crate) fn kv_area<T: Float>() -> T {
     T::from_f64(900.0 * core::f64::consts::PI)
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: No free primary source was found for the definition of Kv; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// Changes a US valve rating (`Cv`) into the metric rating (`Kv`). Use it when a data sheet gives
 /// `Cv` and your design uses `Kv`.
 ///
@@ -79,6 +82,9 @@ pub fn cv_to_kv<T: Float>(cv: T) -> Result<T, Error> {
     value(cv * kv_per_cv())
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: No free primary source was found for the definition of Kv; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// Changes a metric valve rating (`Kv`) into the US rating (`Cv`). Use it when a data sheet gives
 /// `Kv` and your design uses `Cv`.
 ///
@@ -122,6 +128,9 @@ pub fn kv_to_cv<T: Float>(kv: T) -> Result<T, Error> {
     value(kv / kv_per_cv())
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: No free primary source was found for the definition of Kv; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// Tells you the metric valve rating (`Kv`) of a fitting when you know its loss coefficient `K` and
 /// the pipe diameter. Use it to compare a fitting with a valve data sheet.
 ///
@@ -170,6 +179,9 @@ pub fn k_to_kv<T: Float>(k: T, d: T) -> Result<T, Error> {
     value(kv_area::<T>() * d * d * (T::from_f64(200.0) / k).sqrt())
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: No free primary source was found for the definition of Kv; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// Tells you the loss coefficient `K` of a valve when you know its metric rating (`Kv`) and the
 /// pipe size. Use it to add the valve to a pipe loss sum.
 ///

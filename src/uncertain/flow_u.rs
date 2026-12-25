@@ -156,6 +156,9 @@ fn flow_propagate<T: Float>(
     Ok(result)
 }
 
+// Closed by the owner's decision of 2026-12-25 for the meters named below. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn for the meters `Isa1932Nozzle`, `LongRadiusNozzle` and `VenturiNozzle`: they depend on a withdrawn nozzle coefficient; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The orifice meters stay.
+///
 /// # Usage
 ///
 /// [`mass_flow`] with an uncertainty for each real input. The meter stays plain.
@@ -190,6 +193,9 @@ pub fn mass_flow_u<T: Float>(
     mass_flow_propagate(meter, v, s, None).map(|p| p.output)
 }
 
+// Closed by the owner's decision of 2026-12-25 for the meters named below. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn for the meters `Isa1932Nozzle`, `LongRadiusNozzle` and `VenturiNozzle`: they depend on a withdrawn nozzle coefficient; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The orifice meters stay.
+///
 /// # Usage
 ///
 /// [`mass_flow`] with the full gradient `[d, d_o, dp, rho, mu, epsilon]`. The slopes are the
@@ -228,6 +234,9 @@ pub fn mass_flow_propagate<T: Float>(
     )
 }
 
+// Closed by the owner's decision of 2026-12-25 for the meters named below. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn for the meters `Isa1932Nozzle`, `LongRadiusNozzle` and `VenturiNozzle`: they depend on a withdrawn nozzle coefficient; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The orifice meters stay.
+///
 /// # Usage
 ///
 /// [`differential_pressure`] with an uncertainty for each real input. The meter stays plain.
@@ -262,6 +271,9 @@ pub fn differential_pressure_u<T: Float>(
     differential_pressure_propagate(meter, v, s, None).map(|p| p.output)
 }
 
+// Closed by the owner's decision of 2026-12-25 for the meters named below. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn for the meters `Isa1932Nozzle`, `LongRadiusNozzle` and `VenturiNozzle`: they depend on a withdrawn nozzle coefficient; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The orifice meters stay.
+///
 /// # Usage
 ///
 /// [`differential_pressure`] with the full gradient `[d, d_o, qm, rho, mu, epsilon]`.

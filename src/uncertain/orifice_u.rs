@@ -496,6 +496,9 @@ pub fn orifice_loss_coefficient_propagate<T: Float>(
     )
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: The free paper takes the equation from a paid document, and one constant differs (dependent form); see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// # Usage
 ///
 /// [`orifice_quarter_circle_coefficient`] with an uncertainty for each input.
@@ -524,6 +527,9 @@ pub fn orifice_quarter_circle_coefficient_u<T: Float>(
     orifice_quarter_circle_coefficient_propagate(v, s, None).map(|p| p.output)
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: The free paper takes the equation from a paid document, and one constant differs (dependent form); see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// # Usage
 ///
 /// [`orifice_quarter_circle_coefficient`] with the full gradient `[d, d_o]`.

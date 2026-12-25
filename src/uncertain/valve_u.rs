@@ -4,6 +4,9 @@ use crate::float::Float;
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, above, finish, split};
 use crate::valve::{cv_to_k, cv_to_kv, k_to_cv, k_to_kv, kv_area, kv_per_cv, kv_to_cv, kv_to_k};
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: No free primary source was found for the definition of Kv (dependent form); see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// # Usage
 ///
 /// [`cv_to_kv`] with an uncertainty for each input.
@@ -29,6 +32,9 @@ pub fn cv_to_kv_u<T: Float>(cv: Measured<T>) -> Result<Uncertain<T>, UncertainEr
     cv_to_kv_propagate(v, s, None).map(|p| p.output)
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: No free primary source was found for the definition of Kv (dependent form); see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// # Usage
 ///
 /// [`cv_to_kv`] with the full gradient `[cv]`.
@@ -67,6 +73,9 @@ pub fn cv_to_kv_propagate<T: Float>(
     )
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: No free primary source was found for the definition of Kv (dependent form); see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// # Usage
 ///
 /// [`kv_to_cv`] with an uncertainty for each input.
@@ -92,6 +101,9 @@ pub fn kv_to_cv_u<T: Float>(kv: Measured<T>) -> Result<Uncertain<T>, UncertainEr
     kv_to_cv_propagate(v, s, None).map(|p| p.output)
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: No free primary source was found for the definition of Kv (dependent form); see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// # Usage
 ///
 /// [`kv_to_cv`] with the full gradient `[kv]`.
@@ -130,6 +142,9 @@ pub fn kv_to_cv_propagate<T: Float>(
     )
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: No free primary source was found for the definition of Kv (dependent form); see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// # Usage
 ///
 /// [`k_to_kv`] with an uncertainty for each input.
@@ -155,6 +170,9 @@ pub fn k_to_kv_u<T: Float>(k: Measured<T>, d: Measured<T>) -> Result<Uncertain<T
     k_to_kv_propagate(v, s, None).map(|p| p.output)
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: No free primary source was found for the definition of Kv (dependent form); see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// # Usage
 ///
 /// [`k_to_kv`] with the full gradient `[k, d]`.
@@ -193,6 +211,9 @@ pub fn k_to_kv_propagate<T: Float>(
     )
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: No free primary source was found for the definition of Kv (dependent form); see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// # Usage
 ///
 /// [`kv_to_k`] with an uncertainty for each input.
@@ -221,6 +242,9 @@ pub fn kv_to_k_u<T: Float>(
     kv_to_k_propagate(v, s, None).map(|p| p.output)
 }
 
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+/// Withdrawn: No free primary source was found for the definition of Kv (dependent form); see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+///
 /// # Usage
 ///
 /// [`kv_to_k`] with the full gradient `[kv, d]`.
