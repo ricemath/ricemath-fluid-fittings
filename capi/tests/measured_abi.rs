@@ -26,8 +26,8 @@ fn header_covers_every_measured_export() {
         assert!(optional.contains(&decl), "missing declaration of {name}");
         assert!(!plain.contains(name), "plain header names {name}");
     }
-    // 24 functions, two precisions each, every name appears once in the list.
-    assert_eq!(count, 48);
+    // 33 functions, two precisions each, every name appears once in the list.
+    assert_eq!(count, 66);
 }
 
 /// The plain header has no measured declaration (its numbers are unchanged).
