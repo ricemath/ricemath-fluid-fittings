@@ -162,13 +162,13 @@ The test `python/tests/test_example.py` runs it in a separate Python process and
 
 <!-- expected output of python/examples/example.py -->
 ```text
-cv_to_kv(10) = 8.64977655442302
+cv_to_k(10, 0.05) = 133.56264158929
 expansion_sudden(0.05, 0.1) = 0.5625
 orifice_coefficient = 0.606201014815612
-mass_flow = 0.885279479305701 kg/s
+mass_flow = 0.563809855062128 kg/s
 differential_pressure = 100 Pa
-cv_to_kv_f32(10) = 8.64978
-k_to_kv(-1, 0.1): code=257 kind=1 name=invalid_input argument=0
+cv_to_k_f32(10, 0.05) = 133.563
+k_to_cv(-1, 0.1): code=257 kind=1 name=invalid_input argument=0
 field=k reason=must be finite and greater than 0
 ```
 
