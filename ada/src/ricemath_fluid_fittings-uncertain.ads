@@ -184,16 +184,16 @@ private
    --  A formula with one seam: Low applies when Q <= C, High above it.
    --  Step is the jump of the value on the seam.
    function Run_Seam
-     (Plain      : N.Result;
-      X, U       : Vector;
-      Count      : Positive;
-      Lim        : Limits;
-      R          : Correlation;
-      Q          : Dual;
-      C          : Real;
-      Low, High  : Dual;
-      Step       : Real;
-      Seam_Name  : String) return Call_Result;
+     (Plain     : N.Result;
+      X, U      : Vector;
+      Count     : Positive;
+      Lim       : Limits;
+      R         : Correlation;
+      Q         : Dual;
+      C         : Real;
+      Low, High : Dual;
+      Step      : Real;
+      Seam_Name : String) return Call_Result;
 
    type Output is record
       Available : Boolean := False;

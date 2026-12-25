@@ -1,12 +1,8 @@
-with Ada.Strings.Fixed;
-with Ada.Text_IO;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Caller;
 with Ricemath_Fluid_Fittings;
 with Ricemath_Fluid_Fittings.Basis;
-with Ricemath_Fluid_Fittings.Entrance;
-with Ricemath_Fluid_Fittings.Valve;
 with Ricemath_Fluid_Fittings.Entrance;
 with Ricemath_Fluid_Fittings.Valve;
 with Ricemath_Fluid_Fittings.Uncertain;
@@ -19,8 +15,6 @@ is
    use AUnit.Assertions;
    package U is new Ricemath_Fluid_Fittings.Uncertain (Long_Float);
    package B is new Ricemath_Fluid_Fittings.Basis (Long_Float);
-   package E is new Ricemath_Fluid_Fittings.Entrance (Long_Float);
-   package V is new Ricemath_Fluid_Fittings.Valve (Long_Float);
    package E is new Ricemath_Fluid_Fittings.Entrance (Long_Float);
    package V is new Ricemath_Fluid_Fittings.Valve (Long_Float);
    use U;
@@ -109,7 +103,8 @@ is
    procedure Call_Of
      (Key : String; F : Fields; Res : out Call_Result; Known : out Boolean);
    procedure Call_Of
-     (Key : String; F : Fields; Res : out Call_Result; Known : out Boolean) is
+     (Key : String; F : Fields; Res : out Call_Result; Known : out Boolean)
+   is
       function M (I : Positive) return Measured
       is (Exact (F (2 * I)));
    begin
@@ -229,13 +224,15 @@ is
          = E.Entrance_Distance (0.1, 0.002).Value);
       Check
         ("beveled",
-         Value (Entrance_Beveled (Exact (0.1), Exact (0.02), Exact (30.0)).Result)
+         Value
+           (Entrance_Beveled (Exact (0.1), Exact (0.02), Exact (30.0)).Result)
          = E.Entrance_Beveled (0.1, 0.02, 30.0).Value);
       Check
         ("orifice",
          Value
            (Entrance_Beveled_Orifice
-              (Exact (0.1), Exact (0.05), Exact (0.02), Exact (30.0)).Result)
+              (Exact (0.1), Exact (0.05), Exact (0.02), Exact (30.0))
+              .Result)
          = E.Entrance_Beveled_Orifice (0.1, 0.05, 0.02, 30.0).Value);
    end Plain_Bits;
 
@@ -243,26 +240,24 @@ is
    --  run, then the correlation, the note and the seam rule are kept.
    procedure Correlation_And_Notes (T : in out Test) is
       pragma Unreferenced (T);
-      Full      : constant Correlation :=
+      Full    : constant Correlation :=
         [1      => [1 => 1.0, 2 => 1.0, others => 0.0],
          2      => [1 => 1.0, 2 => 1.0, others => 0.0],
          others => [others => 0.0]];
-      Same      : constant Call_Result :=
+      Same    : constant Call_Result :=
         Kv_To_K ((30.0, 0.3), (0.05, 0.0005), Full);
-      Alone     : constant Call_Result :=
-        Kv_To_K ((30.0, 0.3), (0.05, 0.0005));
-      Edge      : constant Call_Result :=
-        K_To_Cv (Exact (5.0), (0.05, 0.03));
-      Bad       : constant Call_Result :=
+      Alone   : constant Call_Result := Kv_To_K ((30.0, 0.3), (0.05, 0.0005));
+      Edge    : constant Call_Result := K_To_Cv (Exact (5.0), (0.05, 0.03));
+      Bad     : constant Call_Result :=
         Entrance_Distance (Exact (0.0), Exact (0.1));
-      Corner    : constant Call_Result :=
+      Corner  : constant Call_Result :=
         Entrance_Distance ((0.1, 0.001), (0.005, 0.0001));
-      Rounded   : constant Call_Result :=
+      Rounded : constant Call_Result :=
         Entrance_Rounded ((0.1, 0.001), (0.1, 0.001));
-      Far       : constant Call_Result :=
+      Far     : constant Call_Result :=
         Entrance_Rounded (Exact (0.1), (0.02, 0.0001));
-      G1        : constant Long_Float := Same.Gradient (1) * 0.3;
-      G2        : constant Long_Float := Same.Gradient (2) * 0.0005;
+      G1      : constant Long_Float := Same.Gradient (1) * 0.3;
+      G2      : constant Long_Float := Same.Gradient (2) * 0.0005;
    begin
       Check
         ("full correlation",
@@ -274,10 +269,10 @@ is
          Std_Dev (Same.Result) /= Std_Dev (Alone.Result));
       Check
         ("near limit",
-         Edge.Success and then Image (Note_Of (Edge.Result)) = "near_limit: d");
+         Edge.Success
+         and then Image (Note_Of (Edge.Result)) = "near_limit: d");
       Check
-        ("plain error kept",
-         not Bad.Success and then Bad.Fault.Name = "d");
+        ("plain error kept", not Bad.Success and then Bad.Fault.Name = "d");
       Check
         ("distance seam note",
          Corner.Success
@@ -304,7 +299,8 @@ is
       S.Add_Test (Caller.Create ("reference rows", Reference_Rows'Access));
       S.Add_Test (Caller.Create ("plain bits", Plain_Bits'Access));
       S.Add_Test
-        (Caller.Create ("correlation and notes", Correlation_And_Notes'Access));
+        (Caller.Create
+           ("correlation and notes", Correlation_And_Notes'Access));
       return S;
    end Suite;
 end Uncertain_Tests;

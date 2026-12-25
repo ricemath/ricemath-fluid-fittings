@@ -302,16 +302,16 @@ is
    Seam_Reason : constant String := "the formula changes within 2 deviations";
 
    function Run_Seam
-     (Plain      : N.Result;
-      X, U       : Vector;
-      Count      : Positive;
-      Lim        : Limits;
-      R          : Correlation;
-      Q          : Dual;
-      C          : Real;
-      Low, High  : Dual;
-      Step       : Real;
-      Seam_Name  : String) return Call_Result
+     (Plain     : N.Result;
+      X, U      : Vector;
+      Count     : Positive;
+      Lim       : Limits;
+      R         : Correlation;
+      Q         : Dual;
+      C         : Real;
+      Low, High : Dual;
+      Step      : Real;
+      Seam_Name : String) return Call_Result
    is
       Pre     : constant Call_Result := Pre_Check (U, Lim, Count, R);
       Sd      : constant Real := Deviation_Of (Q.D, U, Count, R);
@@ -715,8 +715,7 @@ is
       W    : constant Duals := Vars (X);
       Xr   : constant Dual := W (2) / W (1);
       A    : constant Dual := W (3) / 90.0;
-      Cb   : constant Dual :=
-        (1.0 - A) * Pow (A, K (1.0) / (Xr + 1.0));
+      Cb   : constant Dual := (1.0 - A) * Pow (A, K (1.0) / (Xr + 1.0));
       Expo : constant Dual := (1.0 - Pow (Xr, K (0.25))) / 2.0;
       L1   : constant Dual := (1.0 - Cb * Pow (Xr, Expo) * 1.5) * 0.622;
       Lam  : constant Dual := L1 + 1.0;
@@ -742,23 +741,24 @@ is
      (D, D_O, L, Angle : Measured; R : Correlation := Identity)
       return Call_Result
    is
-      X     : constant Vector :=
+      X    : constant Vector :=
         [D.Value, D_O.Value, L.Value, Angle.Value, others => 0.0];
-      U     : constant Vector :=
+      U    : constant Vector :=
         [D.Std_Dev, D_O.Std_Dev, L.Std_Dev, Angle.Std_Dev, others => 0.0];
-      W     : constant Duals := Vars (X);
-      B     : constant Dual := W (2) / W (1);
-      T     : constant Dual := W (3) / W (2);
-      G     : constant Dual := W (4) / 90.0;
-      Cb    : constant Dual := (1.0 - G) * Pow (G, K (1.0) / (T + 1.0));
-      Expo  : constant Dual := (1.0 - Pow (T, K (0.25))) / 2.0;
-      Lam   : constant Dual := (1.0 - Cb * Pow (T, Expo)) * 0.622 + 1.0;
+      W    : constant Duals := Vars (X);
+      B    : constant Dual := W (2) / W (1);
+      T    : constant Dual := W (3) / W (2);
+      G    : constant Dual := W (4) / 90.0;
+      Cb   : constant Dual := (1.0 - G) * Pow (G, K (1.0) / (T + 1.0));
+      Expo : constant Dual := (1.0 - Pow (T, K (0.25))) / 2.0;
+      Lam  : constant Dual := (1.0 - Cb * Pow (T, Expo)) * 0.622 + 1.0;
       Diff : constant Dual := Lam - B * B;
-      Lm    : constant Limits :=
+      Lm   : constant Limits :=
         [Above ("d", D_O.Value),
          Between ("d_o", 0.0, D.Value),
          Above ("l", 0.0),
-         Between ("angle", 0.0, 90.0)];
+         Between ("angle", 0.0, 90.0),
+         others => <>];
    begin
       return
         Run
@@ -787,8 +787,7 @@ is
       X : constant Vector := [D.Value, T.Value, others => 0.0];
       U : constant Vector := [D.Std_Dev, T.Std_Dev, others => 0.0];
       W : constant Duals := Vars (X);
-      P : constant Duals :=
-        Vars ([D.Value, D.Value * 0.05, others => 0.0]);
+      P : constant Duals := Vars ([D.Value, D.Value * 0.05, others => 0.0]);
       L : constant Limits :=
         [Above ("d", 0.0), Above ("t", 0.0), others => <>];
    begin
