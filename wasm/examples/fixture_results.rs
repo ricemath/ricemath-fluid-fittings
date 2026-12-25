@@ -170,13 +170,13 @@ fn core_fault(
 }
 
 fn judge(
-    outcome: Result<(), Fault>,
+    outcome: &Result<(), Fault>,
     equality_row: bool,
     results: &[impl Copy + Into<f64>],
     name: &str,
     count: usize,
     want: &str,
-) -> Result<(u32, String), String> {
+) -> Result<(i32, String), String> {
     Ok(match outcome {
         Ok(()) if equality_row => {
             exact_zero(results, name, count)?;
@@ -190,7 +190,7 @@ fn judge(
         Err(Fault::Uncertain(_)) => {
             return Err(format!("{name}: row {count}: unexpected uncertainty fault"));
         }
-        Err(Fault::Core(fault)) => core_fault(&fault, name, count, want)?,
+        Err(Fault::Core(fault)) => core_fault(fault, name, count, want)?,
     })
 }
 
@@ -236,7 +236,7 @@ fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
         let outcome = run(&args);
         count += 1;
         let equality_row = is_equality_row(name, &args, want);
-        let (status, detail) = judge(outcome, equality_row, &results, name, count, want)?;
+        let (status, detail) = judge(&outcome, equality_row, &results, name, count, want)?;
         let _ = writeln!(
             out,
             "R\t{kind}\t{number}\t{name}:{count}\t{}\t{}\t{status}\t{detail}",
