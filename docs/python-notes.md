@@ -12,8 +12,8 @@ import struct
 
 import pyrmathfluidfittings as ff
 
-wide = ff.cv_to_kv(10)
-narrow = ff.cv_to_kv_f32(10.0)
+wide = ff.cv_to_k(10, 0.05)
+narrow = ff.cv_to_k_f32(10.0, 0.05)
 assert isinstance(wide, float) and isinstance(narrow, float)
 assert struct.unpack("<f", struct.pack("<f", narrow))[0] == narrow
 ```
@@ -34,7 +34,7 @@ Call the function once for each value.
 ```python
 import pyrmathfluidfittings as ff
 
-kv = [ff.cv_to_kv(cv) for cv in (1.0, 10.0, 100.0)]
+kv = [ff.cv_to_k(cv, 0.05) for cv in (1.0, 10.0, 100.0)]
 assert len(kv) == 3
 ```
 
@@ -47,7 +47,7 @@ A result that is not finite raises `NoValueError`.
 import pyrmathfluidfittings as ff
 
 try:
-    ff.k_to_kv(float("nan"), 0.1)
+    ff.k_to_cv(float("nan"), 0.1)
 except ff.InvalidInputError as error:
     print(error.name, error.reason)
 ```
@@ -72,7 +72,7 @@ The field `position` is the 0-based position of the argument, and `name` is its 
 import pyrmathfluidfittings as ff
 
 try:
-    ff.k_to_kv(-1.0, 0.1)
+    ff.k_to_cv(-1.0, 0.1)
 except ff.InvalidInputError as error:
     assert error.status == 257 and error.kind == 1
     assert error.position == 0 and error.name == "k"

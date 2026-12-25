@@ -21,7 +21,25 @@ ROWS = [
     for line in Path(os.environ["RICEMATH_FLUID_FITTINGS_RESULTS"]).read_text().splitlines()
     if line.startswith("R\t")
 ]
-CASES = [row for row in ROWS if hasattr(ff, NAMES[int(row[2])])]
+LISTED = [
+    line.split("\t", 1)[0]
+    for line in (ROOT / "docs/withdrawn.txt").read_text(encoding="utf-8").splitlines()
+]
+WITHDRAWN = {name for name in LISTED if "[" not in name}
+WITHDRAWN_METERS = {name.split("[", 1)[0] for name in LISTED if "[" in name}
+
+
+def is_withdrawn(row: list[str]) -> bool:
+    """Tell whether docs/withdrawn.txt names the function of a replay row, for its meter."""
+    name = NAMES[int(row[2])]
+    if name in WITHDRAWN:
+        return True
+    if name in WITHDRAWN_METERS and row[4] != "-":
+        return struct.unpack(">d", bytes.fromhex(row[4].split(",")[0]))[0] in (3.0, 4.0, 5.0)
+    return False
+
+
+CASES = [row for row in ROWS if hasattr(ff, NAMES[int(row[2])]) and not is_withdrawn(row)]
 
 
 @pytest.mark.parametrize("row", CASES)
