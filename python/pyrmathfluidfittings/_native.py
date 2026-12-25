@@ -55,7 +55,7 @@ PROTOTYPES += [
 
 
 def module_file() -> Path | None:
-    """The file of the pyo3 module, found without an import; it keeps the C exports."""
+    """Find the file of the pyo3 module without an import; it keeps the C exports."""
     try:
         spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
     except (ImportError, ValueError):

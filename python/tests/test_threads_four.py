@@ -1,6 +1,6 @@
 """Four threads run the replay rows and give the bits of one thread."""
 
-import subprocess
+import asyncio
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -28,5 +28,9 @@ def test_import_keeps_the_gil_state() -> None:
         "import pyrmathfluidfittings\n"
         "assert not sys._is_gil_enabled()\n"
     )
-    done = subprocess.run([sys.executable, "-c", code], check=False)
-    assert done.returncode == 0
+
+    async def run_child() -> int:
+        process = await asyncio.create_subprocess_exec(sys.executable, "-c", code)
+        return await asyncio.wait_for(process.wait(), timeout=30.0)
+
+    assert asyncio.run(run_child()) == 0
