@@ -5,6 +5,9 @@
 use std::path::PathBuf;
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 const HEADER: &str = include_str!("../capi/include/ricemath_fluid_fittings_uncertain.h");
 const PROC: &str = include_str!("../cobol/copy/RMFFUNC.cpy");
 const DATA: &str = include_str!("../cobol/copy/RMFFUDAT.cpy");
@@ -81,9 +84,10 @@ fn given_the_plain_dispatcher_when_the_u_entries_exist_then_it_is_unchanged_in_k
 }
 
 #[test]
+#[cfg(unix)]
 fn given_cobc_when_the_example_runs_then_notes_and_errors_show_as_expected() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    if Command::new("cobc").arg("--version").output().is_err() {
+    if !tool_present("cobc", "--version") {
         return;
     }
     let build = Command::new("cargo")

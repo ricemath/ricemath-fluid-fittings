@@ -8,6 +8,7 @@ export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
+export RICEMATH_REPO_TESTS=1
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
@@ -474,7 +475,6 @@ LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum

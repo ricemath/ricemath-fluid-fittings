@@ -5,6 +5,9 @@
 use std::path::Path;
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn run() -> String {
     let root = env!("CARGO_MANIFEST_DIR");
     let capi = Path::new(root).join("target/release");
@@ -48,6 +51,9 @@ fn run() -> String {
 
 #[test]
 fn r_uncertain_behaviours_pass() {
+    if !tool_present("R", "--version") || !tool_present("Rscript", "--version") {
+        return;
+    }
     let text = run();
     if text.starts_with("SKIP") {
         return;

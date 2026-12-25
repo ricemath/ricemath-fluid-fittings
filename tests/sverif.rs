@@ -1099,16 +1099,12 @@ fn binding_input<T: Float>() -> String {
     text
 }
 
+mod tool_present;
+use tool_present::tool_present;
+
 /// True when python3 starts; otherwise print a SKIP reason (the test returns).
 fn python3_runs() -> bool {
-    let started = std::process::Command::new("python3")
-        .arg("--version")
-        .output()
-        .is_ok();
-    if !started {
-        println!("SKIP: python3 cannot start on this machine");
-    }
-    started
+    tool_present("python3", "--version")
 }
 
 fn binding_process(input: &str, precision: Option<&str>) {
@@ -1306,9 +1302,13 @@ fn documentation_spec_test_and_dataset_inventory() {
 
 // Given Excel lint directives, when scanned, then only named rules with reasons pass.
 #[test]
+#[cfg(unix)]
 fn excel_lint_reason_scan_checks_real_input() {
     use std::io::Write;
     use std::process::{Command, Stdio};
+    if !tool_present("awk", "--version") {
+        return;
+    }
 
     for (directive, valid) in [
         ("const value = 1;\n", true),
