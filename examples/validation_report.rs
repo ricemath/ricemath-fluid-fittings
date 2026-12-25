@@ -342,6 +342,21 @@ fn error_matches(want: &str, got: Result<f64, Error>) -> bool {
     }
 }
 
+/// The report of a replay, or the error of a replay with no rows or with failed rows.
+fn finish(report: Report, failures: &[String], file: &str, function: &str) -> io::Result<Report> {
+    if report.rows == 0 {
+        return Err(invalid(format!("{file}: no rows of {function}")));
+    }
+    if !failures.is_empty() {
+        return Err(invalid(format!(
+            "{file} {function}: {} failed rows:\n{}",
+            failures.len(),
+            failures.join("\n")
+        )));
+    }
+    Ok(report)
+}
+
 /// Replays every row of `function` through `f(args)`, in the type `T`.
 ///
 /// - Column `error`: `NoValue` must give `Error::NoValue`; `InvalidInput:<name>` must give
@@ -411,17 +426,7 @@ fn replay<T: Float, const N: usize, F: Fn([T; N]) -> Result<T, Error>>(
             last.insert(r.group.clone(), (y, bound));
         }
     }
-    if report.rows == 0 {
-        return Err(invalid(format!("{file}: no rows of {function}")));
-    }
-    if !failures.is_empty() {
-        return Err(invalid(format!(
-            "{file} {function}: {} failed rows:\n{}",
-            failures.len(),
-            failures.join("\n")
-        )));
-    }
-    Ok(report)
+    finish(report, &failures, file, function)
 }
 
 /// Replays the rows of `function` in a file of `tests/data/`: the columns are
@@ -444,12 +449,17 @@ fn replay_data<T: Float, const N: usize, F: Fn([T; N]) -> Result<T, Error>>(
         if fields.first() != Some(&function) {
             continue;
         }
-        let Some(error_at) = fields.len().checked_sub(4) else {
+        let Some((head, [error, o, k, x])) = fields
+            .len()
+            .checked_sub(4)
+            .and_then(|at| fields.split_at_checked(at))
+        else {
             return Err(invalid(format!("{file}: bad row {l:?}")));
         };
+        let (error, x) = (*error, *x);
         let at = format!("{file} {l}");
         let mut args = Vec::new();
-        for field in &fields[1..error_at] {
+        for field in head.iter().skip(1) {
             args.push(T::from_f64(num(field)?));
         }
         if args.len() < N {
@@ -462,7 +472,6 @@ fn replay_data<T: Float, const N: usize, F: Fn([T; N]) -> Result<T, Error>>(
         report.rows += 1;
         let shown = args;
         let got = f(args).map(Float::to_f64);
-        let error = fields[error_at];
         // Owner-approved equality contract: equal diameters give 0, as the test of the
         // function says; the row counts as a value row.
         if function == "contraction_beveled"
@@ -486,7 +495,7 @@ fn replay_data<T: Float, const N: usize, F: Fn([T; N]) -> Result<T, Error>>(
             }
             continue;
         }
-        let (o, k) = (num(fields[error_at + 1])?, num(fields[error_at + 2])?);
+        let (o, k) = (num(o)?, num(k)?);
         let Ok(y) = got else {
             failures.push(format!("{at}: got {got:?}"));
             continue;
@@ -498,24 +507,14 @@ fn replay_data<T: Float, const N: usize, F: Fn([T; N]) -> Result<T, Error>>(
         if !within((y - o).abs(), k * unit) {
             failures.push(format!("{at}: got {y:e}, error {:e}", (y - o).abs()));
         }
-        if let Some(x) = opt(fields[error_at + 3])? {
+        if let Some(x) = opt(x)? {
             report.x_rows += 1;
             if !within((x - o).abs(), 1e-9 * o.abs()) {
                 failures.push(format!("{at}: route X {x:e}"));
             }
         }
     }
-    if report.rows == 0 {
-        return Err(invalid(format!("{file}: no rows of {function}")));
-    }
-    if !failures.is_empty() {
-        return Err(invalid(format!(
-            "{file} {function}: {} failed rows:\n{}",
-            failures.len(),
-            failures.join("\n")
-        )));
-    }
-    Ok(report)
+    finish(report, &failures, file, function)
 }
 
 #[cfg(test)]
