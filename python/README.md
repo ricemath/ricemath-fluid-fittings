@@ -1444,7 +1444,7 @@ must be finite and greater than 0
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/validation-report.json) covers 32 functions. It has 2,905 rows for double precision and 2,857 rows for single precision. 445 rows of each type check errors.
+The [validation report](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/validation-report.json) has a line for each function that has reference rows, for double and for single precision, with the number of rows, the number of error rows and the largest error.
 
 - Each result was compared with a high-precision calculation of the same formula (60 digits). A second check used 100 digits.
 - 2,068 double-precision rows and 2,034 single-precision rows were also compared with values from the Python package `fluids` 1.3.1. This check is partial: some rows have no value there.
