@@ -7,6 +7,7 @@ with Ricemath_Fluid_Fittings.Contraction;
 with Ricemath_Fluid_Fittings.Diffuser;
 with Ricemath_Fluid_Fittings.Entrance;
 with Ricemath_Fluid_Fittings.Valve;
+with Ricemath_Fluid_Fittings.Orifice_Plate;
 with Ricemath_Fluid_Fittings.Uncertain;
 
 package body Uncertain_Tests
@@ -21,6 +22,7 @@ is
    package V is new Ricemath_Fluid_Fittings.Valve (Long_Float);
    package C is new Ricemath_Fluid_Fittings.Contraction (Long_Float);
    package F is new Ricemath_Fluid_Fittings.Diffuser (Long_Float);
+   package O is new Ricemath_Fluid_Fittings.Orifice_Plate (Long_Float);
    use U;
 
    procedure Check (Name : String; Good : Boolean);
@@ -143,6 +145,24 @@ is
          Res := Diffuser_Curved (M (1), M (2), M (3));
       elsif Key = "diffuser_pipe_reducer" then
          Res := Diffuser_Pipe_Reducer (M (1), M (2), M (3), M (4), M (5));
+      elsif Key = "isa_1932_nozzle_coefficient" then
+         Res := Isa_1932_Nozzle_Coefficient (M (1), M (2), M (3));
+      elsif Key = "long_radius_nozzle_coefficient" then
+         Res := Long_Radius_Nozzle_Coefficient (M (1), M (2), M (3));
+      elsif Key = "venturi_nozzle_coefficient" then
+         Res := Venturi_Nozzle_Coefficient (M (1), M (2));
+      elsif Key = "nozzle_expansibility" then
+         Res := Nozzle_Expansibility (M (1), M (2), M (3), M (4), M (5));
+      elsif Key = "orifice_expansibility" then
+         Res := Orifice_Expansibility (M (1), M (2), M (3), M (4), M (5));
+      elsif Key = "orifice_pressure_loss" then
+         Res := Orifice_Pressure_Loss (M (1), M (2), M (3), M (4));
+      elsif Key = "orifice_loss_coefficient" then
+         Res := Orifice_Loss_Coefficient (M (1), M (2), M (3));
+      elsif Key = "orifice_quarter_circle_coefficient" then
+         Res := Orifice_Quarter_Circle_Coefficient (M (1), M (2));
+      elsif Key = "orifice_coefficient_from_loss" then
+         Res := Orifice_Coefficient_From_Loss (M (1), M (2), M (3));
       else
          Known := False;
          Res := Entrance_Angled (Exact (45.0));
@@ -208,7 +228,7 @@ is
          end;
       end loop;
       Close (File);
-      Check ("reference rows replayed", Rows >= 29);
+      Check ("reference rows replayed", Rows >= 50);
    end Reference_Rows;
 
    --  Given zero deviations, when each overload runs, then the value has
@@ -397,6 +417,102 @@ is
          not Contraction_Sudden (Exact (0.05), Exact (0.1)).Success);
    end Contraction_Diffuser;
 
+   --  Given the meter overloads, when a gradient is compared with a central
+   --  difference of the value, then they agree; at the orifice seam the
+   --  result has a near_limit note.
+   procedure Meter_Forms (T : in out Test) is
+      pragma Unreferenced (T);
+      Orifice_Meter : constant Ricemath_Fluid_Fittings.Meter :=
+        (Kind => Ricemath_Fluid_Fittings.Orifice,
+         Arrangement => Ricemath_Fluid_Fittings.Flange);
+      Venturi_Meter : constant Ricemath_Fluid_Fittings.Meter :=
+        (Kind => Ricemath_Fluid_Fittings.Venturi_Nozzle);
+      Plain : constant O.N.Result :=
+        O.Orifice_Coefficient
+          (0.2, 0.1, 1.0E5, Ricemath_Fluid_Fittings.Corner);
+      Exact_Call : constant Call_Result :=
+        Orifice_Coefficient
+          (Exact (0.2),
+           Exact (0.1),
+           Exact (1.0E5),
+           Ricemath_Fluid_Fittings.Corner);
+      Seam : constant Call_Result :=
+        Orifice_Coefficient
+          ((0.0712, 0.0005),
+           Exact (0.03),
+           Exact (1.0E5),
+           Ricemath_Fluid_Fittings.Corner);
+      Base : constant Fields :=
+        [0.1, 0.05, 10_000.0, 998.0, 1.0E-3, 1.0, others => 0.0];
+
+      function Mass
+        (X : Fields; I : Positive; Step : Long_Float) return Long_Float;
+      function Mass
+        (X : Fields; I : Positive; Step : Long_Float) return Long_Float
+      is
+         Y : Fields := X;
+      begin
+         Y (I) := Y (I) + Step;
+         return
+           Value
+             (Mass_Flow
+                (Orifice_Meter,
+                 Exact (Y (1)),
+                 Exact (Y (2)),
+                 Exact (Y (3)),
+                 Exact (Y (4)),
+                 Exact (Y (5)),
+                 Exact (Y (6))).Result);
+      end Mass;
+
+      Mass_Call : constant Call_Result :=
+        Mass_Flow
+          (Orifice_Meter,
+           Exact (Base (1)),
+           Exact (Base (2)),
+           Exact (Base (3)),
+           Exact (Base (4)),
+           Exact (Base (5)),
+           Exact (Base (6)));
+      Press : constant Call_Result :=
+        Differential_Pressure
+          (Venturi_Meter,
+           Exact (0.1),
+           Exact (0.05),
+           Exact (2.0),
+           Exact (998.0),
+           Exact (1.0E-3),
+           Exact (1.0));
+   begin
+      Check ("plain ok", Plain.Success and then Exact_Call.Success);
+      Check ("coefficient bits", Value (Exact_Call.Result) = Plain.Value);
+      Check
+        ("seam note",
+         Seam.Success
+         and then Image (Note_Of (Seam.Result)) = "near_limit: d");
+      Check ("mass flow ok", Mass_Call.Success);
+      for I in 1 .. 6 loop
+         declare
+            H  : constant Long_Float := 1.0E-6 * Base (I);
+            Fd : constant Long_Float :=
+              (Mass (Base, I, H) - Mass (Base, I, -H)) / (2.0 * H);
+         begin
+            Check
+              ("mass flow slope",
+               abs (Fd - Mass_Call.Gradient (I))
+               <= 1.0E-5 * abs Mass_Call.Gradient (I));
+         end;
+      end loop;
+      Check ("pressure ok", Press.Success);
+      Check
+        ("pressure slope for qm",
+         abs (Press.Gradient (3) - 2.0 * Value (Press.Result) / 2.0) <=
+         1.0E-3 * Value (Press.Result));
+      Check
+        ("bad throat kept",
+         not Venturi_Nozzle_Coefficient (Exact (0.05), Exact (0.1)).Success);
+   end Meter_Forms;
+
    package Caller is new AUnit.Test_Caller (Test);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -412,6 +528,7 @@ is
       S.Add_Test
         (Caller.Create
            ("contraction and diffuser", Contraction_Diffuser'Access));
+      S.Add_Test (Caller.Create ("meter forms", Meter_Forms'Access));
       return S;
    end Suite;
 end Uncertain_Tests;
