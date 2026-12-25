@@ -443,7 +443,7 @@ is
            Exact (1.0E5),
            Ricemath_Fluid_Fittings.Corner);
       Base : constant Fields :=
-        [0.1, 0.05, 10_000.0, 998.0, 1.0E-3, 1.0, others => 0.0];
+        [0.1, 0.05, 10_000.0, 998.0, 1.0E-3, 0.99, others => 0.0];
 
       function Mass
         (X : Fields; I : Positive; Step : Long_Float) return Long_Float;
