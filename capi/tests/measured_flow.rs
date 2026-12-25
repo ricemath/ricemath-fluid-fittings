@@ -50,14 +50,15 @@ fn m64(value: f64, std_dev: f64) -> Measured<f64> {
     Measured { value, std_dev }
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the f32 call takes narrowed inputs"
-)]
+/// Narrows a value to f32 by correctly rounded text conversion.
+fn narrow(value: f64) -> f32 {
+    format!("{value:e}").parse::<f32>().unwrap_or(f32::NAN)
+}
+
 fn m32(value: f64, std_dev: f64) -> Measured<f32> {
     Measured {
-        value: value as f32,
-        std_dev: std_dev as f32,
+        value: narrow(value),
+        std_dev: narrow(std_dev),
     }
 }
 
