@@ -50,7 +50,7 @@ my ( %withdrawn_whole, %withdrawn_meter );
     close $fh or croak "docs/withdrawn.txt: $!";
 }
 
-sub withdrawn_names { return sort keys %withdrawn_whole }
+sub withdrawn_names { my @names = sort keys %withdrawn_whole; return @names }
 
 sub is_withdrawn {
     my ( $name, @arguments ) = @_;
