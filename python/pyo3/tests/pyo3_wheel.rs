@@ -63,7 +63,9 @@ fn pyproject_builds_with_maturin_pyo3_abi3() -> Result<(), String> {
     }
     assert!(!text.contains("setuptools"));
     let manifest = repo_file("python/pyo3/Cargo.toml")?;
-    assert!(manifest.contains("\"abi3-py311\""));
+    assert!(manifest.contains("abi3 = [\"pyo3/abi3-py311\"]"));
+    assert!(manifest.contains("default = [\"abi3\"]"));
+    assert!(manifest.contains("free-threaded = []"));
     Ok(())
 }
 
