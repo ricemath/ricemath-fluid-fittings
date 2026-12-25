@@ -9,8 +9,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Replays the rows of the repository test tables through the Java methods. */
 public final class ReplayTest {
@@ -69,7 +71,31 @@ public final class ReplayTest {
         return out;
     }
 
-    static int run(String file, boolean single, List<String> failures) throws Exception {
+    /** Function names that docs/withdrawn.txt withdraws as a whole; a name with [meters] is kept apart. */
+    static void readWithdrawn(Path root, Set<String> whole, Set<String> byMeter) throws Exception {
+        for (String line : Files.readAllLines(root.resolve("docs/withdrawn.txt"))) {
+            String name = line.split("\t", 2)[0];
+            if (name.contains("[")) {
+                byMeter.add(name.substring(0, name.indexOf('[')));
+            } else if (!name.isEmpty()) {
+                whole.add(name);
+            }
+        }
+    }
+
+    static boolean withdrawn(String name, List<Double> args, Set<String> whole, Set<String> byMeter) {
+        if (whole.contains(name)) {
+            return true;
+        }
+        if (byMeter.contains(name) && !args.isEmpty()) {
+            double meter = args.get(0);
+            return meter == 3 || meter == 4 || meter == 5;
+        }
+        return false;
+    }
+
+    static int run(String file, boolean single, List<String> failures, Set<String> whole,
+            Set<String> byMeter) throws Exception {
         List<String> lines = Files.readAllLines(Path.of(file));
         double eps = single ? Math.pow(2, -23) : Math.pow(2, -52);
         Map<String, double[]> last = new HashMap<>();
@@ -80,13 +106,16 @@ public final class ReplayTest {
                 continue;
             }
             String[] f = line.split("\t", -1);
-            Method m = find(camel(f[0]), single);
             List<Double> args = new ArrayList<>();
             for (int i = 1; i < 8; i++) {
                 if (!f[i].equals("-")) {
                     args.add(number(f[i]));
                 }
             }
+            if (withdrawn(f[0], args, whole, byMeter)) {
+                continue;
+            }
+            Method m = find(camel(f[0]), single);
             String at = file + " " + f[0] + args;
             rows++;
             double y;
@@ -140,8 +169,12 @@ public final class ReplayTest {
     public static void main(String[] args) throws Exception {
         String dir = args.length > 0 ? args[0] : "tests/fixtures";
         List<String> failures = new ArrayList<>();
-        int a = run(dir + "/values.tsv", false, failures);
-        int b = run(dir + "/values_f32.tsv", true, failures);
+        Set<String> whole = new HashSet<>();
+        Set<String> byMeter = new HashSet<>();
+        Path root = Files.exists(Path.of("docs/withdrawn.txt")) ? Path.of(".") : Path.of(dir, "../..");
+        readWithdrawn(root, whole, byMeter);
+        int a = run(dir + "/values.tsv", false, failures, whole, byMeter);
+        int b = run(dir + "/values_f32.tsv", true, failures, whole, byMeter);
         if (!failures.isEmpty()) {
             failures.stream().limit(20).forEach(System.err::println);
             System.err.println("ReplayTest: " + failures.size() + " failed rows");
