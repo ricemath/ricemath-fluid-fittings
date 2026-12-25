@@ -112,6 +112,9 @@ fn out_of_scope_function_without_form_does_not_fail() {
 
 #[test]
 fn repo_header_unchanged_by_checks() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let before =
         fs::read(root().join("capi/include/ricemath_fluid_fittings_uncertain.h")).expect("read");
     let _ = run(&page(), &root().join("capi/include"));
