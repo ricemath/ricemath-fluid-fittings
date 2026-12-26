@@ -40,6 +40,7 @@ func withdrawnWhole(t replaySink) map[string]bool {
 func withdrawnMeterRow(function string, args []float64) bool {
 	return (function == "mass_flow" || function == "differential_pressure") && len(args) > 0 && args[0] >= 3 && args[0] <= 5
 }
+
 type fixtureRow struct {
 	function, want, mono, group string
 	args                        []float64
