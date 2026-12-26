@@ -104,7 +104,7 @@ internal sealed class UncertainTests(Action<bool, string> check)
 
         try
         {
-            FluidFittings.CvToKvPropagate([10.0, 1.0], [0.5]);
+            FluidFittings.CvToKPropagate([10.0, 0.05], [0.5]);
             check(false, "length mismatch must fail");
         }
         catch (FluidFittingsException e)
@@ -114,7 +114,7 @@ internal sealed class UncertainTests(Action<bool, string> check)
 
         try
         {
-            FluidFittings.CvToKv(new Measured(-10.0, 0.0));
+            FluidFittings.CvToK(new Measured(-10.0, 0.0), Measured.Exact(0.05));
             check(false, "nominal outside range must fail");
         }
         catch (FluidFittingsException e)
