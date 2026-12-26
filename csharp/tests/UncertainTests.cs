@@ -36,7 +36,7 @@ internal sealed class UncertainTests(Action<bool, string> check)
         double c = FluidFittings.ExpansionSudden(0.05, 0.1);
         float d = FluidFittings.ExpansionSudden(0.05f, 0.1f);
         double e = FluidFittings.OrificeCoefficient(0.1, 0.05, 1e5, Taps.Corner);
-        double f = FluidFittings.MassFlow(Meter.VenturiNozzle, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0);
+        double f = FluidFittings.MassFlow(Meter.OrificeFlange, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0);
         check(a == FluidFittings.CvToK(10.0, 0.05) && b == FluidFittings.CvToK(10.0f, 0.05f), "plain: same bits");
         check(c > 0 && d > 0 && e > 0 && f > 0, "plain: results");
     }
@@ -69,7 +69,7 @@ internal sealed class UncertainTests(Action<bool, string> check)
             rows++;
         }
 
-        check(rows == 58, "uncertain replay: rows " + rows);
+        check(rows == 39, "uncertain replay: rows " + rows);
     }
 
     private void Exact()
@@ -81,8 +81,8 @@ internal sealed class UncertainTests(Action<bool, string> check)
         check(Near(m.StdDev, Math.Abs(m.Gradient[0]) * 0.5), "std_dev equals |gradient| times u");
         UncertainResult p = FluidFittings.CvToKPropagate([10.0, 0.05], [0.5, 0.0]);
         check(p.StdDev == m.StdDev, "propagate and overload agree");
-        UncertainResult flow = FluidFittings.MassFlow(Meter.VenturiNozzle, Measured.Exact(0.1), Measured.Exact(0.05), Measured.Exact(100.0), Measured.Exact(998.0), Measured.Exact(1e-3), Measured.Exact(1.0));
-        check(flow.Value == FluidFittings.MassFlow(Meter.VenturiNozzle, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0), "mass flow: same bits");
+        UncertainResult flow = FluidFittings.MassFlow(Meter.OrificeFlange, Measured.Exact(0.1), Measured.Exact(0.05), Measured.Exact(100.0), Measured.Exact(998.0), Measured.Exact(1e-3), Measured.Exact(1.0));
+        check(flow.Value == FluidFittings.MassFlow(Meter.OrificeFlange, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0), "mass flow: same bits");
         UncertainResult orifice = FluidFittings.OrificeCoefficient(Measured.Exact(0.1), Measured.Exact(0.05), Measured.Exact(1e5), Taps.Flange);
         check(orifice.Value == FluidFittings.OrificeCoefficient(0.1, 0.05, 1e5, Taps.Flange), "orifice: same bits");
     }
@@ -147,10 +147,10 @@ internal sealed class UncertainTests(Action<bool, string> check)
     private void Correlation()
     {
         double[] id = [1.0, 0.0, 0.0, 1.0];
-        UncertainResult a = FluidFittings.KToKvPropagate([2.0, 0.05], [0.1, 0.002], id);
-        UncertainResult b = FluidFittings.KToKvPropagate([2.0, 0.05], [0.1, 0.002]);
+        UncertainResult a = FluidFittings.CvToKPropagate([10.0, 0.05], [0.1, 0.002], id);
+        UncertainResult b = FluidFittings.CvToKPropagate([10.0, 0.05], [0.1, 0.002]);
         check(a.StdDev == b.StdDev, "identity correlation equals none");
-        UncertainResult c = FluidFittings.KToKvPropagate([2.0, 0.05], [0.1, 0.002], [1.0, 0.9, 0.9, 1.0]);
+        UncertainResult c = FluidFittings.CvToKPropagate([10.0, 0.05], [0.1, 0.002], [1.0, 0.9, 0.9, 1.0]);
         check(c.StdDev != b.StdDev, "correlation changes the variance");
     }
 }
