@@ -1,6 +1,6 @@
 //! Tests that kill the mutants of the error-kind helpers and the version string.
 
-use core::ffi::CStr;
+use core::ffi::{CStr, c_char};
 use ricemath_fluid_fittings_capi as capi;
 
 #[test]

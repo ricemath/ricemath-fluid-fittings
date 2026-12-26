@@ -1,6 +1,6 @@
 //! C caller checks for forwarding expansion results and errors through `call`.
 
-use core::ffi::CStr;
+use core::ffi::{CStr, c_char};
 use ricemath_fluid_fittings::{Error, expansion};
 use ricemath_fluid_fittings_capi as ffi;
 

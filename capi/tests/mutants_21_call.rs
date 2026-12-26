@@ -3,7 +3,7 @@
 //! not write a made-up default value.
 
 use core::ffi::{CStr, c_char};
-use ricemath_fluid_fittings::{Error, contraction, diffuser, orifice};
+use ricemath_fluid_fittings::{Error, contraction, diffuser};
 use ricemath_fluid_fittings_capi as ffi;
 
 fn dirty_detail() -> ffi::RmFluidfittingsErrorDetail {

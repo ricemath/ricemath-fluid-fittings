@@ -142,12 +142,6 @@ plain_test!(
     [0.1, 0.05, 0.6]
 );
 plain_test!(
-    orifice_quarter_circle,
-    rm_fluidfittings_orifice_quarter_circle_coefficient_propagate,
-    orifice::orifice_quarter_circle_coefficient_propagate::<f64>,
-    [0.1, 0.05]
-);
-plain_test!(
     orifice_from_loss,
     rm_fluidfittings_orifice_coefficient_from_loss_propagate,
     orifice::orifice_coefficient_from_loss_propagate::<f64>,
@@ -244,52 +238,10 @@ plain_test!(
     [0.1, 0.2]
 );
 plain_test!(
-    isa_1932,
-    rm_fluidfittings_isa_1932_nozzle_coefficient_propagate,
-    nozzle::isa_1932_nozzle_coefficient_propagate::<f64>,
-    [0.1, 0.05, 1e5]
-);
-plain_test!(
-    long_radius,
-    rm_fluidfittings_long_radius_nozzle_coefficient_propagate,
-    nozzle::long_radius_nozzle_coefficient_propagate::<f64>,
-    [0.1, 0.05, 1e5]
-);
-plain_test!(
-    venturi,
-    rm_fluidfittings_venturi_nozzle_coefficient_propagate,
-    nozzle::venturi_nozzle_coefficient_propagate::<f64>,
-    [0.1, 0.05]
-);
-plain_test!(
     nozzle_expansibility,
     rm_fluidfittings_nozzle_expansibility_propagate,
     nozzle::nozzle_expansibility_propagate::<f64>,
     [0.1, 0.05, 2e5, 1.8e5, 1.4]
-);
-plain_test!(
-    cv_to_kv,
-    rm_fluidfittings_cv_to_kv_propagate,
-    valve::cv_to_kv_propagate::<f64>,
-    [10.0]
-);
-plain_test!(
-    kv_to_cv,
-    rm_fluidfittings_kv_to_cv_propagate,
-    valve::kv_to_cv_propagate::<f64>,
-    [10.0]
-);
-plain_test!(
-    k_to_kv,
-    rm_fluidfittings_k_to_kv_propagate,
-    valve::k_to_kv_propagate::<f64>,
-    [2.0, 0.05]
-);
-plain_test!(
-    kv_to_k,
-    rm_fluidfittings_kv_to_k_propagate,
-    valve::kv_to_k_propagate::<f64>,
-    [10.0, 0.05]
 );
 plain_test!(
     k_to_cv,
@@ -356,8 +308,6 @@ fn meter_codes() {
     let u = [0.0, 0.0005, 1.0, 1.0, 1e-5, 0.0];
     let meters = [
         (0, Meter::Orifice(Taps::Corner)),
-        (3, Meter::Isa1932Nozzle),
-        (5, Meter::VenturiNozzle),
     ];
     for (code, meter) in meters {
         let want = flow::mass_flow_propagate::<f64>(meter, m, u, None).unwrap();

@@ -1,6 +1,6 @@
 //! C ABI regression checks for the result forwarded by `call` in both feature modes.
 
-use core::ffi::CStr;
+use core::ffi::{CStr, c_char};
 use ricemath_fluid_fittings::{Error, basis};
 use ricemath_fluid_fittings_capi as ffi;
 
