@@ -85,13 +85,13 @@ for (let i = 0; i < m.functionNames.length; i += 1) {
 const same = (a, b, what) => {
   if (toBits(a) !== toBits(b)) fail(`member ${what} differs from call`);
 };
-same(m.f64.cvToKv(10), m.f64.call('cv_to_kv', [10]), 'f64.cvToKv');
+same(m.f64.cvToK(10, 0.1), m.f64.call('cv_to_k', [10, 0.1]), 'f64.cvToK');
 same(m.f32.pressureDrop(0.5, 998, 2), m.f32.call('pressure_drop', [0.5, 998, 2]), 'f32.pressureDrop');
 try {
   m.f64.kToKv(-1, 0.1);
   fail('member f64.kToKv(-1, 0.1) did not throw');
 } catch (e) {
-  if (!(e instanceof FluidFittingsError) || e.status !== 257 || e.input !== 'k') {
+  if (!(e instanceof FluidFittingsError) || e.code !== 'no_value' || !e.reason.startsWith('withdrawn:')) {
     fail(`member f64.kToKv(-1, 0.1) gave ${e}`);
   }
 }
