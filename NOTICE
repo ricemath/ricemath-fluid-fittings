@@ -26,3 +26,6 @@ repository: the Rust code is written new from the formulas.
 
 5. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
    the crate).
+
+Withdrawn functions: the library has no usable nozzle discharge coefficient, quarter-circle orifice coefficient or Kv function.
+Each call returns an error. See docs/WITHDRAWN.md. This is caution and no statement about any right.
