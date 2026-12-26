@@ -11,3 +11,4 @@ sverif.rs mostly done; failing: documentation_spec_test_and_dataset_inventory (s
 specs edited; fixing count 38/30 swap, check_specs skip withdrawn, report.md rows
 need MANIFEST update + generator edits (gen_fixtures.py, fresh_points.py, gen_orifice_more.py, uncertain_reference.py); then new withdrawn test, check_withdrawn.py, docs, other failing tests (doc_examples, uncertain*, cobol)
 manifest done; running full cargo test for remaining failures; then write tests/withdrawn_api.rs and check_withdrawn.py
+withdrawn_api test + check_withdrawn body check done; remaining red: fixtures, replay_guard, uncertain*, lint_standard, doc_examples, cobol
