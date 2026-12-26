@@ -110,6 +110,9 @@ use crate::orifice::orifice_coefficient;
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: ISO 5167-1:2003, Part 1: General principles and requirements; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/flow.yaml` for validation routes and domain versus recalled validity ranges.
+/// # References
+///
+/// Reader-Harris, Hodges, Rushworth (2008), Title not recorded (NSFMW 2008, paper 12): eq. 1; formula; read directly. Method: docs/methods/flow.md#mass_flow. Status: complete.
 pub fn mass_flow<T: Float>(
     meter: Meter,
     d: T,
@@ -198,6 +201,9 @@ pub fn mass_flow<T: Float>(
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: ISO 5167-1:2003, Part 1: General principles and requirements; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/flow.yaml` for validation routes and domain versus recalled validity ranges.
+/// # References
+///
+/// Reader-Harris, Hodges, Rushworth (2008), Title not recorded (NSFMW 2008, paper 12): eq. 1; formula; read directly. Method: docs/methods/flow.md#differential_pressure. Status: complete.
 pub fn differential_pressure<T: Float>(
     meter: Meter,
     d: T,

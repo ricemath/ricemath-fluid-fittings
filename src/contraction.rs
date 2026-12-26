@@ -154,6 +154,9 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/contraction.yaml` for validation routes and domain versus recalled validity ranges.
+/// # References
+///
+/// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/contraction.md#contraction_sudden. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
 pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
     let (m, one_minus_fifth) = poly_m(ratios);
@@ -221,6 +224,9 @@ pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/contraction.yaml` for validation routes and domain versus recalled validity ranges.
+/// # References
+///
+/// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/contraction.md#contraction_rounded. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
 pub fn contraction_rounded<T: Float>(d1: T, d2: T, rc: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
     check_rc(rc, d2)?;
@@ -304,6 +310,9 @@ pub fn contraction_rounded<T: Float>(d1: T, d2: T, rc: T) -> Result<T, Error> {
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/contraction.yaml` for validation routes and domain versus recalled validity ranges.
+/// # References
+///
+/// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/contraction.md#contraction_conical. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
 pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
     check_angle(angle)?;
@@ -370,6 +379,9 @@ pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T,
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/contraction_beveled.yaml` for validation routes and domain versus recalled validity ranges.
+/// # References
+///
+/// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/contraction.md#contraction_beveled. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
 pub fn contraction_beveled<T: Float>(d1: T, d2: T, l: T, angle: T) -> Result<T, Error> {
     let ratios = ratio("d2", d2, "d1", d1)?;
     check_non_negative("l", l)?;

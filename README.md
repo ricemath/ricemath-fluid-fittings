@@ -1714,6 +1714,8 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
+Bibliography: of 43 public functions of the listed modules, 18 show a complete source and method, 17 are gaps and 8 are closed; see [docs/pages/bibliography.md](docs/pages/bibliography.md).
+
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->

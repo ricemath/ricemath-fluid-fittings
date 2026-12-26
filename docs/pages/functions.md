@@ -131,6 +131,8 @@ These functions change one way of rating a valve into another way.
 
 **Method:** Multiplies by a fixed unit factor.
 
+**Sources:** closed; withdrawn (docs/WITHDRAWN.md).
+
 ### kv_to_cv
 
 **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
@@ -147,6 +149,8 @@ These functions change one way of rating a valve into another way.
 **It fails when:** An input is not a finite number (NaN or infinity), or it is outside the range above.
 
 **Method:** Divides by the same fixed unit factor.
+
+**Sources:** closed; withdrawn (docs/WITHDRAWN.md).
 
 ### k_to_kv
 
@@ -166,6 +170,8 @@ These functions change one way of rating a valve into another way.
 
 **Method:** Uses the link between K, the pipe area and the Kv definition.
 
+**Sources:** closed; withdrawn (docs/WITHDRAWN.md).
+
 ### kv_to_k
 
 **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
@@ -183,6 +189,8 @@ These functions change one way of rating a valve into another way.
 **It fails when:** An input is not a finite number (NaN or infinity), or it is outside the range above.
 
 **Method:** Uses the link between K, the pipe area and the Kv definition.
+
+**Sources:** closed; withdrawn (docs/WITHDRAWN.md).
 
 ### k_to_cv
 
@@ -202,6 +210,8 @@ These functions change one way of rating a valve into another way.
 
 **Method:** Uses the link between K, the pipe area and the Cv definition.
 
+**Sources:** NASA (2014), KSC-STD-Z-0017: eq. 1, p. 19; formula; read directly. Method: docs/methods/valve.md#k_to_cv. Status: complete.
+
 ### cv_to_k
 
 **In plain words:** Tells you the loss coefficient K of a valve when you know its US rating (Cv) and the pipe size. Use it to add the valve to a pipe loss sum.
@@ -219,6 +229,8 @@ These functions change one way of rating a valve into another way.
 **It fails when:** An input is not a finite number (NaN or infinity), or it is outside the range above.
 
 **Method:** Uses the link between K, the pipe area and the Cv definition.
+
+**Sources:** NASA (2014), KSC-STD-Z-0017: eq. 1, p. 19; formula; read directly. Method: docs/methods/valve.md#cv_to_k. Status: complete.
 
 ## Pressure drop and basis
 
@@ -243,6 +255,8 @@ These functions link a loss coefficient to a pressure drop. They also move a los
 
 **Method:** Multiplies K by the fourth power of the diameter ratio.
 
+**Sources:** derived in this repository. Method: docs/methods/basis.md#change_k_basis. Status: complete.
+
 ### pressure_drop
 
 **In plain words:** Tells you how much pressure a fitting takes from the flow. Use it when you know K, the fluid density and the speed.
@@ -262,6 +276,8 @@ These functions link a loss coefficient to a pressure drop. They also move a los
 
 **Method:** Half of K times density times speed squared.
 
+**Sources:** definition in this repository. Method: docs/methods/basis.md#pressure_drop. Status: complete.
+
 ### k_from_pressure_drop
 
 **In plain words:** Tells you the loss coefficient K of a fitting from a pressure drop that you measured. Use it to turn a test result into a K value.
@@ -280,6 +296,8 @@ These functions link a loss coefficient to a pressure drop. They also move a los
 **It fails when:** `dp` is below 0, `rho` is 0 or less, `v` is 0, or an input is not finite.
 
 **Method:** Twice the pressure drop divided by density times speed squared.
+
+**Sources:** definition in this repository. Method: docs/methods/basis.md#k_from_pressure_drop. Status: complete.
 
 ## Sudden and gradual changes of pipe size
 
@@ -305,6 +323,8 @@ These functions give the loss coefficient K when a pipe gets wider or narrower. 
 
 **Method:** Borda-Carnot momentum balance.
 
+**Sources:** derived in this repository. Method: docs/methods/expansion.md#expansion_sudden. Status: complete.
+
 ### contraction_sudden
 
 **In plain words:** Tells you the loss when a pipe gets narrower in one step. You need it when a large pipe or a tank feeds a small pipe.
@@ -322,6 +342,8 @@ These functions give the loss coefficient K when a pipe gets wider or narrower. 
 **It fails when:** A diameter is 0 or less, `d2` is larger than `d1`, or an input is not finite.
 
 **Method:** A curve fit of the loss against the diameter ratio.
+
+**Sources:** Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/contraction.md#contraction_sudden. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
 
 ### contraction_rounded
 
@@ -341,6 +363,8 @@ These functions give the loss coefficient K when a pipe gets wider or narrower. 
 **It fails when:** A diameter is 0 or less, `d2` is larger than `d1`, `rc` is below 0 or above `d2`, or an input is not finite.
 
 **Method:** A curve fit against the diameter ratio and the edge radius.
+
+**Sources:** Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/contraction.md#contraction_rounded. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
 
 ### contraction_conical
 
@@ -362,6 +386,8 @@ These functions give the loss coefficient K when a pipe gets wider or narrower. 
 
 **Method:** A curve fit that uses the cone angle and the friction factor.
 
+**Sources:** Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/contraction.md#contraction_conical. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
+
 ### contraction_beveled
 
 **In plain words:** Tells you the loss when a pipe narrows through a short bevel (a sloped cut). You need it when the step has a sloped edge.
@@ -381,6 +407,8 @@ These functions give the loss coefficient K when a pipe gets wider or narrower. 
 **It fails when:** A diameter is 0 or less, `d2` is larger than `d1`, `l` is below 0, `angle` is outside its range, or an input is not finite.
 
 **Method:** A curve fit that uses the bevel length and angle.
+
+**Sources:** Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/contraction.md#contraction_beveled. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
 
 ### diffuser_conical
 
@@ -402,6 +430,8 @@ These functions give the loss coefficient K when a pipe gets wider or narrower. 
 
 **Method:** A curve fit with one branch for small angles and one for large angles.
 
+**Sources:** Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/diffuser.md#diffuser_conical. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
+
 ### diffuser_curved
 
 **In plain words:** Tells you the loss in a widening pipe with curved walls. You need it when the change is smooth and not a straight cone.
@@ -420,6 +450,8 @@ These functions give the loss coefficient K when a pipe gets wider or narrower. 
 **It fails when:** A diameter is 0 or less, `d2` is smaller than `d1`, `l` is below 0, or an input is not finite.
 
 **Method:** A curve fit against the diameter ratio and the length.
+
+**Sources:** Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/diffuser.md#diffuser_curved. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
 
 ### diffuser_pipe_reducer
 
@@ -442,6 +474,8 @@ These functions give the loss coefficient K when a pipe gets wider or narrower. 
 
 **Method:** A curve fit that uses the diameter ratio, the length and the two friction factors.
 
+**Sources:** Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/diffuser.md#diffuser_pipe_reducer. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
+
 ## Pipe entrances and exits
 
 These functions give the loss coefficient K where a fluid enters a pipe from a tank or leaves a pipe into a tank.
@@ -463,6 +497,8 @@ These functions give the loss coefficient K where a fluid enters a pipe from a t
 
 **Method:** Returns the fixed value for a sharp-edged entrance.
 
+**Sources:** Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/entrance.md#entrance_sharp. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
+
 ### entrance_rounded
 
 **In plain words:** Tells you the loss when a fluid enters a pipe through a rounded edge. Rounding the edge lowers the loss.
@@ -481,6 +517,8 @@ These functions give the loss coefficient K where a fluid enters a pipe from a t
 
 **Method:** A curve fit against the radius divided by the diameter.
 
+**Sources:** Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/entrance.md#entrance_rounded. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
+
 ### entrance_angled
 
 **In plain words:** Tells you the loss when a fluid enters a pipe through a cut that is not square to the pipe. You need it for an entrance that is cut at a slant.
@@ -497,6 +535,8 @@ These functions give the loss coefficient K where a fluid enters a pipe from a t
 **It fails when:** `angle` is 0 or less, above 90, or not finite.
 
 **Method:** A formula that uses the cosine of the angle.
+
+**Sources:** Idelchik, I. E. (any edition), Handbook of Hydraulic Resistance: missing; formula; not read. Method: docs/methods/entrance.md#entrance_angled. Status: gap: only the book is named (Idelchik, edition not known) and it was not read; the correlation was recalled; the function stays in the gap list.
 
 ### entrance_beveled
 
@@ -516,6 +556,8 @@ These functions give the loss coefficient K where a fluid enters a pipe from a t
 **It fails when:** `d` is 0 or less, `l` is below 0, `angle` is outside 0 to 90, or an input is not finite.
 
 **Method:** A curve fit that uses the bevel length, the pipe diameter and the angle.
+
+**Sources:** Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/entrance.md#entrance_beveled. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
 
 ### entrance_beveled_orifice
 
@@ -537,6 +579,8 @@ These functions give the loss coefficient K where a fluid enters a pipe from a t
 
 **Method:** A curve fit that uses the diameter ratio, the bevel length and the angle.
 
+**Sources:** Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/entrance.md#entrance_beveled_orifice. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
+
 ### entrance_distance
 
 **In plain words:** Tells you the loss when a pipe sticks into a tank, so that its end is inside the wall. You need it for a pipe that is not flush with the tank wall.
@@ -555,6 +599,8 @@ These functions give the loss coefficient K where a fluid enters a pipe from a t
 
 **Method:** A curve fit against the distance divided by the diameter.
 
+**Sources:** Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/entrance.md#entrance_distance. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
+
 ### exit_normal
 
 **In plain words:** Tells you the loss when a fluid leaves a pipe into a large tank. It takes no input, because the loss has one fixed value.
@@ -571,6 +617,8 @@ These functions give the loss coefficient K where a fluid enters a pipe from a t
 **It fails when:** It does not fail.
 
 **Method:** Returns the fixed value for an exit into a large space.
+
+**Sources:** derived in this repository. Method: docs/methods/entrance.md#exit_normal. Status: complete.
 
 ## Pipe bends
 
@@ -596,6 +644,8 @@ These functions give the loss coefficient K of a bend, for the speed in the pipe
 
 **Method:** A curve fit that uses the radius, the angle and the friction factor.
 
+**Sources:** Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/bend.md#bend_rounded. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
+
 ### bend_miter
 
 **In plain words:** Tells you the loss in a miter bend, which is a sharp corner made of two cut pipes joined together.
@@ -612,6 +662,8 @@ These functions give the loss coefficient K of a bend, for the speed in the pipe
 **It fails when:** `angle` is outside its range or not finite.
 
 **Method:** A curve fit against the angle.
+
+**Sources:** Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/bend.md#bend_miter. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
 
 ## Orifice plates
 
@@ -639,6 +691,8 @@ An orifice plate is a flat plate with a round hole. You fit it in a pipe to meas
 
 **Method:** The Reader-Harris/Gallagher equation of ISO 5167-2.
 
+**Sources:** Reader-Harris, Sattary (1996), The orifice plate discharge coefficient equation: eq. 11a and 11b, p. 6; formula; read directly. Method: docs/methods/orifice.md#orifice_coefficient. Status: complete.
+
 ### orifice_expansibility
 
 **In plain words:** Tells you the expansion factor of a gas that flows through an orifice plate. The gas gets thinner as its pressure falls. This factor corrects for that.
@@ -660,6 +714,8 @@ An orifice plate is a flat plate with a round hole. You fit it in a pipe to meas
 
 **Method:** The formula of ISO 5167-2.
 
+**Sources:** Reader-Harris (1998), The revision of ISO 5167 - an update: eq. 8, p. 5; formula; read directly. Method: docs/methods/orifice.md#orifice_expansibility. Status: complete.
+
 ### orifice_pressure_loss
 
 **In plain words:** Tells you how much pressure the orifice plate takes from the flow for good. This differs from the pressure difference that you measure across it.
@@ -680,6 +736,8 @@ An orifice plate is a flat plate with a round hole. You fit it in a pipe to meas
 
 **Method:** The formula of ISO 5167-2.
 
+**Sources:** NASA (2014), KSC-STD-Z-0017: eq. 20, p. 24; see-also; read directly. Method: docs/methods/orifice.md#orifice_pressure_loss. Status: complete.
+
 ### orifice_loss_coefficient
 
 **In plain words:** Tells you the loss coefficient K of an orifice plate. You need it to add the plate to a pipe loss sum.
@@ -699,6 +757,8 @@ An orifice plate is a flat plate with a round hole. You fit it in a pipe to meas
 
 **Method:** The formula of ISO 5167-2.
 
+**Sources:** NASA (2014), KSC-STD-Z-0017: eq. 20, p. 24; formula; read directly. Method: docs/methods/orifice.md#orifice_loss_coefficient. Status: complete.
+
 ### orifice_quarter_circle_coefficient
 
 **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
@@ -716,6 +776,8 @@ An orifice plate is a flat plate with a round hole. You fit it in a pipe to meas
 **It fails when:** A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite.
 
 **Method:** A fit against the diameter ratio, as in ISO 15377.
+
+**Sources:** closed; withdrawn (docs/WITHDRAWN.md).
 
 ### orifice_coefficient_from_loss
 
@@ -735,6 +797,8 @@ An orifice plate is a flat plate with a round hole. You fit it in a pipe to meas
 **It fails when:** A diameter or `k` is 0 or less, `d_o` is not smaller than `d`, or an input is not finite.
 
 **Method:** Solves the loss formula of the orifice for the coefficient.
+
+**Sources:** NASA (2014), KSC-STD-Z-0017: eq. 20, p. 24; see-also; read directly. Method: docs/methods/orifice.md#orifice_coefficient_from_loss. Status: complete.
 
 ## Nozzles and venturi nozzles
 
@@ -759,6 +823,8 @@ A nozzle is a smooth, shaped throat that you fit in a pipe to measure flow. Thes
 
 **Method:** The equation of ISO 5167-3.
 
+**Sources:** closed; withdrawn (docs/WITHDRAWN.md).
+
 ### long_radius_nozzle_coefficient
 
 **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
@@ -778,6 +844,8 @@ A nozzle is a smooth, shaped throat that you fit in a pipe to measure flow. Thes
 
 **Method:** The equation of ISO 5167-3.
 
+**Sources:** closed; withdrawn (docs/WITHDRAWN.md).
+
 ### venturi_nozzle_coefficient
 
 **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
@@ -795,6 +863,8 @@ A nozzle is a smooth, shaped throat that you fit in a pipe to measure flow. Thes
 **It fails when:** A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite.
 
 **Method:** The equation of ISO 5167-3.
+
+**Sources:** closed; withdrawn (docs/WITHDRAWN.md).
 
 ### nozzle_expansibility
 
@@ -816,6 +886,8 @@ A nozzle is a smooth, shaped throat that you fit in a pipe to measure flow. Thes
 **It fails when:** A diameter or pressure is 0 or less, `d_o` is not smaller than `d`, `p2` is larger than `p1`, `kappa` is 1 or less, or an input is not finite. It also fails when the result is not finite.
 
 **Method:** The formula of ISO 5167-3.
+
+**Sources:** US Government (2026), 40 CFR 1065.640, flow meter calibration calculations: eq. 1065.640-6 and 1065.640-7; formula; read directly. Method: docs/methods/nozzle.md#nozzle_expansibility. Status: complete.
 
 ## Flow through a meter
 
@@ -844,6 +916,8 @@ These functions link the flow in a pipe to the pressure difference across a mete
 
 **Method:** Repeats a guess of the flow until the discharge coefficient and the flow agree.
 
+**Sources:** Reader-Harris, Hodges, Rushworth (2008), Title not recorded (NSFMW 2008, paper 12): eq. 1; formula; read directly. Method: docs/methods/flow.md#mass_flow. Status: complete.
+
 ### differential_pressure
 
 **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
@@ -866,6 +940,8 @@ These functions link the flow in a pipe to the pressure difference across a mete
 **It fails when:** An input is out of range or not finite, `d_o` is not smaller than `d`, or the coefficient function fails.
 
 **Method:** Solves the meter flow equation directly for the pressure difference.
+
+**Sources:** Reader-Harris, Hodges, Rushworth (2008), Title not recorded (NSFMW 2008, paper 12): eq. 1; formula; read directly. Method: docs/methods/flow.md#differential_pressure. Status: complete.
 
 ## Numbers with an uncertainty (optional)
 
@@ -1016,3 +1092,5 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** It does not fail.
 
 **Method:** It only reports the name; it runs no lanes. The batch functions use the kernel named here.
+
+**Sources:** definition in this repository. Method: docs/methods/batch.md#batch_kernel. Status: complete.

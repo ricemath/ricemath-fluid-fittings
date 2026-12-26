@@ -1,0 +1,15 @@
+bend_rounded
+bend_miter
+contraction_sudden
+contraction_rounded
+contraction_conical
+contraction_beveled
+diffuser_conical
+diffuser_curved
+diffuser_pipe_reducer
+entrance_sharp
+entrance_rounded
+entrance_beveled
+entrance_beveled_orifice
+entrance_distance
+entrance_angled

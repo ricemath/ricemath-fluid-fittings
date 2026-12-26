@@ -54,6 +54,9 @@ use crate::float::Float;
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: The definition of the loss coefficient (dp = K rho v^2 / 2) and the continuity equation; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/basis.yaml` for validation routes and domain versus recalled validity ranges.
+/// # References
+///
+/// derived in this repository. Method: docs/methods/basis.md#change_k_basis. Status: complete.
 pub fn change_k_basis<T: Float>(k1: T, d1: T, d2: T) -> Result<T, Error> {
     check_non_negative("k1", k1)?;
     check_positive("d1", d1)?;
@@ -109,6 +112,9 @@ pub fn change_k_basis<T: Float>(k1: T, d1: T, d2: T) -> Result<T, Error> {
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: The definition of the loss coefficient (dp = K rho v^2 / 2) and the continuity equation; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/basis.yaml` for validation routes and domain versus recalled validity ranges.
+/// # References
+///
+/// definition in this repository. Method: docs/methods/basis.md#pressure_drop. Status: complete.
 pub fn pressure_drop<T: Float>(k: T, rho: T, v: T) -> Result<T, Error> {
     check_non_negative("k", k)?;
     check_positive("rho", rho)?;
@@ -160,6 +166,9 @@ pub fn pressure_drop<T: Float>(k: T, rho: T, v: T) -> Result<T, Error> {
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: The definition of the loss coefficient (dp = K rho v^2 / 2) and the continuity equation; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/basis.yaml` for validation routes and domain versus recalled validity ranges.
+/// # References
+///
+/// definition in this repository. Method: docs/methods/basis.md#k_from_pressure_drop. Status: complete.
 pub fn k_from_pressure_drop<T: Float>(dp: T, rho: T, v: T) -> Result<T, Error> {
     check_non_negative("dp", dp)?;
     check_positive("rho", rho)?;

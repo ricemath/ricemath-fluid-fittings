@@ -25,6 +25,9 @@ use crate::float::Float;
 /// # See also
 ///
 /// - [`expansion_sudden_batch`](crate::expansion_sudden_batch): a batch function.
+/// # References
+///
+/// definition in this repository. Method: docs/methods/batch.md#batch_kernel. Status: complete.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]

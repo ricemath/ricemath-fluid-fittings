@@ -188,6 +188,9 @@ fn root_terms<T: Float>(c: T, plate: Ratio<T>) -> (T, T, T) {
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: ISO 5167-2:2003, Measurement of fluid flow by means of pressure differential devices, Part 2: Orifice plates; Reader-Harris, M. J. and Gallagher, J. E., the orifice plate discharge coefficient equation (paper); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/orifice.yaml` for validation routes and domain versus recalled validity ranges.
+/// # References
+///
+/// Reader-Harris, Sattary (1996), The orifice plate discharge coefficient equation: eq. 11a and 11b, p. 6; formula; read directly. Method: docs/methods/orifice.md#orifice_coefficient. Status: complete.
 pub fn orifice_coefficient<T: Float>(d: T, d_o: T, re_d: T, taps: Taps) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
     if d_o >= d {
@@ -256,6 +259,9 @@ pub fn orifice_coefficient<T: Float>(d: T, d_o: T, re_d: T, taps: Taps) -> Resul
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: ISO 5167-2:2003, Measurement of fluid flow by means of pressure differential devices, Part 2: Orifice plates; Reader-Harris, M. J. and Gallagher, J. E., the orifice plate discharge coefficient equation (paper); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/orifice.yaml` for validation routes and domain versus recalled validity ranges.
+/// # References
+///
+/// Reader-Harris (1998), The revision of ISO 5167 - an update: eq. 8, p. 5; formula; read directly. Method: docs/methods/orifice.md#orifice_expansibility. Status: complete.
 pub fn orifice_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
     check_positive("p1", p1)?;
@@ -333,6 +339,9 @@ pub fn orifice_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> 
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: ISO 5167-2:2003, Measurement of fluid flow by means of pressure differential devices, Part 2: Orifice plates; Reader-Harris, M. J. and Gallagher, J. E., the orifice plate discharge coefficient equation (paper); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/orifice.yaml` for validation routes and domain versus recalled validity ranges.
+/// # References
+///
+/// NASA (2014), KSC-STD-Z-0017: eq. 20, p. 24; see-also; read directly. Method: docs/methods/orifice.md#orifice_pressure_loss. Status: complete.
 pub fn orifice_pressure_loss<T: Float>(d: T, d_o: T, c: T, dp: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
     check_positive("c", c)?;
@@ -399,6 +408,9 @@ pub fn orifice_pressure_loss<T: Float>(d: T, d_o: T, c: T, dp: T) -> Result<T, E
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: ISO 5167-2:2003, Measurement of fluid flow by means of pressure differential devices, Part 2: Orifice plates; Reader-Harris, M. J. and Gallagher, J. E., the orifice plate discharge coefficient equation (paper); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/orifice.yaml` for validation routes and domain versus recalled validity ranges.
+/// # References
+///
+/// NASA (2014), KSC-STD-Z-0017: eq. 20, p. 24; formula; read directly. Method: docs/methods/orifice.md#orifice_loss_coefficient. Status: complete.
 pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
     check_positive("c", c)?;
@@ -452,6 +464,9 @@ pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: ISO 15377, Measurement of fluid flow by means of pressure-differential devices, orifice plates and nozzles; fluids 1.3.1 (MIT), public function values only. All locator: missing; read: none. See `spec/orifice_more.yaml` for validation routes and domain versus recalled validity ranges.
+/// # References
+///
+/// closed; withdrawn (docs/WITHDRAWN.md).
 pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
     let _ = (d, d_o);
     Err(withdrawn())
@@ -500,6 +515,9 @@ pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, E
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: ISO 15377, Measurement of fluid flow by means of pressure-differential devices, orifice plates and nozzles; fluids 1.3.1 (MIT), public function values only. All locator: missing; read: none. See `spec/orifice_more.yaml` for validation routes and domain versus recalled validity ranges.
+/// # References
+///
+/// NASA (2014), KSC-STD-Z-0017: eq. 20, p. 24; see-also; read directly. Method: docs/methods/orifice.md#orifice_coefficient_from_loss. Status: complete.
 pub fn orifice_coefficient_from_loss<T: Float>(d: T, d_o: T, k: T) -> Result<T, Error> {
     let plate = ratio("d_o", d_o, "d", d)?;
     if d_o >= d {

@@ -31,7 +31,7 @@ class Register:
         self.funcs = self.toml("docs/bibliography/functions.toml")
         self.gaps = self.table("docs/missing-citations.txt")
         self.first = set(self.table("docs/bibliography/first-gaps.txt"))
-        self.withdrawn = {k.split("[")[0] for k in self.table("docs/withdrawn.txt")}
+        self.withdrawn = {k for k in self.table("docs/withdrawn.txt") if "[" not in k}
 
     def toml(self, rel: str) -> dict:
         """Read one TOML file; an absent file is an empty table."""
@@ -57,11 +57,15 @@ class Register:
             for number, line in enumerate((self.root / rel).read_text().splitlines()):
                 if line.startswith("#[cfg(test)]"):
                     break
-                owner = (IMPL.match(line) or [None, owner])[1] if line.startswith("impl") else owner
+                impl = IMPL.match(line)
+                if impl:
+                    owner = impl.group(1)
+                elif line.startswith("}"):
+                    owner = ""
                 hit = FN.match(line)
                 if hit and not line.lstrip().startswith("//"):
-                    found[f"{owner}::{hit.group(2)}" if hit.group(1) else hit.group(2)] = (
-                        rel, number)
+                    name = f"{owner}::{hit.group(2)}" if hit.group(1) else hit.group(2)
+                    found[name] = (rel, number)
         return found
 
     def entry(self, name: str) -> dict | None:
@@ -209,3 +213,114 @@ def patch_source(reg: Register, rel: str, wanted: dict[str, int]) -> str:
         indent = lines[index][: len(lines[index]) - len(lines[index].lstrip())]
         lines[start:top] = rustdoc_block(reg, name, indent)
     return "\n".join(lines)
+
+
+def bib_text(reg: Register) -> str:
+    """The BibTeX file."""
+    out = []
+    for key, work in reg.works.items():
+        kind = {"book": "book", "paper": "inproceedings"}.get(work.get("kind"), "misc")
+        fields = {
+            "author": " and ".join(work.get("authors", [])), "title": work.get("title"),
+            "year": work.get("year"), "booktitle": work.get("container"),
+            "publisher": work.get("publisher"), "doi": work.get("doi"), "url": work.get("url"),
+        }
+        body = "".join(f"  {k} = {{{v}}},\n" for k, v in fields.items() if v)
+        out.append(f"@{kind}{{{key},\n{body}}}\n")
+    return "\n".join(out)
+
+
+def page_text(reg: Register) -> str:
+    """The page of works, the functions that use them and the read state."""
+    out = ["# Bibliography", "", "Each work, the functions that use it and whether the work was read.", ""]
+    for key, work in reg.works.items():
+        out += [f"## {key}", "", f"{', '.join(work.get('authors', []))} ({work.get('year')}), "
+                f"{work.get('title')}. Publication data checked: {work.get('checked')}.", ""]
+        for name, entry in reg.funcs.items():
+            for ref in entry.get("refs", []):
+                if ref.get("work") == key:
+                    out.append(f"- `{name}`: {ref.get('locator')}; {READ_WORDS.get(ref.get('read'))}")
+        out.append("")
+    return "\n".join(out)
+
+
+def page_functions(reg: Register, text: str) -> str:
+    """Put one Sources line at the end of each function section of the functions page."""
+    lines = text.split("\n")
+    out: list[str] = []
+    current = ""
+    for line in [*lines, "## end"]:
+        if re.match(r"#{1,4} ", line):
+            if current in reg.funcs:
+                while out and not out[-1].strip():
+                    out.pop()
+                out += ["", f"**Sources:** {sources_text(reg, current)}", ""]
+            current = line.lstrip("# ").strip("` ").split()[0] if line.startswith("### ") else ""
+        if not line.startswith("**Sources:**"):
+            out.append(line)
+    return "\n".join(out[:-1])
+
+
+def counts(reg: Register) -> str:
+    """The README line with the true counts."""
+    names = list(reg.public())
+    closed = sum(n in reg.withdrawn for n in names)
+    done = sum(reg.complete(n) for n in names if n not in reg.withdrawn)
+    gaps = len(names) - closed - done
+    return (f"Bibliography: of {len(names)} public functions of the listed modules, {done} show a complete "
+            f"source and method, {gaps} are gaps and {closed} are closed; see "
+            "[docs/pages/bibliography.md](docs/pages/bibliography.md).")
+
+
+def readme_text(reg: Register) -> str:
+    """The README with its one Bibliography line before the copyright line."""
+    lines: list[str] = []
+    for x in (reg.root / "README.md").read_text().split("\n"):
+        if not x.startswith("Bibliography: ") and not (x == "" and lines[-1:] == ["\0"]):
+            lines.append(x)
+        elif x.startswith("Bibliography: "):
+            lines.append("\0")
+    lines = [x for x in lines if x != "\0"]
+    at = next(i for i, x in enumerate(lines) if x.startswith("Copyright (c)"))
+    return "\n".join([*lines[:at], counts(reg), "", *lines[at:]])
+
+
+def outputs(reg: Register) -> dict[str, str]:
+    """Return the text of each written file."""
+    files = {
+        "docs/bibliography/works.bib": bib_text(reg),
+        "docs/pages/bibliography.md": page_text(reg),
+        "docs/pages/functions.md": page_functions(reg, (reg.root / "docs/pages/functions.md").read_text()),
+        "README.md": readme_text(reg),
+    }
+    by_file: dict[str, dict[str, int]] = {}
+    for name, (rel, index) in reg.public().items():
+        if reg.entry(name) is not None:
+            by_file.setdefault(rel, {})[name] = index
+    for rel, wanted in by_file.items():
+        files[rel] = patch_source(reg, rel, wanted)
+    return files
+
+
+def main(argv: list[str]) -> int:
+    """Run --check or --write."""
+    mode = argv[1] if len(argv) > 1 else ""
+    root = Path(argv[2]) if len(argv) > 2 else Path(__file__).resolve().parents[1]
+    reg = Register(root)
+    faults = check_entries(reg)
+    if mode == "--write":
+        for rel, text in outputs(reg).items():
+            (root / rel).write_text(text)
+    elif mode == "--check":
+        faults += [f"{rel}: differs from `--write`; run tools/bibliography.py --write"
+                   for rel, text in outputs(reg).items()
+                   if not (root / rel).exists() or (root / rel).read_text() != text]
+    else:
+        faults.append("usage: bibliography.py --check | --write [root]")
+    for fault in faults:
+        sys.stderr.write(f"bibliography: {fault}\n")
+    return 1 if faults and mode == "--check" or mode not in {"--check", "--write"} else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

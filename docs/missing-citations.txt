@@ -1,0 +1,15 @@
+bend_rounded	only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list
+bend_miter	only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list
+contraction_sudden	only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list
+contraction_rounded	only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list
+contraction_conical	only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list
+contraction_beveled	only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list
+diffuser_conical	only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list
+diffuser_curved	only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list
+diffuser_pipe_reducer	only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list
+entrance_sharp	only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list
+entrance_rounded	only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list
+entrance_beveled	only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list
+entrance_beveled_orifice	only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list
+entrance_distance	only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list
+entrance_angled	only the book is named (Idelchik, edition not known) and it was not read; the correlation was recalled; the function stays in the gap list

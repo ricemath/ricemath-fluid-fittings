@@ -310,15 +310,15 @@ locator = "eq. 1, p. 19"
 read = "direct"
 role = "formula"
 
-["Uncertain::new"]
+["Measured::new"]
 kind = "definition"
 method = "docs/methods/uncertain.md#new"
 
-["Uncertain::exact"]
+["Measured::exact"]
 kind = "definition"
 method = "docs/methods/uncertain.md#exact"
 
-["Uncertain::*"]
+["Measured::*"]
 kind = "definition"
 method = "docs/methods/uncertain.md#accessors"
 note = "The plain accessors value and std_dev."
