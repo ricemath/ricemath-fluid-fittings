@@ -207,12 +207,12 @@ def check_specs(reg: Register) -> list[str]:
     return faults
 
 
-    work = reg.works.get(str(ref.get("work")), {})
+def ref_line(reg: Register, ref: dict) -> str:
     """Describe one ref in plain words."""
-    work = reg.works.get(ref.get("work"), {})
-        f"{who} ({work.get('year')}), {work.get('title')}: {ref.get('locator')}; "
-    return (
     work = reg.works.get(str(ref.get("work")), {})
+    who = ", ".join(work.get("authors", []))
+    return (
+        f"{who} ({work.get('year')}), {work.get('title')}: {ref.get('locator')}; "
         f"{ref.get('role')}; {READ_WORDS.get(ref.get('read'), '?')}"
     )
 
