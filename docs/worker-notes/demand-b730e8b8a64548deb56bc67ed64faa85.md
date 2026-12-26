@@ -18,3 +18,5 @@
 - 2026-12-26T21:49:30Z launcher: no commit for 60 s; 1153 s elapsed. Files changed so far: CHANGELOG.md, ada/gnatcheck.rules, ada/src/ricemath_fluid_fittings-uncertain.adb, docs/worker-notes/demand-b730e8b8a64548deb56bc67ed64faa85.md, tools/gate.sh.
 - 2026-12-26T21:50:30Z launcher: no commit for 60 s; 1214 s elapsed. Files changed so far: CHANGELOG.md, ada/gnatcheck.rules, ada/src/ricemath_fluid_fittings-uncertain.adb, docs/worker-notes/demand-b730e8b8a64548deb56bc67ed64faa85.md, tools/gate.sh.
 - 2026-12-26T21:51:31Z launcher: no commit for 60 s; 1275 s elapsed. Files changed so far: CHANGELOG.md, ada/gnatcheck.rules, ada/src/ricemath_fluid_fittings-uncertain.adb, docs/worker-notes/demand-b730e8b8a64548deb56bc67ed64faa85.md, tools/gate.sh.
+- 2026-12-26T21:52:32Z launcher: no commit for 60 s; 1336 s elapsed. Files changed so far: CHANGELOG.md, ada/gnatcheck.rules, ada/src/ricemath_fluid_fittings-uncertain.adb, docs/worker-notes/demand-b730e8b8a64548deb56bc67ed64faa85.md, tools/gate.sh.
+Done: gate runs gnatcheck, rules fixed, Diffuser_Conical split, goto proof done, GATE GREEN.
