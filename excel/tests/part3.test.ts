@@ -52,14 +52,12 @@ for (const [name, member, input] of cases) {
       // A withdrawn function gives the error for every input (docs/WITHDRAWN.md).
       for (const args of [input, second]) {
         assert.throws(
-          (): unknown =>
-            Reflect.apply(binding as (...args: number[]) => number, undefined, args),
+          (): unknown => Reflect.apply(binding as (...args: number[]) => number, undefined, args),
           /#NUM!.*withdrawn/,
           name,
         );
         assert.throws(
-          (): unknown =>
-            Reflect.apply(reference as (...args: number[]) => number, undefined, args),
+          (): unknown => Reflect.apply(reference as (...args: number[]) => number, undefined, args),
           /withdrawn/,
           member,
         );
