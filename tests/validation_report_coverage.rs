@@ -25,6 +25,38 @@ const NOT_IN_REPORT: &[(&str, &str)] = &[
         "slice wrapper of k_from_pressure_drop; checked against the scalar function, no reference rows",
     ),
     (
+        "isa_1932_nozzle_coefficient",
+        "withdrawn (docs/withdrawn.txt); the report no longer replays it",
+    ),
+    (
+        "long_radius_nozzle_coefficient",
+        "withdrawn (docs/withdrawn.txt); the report no longer replays it",
+    ),
+    (
+        "venturi_nozzle_coefficient",
+        "withdrawn (docs/withdrawn.txt); the report no longer replays it",
+    ),
+    (
+        "orifice_quarter_circle_coefficient",
+        "withdrawn (docs/withdrawn.txt); the report no longer replays it",
+    ),
+    (
+        "cv_to_kv",
+        "withdrawn (docs/withdrawn.txt); the report no longer replays it",
+    ),
+    (
+        "kv_to_cv",
+        "withdrawn (docs/withdrawn.txt); the report no longer replays it",
+    ),
+    (
+        "k_to_kv",
+        "withdrawn (docs/withdrawn.txt); the report no longer replays it",
+    ),
+    (
+        "kv_to_k",
+        "withdrawn (docs/withdrawn.txt); the report no longer replays it",
+    ),
+    (
         "batch_kernel",
         "helper that applies a scalar function to slices; no reference rows",
     ),
@@ -78,7 +110,7 @@ fn every_documented_function_is_reported_or_listed() {
     assert_eq!(problems(PAGE, REPORT, NOT_IN_REPORT), Vec::<String>::new());
 }
 
-// Given the six functions of this row, when the report is read, then each has f64 and f32 lines.
+// Given the five functions of this row, when the report is read, then each has f64 and f32 lines.
 #[test]
 fn new_functions_have_both_types() {
     for name in [
@@ -87,7 +119,6 @@ fn new_functions_have_both_types() {
         "diffuser_pipe_reducer",
         "entrance_beveled_orifice",
         "orifice_coefficient_from_loss",
-        "orifice_quarter_circle_coefficient",
     ] {
         for kind in ["f64", "f32"] {
             let want = format!("{{\"name\": \"{name}\", \"type\": \"{kind}\"");
