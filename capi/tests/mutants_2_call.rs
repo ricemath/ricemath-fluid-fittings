@@ -51,16 +51,16 @@ macro_rules! call_checks {
             let mut out: $t = 12345.0;
             let mut detail = dirty_detail();
             // SAFETY: out and detail are separate, aligned, writable values.
-            let code = unsafe { capi::$convert(10.0, &raw mut out, &raw mut detail) };
+            let code = unsafe { capi::$convert(10.0, 0.1, &raw mut out, &raw mut detail) };
             check_status(code, 0, 0, "ok");
             assert_eq!(
                 out.to_bits(),
-                valve::cv_to_kv::<$t>(10.0).unwrap().to_bits()
+                valve::cv_to_k::<$t>(10.0, 0.1).unwrap().to_bits()
             );
             check_detail(&detail, 0, "", "");
 
             // Zero is exactly the excluded lower bound for cv.
-            let error = valve::cv_to_kv::<$t>(0.0).unwrap_err();
+            let error = valve::cv_to_k::<$t>(0.0, 0.1).unwrap_err();
             assert!(matches!(error, Error::InvalidInput { .. }));
             let (name, reason) = match error {
                 Error::InvalidInput { name, reason } => (name, reason),
@@ -69,12 +69,12 @@ macro_rules! call_checks {
             out = 12345.0;
             detail = dirty_detail();
             // SAFETY: out and detail are separate, aligned, writable values.
-            let code = unsafe { capi::$convert(0.0, &raw mut out, &raw mut detail) };
+            let code = unsafe { capi::$convert(0.0, 0.1, &raw mut out, &raw mut detail) };
             check_status(code, 257, 1, "invalid_input");
             check_detail(&detail, code, name, reason);
             assert_eq!(out.to_bits(), <$t>::from(12345_u16).to_bits());
 
-            let error = valve::kv_to_cv::<$t>(<$t>::MAX).unwrap_err();
+            let error = valve::k_to_cv::<$t>(<$t>::MIN_POSITIVE, 0.1).unwrap_err();
             assert!(matches!(error, Error::NoValue { .. }));
             let reason = match error {
                 Error::NoValue { reason } => reason,
@@ -82,23 +82,23 @@ macro_rules! call_checks {
             };
             detail = dirty_detail();
             // SAFETY: out and detail are separate, aligned, writable values.
-            let code = unsafe { capi::$overflow(<$t>::MAX, &raw mut out, &raw mut detail) };
+            let code = unsafe { capi::$overflow(<$t>::MIN_POSITIVE, 0.1, &raw mut out, &raw mut detail) };
             check_status(code, 2, 2, "no_value");
             check_detail(&detail, code, "", reason);
             assert_eq!(out.to_bits(), <$t>::from(12345_u16).to_bits());
 
             detail = dirty_detail();
             // SAFETY: null out is supported; detail is aligned and writable.
-            let code = unsafe { capi::$convert(10.0, core::ptr::null_mut(), &raw mut detail) };
-            check_status(code, 516, 4, "null_pointer");
+            let code = unsafe { capi::$convert(10.0, 0.1, core::ptr::null_mut(), &raw mut detail) };
+            check_status(code, 772, 4, "null_pointer");
             check_detail(&detail, code, "out", "the pointer is null");
 
             // SAFETY: out is writable and null detail is supported.
-            let code = unsafe { capi::$convert(10.0, &raw mut out, core::ptr::null_mut()) };
+            let code = unsafe { capi::$convert(10.0, 0.1, &raw mut out, core::ptr::null_mut()) };
             check_status(code, 0, 0, "ok");
             assert_eq!(
                 out.to_bits(),
-                valve::cv_to_kv::<$t>(10.0).unwrap().to_bits()
+                valve::cv_to_k::<$t>(10.0, 0.1).unwrap().to_bits()
             );
         }
     };
@@ -107,12 +107,12 @@ macro_rules! call_checks {
 call_checks!(
     calls_match_core_f64,
     f64,
-    rm_fluidfittings_cv_to_kv,
-    rm_fluidfittings_kv_to_cv
+    rm_fluidfittings_cv_to_k,
+    rm_fluidfittings_k_to_cv
 );
 call_checks!(
     calls_match_core_f32,
     f32,
-    rm_fluidfittings_cv_to_kv_f32,
-    rm_fluidfittings_kv_to_cv_f32
+    rm_fluidfittings_cv_to_k_f32,
+    rm_fluidfittings_k_to_cv_f32
 );

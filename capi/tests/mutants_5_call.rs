@@ -51,12 +51,12 @@ macro_rules! conversion_calls {
         fn $test() {
             // Given valid inputs including the smallest positive normal value,
             // when converted through C, then bits match the core and detail clears.
-            for kv in [<$t>::MIN_POSITIVE, 1.0, 10.0] {
-                let expected = valve::kv_to_cv::<$t>(kv).unwrap();
+            for kv in [0.001, 1.0, 10.0] {
+                let expected = valve::k_to_cv::<$t>(kv, 0.1).unwrap();
                 let mut out: $t = -123.0;
                 let mut detail = dirty_detail();
                 // SAFETY: out and detail are separate aligned writable values.
-                let code = unsafe { capi::$export(kv, &raw mut out, &raw mut detail) };
+                let code = unsafe { capi::$export(kv, 0.1, &raw mut out, &raw mut detail) };
                 check_status(code, 0, 0, "ok");
                 assert_eq!(out.to_bits(), expected.to_bits());
                 check_detail(&detail, 0, "", "");
@@ -64,8 +64,8 @@ macro_rules! conversion_calls {
 
             // Given zero or an overflowing conversion, when called through C,
             // then the core error survives and the output bits remain untouched.
-            for kv in [0.0, <$t>::MAX] {
-                let error = valve::kv_to_cv::<$t>(kv).unwrap_err();
+            for kv in [0.0, <$t>::MIN_POSITIVE] {
+                let error = valve::k_to_cv::<$t>(kv, 0.1).unwrap_err();
                 let (expected_code, kind, kind_name, field, reason) = match error {
                     Error::InvalidInput { name, reason } => (257, 1, "invalid_input", name, reason),
                     Error::NoValue { reason } => (2, 2, "no_value", "", reason),
@@ -75,7 +75,7 @@ macro_rules! conversion_calls {
                 let mut out = sentinel;
                 let mut detail = dirty_detail();
                 // SAFETY: out and detail are separate aligned writable values.
-                let code = unsafe { capi::$export(kv, &raw mut out, &raw mut detail) };
+                let code = unsafe { capi::$export(kv, 0.1, &raw mut out, &raw mut detail) };
                 check_status(code, expected_code, kind, kind_name);
                 check_detail(&detail, code, field, reason);
                 assert_eq!(out.to_bits(), sentinel.to_bits());
@@ -84,22 +84,22 @@ macro_rules! conversion_calls {
             // Given null output and an invalid input, when called, then null wins.
             let mut detail = dirty_detail();
             // SAFETY: null output is supported and detail is aligned and writable.
-            let code = unsafe { capi::$export(0.0, core::ptr::null_mut(), &raw mut detail) };
-            check_status(code, 516, 4, "null_pointer");
+            let code = unsafe { capi::$export(0.0, 0.1, core::ptr::null_mut(), &raw mut detail) };
+            check_status(code, 772, 4, "null_pointer");
             check_detail(&detail, code, "out", "the pointer is null");
 
             // Given null detail, when called, then the core result still arrives.
             let mut out: $t = -123.0;
             // SAFETY: out is aligned and writable and null detail is supported.
-            let code = unsafe { capi::$export(10.0, &raw mut out, core::ptr::null_mut()) };
+            let code = unsafe { capi::$export(10.0, 0.1, &raw mut out, core::ptr::null_mut()) };
             check_status(code, 0, 0, "ok");
             assert_eq!(
                 out.to_bits(),
-                valve::kv_to_cv::<$t>(10.0).unwrap().to_bits()
+                valve::k_to_cv::<$t>(10.0, 0.1).unwrap().to_bits()
             );
         }
     };
 }
 
-conversion_calls!(conversion_call_f64, f64, rm_fluidfittings_kv_to_cv);
-conversion_calls!(conversion_call_f32, f32, rm_fluidfittings_kv_to_cv_f32);
+conversion_calls!(conversion_call_f64, f64, rm_fluidfittings_k_to_cv);
+conversion_calls!(conversion_call_f32, f32, rm_fluidfittings_k_to_cv_f32);
