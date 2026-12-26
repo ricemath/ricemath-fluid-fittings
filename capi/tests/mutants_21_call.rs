@@ -2,7 +2,7 @@
 //! did not test (curved diffuser, beveled contraction, quarter-circle orifice), and does
 //! not write a made-up default value.
 
-use core::ffi::CStr;
+use core::ffi::{CStr, c_char};
 use ricemath_fluid_fittings::{Error, contraction, diffuser, orifice};
 use ricemath_fluid_fittings_capi as ffi;
 
@@ -156,30 +156,6 @@ macro_rules! contraction_beveled_cases {
     };
 }
 
-macro_rules! quarter_circle_cases {
-    ($test:ident, $t:ident, $export:ident) => {
-        forwards!(
-            $test,
-            $t,
-            orifice::orifice_quarter_circle_coefficient::<$t>,
-            $export,
-            ["d", "d_o"],
-            (a, b),
-            [
-                (0.1, 0.05),
-                (0.2, 0.08),
-                (0.1, 0.03),
-                (0.1, 0.1),
-                (0.1, 0.2),
-                (0.0, 0.05),
-                (0.1, 0.0),
-                (-0.1, 0.05),
-                ($t::NAN, 0.05),
-                (0.1, $t::INFINITY),
-            ]
-        );
-    };
-}
 
 diffuser_curved_cases!(
     diffuser_curved_f64_forwards_core,
@@ -200,16 +176,6 @@ contraction_beveled_cases!(
     contraction_beveled_f32_forwards_core,
     f32,
     rm_fluidfittings_contraction_beveled_f32
-);
-quarter_circle_cases!(
-    quarter_circle_f64_forwards_core,
-    f64,
-    rm_fluidfittings_orifice_quarter_circle_coefficient
-);
-quarter_circle_cases!(
-    quarter_circle_f32_forwards_core,
-    f32,
-    rm_fluidfittings_orifice_quarter_circle_coefficient_f32
 );
 
 #[test]

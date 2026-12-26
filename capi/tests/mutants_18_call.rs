@@ -1,6 +1,6 @@
 //! C caller checks for forwarding conversion results in both feature modes.
 
-use core::ffi::CStr;
+use core::ffi::{CStr, c_char};
 use ricemath_fluid_fittings::Error;
 use ricemath_fluid_fittings_capi as ffi;
 

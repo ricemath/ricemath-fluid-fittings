@@ -1,6 +1,6 @@
 //! C-call regression tests for zero velocity, invalid density and overflow.
 
-use core::ffi::CStr;
+use core::ffi::{CStr, c_char};
 use ricemath_fluid_fittings as core_crate;
 use ricemath_fluid_fittings_capi as ffi;
 

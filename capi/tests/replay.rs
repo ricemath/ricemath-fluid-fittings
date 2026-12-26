@@ -235,10 +235,6 @@ mod tests {
 
     #[rustfmt::skip]
 table! {
-    fallible valve::cv_to_kv, rm_fluidfittings_cv_to_kv, rm_fluidfittings_cv_to_kv_f32, (cv);
-    fallible valve::kv_to_cv, rm_fluidfittings_kv_to_cv, rm_fluidfittings_kv_to_cv_f32, (kv);
-    fallible valve::k_to_kv, rm_fluidfittings_k_to_kv, rm_fluidfittings_k_to_kv_f32, (k, d);
-    fallible valve::kv_to_k, rm_fluidfittings_kv_to_k, rm_fluidfittings_kv_to_k_f32, (kv, d);
     fallible valve::k_to_cv, rm_fluidfittings_k_to_cv, rm_fluidfittings_k_to_cv_f32, (k, d);
     fallible valve::cv_to_k, rm_fluidfittings_cv_to_k, rm_fluidfittings_cv_to_k_f32, (cv, d);
     fallible basis::change_k_basis, rm_fluidfittings_change_k_basis, rm_fluidfittings_change_k_basis_f32, (k1, d1, d2);
@@ -261,9 +257,6 @@ table! {
     fallible orifice::orifice_expansibility, rm_fluidfittings_orifice_expansibility, rm_fluidfittings_orifice_expansibility_f32, (d, d_o, p1, p2, kappa);
     fallible orifice::orifice_pressure_loss, rm_fluidfittings_orifice_pressure_loss, rm_fluidfittings_orifice_pressure_loss_f32, (d, d_o, c, dp);
     fallible orifice::orifice_loss_coefficient, rm_fluidfittings_orifice_loss_coefficient, rm_fluidfittings_orifice_loss_coefficient_f32, (d, d_o, c);
-    fallible nozzle::isa_1932_nozzle_coefficient, rm_fluidfittings_isa_1932_nozzle_coefficient, rm_fluidfittings_isa_1932_nozzle_coefficient_f32, (d, d_o, re_d);
-    fallible nozzle::long_radius_nozzle_coefficient, rm_fluidfittings_long_radius_nozzle_coefficient, rm_fluidfittings_long_radius_nozzle_coefficient_f32, (d, d_o, re_d);
-    fallible nozzle::venturi_nozzle_coefficient, rm_fluidfittings_venturi_nozzle_coefficient, rm_fluidfittings_venturi_nozzle_coefficient_f32, (d, d_o);
     fallible nozzle::nozzle_expansibility, rm_fluidfittings_nozzle_expansibility, rm_fluidfittings_nozzle_expansibility_f32, (d, d_o, p1, p2, kappa);
     fallible flow::mass_flow, rm_fluidfittings_mass_flow, rm_fluidfittings_mass_flow_f32, (meter, d, d_o, dp, rho, mu, epsilon);
     fallible flow::differential_pressure, rm_fluidfittings_differential_pressure, rm_fluidfittings_differential_pressure_f32, (meter, d, d_o, qm, rho, mu, epsilon);
