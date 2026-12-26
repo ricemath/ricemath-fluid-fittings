@@ -20,6 +20,11 @@ func meterOf(code float64) Meter {
 }
 
 func flowReplay[T Float](t *testing.T) {
+	// Counts of the orifice rows only: the rows of the withdrawn nozzle meters are skipped.
+	dpX := 60
+	if is32[T]() {
+		dpX = 61
+	}
 	for _, tc := range []struct {
 		name   string
 		fn     func([]T) (T, error)
@@ -27,10 +32,10 @@ func flowReplay[T Float](t *testing.T) {
 	}{
 		{"mass_flow", func(a []T) (T, error) {
 			return MassFlow(meterOf(float64(a[0])), a[1], a[2], a[3], a[4], a[5], a[6])
-		}, [3]int{356, 32, 312}},
+		}, [3]int{193, 31, 150}},
 		{"differential_pressure", func(a []T) (T, error) {
 			return DifferentialPressure(meterOf(float64(a[0])), a[1], a[2], a[3], a[4], a[5], a[6])
-		}, [3]int{175, 31, 124}},
+		}, [3]int{102, 30, dpX}},
 	} {
 		r := replay[T](t, tc.name, tc.fn)
 		t.Logf("%s %s: %+v", fileOf[T](), tc.name, r)
