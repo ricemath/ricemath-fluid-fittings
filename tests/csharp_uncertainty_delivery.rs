@@ -32,7 +32,7 @@ fn side_by_side_section_shows_both_calls_and_says_plain_is_unchanged() {
 
 #[test]
 fn documented_numbers_are_checked_by_the_executed_example() {
-    for number in ["133.562642", "17.104364", "17.10436"] {
+    for number in ["133.562642", "13.356264", "13.35626"] {
         assert!(README.contains(number), "{number}");
     }
     assert!(TESTS.contains("DocExample") && TESTS.contains("BendMiter"));
