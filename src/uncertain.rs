@@ -27,7 +27,7 @@ pub(crate) mod valve_u;
 
 // The measured-value types are shared by the ricemath libraries: they live in `ricemath-core`.
 pub use num_core::Fraction;
-pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// Why an uncertain call gave no result.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -254,8 +254,8 @@ pub(crate) fn split<T: Float, const N: usize>(m: &[Measured<T>; N]) -> ([T; N], 
     let mut v = [T::ZERO; N];
     let mut s = [T::ZERO; N];
     for ((a, b), x) in v.iter_mut().zip(s.iter_mut()).zip(m) {
-        *a = x.value;
-        *b = x.std_dev;
+        *a = x.value();
+        *b = x.std_dev();
     }
     (v, s)
 }
