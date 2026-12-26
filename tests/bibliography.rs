@@ -96,13 +96,23 @@ fn a_gap_name_that_is_not_in_first_gaps_fails() {
 
 #[test]
 fn a_complete_function_in_the_gap_list_fails() {
-    fails_with(
-        "complete",
+    let root = sample("complete");
+    edit(
+        &root,
         "docs/bibliography/first-gaps.txt",
         "beta\n",
         "beta\nalpha\n",
-        "x",
     );
+    edit(
+        &root,
+        "docs/missing-citations.txt",
+        "beta\tnot read\n",
+        "beta\tnot read\nalpha\tx\n",
+    );
+    let (ok, err) = tool("--check", &root);
+    assert!(!ok, "the check must fail");
+    assert!(err.contains("alpha: complete, so remove it"), "{err}");
+    let _ = fs::remove_dir_all(&root);
 }
 
 #[test]
