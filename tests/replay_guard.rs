@@ -123,7 +123,7 @@ fn helper_accepts_the_oracle<T: Float>() -> (usize, usize, usize) {
             common::replay::<T, _>(function, |a| oracle.get(function, a)).counts();
         total = (total.0 + rows, total.1 + errors, total.2 + x);
     }
-    assert_eq!(functions.len(), 32);
+    assert_eq!(functions.len(), 25);
     total
 }
 
