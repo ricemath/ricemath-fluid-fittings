@@ -1,6 +1,6 @@
 # Compute ISO 5167 orifice and nozzle mass flow
 
-Compute mass flow in kg/s from differential pressure in Pa with ISO 5167-1 meter equations, the ISO 5167-2 Reader-Harris/Gallagher orifice correlation, or ISO 5167-3 nozzle correlations.
+Compute mass flow in kg/s from differential pressure in Pa with ISO 5167-1 meter equations, the ISO 5167-2 Reader-Harris/Gallagher orifice correlation. The ISA 1932, long radius and Venturi nozzle meters are withdrawn: `mass_flow` and `differential_pressure` return `Error::NoValue` for them. See [the withdrawn functions](../WITHDRAWN.md).
 
 ## Compute flow from a pressure difference
 

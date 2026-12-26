@@ -1,6 +1,6 @@
 # Convert valve Cv, Kv and K
 
-Convert valve flow coefficients Cv (US gal/min at 1 psi), Kv (m³/h at 1 bar) and dimensionless loss coefficient K with the crate's exact water-flow definitions. K refers to velocity in the pipe of diameter `d`; the water density definition is 1000 kg/m³.
+Convert the valve flow coefficient Cv (US gal/min at 1 psi) and the dimensionless loss coefficient K. The Kv functions (`cv_to_kv`, `kv_to_cv`, `k_to_kv`, `kv_to_k`) are withdrawn: each call returns `Error::NoValue`. See [the withdrawn functions](../WITHDRAWN.md). K refers to velocity in the pipe of diameter `d`; the water density definition is 1000 kg/m³.
 
 ## Convert a data sheet value
 
@@ -18,14 +18,13 @@ Body for a function returning `Result<(), Error>`:
     Ok::<(), Error>(())
 ```
 
-Use `kv_to_cv` for Kv to Cv, `cv_to_k` for Cv to K, and `k_to_kv` for K to Kv.
+Use `cv_to_k` for Cv to K and `k_to_cv` for K to Cv. The density is 1000 kg/m³ at dp = 1 psi. NASA KSC-STD-Z-0017 Eq. 1 prints 890.3 d^4/Cv^2 (d in inch), which is 0.09 % higher.
 
 ## Supply inputs in the right units
 
 | Input | Unit | Valid range | Outside range |
 |---|---|---|---|
 | `cv` | US gal/min at 1 psi | Finite, > 0 | `InvalidInput` |
-| `kv` | m³/h at 1 bar | Finite, > 0 | `InvalidInput` |
 | `k` | Dimensionless | Finite, > 0 | `InvalidInput` |
 | `d` | m | Finite, > 0 | `InvalidInput` |
 
@@ -39,10 +38,6 @@ Use `kv_to_cv` for Kv to Cv, `cv_to_k` for Cv to K, and `k_to_kv` for K to Kv.
 
 | Function | f64 | f32 |
 |---|---|---|
-| `cv_to_kv` | 0.000 | 0.3187 |
-| `kv_to_cv` | 0.000 | 0.2268 |
-| `k_to_kv` | 0.9769 | 1.376 |
-| `kv_to_k` | 2.502 | 1.931 |
 | `k_to_cv` | 1.418 | 1.264 |
 | `cv_to_k` | 2.470 | 2.823 |
 
@@ -53,7 +48,7 @@ These are observed formula errors, not measurement uncertainties or universal bo
 Do not enter millimetres for `d`, L/min for Kv, or Imperial gallons for Cv. Zero is rejected even for a closed valve. All arguments must use the same float type.
 `f32` can overflow at magnitudes that fit in `f64`; intermediate arithmetic also matters.
 The exact K conversions differ by about 0.07 percent from the rounded handbook form;
-these four functions have no route X comparison. See [the spec](../../spec/valve.yaml).
+these two functions have no route X comparison. See [the spec](../../spec/valve.yaml).
 
 ## Related
 
