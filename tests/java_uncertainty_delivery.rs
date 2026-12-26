@@ -7,7 +7,7 @@ const EXAMPLE: &str = include_str!("../java/src/test/java/DocExampleTest.java");
 #[test]
 fn plain_call_comes_before_any_uncertainty_text() {
     let plain = README
-        .find("FluidFittings.cvToKv(10.0)")
+        .find("FluidFittings.cvToK(10.0, 0.05)")
         .expect("plain example");
     let section = README
         .find("## Uncertain inputs")
@@ -23,8 +23,8 @@ fn side_by_side_section_shows_both_calls_and_says_plain_is_unchanged() {
         .find("### Plain and measured calls side by side")
         .expect("side by side");
     let text = &README[start..];
-    assert!(text.contains("FluidFittings.cvToKv(10.0)"));
-    assert!(text.contains("FluidFittings.cvToKv(new Measured(10.0, 0.5))"));
+    assert!(text.contains("FluidFittings.cvToK(10.0, 0.05)"));
+    assert!(text.contains("FluidFittings.cvToK(new Measured(10.0, 0.5), Measured.exact(0.05))"));
     assert!(text.contains("The plain calls do not change"));
     assert!(text.contains("Measured.exact(10.0)"));
     assert!(text.contains("near_limit") && text.contains("UNAVAILABLE"));
@@ -32,7 +32,7 @@ fn side_by_side_section_shows_both_calls_and_says_plain_is_unchanged() {
 
 #[test]
 fn documented_numbers_are_checked_by_the_executed_example() {
-    for number in ["8.649777", "0.432489", "0.864978"] {
+    for number in ["133.562642", "13.356264", "-26.712528"] {
         assert!(README.contains(number) && EXAMPLE.contains(number));
     }
     assert!(EXAMPLE.contains("near_limit: angle"));

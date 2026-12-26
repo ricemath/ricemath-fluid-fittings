@@ -65,10 +65,14 @@ while ( $pod =~ m{^=head2\s+([^\n]+)\n(.*?)(?=^=head[12]|^=cut|\z)}xmsg ) {
 for my $name (@Math::RiceMath::FluidFittings::EXPORT_OK) {
     ok( $documented{$name}, "$name has a nonempty head2 entry" );
     my $body = $documented{$name} // q{};
-    like( $body, qr/Inputs:/xms,        "$name documents inputs" );
-    like( $body, qr/Returns:/xms,       "$name documents its result" );
-    like( $body, qr/Errors:/xms,        "$name documents errors" );
-    like( $body, qr/^[ ]{4}.*\w+\(/xms, "$name has a usage example" );
+    like( $body, qr/Inputs:/xms,  "$name documents inputs" );
+    like( $body, qr/Returns:/xms, "$name documents its result" );
+    like( $body, qr/Errors:/xms,  "$name documents errors" );
+    like(
+        $body,
+        qr/^[ ]{4}.*\w+\(|^Withdrawn:[ ]/xms,
+        "$name has a usage example or a withdrawn note"
+    );
 }
 
 # Given constant functions, when documented, then no native domain errors are claimed.

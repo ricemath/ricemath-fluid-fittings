@@ -5,7 +5,7 @@ end
 
 %!test
 %! % Given invalid input or overflow, when either form runs, then keep C details.
-%! calls = {@() ricemath.fluidfittings.k_to_kv(-1, 0.1), ...
+%! calls = {@() ricemath.fluidfittings.k_to_cv(-1, 0.1), ...
 %!          @() ricemath.fluidfittings.pressure_drop(realmax, realmax, 2)};
 %! kinds = {'invalid_input', 'no_value'};
 %! fields = {'k', ''};
@@ -31,10 +31,10 @@ end
 %!     end
 %! end
 %! % Given successful, empty or partly invalid arrays, when called, then return atomically.
-%! [result, fault] = ricemath.fluidfittings.cv_to_kv(1);
+%! [result, fault] = ricemath.fluidfittings.cv_to_k(1, 0.05);
 %! assert(~isempty(result) && isempty(fault));
-%! [result, fault] = ricemath.fluidfittings.cv_to_kv([1, -1, 2]);
+%! [result, fault] = ricemath.fluidfittings.cv_to_k([1, -1, 2], 0.05);
 %! assert(isempty(result) && fault.status == 257);
-%! [result, fault] = ricemath.fluidfittings.cv_to_kv(zeros(0, 2));
+%! [result, fault] = ricemath.fluidfittings.cv_to_k(zeros(0, 2), 0.05);
 %! assert(size(result), [0, 2]);
 %! assert(isempty(fault));

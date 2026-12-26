@@ -15,8 +15,16 @@ Set `RICEMATH_FLUIDFITTINGS_LIB` to the full path of the library file.
 
 ## Example
 
-    use Math::RiceMath::FluidFittings qw(cv_to_kv pressure_drop);
-    printf "kv = %.6g\n", cv_to_kv(10);
+    use Math::RiceMath::FluidFittings qw(cv_to_k pressure_drop);
+    printf "k = %.6g\n", cv_to_k( 10, 0.05 );
     printf "dp = %.6g Pa\n", pressure_drop( 2, 1000, 3 );
 
 See docs/perl.md in the repository for the full list of functions.
+
+## Withdrawn functions
+
+These functions are withdrawn: `isa_1932_nozzle_coefficient`, `long_radius_nozzle_coefficient`,
+`venturi_nozzle_coefficient`, `orifice_quarter_circle_coefficient`, `cv_to_kv`, `kv_to_cv`, `k_to_kv`
+and `kv_to_k`, with their `_f32` twins. The binding stays. Nobody works on them, and a later version
+returns an error for each call. The reason is in
+[WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).

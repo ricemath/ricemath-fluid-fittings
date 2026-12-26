@@ -53,6 +53,25 @@ const FILES: [(&str, &str); 10] = [
     ),
 ];
 
+/// The list of withdrawn functions (name, TAB, reason; a name with `[meters]` is withdrawn for them only).
+const WITHDRAWN: &str = include_str!("../../docs/withdrawn.txt");
+
+/// The meter numbers of `Isa1932Nozzle`, `LongRadiusNozzle` and `VenturiNozzle`.
+const WITHDRAWN_METERS: [f64; 3] = [3.0, 4.0, 5.0];
+
+/// Tells whether docs/withdrawn.txt names the function (for the meter in `args`, if the entry has meters).
+fn is_withdrawn(function: &str, args: &[f64]) -> bool {
+    WITHDRAWN.lines().any(|line| {
+        let entry = line.split('\t').next().unwrap_or("");
+        match entry.split_once('[') {
+            Some((name, _)) => {
+                name == function && args.first().is_some_and(|m| WITHDRAWN_METERS.contains(m))
+            }
+            None => entry == function,
+        }
+    })
+}
+
 fn hex(values: &[f64]) -> String {
     if values.is_empty() {
         return "-".to_string();
@@ -119,6 +138,62 @@ fn exact_zero<T: Copy + Into<f64>>(results: &[T], name: &str, count: usize) -> R
     ))
 }
 
+/// Checks a core fault against the fixture column; returns the status and the field text.
+fn core_fault(
+    fault: &ricemath_fluid_fittings_capi::Fault,
+    name: &str,
+    count: usize,
+    want: &str,
+) -> Result<(i32, String), String> {
+    let d = fault.detail();
+    let field = field_text(&d.field);
+    // The column is `NoValue`, `InvalidInput:<name>` or (some files) the bare name.
+    let ok = if want == "NoValue" {
+        d.code & 255 == 2
+    } else {
+        d.code & 255 == 1 && field == want.strip_prefix("InvalidInput:").unwrap_or(want)
+    };
+    if !ok {
+        return Err(format!(
+            "{name}: row {count}: error {} {field}, wanted {want}",
+            d.code
+        ));
+    }
+    Ok((
+        d.code,
+        if field.is_empty() {
+            "-".to_string()
+        } else {
+            field
+        },
+    ))
+}
+
+fn judge(
+    outcome: &Result<(), Fault>,
+    equality_row: bool,
+    results: &[impl Copy + Into<f64>],
+    name: &str,
+    count: usize,
+    want: &str,
+) -> Result<(i32, String), String> {
+    Ok(match outcome {
+        Ok(()) if equality_row => {
+            exact_zero(results, name, count)?;
+            (0, "-".to_string())
+        }
+        Ok(()) if want == "-" => (0, "-".to_string()),
+        Ok(()) => return Err(format!("{name}: row {count} gave a value, wanted {want}")),
+        Err(Fault::BadCall(why)) => {
+            return Err(format!("{name}: row {count}: bad call: {why}"));
+        }
+        Err(Fault::Uncertain(_)) => {
+            return Err(format!("{name}: row {count}: unexpected uncertainty fault"));
+        }
+        Err(Fault::Core(fault)) => core_fault(fault, name, count, want)?,
+    })
+}
+
 fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
     let kind = if name.ends_with("_f32.tsv") {
         "f32"
@@ -138,6 +213,10 @@ fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
         }
         let at = error_at.ok_or_else(|| format!("{name}: no column line before a row"))?;
         let (number, all, want) = parse_row(name, line, at)?;
+        // A row of a withdrawn function is not replayed (docs/WITHDRAWN.md).
+        if is_withdrawn(line.split('\t').next().unwrap_or(""), &all) {
+            continue;
+        }
         // A file shared by functions of different arity pads its columns: the function takes
         // the leading values, as many as its count (the one count that is not a bad call).
         let mut results = Vec::new();
@@ -157,44 +236,7 @@ fn replay(name: &str, text: &str, out: &mut String) -> Result<usize, String> {
         let outcome = run(&args);
         count += 1;
         let equality_row = is_equality_row(name, &args, want);
-        let (status, detail) = match outcome {
-            Ok(()) if equality_row => {
-                exact_zero(&results, name, count)?;
-                (0, "-".to_string())
-            }
-            Ok(()) if want == "-" => (0, "-".to_string()),
-            Ok(()) => return Err(format!("{name}: row {count} gave a value, wanted {want}")),
-            Err(Fault::BadCall(why)) => {
-                return Err(format!("{name}: row {count}: bad call: {why}"));
-            }
-            Err(Fault::Uncertain(_)) => {
-                return Err(format!("{name}: row {count}: unexpected uncertainty fault"));
-            }
-            Err(Fault::Core(fault)) => {
-                let d = fault.detail();
-                let field = field_text(&d.field);
-                // The column is `NoValue`, `InvalidInput:<name>` or (some files) the bare name.
-                let ok = if want == "NoValue" {
-                    d.code & 255 == 2
-                } else {
-                    d.code & 255 == 1 && field == want.strip_prefix("InvalidInput:").unwrap_or(want)
-                };
-                if !ok {
-                    return Err(format!(
-                        "{name}: row {count}: error {} {field}, wanted {want}",
-                        d.code
-                    ));
-                }
-                (
-                    d.code,
-                    if field.is_empty() {
-                        "-".to_string()
-                    } else {
-                        field
-                    },
-                )
-            }
-        };
+        let (status, detail) = judge(&outcome, equality_row, &results, name, count, want)?;
         let _ = writeln!(
             out,
             "R\t{kind}\t{number}\t{name}:{count}\t{}\t{}\t{status}\t{detail}",

@@ -26,21 +26,21 @@ A program that gets a result:
 ```python
 import pyrmathfluidfittings as ff
 
-print(f"{ff.cv_to_kv(10.0):.15g}")
+print(f"{ff.cv_to_k(10.0, 0.05):.15g}")
 print(f"{ff.expansion_sudden(0.05, 0.1):.15g}")
-flow = ff.mass_flow(5, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0)
+flow = ff.mass_flow(0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0)
 print(f"{flow:.15g} kg/s")
 ```
 
 Output:
 
 ```text
-8.64977655442302
+133.56264158929
 0.5625
-0.885279479305701 kg/s
+0.563809855062128 kg/s
 ```
 
-The first argument of `mass_flow` is the meter code. Code 5 is the venturi nozzle.
+The first argument of `mass_flow` is the meter code. Code 0 is an orifice plate with corner taps.
 
 A program that shows an error:
 
@@ -94,22 +94,22 @@ Index:
 - [`expansion_sudden`](#expansion_sudden)
 - [`differential_pressure`](#differential_pressure)
 - [`mass_flow`](#mass_flow)
-- [`isa_1932_nozzle_coefficient`](#isa_1932_nozzle_coefficient)
-- [`long_radius_nozzle_coefficient`](#long_radius_nozzle_coefficient)
+- [`isa_1932_nozzle_coefficient`](#isa_1932_nozzle_coefficient) (withdrawn, see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md))
+- [`long_radius_nozzle_coefficient`](#long_radius_nozzle_coefficient) (withdrawn, see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md))
 - [`nozzle_expansibility`](#nozzle_expansibility)
-- [`venturi_nozzle_coefficient`](#venturi_nozzle_coefficient)
+- [`venturi_nozzle_coefficient`](#venturi_nozzle_coefficient) (withdrawn, see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md))
 - [`orifice_coefficient`](#orifice_coefficient)
 - [`orifice_coefficient_from_loss`](#orifice_coefficient_from_loss)
 - [`orifice_expansibility`](#orifice_expansibility)
 - [`orifice_loss_coefficient`](#orifice_loss_coefficient)
 - [`orifice_pressure_loss`](#orifice_pressure_loss)
-- [`orifice_quarter_circle_coefficient`](#orifice_quarter_circle_coefficient)
+- [`orifice_quarter_circle_coefficient`](#orifice_quarter_circle_coefficient) (withdrawn, see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md))
 - [`cv_to_k`](#cv_to_k)
-- [`cv_to_kv`](#cv_to_kv)
+- [`cv_to_kv`](#cv_to_kv) (withdrawn, see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md))
 - [`k_to_cv`](#k_to_cv)
-- [`k_to_kv`](#k_to_kv)
-- [`kv_to_cv`](#kv_to_cv)
-- [`kv_to_k`](#kv_to_k)
+- [`k_to_kv`](#k_to_kv) (withdrawn, see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md))
+- [`kv_to_cv`](#kv_to_cv) (withdrawn, see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md))
+- [`kv_to_k`](#kv_to_k) (withdrawn, see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md))
 
 ### `change_k_basis`
 
@@ -793,7 +793,7 @@ Index:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `meter` | `float` | none | integer code: 0 orifice with corner taps, 1 orifice with flange taps, 2 orifice with D and D/2 taps, 3 ISA 1932 nozzle, 4 long radius nozzle, 5 venturi nozzle | 0 to 5; a whole number |
+  | `meter` | `float` | none | integer code: 0 orifice with corner taps, 1 orifice with flange taps, 2 orifice with D and D/2 taps, 3 ISA 1932 nozzle, 4 long radius nozzle, 5 venturi nozzle (codes 3, 4 and 5 are withdrawn, see the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md)) | 0 to 5; a whole number |
   | `d` | `float` | metres | pipe diameter | more than 0 |
   | `d_o` | `float` | metres | throat or hole diameter | more than 0 and less than `d` |
   | `qm` | `float` | kg/s | mass flow | more than 0 |
@@ -811,7 +811,7 @@ Index:
   ```python
   import pyrmathfluidfittings as ff
 
-  print(f"{ff.differential_pressure(5, 0.1, 0.05, 0.885279479305701, 998.0, 1e-3, 1.0):.15g}")
+  print(f"{ff.differential_pressure(0, 0.1, 0.05, 0.563809855062128, 998.0, 1e-3, 1.0):.15g}")
   ```
 
   Output:
@@ -831,7 +831,7 @@ Index:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `meter` | `float` | none | integer code: 0 orifice with corner taps, 1 orifice with flange taps, 2 orifice with D and D/2 taps, 3 ISA 1932 nozzle, 4 long radius nozzle, 5 venturi nozzle | 0 to 5; a whole number |
+  | `meter` | `float` | none | integer code: 0 orifice with corner taps, 1 orifice with flange taps, 2 orifice with D and D/2 taps, 3 ISA 1932 nozzle, 4 long radius nozzle, 5 venturi nozzle (codes 3, 4 and 5 are withdrawn, see the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md)) | 0 to 5; a whole number |
   | `d` | `float` | metres | pipe diameter | more than 0 |
   | `d_o` | `float` | metres | throat or hole diameter | more than 0 and less than `d` |
   | `dp` | `float` | Pa | measured pressure difference | more than 0 |
@@ -850,18 +850,20 @@ Index:
   ```python
   import pyrmathfluidfittings as ff
 
-  print(f"{ff.mass_flow(5, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0):.15g}")
+  print(f"{ff.mass_flow(0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0):.15g}")
   ```
 
   Output:
 
   ```text
-  0.885279479305701
+  0.563809855062128
   ```
 
 - **Method:** Repeats a guess of the flow until the discharge coefficient and the flow agree.
 
 ### `isa_1932_nozzle_coefficient`
+
+- **Withdrawn:** This function is withdrawn. It stays in the package, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
 
@@ -879,23 +881,13 @@ Index:
 
   - `InvalidInputError` (also a `ValueError`). Cause: A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:**
-
-  ```python
-  import pyrmathfluidfittings as ff
-
-  print(f"{ff.isa_1932_nozzle_coefficient(0.1, 0.05, 1e5):.15g}")
-  ```
-
-  Output:
-
-  ```text
-  0.973255060187738
-  ```
+- **Example:** none, because the function is withdrawn.
 
 - **Method:** The equation of ISO 5167-3.
 
 ### `long_radius_nozzle_coefficient`
+
+- **Withdrawn:** This function is withdrawn. It stays in the package, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
 
@@ -913,19 +905,7 @@ Index:
 
   - `InvalidInputError` (also a `ValueError`). Cause: A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:**
-
-  ```python
-  import pyrmathfluidfittings as ff
-
-  print(f"{ff.long_radius_nozzle_coefficient(0.1, 0.05, 1e5):.15g}")
-  ```
-
-  Output:
-
-  ```text
-  0.981898476106926
-  ```
+- **Example:** none, because the function is withdrawn.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -967,6 +947,8 @@ Index:
 
 ### `venturi_nozzle_coefficient`
 
+- **Withdrawn:** This function is withdrawn. It stays in the package, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+
 - **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
 
 - **Call:** `def venturi_nozzle_coefficient(d: float, d_o: float) -> float`. The single-precision form is `venturi_nozzle_coefficient_f32`, with the same arguments.
@@ -982,19 +964,7 @@ Index:
 
   - `InvalidInputError` (also a `ValueError`). Cause: A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:**
-
-  ```python
-  import pyrmathfluidfittings as ff
-
-  print(f"{ff.venturi_nozzle_coefficient(0.1, 0.05):.15g}")
-  ```
-
-  Output:
-
-  ```text
-  0.977137941930465
-  ```
+- **Example:** none, because the function is withdrawn.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -1174,6 +1144,8 @@ Index:
 
 ### `orifice_quarter_circle_coefficient`
 
+- **Withdrawn:** This function is withdrawn. It stays in the package, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+
 - **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
 
 - **Call:** `def orifice_quarter_circle_coefficient(d: float, d_o: float) -> float`. The single-precision form is `orifice_quarter_circle_coefficient_f32`, with the same arguments.
@@ -1189,19 +1161,7 @@ Index:
 
   - `InvalidInputError` (also a `ValueError`). Cause: A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:**
-
-  ```python
-  import pyrmathfluidfittings as ff
-
-  print(f"{ff.orifice_quarter_circle_coefficient(0.1, 0.05):.15g}")
-  ```
-
-  Output:
-
-  ```text
-  0.801835
-  ```
+- **Example:** none, because the function is withdrawn.
 
 - **Method:** A fit against the diameter ratio, as in ISO 15377.
 
@@ -1240,6 +1200,8 @@ Index:
 
 ### `cv_to_kv`
 
+- **Withdrawn:** This function is withdrawn. It stays in the package, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+
 - **In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
 
 - **Call:** `def cv_to_kv(cv: float) -> float`. The single-precision form is `cv_to_kv_f32`, with the same arguments.
@@ -1254,19 +1216,7 @@ Index:
 
   - `InvalidInputError` (also a `ValueError`). Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:**
-
-  ```python
-  import pyrmathfluidfittings as ff
-
-  print(f"{ff.cv_to_kv(10.0):.15g}")
-  ```
-
-  Output:
-
-  ```text
-  8.64977655442302
-  ```
+- **Example:** none, because the function is withdrawn.
 
 - **Method:** Multiplies by a fixed unit factor.
 
@@ -1305,6 +1255,8 @@ Index:
 
 ### `k_to_kv`
 
+- **Withdrawn:** This function is withdrawn. It stays in the package, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+
 - **In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
 
 - **Call:** `def k_to_kv(k: float, d: float) -> float`. The single-precision form is `k_to_kv_f32`, with the same arguments.
@@ -1320,23 +1272,13 @@ Index:
 
   - `InvalidInputError` (also a `ValueError`). Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:**
-
-  ```python
-  import pyrmathfluidfittings as ff
-
-  print(f"{ff.k_to_kv(2.5, 0.05):.15g}")
-  ```
-
-  Output:
-
-  ```text
-  63.2233325793665
-  ```
+- **Example:** none, because the function is withdrawn.
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
 ### `kv_to_cv`
+
+- **Withdrawn:** This function is withdrawn. It stays in the package, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
 
@@ -1352,23 +1294,13 @@ Index:
 
   - `InvalidInputError` (also a `ValueError`). Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:**
-
-  ```python
-  import pyrmathfluidfittings as ff
-
-  print(f"{ff.kv_to_cv(8.65):.15g}")
-  ```
-
-  Output:
-
-  ```text
-  10.0002583252591
-  ```
+- **Example:** none, because the function is withdrawn.
 
 - **Method:** Divides by the same fixed unit factor.
 
 ### `kv_to_k`
+
+- **Withdrawn:** This function is withdrawn. It stays in the package, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
 
@@ -1385,19 +1317,7 @@ Index:
 
   - `InvalidInputError` (also a `ValueError`). Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:**
-
-  ```python
-  import pyrmathfluidfittings as ff
-
-  print(f"{ff.kv_to_k(20.0, 0.05):.15g}")
-  ```
-
-  Output:
-
-  ```text
-  24.9824361402574
-  ```
+- **Example:** none, because the function is withdrawn.
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
@@ -1422,7 +1342,7 @@ An error has these attributes: `status`, `kind`, `kind_name`, `name` (the name o
 import pyrmathfluidfittings as ff
 
 try:
-    ff.k_to_kv(-1.0, 0.1)
+    ff.k_to_cv(-1.0, 0.1)
 except ff.InvalidInputError as error:
     print(error.kind_name, error.name, error.position)
     print(error.reason)

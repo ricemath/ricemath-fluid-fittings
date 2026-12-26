@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/fluid-fittings.js";
 import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
-import { bitFields, fixtures, fromBits, results, toBits } from "./lib/fixtures.ts";
+import { bitFields, fixtures, fromBits, results, toBits, withdrawn } from "./lib/fixtures.ts";
 
 function requireBindings(members: readonly string[], bindings: object): void {
   for (const member of members) {
@@ -111,8 +111,14 @@ await test("Given native fixture results, when bound functions run, then bits an
     seen.size,
     [...source.keys()].filter((id): boolean => !id.includes("_f32.tsv:")).length,
   );
-  for (const name of module.functionNames) assert.ok(covered.has(name), `no replay rows: ${name}`);
-  assert.equal(covered.size, Object.keys(functions).length);
+  const { whole } = withdrawn();
+  for (const name of module.functionNames) {
+    assert.ok(covered.has(name) || whole.has(name), `no replay rows: ${name}`);
+  }
+  const absent = module.functionNames.filter(
+    (name): boolean => whole.has(name) && !covered.has(name),
+  );
+  assert.equal(covered.size + absent.length, Object.keys(functions).length);
   assert.equal(replayed, rows.length);
   assert.ok(replayed > 0);
   t.diagnostic(

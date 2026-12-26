@@ -16,6 +16,22 @@ names_in_order <- c(
   "orifice_quarter_circle_coefficient", "orifice_coefficient_from_loss"
 )
 
+# docs/withdrawn.txt names the withdrawn functions; their rows may be missing from the file.
+withdrawn_path <- function() {
+  for (p in c("docs/withdrawn.txt", "../docs/withdrawn.txt", "../../docs/withdrawn.txt",
+              "../../../docs/withdrawn.txt", "../../../../docs/withdrawn.txt")) {
+    if (file.exists(p)) return(p)
+  }
+  stop("docs/withdrawn.txt not found")
+}
+withdrawn_lines <- sub("\t.*$", "", readLines(withdrawn_path()))
+withdrawn_whole <- withdrawn_lines[!grepl("[", withdrawn_lines, fixed = TRUE)]
+withdrawn_meter <- unique(sub("\\[.*$", "", withdrawn_lines[grepl("[", withdrawn_lines, fixed = TRUE)]))
+is_withdrawn <- function(name, args) {
+  name %in% withdrawn_whole ||
+    (name %in% withdrawn_meter && length(args) > 0L && args[[1L]] %in% c(3, 4, 5))
+}
+
 from_bits <- function(hex) {
   bytes <- as.raw(strtoi(substring(hex, seq(1L, 15L, 2L), seq(2L, 16L, 2L)), 16L))
   readBin(bytes, "double", endian = "big")
@@ -47,6 +63,7 @@ test_that("every f64 case agrees with the C library results", {
     if (f[2L] != "f64") next
     name <- names_in_order[as.integer(f[3L]) + 1L]
     args <- if (f[5L] == "-") list() else lapply(strsplit(f[5L], ",", fixed = TRUE)[[1L]], from_bits)
+    if (is_withdrawn(name, args)) next
     got_status <- 0L
     got_bits <- "-"
     got_field <- "-"
@@ -66,7 +83,7 @@ test_that("every f64 case agrees with the C library results", {
   }
   expect_equal(head(differences, 5L), character())
   expect_gt(replayed, 0L)
-  expect_setequal(seen, names_in_order)
+  expect_setequal(seen, setdiff(names_in_order, withdrawn_whole))
 })
 
 test_that("the replay file ends with a count that matches its lines", {

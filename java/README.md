@@ -80,9 +80,9 @@ import com.ricemath.fluidfittings.Meter;
 
 public class Example {
     public static void main(String[] args) {
-        System.out.println(String.format("%.6f", FluidFittings.cvToKv(10.0)));
+        System.out.println(String.format("%.6f", FluidFittings.cvToK(10.0, 0.05)));
         System.out.println(String.format("%.6f", FluidFittings.expansionSudden(0.05, 0.1)));
-        double flow = FluidFittings.massFlow(Meter.VENTURI_NOZZLE, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0);
+        double flow = FluidFittings.massFlow(Meter.ORIFICE_CORNER, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0);
         System.out.println(String.format("%.6f kg/s", flow));
     }
 }
@@ -91,9 +91,9 @@ public class Example {
 Output:
 
 ```text
-8.649777
+133.562642
 0.562500
-0.885279 kg/s
+0.563810 kg/s
 ```
 
 Write `10.0`, not `10`, for a `double`. A whole number such as `10` picks the `float` form of the method.
@@ -148,8 +148,8 @@ import com.ricemath.fluidfittings.MeasuredResult;
 
 public class MeasuredExample {
     public static void main(String[] args) {
-        double plain = FluidFittings.cvToKv(10.0);
-        MeasuredResult measured = FluidFittings.cvToKv(new Measured(10.0, 0.5));
+        double plain = FluidFittings.cvToK(10.0, 0.05);
+        MeasuredResult measured = FluidFittings.cvToK(new Measured(10.0, 0.5), Measured.exact(0.05));
         System.out.println(String.format("%.6f", plain));
         System.out.println(String.format("%.6f", measured.value()));
         System.out.println(String.format("%.6f", measured.stdDev()));
@@ -161,10 +161,10 @@ public class MeasuredExample {
 Output:
 
 ```text
-8.649777
-8.649777
-0.432489
-0.864978
+133.562642
+133.562642
+13.356264
+-26.712528
 ```
 
 The plain calls do not change. The value of the measured call has the same bits as the plain call. For an input that you know exactly, use `Measured.exact(10.0)`; its standard deviation is 0, so the result has a standard deviation of 0 when all inputs are exact. A plain `double` argument does not mix with a `Measured` argument in one call: wrap it with `Measured.exact`.
@@ -528,6 +528,8 @@ Call it as `FluidFittings.massFlow(...)` with `double` arguments, or with `float
 
 ### isa1932NozzleCoefficient
 
+**Withdrawn:** This function is withdrawn. It stays in the library, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+
 **In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
 
 **Inputs:**
@@ -542,6 +544,8 @@ Call it as `FluidFittings.massFlow(...)` with `double` arguments, or with `float
 Call it as `FluidFittings.isa1932NozzleCoefficient(...)` with `double` arguments, or with `float` arguments for single precision.
 
 ### longRadiusNozzleCoefficient
+
+**Withdrawn:** This function is withdrawn. It stays in the library, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
 
@@ -574,6 +578,8 @@ Call it as `FluidFittings.longRadiusNozzleCoefficient(...)` with `double` argume
 Call it as `FluidFittings.nozzleExpansibility(...)` with `double` arguments, or with `float` arguments for single precision.
 
 ### venturiNozzleCoefficient
+
+**Withdrawn:** This function is withdrawn. It stays in the library, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
 
@@ -668,6 +674,8 @@ Call it as `FluidFittings.orificePressureLoss(...)` with `double` arguments, or 
 
 ### orificeQuarterCircleCoefficient
 
+**Withdrawn:** This function is withdrawn. It stays in the library, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+
 **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
 
 **Inputs:**
@@ -696,6 +704,8 @@ Call it as `FluidFittings.cvToK(...)` with `double` arguments, or with `float` a
 
 ### cvToKv
 
+**Withdrawn:** This function is withdrawn. It stays in the library, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+
 **In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
 
 **Inputs:**
@@ -723,6 +733,8 @@ Call it as `FluidFittings.kToCv(...)` with `double` arguments, or with `float` a
 
 ### kToKv
 
+**Withdrawn:** This function is withdrawn. It stays in the library, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+
 **In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
 
 **Inputs:**
@@ -737,6 +749,8 @@ Call it as `FluidFittings.kToKv(...)` with `double` arguments, or with `float` a
 
 ### kvToCv
 
+**Withdrawn:** This function is withdrawn. It stays in the library, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+
 **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
 
 **Inputs:**
@@ -749,6 +763,8 @@ Call it as `FluidFittings.kToKv(...)` with `double` arguments, or with `float` a
 Call it as `FluidFittings.kvToCv(...)` with `double` arguments, or with `float` arguments for single precision.
 
 ### kvToK
+
+**Withdrawn:** This function is withdrawn. It stays in the library, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
 

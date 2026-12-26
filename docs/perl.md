@@ -36,7 +36,7 @@ PERL5LIB=perl/lib perl perl/examples/example.pl
 Import line. Nothing is exported by default. Name the functions that you use:
 
 ```text
-use Math::RiceMath::FluidFittings qw(cv_to_kv expansion_sudden);
+use Math::RiceMath::FluidFittings qw(cv_to_k expansion_sudden);
 ```
 
 ## Quick start
@@ -48,21 +48,21 @@ package main;
 use strict;
 use warnings;
 use Carp                          qw(croak);
-use Math::RiceMath::FluidFittings qw(cv_to_kv expansion_sudden pressure_drop_f32
-    orifice_coefficient mass_flow k_to_kv);
+use Math::RiceMath::FluidFittings qw(cv_to_k expansion_sudden pressure_drop_f32
+    orifice_coefficient mass_flow k_to_cv);
 
-printf "cv_to_kv(10) = %.12g\n",                     cv_to_kv(10);
+printf "cv_to_k(10, 0.05) = %.12g\n",                cv_to_k( 10, 0.05 );
 printf "expansion_sudden(0.05, 0.1) = %.12g\n",      expansion_sudden( 0.05, 0.1 );
 printf "pressure_drop_f32(2, 1000, 3) = %.12g Pa\n", pressure_drop_f32( 2, 1000, 3 );
 printf "orifice_coefficient = %.12g\n",              orifice_coefficient( 0.1, 0.05, 100_000, 0 );
 printf "mass_flow = %.12g kg/s\n",                   mass_flow( 0, 0.1, 0.05, 100, 1000, 0.001, 1 );
 
-my $ok = eval { k_to_kv( -1, 0.1 ); 1 };
+my $ok = eval { k_to_cv( -1, 0.1 ); 1 };
 if ( !$ok ) {
     my $error = $@;
     croak $error
         if !ref $error || !$error->isa('Math::RiceMath::FluidFittings::Error::InvalidInput');
-    printf "k_to_kv(-1, 0.1): status=%d kind=%s position=%d field=%s\n",
+    printf "k_to_cv(-1, 0.1): status=%d kind=%s position=%d field=%s\n",
         $error->status, $error->kind_name, $error->position, $error->field;
     printf "reason=%s\n", $error->reason;
 }
@@ -72,12 +72,12 @@ if ( !$ok ) {
 
 <!-- expected output of perl/examples/example.pl -->
 ```text
-cv_to_kv(10) = 8.64977655442
+cv_to_k(10, 0.05) = 133.562641589
 expansion_sudden(0.05, 0.1) = 0.5625
 pressure_drop_f32(2, 1000, 3) = 9000 Pa
 orifice_coefficient = 0.606873163265
 mass_flow = 0.564363239934 kg/s
-k_to_kv(-1, 0.1): status=257 kind=invalid_input position=0 field=k
+k_to_cv(-1, 0.1): status=257 kind=invalid_input position=0 field=k
 reason=must be finite and greater than 0
 ```
 
@@ -173,7 +173,7 @@ printf "cv_to_kv(10) = %.12g\n", cv_to_kv(10);
 ```
 
 ```text
-cv_to_kv(10) = 8.64977655442
+cv_to_k(10, 0.05) = 133.562641589
 ```
 
 - **Method:** Multiplies by a fixed unit factor.

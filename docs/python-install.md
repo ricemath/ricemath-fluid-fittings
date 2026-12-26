@@ -42,10 +42,10 @@ Run this code. It imports the package and calls one function.
 import pyrmathfluidfittings as ff
 
 print(ff.__version__)
-print(f"{ff.cv_to_kv(10.0):.15g}")
+print(f"{ff.cv_to_k(10.0, 0.05):.15g}")
 ```
 
-The second line of the output is `8.64977655442302`.
+The second line of the output is `133.56264158929`.
 
 ## Build from source
 

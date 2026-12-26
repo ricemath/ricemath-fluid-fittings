@@ -169,9 +169,9 @@ Version v0.1.2.
 
     use strict;
     use warnings;
-    use Math::RiceMath::FluidFittings qw(cv_to_kv expansion_sudden pressure_drop);
+    use Math::RiceMath::FluidFittings qw(cv_to_k expansion_sudden pressure_drop);
 
-    printf "Cv 10 gives Kv %.12g\n", cv_to_kv(10);
+    printf "Cv 10 gives K %.12g\n", cv_to_k(10, 0.05);
     my $k = expansion_sudden(0.05, 0.1);
     printf "Expansion K = %.12g\n", $k;
     printf "Pressure drop = %.12g Pa\n", pressure_drop($k, 1000, 2);
@@ -194,7 +194,7 @@ The file is C<libricemath_fluid_fittings_capi.so> on Linux, C<libricemath_fluid_
 
 Nothing is exported by default. All public functions are in C<@EXPORT_OK>. Name each function that you need:
 
-    use Math::RiceMath::FluidFittings qw(cv_to_kv pressure_drop_f32);
+    use Math::RiceMath::FluidFittings qw(cv_to_k pressure_drop_f32);
 
 =head1 FUNCTIONS
 
@@ -207,28 +207,28 @@ Each example assumes that you imported the named function. Use its C<_f32> twin 
 Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
 Inputs: C<cv>: US flow coefficient (US gallons per minute at 1 psi); more than 0. Returns: The metric flow coefficient Kv, in cubic metres per hour at 1 bar. Errors: C<InvalidInput>, C<NoValue>.
 
-    my $value = cv_to_kv(10);
+Withdrawn: this function stays in the module, nobody works on it, and a later version returns an error for each call. The reason is in L<https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md>.
 
 =head2 kv_to_cv(kv) / kv_to_cv_f32(kv)
 
 Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
 Inputs: C<kv>: metric flow coefficient (cubic metres per hour at 1 bar); more than 0. Returns: The US flow coefficient Cv. Errors: C<InvalidInput>, C<NoValue>.
 
-    my $value = kv_to_cv(10);
+Withdrawn: this function stays in the module, nobody works on it, and a later version returns an error for each call. The reason is in L<https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md>.
 
 =head2 k_to_kv(k, d) / k_to_kv_f32(k, d)
 
 Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
 Inputs: C<k>: loss coefficient (no unit); more than 0. C<d>: inside diameter of the pipe (metres); more than 0. Returns: The metric flow coefficient Kv. Errors: C<InvalidInput>, C<NoValue>.
 
-    my $value = k_to_kv(2, 0.1);
+Withdrawn: this function stays in the module, nobody works on it, and a later version returns an error for each call. The reason is in L<https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md>.
 
 =head2 kv_to_k(kv, d) / kv_to_k_f32(kv, d)
 
 Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
 Inputs: C<kv>: metric flow coefficient (cubic metres per hour at 1 bar); more than 0. C<d>: inside diameter of the pipe (metres); more than 0. Returns: The loss coefficient K (no unit). Errors: C<InvalidInput>, C<NoValue>.
 
-    my $value = kv_to_k(50, 0.1);
+Withdrawn: this function stays in the module, nobody works on it, and a later version returns an error for each call. The reason is in L<https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md>.
 
 =head2 k_to_cv(k, d) / k_to_cv_f32(k, d)
 
@@ -417,7 +417,7 @@ Inputs: C<d>: pipe diameter (any one length unit); more than 0. C<d_o>: hole dia
 Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
 Inputs: C<d>: pipe diameter (metres); more than 0. C<d_o>: hole diameter (metres); more than 0 and less than C<d>. Returns: The discharge coefficient (no unit). The function does not check the range of use. Errors: C<InvalidInput>, C<NoValue>.
 
-    my $value = orifice_quarter_circle_coefficient(0.1, 0.05);
+Withdrawn: this function stays in the module, nobody works on it, and a later version returns an error for each call. The reason is in L<https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md>.
 
 =head2 orifice_coefficient_from_loss(d, d_o, k) / orifice_coefficient_from_loss_f32(d, d_o, k)
 
@@ -431,21 +431,21 @@ Inputs: C<d>: pipe diameter (any one length unit); more than 0. C<d_o>: hole dia
 Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
 Inputs: C<d>: pipe diameter (any one length unit); more than 0. C<d_o>: throat diameter (same unit); more than 0 and not more than C<d>. C<re_d>: Reynolds number of the pipe flow (no unit); more than 0. Returns: The discharge coefficient (no unit). The function does not check the range of use of the standard. Errors: C<InvalidInput>, C<NoValue>.
 
-    my $value = isa_1932_nozzle_coefficient(0.1, 0.05, 100000);
+Withdrawn: this function stays in the module, nobody works on it, and a later version returns an error for each call. The reason is in L<https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md>.
 
 =head2 long_radius_nozzle_coefficient(d, d_o, re_d) / long_radius_nozzle_coefficient_f32(d, d_o, re_d)
 
 Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
 Inputs: C<d>: pipe diameter (any one length unit); more than 0. C<d_o>: throat diameter (same unit); more than 0 and not more than C<d>. C<re_d>: Reynolds number of the pipe flow (no unit); more than 0. Returns: The discharge coefficient (no unit). The function does not check the range of use of the standard. Errors: C<InvalidInput>, C<NoValue>.
 
-    my $value = long_radius_nozzle_coefficient(0.1, 0.05, 100000);
+Withdrawn: this function stays in the module, nobody works on it, and a later version returns an error for each call. The reason is in L<https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md>.
 
 =head2 venturi_nozzle_coefficient(d, d_o) / venturi_nozzle_coefficient_f32(d, d_o)
 
 Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
 Inputs: C<d>: pipe diameter (any one length unit); more than 0. C<d_o>: throat diameter (same unit); more than 0 and less than C<d>. Returns: The discharge coefficient (no unit). The function does not check the range of use of the standard. Errors: C<InvalidInput>, C<NoValue>.
 
-    my $value = venturi_nozzle_coefficient(0.1, 0.05);
+Withdrawn: this function stays in the module, nobody works on it, and a later version returns an error for each call. The reason is in L<https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md>.
 
 =head2 nozzle_expansibility(d, d_o, p1, p2, kappa) / nozzle_expansibility_f32(d, d_o, p1, p2, kappa)
 

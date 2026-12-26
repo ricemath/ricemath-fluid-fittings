@@ -94,8 +94,8 @@ This program gets a result. Save it as `prog.c`:
 
 int main(void) {
     double out = 0.0;
-    int32_t code = rm_fluidfittings_cv_to_kv(10.0, &out, NULL);
-    if (code == 0) { printf("cv_to_kv(10) = %.15g\n", out); }
+    int32_t code = rm_fluidfittings_cv_to_k(10.0, 0.05, &out, NULL);
+    if (code == 0) { printf("cv_to_k(10, 0.05) = %.15g\n", out); }
     code = rm_fluidfittings_expansion_sudden(0.05, 0.1, &out, NULL);
     if (code == 0) { printf("expansion_sudden(0.05, 0.1) = %.15g\n", out); }
     return 0;
@@ -105,7 +105,7 @@ int main(void) {
 It prints:
 
 ```text
-cv_to_kv(10) = 8.64977655442302
+cv_to_k(10, 0.05) = 133.56264158929
 expansion_sudden(0.05, 0.1) = 0.5625
 ```
 
@@ -118,7 +118,7 @@ This program shows an error. A call with a bad input returns a status that is no
 int main(void) {
     double out = 0.0;
     rm_fluidfittings_error_detail d;
-    int32_t code = rm_fluidfittings_k_to_kv(-1.0, 0.1, &out, &d);
+    int32_t code = rm_fluidfittings_k_to_cv(-1.0, 0.1, &out, &d);
     printf("code=%d kind=%d name=%s argument=%d\n", (int)code,
            (int)rm_fluidfittings_error_kind(code), rm_fluidfittings_error_kind_name(code), (int)(code / 256 - 1));
     printf("field=%s reason=%s\n", d.field, d.reason);
@@ -2010,13 +2010,13 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 
 <!-- expected output of capi/examples/example.c -->
 ```text
-cv_to_kv(10) = 8.64977655442302
+cv_to_k(10, 0.05) = 133.56264158929
 expansion_sudden(0.05, 0.1) = 0.5625
 orifice_coefficient = 0.606201014815612
-mass_flow = 0.885279479305701 kg/s
+mass_flow = 0.563809855062128 kg/s
 differential_pressure = 100 Pa
-cv_to_kv_f32(10) = 8.64978
-k_to_kv(-1, 0.1): code=257 kind=1 name=invalid_input argument=0
+cv_to_k_f32(10, 0.05) = 133.563
+k_to_cv(-1, 0.1): code=257 kind=1 name=invalid_input argument=0
 field=k reason=must be finite and greater than 0
 ```
 

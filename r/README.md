@@ -66,9 +66,11 @@ Each input is one number.
 
 For `taps`, give 0 for `Corner`, 1 for `Flange` or 2 for `DAndHalfD`.
 
-For `meter`, give 0, 1 or 2 for an orifice plate with corner, flange or D and D/2 taps, 3 for an ISA 1932 nozzle, 4 for a long radius nozzle, or 5 for a venturi nozzle.
+For `meter`, give 0, 1 or 2 for an orifice plate with corner, flange or D and D/2 taps, 3 for an ISA 1932 nozzle, 4 for a long radius nozzle, or 5 for a venturi nozzle. The codes 3, 4 and 5 are withdrawn; see the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 ### cv_to_kv
+
+**Withdrawn:** This function is withdrawn. It stays in the package, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 **In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
 
@@ -80,6 +82,8 @@ For `meter`, give 0, 1 or 2 for an orifice plate with corner, flange or D and D/
 
 ### kv_to_cv
 
+**Withdrawn:** This function is withdrawn. It stays in the package, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+
 **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
 
 **Inputs:**
@@ -89,6 +93,8 @@ For `meter`, give 0, 1 or 2 for an orifice plate with corner, flange or D and D/
 **Result:** The US flow coefficient Cv.
 
 ### k_to_kv
+
+**Withdrawn:** This function is withdrawn. It stays in the package, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
 
@@ -100,6 +106,8 @@ For `meter`, give 0, 1 or 2 for an orifice plate with corner, flange or D and D/
 **Result:** The metric flow coefficient Kv.
 
 ### kv_to_k
+
+**Withdrawn:** This function is withdrawn. It stays in the package, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
 
@@ -421,6 +429,8 @@ For `meter`, give 0, 1 or 2 for an orifice plate with corner, flange or D and D/
 
 ### orifice_quarter_circle_coefficient
 
+**Withdrawn:** This function is withdrawn. It stays in the package, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+
 **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
 
 **Inputs:**
@@ -444,6 +454,8 @@ For `meter`, give 0, 1 or 2 for an orifice plate with corner, flange or D and D/
 
 ### isa_1932_nozzle_coefficient
 
+**Withdrawn:** This function is withdrawn. It stays in the package, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+
 **In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
 
 **Inputs:**
@@ -456,6 +468,8 @@ For `meter`, give 0, 1 or 2 for an orifice plate with corner, flange or D and D/
 
 ### long_radius_nozzle_coefficient
 
+**Withdrawn:** This function is withdrawn. It stays in the package, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+
 **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
 
 **Inputs:**
@@ -467,6 +481,8 @@ For `meter`, give 0, 1 or 2 for an orifice plate with corner, flange or D and D/
 **Result:** The discharge coefficient (no unit). The function does not check the range of use of the standard.
 
 ### venturi_nozzle_coefficient
+
+**Withdrawn:** This function is withdrawn. It stays in the package, nobody works on it, and a later version returns an error for each call. Use another function. The reason is in the [withdrawn notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
 
