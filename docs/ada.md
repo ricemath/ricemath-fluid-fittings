@@ -124,20 +124,20 @@ is
 
    function Output return String is
       Gauge : constant Meter := (Kind => Orifice, Arrangement => Flange);
-      Kv    : constant Valve_64.N.Result := Valve_64.Cv_To_Kv (10.0);
+      K     : constant Valve_64.N.Result := Valve_64.Cv_To_K (10.0, 0.1);
       Flow  : constant Flow_64.N.Result :=
         Flow_64.Mass_Flow (Gauge, 0.1, 0.05, 20_000.0, 998.0, 0.001, 1.0);
-      Bad   : constant Valve_64.N.Result := Valve_64.Cv_To_Kv (0.0);
+      Bad   : constant Valve_64.N.Result := Valve_64.Cv_To_K (0.0, 0.1);
    begin
       return
-        "Cv_To_Kv (10) = "
-        & (if Kv.Success then Image (Kv.Value) else Display (Kv.Fault))
+        "Cv_To_K (10) = "
+        & (if K.Success then Image (K.Value) else Display (K.Fault))
         & LF
         & "Mass_Flow = "
         & (if Flow.Success then Image (Flow.Value) else Display (Flow.Fault))
         & " kg/s"
         & LF
-        & "Cv_To_Kv (0) failed: "
+        & "Cv_To_K (0) failed: "
         & (if Bad.Success then "no error" else Display (Bad.Fault));
    end Output;
 end Guide;
@@ -147,9 +147,9 @@ It prints this text:
 
 <!-- expected output of ada/examples/guide.adb -->
 ```text
-Cv_To_Kv (10) = 8.6498
+Cv_To_K (10) = 2137.0023
 Mass_Flow = 7.7674 kg/s
-Cv_To_Kv (0) failed: invalid input cv: must be finite and greater than 0
+Cv_To_K (0) failed: invalid input cv: must be finite and greater than 0
 ```
 
 ## Functions
