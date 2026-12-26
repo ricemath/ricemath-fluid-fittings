@@ -9,7 +9,7 @@ const JS: &str = include_str!("../wasm/js/fluid-fittings.js");
 #[test]
 fn readme_plain_calls_come_first_without_uncertainty_words() {
     let section = README.find("## Measured inputs").expect("measured section");
-    let plain = README.find("m.f64.cvToKv(10)").expect("plain example");
+    let plain = README.find("m.f64.cvToK(10, 0.1)").expect("plain example");
     assert!(plain < section);
     let intro = README[..section].to_lowercase();
     assert!(!intro.contains("uncertain") && !intro.contains("standard deviation"));
