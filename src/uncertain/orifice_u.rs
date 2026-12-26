@@ -553,20 +553,8 @@ pub fn orifice_quarter_circle_coefficient_propagate<T: Float>(
     std_devs: [T; 2],
     corr: Option<&[[f64; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    let [d, d_o] = values;
-    finish(
-        orifice_quarter_circle_coefficient(d, d_o),
-        &values,
-        &std_devs,
-        corr,
-        &[pipe_limit(d_o.to_f64()), plate_limit(d.to_f64())],
-        |x| {
-            let [d, d_o] = *x;
-            let b = d_o / d;
-            let db = (4.5252 * b - 2.32316) * b + 0.3309;
-            [-db * b / d, db / d]
-        },
-    )
+    let _ = (values, std_devs, corr);
+    Err(UncertainError::Plain(withdrawn()))
 }
 
 /// # Usage

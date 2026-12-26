@@ -82,6 +82,13 @@ pub(crate) fn check_finite<T: Float>(name: &'static str, v: T) -> Result<(), Err
     }
 }
 
+/// The error of every withdrawn function. See `docs/WITHDRAWN.md`.
+pub(crate) const fn withdrawn() -> Error {
+    Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
+    }
+}
+
 /// Returns `v` when it is finite, else [`Error::NoValue`] (an overflow).
 pub(crate) fn value<T: Float>(v: T) -> Result<T, Error> {
     if v.is_finite() {

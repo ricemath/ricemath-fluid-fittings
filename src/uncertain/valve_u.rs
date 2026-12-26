@@ -58,19 +58,8 @@ pub fn cv_to_kv_propagate<T: Float>(
     std_devs: [T; 1],
     corr: Option<&[[f64; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
-    let [cv] = values;
-    finish(
-        cv_to_kv(cv),
-        &values,
-        &std_devs,
-        corr,
-        &[above("cv", 0.0)],
-        |x| {
-            let [cv] = *x;
-            let _ = cv;
-            [kv_per_cv::<f64>()]
-        },
-    )
+    let _ = (values, std_devs, corr);
+    Err(UncertainError::Plain(withdrawn()))
 }
 
 // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
@@ -127,19 +116,8 @@ pub fn kv_to_cv_propagate<T: Float>(
     std_devs: [T; 1],
     corr: Option<&[[f64; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
-    let [kv] = values;
-    finish(
-        kv_to_cv(kv),
-        &values,
-        &std_devs,
-        corr,
-        &[above("kv", 0.0)],
-        |x| {
-            let [kv] = *x;
-            let _ = kv;
-            [1.0 / kv_per_cv::<f64>()]
-        },
-    )
+    let _ = (values, std_devs, corr);
+    Err(UncertainError::Plain(withdrawn()))
 }
 
 // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
@@ -196,19 +174,8 @@ pub fn k_to_kv_propagate<T: Float>(
     std_devs: [T; 2],
     corr: Option<&[[f64; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    let [k, d] = values;
-    finish(
-        k_to_kv(k, d),
-        &values,
-        &std_devs,
-        corr,
-        &[above("k", 0.0), above("d", 0.0)],
-        |x| {
-            let [k, d] = *x;
-            let kv = kv_area::<f64>() * d * d * libm::sqrt(200.0 / k);
-            [-kv / (2.0 * k), 2.0 * kv / d]
-        },
-    )
+    let _ = (values, std_devs, corr);
+    Err(UncertainError::Plain(withdrawn()))
 }
 
 // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
@@ -268,20 +235,8 @@ pub fn kv_to_k_propagate<T: Float>(
     std_devs: [T; 2],
     corr: Option<&[[f64; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    let [kv, d] = values;
-    finish(
-        kv_to_k(kv, d),
-        &values,
-        &std_devs,
-        corr,
-        &[above("kv", 0.0), above("d", 0.0)],
-        |x| {
-            let [kv, d] = *x;
-            let q = kv_area::<f64>() * d * d / kv;
-            let k = 200.0 * q * q;
-            [-2.0 * k / kv, 4.0 * k / d]
-        },
-    )
+    let _ = (values, std_devs, corr);
+    Err(UncertainError::Plain(withdrawn()))
 }
 
 /// # Usage

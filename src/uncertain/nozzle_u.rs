@@ -82,27 +82,8 @@ pub fn isa_1932_nozzle_coefficient_propagate<T: Float>(
     std_devs: [T; 3],
     corr: Option<&[[f64; 3]; 3]>,
 ) -> Result<Propagated<T, 3>, UncertainError> {
-    let [d, d_o, re_d] = values;
-    finish(
-        isa_1932_nozzle_coefficient(d, d_o, re_d),
-        &values,
-        &std_devs,
-        corr,
-        &[
-            pipe_limit(d_o.to_f64()),
-            throat_limit(d.to_f64()),
-            above("re_d", 0.0),
-        ],
-        |x| {
-            let [d, d_o, re_d] = *x;
-            let b = d_o / d;
-            let q = libm::pow(1.0e6 / re_d, 1.15);
-            let slope = 0.00175 * b * b - 0.0033 * libm::pow(b, 4.15);
-            let db = -0.2262 * 4.1 * libm::pow(b, 3.1)
-                - (0.0035 * b - 0.0033 * 4.15 * libm::pow(b, 3.15)) * q;
-            [-db * b / d, db / d, slope * 1.15 * q / re_d]
-        },
-    )
+    let _ = (values, std_devs, corr);
+    Err(UncertainError::Plain(withdrawn()))
 }
 
 // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
@@ -163,25 +144,8 @@ pub fn long_radius_nozzle_coefficient_propagate<T: Float>(
     std_devs: [T; 3],
     corr: Option<&[[f64; 3]; 3]>,
 ) -> Result<Propagated<T, 3>, UncertainError> {
-    let [d, d_o, re_d] = values;
-    finish(
-        long_radius_nozzle_coefficient(d, d_o, re_d),
-        &values,
-        &std_devs,
-        corr,
-        &[
-            pipe_limit(d_o.to_f64()),
-            throat_limit(d.to_f64()),
-            above("re_d", 0.0),
-        ],
-        |x| {
-            let [d, d_o, re_d] = *x;
-            let b = d_o / d;
-            let r = libm::sqrt(b * 1.0e6 / re_d);
-            let db = -0.00653 * r / (2.0 * b);
-            [-db * b / d, db / d, 0.00653 * r / (2.0 * re_d)]
-        },
-    )
+    let _ = (values, std_devs, corr);
+    Err(UncertainError::Plain(withdrawn()))
 }
 
 // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
@@ -241,20 +205,8 @@ pub fn venturi_nozzle_coefficient_propagate<T: Float>(
     std_devs: [T; 2],
     corr: Option<&[[f64; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    let [d, d_o] = values;
-    finish(
-        venturi_nozzle_coefficient(d, d_o),
-        &values,
-        &std_devs,
-        corr,
-        &[pipe_limit(d_o.to_f64()), throat_limit(d.to_f64())],
-        |x| {
-            let [d, d_o] = *x;
-            let b = d_o / d;
-            let db = -0.196 * 4.5 * libm::pow(b, 3.5);
-            [-db * b / d, db / d]
-        },
-    )
+    let _ = (values, std_devs, corr);
+    Err(UncertainError::Plain(withdrawn()))
 }
 
 /// # Usage

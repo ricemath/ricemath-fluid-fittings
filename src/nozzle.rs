@@ -106,12 +106,8 @@ use crate::float::Float;
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: ISO 5167-3:2003, Part 3: Nozzles and Venturi nozzles; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/nozzle.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn isa_1932_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T, Error> {
-    let beta = strict_throat(d, d_o)?.beta;
-    check_positive("re_d", re_d)?;
-    let b2 = beta * beta;
-    let slope = T::from_f64(0.00175) * b2 - T::from_f64(0.0033) * beta.powf(T::from_f64(4.15));
-    let correction = slope * (T::from_f64(1e6) / re_d).powf(T::from_f64(1.15));
-    value(T::from_f64(0.9900) - T::from_f64(0.2262) * beta.powf(T::from_f64(4.1)) - correction)
+    let _ = (d, d_o, re_d);
+    Err(withdrawn())
 }
 
 // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
@@ -171,10 +167,8 @@ pub fn isa_1932_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T,
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: ISO 5167-3:2003, Part 3: Nozzles and Venturi nozzles; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/nozzle.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn long_radius_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T, Error> {
-    let beta = strict_throat(d, d_o)?.beta;
-    check_positive("re_d", re_d)?;
-    let root = (beta * T::from_f64(1e6) / re_d).sqrt();
-    value(T::from_f64(0.9965) - T::from_f64(0.00653) * root)
+    let _ = (d, d_o, re_d);
+    Err(withdrawn())
 }
 
 // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
@@ -232,8 +226,8 @@ pub fn long_radius_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: ISO 5167-3:2003, Part 3: Nozzles and Venturi nozzles; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/nozzle.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn venturi_nozzle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
-    let beta = strict_throat(d, d_o)?.beta;
-    value(T::from_f64(0.9858) - T::from_f64(0.196) * beta.powf(T::from_f64(4.5)))
+    let _ = (d, d_o);
+    Err(withdrawn())
 }
 
 /// Tells you the expansion factor of a gas that flows through a nozzle. The gas gets thinner as its
