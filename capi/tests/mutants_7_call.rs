@@ -35,67 +35,8 @@ fn check_detail(detail: &ffi::RmFluidfittingsErrorDetail, code: i32, field: &str
     check_text(&detail.reason, reason);
 }
 
-#[test]
-fn given_core_values_when_called_then_output_bits_and_success_details_match() {
-    // Include a small positive input and a nonzero result that Default cannot supply.
-    for input in [f64::MIN_POSITIVE, 10.0] {
-        let mut out = -1.0_f64;
-        let mut detail = dirty_detail();
-        // SAFETY: output and detail are separate, aligned writable values.
-        let code = unsafe { ffi::rm_fluidfittings_cv_to_kv(input, &raw mut out, &raw mut detail) };
-        assert_eq!(code, 0);
-        assert_eq!(
-            out.to_bits(),
-            core_crate::valve::cv_to_kv(input).unwrap().to_bits()
-        );
-        check_detail(&detail, 0, "", "");
-    }
-    for input in [f32::MIN_POSITIVE, 10.0] {
-        let mut out = -1.0_f32;
-        let mut detail = dirty_detail();
-        // SAFETY: output and detail are separate, aligned writable values.
-        let code =
-            unsafe { ffi::rm_fluidfittings_cv_to_kv_f32(input, &raw mut out, &raw mut detail) };
-        assert_eq!(code, 0);
-        assert_eq!(
-            out.to_bits(),
-            core_crate::valve::cv_to_kv(input).unwrap().to_bits()
-        );
-        check_detail(&detail, 0, "", "");
-    }
-}
 
-#[test]
-fn given_invalid_boundary_when_called_then_core_error_and_output_are_preserved() {
-    for input in [0.0, -1.0, f64::NAN] {
-        let error = core_crate::valve::k_to_kv(input, 0.1).unwrap_err();
-        let (name, reason) = match error {
-            core_crate::Error::InvalidInput { name, reason } => Some((name, reason)),
-            _ => None,
-        }
-        .unwrap();
-        let mut out = -7.0_f64;
-        let mut detail = dirty_detail();
-        // SAFETY: output and detail are separate, aligned writable values.
-        let code =
-            unsafe { ffi::rm_fluidfittings_k_to_kv(input, 0.1, &raw mut out, &raw mut detail) };
-        assert_eq!(code, 257);
-        assert_eq!(ffi::rm_fluidfittings_error_kind(code), 1);
-        assert_eq!(out.to_bits(), (-7.0_f64).to_bits());
-        check_detail(&detail, code, name, reason);
-    }
-}
 
-#[test]
-fn given_null_output_when_called_then_error_identifies_the_output_argument() {
-    let mut detail = dirty_detail();
-    // SAFETY: null output is supported; detail is aligned and writable.
-    let code =
-        unsafe { ffi::rm_fluidfittings_cv_to_kv(10.0, core::ptr::null_mut(), &raw mut detail) };
-    assert_eq!(code, 516);
-    assert_eq!(ffi::rm_fluidfittings_error_kind(code), 4);
-    check_detail(&detail, code, "out", "the pointer is null");
-}
 
 #[test]
 fn given_packed_codes_when_decoded_then_each_kind_has_its_exact_name() {

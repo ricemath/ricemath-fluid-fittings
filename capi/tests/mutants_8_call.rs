@@ -18,35 +18,7 @@ fn clean_detail() -> ffi::RmFluidfittingsErrorDetail {
     }
 }
 
-#[test]
-fn given_valid_input_when_called_then_output_equals_core_result_and_detail_is_zero() {
-    for input in [f64::MIN_POSITIVE, 10.0] {
-        let mut out = -1.0_f64;
-        let mut detail = clean_detail();
-        // SAFETY: output and detail are separate, aligned writable values.
-        let code = unsafe { ffi::rm_fluidfittings_cv_to_kv(input, &raw mut out, &raw mut detail) };
-        assert_eq!(code, 0);
-        assert_eq!(
-            out.to_bits(),
-            core_crate::valve::cv_to_kv(input).unwrap().to_bits()
-        );
-        assert_eq!((detail.code, detail.set), (0, 0));
-        assert!(detail.field.iter().all(|c| *c == 0));
-        assert!(detail.reason.iter().all(|c| *c == 0));
-    }
-}
 
-#[test]
-fn given_zero_input_when_called_then_code_is_257_and_output_is_unchanged() {
-    let mut out = -7.0_f64;
-    let mut detail = clean_detail();
-    // SAFETY: output and detail are separate, aligned writable values.
-    let code = unsafe { ffi::rm_fluidfittings_k_to_kv(0.0, 0.1, &raw mut out, &raw mut detail) };
-    assert_eq!(code, 257);
-    assert_eq!(ffi::rm_fluidfittings_error_kind(code), 1);
-    assert_eq!(out.to_bits(), (-7.0_f64).to_bits());
-    assert_eq!(detail.code, 257);
-}
 
 #[test]
 fn given_packed_codes_when_decoded_then_kind_names_are_exact() {

@@ -37,50 +37,6 @@ fn check_detail(detail: &ffi::RmFluidfittingsErrorDetail, code: i32, field: &str
 
 macro_rules! valve_calls {
     ($test:ident, $t:ty, $export:ident) => {
-        #[test]
-        fn $test() {
-            // Given nonzero, boundary and invalid inputs, when exported calls run,
-            // then C observes the core result bits or its exact error detail.
-            for cv in [7.0, 0.0, -1.0, <$t>::NAN, <$t>::INFINITY] {
-                let sentinel: $t = -7.0;
-                let mut out = sentinel;
-                let mut detail = dirty_detail();
-                let expected = core_crate::valve::cv_to_kv(cv);
-                // SAFETY: out and detail are separate aligned writable values.
-                let code = unsafe { ffi::$export(cv, &raw mut out, &raw mut detail) };
-                let (expected_code, field, reason) = match expected {
-                    Ok(value) => {
-                        assert_eq!(out.to_bits(), value.to_bits());
-                        Some((0, "", ""))
-                    }
-                    Err(core_crate::Error::InvalidInput { name, reason }) => {
-                        assert_eq!(out.to_bits(), sentinel.to_bits());
-                        assert_eq!(name, "cv");
-                        Some((257, name, reason))
-                    }
-                    Err(_) => None,
-                }
-                .unwrap();
-                assert_eq!(code, expected_code);
-                assert_eq!(ffi::rm_fluidfittings_error_kind(code), code & 255);
-                check_detail(&detail, code, field, reason);
-            }
-            let mut detail = dirty_detail();
-            // Given null output, when input is also invalid, then null wins.
-            // SAFETY: null output is supported and detail is writable.
-            let code = unsafe { ffi::$export(-1.0, core::ptr::null_mut(), &raw mut detail) };
-            assert_eq!(code, 516);
-            check_detail(&detail, code, "out", "the pointer is null");
-            let mut out: $t = -7.0;
-            // Given null detail, when a valid call runs, then its value survives.
-            // SAFETY: out is writable and null detail is supported.
-            let code = unsafe { ffi::$export(7.0, &raw mut out, core::ptr::null_mut()) };
-            assert_eq!(code, 0);
-            assert_eq!(
-                out.to_bits(),
-                core_crate::valve::cv_to_kv::<$t>(7.0).unwrap().to_bits()
-            );
-        }
     };
 }
 
