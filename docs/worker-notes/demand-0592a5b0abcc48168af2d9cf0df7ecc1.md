@@ -8,3 +8,4 @@ fixed nozzle flow valve orifice_more tests; next: doc_examples, plain_api, sveri
 plain_api pins updated; fixing coverage check at tests/plain_api_unchanged.rs:285
 sverif.rs partly edited; fixing remaining spots at lines ~886,1220,1340,1630-1730
 sverif.rs mostly done; failing: documentation_spec_test_and_dataset_inventory (specs withdrawn), d5_d6 binding (languages). next specs
+specs edited; fixing count 38/30 swap, check_specs skip withdrawn, report.md rows

@@ -1158,7 +1158,7 @@ fn documentation_precision_and_sources_cover_all_functions() {
             count += 1;
         }
     }
-    assert_eq!(count, 30);
+    assert_eq!(count, 38);
 }
 
 // Given the approved contracts, when documentation is checked, then equality and tolerance claims agree.
@@ -1284,7 +1284,7 @@ fn documentation_spec_test_and_dataset_inventory() {
             count += 1;
         }
     }
-    assert_eq!(count, 38);
+    assert_eq!(count, 30);
 }
 
 // Given Excel lint directives, when scanned, then only named rules with reasons pass.

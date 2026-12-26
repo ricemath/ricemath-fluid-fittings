@@ -54,6 +54,12 @@ def keys_of(fixture_file: str) -> set[str] | None:
     return {line.split("\t", 1)[0] for line in lines if not line.startswith("#")}
 
 
+def withdrawn_names() -> set[str]:
+    """Return the names in docs/withdrawn.txt: they keep no fixture rows."""
+    path = pathlib.Path(__file__).resolve().parent.parent / "docs" / "withdrawn.txt"
+    return {line.split("\t")[0] for line in path.read_text(encoding="utf-8").splitlines() if line}
+
+
 def public_functions(errors: list[str]) -> dict[str, str]:
     """Return the `pub fn` names of the function modules and their module."""
     lib = (ROOT / "src" / "lib.rs").read_text(encoding="utf-8")
@@ -92,7 +98,9 @@ class Specs:
         else:
             self.fixture_functions.update(ks)
             self.errors += [
-                f"{where}: {f} has no rows in {parts[0]}" for f in listed if f not in ks
+                f"{where}: {f} has no rows in {parts[0]}"
+                for f in listed
+                if f not in ks and f not in withdrawn_names()
             ]
 
     def status(
