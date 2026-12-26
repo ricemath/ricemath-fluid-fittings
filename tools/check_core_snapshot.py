@@ -4,90 +4,98 @@ Usage: check_core_snapshot.py [folder] | --self-test
 Each `file <sha256> <path>` line of SNAPSHOT must match one regular file. A missing, extra,
 changed or linked file fails and is named.
 """
+
 import hashlib
 import os
 import shutil
 import sys
+from pathlib import Path
 
-DEFAULT = "vendor/generated/num-core"
+DEFAULT = Path("vendor/generated/num-core")
 
 
-def check(folder):
+def check(folder: Path) -> list[str]:
     """Return a list of faults for the folder."""
-    faults = []
-    snap = os.path.join(folder, "SNAPSHOT")
+    snap = folder / "SNAPSHOT"
     try:
-        with open(snap, encoding="utf-8") as handle:
-            lines = handle.read().splitlines()
+        lines = snap.read_text(encoding="utf-8").splitlines()
     except OSError:
         return [f"{snap}: missing"]
-    want = {}
+    want: dict[str, str] = {}
     for line in lines:
         parts = line.split(" ", 2)
         if len(parts) == 3 and parts[0] == "file":
             want[parts[2]] = parts[1]
+    return _listed(folder, want) + _extra(folder, want)
+
+
+def _listed(folder: Path, want: dict[str, str]) -> list[str]:
+    """Faults of the files that SNAPSHOT lists."""
+    faults = []
     for rel, digest in sorted(want.items()):
-        path = os.path.join(folder, rel)
-        if os.path.islink(path):
+        path = folder / rel
+        if path.is_symlink():
             faults.append(f"{rel}: is a link")
-        elif not os.path.isfile(path):
+        elif not path.is_file():
             faults.append(f"{rel}: missing")
-        else:
-            with open(path, "rb") as handle:
-                if hashlib.sha256(handle.read()).hexdigest() != digest:
-                    faults.append(f"{rel}: changed")
-    for root, dirs, files in os.walk(folder):
-        for name in dirs + files:
-            full = os.path.join(root, name)
-            rel = os.path.relpath(full, folder).replace(os.sep, "/")
-            if os.path.islink(full):
-                if rel not in want:
-                    faults.append(f"{rel}: is a link")
-            elif os.path.isfile(full) and rel != "SNAPSHOT" and rel not in want:
-                faults.append(f"{rel}: extra file")
+        elif hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            faults.append(f"{rel}: changed")
     return faults
 
 
-def self_test():
+def _extra(folder: Path, want: dict[str, str]) -> list[str]:
+    """Faults of the files and links that SNAPSHOT does not list."""
+    faults = []
+    for full in sorted(folder.rglob("*")):
+        rel = full.relative_to(folder).as_posix()
+        if rel in want or rel == "SNAPSHOT":
+            continue
+        if full.is_symlink():
+            faults.append(f"{rel}: is a link")
+        elif full.is_file():
+            faults.append(f"{rel}: extra file")
+    return faults
+
+
+def self_test() -> int:
     """Change, remove, add and link a file in copies below target/."""
-    base = os.path.join("target", "core-snapshot-selftest")
+    base = Path("target") / "core-snapshot-selftest"
     shutil.rmtree(base, ignore_errors=True)
-    os.makedirs(base)
-    cases = ["changed", "missing", "extra", "link"]
-    for case in cases:
-        copy = os.path.join(base, case)
+    base.mkdir(parents=True)
+    for case in ("changed", "missing", "extra", "link"):
+        copy = base / case
         shutil.copytree(DEFAULT, copy)
-        target = os.path.join(copy, "src", "lib.rs")
+        target = copy / "src" / "lib.rs"
         if case == "changed":
-            with open(target, "ab") as handle:
+            with target.open("ab") as handle:
                 handle.write(b" ")
         elif case == "missing":
-            os.remove(target)
+            target.unlink()
         elif case == "extra":
-            with open(os.path.join(copy, "src", "extra.rs"), "w", encoding="utf-8") as handle:
-                handle.write("")
+            (copy / "src" / "extra.rs").write_text("", encoding="utf-8")
         else:
-            os.remove(target)
-            os.symlink(os.path.abspath(os.path.join(DEFAULT, "src", "lib.rs")), target)
+            target.unlink()
+            target.symlink_to((DEFAULT / "src" / "lib.rs").resolve())
         faults = check(copy)
         if not any("lib.rs" in f or "extra.rs" in f for f in faults):
-            print(f"self-test: case {case} was not found: {faults}", file=sys.stderr)
+            sys.stderr.write(f"self-test: case {case} was not found: {faults}\n")
             return 1
     shutil.rmtree(base, ignore_errors=True)
-    print("self-test: ok")
+    sys.stdout.write("self-test: ok\n")
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     """Run the check."""
-    given = os.path.abspath(argv[1]) if len(argv) > 1 and argv[1] != "--self-test" else None
-    os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    given = Path(argv[1]).resolve() if len(argv) > 1 and argv[1] != "--self-test" else None
+    root = Path(__file__).resolve().parent.parent
+    # Paths below are relative to the repository root.
+    os.chdir(root)
     if argv[1:] == ["--self-test"]:
         return self_test()
-    folder = given or DEFAULT
-    faults = check(folder)
+    faults = check(given or DEFAULT)
     for fault in faults:
-        print(f"core snapshot: {fault}", file=sys.stderr)
+        sys.stderr.write(f"core snapshot: {fault}\n")
     return 1 if faults else 0
 
 
