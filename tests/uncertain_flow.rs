@@ -121,7 +121,7 @@ fn given_any_point_when_u_runs_then_value_bits_equal_plain_and_exact_gives_zero(
     assert_eq!(r.value.to_bits(), want.to_bits());
     assert_eq!(r.std_dev, 0.0);
     let r = ff::flow::differential_pressure_u(
-        Meter::VenturiNozzle,
+        Meter::Orifice(Taps::Corner),
         e(0.1_f64),
         e(0.05),
         e(5.0),
@@ -130,9 +130,16 @@ fn given_any_point_when_u_runs_then_value_bits_equal_plain_and_exact_gives_zero(
         e(0.99),
     )
     .unwrap();
-    let want =
-        ff::differential_pressure(Meter::VenturiNozzle, 0.1_f64, 0.05, 5.0, 998.0, 1e-3, 0.99)
-            .unwrap();
+    let want = ff::differential_pressure(
+        Meter::Orifice(Taps::Corner),
+        0.1_f64,
+        0.05,
+        5.0,
+        998.0,
+        1e-3,
+        0.99,
+    )
+    .unwrap();
     assert_eq!(r.value.to_bits(), want.to_bits());
 }
 
@@ -174,14 +181,6 @@ fn given_orifice_functions_when_propagated_then_gradients_match_finite_differenc
         &|v| ff::orifice_loss_coefficient(v[0], v[1], v[2]).unwrap(),
         p.gradient,
     );
-    let x = [0.1, 0.05];
-    let p = ff::orifice::orifice_quarter_circle_coefficient_propagate(x, [0.0; 2], None).unwrap();
-    check_gradient(
-        "orifice_quarter_circle_coefficient",
-        x,
-        &|v| ff::orifice_quarter_circle_coefficient(v[0], v[1]).unwrap(),
-        p.gradient,
-    );
     let x = [0.1, 0.05, 10.0];
     let p = ff::orifice::orifice_coefficient_from_loss_propagate(x, [0.0; 3], None).unwrap();
     check_gradient(
@@ -198,9 +197,6 @@ fn given_every_meter_when_propagated_then_flow_gradients_match_finite_difference
         Meter::Orifice(Taps::Corner),
         Meter::Orifice(Taps::DAndHalfD),
         Meter::Orifice(Taps::Flange),
-        Meter::Isa1932Nozzle,
-        Meter::LongRadiusNozzle,
-        Meter::VenturiNozzle,
     ];
     for meter in meters {
         for d in [0.05_f64, 0.1] {
@@ -299,9 +295,19 @@ fn given_five_functions_when_monte_carlo_runs_then_std_dev_is_not_less_than_99_p
     );
     let x = [0.1, 0.05, 5.0, 998.0, 1.0e-3, 0.99];
     let u = [5.0e-4, 2.0e-4, 0.05, 1.0, 1.0e-5, 1.0e-3];
-    let r = ff::flow::differential_pressure_propagate(Meter::Isa1932Nozzle, x, u, None).unwrap();
+    let r = ff::flow::differential_pressure_propagate(Meter::Orifice(Taps::DAndHalfD), x, u, None)
+        .unwrap();
     let mc = monte_carlo(x, u, 0.0, &|v| {
-        ff::differential_pressure(Meter::Isa1932Nozzle, v[0], v[1], v[2], v[3], v[4], v[5]).ok()
+        ff::differential_pressure(
+            Meter::Orifice(Taps::DAndHalfD),
+            v[0],
+            v[1],
+            v[2],
+            v[3],
+            v[4],
+            v[5],
+        )
+        .ok()
     });
     assert!(r.output.std_dev >= 0.99 * mc && r.output.std_dev <= 1.02 * mc);
 }
@@ -323,7 +329,7 @@ fn given_inputs_near_a_range_limit_when_u_runs_then_near_limit_names_the_input()
         .unwrap();
     assert_eq!(r.warning.map(|w| w.input), Some("k"));
     let r = ff::flow::mass_flow_u(
-        Meter::VenturiNozzle,
+        Meter::Orifice(Taps::Corner),
         m(0.1, 0.0),
         m(0.05, 0.0),
         m(1.0e4, 0.0),
@@ -347,6 +353,4 @@ fn given_bad_std_dev_or_correlation_when_propagated_then_error_names_the_cause()
     let bad =
         ff::orifice::orifice_loss_coefficient_propagate([0.1, 0.05, 0.6], [0.0; 3], Some(&skew));
     assert!(matches!(bad, Err(UncertainError::BadCorrelation { .. })));
-    let plain = ff::orifice::orifice_quarter_circle_coefficient_u(m(0.1, 0.0), m(0.2, 0.0));
-    assert!(plain.is_err());
 }
