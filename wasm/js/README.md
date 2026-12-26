@@ -55,10 +55,10 @@ try {
 }
 ```
 
-257 invalid_input d1
+It prints:
 
 ```text
-257 invalid_input k
+257 invalid_input d1
 must be finite and greater than 0
 ```
 
@@ -278,7 +278,7 @@ Printed result (first line `f64`, second line `f32`):
 
 ```text
 292.369784035809
-292.36981201171875
+292.3697814941406
 ```
 
 - **Method:** Uses the link between K, the pipe area and the Cv definition.
@@ -310,8 +310,8 @@ console.log(m.f32.cvToK(50, 0.1));
 Printed result (first line `f64`, second line `f32`):
 
 ```text
-85.48009061714559
-85.4801025390625
+85.48009061714558
+85.48009490966797
 ```
 
 - **Method:** Uses the link between K, the pipe area and the Cv definition.
