@@ -1,8 +1,8 @@
 //! Uncertain forms of the functions of `valve`.
 
+use crate::error::withdrawn;
 use crate::float::Float;
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, above, finish, split};
-use crate::error::withdrawn;
 use crate::valve::{cv_to_k, k_to_cv};
 
 // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.

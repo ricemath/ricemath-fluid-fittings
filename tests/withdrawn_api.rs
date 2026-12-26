@@ -1,6 +1,7 @@
 //! Given the owner's decision of 2026-12-25, when a withdrawn function or a dependent form is
 //! called, then it returns the withdrawn `NoValue` error; the functions that stay give a value.
 
+use ricemath_fluid_fittings::Error;
 use ricemath_fluid_fittings::flow::{
     differential_pressure, differential_pressure_propagate, differential_pressure_u, mass_flow,
     mass_flow_propagate, mass_flow_u,
@@ -10,7 +11,6 @@ use ricemath_fluid_fittings::nozzle::*;
 use ricemath_fluid_fittings::orifice::*;
 use ricemath_fluid_fittings::uncertain::{Measured, UncertainError};
 use ricemath_fluid_fittings::valve::*;
-use ricemath_fluid_fittings::Error;
 
 const REASON: &str = "withdrawn: no clear free source, see docs/WITHDRAWN.md";
 
@@ -40,7 +40,11 @@ fn withdrawn_plain_functions_return_the_error_for_good_and_bad_input() {
         gone(kv_to_cv(d));
         gone(k_to_kv(d, d_o));
         gone(kv_to_k(d, d_o));
-        for meter in [Meter::Isa1932Nozzle, Meter::LongRadiusNozzle, Meter::VenturiNozzle] {
+        for meter in [
+            Meter::Isa1932Nozzle,
+            Meter::LongRadiusNozzle,
+            Meter::VenturiNozzle,
+        ] {
             gone(mass_flow(meter, d, d_o, 1e4, 998.0, 1e-3, 1.0));
             gone(differential_pressure(meter, d, d_o, 1.0, 998.0, 1e-3, 1.0));
         }
@@ -53,8 +57,16 @@ fn withdrawn_dependent_forms_return_the_error() {
     let z3 = [0.0_f64; 3];
     gone_u(isa_1932_nozzle_coefficient_propagate(a, z3, None));
     gone_u(long_radius_nozzle_coefficient_propagate(a, z3, None));
-    gone_u(venturi_nozzle_coefficient_propagate([0.1, 0.05], [0.0; 2], None));
-    gone_u(orifice_quarter_circle_coefficient_propagate([0.1, 0.05], [0.0; 2], None));
+    gone_u(venturi_nozzle_coefficient_propagate(
+        [0.1, 0.05],
+        [0.0; 2],
+        None,
+    ));
+    gone_u(orifice_quarter_circle_coefficient_propagate(
+        [0.1, 0.05],
+        [0.0; 2],
+        None,
+    ));
     gone_u(cv_to_kv_propagate([10.0], [0.0], None));
     gone_u(kv_to_cv_propagate([10.0], [0.0], None));
     gone_u(k_to_kv_propagate([1.0, 0.1], [0.0; 2], None));
@@ -68,11 +80,31 @@ fn withdrawn_dependent_forms_return_the_error() {
     gone_u(k_to_kv_u(m(1.0), m(0.1)));
     gone_u(kv_to_k_u(m(10.0), m(0.1)));
     let v = [0.1_f64, 0.05, 1.0e4, 998.0, 1e-3, 1.0];
-    for meter in [Meter::Isa1932Nozzle, Meter::LongRadiusNozzle, Meter::VenturiNozzle] {
+    for meter in [
+        Meter::Isa1932Nozzle,
+        Meter::LongRadiusNozzle,
+        Meter::VenturiNozzle,
+    ] {
         gone_u(mass_flow_propagate(meter, v, [0.0; 6], None));
         gone_u(differential_pressure_propagate(meter, v, [0.0; 6], None));
-        gone_u(mass_flow_u(meter, m(v[0]), m(v[1]), m(v[2]), m(v[3]), m(v[4]), m(v[5])));
-        gone_u(differential_pressure_u(meter, m(v[0]), m(v[1]), m(v[2]), m(v[3]), m(v[4]), m(v[5])));
+        gone_u(mass_flow_u(
+            meter,
+            m(v[0]),
+            m(v[1]),
+            m(v[2]),
+            m(v[3]),
+            m(v[4]),
+            m(v[5]),
+        ));
+        gone_u(differential_pressure_u(
+            meter,
+            m(v[0]),
+            m(v[1]),
+            m(v[2]),
+            m(v[3]),
+            m(v[4]),
+            m(v[5]),
+        ));
     }
 }
 

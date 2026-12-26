@@ -1258,7 +1258,10 @@ fn documentation_spec_test_and_dataset_inventory() {
         let test_source = fs::read_to_string(test).unwrap();
         let withdrawn = include_str!("../docs/withdrawn.txt");
         for name in field("functions: [").trim_end_matches(']').split(", ") {
-            if withdrawn.lines().any(|l| l.split('\t').next() == Some(name)) {
+            if withdrawn
+                .lines()
+                .any(|l| l.split('\t').next() == Some(name))
+            {
                 continue;
             }
             for precision in ["f64", "f32"] {
@@ -1695,10 +1698,7 @@ fn d2_route_x_public_values_and_exact_conversion_difference() {
 fn d3_16_d3_19_iteration_count_has_no_public_observable() {
     // The only observable of the 100-step bound is the reason text of NoConvergence.
     let mut reasons = std::collections::BTreeSet::new();
-    for m in [
-        Meter::Orifice(Taps::Corner),
-        Meter::Orifice(Taps::Flange),
-    ] {
+    for m in [Meter::Orifice(Taps::Corner), Meter::Orifice(Taps::Flange)] {
         for mu in [1e-12, 1e-3, 1e8] {
             for dp in [1e-9, 1.0, 1e12] {
                 for d_o in [0.001, 0.1, 0.19] {

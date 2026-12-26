@@ -186,7 +186,10 @@ fn convert_valve_flow_coefficients_block_1() -> Result<(), ricemath_fluid_fittin
     let recovered_cv = k_to_cv(k, diameter_m)?;
     println!("K = {k}; Cv = {recovered_cv}");
     assert!((recovered_cv - cv).abs() <= 16.0 * f64::EPSILON * cv);
-    assert!(matches!(cv_to_k(0.0_f64, diameter_m), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        cv_to_k(0.0_f64, diameter_m),
+        Err(Error::InvalidInput { .. })
+    ));
     Ok::<(), Error>(())
 }
 
