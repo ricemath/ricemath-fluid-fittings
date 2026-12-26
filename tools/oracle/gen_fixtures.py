@@ -563,7 +563,7 @@ def withdrawn_row(r: Row) -> bool:
     if r.name in WITHDRAWN:
         return True
     nozzle_flow = r.name in ("mass_flow", "differential_pressure")
-    return nozzle_flow and float(r.args[0]) in NOZZLE_METER_CODES
+    return nozzle_flow and r.args[0] in NOZZLE_METER_CODES
 
 
 def write(table: Table, path: Path, date: str) -> int:
