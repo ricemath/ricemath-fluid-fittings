@@ -4,6 +4,7 @@
 
 Changes after the last release:
 
+- CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on every task branch push; concurrent runs of a ref are cancelled except for tags and release branches.
 - Withdrawn functions: some nozzle, quarter-circle orifice and Kv functions lack a clear free source and are closed by the owner's decision of 2026-12-25. This row only records them; results do not change yet. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
 - C library: `_u` and `_f32_u` measured exports for the nine nozzle and orifice functions that gained uncertain forms (`isa_1932_nozzle_coefficient`, `long_radius_nozzle_coefficient`, `venturi_nozzle_coefficient`, `nozzle_expansibility`, `orifice_expansibility`, `orifice_pressure_loss`, `orifice_loss_coefficient`, `orifice_quarter_circle_coefficient`, `orifice_coefficient_from_loss`); their f64 `_propagate` exports already existed. The Python keep list is regenerated from the header.
 - Ada: Measured overloads for `Kv_To_K`, `K_To_Cv`, `Cv_To_K` and the five `Entrance_*` functions (the first half of the missing set; the diffuser, contraction and other entrance forms follow). Rounded and distance entrances keep the seam rule.
