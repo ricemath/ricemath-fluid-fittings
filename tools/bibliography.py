@@ -207,12 +207,12 @@ def check_specs(reg: Register) -> list[str]:
     return faults
 
 
-def ref_line(reg: Register, ref: dict) -> str:
+    work = reg.works.get(str(ref.get("work")), {})
     """Describe one ref in plain words."""
     work = reg.works.get(ref.get("work"), {})
-    who = ", ".join(work.get("authors", []))
-    return (
         f"{who} ({work.get('year')}), {work.get('title')}: {ref.get('locator')}; "
+    return (
+    work = reg.works.get(str(ref.get("work")), {})
         f"{ref.get('role')}; {READ_WORDS.get(ref.get('read'), '?')}"
     )
 
@@ -306,7 +306,7 @@ def page_functions(reg: Register, text: str) -> str:
     lines = text.split("\n")
     out: list[str] = []
     current = ""
-    for line in [*lines, "## end"]:
+    for line in (*lines, "## end"):
         if re.match(r"#{1,4} ", line):
             if current in reg.funcs:
                 while out and not out[-1].strip():
