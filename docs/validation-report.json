@@ -55,8 +55,8 @@
   {"name": "orifice_loss_coefficient", "type": "f32", "rows": 35, "error_rows": 15, "x_rows": 20, "worst": 1.734e0},
   {"name": "orifice_coefficient_from_loss", "type": "f64", "rows": 23, "error_rows": 3, "x_rows": 20, "worst": 9.856e-1},
   {"name": "orifice_coefficient_from_loss", "type": "f32", "rows": 23, "error_rows": 3, "x_rows": 20, "worst": 8.587e-1},
-  {"name": "k_to_cv", "type": "f64", "rows": 66, "error_rows": 10, "x_rows": 0, "worst": 1.418e0},
-  {"name": "k_to_cv", "type": "f32", "rows": 66, "error_rows": 10, "x_rows": 0, "worst": 1.264e0},
-  {"name": "cv_to_k", "type": "f64", "rows": 73, "error_rows": 10, "x_rows": 0, "worst": 2.470e0},
-  {"name": "cv_to_k", "type": "f32", "rows": 73, "error_rows": 10, "x_rows": 0, "worst": 2.823e0}
+  {"name": "k_to_cv", "type": "f64", "rows": 66, "error_rows": 10, "x_rows": 0, "worst": 1.907e0},
+  {"name": "k_to_cv", "type": "f32", "rows": 66, "error_rows": 10, "x_rows": 0, "worst": 7.773e-1},
+  {"name": "cv_to_k", "type": "f64", "rows": 73, "error_rows": 10, "x_rows": 0, "worst": 3.470e0},
+  {"name": "cv_to_k", "type": "f32", "rows": 73, "error_rows": 10, "x_rows": 0, "worst": 2.106e0}
 ]
