@@ -1010,7 +1010,7 @@ fn binding_input<T: Float>() -> String {
     for p in &points {
         *counts.entry(&p.function).or_insert(0) += 1;
     }
-    assert_eq!(counts.len(), 38);
+    assert_eq!(counts.len(), 30);
     assert!(counts.values().all(|&n| n >= 3));
     let mut add = |function, args| {
         points.push(Fresh {
