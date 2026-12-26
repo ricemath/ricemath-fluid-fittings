@@ -1183,8 +1183,7 @@ is
                Bit  : constant Seam_Mask := Seam_Mask (2**(S - 1));
                Base : constant Seam_Mask := Mask0 and not Bit;
                A    : constant Dual := Conical_Formula (Proj (S), Base);
-               Bb   : constant Dual :=
-                 Conical_Formula (Proj (S), Base or Bit);
+               Bb   : constant Dual := Conical_Formula (Proj (S), Base or Bit);
             begin
                if not (Is_Finite (A.V) and then Is_Finite (Bb.V)) then
                   Failed := True;
