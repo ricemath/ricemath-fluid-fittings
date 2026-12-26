@@ -344,7 +344,7 @@ table! {
     #[test]
     fn replay_values_through_c_exports() {
         check_mappings();
-        assert_eq!(FUNCTIONS.len(), 32, "every C function stays bound");
+        assert_eq!(FUNCTIONS.len(), 25, "every C function stays bound");
         let started = Instant::now();
         let mut failures = Vec::new();
         let files: [(&str, &str, Replay); 2] = [

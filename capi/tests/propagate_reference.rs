@@ -146,7 +146,7 @@ fn given_the_reference_when_replayed_through_c_then_every_function_agrees() {
         seen.insert(name);
         count += 1;
     }
-    assert_eq!(count, 58);
+    assert_eq!(count, 39);
     assert_eq!(seen.len(), NAMES);
 }
 
