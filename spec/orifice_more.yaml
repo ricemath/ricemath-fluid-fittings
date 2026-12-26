@@ -8,9 +8,9 @@ signatures: |
   pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error>
   pub fn orifice_coefficient_from_loss<T: Float>(d: T, d_o: T, k: T) -> Result<T, Error>
 summary: "quarter-circle orifice discharge coefficient (ISO 15377 equation) and the discharge coefficient from a loss coefficient referred to the pipe velocity"
-fixture: ../data/orifice_more.tsv orifice_quarter_circle_coefficient
-formula: "b=d_o/d; quarter circle: C=((1.5084b-1.16158)b+0.3309)b+0.73823; from loss: C=sqrt((1-b^4)/(b^4(K+2sqrt(K))))"
-range_note: "finite positive diameters, d_o<d, K finite and >0; the stated range of ISO 15377 is not checked (standard not read)"
+fixture: ../data/orifice_more.tsv orifice_coefficient_from_loss
+formula: "b=d_o/d; orifice_quarter_circle_coefficient is withdrawn (docs/WITHDRAWN.md), no equation; from loss: C=sqrt((1-b^4)/(b^4(K+2sqrt(K))))"
+range_note: "withdrawn: orifice_quarter_circle_coefficient returns Error::NoValue for every input (docs/WITHDRAWN.md); finite positive diameters, d_o<d, K finite and >0; the stated range of ISO 15377 is not checked (standard not read)"
 citations:
   - source: "ISO 15377, Measurement of fluid flow by means of pressure-differential devices, orifice plates and nozzles; standard not read, equation recalled"
     locator: missing

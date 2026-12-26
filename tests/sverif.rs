@@ -1158,7 +1158,7 @@ fn documentation_precision_and_sources_cover_all_functions() {
             count += 1;
         }
     }
-    assert_eq!(count, 38);
+    assert_eq!(count, 30);
 }
 
 // Given the approved contracts, when documentation is checked, then equality and tolerance claims agree.
@@ -1256,7 +1256,11 @@ fn documentation_spec_test_and_dataset_inventory() {
                 .all(|p| p == test)
         );
         let test_source = fs::read_to_string(test).unwrap();
+        let withdrawn = include_str!("../docs/withdrawn.txt");
         for name in field("functions: [").trim_end_matches(']').split(", ") {
+            if withdrawn.lines().any(|l| l.split('\t').next() == Some(name)) {
+                continue;
+            }
             for precision in ["f64", "f32"] {
                 let suffix = if test == "tests/contraction.rs" {
                     format!("{}_{}", name.trim_start_matches("contraction_"), precision)
