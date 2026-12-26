@@ -9,27 +9,27 @@ mod common;
 use std::collections::HashMap;
 
 use ricemath_fluid_fittings::expansion::expansion_sudden;
-use ricemath_fluid_fittings::valve::{cv_to_kv, k_to_kv};
+use ricemath_fluid_fittings::valve::{cv_to_k, k_to_cv};
 use ricemath_fluid_fittings::{Error, Float};
 
 #[test]
 #[should_panic(expected = "failed rows")]
 fn replay_rejects_a_value_off_by_a_small_factor() {
-    common::replay::<f64, _>("k_to_kv", |a| {
-        k_to_kv(a[0], a[1]).map(|v| v * (1.0 + 1e-12))
+    common::replay::<f64, _>("k_to_cv", |a| {
+        k_to_cv(a[0], a[1]).map(|v| v * (1.0 + 1e-12))
     });
 }
 
 #[test]
 #[should_panic(expected = "failed rows")]
 fn replay_rejects_an_f32_value_off_by_a_small_factor() {
-    common::replay::<f32, _>("cv_to_kv", |a| cv_to_kv(a[0]).map(|v| v * (1.0 + 1e-5)));
+    common::replay::<f32, _>("cv_to_k", |a| cv_to_k(a[0], a[1]).map(|v| v * (1.0 + 1e-5)));
 }
 
 #[test]
 #[should_panic(expected = "failed rows")]
 fn replay_rejects_a_missing_input_check() {
-    common::replay::<f64, _>("cv_to_kv", |a| Ok(a[0] * 0.864_977_655_442_301_8));
+    common::replay::<f64, _>("cv_to_k", |a| Ok(a[0] * a[1]));
 }
 
 #[test]
@@ -63,7 +63,7 @@ fn replay_rejects_the_plain_borda_carnot_form() {
 #[test]
 #[should_panic(expected = "failed rows")]
 fn replay_rejects_a_wrong_direction() {
-    common::replay::<f64, _>("cv_to_kv", |a| cv_to_kv(a[0]).map(|v| 1.0 / v));
+    common::replay::<f64, _>("cv_to_k", |a| cv_to_k(a[0], a[1]).map(|v| 1.0 / v));
 }
 
 /// The oracle of one fixture file: the value or the error of each row, by the function and
