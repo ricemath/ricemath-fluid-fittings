@@ -247,8 +247,8 @@ check_package_tests() {
     [ -n "$found" ] && ln -s "$found" "$bin/$tool"
   done
   out="$work/test.log"
-  (cd "$crate_dir" && PATH="$bin" CARGO_TARGET_DIR="$repo/target/package-test" \
-    nice -n 10 "$bin/cargo" test --offline --config "$cfg" $J >"$out" 2>&1) \
+  (cd "$crate_dir" && nice -n 10 env PATH="$bin" CARGO_TARGET_DIR="$repo/target/package-test" \
+    "$bin/cargo" test --offline --config "$cfg" $J >"$out" 2>&1) \
     || { tail -n 40 "$out"; fail "tests of the unpacked package failed"; }
   count=$(grep -E '^test result: ok\. [0-9]+ passed' "$out" | awk '{n += $4} END {print n + 0}')
   [ "$count" -gt 0 ] || fail "no test ran in the unpacked package"
