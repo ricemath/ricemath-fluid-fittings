@@ -119,22 +119,22 @@ For `taps`, give `RM_TAPS_CORNER`, `RM_TAPS_FLANGE` or `RM_TAPS_D_AND_HALF_D`.
 For `meter`, give `RM_METER_ORIFICE_CORNER`, `RM_METER_ORIFICE_FLANGE`, `RM_METER_ORIFICE_D_AND_HALF_D`, `RM_METER_ISA_1932_NOZZLE`, `RM_METER_LONG_RADIUS_NOZZLE` or `RM_METER_VENTURI_NOZZLE`.
 
 ### cv_to_kv
-**In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
+**In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv. Withdrawn: see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 **Inputs:** `cv` (US gallons per minute at 1 psi): US flow coefficient; more than 0. **Result:** The metric flow coefficient Kv, in cubic metres per hour at 1 bar.
 
 ### kv_to_cv
-**In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
+**In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv. Withdrawn: see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 **Inputs:** `kv` (cubic metres per hour at 1 bar): metric flow coefficient; more than 0. **Result:** The US flow coefficient Cv.
 
 ### k_to_kv
-**In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
+**In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet. Withdrawn: see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 **Inputs:** `k` (no unit): loss coefficient; more than 0. `d` (metres): inside diameter of the pipe; more than 0. **Result:** The metric flow coefficient Kv.
 
 ### kv_to_k
-**In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
+**In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum. Withdrawn: see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 **Inputs:** `kv` (cubic metres per hour at 1 bar): metric flow coefficient; more than 0. `d` (metres): inside diameter of the pipe; more than 0. **Result:** The loss coefficient K (no unit).
 
@@ -269,7 +269,7 @@ For `meter`, give `RM_METER_ORIFICE_CORNER`, `RM_METER_ORIFICE_FLANGE`, `RM_METE
 **Inputs:** `d` (any one length unit): pipe diameter; more than 0. `d_o` (same unit): hole diameter; more than 0 and not more than `d`. `c` (no unit): discharge coefficient; more than 0. **Result:** The loss coefficient K (no unit), for the speed in the pipe.
 
 ### orifice_quarter_circle_coefficient
-**In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
+**In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids. Withdrawn: see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 **Inputs:** `d` (metres): pipe diameter; more than 0. `d_o` (metres): hole diameter; more than 0 and less than `d`. **Result:** The discharge coefficient (no unit). The function does not check the range of use.
 
@@ -279,17 +279,17 @@ For `meter`, give `RM_METER_ORIFICE_CORNER`, `RM_METER_ORIFICE_FLANGE`, `RM_METE
 **Inputs:** `d` (any one length unit): pipe diameter; more than 0. `d_o` (same unit): hole diameter; more than 0 and less than `d`. `k` (no unit): loss coefficient; more than 0. **Result:** The discharge coefficient (no unit).
 
 ### isa_1932_nozzle_coefficient
-**In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
+**In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow. Withdrawn: see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 **Inputs:** `d` (any one length unit): pipe diameter; more than 0. `d_o` (same unit): throat diameter; more than 0 and not more than `d`. `re_d` (no unit): Reynolds number of the pipe flow; more than 0. **Result:** The discharge coefficient (no unit). The function does not check the range of use of the standard.
 
 ### long_radius_nozzle_coefficient
-**In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
+**In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow. Withdrawn: see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 **Inputs:** `d` (any one length unit): pipe diameter; more than 0. `d_o` (same unit): throat diameter; more than 0 and not more than `d`. `re_d` (no unit): Reynolds number of the pipe flow; more than 0. **Result:** The discharge coefficient (no unit). The function does not check the range of use of the standard.
 
 ### venturi_nozzle_coefficient
-**In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
+**In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input. Withdrawn: see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 **Inputs:** `d` (any one length unit): pipe diameter; more than 0. `d_o` (same unit): throat diameter; more than 0 and less than `d`. **Result:** The discharge coefficient (no unit). The function does not check the range of use of the standard.
 
