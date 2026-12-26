@@ -98,12 +98,21 @@ using System.Globalization;
 using RiceMath.FluidFittings;
 
 CultureInfo c = CultureInfo.InvariantCulture;
+Console.WriteLine(FluidFittings.CvToK(10.0, 0.05).ToString("F6", c));
+UncertainResult r = FluidFittings.CvToK(new Measured(10.0, 0.5), Measured.Exact(0.05));
+Console.WriteLine(r.Value.ToString("F6", c));
+Console.WriteLine(r.StdDev.ToString("F6", c));
+Console.WriteLine(r);
 Console.WriteLine(FluidFittings.BendMiter(new Measured(179.0, 1.0)));
 ```
 
 Output:
 
 ```text
+133.562642
+133.562642
+17.104364
+133.5626 +/- 17.10436
 2.979692 +/- 0.0006167979 (near_limit: angle)
 ```
 

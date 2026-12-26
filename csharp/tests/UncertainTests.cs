@@ -12,7 +12,7 @@ internal sealed class UncertainTests(Action<bool, string> check)
     internal static string DocExample()
     {
         CultureInfo c = CultureInfo.InvariantCulture;
-        UncertainResult r = FluidFittings.CvToK(new Measured(10.0, 0.5), new Measured(0.05, 0.001));
+        UncertainResult r = FluidFittings.CvToK(new Measured(10.0, 0.5), Measured.Exact(0.05));
         UncertainResult warned = FluidFittings.BendMiter(new Measured(179.0, 1.0));
         return string.Join("\n", FluidFittings.CvToK(10.0, 0.05).ToString("F6", c), r.Value.ToString("F6", c), r.StdDev.ToString("F6", c), r.ToString(), warned.ToString());
     }
@@ -77,9 +77,9 @@ internal sealed class UncertainTests(Action<bool, string> check)
         UncertainResult r = FluidFittings.CvToK(Measured.Exact(10.0), Measured.Exact(0.05));
         check(r.Value == FluidFittings.CvToK(10.0, 0.05), "exact: value has the bits of the plain result");
         check(r.StdDev == 0.0 && r.Warnings.Count == 0, "exact: no spread, no warning");
-        UncertainResult m = FluidFittings.CvToK(new Measured(10.0, 0.5), new Measured(0.05, 0.001));
+        UncertainResult m = FluidFittings.CvToK(new Measured(10.0, 0.5), Measured.Exact(0.05));
         check(Near(m.StdDev, Math.Abs(m.Gradient[0]) * 0.5), "std_dev equals |gradient| times u");
-        UncertainResult p = FluidFittings.CvToKPropagate([10.0, 0.05], [0.5, 0.001]);
+        UncertainResult p = FluidFittings.CvToKPropagate([10.0, 0.05], [0.5, 0.0]);
         check(p.StdDev == m.StdDev, "propagate and overload agree");
         UncertainResult flow = FluidFittings.MassFlow(Meter.VenturiNozzle, Measured.Exact(0.1), Measured.Exact(0.05), Measured.Exact(100.0), Measured.Exact(998.0), Measured.Exact(1e-3), Measured.Exact(1.0));
         check(flow.Value == FluidFittings.MassFlow(Meter.VenturiNozzle, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0), "mass flow: same bits");
