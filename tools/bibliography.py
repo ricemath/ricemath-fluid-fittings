@@ -213,7 +213,7 @@ def ref_line(reg: Register, ref: dict) -> str:
     who = ", ".join(work.get("authors", []))
     return (
         f"{who} ({work.get('year')}), {work.get('title')}: {ref.get('locator')}; "
-        f"{ref.get('role')}; {READ_WORDS.get(ref.get('read'), '?')}"
+        f"{ref.get('role')}; {READ_WORDS.get(str(ref.get('read')), '?')}"
     )
 
 
