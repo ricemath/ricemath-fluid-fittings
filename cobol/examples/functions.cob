@@ -17,12 +17,13 @@ COPY RMFFDET.
 01 STATUS-CODE PIC S9(9) COMP-5.
 PROCEDURE DIVISION.
 MAIN.
-    *> Group: valve and flow coefficients. Cv 10 as Kv.
+    *> Group: valve and flow coefficients. Cv 10 as K in a 0.05 m pipe.
     MOVE 10 TO A1
-    CALL "rm_fluidfittings_cv_to_kv" USING BY VALUE A1
+    MOVE 0.05 TO A2
+    CALL "rm_fluidfittings_cv_to_k" USING BY VALUE A1 BY VALUE A2
         BY REFERENCE RESULT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE
     PERFORM SHOW-RESULT
-    DISPLAY "cv_to_kv(10) = " RESULT-SHOW
+    DISPLAY "cv_to_k(10, 0.05) = " RESULT-SHOW
     *> Group: pressure drop and basis. K 0.5, density 998 kg/m^3, speed 2 m/s.
     MOVE 0.5 TO A1
     MOVE 998 TO A2
@@ -57,15 +58,8 @@ MAIN.
         BY VALUE A3 BY REFERENCE RESULT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE
     PERFORM SHOW-RESULT
     DISPLAY "orifice_loss_coefficient(0.1, 0.05, 0.6) = " RESULT-SHOW
-    *> Group: nozzles and venturi nozzles. Pipe 0.1 m, throat 0.05 m.
-    MOVE 0.1 TO A1
-    MOVE 0.05 TO A2
-    CALL "rm_fluidfittings_venturi_nozzle_coefficient" USING BY VALUE A1 BY VALUE A2
-        BY REFERENCE RESULT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE
-    PERFORM SHOW-RESULT
-    DISPLAY "venturi_nozzle_coefficient(0.1, 0.05) = " RESULT-SHOW
-    *> Group: flow through a meter. Meter code 5 is the venturi nozzle.
-    MOVE 5 TO METER-CODE
+    *> Group: flow through a meter. Meter code 1 is the orifice with flange taps.
+    MOVE 1 TO METER-CODE
     MOVE 0.1 TO A1
     MOVE 0.05 TO A2
     MOVE 100 TO A3
@@ -76,7 +70,7 @@ MAIN.
         BY VALUE A3 BY VALUE A4 BY VALUE A5 BY VALUE A6
         BY REFERENCE RESULT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE
     PERFORM SHOW-RESULT
-    DISPLAY "mass_flow(5, 0.1, 0.05, 100, 998, 0.001, 1) = " RESULT-SHOW
+    DISPLAY "mass_flow(1, 0.1, 0.05, 100, 998, 0.001, 1) = " RESULT-SHOW
     STOP RUN.
 
 SHOW-RESULT.
