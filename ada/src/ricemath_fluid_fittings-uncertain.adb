@@ -1057,6 +1057,115 @@ is
       return Pow (Sin (H) / Cos (H), K (1.75)) * E * 8.30 + Fr;
    end Conical_Formula;
 
+   type Seam_Reals is array (1 .. 3) of Real;
+   type Seam_Points is array (1 .. 3) of Vector;
+
+   function Seam_Gone return Call_Result is
+      Gone : Output;
+   begin
+      Gone.Why (1 .. Seam_Reason'Length) := Seam_Reason;
+      Gone.Why_Len := Seam_Reason'Length;
+      return (True, No_Value, 0, 0, Gone, 4, Zeros);
+   end Seam_Gone;
+
+   procedure Scan_Seams
+     (Qs    : Duals;
+      Cs    : Seam_Reals;
+      U     : Vector;
+      R     : Correlation;
+      Mask0 : out Seam_Mask;
+      Near  : out Seam_Mask;
+      First : out Natural) is
+   begin
+      Mask0 := 0;
+      Near := 0;
+      First := 0;
+      for S in 1 .. 3 loop
+         if Qs (S).V > Cs (S) then
+            Mask0 := Mask0 or Seam_Mask (2**(S - 1));
+         end if;
+         declare
+            Sd : constant Real := Deviation_Of (Qs (S).D, U, 4, R);
+         begin
+            if Sd > Zero and then abs (Qs (S).V - Cs (S)) <= Two * Sd then
+               Near := Near or Seam_Mask (2**(S - 1));
+               if First = 0 then
+                  First := S;
+               end if;
+            end if;
+         end;
+      end loop;
+   end Scan_Seams;
+
+   procedure Worst_Case
+     (X       : Vector;
+      U       : Vector;
+      Mask0   : Seam_Mask;
+      Near    : Seam_Mask;
+      R       : Correlation;
+      Nominal : Dual;
+      Best    : out Dual;
+      Best_U  : out Real;
+      Differs : out Boolean;
+      Failed  : out Boolean) is
+   begin
+      Best := Nominal;
+      Best_U := -One;
+      Differs := False;
+      Failed := False;
+      for Sub in Seam_Mask loop
+         if (Sub and not Near) = 0 then
+            declare
+               Cand : constant Dual :=
+                 Conical_Formula (X, (Mask0 and not Near) or Sub);
+               Uc   : Real;
+            begin
+               if not Finite (Cand) then
+                  Failed := True;
+                  return;
+               end if;
+               Differs :=
+                 Differs
+                 or else Cand.V /= Nominal.V
+                 or else Cand.D /= Nominal.D;
+               Uc := Deviation_Of (Cand.D, U, 4, R);
+               if Uc > Best_U then
+                  Best_U := Uc;
+                  Best := Cand;
+               end if;
+            end;
+         end if;
+      end loop;
+   end Worst_Case;
+
+   procedure Seam_Step
+     (Proj   : Seam_Points;
+      Mask0  : Seam_Mask;
+      Near   : Seam_Mask;
+      Step   : out Real;
+      Failed : out Boolean) is
+   begin
+      Step := Zero;
+      Failed := False;
+      for S in 1 .. 3 loop
+         if (Near and Seam_Mask (2**(S - 1))) /= 0 then
+            declare
+               Bit  : constant Seam_Mask := Seam_Mask (2**(S - 1));
+               Base : constant Seam_Mask := Mask0 and not Bit;
+               A    : constant Dual := Conical_Formula (Proj (S), Base);
+               Bb   : constant Dual :=
+                 Conical_Formula (Proj (S), Base or Bit);
+            begin
+               if not (Is_Finite (A.V) and then Is_Finite (Bb.V)) then
+                  Failed := True;
+                  return;
+               end if;
+               Step := Real'Max (Step, abs (A.V - Bb.V));
+            end;
+         end if;
+      end loop;
+   end Seam_Step;
+
    function Diffuser_Conical
      (D1, D2, Angle, Fd : Measured; R : Correlation := Identity)
       return Call_Result
@@ -1080,93 +1189,45 @@ is
       Names : constant array (1 .. 3) of String (1 .. 5) :=
         ["angle", "angle", "d1   "];
       Lens  : constant array (1 .. 3) of Natural := [5, 5, 2];
-      Cs    : constant array (1 .. 3) of Real := [20.0, 60.0, 0.5];
+      Cs    : constant Seam_Reals := [20.0, 60.0, 0.5];
       Qs    : constant Duals :=
         [1 => W (3), 2 => W (3), 3 => W (1) / W (2), others => K (0.0)];
-      Proj  : constant array (1 .. 3) of Vector :=
+      Proj  : constant Seam_Points :=
         [[D1.Value, D2.Value, 20.0, Fd.Value, others => 0.0],
          [D1.Value, D2.Value, 60.0, Fd.Value, others => 0.0],
          [D2.Value * 0.5, D2.Value, Angle.Value, Fd.Value, others => 0.0]];
-      Mask0 : Seam_Mask := 0;
-      Near  : Seam_Mask := 0;
-      First : Natural := 0;
-      Gone  : Output;
+      Mask0 : Seam_Mask;
+      Near  : Seam_Mask;
+      First : Natural;
    begin
       if not Pre.Success then
          return Pre;
       elsif not Plain.Success then
          return Failed (Plain.Fault);
       end if;
-      for S in 1 .. 3 loop
-         if Qs (S).V > Cs (S) then
-            Mask0 := Mask0 or Seam_Mask (2**(S - 1));
-         end if;
-         declare
-            Sd : constant Real := Deviation_Of (Qs (S).D, U, 4, R);
-         begin
-            if Sd > Zero and then abs (Qs (S).V - Cs (S)) <= Two * Sd then
-               Near := Near or Seam_Mask (2**(S - 1));
-               if First = 0 then
-                  First := S;
-               end if;
-            end if;
-         end;
-      end loop;
+      Scan_Seams (Qs, Cs, U, R, Mask0, Near, First);
       declare
          Nominal : constant Dual := Conical_Formula (X, Mask0);
-         Best    : Dual := Nominal;
-         Best_U  : Real := -One;
-         Differs : Boolean := False;
-         Step    : Real := Zero;
+         Best    : Dual;
+         Best_U  : Real;
+         Differs : Boolean;
+         Step    : Real;
+         Failed  : Boolean;
       begin
          if Near = 0 then
             return Run (Plain, X, U, 4, Lm, R, Nominal);
          end if;
-         for Sub in Seam_Mask loop
-            if (Sub and not Near) = 0 then
-               declare
-                  Cand : constant Dual :=
-                    Conical_Formula (X, (Mask0 and not Near) or Sub);
-                  Uc   : Real;
-               begin
-                  if not Finite (Cand) then
-                     Gone.Why (1 .. Seam_Reason'Length) := Seam_Reason;
-                     Gone.Why_Len := Seam_Reason'Length;
-                     return (True, No_Value, 0, 0, Gone, 4, Zeros);
-                  end if;
-                  Differs :=
-                    Differs
-                    or else Cand.V /= Nominal.V
-                    or else Cand.D /= Nominal.D;
-                  Uc := Deviation_Of (Cand.D, U, 4, R);
-                  if Uc > Best_U then
-                     Best_U := Uc;
-                     Best := Cand;
-                  end if;
-               end;
-            end if;
-         end loop;
-         if not Differs then
+         Worst_Case
+           (X, U, Mask0, Near, R, Nominal, Best, Best_U, Differs, Failed);
+         if Failed then
+            return Seam_Gone;
+         elsif not Differs then
             return Run (Plain, X, U, 4, Lm, R, Nominal);
          end if;
-         for S in 1 .. 3 loop
-            if (Near and Seam_Mask (2**(S - 1))) /= 0 then
-               declare
-                  Bit  : constant Seam_Mask := Seam_Mask (2**(S - 1));
-                  Base : constant Seam_Mask := Mask0 and not Bit;
-                  A    : constant Dual := Conical_Formula (Proj (S), Base);
-                  Bb   : constant Dual :=
-                    Conical_Formula (Proj (S), Base or Bit);
-               begin
-                  if not (Is_Finite (A.V) and then Is_Finite (Bb.V)) then
-                     Gone.Why (1 .. Seam_Reason'Length) := Seam_Reason;
-                     Gone.Why_Len := Seam_Reason'Length;
-                     return (True, No_Value, 0, 0, Gone, 4, Zeros);
-                  end if;
-                  Step := Real'Max (Step, abs (A.V - Bb.V));
-               end;
-            end if;
-         end loop;
+         Seam_Step (Proj, Mask0, Near, Step, Failed);
+         if Failed then
+            return Seam_Gone;
+         end if;
          if Step <= 0.01 * Best_U then
             declare
                Scaled : Dual := Best;
@@ -1182,9 +1243,7 @@ is
                return Run (Plain, X, U, 4, Lm, R, Scaled, Mark);
             end;
          end if;
-         Gone.Why (1 .. Seam_Reason'Length) := Seam_Reason;
-         Gone.Why_Len := Seam_Reason'Length;
-         return (True, No_Value, 0, 0, Gone, 4, Zeros);
+         return Seam_Gone;
       end;
    end Diffuser_Conical;
 
