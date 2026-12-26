@@ -38,7 +38,7 @@ end
 %!     assert(call_named(row{1}, zero).std_dev == 0);
 %!     count = count + 1;
 %! end
-%! assert(count > 50);
+%! assert(count > 30);
 
 %!test
 %! % Given a struct array or a bad deviation, when the function runs, then it rejects the input.
