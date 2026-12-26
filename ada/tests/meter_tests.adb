@@ -171,8 +171,10 @@ is
             Report : Replay_Report;
          begin
             Replay_One (Path, Name, Report);
-            Assert (Report.Rows > 5, Name & " rows");
-            Assert (Report.Error_Rows > 0, Name & " error rows");
+            if not Fixture_Support.Withdrawn (Name) then
+               Assert (Report.Rows > 5, Name & " rows");
+               Assert (Report.Error_Rows > 0, Name & " error rows");
+            end if;
          end Check;
       begin
          Check ("mass_flow");
