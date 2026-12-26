@@ -66,8 +66,11 @@ macro_rules! functions {
                         if variants > 1 {
                             *args.get_mut(if $number == 29 { 3 } else { 0 }).unwrap() = f64::from(variant);
                         }
-                        let expected = tests::core_value::<$t, _>(args.map($t::from_f64), $body);
-                        assert_eq!(tests::run::<$t>($number, &args).unwrap()[0].to_bits(), expected.to_f64().to_bits());
+                        match tests::core_result::<$t, _>(args.map($t::from_f64), $body) {
+                            Ok(expected) => assert_eq!(tests::run::<$t>($number, &args).unwrap()[0].to_bits(), expected.to_f64().to_bits()),
+                            Err(Error::NoValue { .. }) => assert!(tests::run::<$t>($number, &args).is_err()),
+                            Err(other) => panic!("unexpected core error {other:?}"),
+                        }
                     }
                 }
                 check::<f64>(); check::<f32>();
@@ -220,7 +223,7 @@ rm_fluidfittings_wasm_version() -> u32, "Address of the zero-ended core version 
 #[rustfmt::skip]
 mod tests {
     use super::*;
-    pub(super) fn core_value<T: Float, const N: usize>(a: [T; N], f: impl FnOnce([T; N]) -> Result<T, Error>) -> T { f(a).unwrap() }
+    pub(super) fn core_result<T: Float, const N: usize>(a: [T; N], f: impl FnOnce([T; N]) -> Result<T, Error>) -> Result<T, Error> { f(a) }
     pub(super) fn run<T: Float>(f: u32, a: &[f64]) -> Result<Vec<f64>, Fault> {
         let mut out = Vec::new();
         call::<T>(f, a, &mut out)?;
