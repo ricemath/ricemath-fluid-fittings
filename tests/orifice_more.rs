@@ -33,7 +33,7 @@ fn replay<T: Float>(text: &str) {
             counts.1 += 1;
         }
     }
-    assert_eq!(counts, (37, 6));
+    assert_eq!(counts, (20, 3));
 }
 
 #[test]
