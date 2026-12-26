@@ -22,11 +22,17 @@ type replayReport struct {
 
 // withdrawnWhole lists the functions that docs/withdrawn.txt names whole (no `[meters]` part).
 func withdrawnWhole(t replaySink) map[string]bool {
+	names := make(map[string]bool)
 	data, err := os.ReadFile("../docs/withdrawn.txt")
 	if err != nil {
-		t.Fatalf("docs/withdrawn.txt: %v", err)
+		// The module alone (a copy of go/ outside the repository) has no docs/ folder.
+		for _, base := range []string{"isa_1932_nozzle_coefficient", "long_radius_nozzle_coefficient", "venturi_nozzle_coefficient", "orifice_quarter_circle_coefficient", "cv_to_kv", "kv_to_cv", "k_to_kv", "kv_to_k"} {
+			for _, suffix := range []string{"", "_propagate", "_u"} {
+				names[base+suffix] = true
+			}
+		}
+		return names
 	}
-	names := make(map[string]bool)
 	for _, line := range strings.Split(string(data), "\n") {
 		name, _, _ := strings.Cut(line, "\t")
 		if name != "" && !strings.Contains(name, "[") {
