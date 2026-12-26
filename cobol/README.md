@@ -53,7 +53,7 @@ Every function of the library is here, except the batch functions. A function ha
 
 Each function also has a single-precision call with the ending `_f32`. It takes `COMP-1` items in place of `COMP-2`.
 
-The program `cobol/examples/functions.cob` runs one example of each group below. It declares `A1` to `A7`, `METER-CODE`, `RESULT` and `STATUS-CODE`. The gate runs it and compares its output with `cobol/examples/functions.expected`.
+The program `cobol/examples/functions.cob` runs one example of each group below. It declares `A1` to `A7`, `METER-CODE`, `RESULT` and `STATUS-CODE`. It is run and its output is compared with `cobol/examples/functions.expected`.
 
 Index:
 
@@ -825,16 +825,18 @@ mass_flow(5, 0.1, 0.05, 100, 998, 0.001, 1) =       0.8853
 
 Not in this language: `expansion_sudden_batch`, `change_k_basis_batch`, `pressure_drop_batch`, `k_from_pressure_drop_batch`, `batch_kernel`.
 
-## Tests
+## Release notes
+
+- 0.1.2: the page lists every function.
+
+## Technical notes
+
+### Tests
 
 `tools/gate.sh` builds the C library, compiles `cobol/test/replay.cob` and `cobol/examples/uncertain.cob`
 with `cobc -x -free -Wall -fstatic-call` (GnuCOBOL 3 or later) and runs both against `target/release`. A
 missing `cobc` is an error. The replay test ends with `all checks passed`. The call of `sscanf` uses a name
 in a data item, because `-fstatic-call` would declare it again and clash with `stdio.h`.
-
-## Release notes
-
-- 0.1.2: the page lists every function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

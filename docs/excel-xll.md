@@ -2,10 +2,47 @@
 
 This page keeps the install and technical text of the XLL. The main page, with every function in plain words, is [docs/excel.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/excel.md).
 
-## Status
+## Install
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not signed and
-not published. Owner decision D55: the add-in is never code-signed.
+not published. The add-in is never code-signed.
+
+### Build
+
+Run from the repository root on a host with Rust, the
+`x86_64-pc-windows-gnu` Rust target and `x86_64-w64-mingw32-gcc` installed:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+Build the C static library with:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-fluid-fittings-capi
+cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-fluid-fittings-capi --lib --crate-type staticlib -- --print native-static-libs
+```
+
+The build links `excel-xll/src/xll.c` against that library and the reported native
+libraries with mingw-w64 gcc, producing `target/xll/ricemath_fluidfittings.xll`.
+It also builds `target/xll/harness.exe`. Missing cross-build tools or the Rust
+target cause these steps to print `SKIPPED`; a build with skips
+does not verify the XLL. No signing step or certificate is part of the build.
+
+### Install and unblock
+
+1. Copy the XLL to a trusted folder that you control on the Windows computer.
+2. For a downloaded file, right-click `ricemath_fluidfittings.xll`, select
+   **Properties**, tick **Unblock**, then select **Apply** and **OK**. If Unblock
+   is absent, the file may already be unblocked. Do this before adding it to Excel.
+3. In 64-bit Excel, select **File > Options > Add-ins**. In **Manage**, select
+   **Excel Add-ins**, then **Go > Browse**. Choose the XLL and enable its checkbox.
+4. Enter a formula from the example below in a cell. Use the argument separator
+   required by your Excel locale.
+
+Windows SmartScreen or Excel may warn about an unsigned add-in. The XLL is never
+signed; Unblock does not sign it. Follow your organisation's add-in policy;
+managed policy may prevent loading it. Do these steps by hand on your computer.
 
 ## Which route
 
@@ -141,44 +178,6 @@ Invalid numeric inputs, including invalid enum codes, and non-finite results giv
 Excel also applies its own argument conversion before calling the scalar UDFs.
 The harness checks the numeric-error mapping without an Excel installation.
 
-## Build
-
-Run from the repository root on a host with Rust, the
-`x86_64-pc-windows-gnu` Rust target and `x86_64-w64-mingw32-gcc` installed:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The gate builds the C static library with:
-
-```sh
-cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-fluid-fittings-capi
-cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-fluid-fittings-capi --lib --crate-type staticlib -- --print native-static-libs
-```
-
-It links `excel-xll/src/xll.c` against that library and the reported native
-libraries with mingw-w64 gcc, producing `target/xll/ricemath_fluidfittings.xll`.
-It also builds `target/xll/harness.exe`. Missing cross-build tools or the Rust
-target cause these gate steps to print `SKIPPED`; a successful gate with skips
-does not verify the XLL. No signing step or certificate is part of the build.
-
-## Install and unblock (owner steps)
-
-1. Copy the XLL to a trusted folder that you control on the Windows computer.
-2. For a downloaded file, right-click `ricemath_fluidfittings.xll`, select
-   **Properties**, tick **Unblock**, then select **Apply** and **OK**. If Unblock
-   is absent, the file may already be unblocked. Do this before adding it to Excel.
-3. In 64-bit Excel, select **File > Options > Add-ins**. In **Manage**, select
-   **Excel Add-ins**, then **Go > Browse**. Choose the XLL and enable its checkbox.
-4. Enter a formula from the example below in a cell. Use the argument separator
-   required by your Excel locale.
-
-Windows SmartScreen or Excel may warn about an unsigned add-in. The XLL is never
-signed (D55); Unblock does not sign it. Follow your organisation's add-in policy;
-managed policy may prevent loading it. These are owner installation steps, not
-steps performed by the gate.
-
 ## The declarations
 
 `excel-xll/src/xll_abi.h` contains the project's own interface declarations for
@@ -189,7 +188,23 @@ The compile-time size checks pin 8-byte pointers, 2-byte `XCHAR`, a 32-byte
 `XLOPER12`, and its type field at offset 24. Registration and callback tests check
 the subset used by the add-in. No external reference text is reproduced here.
 
-## Lint and tests
+## Example
+
+Enter the expression before ` = ` as a worksheet formula with a leading `=`.
+The harness prints three results from valve, expansion and basis modules with
+12 significant digits (`%.12g`), followed by one invalid-input case:
+
+<!-- expected output of the XLL harness example -->
+```text
+FLUIDFITTINGS.CV_TO_K(10, 0.1) = 2137.00226543
+FLUIDFITTINGS.EXPANSION_SUDDEN(0.05, 0.1) = 0.5625
+FLUIDFITTINGS.PRESSURE_DROP(2, 1000, 3) = 9000
+FLUIDFITTINGS.PRESSURE_DROP(-1, 1000, 3) = #NUM!
+```
+
+## Technical notes
+
+### Lint and tests
 
 The gate uses gcc with these flags for the XLL and harness:
 
@@ -221,17 +236,3 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 The Wine prefix is `target/xll/wine`. The DLL overrides disable `mscoree` and
 `mshtml`; the harness needs neither component. The full gate must exit zero and
 end with `GATE GREEN`.
-
-## Example
-
-Enter the expression before ` = ` as a worksheet formula with a leading `=`.
-The harness prints three results from valve, expansion and basis modules with
-12 significant digits (`%.12g`), followed by one invalid-input case:
-
-<!-- expected output of the XLL harness example -->
-```text
-FLUIDFITTINGS.CV_TO_K(10, 0.1) = 2137.00226543
-FLUIDFITTINGS.EXPANSION_SUDDEN(0.05, 0.1) = 0.5625
-FLUIDFITTINGS.PRESSURE_DROP(2, 1000, 3) = 9000
-FLUIDFITTINGS.PRESSURE_DROP(-1, 1000, 3) = #NUM!
-```
