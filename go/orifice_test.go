@@ -73,7 +73,7 @@ func replayOrificeMore[T Float](t *testing.T) {
 	data := repoFile(t, name)
 	var err error
 	r := replayReport{}
-	withdrawn := withdrawnWhole(t)
+	withdrawn := withdrawnWhole()
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		if strings.HasPrefix(line, "#") {
 			continue

@@ -21,7 +21,7 @@ type replayReport struct {
 }
 
 // withdrawnWhole lists the functions that docs/withdrawn.txt names whole (no `[meters]` part).
-func withdrawnWhole(t replaySink) map[string]bool {
+func withdrawnWhole() map[string]bool {
 	names := make(map[string]bool)
 	data, err := os.ReadFile("../docs/withdrawn.txt")
 	if err != nil {
@@ -140,7 +140,7 @@ func replay[T Float](t replaySink, function string, f any) replayReport {
 	if meter(5) != "venturi_nozzle" || meter(1) != "orifice:"+taps(1) {
 		t.Fatalf("fixture code table")
 	}
-	if withdrawnWhole(t)[function] {
+	if withdrawnWhole()[function] {
 		return replayReport{skipped: true}
 	}
 	for _, r := range rows[T](t) {
