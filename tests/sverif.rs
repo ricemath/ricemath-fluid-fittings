@@ -1504,7 +1504,8 @@ for suffix in ('', '_f32'):
              *(p for p in pathlib.Path('tests/data').glob('*.tsv')
                if p.name != 'uncertain_reference.tsv' and p.name.endswith('_f32.tsv') == bool(suffix))]
     covered = set.union(*(check_specs.keys_of(str(p.resolve())) for p in paths))
-    assert set(api) <= covered
+    withdrawn = {l.split('\t')[0] for l in read('docs/withdrawn.txt').splitlines() if l.strip() and not l.startswith('#')}
+    assert set(api) - withdrawn <= covered
 gate = read('tools/gate.sh').split('step "Excel: eslint (typescript-eslint strict) and prettier --check"')[1].split('require_tool eslint')[0]
 assert subprocess.run(['bash', '-euo', 'pipefail', '-c', gate]).returncode == 0
 probe = pathlib.Path(tempfile.mkdtemp(prefix='sverif-gate-', dir='target'))

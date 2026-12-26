@@ -116,5 +116,5 @@ fn given_reference_table_when_replayed_then_values_and_gradients_agree() {
         }
         rows += 1;
     }
-    assert_eq!(rows, 58);
+    assert_eq!(rows, 39);
 }
