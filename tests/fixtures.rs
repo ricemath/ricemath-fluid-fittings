@@ -7,7 +7,7 @@ mod common;
 use common::{Row, rows};
 use ricemath_fluid_fittings::Float;
 
-const PLAN: [&str; 32] = [
+const PLAN: [&str; 25] = [
     "bend_miter",
     "bend_rounded",
     "change_k_basis",
