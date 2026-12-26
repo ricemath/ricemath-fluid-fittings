@@ -5,3 +5,4 @@ src compiles; next: tests/, tools/, fixtures, docs, check_withdrawn
 cargo test: fails in cobol_uncertain, doc_examples, flow, nozzle, orifice_more, + more; fixing tests
 fixtures filtered by script /tmp/filt.py (rows of withdrawn removed); next fix tests nozzle flow valve etc, then MANIFEST, generators, spec, docs
 fixed nozzle flow valve orifice_more tests; next: doc_examples, plain_api, sverif, uncertain*, cobol, new withdrawn test, check_withdrawn, spec, docs, MANIFEST
+plain_api pins updated; fixing coverage check at tests/plain_api_unchanged.rs:285

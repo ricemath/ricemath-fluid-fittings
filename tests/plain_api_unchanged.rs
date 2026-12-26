@@ -123,10 +123,6 @@ macro_rules! observe {
                 format!("bits:Float::is_finite:{}:{point}", stringify!($ty)),
                 ff::Float::is_finite(s).to_string(),
             );
-            pin!($pins, $ty, point, cv_to_kv(10.0 * s));
-            pin!($pins, $ty, point, kv_to_cv(10.0 * s));
-            pin!($pins, $ty, point, k_to_kv(s, d));
-            pin!($pins, $ty, point, kv_to_k(100.0 * s, d));
             pin!($pins, $ty, point, k_to_cv(s, d));
             pin!($pins, $ty, point, cv_to_k(100.0 * s, d));
             pin!($pins, $ty, point, change_k_basis(s, d, small));
@@ -205,27 +201,8 @@ macro_rules! observe {
                 $pins,
                 $ty,
                 point,
-                orifice_quarter_circle_coefficient(d, small)
-            );
-            pin!(
-                $pins,
-                $ty,
-                point,
                 orifice_coefficient_from_loss(d, small, s)
             );
-            pin!(
-                $pins,
-                $ty,
-                point,
-                isa_1932_nozzle_coefficient(d, small, 100_000.0 * s)
-            );
-            pin!(
-                $pins,
-                $ty,
-                point,
-                long_radius_nozzle_coefficient(d, small, 100_000.0 * s)
-            );
-            pin!($pins, $ty, point, venturi_nozzle_coefficient(d, small));
             pin!(
                 $pins,
                 $ty,
