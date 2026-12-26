@@ -48,5 +48,3 @@ manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathfluidfittings._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathfluidfittings"]
-# The source package builds with the checked copy of the shared number crate (the patch of the root manifest).
-include = [{ path = "../vendor/generated/num-core/**/*", format = "sdist" }]
