@@ -270,7 +270,7 @@ pub fn kv_to_k<T: Float>(kv: T, d: T) -> Result<T, Error> {
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// # References
 ///
-/// NASA (2014), KSC-STD-Z-0017: eq. 1, p. 19; formula; read directly. Method: docs/methods/valve.md#k_to_cv. Status: complete.
+/// NASA (2014), KSC-STD-Z-0017: eq. 1, p. 19; formula; read directly. Method: `docs/methods/valve.md#k_to_cv`. Status: complete.
 pub fn k_to_cv<T: Float>(k: T, d: T) -> Result<T, Error> {
     check_positive("k", k)?;
     check_positive("d", d)?;
@@ -319,7 +319,7 @@ pub fn k_to_cv<T: Float>(k: T, d: T) -> Result<T, Error> {
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// # References
 ///
-/// NASA (2014), KSC-STD-Z-0017: eq. 1, p. 19; formula; read directly. Method: docs/methods/valve.md#cv_to_k. Status: complete.
+/// NASA (2014), KSC-STD-Z-0017: eq. 1, p. 19; formula; read directly. Method: `docs/methods/valve.md#cv_to_k`. Status: complete.
 pub fn cv_to_k<T: Float>(cv: T, d: T) -> Result<T, Error> {
     check_positive("cv", cv)?;
     check_positive("d", d)?;

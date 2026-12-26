@@ -226,7 +226,7 @@ def sources_text(reg: Register, name: str) -> str:
     if entry.get("kind") in {"derived", "definition"} and not parts:
         parts = [f"{entry['kind']} in this repository"]
     state = "complete" if reg.complete(name) else f"gap: {reg.gaps.get(name, 'no entry')}"
-    return f"{'; '.join(parts)}. Method: {entry.get('method', 'none')}. Status: {state}."
+    return f"{'; '.join(parts)}. Method: `{entry.get('method', 'none')}`. Status: {state}."
 
 
 def rustdoc_block(reg: Register, name: str, indent: str) -> list[str]:

@@ -63,7 +63,7 @@ use crate::float::Float;
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// # References
 ///
-/// derived in this repository. Method: docs/methods/expansion.md#expansion_sudden. Status: complete.
+/// derived in this repository. Method: `docs/methods/expansion.md#expansion_sudden`. Status: complete.
 pub fn expansion_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
     let r = ratio("d1", d1, "d2", d2)?;
     let om2 = r.one_minus_pow(2);

@@ -18,6 +18,14 @@
    sources, and no development branch.
 7. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures. Functions in docs/withdrawn.txt are closed: do not implement, repair, extend, test for values or port them, and do not add them to a language.
 
+8. A new public function in a module that `tools/bibliography.py` lists comes with its entry in
+   `docs/bibliography/functions.toml` and its section in `docs/methods/<module>.md`. Run
+   `python3 -I tools/bibliography.py --write`, then `--check` (the gate runs it). Write the formula as "the
+   formula is published in ..."; a paper gives the formula, not the right to copy its text. A function
+   whose only named source is a paid standard stays in `docs/missing-citations.txt` with the reason "only a
+   paid standard; closed by the owner's decision of 2026-12-25" and a comment with the same words beside
+   its code; do not extend it.
+
 ## 2. Fixture rule
 
 1. Fixtures (`tests/fixtures/`) are made by `tools/oracle/gen_fixtures.py` from the definitions in

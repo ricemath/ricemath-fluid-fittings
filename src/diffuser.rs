@@ -126,7 +126,7 @@ fn check_cone_angle<T: Float>(angle: T) -> Result<(), Error> {
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// # References
 ///
-/// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/diffuser.md#diffuser_conical. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
+/// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: `docs/methods/diffuser.md#diffuser_conical`. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
 pub fn diffuser_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Error> {
     let r = ratio("d1", d1, "d2", d2)?;
     check_cone_angle(angle)?;
@@ -214,7 +214,7 @@ pub fn diffuser_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T, Er
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// # References
 ///
-/// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/diffuser.md#diffuser_curved. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
+/// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: `docs/methods/diffuser.md#diffuser_curved`. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
 pub fn diffuser_curved<T: Float>(d1: T, d2: T, l: T) -> Result<T, Error> {
     let r = ratio("d1", d1, "d2", d2)?;
     check_non_negative("l", l)?;
@@ -270,7 +270,7 @@ pub fn diffuser_curved<T: Float>(d1: T, d2: T, l: T) -> Result<T, Error> {
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// # References
 ///
-/// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/diffuser.md#diffuser_pipe_reducer. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
+/// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: `docs/methods/diffuser.md#diffuser_pipe_reducer`. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
 pub fn diffuser_pipe_reducer<T: Float>(d1: T, d2: T, l: T, fd1: T, fd2: T) -> Result<T, Error> {
     let r = ratio("d1", d1, "d2", d2)?;
     if d1 == d2 {

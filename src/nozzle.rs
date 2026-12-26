@@ -304,7 +304,7 @@ pub fn venturi_nozzle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// # References
 ///
-/// US Government (2026), 40 CFR 1065.640, flow meter calibration calculations: eq. 1065.640-6 and 1065.640-7; formula; read directly. Method: docs/methods/nozzle.md#nozzle_expansibility. Status: complete.
+/// US Government (2026), 40 CFR 1065.640, flow meter calibration calculations: eq. 1065.640-6 and 1065.640-7; formula; read directly. Method: `docs/methods/nozzle.md#nozzle_expansibility`. Status: complete.
 pub fn nozzle_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> Result<T, Error> {
     let throat = strict_throat(d, d_o)?;
     check_positive("p1", p1)?;

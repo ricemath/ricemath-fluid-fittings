@@ -55,7 +55,7 @@ use crate::float::Float;
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// # References
 ///
-/// derived in this repository. Method: docs/methods/basis.md#change_k_basis. Status: complete.
+/// derived in this repository. Method: `docs/methods/basis.md#change_k_basis`. Status: complete.
 pub fn change_k_basis<T: Float>(k1: T, d1: T, d2: T) -> Result<T, Error> {
     check_non_negative("k1", k1)?;
     check_positive("d1", d1)?;
@@ -112,7 +112,7 @@ pub fn change_k_basis<T: Float>(k1: T, d1: T, d2: T) -> Result<T, Error> {
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// # References
 ///
-/// definition in this repository. Method: docs/methods/basis.md#pressure_drop. Status: complete.
+/// definition in this repository. Method: `docs/methods/basis.md#pressure_drop`. Status: complete.
 pub fn pressure_drop<T: Float>(k: T, rho: T, v: T) -> Result<T, Error> {
     check_non_negative("k", k)?;
     check_positive("rho", rho)?;
@@ -165,7 +165,7 @@ pub fn pressure_drop<T: Float>(k: T, rho: T, v: T) -> Result<T, Error> {
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// # References
 ///
-/// definition in this repository. Method: docs/methods/basis.md#k_from_pressure_drop. Status: complete.
+/// definition in this repository. Method: `docs/methods/basis.md#k_from_pressure_drop`. Status: complete.
 pub fn k_from_pressure_drop<T: Float>(dp: T, rho: T, v: T) -> Result<T, Error> {
     check_non_negative("dp", dp)?;
     check_positive("rho", rho)?;

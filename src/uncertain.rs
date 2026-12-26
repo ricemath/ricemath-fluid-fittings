@@ -54,7 +54,7 @@ impl<T: Float> Measured<T> {
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
     /// # References
     ///
-    /// definition in this repository. Method: docs/methods/uncertain.md#new. Status: complete.
+    /// definition in this repository. Method: `docs/methods/uncertain.md#new`. Status: complete.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -79,7 +79,7 @@ impl<T: Float> Measured<T> {
     /// - [`Measured`]: the other constructors and readers.
     /// # References
     ///
-    /// definition in this repository. Method: docs/methods/uncertain.md#exact. Status: complete.
+    /// definition in this repository. Method: `docs/methods/uncertain.md#exact`. Status: complete.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -104,7 +104,7 @@ impl<T: Float> Measured<T> {
     /// - [`Measured`]: the other constructors and readers.
     /// # References
     ///
-    /// definition in this repository. Method: docs/methods/uncertain.md#accessors. Status: gap: no entry.
+    /// definition in this repository. Method: `docs/methods/uncertain.md#accessors`. Status: gap: no entry.
     #[must_use]
     pub fn value(&self) -> T {
         self.value
@@ -126,7 +126,7 @@ impl<T: Float> Measured<T> {
     /// - [`Measured`]: the other constructors and readers.
     /// # References
     ///
-    /// definition in this repository. Method: docs/methods/uncertain.md#accessors. Status: gap: no entry.
+    /// definition in this repository. Method: `docs/methods/uncertain.md#accessors`. Status: gap: no entry.
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev

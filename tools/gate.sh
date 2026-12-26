@@ -372,6 +372,9 @@ python3 -I tools/check_uncertain_forms.py
 step "withdrawn functions: each is in src/ with a Withdrawn rustdoc and the page link (standard-library check)"
 python3 -I tools/check_withdrawn.py
 
+step "bibliography: every public function shows its source and method (standard-library check)"
+python3 -I tools/bibliography.py --check
+
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
