@@ -192,11 +192,11 @@ procedure Run_Tests is
            Replay (Ricemath_Fluid_Fittings.Float_64, Evaluate);
          Report  : Replay_Report;
       begin
-         Run ("tests/fixtures/values.tsv", "cv_to_kv", Report);
+         Run ("tests/fixtures/values.tsv", "change_k_basis", Report);
          Assert (Report.Error_Rows > 0 and Report.X_Rows > 0, "replay counts");
          Corrupt := True;
          begin
-            Run ("tests/fixtures/values.tsv", "cv_to_kv", Report);
+            Run ("tests/fixtures/values.tsv", "change_k_basis", Report);
             Assert (False, "accepted broken route O");
          exception
             when Fixture_Error =>

@@ -12,9 +12,9 @@ internal sealed class UncertainTests(Action<bool, string> check)
     internal static string DocExample()
     {
         CultureInfo c = CultureInfo.InvariantCulture;
-        UncertainResult r = FluidFittings.CvToKv(new Measured(10.0, 0.5));
+        UncertainResult r = FluidFittings.CvToK(new Measured(10.0, 0.5), Measured.Exact(0.05));
         UncertainResult warned = FluidFittings.BendMiter(new Measured(179.0, 1.0));
-        return string.Join("\n", FluidFittings.CvToKv(10.0).ToString("F6", c), r.Value.ToString("F6", c), r.StdDev.ToString("F6", c), r.ToString(), warned.ToString());
+        return string.Join("\n", FluidFittings.CvToK(10.0, 0.05).ToString("F6", c), r.Value.ToString("F6", c), r.StdDev.ToString("F6", c), r.ToString(), warned.ToString());
     }
 
     internal void Run(string root)
@@ -31,13 +31,13 @@ internal sealed class UncertainTests(Action<bool, string> check)
     private void Plain()
     {
         // Each call must compile without a cast and pick the plain method.
-        double a = FluidFittings.CvToKv(10.0);
-        float b = FluidFittings.CvToKv(10.0f);
+        double a = FluidFittings.CvToK(10.0, 0.05);
+        float b = FluidFittings.CvToK(10.0f, 0.05f);
         double c = FluidFittings.ExpansionSudden(0.05, 0.1);
         float d = FluidFittings.ExpansionSudden(0.05f, 0.1f);
         double e = FluidFittings.OrificeCoefficient(0.1, 0.05, 1e5, Taps.Corner);
         double f = FluidFittings.MassFlow(Meter.VenturiNozzle, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0);
-        check(a == FluidFittings.CvToKv(10.0) && b == FluidFittings.CvToKv(10.0f), "plain: same bits");
+        check(a == FluidFittings.CvToK(10.0, 0.05) && b == FluidFittings.CvToK(10.0f, 0.05f), "plain: same bits");
         check(c > 0 && d > 0 && e > 0 && f > 0, "plain: results");
     }
 
@@ -74,12 +74,12 @@ internal sealed class UncertainTests(Action<bool, string> check)
 
     private void Exact()
     {
-        UncertainResult r = FluidFittings.CvToKv(Measured.Exact(10.0));
-        check(r.Value == FluidFittings.CvToKv(10.0), "exact: value has the bits of the plain result");
+        UncertainResult r = FluidFittings.CvToK(Measured.Exact(10.0), Measured.Exact(0.05));
+        check(r.Value == FluidFittings.CvToK(10.0, 0.05), "exact: value has the bits of the plain result");
         check(r.StdDev == 0.0 && r.Warnings.Count == 0, "exact: no spread, no warning");
-        UncertainResult m = FluidFittings.CvToKv(new Measured(10.0, 0.5));
+        UncertainResult m = FluidFittings.CvToK(new Measured(10.0, 0.5), Measured.Exact(0.05));
         check(Near(m.StdDev, Math.Abs(m.Gradient[0]) * 0.5), "std_dev equals |gradient| times u");
-        UncertainResult p = FluidFittings.CvToKvPropagate([10.0], [0.5]);
+        UncertainResult p = FluidFittings.CvToKPropagate([10.0, 0.05], [0.5, 0.0]);
         check(p.StdDev == m.StdDev, "propagate and overload agree");
         UncertainResult flow = FluidFittings.MassFlow(Meter.VenturiNozzle, Measured.Exact(0.1), Measured.Exact(0.05), Measured.Exact(100.0), Measured.Exact(998.0), Measured.Exact(1e-3), Measured.Exact(1.0));
         check(flow.Value == FluidFittings.MassFlow(Meter.VenturiNozzle, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0), "mass flow: same bits");
@@ -93,7 +93,7 @@ internal sealed class UncertainTests(Action<bool, string> check)
         {
             try
             {
-                FluidFittings.CvToKv(new Measured(10.0, bad));
+                FluidFittings.CvToK(new Measured(10.0, bad), Measured.Exact(0.05));
                 check(false, "std_dev " + bad + " must fail");
             }
             catch (FluidFittingsException e)
@@ -104,7 +104,7 @@ internal sealed class UncertainTests(Action<bool, string> check)
 
         try
         {
-            FluidFittings.CvToKvPropagate([10.0, 1.0], [0.5]);
+            FluidFittings.CvToKPropagate([10.0, 0.05], [0.5]);
             check(false, "length mismatch must fail");
         }
         catch (FluidFittingsException e)
@@ -114,7 +114,7 @@ internal sealed class UncertainTests(Action<bool, string> check)
 
         try
         {
-            FluidFittings.CvToKv(new Measured(-10.0, 0.0));
+            FluidFittings.CvToK(new Measured(-10.0, 0.0), Measured.Exact(0.05));
             check(false, "nominal outside range must fail");
         }
         catch (FluidFittingsException e)

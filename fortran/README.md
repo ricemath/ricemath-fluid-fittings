@@ -45,7 +45,7 @@ program quickstart
   print '(a,f8.4)', 'change_k_basis(0.5, 0.05, 0.1) = ', k
 
   ! A Cv value must be a finite number that is not negative.
-  call cv_to_kv(-1.0_c_double, k, status)
+  call cv_to_k(-1.0_c_double, 0.05_c_double, k, status)
   print '(a,i0)', 'status = ', status
   print '(2a)', 'kind = ', error_kind_name(status)
   print '(a,i0)', 'input position = ', error_position(status)
@@ -121,20 +121,28 @@ For `meter`, give `RM_METER_ORIFICE_CORNER`, `RM_METER_ORIFICE_FLANGE`, `RM_METE
 ### cv_to_kv
 **In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 **Inputs:** `cv` (US gallons per minute at 1 psi): US flow coefficient; more than 0. **Result:** The metric flow coefficient Kv, in cubic metres per hour at 1 bar.
 
 ### kv_to_cv
 **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 **Inputs:** `kv` (cubic metres per hour at 1 bar): metric flow coefficient; more than 0. **Result:** The US flow coefficient Cv.
 
 ### k_to_kv
 **In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 **Inputs:** `k` (no unit): loss coefficient; more than 0. `d` (metres): inside diameter of the pipe; more than 0. **Result:** The metric flow coefficient Kv.
 
 ### kv_to_k
 **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 **Inputs:** `kv` (cubic metres per hour at 1 bar): metric flow coefficient; more than 0. `d` (metres): inside diameter of the pipe; more than 0. **Result:** The loss coefficient K (no unit).
 
@@ -271,6 +279,8 @@ For `meter`, give `RM_METER_ORIFICE_CORNER`, `RM_METER_ORIFICE_FLANGE`, `RM_METE
 ### orifice_quarter_circle_coefficient
 **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 **Inputs:** `d` (metres): pipe diameter; more than 0. `d_o` (metres): hole diameter; more than 0 and less than `d`. **Result:** The discharge coefficient (no unit). The function does not check the range of use.
 
 ### orifice_coefficient_from_loss
@@ -281,15 +291,21 @@ For `meter`, give `RM_METER_ORIFICE_CORNER`, `RM_METER_ORIFICE_FLANGE`, `RM_METE
 ### isa_1932_nozzle_coefficient
 **In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 **Inputs:** `d` (any one length unit): pipe diameter; more than 0. `d_o` (same unit): throat diameter; more than 0 and not more than `d`. `re_d` (no unit): Reynolds number of the pipe flow; more than 0. **Result:** The discharge coefficient (no unit). The function does not check the range of use of the standard.
 
 ### long_radius_nozzle_coefficient
 **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 **Inputs:** `d` (any one length unit): pipe diameter; more than 0. `d_o` (same unit): throat diameter; more than 0 and not more than `d`. `re_d` (no unit): Reynolds number of the pipe flow; more than 0. **Result:** The discharge coefficient (no unit). The function does not check the range of use of the standard.
 
 ### venturi_nozzle_coefficient
 **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 **Inputs:** `d` (any one length unit): pipe diameter; more than 0. `d_o` (same unit): throat diameter; more than 0 and less than `d`. **Result:** The discharge coefficient (no unit). The function does not check the range of use of the standard.
 

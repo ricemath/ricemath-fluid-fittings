@@ -33,6 +33,9 @@ is
    function Parse (Text : String; Line : Positive) return Row;
    procedure Read (Path : String; Visit : not null access procedure (R : Row));
 
+   --  True when docs/withdrawn.txt names the function whole (no [meters]).
+   function Withdrawn (Function_Name : String) return Boolean;
+
    type Replay_Report is record
       Rows, Error_Rows, X_Rows : Natural := 0;
    end record;

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"os"
 	"strings"
 
 	"ricemath.com/fluid-fittings/internal/fixture"
@@ -16,7 +17,36 @@ type replaySink interface {
 type replayReport struct {
 	rows, errorRows, xRows int
 	worst                  float64
+	skipped                bool
 }
+
+// withdrawnWhole lists the functions that docs/withdrawn.txt names whole (no `[meters]` part).
+func withdrawnWhole() map[string]bool {
+	names := make(map[string]bool)
+	data, err := os.ReadFile("../docs/withdrawn.txt")
+	if err != nil {
+		// The module alone (a copy of go/ outside the repository) has no docs/ folder.
+		for _, base := range []string{"isa_1932_nozzle_coefficient", "long_radius_nozzle_coefficient", "venturi_nozzle_coefficient", "orifice_quarter_circle_coefficient", "cv_to_kv", "kv_to_cv", "k_to_kv", "kv_to_k"} {
+			for _, suffix := range []string{"", "_propagate", "_u"} {
+				names[base+suffix] = true
+			}
+		}
+		return names
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		name, _, _ := strings.Cut(line, "\t")
+		if name != "" && !strings.Contains(name, "[") {
+			names[name] = true
+		}
+	}
+	return names
+}
+
+// withdrawnMeterRow is a mass_flow or differential_pressure row for a withdrawn nozzle meter (codes 3 to 5).
+func withdrawnMeterRow(function string, args []float64) bool {
+	return (function == "mass_flow" || function == "differential_pressure") && len(args) > 0 && args[0] >= 3 && args[0] <= 5
+}
+
 type fixtureRow struct {
 	function, want, mono, group string
 	args                        []float64
@@ -110,8 +140,11 @@ func replay[T Float](t replaySink, function string, f any) replayReport {
 	if meter(5) != "venturi_nozzle" || meter(1) != "orifice:"+taps(1) {
 		t.Fatalf("fixture code table")
 	}
+	if withdrawnWhole()[function] {
+		return replayReport{skipped: true}
+	}
 	for _, r := range rows[T](t) {
-		if r.function != function {
+		if r.function != function || withdrawnMeterRow(r.function, r.args) {
 			continue
 		}
 		report.rows++

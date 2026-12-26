@@ -11,7 +11,7 @@ program quickstart
   print '(a,f8.4)', 'change_k_basis(0.5, 0.05, 0.1) = ', k
 
   ! A Cv value must be a finite number that is not negative.
-  call cv_to_kv(-1.0_c_double, k, status)
+  call cv_to_k(-1.0_c_double, 0.05_c_double, k, status)
   print '(a,i0)', 'status = ', status
   print '(2a)', 'kind = ', error_kind_name(status)
   print '(a,i0)', 'input position = ', error_position(status)

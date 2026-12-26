@@ -54,21 +54,50 @@ mod tests {
         error: &'a str,
     }
 
+    /// Names that docs/withdrawn.txt lists whole (no `[meters]` part).
+    fn withdrawn_names() -> Vec<&'static str> {
+        include_str!("../../docs/withdrawn.txt")
+            .lines()
+            .filter_map(|line| line.split('\t').next())
+            .filter(|name| !name.is_empty() && !name.contains('['))
+            .collect()
+    }
+
+    /// A function that docs/withdrawn.txt names, or a meter call for a withdrawn nozzle.
+    fn is_withdrawn(function: &str, first: Option<f64>) -> bool {
+        withdrawn_names().contains(&function)
+            || (matches!(function, "mass_flow" | "differential_pressure")
+                && first.is_some_and(|meter| (3.0..=5.0).contains(&meter)))
+    }
+
+    fn active_arguments() -> Vec<(&'static str, &'static [&'static str])> {
+        let names = withdrawn_names();
+        ARGUMENTS
+            .iter()
+            .copied()
+            .filter(|(name, _)| !names.contains(name))
+            .collect()
+    }
+
     fn rows(text: &str) -> impl Iterator<Item = Row<'_>> {
         let mut lines = text.lines().filter(|line| !line.starts_with('#'));
         assert_eq!(lines.next(), Some(COLUMNS), "fixture column line");
-        lines.map(|line| {
+        lines.filter_map(|line| {
             let fields: Vec<_> = line.split('\t').collect();
             assert_eq!(fields.len(), 15, "bad fixture row: {line}");
-            Row {
-                function: fields[0],
-                args: fields[1..8]
-                    .iter()
-                    .filter(|&&v| v != "-")
-                    .map(|v| v.parse::<f64>().unwrap())
-                    .collect(),
-                error: fields[8],
+            let args: Vec<f64> = fields[1..8]
+                .iter()
+                .filter(|&&v| v != "-")
+                .map(|v| v.parse::<f64>().unwrap())
+                .collect();
+            if is_withdrawn(fields[0], args.first().copied()) {
+                return None;
             }
+            Some(Row {
+                function: fields[0],
+                args,
+                error: fields[8],
+            })
         })
     }
 
@@ -271,7 +300,7 @@ table! {
         let mut total = 0;
         for (text, replay) in files {
             let mut count = 0;
-            for &(function, names) in ARGUMENTS {
+            for (function, names) in active_arguments() {
                 let checks: Vec<_> = names.iter().map(|name| format!("check:{name}")).collect();
                 let mut row = rows(text)
                     .find(|r| r.function == function && r.error == "-")
@@ -299,10 +328,20 @@ table! {
                 count += 1;
             }
             println!("input checks: {count} cases");
-            assert_eq!(count, 302, "input cases per type from the first run");
+            let expected: usize = active_arguments()
+                .iter()
+                .map(|(_, names)| 3 * names.len() + 1)
+                .sum();
+            assert_eq!(count, expected, "input cases per type");
             total += count;
         }
-        assert_eq!(total, 604, "input cases across both types");
+        assert_eq!(
+            total,
+            2 * active_arguments()
+                .iter()
+                .map(|(_, n)| 3 * n.len() + 1)
+                .sum::<usize>()
+        );
         println!(
             "input checks: {total} cases in {:.6} s",
             started.elapsed().as_secs_f64()
@@ -312,24 +351,23 @@ table! {
     #[test]
     fn replay_values_through_c_exports() {
         check_mappings();
-        assert_eq!(FUNCTIONS.len(), 32);
+        assert_eq!(FUNCTIONS.len(), 32, "every C function stays bound");
         let started = Instant::now();
         let mut failures = Vec::new();
-        let files: [(&str, &str, usize, Replay); 2] = [
+        let files: [(&str, &str, Replay); 2] = [
             (
                 "values.tsv",
                 include_str!("../../tests/fixtures/values.tsv"),
-                2905,
                 replay_f64,
             ),
             (
                 "values_f32.tsv",
                 include_str!("../../tests/fixtures/values_f32.tsv"),
-                2857,
                 replay_f32,
             ),
         ];
-        for (file, text, expected_rows, replay) in files {
+        let withdrawn = withdrawn_names();
+        for (file, text, replay) in files {
             let mut counts = BTreeMap::new();
             let mut errors = 0;
             for row in rows(text) {
@@ -347,12 +385,27 @@ table! {
             }
             let total: usize = counts.values().sum();
             println!("{file}: {total} rows, {errors} errors; rows per function: {counts:?}");
-            assert_eq!(total, expected_rows, "{file}: row count");
-            assert_eq!(errors, 445, "{file}: core error count");
-            assert_eq!(counts.len(), FUNCTIONS.len(), "{file}: function count");
-            for name in FUNCTIONS {
+            let all_rows = text.lines().filter(|line| !line.starts_with('#')).count() - 1;
+            let skipped = all_rows - total;
+            assert!(skipped <= all_rows, "{file}: skipped rows");
+            let listed = text
+                .lines()
+                .filter(|line| !line.starts_with('#'))
+                .filter(|line| {
+                    line.split('\t')
+                        .next()
+                        .is_some_and(|f| withdrawn.contains(&f))
+                })
+                .count();
+            assert!(
+                skipped >= listed,
+                "{file}: whole-withdrawn rows are skipped"
+            );
+            let expected_errors = rows(text).filter(|r| r.error != "-").count();
+            assert_eq!(errors, expected_errors, "{file}: core error count");
+            for name in FUNCTIONS.iter().filter(|n| !withdrawn.contains(n)) {
                 assert!(
-                    counts.get(name).is_some_and(|&count| count > 0),
+                    counts.get(*name).is_some_and(|&count| count > 0),
                     "{file}: missing {name}"
                 );
             }

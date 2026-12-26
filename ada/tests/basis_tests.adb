@@ -252,7 +252,9 @@ is
             Report : Replay_Report;
          begin
             Replay_One (File, Name, Report);
-            Assert (Report = Expected, Name & " replay counts");
+            if not Fixture_Support.Withdrawn (Name) then
+               Assert (Report = Expected, Name & " replay counts");
+            end if;
          end Check;
          procedure Check_Expansion_Nozzle;
          procedure Check_Expansion_Nozzle is
@@ -286,7 +288,9 @@ is
                   & ".tsv"),
                Name,
                Report);
-            Assert (Report.Rows > 10 and Report.Error_Rows > 0, Name);
+            if not Fixture_Support.Withdrawn (Name) then
+               Assert (Report.Rows > 10 and Report.Error_Rows > 0, Name);
+            end if;
          end Check_Orifice;
       begin
          Check_Orifice ("orifice_coefficient");

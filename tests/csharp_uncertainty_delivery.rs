@@ -7,7 +7,7 @@ const GUIDE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md")
 #[test]
 fn plain_call_comes_before_any_uncertainty_text() {
     let plain = README
-        .find("FluidFittings.CvToKv(10.0)")
+        .find("FluidFittings.CvToK(10.0, 0.05)")
         .expect("plain example");
     let section = README
         .find("## Numbers with an uncertainty")
@@ -23,8 +23,8 @@ fn side_by_side_section_shows_both_calls_and_says_plain_is_unchanged() {
         .find("### Plain and measured calls side by side")
         .expect("side by side");
     let text = &README[start..];
-    assert!(text.contains("FluidFittings.CvToKv(10.0)"));
-    assert!(text.contains("FluidFittings.CvToKv(new Measured(10.0, 0.5))"));
+    assert!(text.contains("FluidFittings.CvToK(10.0, 0.05)"));
+    assert!(text.contains("FluidFittings.CvToK(new Measured(10.0, 0.5), Measured.Exact(0.05))"));
     assert!(text.contains("The plain calls do not change"));
     assert!(text.contains("Measured.Exact"));
     assert!(text.contains("near_limit: angle"));
@@ -32,7 +32,7 @@ fn side_by_side_section_shows_both_calls_and_says_plain_is_unchanged() {
 
 #[test]
 fn documented_numbers_are_checked_by_the_executed_example() {
-    for number in ["8.649777", "0.432489", "0.4324888"] {
+    for number in ["133.562642", "13.356264", "13.35626"] {
         assert!(README.contains(number), "{number}");
     }
     assert!(TESTS.contains("DocExample") && TESTS.contains("BendMiter"));
@@ -40,7 +40,7 @@ fn documented_numbers_are_checked_by_the_executed_example() {
 
 #[test]
 fn tests_cover_ambiguity_and_the_reference_table() {
-    assert!(TESTS.contains("FluidFittings.CvToKv(10.0f)"));
+    assert!(TESTS.contains("FluidFittings.CvToK(10.0f, 0.05f)"));
     assert!(TESTS.contains("uncertain_reference.tsv"));
 }
 

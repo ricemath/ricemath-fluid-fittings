@@ -28,7 +28,7 @@ MAIN.
     MOVE K TO K-SHOW
     DISPLAY "change_k_basis(0.5, 0.05, 0.1) = " K-SHOW
     *> A Cv value must be a finite number that is not negative.
-    CALL "rm_fluidfittings_cv_to_kv" USING BY VALUE BAD-CV
+    CALL "rm_fluidfittings_cv_to_k" USING BY VALUE BAD-CV BY VALUE D1
         BY REFERENCE K BY REFERENCE RM-DETAIL RETURNING STATUS-CODE
     MOVE STATUS-CODE TO STATUS-SHOW
     DISPLAY "status = " FUNCTION TRIM(STATUS-SHOW)
