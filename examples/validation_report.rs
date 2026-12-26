@@ -119,6 +119,8 @@ fn fittings(out: &mut Vec<String>) -> io::Result<()> {
 }
 
 /// The lines of the report: the modules `flow`, `nozzle`, `orifice` and `valve`.
+/// The functions that docs/withdrawn.txt names are not replayed, and neither are the rows
+/// of `mass_flow` and `differential_pressure` for the nozzle meters (codes 3 to 5).
 fn meters_and_valves(out: &mut Vec<String>) -> io::Result<()> {
     entry!(out, "mass_flow", 7, |a| {
         let meter = meter(a[0].to_f64())?;
@@ -127,15 +129,6 @@ fn meters_and_valves(out: &mut Vec<String>) -> io::Result<()> {
     entry!(out, "differential_pressure", 7, |a| {
         let meter = meter(a[0].to_f64())?;
         differential_pressure(meter, a[1], a[2], a[3], a[4], a[5], a[6])
-    });
-    entry!(out, "isa_1932_nozzle_coefficient", 3, |a| {
-        isa_1932_nozzle_coefficient(a[0], a[1], a[2])
-    });
-    entry!(out, "long_radius_nozzle_coefficient", 3, |a| {
-        long_radius_nozzle_coefficient(a[0], a[1], a[2])
-    });
-    entry!(out, "venturi_nozzle_coefficient", 2, |a| {
-        venturi_nozzle_coefficient(a[0], a[1])
     });
     entry!(out, "nozzle_expansibility", 5, |a| {
         nozzle_expansibility(a[0], a[1], a[2], a[3], a[4])
@@ -154,22 +147,11 @@ fn meters_and_valves(out: &mut Vec<String>) -> io::Result<()> {
     });
     data_entry!(
         out,
-        "orifice_quarter_circle_coefficient",
-        "orifice_more",
-        2,
-        |a| { orifice_quarter_circle_coefficient(a[0], a[1]) }
-    );
-    data_entry!(
-        out,
         "orifice_coefficient_from_loss",
         "orifice_more",
         3,
         |a| { orifice_coefficient_from_loss(a[0], a[1], a[2]) }
     );
-    entry!(out, "cv_to_kv", 1, |a| cv_to_kv(a[0]));
-    entry!(out, "kv_to_cv", 1, |a| kv_to_cv(a[0]));
-    entry!(out, "k_to_kv", 2, |a| k_to_kv(a[0], a[1]));
-    entry!(out, "kv_to_k", 2, |a| kv_to_k(a[0], a[1]));
     entry!(out, "k_to_cv", 2, |a| k_to_cv(a[0], a[1]));
     entry!(out, "cv_to_k", 2, |a| cv_to_k(a[0], a[1]));
     Ok(())
@@ -206,6 +188,12 @@ struct Row {
     mono: String,
     /// The group of the monotonic check.
     group: String,
+}
+
+/// A `mass_flow` or `differential_pressure` row for a withdrawn nozzle meter (codes 3 to 5).
+fn withdrawn_meter_row(r: &Row) -> bool {
+    matches!(r.function.as_str(), "mass_flow" | "differential_pressure")
+        && r.args.first().is_some_and(|&meter| (3.0..=5.0).contains(&meter))
 }
 
 fn invalid(message: impl Into<Box<dyn core::error::Error + Send + Sync>>) -> io::Error {
@@ -376,7 +364,10 @@ fn replay<T: Float, const N: usize, F: Fn([T; N]) -> Result<T, Error>>(
     let mut report = Report::default();
     let mut failures = Vec::new();
     let mut last: HashMap<String, (f64, f64)> = HashMap::new();
-    for r in rows::<T>()?.iter().filter(|r| r.function == function) {
+    for r in rows::<T>()?
+        .iter()
+        .filter(|r| r.function == function && !withdrawn_meter_row(r))
+    {
         report.rows += 1;
         let at = format!("{file} {function}{:?}", r.args);
         let a: Vec<T> = r.args.iter().map(|&v| T::from_f64(v)).collect();
