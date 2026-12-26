@@ -1060,6 +1060,8 @@ is
    type Seam_Reals is array (1 .. 3) of Real;
    type Seam_Points is array (1 .. 3) of Vector;
 
+   function Seam_Gone return Call_Result;
+
    function Seam_Gone return Call_Result is
       Gone : Output;
    begin
@@ -1067,6 +1069,15 @@ is
       Gone.Why_Len := Seam_Reason'Length;
       return (True, No_Value, 0, 0, Gone, 4, Zeros);
    end Seam_Gone;
+
+   procedure Scan_Seams
+     (Qs    : Duals;
+      Cs    : Seam_Reals;
+      U     : Vector;
+      R     : Correlation;
+      Mask0 : out Seam_Mask;
+      Near  : out Seam_Mask;
+      First : out Natural);
 
    procedure Scan_Seams
      (Qs    : Duals;
@@ -1096,6 +1107,18 @@ is
          end;
       end loop;
    end Scan_Seams;
+
+   procedure Worst_Case
+     (X       : Vector;
+      U       : Vector;
+      Mask0   : Seam_Mask;
+      Near    : Seam_Mask;
+      R       : Correlation;
+      Nominal : Dual;
+      Best    : out Dual;
+      Best_U  : out Real;
+      Differs : out Boolean;
+      Failed  : out Boolean);
 
    procedure Worst_Case
      (X       : Vector;
@@ -1137,6 +1160,13 @@ is
          end if;
       end loop;
    end Worst_Case;
+
+   procedure Seam_Step
+     (Proj   : Seam_Points;
+      Mask0  : Seam_Mask;
+      Near   : Seam_Mask;
+      Step   : out Real;
+      Failed : out Boolean);
 
    procedure Seam_Step
      (Proj   : Seam_Points;

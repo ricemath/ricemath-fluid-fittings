@@ -266,14 +266,28 @@ ada_run() {
   fi
 }
 check_ada() {
-  local build_dir="$PWD/target/ada" before after
+  local build_dir="$PWD/target/ada" before after rc
+  if [ -d "${HOME:-}/.local/opt/gnatcheck/gate-bin" ]; then PATH="${HOME:-}/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
   before=$(find ada -type f -exec cksum {} + | sort)
   step "Ada: build with warnings as errors"
   ada_run gprbuild -p -j2 -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir"
   step "Ada: gnatformat --check"
   ada_run gnatformat --check -w 79 --no-project ada/src/*.ad? ada/tests/*.ad?
   step "Ada: gnatcheck"
-  ada_run gnatcheck -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir" -U -rules -from=ada/gnatcheck.rules
+  rc=0
+  ada_run gnatcheck -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir" -U -o "$build_dir/gnatcheck.out" -rules -from="$PWD/ada/gnatcheck.rules" || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    local line found=0 re='^[^ :]+:[0-9]+:[0-9]+: '
+    if [ -f "$build_dir/gnatcheck.out" ]; then
+      while IFS= read -r line; do
+        if [[ $line =~ $re ]]; then echo "$line"; found=1; fi
+      done <"$build_dir/gnatcheck.out"
+      if [ "$found" -eq 0 ]; then
+        while IFS= read -r line; do echo "$line"; done <"$build_dir/gnatcheck.out"
+      fi
+    fi
+    fail "gnatcheck exit $rc"
+  fi
   step "Ada: SPARK silver, level 2"
   ada_run gnatprove -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir" -U --level=2 --mode=silver -j2 --checks-as-errors=on
   step "Ada: AUnit tests (Float and Long_Float)"
@@ -292,7 +306,7 @@ import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 // Given optional Ada tools, run only the real gate's Ada section with tool stubs.
-function runGate(missing = '', failBuild = false, dirtyBuild = false) {
+function runGate(missing = '', failBuild = false, dirtyBuild = false, checkFail = false) {
   const root = mkdtempSync(join(tmpdir(), 'ada-gate-'));
   function stub(name, body) {
     const path = join(root, 'bin', name);
@@ -307,7 +321,9 @@ function runGate(missing = '', failBuild = false, dirtyBuild = false) {
     stub('sort', 'while IFS= read -r line; do printf \"%s\\n\" \"$line\"; done');
     stub('nice', 'shift 2\nexec "$@"');
     for (const tool of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove'].filter(t => t !== missing))
-      stub(tool, failBuild && tool === 'gprbuild' ? 'exit 77' :
+      stub(tool, checkFail && tool === 'gnatcheck' ?
+        'for a; do case "$a" in -o) next=1;; *) if [ -n "$next" ]; then out=$a; next=; fi;; esac; done\nmkdir -p "$(dirname "$out")"\necho "ada/src/x.adb:7:4: goto statement" > "$out"\nexit 1' :
+        failBuild && tool === 'gprbuild' ? 'exit 77' :
         `${dirtyBuild && tool === 'gprbuild' ? ': > ada/generated\n' : ''}echo '${tool}' "$@"`);
     stub('../target/ada/bin/run_tests', 'echo "AUnit stub"');
     return spawnSync('/bin/bash', [join(root, 'tools/gate.sh'), '--check-ada'], {
@@ -336,6 +352,12 @@ for (const missing of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', '']) 
     }
   });
 }
+test('Given gnatcheck exit 1 with a report, the step stops and prints the finding', () => {
+  const result = runGate('', false, false, true);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stdout, /^ada\/src\/x\.adb:7:4: goto statement$/m);
+  assert.doesNotMatch(result.stdout, /GATE GREEN/);
+});
 for (const [cause, failBuild, dirtyBuild, status] of [
   ['compiler failure', true, false, 77],
   ['build output under ada', false, true, 1],
