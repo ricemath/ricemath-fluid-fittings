@@ -137,5 +137,5 @@ fn helper_accepts_the_f32_oracle() {
     assert_eq!(helper_accepts_the_oracle::<f32>(), TOTAL_F32);
 }
 
-const TOTAL_F64: (usize, usize, usize) = (2905, 445, 2068);
-const TOTAL_F32: (usize, usize, usize) = (2857, 445, 2034);
+const TOTAL_F64: (usize, usize, usize) = (2349, 371, 1713);
+const TOTAL_F32: (usize, usize, usize) = (2301, 371, 1680);

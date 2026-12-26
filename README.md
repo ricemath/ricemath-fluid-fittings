@@ -145,6 +145,8 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 ### `cv_to_kv`
 
+- **Withdrawn:** this function returns `Error::NoValue` for every input. No clear free source was found for it. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+
 - **In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
 
 - **Call:** `T` is `f32` or `f64`.
@@ -171,12 +173,14 @@ Each example below prints the result with `{:?}`. The printed text is the real o
   ```
 
   ```text
-  Ok(8.649776554423017)
+Err(NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
   ```
 
 - **Method:** Multiplies by a fixed unit factor.
 
 ### `kv_to_cv`
+
+- **Withdrawn:** this function returns `Error::NoValue` for every input. No clear free source was found for it. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
 
@@ -204,12 +208,14 @@ Each example below prints the result with `{:?}`. The printed text is the real o
   ```
 
   ```text
-  Ok(9.248793826829251)
+Err(NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
   ```
 
 - **Method:** Divides by the same fixed unit factor.
 
 ### `k_to_kv`
+
+- **Withdrawn:** this function returns `Error::NoValue` for every input. No clear free source was found for it. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
 
@@ -238,12 +244,14 @@ Each example below prints the result with `{:?}`. The printed text is the real o
   ```
 
   ```text
-  Ok(70.68583470577036)
+Err(NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
   ```
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
 ### `kv_to_k`
+
+- **Withdrawn:** this function returns `Error::NoValue` for every input. No clear free source was found for it. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
 
@@ -272,7 +280,7 @@ Each example below prints the result with `{:?}`. The printed text is the real o
   ```
 
   ```text
-  Ok(3.9971897824411897)
+Err(NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
   ```
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
@@ -306,7 +314,7 @@ Each example below prints the result with `{:?}`. The printed text is the real o
   ```
 
   ```text
-  Ok(81.71983895887523)
+  Ok(81.71983895887521)
   ```
 
 - **Method:** Uses the link between K, the pipe area and the Cv definition.
@@ -340,7 +348,7 @@ Each example below prints the result with `{:?}`. The printed text is the real o
   ```
 
   ```text
-  Ok(5.3425056635715995)
+  Ok(5.342505663571599)
   ```
 
 - **Method:** Uses the link between K, the pipe area and the Cv definition.
@@ -1253,6 +1261,8 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 ### `orifice_quarter_circle_coefficient`
 
+- **Withdrawn:** this function returns `Error::NoValue` for every input. No clear free source was found for it. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+
 - **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
 
 - **Call:** `T` is `f32` or `f64`.
@@ -1283,7 +1293,7 @@ Each example below prints the result with `{:?}`. The printed text is the real o
   ```
 
   ```text
-  Ok(0.8018350000000001)
+Err(NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
   ```
 
 - **Method:** A fit against the diameter ratio, as in ISO 15377.
@@ -1329,6 +1339,8 @@ Each example below prints the result with `{:?}`. The printed text is the real o
 
 ### `isa_1932_nozzle_coefficient`
 
+- **Withdrawn:** this function returns `Error::NoValue` for every input. No clear free source was found for it. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
+
 - **In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
 
 - **Call:** `T` is `f32` or `f64`.
@@ -1361,12 +1373,14 @@ Each example below prints the result with `{:?}`. The printed text is the real o
   ```
 
   ```text
-  Ok(0.9732550601877383)
+Err(NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
   ```
 
 - **Method:** The equation of ISO 5167-3.
 
 ### `long_radius_nozzle_coefficient`
+
+- **Withdrawn:** this function returns `Error::NoValue` for every input. No clear free source was found for it. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
 
@@ -1400,12 +1414,14 @@ Each example below prints the result with `{:?}`. The printed text is the real o
   ```
 
   ```text
-  Ok(0.9818984761069264)
+Err(NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
   ```
 
 - **Method:** The equation of ISO 5167-3.
 
 ### `venturi_nozzle_coefficient`
+
+- **Withdrawn:** this function returns `Error::NoValue` for every input. No clear free source was found for it. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
 
@@ -1437,7 +1453,7 @@ Each example below prints the result with `{:?}`. The printed text is the real o
   ```
 
   ```text
-  Ok(0.9771379419304648)
+Err(NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
   ```
 
 - **Method:** The equation of ISO 5167-3.

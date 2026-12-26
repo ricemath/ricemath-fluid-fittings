@@ -14,12 +14,7 @@ Body for a function returning `Result<(), Error>`:
     let density_kg_m3 = 1000.0;
     let viscosity_pa_s = 0.001;
     let epsilon = 1.0; // incompressible liquid
-    for meter in [
-        Meter::Orifice(Taps::Corner),
-        Meter::Isa1932Nozzle,
-        Meter::LongRadiusNozzle,
-        Meter::VenturiNozzle,
-    ] {
+    for meter in [Meter::Orifice(Taps::Corner), Meter::Orifice(Taps::Flange)] {
         let qm = mass_flow(
             meter,
             pipe_diameter_m,
