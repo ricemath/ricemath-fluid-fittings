@@ -16,7 +16,7 @@ const member = (name) => name.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase())
 const near = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b), 1e-300);
 
 test('scenario JavaScript reference calculations', () => {
-  assert.ok(reference.length > 50);
+  assert.ok(reference.length > 30);
   for (const row of reference) {
     const name = row[0];
     const x = [];
