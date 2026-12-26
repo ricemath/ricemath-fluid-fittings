@@ -1,24 +1,7 @@
 //! Regression coverage for the `call` helper through exported functions.
 
 use core::ffi::CStr;
-use ricemath_fluid_fittings as core_crate;
 use ricemath_fluid_fittings_capi as ffi;
-
-fn clean_detail() -> ffi::RmFluidfittingsErrorDetail {
-    ffi::RmFluidfittingsErrorDetail {
-        code: -1,
-        set: 31,
-        expected: 1,
-        found: 2,
-        index: 3,
-        expected_value: 4.0,
-        found_value: 5.0,
-        field: [1; 32],
-        reason: [1; 128],
-    }
-}
-
-
 
 #[test]
 fn given_packed_codes_when_decoded_then_kind_names_are_exact() {

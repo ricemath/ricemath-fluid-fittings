@@ -1,6 +1,6 @@
 //! Regression coverage for forwarding closure results through the C boundary.
 
-use core::ffi::{CStr, c_char};
+use core::ffi::CStr;
 use ricemath_fluid_fittings as core_crate;
 use ricemath_fluid_fittings_capi as ffi;
 

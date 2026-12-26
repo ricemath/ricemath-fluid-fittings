@@ -1,6 +1,6 @@
 //! Exported-call regression checks, also linked against the `no_std` rlib.
 
-use core::ffi::{CStr, c_char};
+use core::ffi::CStr;
 use ricemath_fluid_fittings::{Error, expansion};
 use ricemath_fluid_fittings_capi as capi;
 

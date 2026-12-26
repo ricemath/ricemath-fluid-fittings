@@ -1,22 +1,8 @@
 //! C caller checks for forwarding conversion results in both feature modes.
 
-use core::ffi::{CStr, c_char};
-use ricemath_fluid_fittings::{Error, valve};
+use core::ffi::CStr;
+use ricemath_fluid_fittings::Error;
 use ricemath_fluid_fittings_capi as ffi;
-
-fn dirty_detail() -> ffi::RmFluidfittingsErrorDetail {
-    ffi::RmFluidfittingsErrorDetail {
-        code: -1,
-        set: u32::MAX,
-        expected: 1,
-        found: 2,
-        index: 3,
-        expected_value: 4.0,
-        found_value: 5.0,
-        field: [1; 32],
-        reason: [1; 128],
-    }
-}
 
 fn check_text(actual: &[c_char], expected: &str) {
     let bytes: Vec<_> = actual.iter().map(|c| c.to_ne_bytes()[0]).collect();

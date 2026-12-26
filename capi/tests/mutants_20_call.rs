@@ -1,7 +1,7 @@
 //! C caller checks that `call` forwards each core result of the pressure-drop and
 //! sharp-entrance exports, and does not write a made-up default value.
 
-use core::ffi::{CStr, c_char};
+use core::ffi::CStr;
 use ricemath_fluid_fittings::{Error, basis, entrance};
 use ricemath_fluid_fittings_capi as ffi;
 

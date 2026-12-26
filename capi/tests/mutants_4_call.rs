@@ -1,6 +1,6 @@
 //! Caller-visible checks for the std and directly linked `no_std` call paths.
 
-use core::ffi::{CStr, c_char};
+use core::ffi::CStr;
 use ricemath_fluid_fittings::{Error, basis};
 use ricemath_fluid_fittings_capi as capi;
 

@@ -1,6 +1,6 @@
 //! C caller checks that `call` forwards each core result of a typed export.
 
-use core::ffi::{CStr, c_char};
+use core::ffi::CStr;
 use ricemath_fluid_fittings::{Error, basis, orifice};
 use ricemath_fluid_fittings_capi as ffi;
 
