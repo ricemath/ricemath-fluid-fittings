@@ -230,7 +230,7 @@ The harness prints three results from valve, expansion and basis modules with
 
 <!-- expected output of the XLL harness example -->
 ```text
-FLUIDFITTINGS.CV_TO_KV(10) = 8.64977655442
+FLUIDFITTINGS.CV_TO_K(10, 0.1) = 2137.00226543
 FLUIDFITTINGS.EXPANSION_SUDDEN(0.05, 0.1) = 0.5625
 FLUIDFITTINGS.PRESSURE_DROP(2, 1000, 3) = 9000
 FLUIDFITTINGS.PRESSURE_DROP(-1, 1000, 3) = #NUM!
