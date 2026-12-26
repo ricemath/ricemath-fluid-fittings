@@ -562,7 +562,8 @@ def withdrawn_row(r: Row) -> bool:
     """Return True for a row of a withdrawn function (docs/WITHDRAWN.md): it is not written."""
     if r.name in WITHDRAWN:
         return True
-    return r.name in ("mass_flow", "differential_pressure") and float(r.args[0]) in NOZZLE_METER_CODES
+    nozzle_flow = r.name in ("mass_flow", "differential_pressure")
+    return nozzle_flow and float(r.args[0]) in NOZZLE_METER_CODES
 
 
 def write(table: Table, path: Path, date: str) -> int:

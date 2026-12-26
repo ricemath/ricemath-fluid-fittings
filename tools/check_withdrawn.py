@@ -36,12 +36,13 @@ NUMBER = re.compile(r"(?<![\w.])\d[\d_]*(\.\d+)?([eE][-+]?\d+)?(_?f(32|64))?\b")
 
 
 def check_body(name: str, lines: list[str], index: int) -> list[str]:
-    """A fully withdrawn function has no numeric constant and no branch in its body."""
+    """Check that a fully withdrawn function has no numeric constant and no branch in its body."""
     text = body_of(lines, index)
     opened = re.search(r"\{\s*$", text, re.MULTILINE)
     if opened is None:
         return []
-    text = "\n".join(ln for ln in text[opened.end():].split("\n") if not ln.lstrip().startswith("//"))
+    rest = text[opened.end() :].split("\n")
+    text = "\n".join(ln for ln in rest if not ln.lstrip().startswith("//"))
     problems = []
     if NUMBER.search(text):
         problems.append(f"{name}: the body has a numeric constant")
