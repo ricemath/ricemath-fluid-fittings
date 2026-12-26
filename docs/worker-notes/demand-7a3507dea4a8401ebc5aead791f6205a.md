@@ -1,1 +1,2 @@
 - start: fix Go tests (cgo wrappers, uncertain_api replay count) after withdrawal
+- fixed go cgo test cases, replay count 39, NOTICE copy; go test ok
