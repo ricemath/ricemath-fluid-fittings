@@ -1,5 +1,0 @@
-FFIT-WITHDRAWN-3-LANGUAGES-PART-2: Go tests work as the module alone
-
-withdrawnWhole falls back to the built-in list when docs/withdrawn.txt is absent.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
