@@ -61,7 +61,9 @@ use crate::float::Float;
 /// - [`change_k_basis`](crate::change_k_basis): refer K to downstream velocity.
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
-/// Sources: The Borda-Carnot loss from the momentum balance of a sudden expansion (textbook mechanics); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/expansion.yaml` for validation routes and domain versus recalled validity ranges.
+/// # References
+///
+/// derived in this repository. Method: `docs/methods/expansion.md#expansion_sudden`. Status: complete.
 pub fn expansion_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
     let r = ratio("d1", d1, "d2", d2)?;
     let om2 = r.one_minus_pow(2);

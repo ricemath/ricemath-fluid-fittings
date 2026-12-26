@@ -17,9 +17,11 @@ formula: "Rennels: sharp 0.57; rounded lam = 1 + 0.622 (1 - 0.30 sqrt(r) - 0.70 
 range_note: "d > 0; rc, l, t >= 0; angled 0 < angle <= 90; beveled 0 <= angle <= 90; the stated ranges of the correlations are missing (books not read); the error of a correlation against measurements is not stated here"
 citations:
   - source: "Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read"
+    work: rennels2012
     locator: "missing"
     read: none
   - source: "Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); the correlation as recalled by the seed author, checked against fluids 1.3.1 values; book not read (entrance_angled)"
+    work: idelchik
     locator: "missing"
     read: none
   - source: "fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read"

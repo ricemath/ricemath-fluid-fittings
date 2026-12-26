@@ -11,6 +11,7 @@ formula: "b = d_o/d; t = l/d_o; g = angle/90; cb = (1-g) g^(1/(1+t)); lam = 1 + 
 range_note: "check ratio d_o > 0, d > 0, d_o <= d, then finite l >= 0, then finite angle in [0,90]; nonfinite result is NoValue; recalled turbulent flow above about Re 1e4 is not checked; stated range and measurement error missing"
 citations:
   - source: "Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow, Wiley; correlation recalled, book not read"
+    work: rennels2012
     locator: missing
     read: none
   - source: "fluids 1.3.1 (Caleb Bell), MIT; public function calls for reference values only"

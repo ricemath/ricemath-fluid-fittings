@@ -10,6 +10,8 @@ This library is a set of small calculations for pipes. Water, oil, air and other
 - The same bits on every platform: all transcendental math uses `libm`.
 - One dependency only: `libm`.
 
+Bibliography: of 43 public functions of the listed modules, 20 show a complete source and method, 15 are gaps and 8 are closed; see [docs/pages/bibliography.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/bibliography.md).
+
 ## Install
 
 ```sh
@@ -1134,7 +1136,7 @@ Err(NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }
   Ok(0.6068731632649672)
   ```
 
-- **Method:** The Reader-Harris/Gallagher equation of ISO 5167-2.
+- **Method:** The orifice discharge coefficient equation of Reader-Harris and Sattary (NSFMW 1996, paper 24, eq. 11a and 11b).
 
 ### `orifice_expansibility`
 

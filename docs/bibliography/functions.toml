@@ -1,0 +1,324 @@
+# One table for each public function. See docs/bibliography/README.md.
+
+["change_k_basis"]
+kind = "derived"
+method = "docs/methods/basis.md#change_k_basis"
+note = "Derived in the method section from the definition of K (dp = K rho v^2 / 2) and the continuity equation."
+
+["pressure_drop"]
+kind = "definition"
+method = "docs/methods/basis.md#pressure_drop"
+note = "The definition of the loss coefficient K."
+
+["k_from_pressure_drop"]
+kind = "definition"
+method = "docs/methods/basis.md#k_from_pressure_drop"
+note = "The definition of the loss coefficient K."
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+note = "Reports the code path that the batch functions use; no calculation."
+
+["bend_rounded"]
+kind = "published"
+method = "docs/methods/bend.md#bend_rounded"
+note = "only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list"
+[["bend_rounded".refs]]
+work = "rennels2012"
+locator = "missing"
+read = "none"
+role = "formula"
+
+["bend_miter"]
+kind = "published"
+method = "docs/methods/bend.md#bend_miter"
+note = "only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list"
+[["bend_miter".refs]]
+work = "rennels2012"
+locator = "missing"
+read = "none"
+role = "formula"
+
+["contraction_sudden"]
+kind = "published"
+method = "docs/methods/contraction.md#contraction_sudden"
+note = "only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list"
+[["contraction_sudden".refs]]
+work = "rennels2012"
+locator = "missing"
+read = "none"
+role = "formula"
+
+["contraction_rounded"]
+kind = "published"
+method = "docs/methods/contraction.md#contraction_rounded"
+note = "only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list"
+[["contraction_rounded".refs]]
+work = "rennels2012"
+locator = "missing"
+read = "none"
+role = "formula"
+
+["contraction_conical"]
+kind = "published"
+method = "docs/methods/contraction.md#contraction_conical"
+note = "only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list"
+[["contraction_conical".refs]]
+work = "rennels2012"
+locator = "missing"
+read = "none"
+role = "formula"
+
+["contraction_beveled"]
+kind = "published"
+method = "docs/methods/contraction.md#contraction_beveled"
+note = "only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list"
+[["contraction_beveled".refs]]
+work = "rennels2012"
+locator = "missing"
+read = "none"
+role = "formula"
+
+["diffuser_conical"]
+kind = "published"
+method = "docs/methods/diffuser.md#diffuser_conical"
+note = "only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list"
+[["diffuser_conical".refs]]
+work = "rennels2012"
+locator = "missing"
+read = "none"
+role = "formula"
+
+["diffuser_curved"]
+kind = "published"
+method = "docs/methods/diffuser.md#diffuser_curved"
+note = "only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list"
+[["diffuser_curved".refs]]
+work = "rennels2012"
+locator = "missing"
+read = "none"
+role = "formula"
+
+["diffuser_pipe_reducer"]
+kind = "published"
+method = "docs/methods/diffuser.md#diffuser_pipe_reducer"
+note = "only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list"
+[["diffuser_pipe_reducer".refs]]
+work = "rennels2012"
+locator = "missing"
+read = "none"
+role = "formula"
+
+["entrance_sharp"]
+kind = "constants"
+method = "docs/methods/entrance.md#entrance_sharp"
+note = "only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list"
+[["entrance_sharp".refs]]
+work = "rennels2012"
+locator = "missing"
+read = "none"
+role = "formula"
+
+["entrance_rounded"]
+kind = "published"
+method = "docs/methods/entrance.md#entrance_rounded"
+note = "only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list"
+[["entrance_rounded".refs]]
+work = "rennels2012"
+locator = "missing"
+read = "none"
+role = "formula"
+
+["entrance_beveled"]
+kind = "published"
+method = "docs/methods/entrance.md#entrance_beveled"
+note = "only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list"
+[["entrance_beveled".refs]]
+work = "rennels2012"
+locator = "missing"
+read = "none"
+role = "formula"
+
+["entrance_beveled_orifice"]
+kind = "published"
+method = "docs/methods/entrance.md#entrance_beveled_orifice"
+note = "only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list"
+[["entrance_beveled_orifice".refs]]
+work = "rennels2012"
+locator = "missing"
+read = "none"
+role = "formula"
+
+["entrance_distance"]
+kind = "published"
+method = "docs/methods/entrance.md#entrance_distance"
+note = "only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list"
+[["entrance_distance".refs]]
+work = "rennels2012"
+locator = "missing"
+read = "none"
+role = "formula"
+
+["entrance_angled"]
+kind = "published"
+method = "docs/methods/entrance.md#entrance_angled"
+note = "only the book is named (Idelchik, edition not known) and it was not read; the correlation was recalled; the function stays in the gap list"
+[["entrance_angled".refs]]
+work = "idelchik"
+locator = "missing"
+read = "none"
+role = "formula"
+
+["exit_normal"]
+kind = "derived"
+method = "docs/methods/entrance.md#exit_normal"
+note = "Derived in the method section as the limit of the sudden expansion (Borda-Carnot) for an infinite area ratio."
+
+["expansion_sudden"]
+kind = "derived"
+method = "docs/methods/expansion.md#expansion_sudden"
+note = "Derived in the method section from the momentum and continuity equations (Borda-Carnot)."
+
+["mass_flow"]
+kind = "published"
+method = "docs/methods/flow.md#mass_flow"
+note = "The flow equation is solved by a fixed-point loop on the Reynolds number; the paper gives the equation, the loop is this code. Only orifice meters work; the nozzle and Venturi meters return the withdrawn error (docs/WITHDRAWN.md)."
+[["mass_flow".refs]]
+work = "readerharris2008"
+locator = "eq. 1"
+read = "direct"
+role = "formula"
+
+["differential_pressure"]
+kind = "published"
+method = "docs/methods/flow.md#differential_pressure"
+note = "The same relation as mass_flow solved for dp; the Reynolds number follows from the given flow, so no loop is needed. Only orifice meters work."
+[["differential_pressure".refs]]
+work = "readerharris2008"
+locator = "eq. 1"
+read = "direct"
+role = "formula"
+
+["isa_1932_nozzle_coefficient"]
+kind = "definition"
+note = "withdrawn"
+
+["long_radius_nozzle_coefficient"]
+kind = "definition"
+note = "withdrawn"
+
+["venturi_nozzle_coefficient"]
+kind = "definition"
+note = "withdrawn"
+
+["orifice_quarter_circle_coefficient"]
+kind = "definition"
+note = "withdrawn"
+
+["cv_to_kv"]
+kind = "definition"
+note = "withdrawn"
+
+["kv_to_cv"]
+kind = "definition"
+note = "withdrawn"
+
+["k_to_kv"]
+kind = "definition"
+note = "withdrawn"
+
+["kv_to_k"]
+kind = "definition"
+note = "withdrawn"
+
+["nozzle_expansibility"]
+kind = "published"
+method = "docs/methods/nozzle.md#nozzle_expansibility"
+note = "Equal to the code after algebra. It is isentropic flow theory."
+[["nozzle_expansibility".refs]]
+work = "cfr1065"
+locator = "eq. 1065.640-6 and 1065.640-7"
+read = "direct"
+role = "formula"
+
+["orifice_coefficient"]
+kind = "published"
+method = "docs/methods/orifice.md#orifice_coefficient"
+note = "For Re < 4000 the eq. 10 of the paper has terms that the code does not have."
+[["orifice_coefficient".refs]]
+work = "readerharris1996"
+locator = "eq. 11a and 11b, p. 6"
+read = "direct"
+role = "formula"
+
+["orifice_expansibility"]
+kind = "published"
+method = "docs/methods/orifice.md#orifice_expansibility"
+[["orifice_expansibility".refs]]
+work = "readerharris1998"
+locator = "eq. 8, p. 5"
+read = "direct"
+role = "formula"
+
+["orifice_pressure_loss"]
+kind = "derived"
+method = "docs/methods/orifice.md#orifice_pressure_loss"
+note = "Follows from NASA eq. 20 and the flow equation; the derivation is in the method section."
+[["orifice_pressure_loss".refs]]
+work = "nasa2014"
+locator = "eq. 20, p. 24"
+read = "direct"
+role = "see-also"
+
+["orifice_loss_coefficient"]
+kind = "published"
+method = "docs/methods/orifice.md#orifice_loss_coefficient"
+[["orifice_loss_coefficient".refs]]
+work = "nasa2014"
+locator = "eq. 20, p. 24"
+read = "direct"
+role = "formula"
+
+["orifice_coefficient_from_loss"]
+kind = "derived"
+method = "docs/methods/orifice.md#orifice_coefficient_from_loss"
+note = "NASA eq. 20 solved for C; the steps are in the method section."
+[["orifice_coefficient_from_loss".refs]]
+work = "nasa2014"
+locator = "eq. 20, p. 24"
+read = "direct"
+role = "see-also"
+
+["cv_to_k"]
+kind = "published"
+method = "docs/methods/valve.md#cv_to_k"
+note = "For Cv NASA prints 890.3 d^4/Cv^2 (d in inch); the code has water of 1000 kg/m3 and gives 889.49, which is 0.09 % lower."
+[["cv_to_k".refs]]
+work = "nasa2014"
+locator = "eq. 1, p. 19"
+read = "direct"
+role = "formula"
+
+["k_to_cv"]
+kind = "published"
+method = "docs/methods/valve.md#k_to_cv"
+note = "For Cv NASA prints 890.3 d^4/Cv^2 (d in inch); the code has water of 1000 kg/m3 and is 0.09 % lower."
+[["k_to_cv".refs]]
+work = "nasa2014"
+locator = "eq. 1, p. 19"
+read = "direct"
+role = "formula"
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#new"
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#exact"
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#accessors"
+note = "The plain accessors value and std_dev."

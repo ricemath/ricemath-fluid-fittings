@@ -12,6 +12,7 @@ formula: "Rennels: four branches by angle (<= 20, <= 60, above) and beta (< 0.5)
 range_note: "d1 <= d2; 0 < angle <= 180; fd >= 0; the branch values do not join exactly at 20 degrees (about 0.5 percent); stated ranges missing (book not read)"
 citations:
   - source: "Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled by the seed author, checked to 1e-12 against fluids 1.3.1 values; book not read"
+    work: rennels2012
     locator: "missing"
     read: none
   - source: "fluids (Caleb Bell), version 1.3.1, MIT; called for route X values only; its source was not read"

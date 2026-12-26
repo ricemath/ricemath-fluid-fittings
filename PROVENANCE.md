@@ -11,7 +11,10 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Rennels, D. C. and Hudson, H. M., Pipe Flow (Wiley, 2012) | as published | copyright | not read | the fitting correlations as the seed author recalls them (`read: none`); no table copied |
 | Idelchik, I. E., Handbook of Hydraulic Resistance | any edition | copyright | not read | the angled entrance as recalled (`read: none`) |
 | Crane Technical Paper 410 | any edition | copyright | not read | named by the plan; its `K` and `ft` tables are book data (R4-8) and are not in this crate |
-| ISO 5167-1, -2, -3:2003 | 2003 | copyright (ISO) | not read | the meter equations as recalled (`read: none`) |
+| ISO 5167-1, -2, -3:2003 | 2003 | copyright (ISO) | closed | a paid standard; not a source (AGENTS.md rule 7, owner decision of 2026-12-25) |
+| Reader-Harris and Sattary, NSFMW 1996, paper 24; Reader-Harris, NSFMW 1998, paper 22; Reader-Harris, Hodges and Rushworth, NSFMW 2008, paper 12 (https://nfogm.no) | as published | copyright of the authors; the formula only | read directly | the orifice coefficient, the orifice expansibility, the flow equation; no text, table or figure copied |
+| NASA KSC-STD-Z-0017 | 2014 | US government publication | read directly | the orifice loss coefficient (eq. 20) and Cv to K (eq. 1) |
+| 40 CFR 1065.640 | current | US government publication (public domain) | read directly | the nozzle expansibility (eq. 1065.640-6 and -7) |
 
 Values: fluids 1.3.1, mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (Python 3.14.4) were installed in the oracle
 environment of the owner. The generator calls these packages for values. Their source code was not read. A

@@ -1145,16 +1145,17 @@ fn documentation_precision_and_sources_cover_all_functions() {
             assert!(doc.contains("Precision:"), "{name}");
             assert!(doc.contains("caller's `Float` type"), "{name}");
             assert!(doc.contains("`f32` arithmetic for `f32`"), "{name}");
-            assert!(doc.contains("Sources:"), "{name}");
-            assert!(doc.contains("locator: missing; read: none"), "{name}");
-            assert!(doc.contains("# Usage"), "{name}");
-            for cited in spec
-                .lines()
-                .filter_map(|line| line.strip_prefix("  - source: "))
-            {
-                let source_name = cited.trim_matches('"').split(';').next().unwrap();
-                assert!(doc.contains(source_name), "{name}: {source_name}");
+            if doc.contains("withdrawn (docs/WITHDRAWN.md)") {
+                count += 1;
+                continue;
             }
+            assert!(doc.contains("# References"), "{name}");
+            assert!(
+                doc.contains(&format!("docs/methods/{module}.md#{name}"))
+                    || doc.contains("Same as"),
+                "{name}"
+            );
+            assert!(doc.contains("# Usage"), "{name}");
             count += 1;
         }
     }
