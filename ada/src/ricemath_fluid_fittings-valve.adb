@@ -12,8 +12,8 @@ is
    Gallon_M3 : constant Long_Float := Run (0.003_785_411_784);
    Psi_Pa    : constant Long_Float :=
      Run (0.453_592_37) * Run (9.806_65) / (Run (0.0254) * Run (0.0254));
-   Gpm_M3s : constant Long_Float := Gallon_M3 / Run (60.0);
-   Head_Pa : constant Long_Float := Run (2.0) * Psi_Pa / Run (1000.0);
+   Gpm_M3s   : constant Long_Float := Gallon_M3 / Run (60.0);
+   Head_Pa   : constant Long_Float := Run (2.0) * Psi_Pa / Run (1000.0);
 
    function Positive (Name : String; X : Real) return Result
    is (if Is_Finite (X) and then X > Zero

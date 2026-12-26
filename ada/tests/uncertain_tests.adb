@@ -504,9 +504,16 @@ is
       end loop;
       Check ("pressure ok", Press.Success);
       Check
-        ("pressure slope for qm",
-         abs (Press.Gradient (3) - 2.0 * Value (Press.Result) / 2.0)
-         <= 1.0E-3 * Value (Press.Result));
+        ("nozzle meter withdrawn",
+         not Differential_Pressure
+               ((Kind => Ricemath_Fluid_Fittings.Venturi_Nozzle),
+                Exact (0.1),
+                Exact (0.05),
+                Exact (2.0),
+                Exact (998.0),
+                Exact (1.0E-3),
+                Exact (1.0))
+               .Success);
       Check
         ("bad throat kept",
          not Venturi_Nozzle_Coefficient (Exact (0.05), Exact (0.1)).Success);

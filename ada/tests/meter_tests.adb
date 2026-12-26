@@ -212,18 +212,16 @@ is
 
       --  Ports of the Rust tests of the flow and valve modules.
       procedure Check_Properties is
-         Meters : constant array (1 .. 3) of Meter :=
-           [(Orifice, Corner),
-            (Orifice, Flange),
-            (Orifice, D_And_Half_D)];
+         Meters  : constant array (1 .. 3) of Meter :=
+           [(Orifice, Corner), (Orifice, Flange), (Orifice, D_And_Half_D)];
          Nozzles : constant array (1 .. 3) of Meter :=
            [(Kind => Isa_1932_Nozzle),
             (Kind => Long_Radius_Nozzle),
             (Kind => Venturi_Nozzle)];
-         Tight  : constant Num :=
+         Tight   : constant Num :=
            (if Num'Machine_Mantissa = 24 then 1.0e-4 else 1.0e-12);
-         Dps    : constant array (1 .. 3) of Num := [1.0e2, 1.0e4, 1.0e5];
-         Last   : Num;
+         Dps     : constant array (1 .. 3) of Num := [1.0e2, 1.0e4, 1.0e5];
+         Last    : Num;
       begin
          --  Given water and beta 0.5, pressure recovered from flow agrees.
          for M of Meters loop
