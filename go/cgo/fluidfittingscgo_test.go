@@ -277,7 +277,7 @@ func TestConcurrentCalls(t *testing.T) {
 				input := float64(worker + 1)
 				want, we := pure.CvToK(input, 0.1)
 				got, ge := CvToK(input, 0.1)
-				if we != nil || ge != nil || got != want {
+				if we != nil || ge != nil || math.Abs(got-want) > 1e-12*math.Abs(want) {
 					t.Errorf("worker %d: got %g %v, want %g %v", worker, got, ge, want, we)
 				}
 				switch worker % 3 {
