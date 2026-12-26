@@ -17,8 +17,23 @@ export function bitFields(field: string): string[] {
   return field === "-" ? [] : field.split(",");
 }
 
+/** Reads docs/withdrawn.txt: names withdrawn whole, and names withdrawn for the nozzle meters 3 to 5 only. */
+export function withdrawn(): { whole: Set<string>; byMeter: Set<string> } {
+  const whole = new Set<string>();
+  const byMeter = new Set<string>();
+  const text = readFileSync(new URL("../../../docs/withdrawn.txt", import.meta.url), "utf8");
+  for (const line of text.split("\n")) {
+    const entry = line.split("\t")[0] ?? "";
+    if (entry === "") continue;
+    if (entry.includes("[")) byMeter.add(entry.slice(0, entry.indexOf("[")));
+    else whole.add(entry);
+  }
+  return { whole, byMeter };
+}
+
 export function fixtures(): Map<string, string[]> {
   const rows = new Map<string, string[]>();
+  const { whole, byMeter } = withdrawn();
   for (const stem of [
     "fixtures/values",
     "data/contraction_beveled",
@@ -34,6 +49,11 @@ export function fixtures(): Map<string, string[]> {
         "utf8",
       ).split("\n")) {
         if (!line || line.startsWith("#") || line.startsWith("function\t")) continue;
+        const cells = line.split("\t");
+        const name = cells[0] ?? "";
+        const meter = Number(cells[1]);
+        // A row of a withdrawn function is not replayed and is not counted (docs/WITHDRAWN.md).
+        if (whole.has(name) || (byMeter.has(name) && meter >= 3 && meter <= 5)) continue;
         index += 1;
         rows.set(`${file.slice(file.lastIndexOf("/") + 1)}:${String(index)}`, line.split("\t"));
       }
