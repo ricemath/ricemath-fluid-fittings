@@ -452,8 +452,8 @@ func TestReplayUncertaintyReference(t *testing.T) {
 		}
 		rows++
 	}
-	if rows != 58 {
-		t.Errorf("replayed %d rows, want 58", rows)
+	if rows != 39 {
+		t.Errorf("replayed %d rows, want 39", rows)
 	}
 }
 
