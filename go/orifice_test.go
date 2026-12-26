@@ -30,6 +30,9 @@ func replayOrifices[T Float](t *testing.T) {
 	} {
 		r := replay[T](t, tc.name, tc.fn)
 		t.Logf("%s %s: %+v", fileOf[T](), tc.name, r)
+		if r.skipped {
+			continue
+		}
 		if [3]int{r.rows, r.errorRows, r.xRows} != tc.counts {
 			t.Errorf("%s: %+v, want %v", tc.name, r, tc.counts)
 		}
