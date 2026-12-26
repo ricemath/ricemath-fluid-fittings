@@ -1,0 +1,61 @@
+# One table for each work. Key = first author and year. `checked` = where the publication data were checked.
+
+[readerharris1996]
+kind = "paper"
+authors = ["Reader-Harris", "Sattary"]
+title = "The orifice plate discharge coefficient equation"
+year = 1996
+container = "North Sea Flow Measurement Workshop (NSFMW), paper 24"
+url = "https://nfogm.no"
+checked = "no"
+
+[readerharris1998]
+kind = "paper"
+authors = ["Reader-Harris"]
+title = "The revision of ISO 5167 - an update"
+year = 1998
+container = "North Sea Flow Measurement Workshop (NSFMW), paper 22"
+url = "https://nfogm.no"
+checked = "no"
+
+[readerharris2008]
+kind = "paper"
+authors = ["Reader-Harris", "Hodges", "Rushworth"]
+title = "Title not recorded (NSFMW 2008, paper 12)"
+year = 2008
+container = "North Sea Flow Measurement Workshop (NSFMW), paper 12"
+url = "https://nfogm.no"
+checked = "no"
+
+[nasa2014]
+kind = "report"
+authors = ["NASA"]
+title = "KSC-STD-Z-0017"
+year = 2014
+publisher = "NASA Kennedy Space Center"
+checked = "no"
+
+[cfr1065]
+kind = "web"
+authors = ["US Government"]
+title = "40 CFR 1065.640, flow meter calibration calculations"
+year = 2026
+publisher = "Code of Federal Regulations (public domain)"
+checked = "no"
+
+[rennels2012]
+kind = "book"
+authors = ["Rennels, D. C.", "Hudson, H. M."]
+title = "Pipe Flow: A Practical and Comprehensive Guide"
+year = 2012
+publisher = "Wiley"
+doi = "10.1002/9781118275276"
+checked = "Crossref register, 2026-12-25"
+
+[idelchik]
+kind = "book"
+authors = ["Idelchik, I. E."]
+title = "Handbook of Hydraulic Resistance"
+year = 0
+publisher = "no data"
+checked = "no"
