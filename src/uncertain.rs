@@ -25,176 +25,9 @@ pub(crate) mod orifice_u;
 pub(crate) mod seam;
 pub(crate) mod valve_u;
 
-/// A measured number: a value and its standard deviation (same unit as the value).
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-
-impl<T: Float> Measured<T> {
-    /// # Usage
-    ///
-    /// A measured number. The value is not checked here: the function that receives it
-    /// checks its range, as the plain call does.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_fluid_fittings::uncertain::Measured;
-    /// let m = Measured::new(1.0_f64, 0.1).unwrap();
-    /// assert_eq!(m.std_dev(), 0.1);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// - [`Measured`]: the other constructors and readers.
-    ///
-    /// # Errors
-    /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
-    /// # References
-    ///
-    /// definition in this repository. Method: `docs/methods/uncertain.md#new`. Status: complete.
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        if std_dev.is_finite() && std_dev >= T::ZERO {
-            Ok(Self { value, std_dev })
-        } else {
-            Err(UncertainError::BadStdDev { input: "" })
-        }
-    }
-
-    /// # Usage
-    ///
-    /// An exact number: standard deviation 0.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_fluid_fittings::uncertain::Measured;
-    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// - [`Measured`]: the other constructors and readers.
-    /// # References
-    ///
-    /// definition in this repository. Method: `docs/methods/uncertain.md#exact`. Status: complete.
-    #[must_use]
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-
-    /// # Usage
-    ///
-    /// The nominal value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_fluid_fittings::uncertain::Measured;
-    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// - [`Measured`]: the other constructors and readers.
-    /// # References
-    ///
-    /// definition in this repository. Method: `docs/methods/uncertain.md#accessors`. Status: complete.
-    #[must_use]
-    pub fn value(&self) -> T {
-        self.value
-    }
-
-    /// # Usage
-    ///
-    /// The standard deviation.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_fluid_fittings::uncertain::Measured;
-    /// assert_eq!(Measured::new(2.0_f64, 0.5).unwrap().std_dev(), 0.5);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// - [`Measured`]: the other constructors and readers.
-    /// # References
-    ///
-    /// definition in this repository. Method: `docs/methods/uncertain.md#accessors`. Status: complete.
-    #[must_use]
-    pub fn std_dev(&self) -> T {
-        self.std_dev
-    }
-}
-
-/// The kind of a warning.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// The nominal value +/- 2 standard deviations leaves the range of the input.
-    NearLimit,
-}
-
-/// A warning that names an input.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// The kind.
-    pub kind: WarningKind,
-    /// The name of the input.
-    pub input: &'static str,
-}
-
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self.kind {
-            WarningKind::NearLimit => write!(f, "near_limit: {}", self.input),
-        }
-    }
-}
-
-/// A result with an uncertainty.
-#[must_use]
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Uncertain<T> {
-    /// The value (same bits as the plain result).
-    pub value: T,
-    /// The standard deviation.
-    pub std_dev: T,
-    /// A warning, when there is one.
-    pub warning: Option<Warning>,
-}
-
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        match self.warning {
-            Some(w) => write!(f, " (warning: {w})"),
-            None => Ok(()),
-        }
-    }
-}
-
-/// An output that has no correct +/-.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// Why.
-    pub reason: &'static str,
-}
-
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-
-/// One output of a function with more outputs.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+// The measured-value types are shared by the ricemath libraries: they live in `ricemath-core`.
+pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
 
 /// Why an uncertain call gave no result.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -233,6 +66,19 @@ impl fmt::Display for UncertainError {
 }
 
 impl core::error::Error for UncertainError {}
+
+impl From<num_core::measured::UncertainError> for UncertainError {
+    fn from(e: num_core::measured::UncertainError) -> Self {
+        match e {
+            num_core::measured::UncertainError::BadStdDev { input } => Self::BadStdDev { input },
+            num_core::measured::UncertainError::BadCorrelation { reason } => {
+                Self::BadCorrelation { reason }
+            }
+            num_core::measured::UncertainError::Unavailable(u) => Self::Unavailable(u),
+            _ => Self::BadStdDev { input: "" },
+        }
+    }
+}
 
 impl From<Error> for UncertainError {
     fn from(e: Error) -> Self {
