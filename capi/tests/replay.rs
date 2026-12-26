@@ -335,7 +335,13 @@ table! {
             assert_eq!(count, expected, "input cases per type");
             total += count;
         }
-        assert_eq!(total, 2 * active_arguments().iter().map(|(_, n)| 3 * n.len() + 1).sum::<usize>());
+        assert_eq!(
+            total,
+            2 * active_arguments()
+                .iter()
+                .map(|(_, n)| 3 * n.len() + 1)
+                .sum::<usize>()
+        );
         println!(
             "input checks: {total} cases in {:.6} s",
             started.elapsed().as_secs_f64()
@@ -379,19 +385,22 @@ table! {
             }
             let total: usize = counts.values().sum();
             println!("{file}: {total} rows, {errors} errors; rows per function: {counts:?}");
-            let all_rows = text
-                .lines()
-                .filter(|line| !line.starts_with('#'))
-                .count()
-                - 1;
+            let all_rows = text.lines().filter(|line| !line.starts_with('#')).count() - 1;
             let skipped = all_rows - total;
             assert!(skipped <= all_rows, "{file}: skipped rows");
             let listed = text
                 .lines()
                 .filter(|line| !line.starts_with('#'))
-                .filter(|line| line.split('\t').next().is_some_and(|f| withdrawn.contains(&f)))
+                .filter(|line| {
+                    line.split('\t')
+                        .next()
+                        .is_some_and(|f| withdrawn.contains(&f))
+                })
                 .count();
-            assert!(skipped >= listed, "{file}: whole-withdrawn rows are skipped");
+            assert!(
+                skipped >= listed,
+                "{file}: whole-withdrawn rows are skipped"
+            );
             let expected_errors = rows(text).filter(|r| r.error != "-").count();
             assert_eq!(errors, expected_errors, "{file}: core error count");
             for name in FUNCTIONS.iter().filter(|n| !withdrawn.contains(n)) {

@@ -191,7 +191,9 @@ struct Row {
 /// A `mass_flow` or `differential_pressure` row for a withdrawn nozzle meter (codes 3 to 5).
 fn withdrawn_meter_row(r: &Row) -> bool {
     matches!(r.function.as_str(), "mass_flow" | "differential_pressure")
-        && r.args.first().is_some_and(|&meter| (3.0..=5.0).contains(&meter))
+        && r.args
+            .first()
+            .is_some_and(|&meter| (3.0..=5.0).contains(&meter))
 }
 
 fn invalid(message: impl Into<Box<dyn core::error::Error + Send + Sync>>) -> io::Error {
