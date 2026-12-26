@@ -545,10 +545,31 @@ def header(table: Table, date: str) -> list[str]:
     return lines
 
 
+WITHDRAWN = {
+    "isa_1932_nozzle_coefficient",
+    "long_radius_nozzle_coefficient",
+    "venturi_nozzle_coefficient",
+    "orifice_quarter_circle_coefficient",
+    "cv_to_kv",
+    "kv_to_cv",
+    "k_to_kv",
+    "kv_to_k",
+}
+NOZZLE_METER_CODES = (3.0, 4.0, 5.0)
+
+
+def withdrawn_row(r: Row) -> bool:
+    """Return True for a row of a withdrawn function (docs/WITHDRAWN.md): it is not written."""
+    if r.name in WITHDRAWN:
+        return True
+    return r.name in ("mass_flow", "differential_pressure") and float(r.args[0]) in NOZZLE_METER_CODES
+
+
 def write(table: Table, path: Path, date: str) -> int:
     """Write one fixture file; return the number of data rows."""
     lines = [*header(table, date), "\t".join(COLUMNS)]
-    for r in table.rows:
+    kept = [r for r in table.rows if not withdrawn_row(r)]
+    for r in kept:
         args = [text(v) for v in r.args] + ["-"] * (7 - len(r.args))
         value = r.error is None
         fields = [r.name, *args, r.error or "-"]
@@ -556,7 +577,7 @@ def write(table: Table, path: Path, date: str) -> int:
         fields += [str(r.k) if value else "-", text(r.x) if value else "-", r.mono, r.group]
         lines.append("\t".join(fields))
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return len(table.rows)
+    return len(kept)
 
 
 def write_manifest(counts: dict[str, int]) -> None:
