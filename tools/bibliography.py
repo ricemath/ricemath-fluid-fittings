@@ -89,7 +89,7 @@ class Register:
 
     def complete(self, name: str, depth: int = 0) -> bool:
         """Say whether a function is complete."""
-        entry = self.funcs.get(name)
+        entry = self.entry(name)
         if entry is None or depth > 3:
             return False
         if entry.get("kind") == "same-as":
@@ -328,12 +328,12 @@ def counts(reg: Register) -> str:
         f"Bibliography: of {len(names)} public functions of the listed modules, "
         f"{done} show a complete "
         f"source and method, {gaps} are gaps and {closed} are closed; see "
-        "[docs/pages/bibliography.md](docs/pages/bibliography.md)."
+        "[docs/pages/bibliography.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/bibliography.md)."
     )
 
 
 def readme_text(reg: Register) -> str:
-    """Return the README with its one Bibliography line after the languages line."""
+    """Return the README with its one Bibliography line after the list of features."""
     lines: list[str] = []
     for x in (reg.root / "README.md").read_text().split("\n"):
         if not x.startswith("Bibliography: ") and not (x == "" and lines[-1:] == ["\0"]):
@@ -341,7 +341,7 @@ def readme_text(reg: Register) -> str:
         elif x.startswith("Bibliography: "):
             lines.append("\0")
     lines = [x for x in lines if x != "\0"]
-    at = next(i for i, x in enumerate(lines) if x.startswith("**Languages:**")) + 1
+    at = next(i for i, x in enumerate(lines) if x.startswith("- One dependency only")) + 1
     return "\n".join([*lines[:at], "", counts(reg), *lines[at:]])
 
 

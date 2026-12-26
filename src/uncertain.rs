@@ -104,7 +104,7 @@ impl<T: Float> Measured<T> {
     /// - [`Measured`]: the other constructors and readers.
     /// # References
     ///
-    /// definition in this repository. Method: `docs/methods/uncertain.md#accessors`. Status: gap: no entry.
+    /// definition in this repository. Method: `docs/methods/uncertain.md#accessors`. Status: complete.
     #[must_use]
     pub fn value(&self) -> T {
         self.value
@@ -126,7 +126,7 @@ impl<T: Float> Measured<T> {
     /// - [`Measured`]: the other constructors and readers.
     /// # References
     ///
-    /// definition in this repository. Method: `docs/methods/uncertain.md#accessors`. Status: gap: no entry.
+    /// definition in this repository. Method: `docs/methods/uncertain.md#accessors`. Status: complete.
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
