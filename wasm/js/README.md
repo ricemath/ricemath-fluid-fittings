@@ -94,6 +94,8 @@ Arguments are positional numbers. Every function gives one number.
 
 ### `cvToKv`
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 - **In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
 
 - **Call:** `m.f64.cvToKv(cv: number): number`. The form `m.f32.cvToKv` has the same arguments.
@@ -125,6 +127,8 @@ Printed result (first line `f64`, second line `f32`):
 - **Method:** Multiplies by a fixed unit factor.
 
 ### `kvToCv`
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
 
@@ -158,6 +162,8 @@ Printed result (first line `f64`, second line `f32`):
 
 ### `kToKv`
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 - **In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
 
 - **Call:** `m.f64.kToKv(k: number, d: number): number`. The form `m.f32.kToKv` has the same arguments.
@@ -190,6 +196,8 @@ Printed result (first line `f64`, second line `f32`):
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
 ### `kvToK`
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
 
@@ -1101,6 +1109,8 @@ Printed result (first line `f64`, second line `f32`):
 
 ### `orificeQuarterCircleCoefficient`
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 - **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
 
 - **Call:** `m.f64.orificeQuarterCircleCoefficient(d: number, d_o: number): number`. The form `m.f32.orificeQuarterCircleCoefficient` has the same arguments.
@@ -1168,6 +1178,8 @@ Printed result (first line `f64`, second line `f32`):
 
 ### `isa1932NozzleCoefficient`
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 - **In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
 
 - **Call:** `m.f64.isa1932NozzleCoefficient(d: number, d_o: number, re_d: number): number`. The form `m.f32.isa1932NozzleCoefficient` has the same arguments.
@@ -1202,6 +1214,8 @@ Printed result (first line `f64`, second line `f32`):
 
 ### `longRadiusNozzleCoefficient`
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 - **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
 
 - **Call:** `m.f64.longRadiusNozzleCoefficient(d: number, d_o: number, re_d: number): number`. The form `m.f32.longRadiusNozzleCoefficient` has the same arguments.
@@ -1235,6 +1249,8 @@ Printed result (first line `f64`, second line `f32`):
 - **Method:** The equation of ISO 5167-3.
 
 ### `venturiNozzleCoefficient`
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
 

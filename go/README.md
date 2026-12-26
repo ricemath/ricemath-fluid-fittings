@@ -69,7 +69,7 @@ import (
 )
 
 func main() {
-	_, err := fluidfittings.CvToKv(math.NaN())
+	_, err := fluidfittings.CvToK(math.NaN(), 0.05)
 	fmt.Printf("errors.Is(err, ErrInvalidInput) = %t\n", errors.Is(err, fluidfittings.ErrInvalidInput))
 	var invalid *fluidfittings.InvalidInputError
 	if errors.As(err, &invalid) {
@@ -91,10 +91,10 @@ A function name below links to its section. All functions are in the package `fl
 
 | Name | What it does |
 | --- | --- |
-| [`CvToKv`](#cvtokv) | Changes a US valve rating (Cv) into the metric rating (Kv). |
-| [`KvToCv`](#kvtocv) | Changes a metric valve rating (Kv) into the US rating (Cv). |
-| [`KToKv`](#ktokv) | Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. |
-| [`KvToK`](#kvtok) | Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. |
+| [`CvToKv`](#cvtokv) | Changes a US valve rating (Cv) into the metric rating (Kv). Withdrawn: see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). |
+| [`KvToCv`](#kvtocv) | Changes a metric valve rating (Kv) into the US rating (Cv). Withdrawn: see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). |
+| [`KToKv`](#ktokv) | Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Withdrawn: see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). |
+| [`KvToK`](#kvtok) | Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Withdrawn: see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). |
 | [`KToCv`](#ktocv) | Tells you the US valve rating (Cv) of a fitting when you know its loss coefficient K. |
 | [`CvToK`](#cvtok) | Tells you the loss coefficient K of a valve when you know its US rating (Cv) and the pipe size. |
 | [`ChangeKBasis`](#changekbasis) | Moves a loss coefficient K from one pipe size to another. |
@@ -121,11 +121,11 @@ A function name below links to its section. All functions are in the package `fl
 | [`OrificeExpansibility`](#orificeexpansibility) | Tells you the expansion factor of a gas that flows through an orifice plate. |
 | [`OrificePressureLoss`](#orificepressureloss) | Tells you how much pressure the orifice plate takes from the flow for good. |
 | [`OrificeLossCoefficient`](#orificelosscoefficient) | Tells you the loss coefficient K of an orifice plate. |
-| [`OrificeQuarterCircleCoefficient`](#orificequartercirclecoefficient) | Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. |
+| [`OrificeQuarterCircleCoefficient`](#orificequartercirclecoefficient) | Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. Withdrawn: see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). |
 | [`OrificeCoefficientFromLoss`](#orificecoefficientfromloss) | Tells you the discharge coefficient of an orifice when you know its loss coefficient K. |
-| [`Isa1932NozzleCoefficient`](#isa1932nozzlecoefficient) | Tells you the discharge coefficient of an ISA 1932 nozzle. |
-| [`LongRadiusNozzleCoefficient`](#longradiusnozzlecoefficient) | Tells you the discharge coefficient of a long radius nozzle. |
-| [`VenturiNozzleCoefficient`](#venturinozzlecoefficient) | Tells you the discharge coefficient of a venturi nozzle. |
+| [`Isa1932NozzleCoefficient`](#isa1932nozzlecoefficient) | Tells you the discharge coefficient of an ISA 1932 nozzle. Withdrawn: see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). |
+| [`LongRadiusNozzleCoefficient`](#longradiusnozzlecoefficient) | Tells you the discharge coefficient of a long radius nozzle. Withdrawn: see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). |
+| [`VenturiNozzleCoefficient`](#venturinozzlecoefficient) | Tells you the discharge coefficient of a venturi nozzle. Withdrawn: see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). |
 | [`NozzleExpansibility`](#nozzleexpansibility) | Tells you the expansion factor of a gas that flows through a nozzle. |
 | [`MassFlow`](#massflow) | Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. |
 | [`DifferentialPressure`](#differentialpressure) | Tells you the pressure difference that a meter shows for a given flow. |
@@ -154,6 +154,8 @@ A function name below links to its section. All functions are in the package `fl
 - **Beta:** the hole or throat diameter divided by the pipe diameter.
 
 ### `CvToKv`
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
 
@@ -188,6 +190,8 @@ CvToKv(10.0) = 8.649776554
 
 ### `KvToCv`
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 - **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
 
 - **Call:** `KvToCv[T Float](kv T) (T, error)`. Pass `float32` values to compute in single precision.
@@ -220,6 +224,8 @@ KvToCv(10.0) = 11.56099228
 - **Method:** Divides by the same fixed unit factor.
 
 ### `KToKv`
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
 
@@ -254,6 +260,8 @@ KToKv(2.0, 0.1) = 282.7433388
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
 ### `KvToK`
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
 
@@ -1186,6 +1194,8 @@ OrificeLossCoefficient(0.1, 0.05, 0.6) = 30.60272137
 
 ### `OrificeQuarterCircleCoefficient`
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 - **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
 
 - **Call:** `OrificeQuarterCircleCoefficient[T Float](d, do T) (T, error)`. Pass `float32` values to compute in single precision.
@@ -1255,6 +1265,8 @@ OrificeCoefficientFromLoss(0.1, 0.05, 10.0) = 0.9585724646
 
 ### `Isa1932NozzleCoefficient`
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 - **In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
 
 - **Call:** `Isa1932NozzleCoefficient[T Float](d, do, reD T) (T, error)`. Pass `float32` values to compute in single precision.
@@ -1290,6 +1302,8 @@ Isa1932NozzleCoefficient(0.1, 0.05, 100000.0) = 0.9732550602
 
 ### `LongRadiusNozzleCoefficient`
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 - **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
 
 - **Call:** `LongRadiusNozzleCoefficient[T Float](d, do, reD T) (T, error)`. Pass `float32` values to compute in single precision.
@@ -1324,6 +1338,8 @@ LongRadiusNozzleCoefficient(0.1, 0.05, 100000.0) = 0.9818984761
 - **Method:** The equation of ISO 5167-3.
 
 ### `VenturiNozzleCoefficient`
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
 

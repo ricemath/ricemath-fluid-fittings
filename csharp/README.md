@@ -47,18 +47,18 @@ using System.Globalization;
 using RiceMath.FluidFittings;
 
 CultureInfo c = CultureInfo.InvariantCulture;
-Console.WriteLine(FluidFittings.CvToKv(10.0).ToString("F6", c));
+Console.WriteLine(FluidFittings.CvToK(10.0, 0.05).ToString("F6", c));
 Console.WriteLine(FluidFittings.ExpansionSudden(0.05, 0.1).ToString("F6", c));
-double flow = FluidFittings.MassFlow(Meter.VenturiNozzle, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0);
+double flow = FluidFittings.MassFlow(Meter.OrificeCorner, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0);
 Console.WriteLine(flow.ToString("F6", c) + " kg/s");
 ```
 
 Output:
 
 ```text
-8.649777
+133.562642
 0.562500
-0.885279 kg/s
+0.563810 kg/s
 ```
 
 Write `10.0`, not `10`, for a `double`. A whole number such as `10` can pick the `float` form of the method.
@@ -68,7 +68,7 @@ The same call in F#:
 ```fsharp
 open RiceMath.FluidFittings
 
-printfn "%.6f" (FluidFittings.CvToKv 10.0)
+printfn "%.6f" (FluidFittings.CvToK 10.0 0.05)
 ```
 
 The same call in Visual Basic:
@@ -78,12 +78,12 @@ Imports RiceMath.FluidFittings
 
 Module Example
     Sub Main()
-        Console.WriteLine(FluidFittings.CvToKv(10.0).ToString("F6", Globalization.CultureInfo.InvariantCulture))
+        Console.WriteLine(FluidFittings.CvToK(10.0, 0.05).ToString("F6", Globalization.CultureInfo.InvariantCulture))
     End Sub
 End Module
 ```
 
-Both print `8.649777`.
+Both print `133.562642`.
 
 ## Numbers with an uncertainty
 
@@ -98,21 +98,12 @@ using System.Globalization;
 using RiceMath.FluidFittings;
 
 CultureInfo c = CultureInfo.InvariantCulture;
-Console.WriteLine(FluidFittings.CvToKv(10.0).ToString("F6", c));
-UncertainResult r = FluidFittings.CvToKv(new Measured(10.0, 0.5));
-Console.WriteLine(r.Value.ToString("F6", c));
-Console.WriteLine(r.StdDev.ToString("F6", c));
-Console.WriteLine(r);
 Console.WriteLine(FluidFittings.BendMiter(new Measured(179.0, 1.0)));
 ```
 
 Output:
 
 ```text
-8.649777
-8.649777
-0.432489
-8.649777 +/- 0.4324888
 2.979692 +/- 0.0006167979 (near_limit: angle)
 ```
 
@@ -514,6 +505,8 @@ Call it as `FluidFittings.MassFlow(...)` with `double` arguments, or with `float
 
 ### Isa1932NozzleCoefficient
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 **In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
 
 **Inputs:**
@@ -528,6 +521,8 @@ Call it as `FluidFittings.MassFlow(...)` with `double` arguments, or with `float
 Call it as `FluidFittings.Isa1932NozzleCoefficient(...)` with `double` arguments, or with `float` arguments for single precision.
 
 ### LongRadiusNozzleCoefficient
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
 
@@ -560,6 +555,8 @@ Call it as `FluidFittings.LongRadiusNozzleCoefficient(...)` with `double` argume
 Call it as `FluidFittings.NozzleExpansibility(...)` with `double` arguments, or with `float` arguments for single precision.
 
 ### VenturiNozzleCoefficient
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
 
@@ -654,6 +651,8 @@ Call it as `FluidFittings.OrificePressureLoss(...)` with `double` arguments, or 
 
 ### OrificeQuarterCircleCoefficient
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
 
 **Inputs:**
@@ -682,6 +681,8 @@ Call it as `FluidFittings.CvToK(...)` with `double` arguments, or with `float` a
 
 ### CvToKv
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 **In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
 
 **Inputs:**
@@ -709,6 +710,8 @@ Call it as `FluidFittings.KToCv(...)` with `double` arguments, or with `float` a
 
 ### KToKv
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 **In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
 
 **Inputs:**
@@ -723,6 +726,8 @@ Call it as `FluidFittings.KToKv(...)` with `double` arguments, or with `float` a
 
 ### KvToCv
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
 
 **Inputs:**
@@ -735,6 +740,8 @@ Call it as `FluidFittings.KToKv(...)` with `double` arguments, or with `float` a
 Call it as `FluidFittings.KvToCv(...)` with `double` arguments, or with `float` arguments for single precision.
 
 ### KvToK
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
 

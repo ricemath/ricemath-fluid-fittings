@@ -57,10 +57,10 @@ The program `cobol/examples/functions.cob` runs one example of each group below.
 
 Index:
 
-- [`cv_to_kv`](#cv_to_kv)
-- [`kv_to_cv`](#kv_to_cv)
-- [`k_to_kv`](#k_to_kv)
-- [`kv_to_k`](#kv_to_k)
+- [`cv_to_kv`](#cv_to_kv) (withdrawn, see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md))
+- [`kv_to_cv`](#kv_to_cv) (withdrawn, see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md))
+- [`k_to_kv`](#k_to_kv) (withdrawn, see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md))
+- [`kv_to_k`](#kv_to_k) (withdrawn, see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md))
 - [`k_to_cv`](#k_to_cv)
 - [`cv_to_k`](#cv_to_k)
 - [`change_k_basis`](#change_k_basis)
@@ -87,11 +87,11 @@ Index:
 - [`orifice_expansibility`](#orifice_expansibility)
 - [`orifice_pressure_loss`](#orifice_pressure_loss)
 - [`orifice_loss_coefficient`](#orifice_loss_coefficient)
-- [`orifice_quarter_circle_coefficient`](#orifice_quarter_circle_coefficient)
+- [`orifice_quarter_circle_coefficient`](#orifice_quarter_circle_coefficient) (withdrawn, see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md))
 - [`orifice_coefficient_from_loss`](#orifice_coefficient_from_loss)
-- [`isa_1932_nozzle_coefficient`](#isa_1932_nozzle_coefficient)
-- [`long_radius_nozzle_coefficient`](#long_radius_nozzle_coefficient)
-- [`venturi_nozzle_coefficient`](#venturi_nozzle_coefficient)
+- [`isa_1932_nozzle_coefficient`](#isa_1932_nozzle_coefficient) (withdrawn, see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md))
+- [`long_radius_nozzle_coefficient`](#long_radius_nozzle_coefficient) (withdrawn, see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md))
+- [`venturi_nozzle_coefficient`](#venturi_nozzle_coefficient) (withdrawn, see the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md))
 - [`nozzle_expansibility`](#nozzle_expansibility)
 - [`mass_flow`](#mass_flow)
 - [`differential_pressure`](#differential_pressure)
@@ -102,17 +102,20 @@ Example for this group, from `cobol/examples/functions.cob`:
 
 ```cobol
 MOVE 10 TO A1
-CALL "rm_fluidfittings_cv_to_kv" USING BY VALUE A1
+MOVE 0.05 TO A2
+CALL "rm_fluidfittings_cv_to_k" USING BY VALUE A1 BY VALUE A2
     BY REFERENCE RESULT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE
 ```
 
 Output:
 
 ```text
-cv_to_kv(10) =       8.6498
+cv_to_k(10, 0.05) =     133.5626
 ```
 
 ### cv_to_kv
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 **In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
 
@@ -127,6 +130,8 @@ cv_to_kv(10) =       8.6498
 
 ### kv_to_cv
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
 
 **Call:** `CALL "rm_fluidfittings_kv_to_cv" USING BY VALUE KV BY REFERENCE RESULT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`. Types: `KV` is COMP-2 (a double); `RESULT` is COMP-2; `STATUS-CODE` is PIC S9(9) COMP-5. Copy `RMFFDET` for `RM-DETAIL`.
@@ -139,6 +144,8 @@ cv_to_kv(10) =       8.6498
 **Errors:** The call returns `RM-INVALID-INPUT` when this is true: An input is not a finite number (NaN or infinity), or it is outside the range above. `RM-DET-FIELD` names the input and `RM-DET-REASON` gives the reason.
 
 ### k_to_kv
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 **In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
 
@@ -153,6 +160,8 @@ cv_to_kv(10) =       8.6498
 **Errors:** The call returns `RM-INVALID-INPUT` when this is true: An input is not a finite number (NaN or infinity), or it is outside the range above. `RM-DET-FIELD` names the input and `RM-DET-REASON` gives the reason.
 
 ### kv_to_k
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
 
@@ -639,6 +648,8 @@ orifice_loss_coefficient(0.1, 0.05, 0.6) =      30.6027
 
 ### orifice_quarter_circle_coefficient
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
 
 **Call:** `CALL "rm_fluidfittings_orifice_quarter_circle_coefficient" USING BY VALUE D BY VALUE D-O BY REFERENCE RESULT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`. Types: `D` is COMP-2 (a double); `D-O` is COMP-2 (a double); `RESULT` is COMP-2; `STATUS-CODE` is PIC S9(9) COMP-5. Copy `RMFFDET` for `RM-DETAIL`.
@@ -673,17 +684,20 @@ Example for this group, from `cobol/examples/functions.cob`:
 ```cobol
 MOVE 0.1 TO A1
 MOVE 0.05 TO A2
-CALL "rm_fluidfittings_venturi_nozzle_coefficient" USING BY VALUE A1 BY VALUE A2
-    BY REFERENCE RESULT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE
+MOVE 0.6 TO A3
+CALL "rm_fluidfittings_orifice_loss_coefficient" USING BY VALUE A1 BY VALUE A2
+    BY VALUE A3 BY REFERENCE RESULT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE
 ```
 
 Output:
 
 ```text
-venturi_nozzle_coefficient(0.1, 0.05) =       0.9771
+orifice_loss_coefficient(0.1, 0.05, 0.6) =      30.6027
 ```
 
 ### isa_1932_nozzle_coefficient
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 **In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
 
@@ -700,6 +714,8 @@ venturi_nozzle_coefficient(0.1, 0.05) =       0.9771
 
 ### long_radius_nozzle_coefficient
 
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
 
 **Call:** `CALL "rm_fluidfittings_long_radius_nozzle_coefficient" USING BY VALUE D BY VALUE D-O BY VALUE RE-D BY REFERENCE RESULT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`. Types: `D` is COMP-2 (a double); `D-O` is COMP-2 (a double); `RE-D` is COMP-2 (a double); `RESULT` is COMP-2; `STATUS-CODE` is PIC S9(9) COMP-5. Copy `RMFFDET` for `RM-DETAIL`.
@@ -714,6 +730,8 @@ venturi_nozzle_coefficient(0.1, 0.05) =       0.9771
 **Errors:** The call returns `RM-INVALID-INPUT` when this is true: A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. `RM-DET-FIELD` names the input and `RM-DET-REASON` gives the reason.
 
 ### venturi_nozzle_coefficient
+
+**Withdrawn.** This function is withdrawn and nobody works on it. See the [notice](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
 
