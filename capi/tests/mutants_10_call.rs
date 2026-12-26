@@ -4,8 +4,7 @@ use core::ffi::CStr;
 use ricemath_fluid_fittings_capi as ffi;
 
 macro_rules! call_sequence {
-    ($test:ident, $t:ty, $export:ident) => {
-    };
+    ($test:ident, $t:ty, $export:ident) => {};
 }
 
 call_sequence!(
@@ -18,7 +17,6 @@ call_sequence!(
     f32,
     rm_fluidfittings_kv_to_cv_f32
 );
-
 
 #[test]
 fn given_packed_codes_when_named_then_all_kinds_have_exact_c_strings() {

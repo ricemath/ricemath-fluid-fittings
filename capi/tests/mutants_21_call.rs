@@ -156,7 +156,6 @@ macro_rules! contraction_beveled_cases {
     };
 }
 
-
 diffuser_curved_cases!(
     diffuser_curved_f64_forwards_core,
     f64,

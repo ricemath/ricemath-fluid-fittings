@@ -4,8 +4,7 @@ use core::ffi::CStr;
 use ricemath_fluid_fittings_capi as ffi;
 
 macro_rules! conversion_calls {
-    ($test:ident, $t:ty, $export:ident) => {
-    };
+    ($test:ident, $t:ty, $export:ident) => {};
 }
 
 conversion_calls!(

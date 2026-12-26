@@ -4,8 +4,7 @@ use core::ffi::CStr;
 use ricemath_fluid_fittings_capi as ffi;
 
 macro_rules! valve_calls {
-    ($test:ident, $t:ty, $export:ident) => {
-    };
+    ($test:ident, $t:ty, $export:ident) => {};
 }
 
 valve_calls!(

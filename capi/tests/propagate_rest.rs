@@ -306,9 +306,7 @@ fn meter_codes() {
     let m = [0.1, 0.05, 100.0, 998.0, 1e-3, 1.0];
     let q = [0.1, 0.05, 0.8, 998.0, 1e-3, 1.0];
     let u = [0.0, 0.0005, 1.0, 1.0, 1e-5, 0.0];
-    let meters = [
-        (0, Meter::Orifice(Taps::Corner)),
-    ];
+    let meters = [(0, Meter::Orifice(Taps::Corner))];
     for (code, meter) in meters {
         let want = flow::mass_flow_propagate::<f64>(meter, m, u, None).unwrap();
         // SAFETY: the arrays hold 6 values; each out pointer is writable.

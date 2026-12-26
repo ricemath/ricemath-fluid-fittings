@@ -272,31 +272,40 @@ fn given_equal_pressures_when_called_then_the_seam_rule_and_the_note_match_the_c
 
 #[test]
 fn given_a_withdrawn_function_when_called_through_u_then_it_refuses_and_keeps_the_output() {
-    let mut o = MeasuredOut { value: SENTINEL, std_dev: SENTINEL, note: -9 };
-    // SAFETY: `o` is writable for one value; `detail` is null (allowed).
-    let codes = unsafe {
-        [
-            c::measured::rm_fluid_fittings_isa_1932_nozzle_coefficient_u(
-                m64(0.1, 0.0),
-                m64(0.05, 0.0),
-                m64(1e5, 0.0),
-                &raw mut o,
-                null_mut(),
-            ),
-            c::measured::rm_fluid_fittings_venturi_nozzle_coefficient_u(
-                m64(0.1, 0.0),
-                m64(0.05, 0.0),
-                &raw mut o,
-                null_mut(),
-            ),
-            c::measured::rm_fluid_fittings_orifice_quarter_circle_coefficient_u(
-                m64(0.1, 0.0),
-                m64(0.05, 0.0),
-                &raw mut o,
-                null_mut(),
-            ),
-        ]
+    let mut o = MeasuredOut {
+        value: SENTINEL,
+        std_dev: SENTINEL,
+        note: -9,
     };
+    // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+    let a = unsafe {
+        c::measured::rm_fluid_fittings_isa_1932_nozzle_coefficient_u(
+            m64(0.1, 0.0),
+            m64(0.05, 0.0),
+            m64(1e5, 0.0),
+            &raw mut o,
+            null_mut(),
+        )
+    };
+    // SAFETY: as above.
+    let b = unsafe {
+        c::measured::rm_fluid_fittings_venturi_nozzle_coefficient_u(
+            m64(0.1, 0.0),
+            m64(0.05, 0.0),
+            &raw mut o,
+            null_mut(),
+        )
+    };
+    // SAFETY: as above.
+    let d = unsafe {
+        c::measured::rm_fluid_fittings_orifice_quarter_circle_coefficient_u(
+            m64(0.1, 0.0),
+            m64(0.05, 0.0),
+            &raw mut o,
+            null_mut(),
+        )
+    };
+    let codes = [a, b, d];
     assert_eq!(codes.map(|k| k & 255), [2, 2, 2]);
     assert_eq!((o.value, o.std_dev, o.note), (SENTINEL, SENTINEL, -9));
 }

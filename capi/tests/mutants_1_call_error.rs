@@ -42,7 +42,6 @@ fn kind_name_is_exact_for_every_kind() {
     assert_eq!(name_of(255), "unknown");
 }
 
-
 #[test]
 fn version_string_is_nul_terminated() {
     let p = capi::rm_fluidfittings_version();

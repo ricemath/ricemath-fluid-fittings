@@ -22,8 +22,7 @@ fn check_detail(detail: &ffi::RmFluidfittingsErrorDetail, code: i32, field: &str
 }
 
 macro_rules! conversion_calls {
-    ($test:ident, $t:ty, $export:ident) => {
-    };
+    ($test:ident, $t:ty, $export:ident) => {};
 }
 
 conversion_calls!(
