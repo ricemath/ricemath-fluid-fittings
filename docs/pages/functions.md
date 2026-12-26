@@ -675,7 +675,7 @@ An orifice plate is a flat plate with a round hole. You fit it in a pipe to meas
 
 **In plain words:** Tells you the discharge coefficient of an orifice plate. It tells you how much of the ideal flow really passes. You need it to turn a pressure difference into a flow.
 
-**More detail:** The discharge coefficient C is the real flow divided by the ideal flow. The function uses the Reader-Harris/Gallagher equation of ISO 5167-2. C depends on beta = d_o / d, on the pipe [Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number) and on where the taps are. Give the diameters in metres. Example: d = 0.1 m, d_o = 0.05 m, Re = 1e6 and corner taps give C of about 0.604. The code docs recall these ranges of the standard but do not check them: pipe 50 mm to 1000 mm, hole at least 12.5 mm, beta 0.1 to 0.75 and Re at least 5000.
+**More detail:** The discharge coefficient C is the real flow divided by the ideal flow. The function uses the equation of Reader-Harris and Sattary (NSFMW 1996, paper 24, eq. 11a and 11b). C depends on beta = d_o / d, on the pipe [Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number) and on where the taps are. Give the diameters in metres. Example: d = 0.1 m, d_o = 0.05 m, Re = 1e6 and corner taps give C of about 0.604. The code docs recall these ranges of the standard but do not check them: pipe 50 mm to 1000 mm, hole at least 12.5 mm, beta 0.1 to 0.75 and Re at least 5000.
 
 **How it fits:** Use [orifice_expansibility](#orifice_expansibility) for gas. Then give C to [mass_flow](#mass_flow), which calls this function itself, or to [orifice_pressure_loss](#orifice_pressure_loss) and [orifice_loss_coefficient](#orifice_loss_coefficient). For a nozzle, use [isa_1932_nozzle_coefficient](#isa_1932_nozzle_coefficient).
 
@@ -689,7 +689,7 @@ An orifice plate is a flat plate with a round hole. You fit it in a pipe to meas
 
 **It fails when:** A diameter is 0 or less, `d_o` is not smaller than `d`, `re_d` is 0 or less, or an input is not finite.
 
-**Method:** The Reader-Harris/Gallagher equation of ISO 5167-2.
+**Method:** The orifice discharge coefficient equation of Reader-Harris and Sattary (NSFMW 1996, paper 24, eq. 11a and 11b).
 
 **Sources:** Reader-Harris, Sattary (1996), The orifice plate discharge coefficient equation: eq. 11a and 11b, p. 6; formula; read directly. Method: docs/methods/orifice.md#orifice_coefficient. Status: complete.
 

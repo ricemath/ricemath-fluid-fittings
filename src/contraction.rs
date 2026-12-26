@@ -153,7 +153,6 @@ fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
 /// - [`expansion_sudden`](crate::expansion_sudden): abrupt increase in diameter.
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
-/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/contraction.yaml` for validation routes and domain versus recalled validity ranges.
 /// # References
 ///
 /// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/contraction.md#contraction_sudden. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
@@ -223,7 +222,6 @@ pub fn contraction_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
 /// - [`change_k_basis`](crate::change_k_basis): change the velocity reference.
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
-/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/contraction.yaml` for validation routes and domain versus recalled validity ranges.
 /// # References
 ///
 /// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/contraction.md#contraction_rounded. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
@@ -309,7 +307,6 @@ pub fn contraction_rounded<T: Float>(d1: T, d2: T, rc: T) -> Result<T, Error> {
 /// - [`diffuser_conical`](crate::diffuser_conical): tapered expansion.
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
-/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/contraction.yaml` for validation routes and domain versus recalled validity ranges.
 /// # References
 ///
 /// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/contraction.md#contraction_conical. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
@@ -378,7 +375,6 @@ pub fn contraction_conical<T: Float>(d1: T, d2: T, angle: T, fd: T) -> Result<T,
 /// - [`contraction_sudden`]: no bevel.
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
-/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/contraction_beveled.yaml` for validation routes and domain versus recalled validity ranges.
 /// # References
 ///
 /// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/contraction.md#contraction_beveled. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.

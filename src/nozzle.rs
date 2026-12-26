@@ -104,7 +104,6 @@ use crate::float::Float;
 /// - [`mass_flow`](crate::mass_flow): the flow from a differential pressure.
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
-/// Sources: ISO 5167-3:2003, Part 3: Nozzles and Venturi nozzles; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/nozzle.yaml` for validation routes and domain versus recalled validity ranges.
 /// # References
 ///
 /// closed; withdrawn (docs/WITHDRAWN.md).
@@ -168,7 +167,6 @@ pub fn isa_1932_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T,
 /// - [`mass_flow`](crate::mass_flow): the flow from a differential pressure.
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
-/// Sources: ISO 5167-3:2003, Part 3: Nozzles and Venturi nozzles; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/nozzle.yaml` for validation routes and domain versus recalled validity ranges.
 /// # References
 ///
 /// closed; withdrawn (docs/WITHDRAWN.md).
@@ -230,7 +228,6 @@ pub fn long_radius_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result
 /// - [`mass_flow`](crate::mass_flow): the flow from a differential pressure.
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
-/// Sources: ISO 5167-3:2003, Part 3: Nozzles and Venturi nozzles; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/nozzle.yaml` for validation routes and domain versus recalled validity ranges.
 /// # References
 ///
 /// closed; withdrawn (docs/WITHDRAWN.md).
@@ -305,7 +302,6 @@ pub fn venturi_nozzle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
 /// - [`mass_flow`](crate::mass_flow): takes this factor as `epsilon`.
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
-/// Sources: ISO 5167-3:2003, Part 3: Nozzles and Venturi nozzles; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/nozzle.yaml` for validation routes and domain versus recalled validity ranges.
 /// # References
 ///
 /// US Government (2026), 40 CFR 1065.640, flow meter calibration calculations: eq. 1065.640-6 and 1065.640-7; formula; read directly. Method: docs/methods/nozzle.md#nozzle_expansibility. Status: complete.

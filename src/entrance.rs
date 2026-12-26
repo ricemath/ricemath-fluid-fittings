@@ -93,7 +93,6 @@ use crate::float::Float;
 #[must_use]
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
-/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/entrance.yaml` for validation routes and domain versus recalled validity ranges.
 /// # References
 ///
 /// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/entrance.md#entrance_sharp. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
@@ -157,7 +156,6 @@ pub fn entrance_sharp<T: Float>() -> T {
 /// - [`entrance_beveled`]: beveled edge.
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
-/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/entrance.yaml` for validation routes and domain versus recalled validity ranges.
 /// # References
 ///
 /// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/entrance.md#entrance_rounded. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
@@ -224,7 +222,6 @@ pub fn entrance_rounded<T: Float>(d: T, rc: T) -> Result<T, Error> {
 /// - [`entrance_beveled`]: bevel geometry.
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
-/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/entrance.yaml` for validation routes and domain versus recalled validity ranges.
 /// # References
 ///
 /// Idelchik, I. E. (any edition), Handbook of Hydraulic Resistance: missing; formula; not read. Method: docs/methods/entrance.md#entrance_angled. Status: gap: only the book is named (Idelchik, edition not known) and it was not read; the correlation was recalled; the function stays in the gap list.
@@ -300,7 +297,6 @@ pub fn entrance_angled<T: Float>(angle: T) -> Result<T, Error> {
 /// - [`entrance_angled`]: angled entrance.
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
-/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/entrance.yaml` for validation routes and domain versus recalled validity ranges.
 /// # References
 ///
 /// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/entrance.md#entrance_beveled. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
@@ -363,7 +359,6 @@ pub fn entrance_beveled<T: Float>(d: T, l: T, angle: T) -> Result<T, Error> {
 /// - [`entrance_sharp`]: sharp edge.
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
-/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow, Wiley; fluids 1.3.1 (Caleb Bell), MIT. All locator: missing; read: none. See `spec/entrance_orifice.yaml` for validation routes and domain versus recalled validity ranges.
 /// # References
 ///
 /// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/entrance.md#entrance_beveled_orifice. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
@@ -435,7 +430,6 @@ pub fn entrance_beveled_orifice<T: Float>(d: T, d_o: T, l: T, angle: T) -> Resul
 /// - [`entrance_rounded`]: rounding radius instead of wall distance.
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
-/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/entrance.yaml` for validation routes and domain versus recalled validity ranges.
 /// # References
 ///
 /// Rennels, D. C., Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide: missing; formula; not read. Method: docs/methods/entrance.md#entrance_distance. Status: gap: only the book is named and it was not read (Rennels and Hudson 2012; the correlation was recalled); the function stays in the gap list.
@@ -492,7 +486,6 @@ pub fn entrance_distance<T: Float>(d: T, t: T) -> Result<T, Error> {
 #[must_use]
 ///
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
-/// Sources: Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; Idelchik, I. E., Handbook of Hydraulic Resistance (any edition); fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/entrance.yaml` for validation routes and domain versus recalled validity ranges.
 /// # References
 ///
 /// derived in this repository. Method: docs/methods/entrance.md#exit_normal. Status: complete.
