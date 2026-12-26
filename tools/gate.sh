@@ -242,9 +242,9 @@ check_package_tests() {
   crate_dir=$(echo "$work"/ricemath-fluid-fittings-*/)
   mkdir -p "$crate_dir/vendor/generated"
   cp -R "$repo/vendor/generated/num-core" "$crate_dir/vendor/generated/num-core"
-  for tool in cargo rustc cc gcc ld as ar; do
-    found=$(command -v "$tool" || true)
-    [ -n "$found" ] && ln -s "$found" "$bin/$tool"
+  for name in cargo rustc cc gcc ld as ar; do
+    found=$(command -v "$name" || true)
+    if [ -n "$found" ]; then ln -s "$found" "$bin/$name"; fi
   done
   out="$work/test.log"
   (cd "$crate_dir" && nice -n 10 env PATH="$bin" CARGO_TARGET_DIR="$repo/target/package-test" \
@@ -386,9 +386,6 @@ check_release_files .
 step "crates.io package: file list and size"
 check_crate_package .
 
-step "crates.io package: unpacked package tests (no python3, node or git)"
-check_package_tests
-
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
@@ -459,6 +456,9 @@ cargo test --offline --locked $J --test ada_coverage
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+
+step "crates.io package: unpacked package tests (no python3, node or git)"
+check_package_tests
 
 step "validation report is equal to docs/validation-report.json"
 mkdir -p target
