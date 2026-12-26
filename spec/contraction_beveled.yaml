@@ -12,6 +12,7 @@ formula: "For d2 = d1, K = 0 after input checks; otherwise Rennels: cb = (l/d2) 
 range_note: "d2 <= d1 (d2 > d1 gives InvalidInput d2); l >= 0; 0 < angle < 180; after validating all arguments, d2 = d1 gives exactly zero (no area change); a large cb is not rejected; the stated range of the correlation is missing (book not read)"
 citations:
   - source: "Rennels, D. C. and Hudson, H. M. (2012), Pipe Flow: A Practical and Comprehensive Guide, Wiley; the correlation as recalled; book not read"
+    work: rennels2012
     locator: "missing"
     read: none
   - source: "fluids (Caleb Bell), version 1.3.1, MIT; contraction_beveled called for route X values only; its source was not read"
