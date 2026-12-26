@@ -70,19 +70,11 @@ macro_rules! table {
 }
 
 table!(
-    rm_fluidfittings_isa_1932_nozzle_coefficient_propagate => "isa_1932_nozzle_coefficient",
-    rm_fluidfittings_long_radius_nozzle_coefficient_propagate => "long_radius_nozzle_coefficient",
-    rm_fluidfittings_venturi_nozzle_coefficient_propagate => "venturi_nozzle_coefficient",
     rm_fluidfittings_nozzle_expansibility_propagate => "nozzle_expansibility",
     rm_fluidfittings_orifice_expansibility_propagate => "orifice_expansibility",
     rm_fluidfittings_orifice_pressure_loss_propagate => "orifice_pressure_loss",
     rm_fluidfittings_orifice_loss_coefficient_propagate => "orifice_loss_coefficient",
-    rm_fluidfittings_orifice_quarter_circle_coefficient_propagate => "orifice_quarter_circle_coefficient",
     rm_fluidfittings_orifice_coefficient_from_loss_propagate => "orifice_coefficient_from_loss",
-    rm_fluidfittings_cv_to_kv_propagate => "cv_to_kv",
-    rm_fluidfittings_kv_to_cv_propagate => "kv_to_cv",
-    rm_fluidfittings_k_to_kv_propagate => "k_to_kv",
-    rm_fluidfittings_kv_to_k_propagate => "kv_to_k",
     rm_fluidfittings_k_to_cv_propagate => "k_to_cv",
     rm_fluidfittings_cv_to_k_propagate => "cv_to_k",
     rm_fluidfittings_contraction_sudden_propagate => "contraction_sudden",
