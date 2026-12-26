@@ -3,7 +3,6 @@ package body Ricemath_Fluid_Fittings.Nozzle
 is
    --  Nozzle formulas use IEEE arithmetic and elementary functions.
    use N;
-   function F (X : Long_Float) return Real renames From_F64;
    function Throat (D, D_O : Real) return Result
    is (if not Is_Finite (D_O) or else D_O <= Zero
        then Invalid ("d_o", Positive_Reason)
@@ -14,45 +13,26 @@ is
        elsif D_O >= D
        then Invalid ("d_o", "must be smaller than the pipe diameter")
        else Checked (D_O / D));
-   function Isa_1932_Nozzle_Coefficient (D, D_O, Re_D : Real) return Result
-   is (declare
-         Check : constant Result := Throat (D, D_O);
-       begin
-         (if not Check.Success
-          then Check
-          elsif not Is_Finite (Re_D) or else Re_D <= Zero
-          then Invalid ("re_d", Positive_Reason)
-          else
-            (declare
-               B          : constant Real := Check.Value;
-               B2         : constant Real := B * B;
-               Slope      : constant Real :=
-                 F (0.00175) * B2 - F (0.0033) * Powf (B, F (4.15));
-               Correction : constant Real :=
-                 Slope * Powf (F (1.0e6) / Re_D, F (1.15));
-             begin
-               Checked
-                 (F (0.9900) - F (0.2262) * Powf (B, F (4.1)) - Correction))));
+   --  The three nozzle coefficients are withdrawn: every input gives the
+   --  error.
+   function Isa_1932_Nozzle_Coefficient (D, D_O, Re_D : Real) return Result is
+      pragma Unreferenced (D, D_O, Re_D);
+   begin
+      return Withdrawn;
+   end Isa_1932_Nozzle_Coefficient;
+
    function Long_Radius_Nozzle_Coefficient (D, D_O, Re_D : Real) return Result
-   is (declare
-         Check : constant Result := Throat (D, D_O);
-       begin
-         (if not Check.Success
-          then Check
-          elsif not Is_Finite (Re_D) or else Re_D <= Zero
-          then Invalid ("re_d", Positive_Reason)
-          else
-            Checked
-              (F (0.9965)
-               - F (0.00653) * Sqrt (Check.Value * F (1.0e6) / Re_D))));
-   function Venturi_Nozzle_Coefficient (D, D_O : Real) return Result
-   is (declare
-         Check : constant Result := Throat (D, D_O);
-       begin
-         (if not Check.Success
-          then Check
-          else
-            Checked (F (0.9858) - F (0.196) * Powf (Check.Value, F (4.5)))));
+   is
+      pragma Unreferenced (D, D_O, Re_D);
+   begin
+      return Withdrawn;
+   end Long_Radius_Nozzle_Coefficient;
+
+   function Venturi_Nozzle_Coefficient (D, D_O : Real) return Result is
+      pragma Unreferenced (D, D_O);
+   begin
+      return Withdrawn;
+   end Venturi_Nozzle_Coefficient;
    function Nozzle_Expansibility (D, D_O, P1, P2, Kappa : Real) return Result
    is (declare
          Check : constant Result := Throat (D, D_O);

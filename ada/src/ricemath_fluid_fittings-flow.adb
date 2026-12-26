@@ -76,6 +76,9 @@ is
    is
       Gap : constant Result := Throat (D, D_O);
    begin
+      if Instrument.Kind /= Orifice then
+         return Withdrawn;
+      end if;
       if not Gap.Success then
          return Gap;
       end if;
@@ -124,6 +127,9 @@ is
    is
       Gap : constant Result := Throat (D, D_O);
    begin
+      if Instrument.Kind /= Orifice then
+         return Withdrawn;
+      end if;
       if not Gap.Success then
          return Gap;
       end if;

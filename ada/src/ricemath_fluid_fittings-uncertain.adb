@@ -548,13 +548,11 @@ is
    function Cv_To_Kv
      (Cv : Measured; R : Correlation := Identity) return Call_Result
    is
-      X     : constant Vector := [Cv.Value, others => 0.0];
-      U     : constant Vector := [Cv.Std_Dev, others => 0.0];
-      --  The conversion is linear: the slope is the plain value at one.
-      Slope : constant N.Result := Lift (Plain_Valve.Cv_To_Kv (1.0));
-      L     : constant Limits := [Above ("cv", 0.0), others => <>];
-      W     : constant Duals := Vars (X);
+      X : constant Vector := [Cv.Value, others => 0.0];
+      U : constant Vector := [Cv.Std_Dev, others => 0.0];
+      L : constant Limits := [Above ("cv", 0.0), others => <>];
    begin
+      --  Withdrawn: the plain call gives the error for every input.
       return
         Run
           (Lift (Plain_Valve.Cv_To_Kv (Cv.Value)),
@@ -563,18 +561,17 @@ is
            1,
            L,
            R,
-           W (1) * Slope.Value);
+           Grad (0.0, Zeros));
    end Cv_To_Kv;
 
    function Kv_To_Cv
      (Kv : Measured; R : Correlation := Identity) return Call_Result
    is
-      X     : constant Vector := [Kv.Value, others => 0.0];
-      U     : constant Vector := [Kv.Std_Dev, others => 0.0];
-      Slope : constant N.Result := Lift (Plain_Valve.Kv_To_Cv (1.0));
-      L     : constant Limits := [Above ("kv", 0.0), others => <>];
-      W     : constant Duals := Vars (X);
+      X : constant Vector := [Kv.Value, others => 0.0];
+      U : constant Vector := [Kv.Std_Dev, others => 0.0];
+      L : constant Limits := [Above ("kv", 0.0), others => <>];
    begin
+      --  Withdrawn: the plain call gives the error for every input.
       return
         Run
           (Lift (Plain_Valve.Kv_To_Cv (Kv.Value)),
@@ -583,20 +580,18 @@ is
            1,
            L,
            R,
-           W (1) * Slope.Value);
+           Grad (0.0, Zeros));
    end Kv_To_Cv;
 
    function K_To_Kv
      (K, D : Measured; R : Correlation := Identity) return Call_Result
    is
-      X    : constant Vector := [K.Value, D.Value, others => 0.0];
-      U    : constant Vector := [K.Std_Dev, D.Std_Dev, others => 0.0];
-      --  Kv = area * d * d * sqrt (200 / k); area from the plain value.
-      Area : constant N.Result := Lift (Plain_Valve.K_To_Kv (200.0, 1.0));
-      L    : constant Limits :=
+      X : constant Vector := [K.Value, D.Value, others => 0.0];
+      U : constant Vector := [K.Std_Dev, D.Std_Dev, others => 0.0];
+      L : constant Limits :=
         [Above ("k", 0.0), Above ("d", 0.0), others => <>];
-      W    : constant Duals := Vars (X);
    begin
+      --  Withdrawn: the plain call gives the error for every input.
       return
         Run
           (Lift (Plain_Valve.K_To_Kv (K.Value, D.Value)),
@@ -605,19 +600,18 @@ is
            2,
            L,
            R,
-           Area.Value * (W (2) * W (2)) * Sqrt (200.0 / W (1)));
+           Grad (0.0, Zeros));
    end K_To_Kv;
+
    function Kv_To_K
      (Kv, D : Measured; R : Correlation := Identity) return Call_Result
    is
-      X    : constant Vector := [Kv.Value, D.Value, others => 0.0];
-      U    : constant Vector := [Kv.Std_Dev, D.Std_Dev, others => 0.0];
-      Area : constant N.Result := Lift (Plain_Valve.K_To_Kv (200.0, 1.0));
-      L    : constant Limits :=
+      X : constant Vector := [Kv.Value, D.Value, others => 0.0];
+      U : constant Vector := [Kv.Std_Dev, D.Std_Dev, others => 0.0];
+      L : constant Limits :=
         [Above ("kv", 0.0), Above ("d", 0.0), others => <>];
-      W    : constant Duals := Vars (X);
-      Q    : constant Dual := Area.Value * (W (2) * W (2)) / W (1);
    begin
+      --  Withdrawn: the plain call gives the error for every input.
       return
         Run
           (Lift (Plain_Valve.Kv_To_K (Kv.Value, D.Value)),
@@ -626,19 +620,19 @@ is
            2,
            L,
            R,
-           200.0 * (Q * Q));
+           Grad (0.0, Zeros));
    end Kv_To_K;
 
    function K_To_Cv
      (K, D : Measured; R : Correlation := Identity) return Call_Result
    is
-      X    : constant Vector := [K.Value, D.Value, others => 0.0];
-      U    : constant Vector := [K.Std_Dev, D.Std_Dev, others => 0.0];
-      Area : constant N.Result := Lift (Plain_Valve.K_To_Kv (200.0, 1.0));
-      Per  : constant N.Result := Lift (Plain_Valve.Cv_To_Kv (1.0));
-      L    : constant Limits :=
+      X   : constant Vector := [K.Value, D.Value, others => 0.0];
+      U   : constant Vector := [K.Std_Dev, D.Std_Dev, others => 0.0];
+      --  Cv = c d^2 / sqrt(k): c is the plain value at k = d = 1.
+      One : constant N.Result := Lift (Plain_Valve.K_To_Cv (1.0, 1.0));
+      L   : constant Limits :=
         [Above ("k", 0.0), Above ("d", 0.0), others => <>];
-      W    : constant Duals := Vars (X);
+      W   : constant Duals := Vars (X);
    begin
       return
         Run
@@ -648,21 +642,20 @@ is
            2,
            L,
            R,
-           Area.Value * (W (2) * W (2)) * Sqrt (200.0 / W (1)) / Per.Value);
+           One.Value * (W (2) * W (2)) / Sqrt (W (1)));
    end K_To_Cv;
 
    function Cv_To_K
      (Cv, D : Measured; R : Correlation := Identity) return Call_Result
    is
-      X    : constant Vector := [Cv.Value, D.Value, others => 0.0];
-      U    : constant Vector := [Cv.Std_Dev, D.Std_Dev, others => 0.0];
-      Area : constant N.Result := Lift (Plain_Valve.K_To_Kv (200.0, 1.0));
-      Per  : constant N.Result := Lift (Plain_Valve.Cv_To_Kv (1.0));
-      L    : constant Limits :=
+      X   : constant Vector := [Cv.Value, D.Value, others => 0.0];
+      U   : constant Vector := [Cv.Std_Dev, D.Std_Dev, others => 0.0];
+      --  K = c d^4 / cv^2: c is the plain value at cv = d = 1.
+      One : constant N.Result := Lift (Plain_Valve.Cv_To_K (1.0, 1.0));
+      L   : constant Limits :=
         [Above ("cv", 0.0), Above ("d", 0.0), others => <>];
-      W    : constant Duals := Vars (X);
-      Q    : constant Dual :=
-        Area.Value * (W (2) * W (2)) / (W (1) * Per.Value);
+      W   : constant Duals := Vars (X);
+      Q   : constant Dual := (W (2) * W (2)) / W (1);
    begin
       return
         Run
@@ -672,7 +665,7 @@ is
            2,
            L,
            R,
-           200.0 * (Q * Q));
+           One.Value * (Q * Q));
    end Cv_To_K;
 
    --  Rounded entrance with r = rc / d: the formula for r <= 1.

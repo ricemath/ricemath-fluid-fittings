@@ -157,23 +157,11 @@ is
       return Checked (G * G);
    end Orifice_Loss_Coefficient;
 
+   --  Withdrawn: every input gives the error.
    function Orifice_Quarter_Circle_Coefficient (D, D_O : Real) return Result is
-      Check : constant Result := Ratio (D, D_O);
+      pragma Unreferenced (D, D_O);
    begin
-      if not Check.Success then
-         return Check;
-      elsif D_O >= D then
-         return Invalid ("d_o", Smaller_Reason);
-      end if;
-      declare
-         B : constant Real := Check.Value;
-      begin
-         return
-           Checked
-             (((F (1.5084) * B - F (1.16158)) * B + F (0.3309))
-              * B
-              + F (0.73823));
-      end;
+      return Withdrawn;
    end Orifice_Quarter_Circle_Coefficient;
 
    function Orifice_Coefficient_From_Loss (D, D_O, K : Real) return Result is
