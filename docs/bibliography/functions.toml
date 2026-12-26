@@ -310,14 +310,6 @@ locator = "eq. 1, p. 19"
 read = "direct"
 role = "formula"
 
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#new"
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#exact"
-
 ["Measured::*"]
 kind = "definition"
 method = "docs/methods/uncertain.md#accessors"

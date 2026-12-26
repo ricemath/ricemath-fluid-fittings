@@ -378,6 +378,10 @@ python3 -I tools/bibliography.py --check
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
+step "vendored ricemath-core matches its SNAPSHOT (self-test, then the folder)"
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/check_core_snapshot.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
