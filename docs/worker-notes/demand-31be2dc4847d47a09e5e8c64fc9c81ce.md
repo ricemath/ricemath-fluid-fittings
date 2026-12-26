@@ -1,2 +1,0 @@
-- start: check state vs base, find failing pieces (rustfmt in capi tests, MANIFEST sha, capi tests)
-- cargo fmt applied to capi tests; checks ok; running capi + r_uncertain tests
