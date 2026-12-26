@@ -3,3 +3,4 @@ read valve/nozzle/flow; next: add withdrawn() in error.rs, stub plain fns + prop
 stubbed plain+propagate; valve rewritten; fixing imports/compile
 src compiles; next: tests/, tools/, fixtures, docs, check_withdrawn
 cargo test: fails in cobol_uncertain, doc_examples, flow, nozzle, orifice_more, + more; fixing tests
+fixtures filtered by script /tmp/filt.py (rows of withdrawn removed); next fix tests nozzle flow valve etc, then MANIFEST, generators, spec, docs
