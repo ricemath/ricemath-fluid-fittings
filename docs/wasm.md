@@ -162,7 +162,7 @@ import { load, FluidFittingsError } from './wasm/js/fluid-fittings.js';
 const m = await load(await readFile('target/wasm32-unknown-unknown/release/ricemath_fluid_fittings_wasm.wasm'));
 console.log(m.f64.cvToK(10, 0.1), m.f32.pressureDrop(0.5, 998, 2));
 try {
-  m.f64.kToKv(1, 0.1);
+  m.f64.expansionSudden(-1, 0.1);
 } catch (e) {
   if (!(e instanceof FluidFittingsError)) throw e;
   console.log(e.status, e.code, e.input, e.reason);
@@ -205,7 +205,7 @@ pressureDrop(0.5, 998, 2) [f32] = 998
 expansionSudden(0.05, 0.1) = 0.5625
 bendMiter(45) = 0.30419633092708653
 orificeCoefficient(0.1, 0.05, 100000, 0) = 0.6068731632649672
-kToKv(1, 0.1): status=2 code=no_value input= reason=withdrawn: no clear free source, see docs/WITHDRAWN.md
+expansionSudden(-1, 0.1): status=257 code=invalid_input input=d1 reason=must be finite and greater than 0
 ```
 
 ## Tests and proof of equal bits
