@@ -99,7 +99,7 @@ fn uncertain_value_bits_and_propagation() {
     assert_eq!(r.std_dev, 0.0);
     // One uncertain input: std_dev = |slope| * u.
     let r = k_to_cv_u(m(3.5_f64, 0.1), m(0.05, 0.0)).unwrap();
-    let h = 1e-5;
+    let h = 1e-5_f64;
     let slope = (k_to_cv(3.5 + h, 0.05).unwrap() - k_to_cv(3.5 - h, 0.05).unwrap()) / (2.0 * h);
     assert!(close(r.std_dev, 0.1 * slope.abs()));
     // f32 forms round once at the end.
