@@ -11,7 +11,8 @@ fn forwards_nonzero_value() {
     assert_ne!(want.to_bits(), 0.0_f64.to_bits());
     let mut out = -7.0_f64;
     // SAFETY: out is an aligned writable value; a null detail is allowed.
-    let code = unsafe { ffi::rm_fluidfittings_cv_to_k(cv, 0.1, &raw mut out, core::ptr::null_mut()) };
+    let code =
+        unsafe { ffi::rm_fluidfittings_cv_to_k(cv, 0.1, &raw mut out, core::ptr::null_mut()) };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), want.to_bits());
 }
@@ -26,7 +27,8 @@ fn forwards_core_error() {
     assert_ne!(want, 0);
     let mut out = -7.0_f64;
     // SAFETY: out is an aligned writable value; a null detail is allowed.
-    let code = unsafe { ffi::rm_fluidfittings_cv_to_k(cv, 0.1, &raw mut out, core::ptr::null_mut()) };
+    let code =
+        unsafe { ffi::rm_fluidfittings_cv_to_k(cv, 0.1, &raw mut out, core::ptr::null_mut()) };
     assert_eq!(code, want);
     assert_eq!(out.to_bits(), (-7.0_f64).to_bits());
 }

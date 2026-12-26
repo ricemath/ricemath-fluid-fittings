@@ -82,7 +82,8 @@ macro_rules! call_checks {
             };
             detail = dirty_detail();
             // SAFETY: out and detail are separate, aligned, writable values.
-            let code = unsafe { capi::$overflow(<$t>::MIN_POSITIVE, 0.1, &raw mut out, &raw mut detail) };
+            let code =
+                unsafe { capi::$overflow(<$t>::MIN_POSITIVE, 0.1, &raw mut out, &raw mut detail) };
             check_status(code, 2, 2, "no_value");
             check_detail(&detail, code, "", reason);
             assert_eq!(out.to_bits(), <$t>::from(12345_u16).to_bits());

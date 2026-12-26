@@ -10,7 +10,8 @@ fn value_is_core_result_not_default() {
     let want = valve::cv_to_k(cv, 0.1).expect("core accepts a positive Cv");
     let mut out = 0.0_f64;
     // SAFETY: out is an aligned writable value; a null detail is allowed.
-    let code = unsafe { ffi::rm_fluidfittings_cv_to_k(cv, 0.1, &raw mut out, core::ptr::null_mut()) };
+    let code =
+        unsafe { ffi::rm_fluidfittings_cv_to_k(cv, 0.1, &raw mut out, core::ptr::null_mut()) };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), want.to_bits());
     assert_ne!(out.to_bits(), 0);
