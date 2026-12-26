@@ -35,7 +35,9 @@ MAIN.
     *> A Cv of 0.1 with a std_dev of 0.1 reaches below zero: a note, not an error.
     MOVE 0.1 TO RM-U-X(1)
     MOVE 0.1 TO RM-U-S(1)
-    PERFORM CV-TO-KV-U
+    MOVE 0.05 TO RM-U-X(2)
+    MOVE 0 TO RM-U-S(2)
+    PERFORM CV-TO-K-U
     MOVE RM-U-STATUS TO STATUS-SHOW
     DISPLAY "status = " FUNCTION TRIM(STATUS-SHOW)
     PERFORM NOTE-TEXT-U
@@ -48,7 +50,7 @@ MAIN.
     DISPLAY "note = " NOTE-TEXT(1:TEXT-LEN)
     *> A negative std_dev is an error that names std_dev.
     MOVE -1 TO RM-U-S(1)
-    PERFORM CV-TO-KV-U
+    PERFORM CV-TO-K-U
     MOVE RM-U-STATUS TO STATUS-SHOW
     DISPLAY "status = " FUNCTION TRIM(STATUS-SHOW)
     MOVE RM-DET-FIELD TO FIELD-COPY
@@ -57,7 +59,7 @@ MAIN.
     *> A negative nominal value keeps the plain error.
     MOVE -1 TO RM-U-X(1)
     MOVE 0 TO RM-U-S(1)
-    PERFORM CV-TO-KV-U
+    PERFORM CV-TO-K-U
     MOVE RM-U-STATUS TO STATUS-SHOW
     DISPLAY "status = " FUNCTION TRIM(STATUS-SHOW)
     MOVE RM-DET-FIELD TO FIELD-COPY
