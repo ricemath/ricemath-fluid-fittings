@@ -65,6 +65,8 @@ class Register:
         for module in MODULES:
             rel = f"src/{module}.rs"
             owner = ""
+            if not (self.root / rel).exists():
+                continue
             for number, line in enumerate((self.root / rel).read_text().splitlines()):
                 if line.startswith("#[cfg(test)]"):
                     break
@@ -348,11 +350,12 @@ def outputs(reg: Register) -> dict[str, str]:
     files = {
         "docs/bibliography/works.bib": bib_text(reg),
         "docs/pages/bibliography.md": page_text(reg),
-        "docs/pages/functions.md": page_functions(
-            reg, (reg.root / "docs/pages/functions.md").read_text()
-        ),
-        "README.md": readme_text(reg),
     }
+    page = reg.root / "docs/pages/functions.md"
+    if page.exists():
+        files["docs/pages/functions.md"] = page_functions(reg, page.read_text())
+    if (reg.root / "README.md").exists():
+        files["README.md"] = readme_text(reg)
     by_file: dict[str, dict[str, int]] = {}
     for name, (rel, index) in reg.public().items():
         if reg.entry(name) is not None:
@@ -370,6 +373,7 @@ def main(argv: list[str]) -> int:
     faults = check_entries(reg)
     if mode == "--write":
         for rel, text in outputs(reg).items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(text)
     elif mode == "--check":
         faults += [
