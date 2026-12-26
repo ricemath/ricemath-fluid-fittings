@@ -3,22 +3,21 @@
 //!
 //! Status: implemented (seed). Spec: `spec/valve.yaml`. Design point G6 of `PLAN.md`.
 //!
-//! Definitions (exact; no rounded handbook constant):
+//! `cv_to_k` and `k_to_cv` stay. The four functions `cv_to_kv`, `kv_to_cv`, `k_to_kv` and
+//! `kv_to_k` are withdrawn (see `docs/WITHDRAWN.md`): each call returns an error.
 //!
-//! - `Kv` is the flow of water in m^3/h through the valve at a pressure drop of 1 bar
-//!   (`1e5` Pa), with the water density `rho0 = 1000 kg/m^3`.
-//! - `Cv` is the flow of water in US gallons per minute at a pressure drop of 1 psi, with
-//!   the same water. One US gallon is `0.003785411784 m^3`; one psi is
-//!   `0.45359237 * 9.80665 / 0.0254^2` Pa.
+//! Definitions used by the two that stay:
+//!
+//! - `Cv` is the flow of water in US gallons per minute at a pressure drop of 1 psi. One US
+//!   gallon is `0.003785411784 m^3`; one psi is `0.45359237 * 9.80665 / 0.0254^2` Pa.
 //! - `K` is the loss coefficient referred to the velocity in a pipe of inner diameter `d`
 //!   (m): `dp = K rho v^2 / 2`.
 //!
-//! From these: `Kv = KV_PER_CV * Cv` with `KV_PER_CV = 60 * 0.003785411784 * sqrt(1e5 /
-//! psi) = 0.8649776554423...`, and `Kv = 900 pi d^2 sqrt(200 / K)` (`3600` s/h times the pipe
-//! area times the velocity at `K` and 1 bar). The handbook form `K = 0.0016 D^4 / Kv^2` (`D`
-//! in mm) is this relation with the constant rounded; this crate does not round it.
+//! From these, with `v = Cv (gal/min) / (pi d^2 / 4)`, `dp` = 1 psi and the water density
+//! `rho = 1000 kg/m^3`: `K = 2 dp / (rho v^2)`. The density is 1000 kg/m^3. NASA KSC-STD-Z-0017
+//! Eq. 1 prints `890.3 d^4 / Cv^2` (`d` in inch); that is 0.09 % higher than this relation.
 
-use crate::error::{Error, check_positive, value};
+use crate::error::{Error, check_positive, value, withdrawn};
 use crate::float::Float;
 
 /// One US gallon in m^3 (exact by definition).
@@ -26,15 +25,10 @@ const GALLON_M3: f64 = 0.003_785_411_784;
 /// One psi in Pa: one pound-force (`0.45359237 kg * 9.80665 m/s^2`) per square inch.
 const PSI_PA: f64 = 0.453_592_37 * 9.806_65 / (0.0254 * 0.0254);
 
-/// `Kv / Cv` for the same valve: `60 * GALLON_M3 * sqrt(1e5 / PSI_PA)`.
-pub(crate) fn kv_per_cv<T: Float>() -> T {
-    T::from_f64(60.0 * GALLON_M3 * libm::sqrt(100_000.0 / PSI_PA))
-}
-
-/// `900 pi`: the flow in m^3/h of a pipe of diameter 1 m at 1 m/s, over 4.
-pub(crate) fn kv_area<T: Float>() -> T {
-    T::from_f64(900.0 * core::f64::consts::PI)
-}
+/// Water density in kg/m^3 used to define the loss coefficient of a `Cv`.
+const RHO_WATER: f64 = 1000.0;
+/// One US gallon per minute in m^3/s.
+const GPM_M3S: f64 = GALLON_M3 / 60.0;
 
 // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 /// Withdrawn: No free primary source was found for the definition of Kv; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
@@ -232,7 +226,8 @@ pub fn kv_to_k<T: Float>(kv: T, d: T) -> Result<T, Error> {
 /// pipe diameter. Use it to compare a fitting with a US valve data sheet.
 ///
 /// The US flow coefficient `Cv` of a fitting with the loss coefficient `k`, referred to a
-/// pipe of inner diameter `d` (m): [`k_to_kv`] divided by `0.8649776554...`.
+/// pipe of inner diameter `d` (m): `Cv = v A / (1 gal/min)` with `v = sqrt(2 dp / (rho K))`,
+/// `dp` = 1 psi, `rho` = 1000 kg/m^3 and `A = pi d^2 / 4`.
 ///
 /// # Usage
 ///
@@ -267,15 +262,18 @@ pub fn kv_to_k<T: Float>(kv: T, d: T) -> Result<T, Error> {
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: The definitions of the flow coefficients Kv and Cv and of the US gallon and the psi (exact units); IEC 60534-2-1 (control valve sizing), named for the Kv definition; fluids (Caleb Bell), version 1.3.1, MIT. All locator: missing; read: none. See `spec/valve.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn k_to_cv<T: Float>(k: T, d: T) -> Result<T, Error> {
-    let kv = k_to_kv(k, d)?;
-    value(kv / kv_per_cv())
+    check_positive("k", k)?;
+    check_positive("d", d)?;
+    let v = (T::from_f64(2.0 * PSI_PA / RHO_WATER) / k).sqrt();
+    value(v * (T::PI * T::from_f64(0.25) * d * d) / T::from_f64(GPM_M3S))
 }
 
 /// Tells you the loss coefficient `K` of a valve when you know its US rating (`Cv`) and the pipe
 /// size. Use it to add the valve to a pipe loss sum.
 ///
 /// The loss coefficient `K`, referred to a pipe of inner diameter `d` (m), of a valve with
-/// the US flow coefficient `cv`: [`kv_to_k`] of `0.8649776554... * cv`.
+/// the US flow coefficient `cv`: `K = 2 dp / (rho v^2)` with `v = cv (gal/min) / (pi d^2 / 4)`,
+/// `dp` = 1 psi and `rho` = 1000 kg/m^3.
 ///
 /// # Usage
 ///
@@ -313,22 +311,20 @@ pub fn k_to_cv<T: Float>(k: T, d: T) -> Result<T, Error> {
 pub fn cv_to_k<T: Float>(cv: T, d: T) -> Result<T, Error> {
     check_positive("cv", cv)?;
     check_positive("d", d)?;
-    kv_to_k(value(cv * kv_per_cv())?, d)
+    let v = cv * T::from_f64(GPM_M3S) / (T::PI * T::from_f64(0.25) * d * d);
+    value(T::from_f64(2.0 * PSI_PA / RHO_WATER) / (v * v))
 }
 
 pub use crate::uncertain::valve_u::*;
 
 #[cfg(test)]
 mod tests {
-    use super::{GALLON_M3, PSI_PA, kv_area, kv_per_cv};
+    use super::{GALLON_M3, GPM_M3S, PSI_PA};
 
     #[test]
     fn constants() {
         assert_eq!(PSI_PA.to_bits(), 6_894.757_293_168_361_f64.to_bits());
         assert_eq!(GALLON_M3.to_bits(), 0.003_785_411_784_f64.to_bits());
-        let c: f64 = kv_per_cv();
-        assert!(libm::fabs(c - 0.864_977_655_442_301_8) < 1e-15);
-        let a: f64 = kv_area();
-        assert!(libm::fabs(a - 2_827.433_388_230_814) < 1e-11);
+        assert!(libm::fabs(GPM_M3S - 6.309_019_64e-5) < 1e-12);
     }
 }

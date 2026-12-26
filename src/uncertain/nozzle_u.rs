@@ -3,11 +3,9 @@
 //! Every nozzle function needs `0 < d_o < d`. The ratio `beta = d_o / d` has the slopes
 //! `1 / d` for `d_o` and `-beta / d` for `d`.
 
+use crate::error::withdrawn;
 use crate::float::Float;
-use crate::nozzle::{
-    isa_1932_nozzle_coefficient, long_radius_nozzle_coefficient, nozzle_expansibility,
-    venturi_nozzle_coefficient,
-};
+use crate::nozzle::nozzle_expansibility;
 use crate::uncertain::{
     Limit, Measured, Propagated, Uncertain, UncertainError, above, finish, split,
 };
@@ -29,7 +27,7 @@ fn pipe_limit(d_o: f64) -> Limit {
 ///
 /// # Usage
 ///
-/// [`isa_1932_nozzle_coefficient`] with an uncertainty for each input.
+/// [`isa_1932_nozzle_coefficient`](crate::nozzle::isa_1932_nozzle_coefficient) with an uncertainty for each input.
 ///
 /// # Examples
 ///
@@ -61,7 +59,7 @@ pub fn isa_1932_nozzle_coefficient_u<T: Float>(
 ///
 /// # Usage
 ///
-/// [`isa_1932_nozzle_coefficient`] with the full gradient `[d, d_o, re_d]`.
+/// [`isa_1932_nozzle_coefficient`](crate::nozzle::isa_1932_nozzle_coefficient) with the full gradient `[d, d_o, re_d]`.
 ///
 /// # Examples
 ///
@@ -91,7 +89,7 @@ pub fn isa_1932_nozzle_coefficient_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// [`long_radius_nozzle_coefficient`] with an uncertainty for each input.
+/// [`long_radius_nozzle_coefficient`](crate::nozzle::long_radius_nozzle_coefficient) with an uncertainty for each input.
 ///
 /// # Examples
 ///
@@ -123,7 +121,7 @@ pub fn long_radius_nozzle_coefficient_u<T: Float>(
 ///
 /// # Usage
 ///
-/// [`long_radius_nozzle_coefficient`] with the full gradient `[d, d_o, re_d]`.
+/// [`long_radius_nozzle_coefficient`](crate::nozzle::long_radius_nozzle_coefficient) with the full gradient `[d, d_o, re_d]`.
 ///
 /// # Examples
 ///
@@ -153,7 +151,7 @@ pub fn long_radius_nozzle_coefficient_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// [`venturi_nozzle_coefficient`] with an uncertainty for each input.
+/// [`venturi_nozzle_coefficient`](crate::nozzle::venturi_nozzle_coefficient) with an uncertainty for each input.
 ///
 /// # Examples
 ///
@@ -184,7 +182,7 @@ pub fn venturi_nozzle_coefficient_u<T: Float>(
 ///
 /// # Usage
 ///
-/// [`venturi_nozzle_coefficient`] with the full gradient `[d, d_o]`.
+/// [`venturi_nozzle_coefficient`](crate::nozzle::venturi_nozzle_coefficient) with the full gradient `[d, d_o]`.
 ///
 /// # Examples
 ///

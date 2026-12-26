@@ -5,11 +5,12 @@
 //! last term is added below it. Its step is 0 there (`2.8 * 0.0254 = 0.07112`), so the
 //! seam is a corner. Near it the gradient of the side with the larger `std_dev` is used.
 
+use crate::error::withdrawn;
 use crate::float::Float;
 use crate::meter::Taps;
 use crate::orifice::{
     orifice_coefficient, orifice_coefficient_from_loss, orifice_expansibility,
-    orifice_loss_coefficient, orifice_pressure_loss, orifice_quarter_circle_coefficient,
+    orifice_loss_coefficient, orifice_pressure_loss,
 };
 use crate::uncertain::{
     Limit, Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind, above, finish,
@@ -501,7 +502,7 @@ pub fn orifice_loss_coefficient_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// [`orifice_quarter_circle_coefficient`] with an uncertainty for each input.
+/// [`orifice_quarter_circle_coefficient`](crate::orifice::orifice_quarter_circle_coefficient) with an uncertainty for each input.
 ///
 /// # Examples
 ///
@@ -532,7 +533,7 @@ pub fn orifice_quarter_circle_coefficient_u<T: Float>(
 ///
 /// # Usage
 ///
-/// [`orifice_quarter_circle_coefficient`] with the full gradient `[d, d_o]`.
+/// [`orifice_quarter_circle_coefficient`](crate::orifice::orifice_quarter_circle_coefficient) with the full gradient `[d, d_o]`.
 ///
 /// # Examples
 ///

@@ -46,7 +46,7 @@
 //! The quotient `w / u` is the stable form of `(1 - tau^((k-1)/k)) / (1 - tau)`: the
 //! fixtures have rows with `p2 / p1 = 1 - 1e-10`, where the plain form loses most bits.
 
-use crate::error::{Error, Ratio, check_positive, ratio, value};
+use crate::error::{Error, Ratio, check_positive, ratio, value, withdrawn};
 use crate::float::Float;
 
 // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.

@@ -127,6 +127,9 @@ pub fn mass_flow<T: Float>(
     mu: T,
     epsilon: T,
 ) -> Result<T, Error> {
+    if is_withdrawn(meter) {
+        return Err(withdrawn());
+    }
     let om4 = throat(d, d_o)?;
     check_flow_inputs("dp", dp, rho, mu, epsilon)?;
     let h = epsilon * ((T::PI * T::from_f64(0.25)) * d_o * d_o) / om4.sqrt();
@@ -213,6 +216,9 @@ pub fn differential_pressure<T: Float>(
     mu: T,
     epsilon: T,
 ) -> Result<T, Error> {
+    if is_withdrawn(meter) {
+        return Err(withdrawn());
+    }
     let om4 = throat(d, d_o)?;
     check_flow_inputs("qm", qm, rho, mu, epsilon)?;
     let h = epsilon * ((T::PI * T::from_f64(0.25)) * d_o * d_o) / om4.sqrt();
@@ -255,13 +261,16 @@ fn check_flow_inputs<T: Float>(
     Ok(())
 }
 
+/// The nozzle meters are withdrawn: their discharge coefficients are not in this library.
+pub(crate) fn is_withdrawn(meter: Meter) -> bool {
+    !matches!(meter, Meter::Orifice(_))
+}
+
 /// Dispatch to the selected meter's existing discharge coefficient.
 fn coefficient<T: Float>(meter: Meter, d: T, d_o: T, re: T) -> Result<T, Error> {
     match meter {
         Meter::Orifice(taps) => orifice_coefficient(d, d_o, re, taps),
-        Meter::Isa1932Nozzle => isa_1932_nozzle_coefficient(d, d_o, re),
-        Meter::LongRadiusNozzle => long_radius_nozzle_coefficient(d, d_o, re),
-        Meter::VenturiNozzle => venturi_nozzle_coefficient(d, d_o),
+        Meter::Isa1932Nozzle | Meter::LongRadiusNozzle | Meter::VenturiNozzle => Err(withdrawn()),
     }
 }
 pub use crate::uncertain::flow_u::*;

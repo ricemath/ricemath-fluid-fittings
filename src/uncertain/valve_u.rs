@@ -2,14 +2,15 @@
 
 use crate::float::Float;
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, above, finish, split};
-use crate::valve::{cv_to_k, cv_to_kv, k_to_cv, k_to_kv, kv_area, kv_per_cv, kv_to_cv, kv_to_k};
+use crate::error::withdrawn;
+use crate::valve::{cv_to_k, k_to_cv};
 
 // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 /// Withdrawn: No free primary source was found for the definition of Kv (dependent form); see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 ///
 /// # Usage
 ///
-/// [`cv_to_kv`] with an uncertainty for each input.
+/// [`cv_to_kv`](crate::valve::cv_to_kv) with an uncertainty for each input.
 ///
 /// # Examples
 ///
@@ -37,7 +38,7 @@ pub fn cv_to_kv_u<T: Float>(cv: Measured<T>) -> Result<Uncertain<T>, UncertainEr
 ///
 /// # Usage
 ///
-/// [`cv_to_kv`] with the full gradient `[cv]`.
+/// [`cv_to_kv`](crate::valve::cv_to_kv) with the full gradient `[cv]`.
 ///
 /// # Examples
 ///
@@ -67,7 +68,7 @@ pub fn cv_to_kv_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// [`kv_to_cv`] with an uncertainty for each input.
+/// [`kv_to_cv`](crate::valve::kv_to_cv) with an uncertainty for each input.
 ///
 /// # Examples
 ///
@@ -95,7 +96,7 @@ pub fn kv_to_cv_u<T: Float>(kv: Measured<T>) -> Result<Uncertain<T>, UncertainEr
 ///
 /// # Usage
 ///
-/// [`kv_to_cv`] with the full gradient `[kv]`.
+/// [`kv_to_cv`](crate::valve::kv_to_cv) with the full gradient `[kv]`.
 ///
 /// # Examples
 ///
@@ -125,7 +126,7 @@ pub fn kv_to_cv_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// [`k_to_kv`] with an uncertainty for each input.
+/// [`k_to_kv`](crate::valve::k_to_kv) with an uncertainty for each input.
 ///
 /// # Examples
 ///
@@ -153,7 +154,7 @@ pub fn k_to_kv_u<T: Float>(k: Measured<T>, d: Measured<T>) -> Result<Uncertain<T
 ///
 /// # Usage
 ///
-/// [`k_to_kv`] with the full gradient `[k, d]`.
+/// [`k_to_kv`](crate::valve::k_to_kv) with the full gradient `[k, d]`.
 ///
 /// # Examples
 ///
@@ -183,7 +184,7 @@ pub fn k_to_kv_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// [`kv_to_k`] with an uncertainty for each input.
+/// [`kv_to_k`](crate::valve::kv_to_k) with an uncertainty for each input.
 ///
 /// # Examples
 ///
@@ -214,7 +215,7 @@ pub fn kv_to_k_u<T: Float>(
 ///
 /// # Usage
 ///
-/// [`kv_to_k`] with the full gradient `[kv, d]`.
+/// [`kv_to_k`](crate::valve::kv_to_k) with the full gradient `[kv, d]`.
 ///
 /// # Examples
 ///
@@ -296,9 +297,8 @@ pub fn k_to_cv_propagate<T: Float>(
         &[above("k", 0.0), above("d", 0.0)],
         |x| {
             let [k, d] = *x;
-            let c = kv_per_cv::<f64>();
-            let kv = kv_area::<f64>() * d * d * libm::sqrt(200.0 / k);
-            [-kv / (2.0 * k) / c, 2.0 * kv / d / c]
+            let cv = k_to_cv::<f64>(k, d).unwrap_or(f64::NAN);
+            [-cv / (2.0 * k), 2.0 * cv / d]
         },
     )
 }
@@ -363,8 +363,7 @@ pub fn cv_to_k_propagate<T: Float>(
         &[above("cv", 0.0), above("d", 0.0)],
         |x| {
             let [cv, d] = *x;
-            let q = kv_area::<f64>() * d * d / (cv * kv_per_cv::<f64>());
-            let k = 200.0 * q * q;
+            let k = cv_to_k::<f64>(cv, d).unwrap_or(f64::NAN);
             [-2.0 * k / cv, 4.0 * k / d]
         },
     )
