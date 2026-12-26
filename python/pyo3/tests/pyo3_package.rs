@@ -59,7 +59,19 @@ fn pyo3_package_is_outside_the_root_workspace() -> Result<(), String> {
     // Compare with the historical manifest, except for the workspace entry, the SIMD
     // feature, the repository URL, the version and the removed root publish guard.
     let blank_version = |text: &str| -> String {
+        let mut in_include = false;
         text.lines()
+            // The `include` list changes with the package tests (task FFIT-PACKAGE-IS-TESTED).
+            .filter(|l| {
+                if l.starts_with("include = [") {
+                    in_include = true;
+                }
+                let keep = !in_include;
+                if in_include && *l == "]" {
+                    in_include = false;
+                }
+                keep
+            })
             .filter(|l| !l.starts_with("repository = "))
             .filter(|l| *l != "simd = []")
             .map(|l| {
