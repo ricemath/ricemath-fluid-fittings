@@ -61,7 +61,23 @@ func TestErrors(t *testing.T) {
 }
 
 func TestFixtureTables(t *testing.T) {
-	for name, count := range map[string]int{"values.tsv": 2905, "values_f32.tsv": 2857} {
+	manifest, err := os.ReadFile("testdata/fixtures/MANIFEST")
+	if err != nil {
+		t.Fatal(err)
+	}
+	counts := map[string]int{}
+	for _, line := range strings.Split(string(manifest), "\n") {
+		var sum, file string
+		var n int
+		if _, err := fmt.Sscan(line, &sum, &n, &file); err == nil {
+			counts[filepath.Base(file)] = n
+		}
+	}
+	for _, name := range []string{"values.tsv", "values_f32.tsv"} {
+		count, ok := counts[name]
+		if !ok {
+			t.Fatalf("MANIFEST has no %s", name)
+		}
 		t.Run(name, func(t *testing.T) {
 			path := "testdata/fixtures/" + name
 			table, err := fixture.Read(path)

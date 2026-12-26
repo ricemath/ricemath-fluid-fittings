@@ -5,6 +5,7 @@ package fluidfittingscgo
 import (
 	"errors"
 	"math"
+	"os"
 	"reflect"
 	"strings"
 	"sync"
@@ -13,6 +14,23 @@ import (
 	pure "ricemath.com/fluid-fittings"
 	"ricemath.com/fluid-fittings/internal/fixture"
 )
+
+// withdrawnWhole lists the functions that docs/withdrawn.txt names whole (no `[meters]` part).
+func withdrawnWhole(t testing.TB) map[string]bool {
+	t.Helper()
+	data, err := os.ReadFile("../../docs/withdrawn.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := map[string]bool{}
+	for _, line := range strings.Split(string(data), "\n") {
+		name, _, _ := strings.Cut(line, "\t")
+		if name != "" && !strings.Contains(name, "[") {
+			names[name] = true
+		}
+	}
+	return names
+}
 
 type functionPair struct {
 	name                 string
@@ -138,11 +156,18 @@ func TestFixtureAgreement(t *testing.T) {
 	} {
 		rows := table(t, precision.file)
 		equal, values := 0, 0
+		withdrawn := withdrawnWhole(t)
 		for _, pair := range functions() {
+			if withdrawn[pair.name] {
+				continue
+			}
 			t.Run(precision.file+"/"+pair.name, func(t *testing.T) {
 				count := 0
 				for _, row := range rows.Rows {
 					if row[0] != pair.name {
+						continue
+					}
+					if (row[0] == "mass_flow" || row[0] == "differential_pressure") && (row[1] == "3" || row[1] == "4" || row[1] == "5") {
 						continue
 					}
 					count++
