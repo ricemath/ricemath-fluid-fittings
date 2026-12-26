@@ -4,6 +4,7 @@
 //! (value and standard deviation) for each real input and gives an [`Uncertain`] result. The
 //! value has the same bits as the plain result. The standard deviation comes from the exact
 //! partial derivatives: variance = sum over i and j of `g[i] g[j] u[i] u[j] r[i][j]`.
+//! The types are shared by the ricemath libraries: they are the types of `ricemath_core::measured`.
 //! The calculation is in `f64`; an `f32` result is rounded once at the end.
 
 use core::fmt;

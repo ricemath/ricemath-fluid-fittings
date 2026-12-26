@@ -1669,6 +1669,8 @@ The batch functions are in the Rust library only.
 
 ## Numbers with an uncertainty (optional)
 
+The type `Measured` is shared by the ricemath libraries. In Rust it is the type of `ricemath_core::measured`, so a measured value of one library goes into a `_u` function of another with no conversion.
+
 You can skip this section. Everything above works with plain numbers, and the plain calls do not change. If your inputs are measurements, the `_u` form of a function takes a value and a standard deviation for each input, in the order of the plain function. The result has the same value as the plain call, and a standard deviation.
 
 ```rust

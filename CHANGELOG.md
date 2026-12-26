@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rust API change (for release 0.2.0): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` of `uncertain` are now the shared types of `ricemath-core` (`ricemath_core::measured`), so a measured value goes from one ricemath library to another with no conversion. `Fraction` is also exported, and `Measured::from_fraction` gives an input with no uncertainty. `Measured::new` now gives the shared `UncertainError`; `?` changes it into the error of this library with the same text. The C structs, the headers and every result are the same.
+
 Changes after the last release:
 
 - Withdrawn functions: the nozzle coefficients, `orifice_quarter_circle_coefficient`, `cv_to_kv`, `kv_to_cv`, `k_to_kv`, `kv_to_k`, their `_propagate` and `_u` forms, and `mass_flow` and `differential_pressure` for the nozzle meters now return `Error::NoValue` for every input. No clear free source was found; this is caution. The owner decided on 2026-12-25. `cv_to_k` and `k_to_cv` no longer call the Kv functions: they use 1 psi and 1000 kg/m3 (NASA KSC-STD-Z-0017 Eq. 1 prints 890.3, 0.09 % higher), and the last bit of some results changes. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
