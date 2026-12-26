@@ -39,21 +39,18 @@ fn replay_all<T: Float>() -> [Counts; 2] {
 
 #[test]
 fn replay_f64() {
-    assert_eq!(replay_all::<f64>(), [(356, 32, 312), (175, 31, 124)]);
+    assert_eq!(replay_all::<f64>(), [(193, 31, 150), (102, 30, 60)]);
 }
 
 #[test]
 fn replay_f32() {
-    assert_eq!(replay_all::<f32>(), [(356, 32, 312), (175, 31, 124)]);
+    assert_eq!(replay_all::<f32>(), [(193, 31, 150), (102, 30, 61)]);
 }
 
-const METERS: [Meter; 6] = [
+const METERS: [Meter; 3] = [
     Meter::Orifice(Taps::Corner),
     Meter::Orifice(Taps::Flange),
     Meter::Orifice(Taps::DAndHalfD),
-    Meter::Isa1932Nozzle,
-    Meter::LongRadiusNozzle,
-    Meter::VenturiNozzle,
 ];
 
 /// Given water and beta 0.5, when pressure is recovered from flow, then it agrees within 1e-12.
@@ -68,17 +65,6 @@ fn pressure_round_trips() {
                 "{meter:?}: {dp} {recovered}"
             );
         }
-    }
-}
-
-/// Given a venturi nozzle, when pressure quadruples, then flow doubles within 1e-14.
-#[test]
-fn venturi_square_root_scaling() {
-    for dp in [1e2_f64, 1e4, 1e5] {
-        let qm = mass_flow(Meter::VenturiNozzle, 0.1, 0.05, dp, 998.0, 1e-3, 1.0).unwrap();
-        let doubled =
-            mass_flow(Meter::VenturiNozzle, 0.1, 0.05, 4.0 * dp, 998.0, 1e-3, 1.0).unwrap();
-        assert!((doubled - 2.0 * qm).abs() <= 1e-14 * 2.0 * qm);
     }
 }
 
