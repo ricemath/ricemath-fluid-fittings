@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/fluid-fittings.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
-import { toBits } from "./lib/fixtures.ts";
+import { toBits, withdrawn } from "./lib/fixtures.ts";
 
 const cases: [string, string, number[]][] = [
   ["long_radius_nozzle_coefficient", "longRadiusNozzleCoefficient", [0.1, 0.05, 1000000.0]],
@@ -35,7 +35,11 @@ assert.ok(wasmPath, "RICEMATH_FLUID_FITTINGS_WASM must name the wasm module");
 const module = await load(await readFile(wasmPath));
 setEngine(module);
 
+const { whole: withdrawnWhole } = withdrawn();
+
 for (const [name, member, input] of cases) {
+  // mass_flow is called here with meter code 5, a withdrawn nozzle meter.
+  const gone = withdrawnWhole.has(name) || name === "mass_flow";
   await test(`Given two valid inputs, when ${name} runs, then wrapper bits match`, (): void => {
     const binding: unknown = Reflect.get(functions, name);
     const reference: unknown = Reflect.get(module.f64, member);
@@ -44,6 +48,22 @@ for (const [name, member, input] of cases) {
     const second = [...input];
     const index = name === "mass_flow" || name === "differential_pressure" ? 1 : 0;
     second[index] = (second[index] ?? 0) * 1.1;
+    if (gone) {
+      // A withdrawn function gives the error for every input (docs/WITHDRAWN.md).
+      for (const args of [input, second]) {
+        assert.throws(
+          (): unknown => Reflect.apply(binding as (...args: number[]) => number, undefined, args),
+          /#NUM!.*withdrawn/,
+          name,
+        );
+        assert.throws(
+          (): unknown => Reflect.apply(reference as (...args: number[]) => number, undefined, args),
+          /withdrawn/,
+          member,
+        );
+      }
+      return;
+    }
     if (name.endsWith("expansibility")) second[3] = second[2] ?? 0;
     if (name === "orifice_pressure_loss") second[3] = 0;
     for (const args of [input, second]) {
@@ -65,10 +85,10 @@ for (const [name, member, input] of cases) {
 
 await test("Given invalid module inputs, when called, then Excel receives NUM errors", (): void => {
   for (const [name, args, field] of [
-    ["long_radius_nozzle_coefficient", [0.1, 0.1, 1e6], "d_o"],
+    ["long_radius_nozzle_coefficient", [0.1, 0.1, 1e6], "withdrawn"],
     ["orifice_loss_coefficient", [0.1, 0.05, -1], "c"],
     ["mass_flow", [0, 0.1, 0.05, 100, 998, 1e-3, 0], "epsilon"],
-    ["cv_to_kv", [-1], "cv"],
+    ["cv_to_kv", [-1], "withdrawn"],
   ] as const) {
     const binding: unknown = Reflect.get(functions, name);
     assert.equal(typeof binding, "function", name);

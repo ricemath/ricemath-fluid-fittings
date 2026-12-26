@@ -218,7 +218,6 @@ func extraCases() []extraCase {
 		{"diffuser_curved", pure.DiffuserCurved[float64], DiffuserCurved, pure.DiffuserCurved[float32], DiffuserCurvedF32, []float64{0.1, 0.2, 0.3}, []float64{0.1, 0.2, -0.3}, "l"},
 		{"diffuser_pipe_reducer", pure.DiffuserPipeReducer[float64], DiffuserPipeReducer, pure.DiffuserPipeReducer[float32], DiffuserPipeReducerF32, []float64{0.1, 0.2, 0.3, 0.02, 0.02}, []float64{0.1, 0.1, 0.3, 0.02, 0.02}, "d1"},
 		{"entrance_beveled_orifice", pure.EntranceBeveledOrifice[float64], EntranceBeveledOrifice, pure.EntranceBeveledOrifice[float32], EntranceBeveledOrificeF32, []float64{0.2, 0.1, 0.05, 45}, []float64{0.2, 0.1, 0.05, 120}, "angle"},
-		{"orifice_quarter_circle_coefficient", pure.OrificeQuarterCircleCoefficient[float64], OrificeQuarterCircleCoefficient, pure.OrificeQuarterCircleCoefficient[float32], OrificeQuarterCircleCoefficientF32, []float64{0.2, 0.1}, []float64{0.2, 0.2}, "d_o"},
 		{"orifice_coefficient_from_loss", pure.OrificeCoefficientFromLoss[float64], OrificeCoefficientFromLoss, pure.OrificeCoefficientFromLoss[float32], OrificeCoefficientFromLossF32, []float64{0.2, 0.1, 3}, []float64{0.2, 0.1, -3}, "k"},
 	}
 }
@@ -276,14 +275,14 @@ func TestConcurrentCalls(t *testing.T) {
 			defer wg.Done()
 			for range 32 {
 				input := float64(worker + 1)
-				want, we := pure.CvToKv(input)
-				got, ge := CvToKv(input)
-				if we != nil || ge != nil || got != want {
+				want, we := pure.CvToK(input, 0.1)
+				got, ge := CvToK(input, 0.1)
+				if we != nil || ge != nil || math.Abs(got-want) > 1e-12*math.Abs(want) {
 					t.Errorf("worker %d: got %g %v, want %g %v", worker, got, ge, want, we)
 				}
 				switch worker % 3 {
 				case 0:
-					_, ge = KToKv(-input, input)
+					_, ge = OrificeCoefficientFromLoss(0.2, 0.1, -input)
 					checkError(t, "InvalidInput:k", ge)
 				case 1:
 					_, ge = EntranceRounded(-input, input)

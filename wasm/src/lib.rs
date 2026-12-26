@@ -66,8 +66,11 @@ macro_rules! functions {
                         if variants > 1 {
                             *args.get_mut(if $number == 29 { 3 } else { 0 }).unwrap() = f64::from(variant);
                         }
-                        let expected = tests::core_value::<$t, _>(args.map($t::from_f64), $body);
-                        assert_eq!(tests::run::<$t>($number, &args).unwrap()[0].to_bits(), expected.to_f64().to_bits());
+                        match tests::core_result::<$t, _>(args.map($t::from_f64), $body) {
+                            Ok(expected) => assert_eq!(tests::run::<$t>($number, &args).unwrap()[0].to_bits(), expected.to_f64().to_bits()),
+                            Err(Error::NoValue { .. }) => assert!(tests::run::<$t>($number, &args).is_err()),
+                            Err(other) => panic!("unexpected core error {other:?}"),
+                        }
                     }
                 }
                 check::<f64>(); check::<f32>();
@@ -220,7 +223,7 @@ rm_fluidfittings_wasm_version() -> u32, "Address of the zero-ended core version 
 #[rustfmt::skip]
 mod tests {
     use super::*;
-    pub(super) fn core_value<T: Float, const N: usize>(a: [T; N], f: impl FnOnce([T; N]) -> Result<T, Error>) -> T { f(a).unwrap() }
+    pub(super) fn core_result<T: Float, const N: usize>(a: [T; N], f: impl FnOnce([T; N]) -> Result<T, Error>) -> Result<T, Error> { f(a) }
     pub(super) fn run<T: Float>(f: u32, a: &[f64]) -> Result<Vec<f64>, Fault> {
         let mut out = Vec::new();
         call::<T>(f, a, &mut out)?;
@@ -235,14 +238,14 @@ mod tests {
     #[test]
     fn core_errors_give_the_c_code_and_field() {
         let cases: [(u32, &[f64], i32, &str); 11] = [
-            (2, &[-1.0, 0.1], 257, "k"),
+            (4, &[-1.0, 0.1], 257, "k"),
             (7, &[0.5, 998.0, f64::NAN], 769, "v"),
             (9, &[-1.0, 0.1], 257, "d1"),
             (12, &[-1.0, 0.02], 257, "d"),
             (16, &[-1.0, 0.05], 257, "d1"),
             (19, &[-1.0, 0.1, 30.0, 0.02], 257, "d1"),
             (20, &[-1.0, 0.02, 30.0, 0.02], 257, "d"),
-            (25, &[-1.0, 0.05, 1e5], 257, "d"),
+            (22, &[-1.0, 0.05, 2e5, 1.9e5, 1.4], 257, "d"),
             (29, &[0.1, 0.05, 1e5, 3.0], 1025, "taps"),
             (30, &[0.0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.5], 1793, "epsilon"),
             (30, &[9.0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0], 257, "meter"),

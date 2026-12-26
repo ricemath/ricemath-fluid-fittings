@@ -269,7 +269,7 @@ internal static class Program
 
         try
         {
-            FluidFittings.MassFlow(Meter.VenturiNozzle, 0.1, 0.05, double.NaN, 998.0, 1e-3, 1.0);
+            FluidFittings.MassFlow(Meter.OrificeFlange, 0.1, 0.05, double.NaN, 998.0, 1e-3, 1.0);
             Failures.Add("errors: no exception for NaN");
         }
         catch (FluidFittingsException e)

@@ -198,19 +198,30 @@ is
          Assert (Y.Fault.Name = Name, Message & ": name " & Y.Fault.Name);
       end Expect;
 
+      procedure Withdrawn (Y : N.Result);
+      procedure Withdrawn (Y : N.Result) is
+      begin
+         Assert (not Y.Success, "withdrawn: error expected");
+         Assert (Y.Fault.Kind = No_Value, "withdrawn: kind");
+         Assert
+           (Display (Y.Fault)
+            = "no value: withdrawn: no clear free source, see "
+              & "docs/WITHDRAWN.md",
+            "withdrawn: text " & Display (Y.Fault));
+      end Withdrawn;
+
       --  Ports of the Rust tests of the flow and valve modules.
       procedure Check_Properties is
-         Meters : constant array (1 .. 6) of Meter :=
-           [(Orifice, Corner),
-            (Orifice, Flange),
-            (Orifice, D_And_Half_D),
-            (Kind => Isa_1932_Nozzle),
+         Meters  : constant array (1 .. 3) of Meter :=
+           [(Orifice, Corner), (Orifice, Flange), (Orifice, D_And_Half_D)];
+         Nozzles : constant array (1 .. 3) of Meter :=
+           [(Kind => Isa_1932_Nozzle),
             (Kind => Long_Radius_Nozzle),
             (Kind => Venturi_Nozzle)];
-         Tight  : constant Num :=
+         Tight   : constant Num :=
            (if Num'Machine_Mantissa = 24 then 1.0e-4 else 1.0e-12);
-         Dps    : constant array (1 .. 3) of Num := [1.0e2, 1.0e4, 1.0e5];
-         Last   : Num;
+         Dps     : constant array (1 .. 3) of Num := [1.0e2, 1.0e4, 1.0e5];
+         Last    : Num;
       begin
          --  Given water and beta 0.5, pressure recovered from flow agrees.
          for M of Meters loop
@@ -259,51 +270,28 @@ is
             Expect (MF (M, 0.1, 0.05, 100.0, 998.0, 0.0, 1.0), "mu", "mu");
             Expect (DPF (M, 0.1, 0.05, 0.0, 998.0, 1.0e-3, 1.0), "qm", "qm");
          end loop;
-         --  Given a venturi nozzle, when pressure quadruples, flow doubles.
-         for Dp of Dps loop
-            declare
-               V : constant Meter := (Kind => Venturi_Nozzle);
-               A : constant N.Result :=
-                 MF (V, 0.1, 0.05, Dp, 998.0, 1.0e-3, 1.0);
-               B : constant N.Result :=
-                 MF (V, 0.1, 0.05, 4.0 * Dp, 998.0, 1.0e-3, 1.0);
-            begin
-               Assert
-                 (Close (B.Value, 2.0 * A.Value, 16.0 * Epsilon),
-                  "sqrt scaling");
-            end;
+         --  Given a withdrawn nozzle meter, each call gives the error.
+         for M of Nozzles loop
+            Withdrawn (MF (M, 0.1, 0.05, 100.0, 998.0, 1.0e-3, 1.0));
+            Withdrawn (MF (M, 0.1, 0.05, -1.0, 998.0, 1.0e-3, 1.0));
+            Withdrawn (DPF (M, 0.1, 0.05, 2.0, 998.0, 1.0e-3, 1.0));
          end loop;
-         --  Given valve constants, they match the Rust constants.
-         Assert
-           (abs (To_F64 (V_Cv_To_Kv (1.0).Value) - 0.864_977_655_442_301_8)
-            < (if Num'Machine_Mantissa = 24 then 1.0e-6 else 1.0e-15),
-            "kv per cv");
-         --  Given a valve K and d, conversions round trip and scale.
+         --  Given a valve K and d, the conversions round trip.
          for K of Nums'[0.5, 2.0, 30.0] loop
             declare
-               Kv : constant N.Result := V_K_To_Kv (K, 0.05);
                Cv : constant N.Result := V_K_To_Cv (K, 0.05);
             begin
                Assert
-                 (Close (V_Kv_To_K (Kv.Value, 0.05).Value, K, 16.0 * Epsilon),
-                  "kv_to_k");
-               Assert
                  (Close (V_Cv_To_K (Cv.Value, 0.05).Value, K, 32.0 * Epsilon),
                   "cv_to_k");
-               Assert
-                 (Close (V_Kv_To_Cv (Kv.Value).Value, Cv.Value, 8.0 * Epsilon),
-                  "kv_to_cv");
             end;
          end loop;
-         Assert
-           (Close
-              (V_K_To_Kv (2.0, 0.2).Value,
-               4.0 * V_K_To_Kv (2.0, 0.1).Value,
-               8.0 * Epsilon),
-            "kv grows with d squared");
-         Expect (V_Cv_To_Kv (0.0), "cv", "cv");
-         Expect (V_K_To_Kv (1.0, -1.0), "d", "d");
-         Expect (V_Kv_To_K (0.0, 1.0), "kv", "kv");
+         --  Given the withdrawn Kv functions, each call gives the error.
+         Withdrawn (V_Cv_To_Kv (1.0));
+         Withdrawn (V_Cv_To_Kv (0.0));
+         Withdrawn (V_Kv_To_Cv (1.0));
+         Withdrawn (V_K_To_Kv (1.0, -1.0));
+         Withdrawn (V_Kv_To_K (0.0, 1.0));
          Expect (V_Cv_To_K (1.0, 0.0), "d", "cv_to_k d");
       end Check_Properties;
    end Cases;

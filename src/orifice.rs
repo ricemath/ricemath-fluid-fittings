@@ -55,7 +55,7 @@
 //!
 //! `orifice_loss_coefficient` is referred to the velocity in the pipe `d`.
 
-use crate::error::{Error, Ratio, check_non_negative, check_positive, ratio, value};
+use crate::error::{Error, Ratio, check_non_negative, check_positive, ratio, value, withdrawn};
 use crate::float::Float;
 use crate::meter::Taps;
 
@@ -434,8 +434,8 @@ pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error
 ///
 /// ```
 /// use ricemath_fluid_fittings::orifice::orifice_quarter_circle_coefficient;
-/// let c = orifice_quarter_circle_coefficient(0.1_f64, 0.05).unwrap();
-/// assert!((c - 0.8018).abs() < 1e-3);
+/// // Withdrawn: the call returns an error.
+/// assert!(orifice_quarter_circle_coefficient(0.1_f64, 0.05).is_err());
 /// ```
 ///
 /// # How it fits
@@ -453,18 +453,8 @@ pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error
 /// Precision: computes in the caller's `Float` type (`f32` arithmetic for `f32`, `f64` for `f64`); coefficients use `T::from_f64`, transcendental math uses type-specific `libm`.
 /// Sources: ISO 15377, Measurement of fluid flow by means of pressure-differential devices, orifice plates and nozzles; fluids 1.3.1 (MIT), public function values only. All locator: missing; read: none. See `spec/orifice_more.yaml` for validation routes and domain versus recalled validity ranges.
 pub fn orifice_quarter_circle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error> {
-    let plate = ratio("d_o", d_o, "d", d)?;
-    if d_o >= d {
-        return Err(Error::InvalidInput {
-            name: "d_o",
-            reason: "must be smaller than the pipe diameter",
-        });
-    }
-    let beta = plate.beta;
-    let c = ((T::from_f64(1.5084) * beta - T::from_f64(1.16158)) * beta + T::from_f64(0.3309))
-        * beta
-        + T::from_f64(0.73823);
-    value(c)
+    let _ = (d, d_o);
+    Err(withdrawn())
 }
 
 /// Tells you the discharge coefficient of an orifice when you know its loss coefficient `K`. It is

@@ -63,7 +63,7 @@ tsv <- strsplit(tsv[!startsWith(tsv, "#")], "\t")
 ref_ok <- TRUE
 seen <- 0L
 for (row in tsv) {
-  if (!(row[1L] %in% c("k_to_kv", "kv_to_k", "venturi_nozzle_coefficient", "isa_1932_nozzle_coefficient"))) next
+  if (!(row[1L] %in% c("cv_to_k", "k_to_cv", "orifice_expansibility", "nozzle_expansibility"))) next
   v <- as.double(row[-1L])
   want <- v[1L]
   xs <- v[seq(2L, length(v), by = 2L)]

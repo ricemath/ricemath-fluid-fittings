@@ -23,6 +23,34 @@ def doc_of(lines: list[str], index: int) -> str:
     return "\n".join(docs)
 
 
+def body_of(lines: list[str], index: int) -> str:
+    """Return the text of the function body that starts at the given line (to the next line `}`)."""
+    end = index
+    while end < len(lines) and lines[end] != "}":
+        end += 1
+    return "\n".join(lines[index:end])
+
+
+BRANCH = re.compile(r"\b(if|match|for|while|loop)\b|\?")
+NUMBER = re.compile(r"(?<![\w.])\d[\d_]*(\.\d+)?([eE][-+]?\d+)?(_?f(32|64))?\b")
+
+
+def check_body(name: str, lines: list[str], index: int) -> list[str]:
+    """Check that a fully withdrawn function has no numeric constant and no branch in its body."""
+    text = body_of(lines, index)
+    opened = re.search(r"\{\s*$", text, re.MULTILINE)
+    if opened is None:
+        return []
+    rest = text[opened.end() :].split("\n")
+    text = "\n".join(ln for ln in rest if not ln.lstrip().startswith("//"))
+    problems = []
+    if NUMBER.search(text):
+        problems.append(f"{name}: the body has a numeric constant")
+    if BRANCH.search(text):
+        problems.append(f"{name}: the body has a branch")
+    return problems
+
+
 def check_entry(raw: str, texts: dict, src_dir: str) -> list[str]:
     """Return the problems of one list line."""
     fields = raw.split("\t")
@@ -38,6 +66,8 @@ def check_entry(raw: str, texts: dict, src_dir: str) -> list[str]:
             if not pattern.match(line):
                 continue
             found = True
+            if "[" not in fields[0] and not name.endswith("_u"):
+                problems += check_body(name, lines, i)
             doc = doc_of(lines, i)
             if not doc.split("\n")[0].startswith(head):
                 problems.append(f"{name}: rustdoc does not start with {head.strip()!r}")

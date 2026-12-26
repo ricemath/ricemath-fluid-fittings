@@ -139,11 +139,11 @@ test('load() with no argument loads the packaged module; the value equals the fi
   const line = results
     .split('\n')
     .map((l) => l.split('\t'))
-    .find((f) => f[0] === 'R' && f[1] === 'f64' && m.functionNames[Number(f[2])] === 'cv_to_kv' && f[6] === '0');
-  assert.ok(line, 'no f64 cv_to_kv line with status 0 in the fixture results');
+    .find((f) => f[0] === 'R' && f[1] === 'f64' && m.functionNames[Number(f[2])] === 'cv_to_k' && f[6] === '0');
+  assert.ok(line, 'no f64 cv_to_k line with status 0 in the fixture results');
   const args = line[4] === '-' ? [] : line[4].split(',').map(fromBits);
-  assert.equal(toBits(m.f64.call('cv_to_kv', args)), line[5]);
-  assert.equal(toBits(m.f64.cvToKv(...args)), line[5]);
+  assert.equal(toBits(m.f64.call('cv_to_k', args)), line[5]);
+  assert.equal(toBits(m.f64.cvToK(...args)), line[5]);
 });
 
 test('load(bytes) still works from the installed package', async () => {
@@ -153,6 +153,6 @@ test('load(bytes) still works from the installed package', async () => {
   const b = await pkg.load();
   assert.equal(a.version, b.version);
   assert.deepEqual(a.functionNames, b.functionNames);
-  assert.equal(toBits(a.f64.cvToKv(10)), toBits(b.f64.cvToKv(10)));
+  assert.equal(toBits(a.f64.cvToK(10, 0.1)), toBits(b.f64.cvToK(10, 0.1)));
   assert.throws(() => a.f64.kToKv(-1, 0.1), pkg.FluidFittingsError);
 });

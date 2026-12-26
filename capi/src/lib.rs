@@ -549,29 +549,48 @@ mod tests {
             }
         };
     }
+    macro_rules! withdrawn {
+        ($f:ident, $f32:ident, ($($x:expr),+)) => {
+            mod $f {
+                use super::*;
+                #[test]
+                fn f64_withdrawn() {
+                    let mut out: f64 = 12345.0;
+                    // SAFETY: `out` is valid for one write, as the callee requires.
+                    let st = unsafe { $f($($x,)+ &mut out, core::ptr::null_mut()) };
+                    assert_eq!(st, 2);
+                    assert_eq!(out.to_bits(), 12345.0_f64.to_bits());
+                }
+                #[test]
+                fn f32_withdrawn() {
+                    let mut out: f32 = 12345.0;
+                    // SAFETY: `out` is valid for one write, as the callee requires.
+                    let st = unsafe { $f32($($x,)+ &mut out, core::ptr::null_mut()) };
+                    assert_eq!(st, 2);
+                    assert_eq!(out.to_bits(), 12345.0_f32.to_bits());
+                }
+            }
+        };
+    }
     use core_crate as c;
-    both!(
+    withdrawn!(
         rm_fluidfittings_cv_to_kv,
         rm_fluidfittings_cv_to_kv_f32,
-        c::valve::cv_to_kv,
         (10.0)
     );
-    both!(
+    withdrawn!(
         rm_fluidfittings_kv_to_cv,
         rm_fluidfittings_kv_to_cv_f32,
-        c::valve::kv_to_cv,
         (8.0)
     );
-    both!(
+    withdrawn!(
         rm_fluidfittings_k_to_kv,
         rm_fluidfittings_k_to_kv_f32,
-        c::valve::k_to_kv,
         (0.5, 0.1)
     );
-    both!(
+    withdrawn!(
         rm_fluidfittings_kv_to_k,
         rm_fluidfittings_kv_to_k_f32,
-        c::valve::kv_to_k,
         (8.0, 0.1)
     );
     both!(
@@ -689,22 +708,19 @@ mod tests {
         c::orifice::orifice_loss_coefficient,
         (0.1, 0.05, 0.6)
     );
-    both!(
+    withdrawn!(
         rm_fluidfittings_isa_1932_nozzle_coefficient,
         rm_fluidfittings_isa_1932_nozzle_coefficient_f32,
-        c::nozzle::isa_1932_nozzle_coefficient,
         (0.1, 0.05, 1e5)
     );
-    both!(
+    withdrawn!(
         rm_fluidfittings_long_radius_nozzle_coefficient,
         rm_fluidfittings_long_radius_nozzle_coefficient_f32,
-        c::nozzle::long_radius_nozzle_coefficient,
         (0.1, 0.05, 1e5)
     );
-    both!(
+    withdrawn!(
         rm_fluidfittings_venturi_nozzle_coefficient,
         rm_fluidfittings_venturi_nozzle_coefficient_f32,
-        c::nozzle::venturi_nozzle_coefficient,
         (0.1, 0.05)
     );
     both!(
@@ -735,6 +751,13 @@ mod tests {
             for k in 0..=5 {
                 // SAFETY: as above.
                 let st = unsafe { $mf(k, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0, &raw mut out, nul) };
+                if k >= 3 {
+                    assert_eq!(st, 2);
+                    // SAFETY: as above.
+                    let st = unsafe { $dpf(k, 0.1, 0.05, 0.8, 998.0, 1e-3, 1.0, &raw mut out, nul) };
+                    assert_eq!(st, 2);
+                    continue;
+                }
                 assert_eq!(st, 0);
                 #[rustfmt::skip]
                 let want = c::flow::mass_flow::<$t>(meter_of(k).unwrap(), 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0);
@@ -863,13 +886,13 @@ mod tests {
         let mut out: f64 = 12345.0;
         assert_eq!(
             // SAFETY: the pointers are null or valid for one write, as the callee requires.
-            unsafe { rm_fluidfittings_k_to_kv(-1.0, 0.1, &raw mut out, core::ptr::null_mut()) },
+            unsafe { rm_fluidfittings_k_to_cv(-1.0, 0.1, &raw mut out, core::ptr::null_mut()) },
             257
         );
         assert_eq!(out.to_bits(), 12345.0_f64.to_bits());
         assert_eq!(
             // SAFETY: the pointers are null or valid for one write, as the callee requires.
-            unsafe { rm_fluidfittings_k_to_kv(0.5, f64::NAN, &raw mut out, core::ptr::null_mut()) },
+            unsafe { rm_fluidfittings_k_to_cv(0.5, f64::NAN, &raw mut out, core::ptr::null_mut()) },
             513
         );
         assert_eq!(
@@ -895,7 +918,7 @@ mod tests {
         // SAFETY: the pointers are null or valid for one write, as the callee requires.
         assert_eq!(unsafe { rm_fluidfittings_cv_to_kv(10.0, n, n2) }, 516);
         // SAFETY: the pointers are null or valid for one write, as the callee requires.
-        assert_eq!(unsafe { rm_fluidfittings_k_to_kv(0.5, 0.1, n, n2) }, 772);
+        assert_eq!(unsafe { rm_fluidfittings_k_to_cv(0.5, 0.1, n, n2) }, 772);
         assert_eq!(
             // SAFETY: the pointers are null or valid for one write, as the callee requires.
             unsafe { rm_fluidfittings_pressure_drop(0.5, 998.0, 2.0, n, n2) },
@@ -948,6 +971,7 @@ mod tests {
     }
 
     type D = RmFluidfittingsErrorDetail;
+    const WITHDRAWN: &str = "withdrawn: no clear free source, see docs/WITHDRAWN.md";
 
     fn junk() -> D {
         let mut d = ZERO_DETAIL;
@@ -983,18 +1007,18 @@ mod tests {
 
     /// The four error calls of the spec, for one type, with a detail pointer.
     macro_rules! four {
-        ($t:ty, $max:expr, $d:expr, $cv_to_kv:ident, $kv_to_cv:ident, $k_to_kv:ident, $pd:ident) => {{
+        ($t:ty, $max:expr, $d:expr, $cv_to_k:ident, $kv_to_cv:ident, $k_to_cv:ident, $pd:ident) => {{
             let d: *mut D = $d;
             let mut out: $t = 12345.0;
             let o = &raw mut out;
             // SAFETY: `o` and `d` are valid for one write or null, as the callee requires.
-            let r0 = unsafe { $k_to_kv(-1.0, 0.1, o, d) };
+            let r0 = unsafe { $k_to_cv(-1.0, 0.1, o, d) };
             // SAFETY: as above.
             let r1 = unsafe { $pd(0.5, 998.0, <$t>::NAN, o, d) };
             // SAFETY: as above.
             let r2 = unsafe { $kv_to_cv($max, o, d) };
             // SAFETY: `d` is valid or null; `out` is null on purpose.
-            let r3 = unsafe { $cv_to_kv(10.0, core::ptr::null_mut(), d) };
+            let r3 = unsafe { $cv_to_k(10.0, 0.1, core::ptr::null_mut(), d) };
             let r = [r0, r1, r2, r3];
             assert_eq!(out.to_bits(), <$t>::from(12345_u16).to_bits());
             r
@@ -1011,49 +1035,49 @@ mod tests {
 
     #[test]
     fn details_and_null_detail() {
-        let want = [257, 769, 2, 516];
+        let want = [257, 769, 2, 772];
         let mut dd = junk();
         let a = four!(
             f64,
             f64::MAX,
             &raw mut dd,
-            rm_fluidfittings_cv_to_kv,
+            rm_fluidfittings_cv_to_k,
             rm_fluidfittings_kv_to_cv,
-            rm_fluidfittings_k_to_kv,
+            rm_fluidfittings_k_to_cv,
             rm_fluidfittings_pressure_drop
         );
         let b = four!(
             f64,
             f64::MAX,
             core::ptr::null_mut(),
-            rm_fluidfittings_cv_to_kv,
+            rm_fluidfittings_cv_to_k,
             rm_fluidfittings_kv_to_cv,
-            rm_fluidfittings_k_to_kv,
+            rm_fluidfittings_k_to_cv,
             rm_fluidfittings_pressure_drop
         );
         assert_eq!((a, b), (want, want));
-        check_one(&dd, 516, "out", "the pointer is null");
+        check_one(&dd, 772, "out", "the pointer is null");
         let mut df = junk();
         let a = four!(
             f32,
             f32::MAX,
             &raw mut df,
-            rm_fluidfittings_cv_to_kv_f32,
+            rm_fluidfittings_cv_to_k_f32,
             rm_fluidfittings_kv_to_cv_f32,
-            rm_fluidfittings_k_to_kv_f32,
+            rm_fluidfittings_k_to_cv_f32,
             rm_fluidfittings_pressure_drop_f32
         );
         let b = four!(
             f32,
             f32::MAX,
             core::ptr::null_mut(),
-            rm_fluidfittings_cv_to_kv_f32,
+            rm_fluidfittings_cv_to_k_f32,
             rm_fluidfittings_kv_to_cv_f32,
-            rm_fluidfittings_k_to_kv_f32,
+            rm_fluidfittings_k_to_cv_f32,
             rm_fluidfittings_pressure_drop_f32
         );
         assert_eq!((a, b), (want, want));
-        check_one(&df, 516, "out", "the pointer is null");
+        check_one(&df, 772, "out", "the pointer is null");
     }
 
     #[test]
@@ -1061,7 +1085,7 @@ mod tests {
         let mut o = 12345.0_f64;
         let mut d = junk();
         // SAFETY: `o` and `d` are valid for one write, as the callee requires.
-        let c = unsafe { rm_fluidfittings_k_to_kv(-1.0, 0.1, &raw mut o, &raw mut d) };
+        let c = unsafe { rm_fluidfittings_k_to_cv(-1.0, 0.1, &raw mut o, &raw mut d) };
         check_one(&d, c, "k", "must be finite and greater than 0");
         let mut d = junk();
         // SAFETY: as above.
@@ -1071,15 +1095,15 @@ mod tests {
         let mut d = junk();
         // SAFETY: as above.
         let c = unsafe { rm_fluidfittings_kv_to_cv(f64::MAX, &raw mut o, &raw mut d) };
-        check_one(&d, c, "", "the result is not a finite value of the type");
+        check_one(&d, c, "", WITHDRAWN);
         let mut d = junk();
         let mut o32 = 12345.0_f32;
         // SAFETY: as above.
         let c = unsafe { rm_fluidfittings_kv_to_cv_f32(f32::MAX, &raw mut o32, &raw mut d) };
-        check_one(&d, c, "", "the result is not a finite value of the type");
+        check_one(&d, c, "", WITHDRAWN);
         let mut d = junk();
         // SAFETY: `d` is valid; `out` is null on purpose.
-        let c = unsafe { rm_fluidfittings_cv_to_kv(10.0, core::ptr::null_mut(), &raw mut d) };
+        let c = unsafe { rm_fluidfittings_cv_to_k(10.0, 0.1, core::ptr::null_mut(), &raw mut d) };
         check_one(&d, c, "out", "the pointer is null");
         assert_eq!(o.to_bits(), 12345.0_f64.to_bits());
     }
@@ -1089,13 +1113,13 @@ mod tests {
         let mut d = junk();
         let mut o = 0.0_f64;
         // SAFETY: `o` and `d` are valid for one write.
-        let c = unsafe { rm_fluidfittings_k_to_kv(0.5, 0.1, &raw mut o, &raw mut d) };
+        let c = unsafe { rm_fluidfittings_k_to_cv(0.5, 0.1, &raw mut o, &raw mut d) };
         assert_eq!(c, 0);
         assert_eq!(d, ZERO_DETAIL);
         let mut d = junk();
         let mut o = 0.0_f32;
         // SAFETY: as above.
-        let c = unsafe { rm_fluidfittings_k_to_kv_f32(0.5, 0.1, &raw mut o, &raw mut d) };
+        let c = unsafe { rm_fluidfittings_k_to_cv_f32(0.5, 0.1, &raw mut o, &raw mut d) };
         assert_eq!(c, 0);
         assert_eq!(d, ZERO_DETAIL);
     }
@@ -1171,7 +1195,7 @@ mod tests {
                         let pd = &raw mut d;
                         let c = match i {
                             // SAFETY: `po` and `pd` are valid and private to this thread.
-                            0 => unsafe { rm_fluidfittings_k_to_kv(-1.0, 0.1, po, pd) },
+                            0 => unsafe { rm_fluidfittings_k_to_cv(-1.0, 0.1, po, pd) },
                             // SAFETY: as above.
                             1 => unsafe {
                                 rm_fluidfittings_pressure_drop(0.5, 998.0, f64::NAN, po, pd)
@@ -1180,7 +1204,7 @@ mod tests {
                             2 => unsafe { rm_fluidfittings_kv_to_cv(f64::MAX, po, pd) },
                             // SAFETY: as above; `out` is null on purpose.
                             _ => unsafe {
-                                rm_fluidfittings_cv_to_kv(10.0, core::ptr::null_mut(), pd)
+                                rm_fluidfittings_cv_to_k(10.0, 0.1, core::ptr::null_mut(), pd)
                             },
                         };
                         let f = ["k", "v", "", "out"];

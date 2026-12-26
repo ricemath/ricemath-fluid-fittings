@@ -36,9 +36,7 @@
 //! ```text
 //! C(re)  = the coefficient of the meter at the pipe Reynolds number re:
 //!          Orifice(taps): crate::orifice::orifice_coefficient(d, d_o, re, taps)
-//!          Isa1932Nozzle: crate::nozzle::isa_1932_nozzle_coefficient(d, d_o, re)
-//!          LongRadiusNozzle: crate::nozzle::long_radius_nozzle_coefficient(d, d_o, re)
-//!          VenturiNozzle: crate::nozzle::venturi_nozzle_coefficient(d, d_o)
+//!          Isa1932Nozzle, LongRadiusNozzle, VenturiNozzle: withdrawn (Error::NoValue)
 //! re(q)  = (q * 4) / ((pi * d) * mu)
 //! h      = epsilon * ((pi * 0.25) * d_o * d_o) / sqrt(om_4)      (om_4 = 1 - (d_o/d)^4, Ratio)
 //! mass_flow:  w = h * sqrt(2 * dp * rho);  q = w;
@@ -50,12 +48,9 @@
 //! The iteration is a fixed point: the coefficient changes little with the Reynolds number,
 //! so it converges in about 10 steps (one step for the venturi nozzle).
 
-use crate::error::{Error, check_positive, ratio, value};
+use crate::error::{Error, check_positive, ratio, value, withdrawn};
 use crate::float::Float;
 use crate::meter::Meter;
-use crate::nozzle::{
-    isa_1932_nozzle_coefficient, long_radius_nozzle_coefficient, venturi_nozzle_coefficient,
-};
 use crate::orifice::orifice_coefficient;
 
 // Closed by the owner's decision of 2026-12-25 for the meters named below. Do not work on this. See docs/WITHDRAWN.md.
@@ -94,12 +89,9 @@ use crate::orifice::orifice_coefficient;
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::{mass_flow, venturi_nozzle_coefficient, Meter};
-/// let qm = mass_flow(Meter::VenturiNozzle, 0.1_f64, 0.05, 100.0, 998.0, 1e-3, 1.0).unwrap();
-/// let c = venturi_nozzle_coefficient(0.1_f64, 0.05).unwrap();
-/// let expected = c * core::f64::consts::PI / 4.0 * 0.05_f64.powi(2)
-///     * (2.0_f64 * 100.0 * 998.0).sqrt() / (1.0_f64 - 0.5_f64.powi(4)).sqrt();
-/// assert!((qm - expected).abs() <= 16.0 * f64::EPSILON * expected);
+/// use ricemath_fluid_fittings::{mass_flow, Meter};
+/// // The nozzle meters are withdrawn: each call returns an error.
+/// assert!(mass_flow(Meter::VenturiNozzle, 0.1_f64, 0.05, 100.0, 998.0, 1e-3, 1.0).is_err());
 /// ```
 ///
 /// # How it fits
@@ -127,6 +119,9 @@ pub fn mass_flow<T: Float>(
     mu: T,
     epsilon: T,
 ) -> Result<T, Error> {
+    if is_withdrawn(meter) {
+        return Err(withdrawn());
+    }
     let om4 = throat(d, d_o)?;
     check_flow_inputs("dp", dp, rho, mu, epsilon)?;
     let h = epsilon * ((T::PI * T::from_f64(0.25)) * d_o * d_o) / om4.sqrt();
@@ -182,10 +177,9 @@ pub fn mass_flow<T: Float>(
 ///
 /// ```
 /// use ricemath_fluid_fittings::{mass_flow, differential_pressure, Meter};
-/// let meter = Meter::VenturiNozzle;
-/// let qm = mass_flow(meter, 0.1_f64, 0.05, 100.0, 998.0, 1e-3, 1.0).unwrap();
-/// let dp = differential_pressure(meter, 0.1, 0.05, qm, 998.0, 1e-3, 1.0).unwrap();
-/// assert!((dp - 100.0).abs() <= 128.0 * f64::EPSILON * 100.0);
+/// // The nozzle meters are withdrawn: each call returns an error.
+/// assert!(mass_flow(Meter::VenturiNozzle, 0.1_f64, 0.05, 100.0, 998.0, 1e-3, 1.0).is_err());
+/// assert!(differential_pressure(Meter::VenturiNozzle, 0.1_f64, 0.05, 5.0, 998.0, 1e-3, 1.0).is_err());
 /// ```
 ///
 /// # How it fits
@@ -213,6 +207,9 @@ pub fn differential_pressure<T: Float>(
     mu: T,
     epsilon: T,
 ) -> Result<T, Error> {
+    if is_withdrawn(meter) {
+        return Err(withdrawn());
+    }
     let om4 = throat(d, d_o)?;
     check_flow_inputs("qm", qm, rho, mu, epsilon)?;
     let h = epsilon * ((T::PI * T::from_f64(0.25)) * d_o * d_o) / om4.sqrt();
@@ -255,13 +252,16 @@ fn check_flow_inputs<T: Float>(
     Ok(())
 }
 
+/// The nozzle meters are withdrawn: their discharge coefficients are not in this library.
+pub(crate) fn is_withdrawn(meter: Meter) -> bool {
+    !matches!(meter, Meter::Orifice(_))
+}
+
 /// Dispatch to the selected meter's existing discharge coefficient.
 fn coefficient<T: Float>(meter: Meter, d: T, d_o: T, re: T) -> Result<T, Error> {
     match meter {
         Meter::Orifice(taps) => orifice_coefficient(d, d_o, re, taps),
-        Meter::Isa1932Nozzle => isa_1932_nozzle_coefficient(d, d_o, re),
-        Meter::LongRadiusNozzle => long_radius_nozzle_coefficient(d, d_o, re),
-        Meter::VenturiNozzle => venturi_nozzle_coefficient(d, d_o),
+        Meter::Isa1932Nozzle | Meter::LongRadiusNozzle | Meter::VenturiNozzle => Err(withdrawn()),
     }
 }
 pub use crate::uncertain::flow_u::*;

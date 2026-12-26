@@ -6,13 +6,10 @@
 //! `differential_pressure` is explicit. For an orifice meter the seam of the coefficient at
 //! `d = 0.07112 m` is inherited (a corner: its step is 0).
 
-use crate::error::Error;
+use crate::error::{Error, withdrawn};
 use crate::float::Float;
-use crate::flow::{differential_pressure, mass_flow};
+use crate::flow::{differential_pressure, is_withdrawn, mass_flow};
 use crate::meter::Meter;
-use crate::nozzle::{
-    isa_1932_nozzle_coefficient, long_radius_nozzle_coefficient, venturi_nozzle_coefficient,
-};
 use crate::orifice::orifice_coefficient;
 use crate::uncertain::orifice_u::{coefficient_slopes, mark_seam, seam_gradient};
 use crate::uncertain::{
@@ -37,36 +34,13 @@ fn limits(name: &'static str, d: f64, d_o: f64) -> [Limit; 6] {
 
 /// The coefficient and its slopes `[d, d_o, re]` for the meter on one side of the seam.
 fn meter_slopes(meter: Meter, d: f64, d_o: f64, re: f64, small: bool) -> (f64, [f64; 3]) {
-    let b = d_o / d;
     match meter {
         Meter::Orifice(taps) => (
             orifice_coefficient(d, d_o, re, taps).unwrap_or(f64::NAN),
             coefficient_slopes(d, d_o, re, taps, small),
         ),
-        Meter::Isa1932Nozzle => {
-            let q = libm::pow(1.0e6 / re, 1.15);
-            let slope = 0.00175 * b * b - 0.0033 * libm::pow(b, 4.15);
-            let db = -0.2262 * 4.1 * libm::pow(b, 3.1)
-                - (0.0035 * b - 0.0033 * 4.15 * libm::pow(b, 3.15)) * q;
-            (
-                isa_1932_nozzle_coefficient(d, d_o, re).unwrap_or(f64::NAN),
-                [-db * b / d, db / d, slope * 1.15 * q / re],
-            )
-        }
-        Meter::LongRadiusNozzle => {
-            let r = libm::sqrt(b * 1.0e6 / re);
-            let db = -0.00653 * r / (2.0 * b);
-            (
-                long_radius_nozzle_coefficient(d, d_o, re).unwrap_or(f64::NAN),
-                [-db * b / d, db / d, 0.00653 * r / (2.0 * re)],
-            )
-        }
-        Meter::VenturiNozzle => {
-            let db = -0.196 * 4.5 * libm::pow(b, 3.5);
-            (
-                venturi_nozzle_coefficient(d, d_o).unwrap_or(f64::NAN),
-                [-db * b / d, db / d, 0.0],
-            )
+        Meter::Isa1932Nozzle | Meter::LongRadiusNozzle | Meter::VenturiNozzle => {
+            (f64::NAN, [f64::NAN; 3])
         }
     }
 }
@@ -126,6 +100,9 @@ fn flow_propagate<T: Float>(
     std_devs: [T; 6],
     corr: Option<&[[f64; 6]; 6]>,
 ) -> Result<Propagated<T, 6>, UncertainError> {
+    if is_withdrawn(meter) {
+        return Err(UncertainError::Plain(withdrawn()));
+    }
     let [d, d_o, ..] = values;
     let [sd, ..] = std_devs;
     let mut u = [0.0_f64; 6];

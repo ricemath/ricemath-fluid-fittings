@@ -389,6 +389,15 @@ is
       begin
          Assert (Display (Y.Fault) = Text, "wrong error: " & Text);
       end Fault;
+      --  A withdrawn function gives this error for every input.
+      procedure Withdrawn (Y : Result);
+      procedure Withdrawn (Y : Result) is
+      begin
+         Fault
+           (Y,
+            "no value: withdrawn: no clear free source, see "
+            & "docs/WITHDRAWN.md");
+      end Withdrawn;
 
       procedure Check_Errors is
          Overflow : constant String :=
@@ -584,21 +593,13 @@ is
          Fault
            (CX (X.Expansion_Sudden (One, Input ((Kind => Not_A_Number)))),
             "invalid input d2: must be finite and greater than 0");
-         Fault
-           (CZ (Z.Isa_1932_Nozzle_Coefficient (Zero, Zero, Zero)),
-            "invalid input d_o: must be finite and greater than 0");
+         Withdrawn (CZ (Z.Isa_1932_Nozzle_Coefficient (Zero, Zero, Zero)));
          Fault
            (CX (X.Expansion_Sudden (Two, One)),
             "invalid input d1: must not be larger than the other diameter");
-         Fault
-           (CZ (Z.Isa_1932_Nozzle_Coefficient (One, One, Zero)),
-            "invalid input d_o: must be smaller than the pipe diameter");
-         Fault
-           (CZ (Z.Long_Radius_Nozzle_Coefficient (One, Two, Zero)),
-            "invalid input d_o: must not be larger than the other diameter");
-         Fault
-           (CZ (Z.Venturi_Nozzle_Coefficient (One, One)),
-            "invalid input d_o: must be smaller than the pipe diameter");
+         Withdrawn (CZ (Z.Isa_1932_Nozzle_Coefficient (One, One, Zero)));
+         Withdrawn (CZ (Z.Long_Radius_Nozzle_Coefficient (One, Two, Zero)));
+         Withdrawn (CZ (Z.Venturi_Nozzle_Coefficient (One, One)));
          Fault
            (CZ (Z.Nozzle_Expansibility (One, Half, One, Half, One)),
             "invalid input kappa: must be finite and greater than 1");
@@ -654,11 +655,8 @@ is
          Fault
            (CQ (O.Orifice_Pressure_Loss (One, Half, One, -One)),
             "invalid input dp: must be finite and at least 0");
-         Close
-           (O.Orifice_Quarter_Circle_Coefficient (One, Half).Value,
-            From_F64
-              (0.73823 + 0.5 * (0.3309 + 0.5 * (1.5084 * 0.5 - 1.16158))),
-            4.0);
+         Withdrawn (CQ (O.Orifice_Quarter_Circle_Coefficient (One, Half)));
+         Withdrawn (CQ (O.Orifice_Quarter_Circle_Coefficient (Zero, Zero)));
       end Orifice_Properties;
       --  Given valid inputs, when evaluated, then Rust properties hold.
       procedure Expansion_Nozzle_Properties is
@@ -670,7 +668,6 @@ is
            [2.0e4, 1.0e5, 1.0e6, 1.0e7];
          K, B2, Want, Current, D2 : Num;
          Previous                 : Num := One;
-         Isa, Long_C              : Num := Zero;
       begin
          Assert
            (X.Expansion_Sudden (0.2, 0.2).Value = Zero
@@ -715,18 +712,8 @@ is
                 .Value;
             Assert (abs (Current - One) <= From_F64 (1.0e-9), "near equal");
          end if;
-         for Re of Reynolds loop
-            Current := Z.Isa_1932_Nozzle_Coefficient (One, Half, Re).Value;
-            Assert (Current > Isa, "ISA rises with Reynolds");
-            Isa := Current;
-            Current := Z.Long_Radius_Nozzle_Coefficient (One, Half, Re).Value;
-            Assert (Current > Long_C, "long radius rises with Reynolds");
-            Long_C := Current;
-         end loop;
-         Close
-           (Z.Venturi_Nozzle_Coefficient (One, Half).Value,
-            Z.Venturi_Nozzle_Coefficient (Two, One).Value,
-            Zero);
+         Withdrawn
+           (CZ (Z.Isa_1932_Nozzle_Coefficient (One, Half, Reynolds (1))));
          Expansion_Nozzle_Errors;
       end Expansion_Nozzle_Properties;
    end Cases;

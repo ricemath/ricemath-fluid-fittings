@@ -5,11 +5,12 @@
 //! last term is added below it. Its step is 0 there (`2.8 * 0.0254 = 0.07112`), so the
 //! seam is a corner. Near it the gradient of the side with the larger `std_dev` is used.
 
+use crate::error::withdrawn;
 use crate::float::Float;
 use crate::meter::Taps;
 use crate::orifice::{
     orifice_coefficient, orifice_coefficient_from_loss, orifice_expansibility,
-    orifice_loss_coefficient, orifice_pressure_loss, orifice_quarter_circle_coefficient,
+    orifice_loss_coefficient, orifice_pressure_loss,
 };
 use crate::uncertain::{
     Limit, Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind, above, finish,
@@ -501,7 +502,7 @@ pub fn orifice_loss_coefficient_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// [`orifice_quarter_circle_coefficient`] with an uncertainty for each input.
+/// [`orifice_quarter_circle_coefficient`](crate::orifice::orifice_quarter_circle_coefficient) with an uncertainty for each input.
 ///
 /// # Examples
 ///
@@ -509,8 +510,8 @@ pub fn orifice_loss_coefficient_propagate<T: Float>(
 /// use ricemath_fluid_fittings::orifice::orifice_quarter_circle_coefficient_u;
 /// use ricemath_fluid_fittings::uncertain::Measured;
 /// let m = |v, s| Measured::new(v, s).unwrap();
-/// let r = orifice_quarter_circle_coefficient_u(m(0.1_f64, 0.0005), m(0.05, 0.0005)).unwrap();
-/// assert!(r.std_dev > 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(orifice_quarter_circle_coefficient_u(m(0.1_f64, 0.0005), m(0.05, 0.0005)).is_err());
 /// ```
 ///
 /// # See also
@@ -532,14 +533,14 @@ pub fn orifice_quarter_circle_coefficient_u<T: Float>(
 ///
 /// # Usage
 ///
-/// [`orifice_quarter_circle_coefficient`] with the full gradient `[d, d_o]`.
+/// [`orifice_quarter_circle_coefficient`](crate::orifice::orifice_quarter_circle_coefficient) with the full gradient `[d, d_o]`.
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_fluid_fittings::orifice::orifice_quarter_circle_coefficient_propagate;
-/// let p = orifice_quarter_circle_coefficient_propagate([0.1_f64, 0.05], [0.0_f64; 2], None).unwrap();
-/// assert_eq!(p.output.std_dev, 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(orifice_quarter_circle_coefficient_propagate([0.1_f64, 0.05], [0.0_f64; 2], None).is_err());
 /// ```
 ///
 /// # See also
@@ -553,20 +554,8 @@ pub fn orifice_quarter_circle_coefficient_propagate<T: Float>(
     std_devs: [T; 2],
     corr: Option<&[[f64; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    let [d, d_o] = values;
-    finish(
-        orifice_quarter_circle_coefficient(d, d_o),
-        &values,
-        &std_devs,
-        corr,
-        &[pipe_limit(d_o.to_f64()), plate_limit(d.to_f64())],
-        |x| {
-            let [d, d_o] = *x;
-            let b = d_o / d;
-            let db = (4.5252 * b - 2.32316) * b + 0.3309;
-            [-db * b / d, db / d]
-        },
-    )
+    let _ = (values, std_devs, corr);
+    Err(UncertainError::Plain(withdrawn()))
 }
 
 /// # Usage

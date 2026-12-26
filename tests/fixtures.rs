@@ -7,7 +7,7 @@ mod common;
 use common::{Row, rows};
 use ricemath_fluid_fittings::Float;
 
-const PLAN: [&str; 32] = [
+const PLAN: [&str; 25] = [
     "bend_miter",
     "bend_rounded",
     "change_k_basis",
@@ -15,7 +15,6 @@ const PLAN: [&str; 32] = [
     "contraction_rounded",
     "contraction_sudden",
     "cv_to_k",
-    "cv_to_kv",
     "differential_pressure",
     "diffuser_conical",
     "entrance_angled",
@@ -25,13 +24,8 @@ const PLAN: [&str; 32] = [
     "entrance_sharp",
     "exit_normal",
     "expansion_sudden",
-    "isa_1932_nozzle_coefficient",
     "k_from_pressure_drop",
     "k_to_cv",
-    "k_to_kv",
-    "kv_to_cv",
-    "kv_to_k",
-    "long_radius_nozzle_coefficient",
     "mass_flow",
     "nozzle_expansibility",
     "orifice_coefficient",
@@ -39,7 +33,6 @@ const PLAN: [&str; 32] = [
     "orifice_loss_coefficient",
     "orifice_pressure_loss",
     "pressure_drop",
-    "venturi_nozzle_coefficient",
 ];
 
 fn names<T: Float>() -> Vec<String> {
@@ -109,7 +102,7 @@ fn the_hard_cases_have_rows() {
         }
         assert!(has(all, "entrance_distance", |a| a[1] / a[0] > 0.05));
         assert!(has(all, "entrance_rounded", |a| a[1] > a[0]));
-        assert!(has(all, "mass_flow", |a| eq(a[0], 5.0)));
+        assert!(has(all, "mass_flow", |a| eq(a[0], 2.0)));
     }
     assert!(has(
         &f64_rows,

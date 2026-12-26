@@ -3,11 +3,9 @@
 //! Every nozzle function needs `0 < d_o < d`. The ratio `beta = d_o / d` has the slopes
 //! `1 / d` for `d_o` and `-beta / d` for `d`.
 
+use crate::error::withdrawn;
 use crate::float::Float;
-use crate::nozzle::{
-    isa_1932_nozzle_coefficient, long_radius_nozzle_coefficient, nozzle_expansibility,
-    venturi_nozzle_coefficient,
-};
+use crate::nozzle::nozzle_expansibility;
 use crate::uncertain::{
     Limit, Measured, Propagated, Uncertain, UncertainError, above, finish, split,
 };
@@ -29,7 +27,7 @@ fn pipe_limit(d_o: f64) -> Limit {
 ///
 /// # Usage
 ///
-/// [`isa_1932_nozzle_coefficient`] with an uncertainty for each input.
+/// [`isa_1932_nozzle_coefficient`](crate::nozzle::isa_1932_nozzle_coefficient) with an uncertainty for each input.
 ///
 /// # Examples
 ///
@@ -37,8 +35,8 @@ fn pipe_limit(d_o: f64) -> Limit {
 /// use ricemath_fluid_fittings::nozzle::isa_1932_nozzle_coefficient_u;
 /// use ricemath_fluid_fittings::uncertain::Measured;
 /// let m = |v, s| Measured::new(v, s).unwrap();
-/// let r = isa_1932_nozzle_coefficient_u(m(0.1_f64, 0.0005), m(0.05, 0.0005), m(1.0e5, 1.0e3)).unwrap();
-/// assert!(r.std_dev > 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(isa_1932_nozzle_coefficient_u(m(0.1_f64, 0.0005), m(0.05, 0.0005), m(1.0e5, 1.0e3)).is_err());
 /// ```
 ///
 /// # See also
@@ -61,14 +59,14 @@ pub fn isa_1932_nozzle_coefficient_u<T: Float>(
 ///
 /// # Usage
 ///
-/// [`isa_1932_nozzle_coefficient`] with the full gradient `[d, d_o, re_d]`.
+/// [`isa_1932_nozzle_coefficient`](crate::nozzle::isa_1932_nozzle_coefficient) with the full gradient `[d, d_o, re_d]`.
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_fluid_fittings::nozzle::isa_1932_nozzle_coefficient_propagate;
-/// let p = isa_1932_nozzle_coefficient_propagate([0.1_f64, 0.05, 1.0e5], [0.0_f64; 3], None).unwrap();
-/// assert_eq!(p.output.std_dev, 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(isa_1932_nozzle_coefficient_propagate([0.1_f64, 0.05, 1.0e5], [0.0_f64; 3], None).is_err());
 /// ```
 ///
 /// # See also
@@ -82,27 +80,8 @@ pub fn isa_1932_nozzle_coefficient_propagate<T: Float>(
     std_devs: [T; 3],
     corr: Option<&[[f64; 3]; 3]>,
 ) -> Result<Propagated<T, 3>, UncertainError> {
-    let [d, d_o, re_d] = values;
-    finish(
-        isa_1932_nozzle_coefficient(d, d_o, re_d),
-        &values,
-        &std_devs,
-        corr,
-        &[
-            pipe_limit(d_o.to_f64()),
-            throat_limit(d.to_f64()),
-            above("re_d", 0.0),
-        ],
-        |x| {
-            let [d, d_o, re_d] = *x;
-            let b = d_o / d;
-            let q = libm::pow(1.0e6 / re_d, 1.15);
-            let slope = 0.00175 * b * b - 0.0033 * libm::pow(b, 4.15);
-            let db = -0.2262 * 4.1 * libm::pow(b, 3.1)
-                - (0.0035 * b - 0.0033 * 4.15 * libm::pow(b, 3.15)) * q;
-            [-db * b / d, db / d, slope * 1.15 * q / re_d]
-        },
-    )
+    let _ = (values, std_devs, corr);
+    Err(UncertainError::Plain(withdrawn()))
 }
 
 // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
@@ -110,7 +89,7 @@ pub fn isa_1932_nozzle_coefficient_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// [`long_radius_nozzle_coefficient`] with an uncertainty for each input.
+/// [`long_radius_nozzle_coefficient`](crate::nozzle::long_radius_nozzle_coefficient) with an uncertainty for each input.
 ///
 /// # Examples
 ///
@@ -118,8 +97,8 @@ pub fn isa_1932_nozzle_coefficient_propagate<T: Float>(
 /// use ricemath_fluid_fittings::nozzle::long_radius_nozzle_coefficient_u;
 /// use ricemath_fluid_fittings::uncertain::Measured;
 /// let m = |v, s| Measured::new(v, s).unwrap();
-/// let r = long_radius_nozzle_coefficient_u(m(0.1_f64, 0.0005), m(0.05, 0.0005), m(1.0e5, 1.0e3)).unwrap();
-/// assert!(r.std_dev > 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(long_radius_nozzle_coefficient_u(m(0.1_f64, 0.0005), m(0.05, 0.0005), m(1.0e5, 1.0e3)).is_err());
 /// ```
 ///
 /// # See also
@@ -142,14 +121,14 @@ pub fn long_radius_nozzle_coefficient_u<T: Float>(
 ///
 /// # Usage
 ///
-/// [`long_radius_nozzle_coefficient`] with the full gradient `[d, d_o, re_d]`.
+/// [`long_radius_nozzle_coefficient`](crate::nozzle::long_radius_nozzle_coefficient) with the full gradient `[d, d_o, re_d]`.
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_fluid_fittings::nozzle::long_radius_nozzle_coefficient_propagate;
-/// let p = long_radius_nozzle_coefficient_propagate([0.1_f64, 0.05, 1.0e5], [0.0_f64; 3], None).unwrap();
-/// assert_eq!(p.output.std_dev, 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(long_radius_nozzle_coefficient_propagate([0.1_f64, 0.05, 1.0e5], [0.0_f64; 3], None).is_err());
 /// ```
 ///
 /// # See also
@@ -163,25 +142,8 @@ pub fn long_radius_nozzle_coefficient_propagate<T: Float>(
     std_devs: [T; 3],
     corr: Option<&[[f64; 3]; 3]>,
 ) -> Result<Propagated<T, 3>, UncertainError> {
-    let [d, d_o, re_d] = values;
-    finish(
-        long_radius_nozzle_coefficient(d, d_o, re_d),
-        &values,
-        &std_devs,
-        corr,
-        &[
-            pipe_limit(d_o.to_f64()),
-            throat_limit(d.to_f64()),
-            above("re_d", 0.0),
-        ],
-        |x| {
-            let [d, d_o, re_d] = *x;
-            let b = d_o / d;
-            let r = libm::sqrt(b * 1.0e6 / re_d);
-            let db = -0.00653 * r / (2.0 * b);
-            [-db * b / d, db / d, 0.00653 * r / (2.0 * re_d)]
-        },
-    )
+    let _ = (values, std_devs, corr);
+    Err(UncertainError::Plain(withdrawn()))
 }
 
 // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
@@ -189,7 +151,7 @@ pub fn long_radius_nozzle_coefficient_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// [`venturi_nozzle_coefficient`] with an uncertainty for each input.
+/// [`venturi_nozzle_coefficient`](crate::nozzle::venturi_nozzle_coefficient) with an uncertainty for each input.
 ///
 /// # Examples
 ///
@@ -197,8 +159,8 @@ pub fn long_radius_nozzle_coefficient_propagate<T: Float>(
 /// use ricemath_fluid_fittings::nozzle::venturi_nozzle_coefficient_u;
 /// use ricemath_fluid_fittings::uncertain::Measured;
 /// let m = |v, s| Measured::new(v, s).unwrap();
-/// let r = venturi_nozzle_coefficient_u(m(0.1_f64, 0.0005), m(0.05, 0.0005)).unwrap();
-/// assert!(r.std_dev > 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(venturi_nozzle_coefficient_u(m(0.1_f64, 0.0005), m(0.05, 0.0005)).is_err());
 /// ```
 ///
 /// # See also
@@ -220,14 +182,14 @@ pub fn venturi_nozzle_coefficient_u<T: Float>(
 ///
 /// # Usage
 ///
-/// [`venturi_nozzle_coefficient`] with the full gradient `[d, d_o]`.
+/// [`venturi_nozzle_coefficient`](crate::nozzle::venturi_nozzle_coefficient) with the full gradient `[d, d_o]`.
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_fluid_fittings::nozzle::venturi_nozzle_coefficient_propagate;
-/// let p = venturi_nozzle_coefficient_propagate([0.1_f64, 0.05], [0.0_f64; 2], None).unwrap();
-/// assert_eq!(p.output.std_dev, 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(venturi_nozzle_coefficient_propagate([0.1_f64, 0.05], [0.0_f64; 2], None).is_err());
 /// ```
 ///
 /// # See also
@@ -241,20 +203,8 @@ pub fn venturi_nozzle_coefficient_propagate<T: Float>(
     std_devs: [T; 2],
     corr: Option<&[[f64; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    let [d, d_o] = values;
-    finish(
-        venturi_nozzle_coefficient(d, d_o),
-        &values,
-        &std_devs,
-        corr,
-        &[pipe_limit(d_o.to_f64()), throat_limit(d.to_f64())],
-        |x| {
-            let [d, d_o] = *x;
-            let b = d_o / d;
-            let db = -0.196 * 4.5 * libm::pow(b, 3.5);
-            [-db * b / d, db / d]
-        },
-    )
+    let _ = (values, std_devs, corr);
+    Err(UncertainError::Plain(withdrawn()))
 }
 
 /// # Usage

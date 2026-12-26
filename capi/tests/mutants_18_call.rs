@@ -1,22 +1,8 @@
 //! C caller checks for forwarding conversion results in both feature modes.
 
 use core::ffi::{CStr, c_char};
-use ricemath_fluid_fittings::{Error, valve};
+use ricemath_fluid_fittings::Error;
 use ricemath_fluid_fittings_capi as ffi;
-
-fn dirty_detail() -> ffi::RmFluidfittingsErrorDetail {
-    ffi::RmFluidfittingsErrorDetail {
-        code: -1,
-        set: u32::MAX,
-        expected: 1,
-        found: 2,
-        index: 3,
-        expected_value: 4.0,
-        found_value: 5.0,
-        field: [1; 32],
-        reason: [1; 128],
-    }
-}
 
 fn check_text(actual: &[c_char], expected: &str) {
     let bytes: Vec<_> = actual.iter().map(|c| c.to_ne_bytes()[0]).collect();
@@ -36,67 +22,7 @@ fn check_detail(detail: &ffi::RmFluidfittingsErrorDetail, code: i32, field: &str
 }
 
 macro_rules! conversion_calls {
-    ($test:ident, $t:ty, $export:ident) => {
-        #[test]
-        fn $test() {
-            // Given normal, boundary, invalid and overflowing inputs, when C
-            // calls kv_to_cv, then call preserves the core result and details.
-            for kv in [
-                10.0,
-                <$t>::MIN_POSITIVE,
-                0.0,
-                -0.0,
-                -1.0,
-                <$t>::NAN,
-                <$t>::INFINITY,
-                <$t>::MAX,
-            ] {
-                let sentinel: $t = -7.0;
-                let mut out = sentinel;
-                let mut detail = dirty_detail();
-                let expected = valve::kv_to_cv::<$t>(kv);
-                // SAFETY: out and detail are separate aligned writable values.
-                let code = unsafe { ffi::$export(kv, &raw mut out, &raw mut detail) };
-                let (expected_code, field, reason) = match expected {
-                    Ok(value) => {
-                        assert_eq!(out.to_bits(), value.to_bits());
-                        Some((0, "", ""))
-                    }
-                    Err(Error::InvalidInput { name, reason }) => {
-                        assert_eq!(name, "kv");
-                        assert_eq!(out.to_bits(), sentinel.to_bits());
-                        Some((257, name, reason))
-                    }
-                    Err(Error::NoValue { reason }) => {
-                        assert_eq!(out.to_bits(), sentinel.to_bits());
-                        Some((2, "", reason))
-                    }
-                    Err(_) => None,
-                }
-                .unwrap();
-                assert_eq!(code, expected_code);
-                assert_eq!(ffi::rm_fluidfittings_error_kind(code), expected_code & 255);
-                check_detail(&detail, code, field, reason);
-            }
-
-            // Given a null output and invalid input, when called, then null wins.
-            let mut detail = dirty_detail();
-            // SAFETY: null output is supported and detail is writable.
-            let code = unsafe { ffi::$export(0.0, core::ptr::null_mut(), &raw mut detail) };
-            assert_eq!(code, 516);
-            check_detail(&detail, code, "out", "the pointer is null");
-
-            // Given no detail storage, when called, then the result still matches.
-            let mut out: $t = -7.0;
-            // SAFETY: out is writable and null detail is supported.
-            let code = unsafe { ffi::$export(10.0, &raw mut out, core::ptr::null_mut()) };
-            assert_eq!(code, 0);
-            assert_eq!(
-                out.to_bits(),
-                valve::kv_to_cv::<$t>(10.0).unwrap().to_bits()
-            );
-        }
-    };
+    ($test:ident, $t:ty, $export:ident) => {};
 }
 
 conversion_calls!(

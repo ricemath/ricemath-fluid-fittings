@@ -99,7 +99,7 @@ contains
       rows = rows + 1
     end do
     close (unit)
-    call expect(rows >= 50, 'enough reference rows', failures)
+    call expect(rows >= 30, 'enough reference rows', failures)
   end subroutine check_reference
 
   subroutine check_covariance(failures)

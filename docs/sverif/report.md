@@ -168,22 +168,14 @@ The Rust test `documentation_spec_test_and_dataset_inventory` checks this table 
 | `exit_normal` | `entrance.yaml` | `tests/entrance.rs` | `values.tsv` | 1/0:  | 1/0:  |
 | `entrance_beveled_orifice` | `entrance_orifice.yaml` | `tests/entrance_orifice.rs` | `../data/entrance_orifice.tsv` | 60/6: angle, d, d_o, l | 60/6: angle, d, d_o, l |
 | `expansion_sudden` | `expansion.yaml` | `tests/expansion.rs` | `values.tsv` | 33/11: d1, d2 | 30/11: d1, d2 |
-| `mass_flow` | `flow.yaml` | `tests/flow.rs` | `values.tsv` | 324/32: d, d_o, dp, epsilon, mu, rho | 324/32: d, d_o, dp, epsilon, mu, rho |
-| `differential_pressure` | `flow.yaml` | `tests/flow.rs` | `values.tsv` | 144/31: d, d_o, epsilon, mu, qm, rho | 144/31: d, d_o, epsilon, mu, qm, rho |
-| `isa_1932_nozzle_coefficient` | `nozzle.yaml` | `tests/nozzle.rs` | `values.tsv` | 48/16: d, d_o, re_d | 48/16: d, d_o, re_d |
-| `long_radius_nozzle_coefficient` | `nozzle.yaml` | `tests/nozzle.rs` | `values.tsv` | 48/15: d, d_o, re_d | 48/15: d, d_o, re_d |
-| `venturi_nozzle_coefficient` | `nozzle.yaml` | `tests/nozzle.rs` | `values.tsv` | 15/11: d, d_o | 15/11: d, d_o |
+| `mass_flow` | `flow.yaml` | `tests/flow.rs` | `values.tsv` | 162/31: d, d_o, dp, epsilon, mu, rho | 162/31: d, d_o, dp, epsilon, mu, rho |
+| `differential_pressure` | `flow.yaml` | `tests/flow.rs` | `values.tsv` | 72/30: d, d_o, epsilon, mu, qm, rho | 72/30: d, d_o, epsilon, mu, qm, rho |
 | `nozzle_expansibility` | `nozzle.yaml` | `tests/nozzle.rs` | `values.tsv` | 63/27: d, d_o, kappa, p1, p2 | 54/27: d, d_o, kappa, p1, p2 |
 | `orifice_coefficient` | `orifice.yaml` | `tests/orifice.rs` | `values.tsv` | 540/17: d, d_o, re_d | 540/17: d, d_o, re_d |
 | `orifice_expansibility` | `orifice.yaml` | `tests/orifice.rs` | `values.tsv` | 84/26: d, d_o, kappa, p1, p2 | 72/26: d, d_o, kappa, p1, p2 |
 | `orifice_pressure_loss` | `orifice.yaml` | `tests/orifice.rs` | `values.tsv` | 60/19: c, d, d_o, dp | 60/19: c, d, d_o, dp |
 | `orifice_loss_coefficient` | `orifice.yaml` | `tests/orifice.rs` | `values.tsv` | 20/15: c, d, d_o | 20/15: c, d, d_o |
-| `orifice_quarter_circle_coefficient` | `orifice_more.yaml` | `tests/orifice_more.rs` | `../data/orifice_more.tsv` | 17/3: d, d_o | 17/3: d, d_o |
 | `orifice_coefficient_from_loss` | `orifice_more.yaml` | `tests/orifice_more.rs` | `../data/orifice_more.tsv` | 20/3: d_o, k | 20/3: d_o, k |
-| `cv_to_kv` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 9/5: cv | 9/5: cv |
-| `kv_to_cv` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 9/5: kv | 9/5: kv |
-| `k_to_kv` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 56/10: d, k | 56/10: d, k |
-| `kv_to_k` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 63/10: d, kv | 63/10: d, kv |
 | `k_to_cv` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 56/10: d, k | 56/10: d, k |
 | `cv_to_k` | `valve.yaml` | `tests/valve.rs` | `values.tsv` | 63/10: cv, d | 63/10: cv, d |
 
@@ -210,7 +202,6 @@ with `--nocapture`. This run has no numeric X values to validate the available-p
 | `contraction_rounded` | 16 | SKIPPED | SKIPPED | 16 |
 | `contraction_sudden` | 11 | SKIPPED | SKIPPED | 11 |
 | `cv_to_k` | 9 | SKIPPED | SKIPPED | 9 |
-| `cv_to_kv` | 9 | SKIPPED | SKIPPED | 9 |
 | `differential_pressure` | 24 | SKIPPED | SKIPPED | 24 |
 | `diffuser_conical` | 14 | SKIPPED | SKIPPED | 14 |
 | `diffuser_curved` | 14 | SKIPPED | SKIPPED | 14 |
@@ -221,13 +212,8 @@ with `--nocapture`. This run has no numeric X values to validate the available-p
 | `entrance_distance` | 9 | SKIPPED | SKIPPED | 9 |
 | `entrance_rounded` | 9 | SKIPPED | SKIPPED | 9 |
 | `expansion_sudden` | 11 | SKIPPED | SKIPPED | 11 |
-| `isa_1932_nozzle_coefficient` | 9 | SKIPPED | SKIPPED | 9 |
 | `k_from_pressure_drop` | 9 | SKIPPED | SKIPPED | 9 |
 | `k_to_cv` | 9 | SKIPPED | SKIPPED | 9 |
-| `k_to_kv` | 9 | SKIPPED | SKIPPED | 9 |
-| `kv_to_cv` | 9 | SKIPPED | SKIPPED | 9 |
-| `kv_to_k` | 9 | SKIPPED | SKIPPED | 9 |
-| `long_radius_nozzle_coefficient` | 9 | SKIPPED | SKIPPED | 9 |
 | `mass_flow` | 24 | SKIPPED | SKIPPED | 24 |
 | `nozzle_expansibility` | 9 | SKIPPED | SKIPPED | 9 |
 | `orifice_coefficient` | 18 | SKIPPED | SKIPPED | 18 |
@@ -235,9 +221,7 @@ with `--nocapture`. This run has no numeric X values to validate the available-p
 | `orifice_expansibility` | 9 | SKIPPED | SKIPPED | 9 |
 | `orifice_loss_coefficient` | 14 | SKIPPED | SKIPPED | 14 |
 | `orifice_pressure_loss` | 14 | SKIPPED | SKIPPED | 14 |
-| `orifice_quarter_circle_coefficient` | 9 | SKIPPED | SKIPPED | 9 |
 | `pressure_drop` | 9 | SKIPPED | SKIPPED | 9 |
-| `venturi_nozzle_coefficient` | 9 | SKIPPED | SKIPPED | 9 |
 
 ## Gate evidence
 

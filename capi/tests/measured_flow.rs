@@ -1,4 +1,4 @@
-//! The measured `_u` and `_f32_u` exports of the nine flow functions that gained uncertain forms:
+//! The measured `_u` and `_f32_u` exports of the five flow functions that stay that gained uncertain forms:
 //! reference rows, the f32 tolerance, the correlated `_propagate` covariance, the seam and the
 //! error path.
 
@@ -9,15 +9,11 @@ use ricemath_fluid_fittings_capi::measured::{Measured, MeasuredOut};
 
 const DATA: &str = include_str!("../../tests/data/uncertain_reference.tsv");
 const SENTINEL: f64 = -7.25;
-const NAMES: [&str; 9] = [
-    "isa_1932_nozzle_coefficient",
-    "long_radius_nozzle_coefficient",
-    "venturi_nozzle_coefficient",
+const NAMES: [&str; 5] = [
     "nozzle_expansibility",
     "orifice_expansibility",
     "orifice_pressure_loss",
     "orifice_loss_coefficient",
-    "orifice_quarter_circle_coefficient",
     "orifice_coefficient_from_loss",
 ];
 
@@ -66,7 +62,7 @@ fn core(value: f64, std_dev: f64) -> Core<f64> {
     Core::new(value, std_dev).unwrap_or_else(|_| Core::exact(f64::NAN))
 }
 
-/// Declares the call helpers of the nine functions from one list.
+/// Declares the call helpers of the five functions from one list.
 macro_rules! table {
     ($($lit:literal => $cm:ident :: $cf:ident, $e64:ident, $e32:ident, $pr:ident, [$($i:literal),*];)*) => {
         fn call64(name: &str, x: &[f64], u: &[f64]) -> Res {
@@ -115,21 +111,17 @@ macro_rules! table {
         fn prop(name: &str) -> Prop {
             match name {
                 $($lit => c::$pr,)*
-                _ => c::rm_fluidfittings_cv_to_kv_propagate,
+                _ => c::rm_fluidfittings_cv_to_k_propagate,
             }
         }
     };
 }
 
 table! {
-    "isa_1932_nozzle_coefficient" => nozzle::isa_1932_nozzle_coefficient_u, rm_fluid_fittings_isa_1932_nozzle_coefficient_u, rm_fluid_fittings_isa_1932_nozzle_coefficient_f32_u, rm_fluidfittings_isa_1932_nozzle_coefficient_propagate, [0, 1, 2];
-    "long_radius_nozzle_coefficient" => nozzle::long_radius_nozzle_coefficient_u, rm_fluid_fittings_long_radius_nozzle_coefficient_u, rm_fluid_fittings_long_radius_nozzle_coefficient_f32_u, rm_fluidfittings_long_radius_nozzle_coefficient_propagate, [0, 1, 2];
-    "venturi_nozzle_coefficient" => nozzle::venturi_nozzle_coefficient_u, rm_fluid_fittings_venturi_nozzle_coefficient_u, rm_fluid_fittings_venturi_nozzle_coefficient_f32_u, rm_fluidfittings_venturi_nozzle_coefficient_propagate, [0, 1];
     "nozzle_expansibility" => nozzle::nozzle_expansibility_u, rm_fluid_fittings_nozzle_expansibility_u, rm_fluid_fittings_nozzle_expansibility_f32_u, rm_fluidfittings_nozzle_expansibility_propagate, [0, 1, 2, 3, 4];
     "orifice_expansibility" => orifice::orifice_expansibility_u, rm_fluid_fittings_orifice_expansibility_u, rm_fluid_fittings_orifice_expansibility_f32_u, rm_fluidfittings_orifice_expansibility_propagate, [0, 1, 2, 3, 4];
     "orifice_pressure_loss" => orifice::orifice_pressure_loss_u, rm_fluid_fittings_orifice_pressure_loss_u, rm_fluid_fittings_orifice_pressure_loss_f32_u, rm_fluidfittings_orifice_pressure_loss_propagate, [0, 1, 2, 3];
     "orifice_loss_coefficient" => orifice::orifice_loss_coefficient_u, rm_fluid_fittings_orifice_loss_coefficient_u, rm_fluid_fittings_orifice_loss_coefficient_f32_u, rm_fluidfittings_orifice_loss_coefficient_propagate, [0, 1, 2];
-    "orifice_quarter_circle_coefficient" => orifice::orifice_quarter_circle_coefficient_u, rm_fluid_fittings_orifice_quarter_circle_coefficient_u, rm_fluid_fittings_orifice_quarter_circle_coefficient_f32_u, rm_fluidfittings_orifice_quarter_circle_coefficient_propagate, [0, 1];
     "orifice_coefficient_from_loss" => orifice::orifice_coefficient_from_loss_u, rm_fluid_fittings_orifice_coefficient_from_loss_u, rm_fluid_fittings_orifice_coefficient_from_loss_f32_u, rm_fluidfittings_orifice_coefficient_from_loss_propagate, [0, 1, 2];
 }
 
@@ -139,7 +131,7 @@ fn near(got: f64, want: f64, tol: f64) -> bool {
 
 type Row = (String, f64, Vec<f64>, Vec<f64>);
 
-/// The reference rows of the nine functions: name, value, inputs, gradient.
+/// The reference rows of the five functions: name, value, inputs, gradient.
 fn rows() -> Vec<Row> {
     let mut out = Vec::new();
     for l in DATA
@@ -175,7 +167,7 @@ fn root_sum(g: &[f64], u: &[f64]) -> f64 {
 #[test]
 fn given_the_reference_rows_when_called_through_u_then_value_and_deviation_agree() {
     let rows = rows();
-    assert!(rows.len() >= 18);
+    assert!(rows.len() >= 10);
     for (name, value, x, g) in &rows {
         let zero = vec![0.0; x.len()];
         let a = call64(name, x, &zero);
@@ -279,17 +271,43 @@ fn given_equal_pressures_when_called_then_the_seam_rule_and_the_note_match_the_c
 }
 
 #[test]
-fn given_an_input_near_its_limit_when_called_then_the_note_matches_the_core() {
-    let x = [0.1, 0.05];
-    let u = [0.0, 0.03];
-    let a = call64("venturi_nozzle_coefficient", &x, &u);
-    let (_, _, warned) =
-        call_core("venturi_nozzle_coefficient", &x, &u).unwrap_or((0.0, 0.0, false));
-    assert_eq!(a.code, 0, "{a:?}");
-    assert!(warned);
-    assert_eq!(a.note, 1 + 256 * 2, "{a:?}");
-    let far = call64("venturi_nozzle_coefficient", &x, &[0.0, 0.0001]);
-    assert_eq!((far.code, far.note), (0, 0));
+fn given_a_withdrawn_function_when_called_through_u_then_it_refuses_and_keeps_the_output() {
+    let mut o = MeasuredOut {
+        value: SENTINEL,
+        std_dev: SENTINEL,
+        note: -9,
+    };
+    // SAFETY: `o` is writable for one value; `detail` is null (allowed).
+    let a = unsafe {
+        c::measured::rm_fluid_fittings_isa_1932_nozzle_coefficient_u(
+            m64(0.1, 0.0),
+            m64(0.05, 0.0),
+            m64(1e5, 0.0),
+            &raw mut o,
+            null_mut(),
+        )
+    };
+    // SAFETY: as above.
+    let b = unsafe {
+        c::measured::rm_fluid_fittings_venturi_nozzle_coefficient_u(
+            m64(0.1, 0.0),
+            m64(0.05, 0.0),
+            &raw mut o,
+            null_mut(),
+        )
+    };
+    // SAFETY: as above.
+    let d = unsafe {
+        c::measured::rm_fluid_fittings_orifice_quarter_circle_coefficient_u(
+            m64(0.1, 0.0),
+            m64(0.05, 0.0),
+            &raw mut o,
+            null_mut(),
+        )
+    };
+    let codes = [a, b, d];
+    assert_eq!(codes.map(|k| k & 255), [2, 2, 2]);
+    assert_eq!((o.value, o.std_dev, o.note), (SENTINEL, SENTINEL, -9));
 }
 
 #[test]

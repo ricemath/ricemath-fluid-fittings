@@ -48,26 +48,6 @@ fn check<const N: usize>(
 #[test]
 fn valve_gradients_match_differences() {
     check(
-        &|x| cv_to_kv(x[0]),
-        &|v, s| cv_to_kv_propagate(v, s, None),
-        [12.0],
-    );
-    check(
-        &|x| kv_to_cv(x[0]),
-        &|v, s| kv_to_cv_propagate(v, s, None),
-        [12.0],
-    );
-    check(
-        &|x| k_to_kv(x[0], x[1]),
-        &|v, s| k_to_kv_propagate(v, s, None),
-        [3.5, 0.05],
-    );
-    check(
-        &|x| kv_to_k(x[0], x[1]),
-        &|v, s| kv_to_k_propagate(v, s, None),
-        [30.0, 0.05],
-    );
-    check(
         &|x| k_to_cv(x[0], x[1]),
         &|v, s| k_to_cv_propagate(v, s, None),
         [3.5, 0.05],
@@ -81,22 +61,6 @@ fn valve_gradients_match_differences() {
 
 #[test]
 fn nozzle_gradients_match_differences() {
-    let x3 = [0.1, 0.05, 1.0e5];
-    check(
-        &|x| isa_1932_nozzle_coefficient(x[0], x[1], x[2]),
-        &|v, s| isa_1932_nozzle_coefficient_propagate(v, s, None),
-        x3,
-    );
-    check(
-        &|x| long_radius_nozzle_coefficient(x[0], x[1], x[2]),
-        &|v, s| long_radius_nozzle_coefficient_propagate(v, s, None),
-        x3,
-    );
-    check(
-        &|x| venturi_nozzle_coefficient(x[0], x[1]),
-        &|v, s| venturi_nozzle_coefficient_propagate(v, s, None),
-        [0.1, 0.06],
-    );
     for x in [
         [0.1, 0.05, 2.0e5, 1.5e5, 1.4],
         [0.1, 0.07, 2.0e5, 1.99e5, 1.3],
@@ -130,38 +94,50 @@ fn nozzle_expansibility_equal_pressures_has_the_limit_slope() {
 #[test]
 fn uncertain_value_bits_and_propagation() {
     let m = |v, s| Measured::new(v, s).unwrap();
-    let r = k_to_kv_u(m(3.5_f64, 0.0), m(0.05, 0.0)).unwrap();
-    assert_eq!(r.value.to_bits(), k_to_kv(3.5_f64, 0.05).unwrap().to_bits());
+    let r = k_to_cv_u(m(3.5_f64, 0.0), m(0.05, 0.0)).unwrap();
+    assert_eq!(r.value.to_bits(), k_to_cv(3.5_f64, 0.05).unwrap().to_bits());
     assert_eq!(r.std_dev, 0.0);
-    // One input: std_dev = |slope| * u.
-    let r = cv_to_kv_u(m(10.0_f64, 0.5)).unwrap();
-    assert!(close(r.std_dev, 0.5 * cv_to_kv(1.0_f64).unwrap()));
+    // One uncertain input: std_dev = |slope| * u.
+    let r = k_to_cv_u(m(3.5_f64, 0.1), m(0.05, 0.0)).unwrap();
+    let h = 1e-5_f64;
+    let slope = (k_to_cv(3.5 + h, 0.05).unwrap() - k_to_cv(3.5 - h, 0.05).unwrap()) / (2.0 * h);
+    assert!(close(r.std_dev, 0.1 * slope.abs()));
     // f32 forms round once at the end.
-    let r32 = cv_to_kv_u(Measured::new(10.0_f32, 0.5).unwrap()).unwrap();
-    assert_eq!(r32.value.to_bits(), cv_to_kv(10.0_f32).unwrap().to_bits());
+    let r32 = k_to_cv_u(
+        Measured::new(3.5_f32, 0.1).unwrap(),
+        Measured::new(0.05_f32, 0.0).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        r32.value.to_bits(),
+        k_to_cv(3.5_f32, 0.05).unwrap().to_bits()
+    );
 }
 
 #[test]
 fn near_limit_names_the_input() {
     let m = |v, s| Measured::new(v, s).unwrap();
-    let r = cv_to_kv_u(m(1.0_f64, 0.6)).unwrap();
+    let r = cv_to_k_u(m(1.0_f64, 0.6), m(0.05, 0.0)).unwrap();
     let w = r.warning.unwrap();
     assert_eq!(w.kind, WarningKind::NearLimit);
     assert_eq!(w.input, "cv");
-    let r = venturi_nozzle_coefficient_u(m(0.1_f64, 0.0), m(0.0997, 0.0004)).unwrap();
-    assert_eq!(r.warning.unwrap().input, "d_o");
-    assert!(cv_to_kv_u(m(10.0_f64, 0.5)).unwrap().warning.is_none());
+    assert!(
+        cv_to_k_u(m(10.0_f64, 0.5), m(0.05, 0.0))
+            .unwrap()
+            .warning
+            .is_none()
+    );
 }
 
 #[test]
 fn errors_name_std_dev_and_input_range() {
     assert!(Measured::new(1.0_f64, -1.0).is_err());
-    let e = cv_to_kv_propagate([1.0_f64], [f64::NAN], None).unwrap_err();
+    let e = cv_to_k_propagate([1.0_f64, 0.05], [f64::NAN, 0.0], None).unwrap_err();
     assert!(e.to_string().contains("std_dev"));
-    let e = cv_to_kv_propagate([-1.0_f64], [0.0], None).unwrap_err();
+    let e = cv_to_k_propagate([-1.0_f64, 0.05], [0.0, 0.0], None).unwrap_err();
     assert!(matches!(e, UncertainError::Plain(_)));
     let bad = [[1.0, 0.5], [0.4, 1.0]];
-    let e = k_to_kv_propagate([3.0_f64, 0.05], [0.1, 0.001], Some(&bad)).unwrap_err();
+    let e = k_to_cv_propagate([3.0_f64, 0.05], [0.1, 0.001], Some(&bad)).unwrap_err();
     assert!(matches!(e, UncertainError::BadCorrelation { .. }));
 }
 
@@ -169,8 +145,8 @@ fn errors_name_std_dev_and_input_range() {
 fn linked_inputs_use_the_correlation() {
     let corr = [[1.0, 1.0], [1.0, 1.0]];
     let (v, s) = ([3.5_f64, 0.05], [0.1, 0.001]);
-    let a = k_to_kv_propagate(v, s, None).unwrap();
-    let b = k_to_kv_propagate(v, s, Some(&corr)).unwrap();
+    let a = k_to_cv_propagate(v, s, None).unwrap();
+    let b = k_to_cv_propagate(v, s, Some(&corr)).unwrap();
     let lin = (a.gradient[0] * s[0] + a.gradient[1] * s[1]).abs();
     assert!(close(b.output.std_dev, lin));
 }

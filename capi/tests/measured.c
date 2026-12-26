@@ -40,11 +40,13 @@ static void check_one_input(void) {
     rm_measured_out_f32 o32;
     rm_measured cv = {10.0, 0.1};
     rm_measured_f32 cv32 = {10.0f, 0.1f};
-    CHECK(rm_fluidfittings_cv_to_kv(10.0, &plain, &d) == 0);
-    CHECK(rm_fluid_fittings_cv_to_kv_u(cv, &o, &d) == 0);
+    rm_measured pd = {0.1, 0.001};
+    rm_measured_f32 pd32 = {0.1f, 0.001f};
+    CHECK(rm_fluidfittings_cv_to_k(10.0, 0.1, &plain, &d) == 0);
+    CHECK(rm_fluid_fittings_cv_to_k_u(cv, pd, &o, &d) == 0);
     CHECK(same_d(o.value, plain) && o.note == 0 && o.std_dev > 0.0);
-    CHECK(rm_fluidfittings_cv_to_kv_f32(10.0f, &plain32, &d) == 0);
-    CHECK(rm_fluid_fittings_cv_to_kv_f32_u(cv32, &o32, &d) == 0);
+    CHECK(rm_fluidfittings_cv_to_k_f32(10.0f, 0.1f, &plain32, &d) == 0);
+    CHECK(rm_fluid_fittings_cv_to_k_f32_u(cv32, pd32, &o32, &d) == 0);
     CHECK(same_f(o32.value, plain32) && o32.note == 0 && o32.std_dev > 0.0f);
 }
 
@@ -54,8 +56,8 @@ static void check_exact_inputs(void) {
     rm_measured_out o;
     rm_measured e1 = {2.0, 0.0};
     rm_measured e2 = {0.05, 0.0};
-    CHECK(rm_fluidfittings_k_to_kv(2.0, 0.05, &plain, &d) == 0);
-    CHECK(rm_fluid_fittings_k_to_kv_u(e1, e2, &o, &d) == 0);
+    CHECK(rm_fluidfittings_k_to_cv(2.0, 0.05, &plain, &d) == 0);
+    CHECK(rm_fluid_fittings_k_to_cv_u(e1, e2, &o, &d) == 0);
     CHECK(same_d(o.value, plain) && o.std_dev == 0.0);
 }
 
@@ -87,11 +89,13 @@ static void check_bad_std_dev(void) {
     rm_measured_out_f32 o32 = {1.5f, 2.5f, 77};
     rm_measured bad = {10.0, -1.0};
     rm_measured_f32 bad32 = {10.0f, -1.0f};
-    int32_t s = rm_fluid_fittings_cv_to_kv_u(bad, &o, &d);
+    rm_measured pd = {0.1, 0.001};
+    rm_measured_f32 pd32 = {0.1f, 0.001f};
+    int32_t s = rm_fluid_fittings_cv_to_k_u(bad, pd, &o, &d);
     CHECK(s != 0 && (s & 255) == RM_FLUIDFITTINGS_INVALID_INPUT && (s >> 8) == 1);
     CHECK(strcmp(d.field, "std_dev") == 0);
     CHECK(unchanged(o));
-    s = rm_fluid_fittings_cv_to_kv_f32_u(bad32, &o32, &d);
+    s = rm_fluid_fittings_cv_to_k_f32_u(bad32, pd32, &o32, &d);
     CHECK(s != 0 && strcmp(d.field, "std_dev") == 0);
     CHECK(same_f(o32.value, 1.5f) && same_f(o32.std_dev, 2.5f) && o32.note == 77);
 }
@@ -101,12 +105,13 @@ static void check_out_of_range_and_null(void) {
     rm_measured_out o = {1.5, 2.5, 77};
     rm_measured neg = {-10.0, 0.1};
     rm_measured ok = {10.0, 0.1};
-    int32_t s = rm_fluid_fittings_cv_to_kv_u(neg, &o, &d);
+    rm_measured pd = {0.1, 0.001};
+    int32_t s = rm_fluid_fittings_cv_to_k_u(neg, pd, &o, &d);
     CHECK(s != 0 && (s & 255) == RM_FLUIDFITTINGS_INVALID_INPUT);
     CHECK(unchanged(o));
-    s = rm_fluid_fittings_cv_to_kv_u(ok, NULL, &d);
+    s = rm_fluid_fittings_cv_to_k_u(ok, pd, NULL, &d);
     CHECK((s & 255) == RM_FLUIDFITTINGS_NULL_POINTER);
-    CHECK(rm_fluid_fittings_cv_to_kv_u(ok, NULL, NULL) != 0);
+    CHECK(rm_fluid_fittings_cv_to_k_u(ok, pd, NULL, NULL) != 0);
 }
 
 static void check_warning(void) {
@@ -130,11 +135,13 @@ static void *worker(void *arg) {
         rm_measured_out_f32 o32;
         rm_measured cv = {10.0 + (double)i, 0.1};
         rm_measured_f32 cv32 = {10.0f + (float)i, 0.1f};
+        rm_measured pd = {0.1, 0.001};
+        rm_measured_f32 pd32 = {0.1f, 0.001f};
         double plain = 0;
-        int ok = rm_fluid_fittings_cv_to_kv_u(cv, &o, &d) == 0;
-        ok = ok && rm_fluidfittings_cv_to_kv(10.0 + (double)i, &plain, &d) == 0;
+        int ok = rm_fluid_fittings_cv_to_k_u(cv, pd, &o, &d) == 0;
+        ok = ok && rm_fluidfittings_cv_to_k(10.0 + (double)i, 0.1, &plain, &d) == 0;
         ok = ok && same_d(plain, o.value);
-        ok = ok && rm_fluid_fittings_cv_to_kv_f32_u(cv32, &o32, &d) == 0 && o32.note == 0;
+        ok = ok && rm_fluid_fittings_cv_to_k_f32_u(cv32, pd32, &o32, &d) == 0 && o32.note == 0;
         if (!ok) {
             *bad = 1;
         }

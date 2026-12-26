@@ -87,7 +87,12 @@ fn bad_std_dev_names_the_field_and_leaves_output() {
     };
     // SAFETY: all pointers are valid for one value.
     let s = unsafe {
-        ffi::measured::rm_fluid_fittings_cv_to_kv_u(m(10.0, -1.0), &raw mut o, &raw mut detail)
+        ffi::measured::rm_fluid_fittings_cv_to_k_u(
+            m(10.0, -1.0),
+            m(0.1, 0.0),
+            &raw mut o,
+            &raw mut detail,
+        )
     };
     assert_eq!(s & 255, ffi::RM_FLUIDFITTINGS_INVALID_INPUT);
     assert_eq!(s >> 8, 1);
@@ -105,8 +110,9 @@ fn bad_std_dev_names_the_field_and_leaves_output() {
 fn null_out_is_a_null_pointer_error() {
     // SAFETY: a null `out` and a null `detail` are allowed.
     let s = unsafe {
-        ffi::measured::rm_fluid_fittings_cv_to_kv_u(
+        ffi::measured::rm_fluid_fittings_cv_to_k_u(
             m(10.0, 0.1),
+            m(0.1, 0.0),
             core::ptr::null_mut(),
             core::ptr::null_mut(),
         )

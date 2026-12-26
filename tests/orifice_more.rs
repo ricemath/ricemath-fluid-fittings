@@ -1,9 +1,7 @@
-//! Quarter-circle orifice coefficient and coefficient from loss: generated O/X rows and
+//! Orifice coefficient from loss: generated O/X rows and
 //! route P properties.
 
-use ricemath_fluid_fittings::orifice::{
-    orifice_coefficient_from_loss, orifice_loss_coefficient, orifice_quarter_circle_coefficient,
-};
+use ricemath_fluid_fittings::orifice::{orifice_coefficient_from_loss, orifice_loss_coefficient};
 use ricemath_fluid_fittings::{Error, Float};
 
 fn replay<T: Float>(text: &str) {
@@ -13,12 +11,8 @@ fn replay<T: Float>(text: &str) {
         let name = fields.next().unwrap();
         let mut next = || T::from_f64(fields.next().unwrap().parse().unwrap());
         let [d, d_o, k] = core::array::from_fn(|_| next());
-        let result = if name == "orifice_quarter_circle_coefficient" {
-            orifice_quarter_circle_coefficient(d, d_o)
-        } else {
-            assert_eq!(name, "orifice_coefficient_from_loss");
-            orifice_coefficient_from_loss(d, d_o, k)
-        };
+        assert_eq!(name, "orifice_coefficient_from_loss");
+        let result = orifice_coefficient_from_loss(d, d_o, k);
         let error = fields.next().unwrap();
         if error == "-" {
             let o: f64 = fields.next().unwrap().parse().unwrap();
@@ -39,7 +33,7 @@ fn replay<T: Float>(text: &str) {
             counts.1 += 1;
         }
     }
-    assert_eq!(counts, (37, 6));
+    assert_eq!(counts, (20, 3));
 }
 
 #[test]
@@ -79,8 +73,6 @@ fn route_p_both_types() {
 #[test]
 fn nonfinite_inputs_and_order() {
     for bad in [f64::NAN, f64::INFINITY, -1.0, 0.0] {
-        assert!(matches!(orifice_quarter_circle_coefficient(1.0, bad),
-            Err(Error::InvalidInput { name, .. }) if name == "d_o"));
         assert!(matches!(orifice_coefficient_from_loss(1.0, 0.5, bad),
             Err(Error::InvalidInput { name, .. }) if name == "k"));
     }

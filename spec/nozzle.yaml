@@ -10,9 +10,9 @@ signatures: |
   pub fn venturi_nozzle_coefficient<T: Float>(d: T, d_o: T) -> Result<T, Error>
   pub fn nozzle_expansibility<T: Float>(d: T, d_o: T, p1: T, p2: T, kappa: T) -> Result<T, Error>
 summary: "the nozzles of ISO 5167-3: discharge coefficients of the ISA 1932, long radius and venturi nozzles, and the expansibility factor of a nozzle"
-fixture: values.tsv isa_1932_nozzle_coefficient
-formula: "ISA 1932: C = 0.9900 - 0.2262 b^4.1 - (0.00175 b^2 - 0.0033 b^4.15)(1e6/Re_D)^1.15; long radius: C = 0.9965 - 0.00653 b^0.5 (1e6/Re_D)^0.5; venturi nozzle: C = 0.9858 - 0.196 b^4.5; eps = sqrt(kappa tau^(2/kappa)/(kappa - 1) (1 - b^4)/(1 - b^4 tau^(2/kappa)) (1 - tau^((kappa-1)/kappa))/(1 - tau)) (module doc of src/nozzle.rs)"
-range_note: "d_o < d; p2 <= p1; kappa > 1; stated ranges as recalled (standard not read; check before use): ISA 1932 0.3 <= beta <= 0.8, 2e4 <= Re_D <= 1e7; long radius 0.2 <= beta <= 0.8, 1e4 <= Re_D <= 1e7; venturi nozzle 0.316 <= beta <= 0.775, 1.5e5 <= Re_D <= 2e6; p2/p1 >= 0.75; documented, not checked"
+fixture: values.tsv nozzle_expansibility
+formula: "withdrawn (docs/WITHDRAWN.md): the three nozzle discharge coefficients have no equation here; eps = sqrt(kappa tau^(2/kappa)/(kappa - 1) (1 - b^4)/(1 - b^4 tau^(2/kappa)) (1 - tau^((kappa-1)/kappa))/(1 - tau)) (module doc of src/nozzle.rs)"
+range_note: "withdrawn: isa_1932_nozzle_coefficient, long_radius_nozzle_coefficient, venturi_nozzle_coefficient return Error::NoValue for every input, no equation is kept (docs/WITHDRAWN.md); nozzle_expansibility: d_o < d; p2 <= p1; kappa > 1; p2/p1 >= 0.75 as recalled (standard not read); documented, not checked"
 citations:
   - source: "ISO 5167-3:2003, Part 3: Nozzles and Venturi nozzles; standard not read"
     locator: "missing"

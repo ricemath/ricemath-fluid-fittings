@@ -23,14 +23,14 @@ function cell(formula: string, run: () => number): string {
 }
 
 const rows: string[] = [
-  cell("=FLUIDFITTINGS.CV_TO_KV(10)", () => fn.cv_to_kv(10)),
+  cell("=FLUIDFITTINGS.CV_TO_K(10, 0.1)", () => fn.cv_to_k(10, 0.1)),
   cell("=FLUIDFITTINGS.PRESSURE_DROP(0.5, 998, 2)", () => fn.pressure_drop(0.5, 998, 2)),
   cell("=FLUIDFITTINGS.EXPANSION_SUDDEN(0.05, 0.1)", () => fn.expansion_sudden(0.05, 0.1)),
   cell("=FLUIDFITTINGS.BEND_MITER(45)", () => fn.bend_miter(45)),
   cell("=FLUIDFITTINGS.ORIFICE_COEFFICIENT(0.1, 0.05, 100000, 0)", () =>
     fn.orifice_coefficient(0.1, 0.05, 100000, 0),
   ),
-  cell("=FLUIDFITTINGS.K_TO_KV(-1, 0.1)", () => fn.k_to_kv(-1, 0.1)),
+  cell("=FLUIDFITTINGS.K_TO_CV(-1, 0.1)", () => fn.k_to_cv(-1, 0.1)),
   cell("=FLUIDFITTINGS.<unknown call>()", () => call(() => engine().f64.call("no_such", []))),
 ];
 console.log(rows.join("\n"));

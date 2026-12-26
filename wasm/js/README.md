@@ -29,14 +29,14 @@ Node. This program gets a result:
 import { load } from '@ricemath/fluid-fittings';
 
 const m = await load();
-console.log(m.f64.cvToKv(10));
+console.log(m.f64.cvToK(10, 0.1));
 console.log(m.f64.expansionSudden(0.05, 0.1));
 ```
 
 It prints:
 
 ```text
-8.649776554423017
+2137.0022654286386
 0.5625
 ```
 
@@ -47,7 +47,7 @@ import { load, FluidFittingsError } from '@ricemath/fluid-fittings';
 
 const m = await load();
 try {
-  m.f64.kToKv(-1, 0.1);
+  m.f64.expansionSudden(-1, 0.1);
 } catch (e) {
   if (!(e instanceof FluidFittingsError)) throw e;
   console.log(e.status, e.code, e.input);
@@ -58,7 +58,7 @@ try {
 It prints:
 
 ```text
-257 invalid_input k
+257 invalid_input d1
 must be finite and greater than 0
 ```
 
@@ -71,7 +71,7 @@ import { load } from '@ricemath/fluid-fittings';
 const bytes = await (await fetch('/assets/fluid-fittings.wasm')).arrayBuffer();
 const m = await load(bytes);
 // or: const m = await load(await WebAssembly.compile(bytes));
-console.log(m.f64.cvToKv(10));
+console.log(m.f64.cvToK(10, 0.1));
 ```
 
 ## Functions
@@ -113,15 +113,20 @@ Arguments are positional numbers. Every function gives one number.
 - **Example:** `m` comes from `await load()`.
 
 ```js
-console.log(m.f64.cvToKv(10));
-console.log(m.f32.cvToKv(10));
+for (const f of [m.f64, m.f32]) {
+  try {
+    f.cvToKv(10);
+  } catch (e) {
+    console.log(e.code, e.reason);
+  }
+}
 ```
 
 Printed result (first line `f64`, second line `f32`):
 
 ```text
-8.649776554423017
-8.649776458740234
+no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
+no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** Multiplies by a fixed unit factor.
@@ -147,15 +152,20 @@ Printed result (first line `f64`, second line `f32`):
 - **Example:** `m` comes from `await load()`.
 
 ```js
-console.log(m.f64.kvToCv(8.65));
-console.log(m.f32.kvToCv(8.65));
+for (const f of [m.f64, m.f32]) {
+  try {
+    f.kvToCv(8.65);
+  } catch (e) {
+    console.log(e.code, e.reason);
+  }
+}
 ```
 
 Printed result (first line `f64`, second line `f32`):
 
 ```text
-10.000258325259129
-10.00025749206543
+no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
+no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** Divides by the same fixed unit factor.
@@ -182,15 +192,20 @@ Printed result (first line `f64`, second line `f32`):
 - **Example:** `m` comes from `await load()`.
 
 ```js
-console.log(m.f64.kToKv(2.5, 0.1));
-console.log(m.f32.kToKv(2.5, 0.1));
+for (const f of [m.f64, m.f32]) {
+  try {
+    f.kToKv(2.5, 0.1);
+  } catch (e) {
+    console.log(e.code, e.reason);
+  }
+}
 ```
 
 Printed result (first line `f64`, second line `f32`):
 
 ```text
-252.8933303174662
-252.8933563232422
+no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
+no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
@@ -217,15 +232,20 @@ Printed result (first line `f64`, second line `f32`):
 - **Example:** `m` comes from `await load()`.
 
 ```js
-console.log(m.f64.kvToK(50, 0.1));
-console.log(m.f32.kvToK(50, 0.1));
+for (const f of [m.f64, m.f32]) {
+  try {
+    f.kvToK(50, 0.1);
+  } catch (e) {
+    console.log(e.code, e.reason);
+  }
+}
 ```
 
 Printed result (first line `f64`, second line `f32`):
 
 ```text
-63.955036519059036
-63.95505142211914
+no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
+no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
@@ -258,7 +278,7 @@ Printed result (first line `f64`, second line `f32`):
 
 ```text
 292.369784035809
-292.36981201171875
+292.3697814941406
 ```
 
 - **Method:** Uses the link between K, the pipe area and the Cv definition.
@@ -290,8 +310,8 @@ console.log(m.f32.cvToK(50, 0.1));
 Printed result (first line `f64`, second line `f32`):
 
 ```text
-85.48009061714559
-85.4801025390625
+85.48009061714558
+85.48009490966797
 ```
 
 - **Method:** Uses the link between K, the pipe area and the Cv definition.
@@ -1129,15 +1149,20 @@ Printed result (first line `f64`, second line `f32`):
 - **Example:** `m` comes from `await load()`.
 
 ```js
-console.log(m.f64.orificeQuarterCircleCoefficient(0.1, 0.05));
-console.log(m.f32.orificeQuarterCircleCoefficient(0.1, 0.05));
+for (const f of [m.f64, m.f32]) {
+  try {
+    f.orificeQuarterCircleCoefficient(0.1, 0.05);
+  } catch (e) {
+    console.log(e.code, e.reason);
+  }
+}
 ```
 
 Printed result (first line `f64`, second line `f32`):
 
 ```text
-0.8018350000000001
-0.8018350005149841
+no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
+no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** A fit against the diameter ratio, as in ISO 15377.
@@ -1199,15 +1224,20 @@ Printed result (first line `f64`, second line `f32`):
 - **Example:** `m` comes from `await load()`.
 
 ```js
-console.log(m.f64.isa1932NozzleCoefficient(0.1, 0.05, 100000));
-console.log(m.f32.isa1932NozzleCoefficient(0.1, 0.05, 100000));
+for (const f of [m.f64, m.f32]) {
+  try {
+    f.isa1932NozzleCoefficient(0.1, 0.05, 100000);
+  } catch (e) {
+    console.log(e.code, e.reason);
+  }
+}
 ```
 
 Printed result (first line `f64`, second line `f32`):
 
 ```text
-0.9732550601877383
-0.9732550978660583
+no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
+no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** The equation of ISO 5167-3.
@@ -1235,15 +1265,20 @@ Printed result (first line `f64`, second line `f32`):
 - **Example:** `m` comes from `await load()`.
 
 ```js
-console.log(m.f64.longRadiusNozzleCoefficient(0.1, 0.05, 100000));
-console.log(m.f32.longRadiusNozzleCoefficient(0.1, 0.05, 100000));
+for (const f of [m.f64, m.f32]) {
+  try {
+    f.longRadiusNozzleCoefficient(0.1, 0.05, 100000);
+  } catch (e) {
+    console.log(e.code, e.reason);
+  }
+}
 ```
 
 Printed result (first line `f64`, second line `f32`):
 
 ```text
-0.9818984761069264
-0.9818984866142273
+no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
+no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** The equation of ISO 5167-3.
@@ -1270,15 +1305,20 @@ Printed result (first line `f64`, second line `f32`):
 - **Example:** `m` comes from `await load()`.
 
 ```js
-console.log(m.f64.venturiNozzleCoefficient(0.1, 0.05));
-console.log(m.f32.venturiNozzleCoefficient(0.1, 0.05));
+for (const f of [m.f64, m.f32]) {
+  try {
+    f.venturiNozzleCoefficient(0.1, 0.05);
+  } catch (e) {
+    console.log(e.code, e.reason);
+  }
+}
 ```
 
 Printed result (first line `f64`, second line `f32`):
 
 ```text
-0.9771379419304648
-0.9771379828453064
+no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
+no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** The equation of ISO 5167-3.
@@ -1344,15 +1384,15 @@ Printed result (first line `f64`, second line `f32`):
 - **Example:** `m` comes from `await load()`.
 
 ```js
-console.log(m.f64.massFlow(5, 0.1, 0.05, 100, 998, 0.001, 1));
-console.log(m.f32.massFlow(5, 0.1, 0.05, 100, 998, 0.001, 1));
+console.log(m.f64.massFlow(0, 0.1, 0.05, 100, 998, 0.001, 1));
+console.log(m.f32.massFlow(0, 0.1, 0.05, 100, 998, 0.001, 1));
 ```
 
 Printed result (first line `f64`, second line `f32`):
 
 ```text
-0.885279479305701
-0.8852795958518982
+0.5638098550621276
+0.5638098120689392
 ```
 
 - **Method:** Repeats a guess of the flow until the discharge coefficient and the flow agree.
@@ -1382,15 +1422,15 @@ Printed result (first line `f64`, second line `f32`):
 - **Example:** `m` comes from `await load()`.
 
 ```js
-console.log(m.f64.differentialPressure(5, 0.1, 0.05, 0.9, 998, 0.001, 1));
-console.log(m.f32.differentialPressure(5, 0.1, 0.05, 0.9, 998, 0.001, 1));
+console.log(m.f64.differentialPressure(0, 0.1, 0.05, 0.9, 998, 0.001, 1));
+console.log(m.f32.differentialPressure(0, 0.1, 0.05, 0.9, 998, 0.001, 1));
 ```
 
 Printed result (first line `f64`, second line `f32`):
 
 ```text
-103.35327051576058
-103.3532485961914
+258.97751496117365
+258.9775085449219
 ```
 
 - **Method:** Solves the meter flow equation directly for the pressure difference.

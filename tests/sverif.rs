@@ -10,9 +10,7 @@ use std::fs;
 use ricemath_fluid_fittings::contraction::contraction_beveled;
 use ricemath_fluid_fittings::diffuser::{diffuser_curved, diffuser_pipe_reducer};
 use ricemath_fluid_fittings::entrance::entrance_beveled_orifice;
-use ricemath_fluid_fittings::orifice::{
-    orifice_coefficient_from_loss, orifice_quarter_circle_coefficient,
-};
+use ricemath_fluid_fittings::orifice::orifice_coefficient_from_loss;
 use ricemath_fluid_fittings::*;
 
 struct Fresh {
@@ -68,10 +66,6 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     match name {
         "entrance_sharp" => Ok(entrance_sharp()),
         "exit_normal" => Ok(exit_normal()),
-        "cv_to_kv" => cv_to_kv(a[0]),
-        "kv_to_cv" => kv_to_cv(a[0]),
-        "k_to_kv" => k_to_kv(a[0], a[1]),
-        "kv_to_k" => kv_to_k(a[0], a[1]),
         "k_to_cv" => k_to_cv(a[0], a[1]),
         "cv_to_k" => cv_to_k(a[0], a[1]),
         "change_k_basis" => change_k_basis(a[0], a[1], a[2]),
@@ -96,11 +90,7 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
         "orifice_expansibility" => orifice_expansibility(a[0], a[1], a[2], a[3], a[4]),
         "orifice_pressure_loss" => orifice_pressure_loss(a[0], a[1], a[2], a[3]),
         "orifice_loss_coefficient" => orifice_loss_coefficient(a[0], a[1], a[2]),
-        "orifice_quarter_circle_coefficient" => orifice_quarter_circle_coefficient(a[0], a[1]),
         "orifice_coefficient_from_loss" => orifice_coefficient_from_loss(a[0], a[1], a[2]),
-        "isa_1932_nozzle_coefficient" => isa_1932_nozzle_coefficient(a[0], a[1], a[2]),
-        "long_radius_nozzle_coefficient" => long_radius_nozzle_coefficient(a[0], a[1], a[2]),
-        "venturi_nozzle_coefficient" => venturi_nozzle_coefficient(a[0], a[1]),
         "nozzle_expansibility" => nozzle_expansibility(a[0], a[1], a[2], a[3], a[4]),
         "mass_flow" => mass_flow(c(0), a[1], a[2], a[3], a[4], a[5], a[6]),
         "differential_pressure" => differential_pressure(c(0), a[1], a[2], a[3], a[4], a[5], a[6]),
@@ -131,7 +121,6 @@ fn tolerances<T: Float>() -> HashMap<String, f64> {
         ("diffuser_curved", 16.0, 32.0),
         ("diffuser_pipe_reducer", 16.0, 16.0),
         ("entrance_beveled_orifice", 16.0, 16.0),
-        ("orifice_quarter_circle_coefficient", 16.0, 16.0),
         ("orifice_coefficient_from_loss", 16.0, 16.0),
     ] {
         k.insert(name.to_string(), if wide { k64 } else { k32 });
@@ -375,7 +364,7 @@ fn d3_8_diffuser_branch_at_20_degrees() {
 
 #[test]
 fn d3_9_flow_arguments() {
-    let m = Meter::VenturiNozzle;
+    let m = Meter::Orifice(Taps::Corner);
     for (dp, rho, mu, eps) in [
         (0.0, 1e3, 1e-3, 1.0),
         (-1.0, 1e3, 1e-3, 1.0),
@@ -397,7 +386,7 @@ fn d3_9_flow_arguments() {
 
 #[test]
 fn d4_round_trips() {
-    let m = Meter::Isa1932Nozzle;
+    let m = Meter::Orifice(Taps::Corner);
     let qm = mass_flow(m, 0.2, 0.1, 2e4, 998.0, 1e-3, 1.0).unwrap();
     let dp = differential_pressure(m, 0.2, 0.1, qm, 998.0, 1e-3, 1.0).unwrap();
     assert!((dp - 2e4).abs() <= 128.0 * f64::EPSILON * 2e4, "dp {dp}");
@@ -407,7 +396,7 @@ fn d4_round_trips() {
 
 #[test]
 fn replay_helper_is_used() {
-    common::replay::<f64, _>("cv_to_kv", |a| cv_to_kv(a[0])).counts();
+    common::replay::<f64, _>("cv_to_k", |a| cv_to_k(a[0], a[1])).counts();
 }
 
 // ---- SVERIF fix 2: the statements that report.md marked SKIPPED (F2) ----
@@ -490,9 +479,6 @@ fn d3_16_no_convergence_search() {
         Meter::Orifice(Taps::Corner),
         Meter::Orifice(Taps::Flange),
         Meter::Orifice(Taps::DAndHalfD),
-        Meter::Isa1932Nozzle,
-        Meter::LongRadiusNozzle,
-        Meter::VenturiNozzle,
     ];
     let mut found = 0;
     for m in meters {
@@ -661,9 +647,6 @@ fn d4_14_meter_round_trip() {
         Meter::Orifice(Taps::Corner),
         Meter::Orifice(Taps::Flange),
         Meter::Orifice(Taps::DAndHalfD),
-        Meter::Isa1932Nozzle,
-        Meter::LongRadiusNozzle,
-        Meter::VenturiNozzle,
     ];
     for m in meters {
         for dp in [2e3, 2e4, 1e5, 5e5] {
@@ -679,7 +662,7 @@ fn d4_14_meter_round_trip() {
 
 #[test]
 fn d4_15_flow_monotone() {
-    for code in 0..6 {
+    for code in 0..3 {
         let m = common::meter(f64::from(code));
         assert!(rising(
             |dp| mass_flow(m, 0.2, 0.1, dp, 998.0, 1e-3, 1.0).unwrap(),
@@ -1027,7 +1010,7 @@ fn binding_input<T: Float>() -> String {
     for p in &points {
         *counts.entry(&p.function).or_insert(0) += 1;
     }
-    assert_eq!(counts.len(), 38);
+    assert_eq!(counts.len(), 30);
     assert!(counts.values().all(|&n| n >= 3));
     let mut add = |function, args| {
         points.push(Fresh {
@@ -1273,7 +1256,14 @@ fn documentation_spec_test_and_dataset_inventory() {
                 .all(|p| p == test)
         );
         let test_source = fs::read_to_string(test).unwrap();
+        let withdrawn = include_str!("../docs/withdrawn.txt");
         for name in field("functions: [").trim_end_matches(']').split(", ") {
+            if withdrawn
+                .lines()
+                .any(|l| l.split('\t').next() == Some(name))
+            {
+                continue;
+            }
             for precision in ["f64", "f32"] {
                 let suffix = if test == "tests/contraction.rs" {
                     format!("{}_{}", name.trim_start_matches("contraction_"), precision)
@@ -1297,7 +1287,7 @@ fn documentation_spec_test_and_dataset_inventory() {
             count += 1;
         }
     }
-    assert_eq!(count, 38);
+    assert_eq!(count, 30);
 }
 
 // Given Excel lint directives, when scanned, then only named rules with reasons pass.
@@ -1350,7 +1340,7 @@ fn d2_fresh_point_quotas_and_f64_gaps() {
     for p in first_rows() {
         let (index, codes, quota) = match p.function.as_str() {
             "orifice_coefficient" => (Some(3), 3, 6),
-            "mass_flow" | "differential_pressure" => (Some(0), 6, 4),
+            "mass_flow" | "differential_pressure" => (Some(0), 3, 4),
             "diffuser_conical" => (None, 1, 8),
             _ => (None, 1, 6),
         };
@@ -1514,7 +1504,8 @@ for suffix in ('', '_f32'):
              *(p for p in pathlib.Path('tests/data').glob('*.tsv')
                if p.name != 'uncertain_reference.tsv' and p.name.endswith('_f32.tsv') == bool(suffix))]
     covered = set.union(*(check_specs.keys_of(str(p.resolve())) for p in paths))
-    assert set(api) <= covered
+    withdrawn = {l.split('\t')[0] for l in read('docs/withdrawn.txt').splitlines() if l.strip() and not l.startswith('#')}
+    assert set(api) - withdrawn <= covered
 gate = read('tools/gate.sh').split('step "Excel: eslint (typescript-eslint strict) and prettier --check"')[1].split('require_tool eslint')[0]
 assert subprocess.run(['bash', '-euo', 'pipefail', '-c', gate]).returncode == 0
 probe = pathlib.Path(tempfile.mkdtemp(prefix='sverif-gate-', dir='target'))
@@ -1648,23 +1639,6 @@ fn d3_1_first_error_names_both_types() {
 }
 
 #[test]
-fn d3_19_venturi_equals_independent_first_step() {
-    for p in fresh()
-        .iter()
-        .filter(|p| p.function == "mass_flow" && p.args[0].to_bits() == 5.0_f64.to_bits())
-    {
-        let a = &p.args;
-        let b = a[2] / a[1];
-        let c = 0.9858 - 0.196 * b.powf(4.5);
-        let first = c * a[6] * core::f64::consts::PI / 4.0
-            * a[2].powi(2)
-            * (2.0 * a[3] * a[4] / (1.0 - b.powi(4))).sqrt();
-        assert!((first - p.o).abs() <= 16.0 * f64::EPSILON * p.o);
-        assert!((call(&p.function, a).unwrap() - first).abs() <= 16.0 * f64::EPSILON * first);
-    }
-}
-
-#[test]
 fn d4_19_threads_repeat_both_types() {
     let points = fresh();
     let bits = |p: &Fresh| {
@@ -1723,20 +1697,9 @@ fn d2_route_x_public_values_and_exact_conversion_difference() {
 
 #[test]
 fn d3_16_d3_19_iteration_count_has_no_public_observable() {
-    // Venturi nozzle: C is independent of Re, so one update and any number of repeats give
-    // the same bits. Viscosity changes Re but not the result: no public output separates them.
-    let base: f64 = mass_flow(Meter::VenturiNozzle, 0.2, 0.1, 1e4, 998.0, 1e-3, 1.0).unwrap();
-    for mu in [1e-12, 1e-6, 1.0, 1e3, 1e8] {
-        let w: f64 = mass_flow(Meter::VenturiNozzle, 0.2, 0.1, 1e4, 998.0, mu, 1.0).unwrap();
-        assert_eq!(w.to_bits(), base.to_bits());
-    }
     // The only observable of the 100-step bound is the reason text of NoConvergence.
     let mut reasons = std::collections::BTreeSet::new();
-    for m in [
-        Meter::Orifice(Taps::Corner),
-        Meter::Isa1932Nozzle,
-        Meter::VenturiNozzle,
-    ] {
+    for m in [Meter::Orifice(Taps::Corner), Meter::Orifice(Taps::Flange)] {
         for mu in [1e-12, 1e-3, 1e8] {
             for dp in [1e-9, 1.0, 1e12] {
                 for d_o in [0.001, 0.1, 0.19] {

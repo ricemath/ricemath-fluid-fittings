@@ -18,7 +18,7 @@ The task groups follow [the README](../../README.md#what-you-can-compute).
 
 | Question or search term | Public function | Guide |
 |---|---|---|
-| How do I convert valve Cv to Kv, or a valve flow coefficient to K? | `cv_to_kv`, `kv_to_cv`, `cv_to_k`, `kv_to_k`, `k_to_cv`, `k_to_kv` | [Valve coefficients](convert-valve-flow-coefficients.md) |
+| How do I convert valve Cv to K, or K to Cv? | `cv_to_k`, `k_to_cv` | [Valve coefficients](convert-valve-flow-coefficients.md) |
 | How do I compute pressure drop, pressure loss or Δp from K? | `pressure_drop` | [Pressure drop](pressure-drop-from-loss-coefficient.md) |
 | How do I recover K from measured loss, or change the reference pipe velocity? | `k_from_pressure_drop`, `change_k_basis` | [K and velocity basis](pressure-drop-from-loss-coefficient.md) |
 | What is K for a sharp, rounded, angled, beveled or re-entrant inlet? | `entrance_sharp`, `entrance_rounded`, `entrance_angled`, `entrance_beveled`, `entrance_distance` | [Entrance losses](pipe-entrance-and-exit-loss-coefficients.md) |

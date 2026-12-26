@@ -43,17 +43,6 @@ fn kind_name_is_exact_for_every_kind() {
 }
 
 #[test]
-fn error_code_of_a_failed_call_has_the_exact_kind() {
-    let mut out = 0.0_f64;
-    let mut d = core::mem::MaybeUninit::<capi::RmFluidfittingsErrorDetail>::uninit();
-    // SAFETY: `out` and `d` are valid for one write each.
-    let code = unsafe { capi::rm_fluidfittings_cv_to_kv(-1.0, &raw mut out, d.as_mut_ptr()) };
-    assert_eq!(code, 1 + 256);
-    assert_eq!(capi::rm_fluidfittings_error_kind(code), 1);
-    assert_eq!(name_of(code), "invalid_input");
-}
-
-#[test]
 fn version_string_is_nul_terminated() {
     let p = capi::rm_fluidfittings_version();
     let want = ricemath_fluid_fittings::VERSION;

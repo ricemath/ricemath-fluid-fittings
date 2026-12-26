@@ -64,7 +64,7 @@ fn gil_is_released_around_pure_math() -> Result<(), String> {
 import threading
 cases = [
     ("orifice_coefficient", (0.1, 0.05, 1e5, 1)),
-    ("mass_flow", (3, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0)),
+    ("mass_flow", (0, 0.1, 0.05, 100.0, 998.0, 1e-3, 1.0)),
     ("bend_rounded_f32", (0.1, 0.2, 45.0, 0.02)),
 ]
 want = {name: _functions.EXPORTS[name](*args) for name, args in cases}

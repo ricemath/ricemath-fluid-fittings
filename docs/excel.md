@@ -35,14 +35,14 @@ Windows or Excel may warn about an unsigned add-in. Your organisation may block 
 
 ## Quick start
 
-Type this formula in a cell. It changes a valve rating from Cv (US) to Kv (metric):
+Type this formula in a cell. It changes a valve rating from Cv (US) to a loss coefficient K in a 0.1 m pipe:
 
 <!-- example-check -->
 ```text
-=FLUIDFITTINGS.CV_TO_KV(10)
+=FLUIDFITTINGS.CV_TO_K(10, 0.1)
 ```
 ```text
-8.64977655442
+2137.00226543
 ```
 
 Now type a bad input. A negative loss coefficient is not allowed, so the cell shows `#NUM!`. Hover over the cell to read the cause:
@@ -854,7 +854,7 @@ None. This function takes no argument.
 =FLUIDFITTINGS.ISA_1932_NOZZLE_COEFFICIENT(0.1, 0.05, 100000)
 ```
 ```text
-0.973255060188
+#NUM!: no_value: withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** The equation of ISO 5167-3.
@@ -887,7 +887,7 @@ None. This function takes no argument.
 =FLUIDFITTINGS.LONG_RADIUS_NOZZLE_COEFFICIENT(0.1, 0.05, 100000)
 ```
 ```text
-0.981898476107
+#NUM!: no_value: withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** The equation of ISO 5167-3.
@@ -954,7 +954,7 @@ None. This function takes no argument.
 =FLUIDFITTINGS.VENTURI_NOZZLE_COEFFICIENT(0.1, 0.05)
 ```
 ```text
-0.97713794193
+#NUM!: no_value: withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** The equation of ISO 5167-3.
@@ -1155,7 +1155,7 @@ None. This function takes no argument.
 =FLUIDFITTINGS.ORIFICE_QUARTER_CIRCLE_COEFFICIENT(0.1, 0.05)
 ```
 ```text
-0.801835
+#NUM!: no_value: withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** A fit against the diameter ratio, as in ISO 15377.
@@ -1218,7 +1218,7 @@ None. This function takes no argument.
 =FLUIDFITTINGS.CV_TO_KV(10)
 ```
 ```text
-8.64977655442
+#NUM!: no_value: withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** Multiplies by a fixed unit factor.
@@ -1282,7 +1282,7 @@ None. This function takes no argument.
 =FLUIDFITTINGS.K_TO_KV(0.5, 0.1)
 ```
 ```text
-565.486677646
+#NUM!: no_value: withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
@@ -1313,7 +1313,7 @@ None. This function takes no argument.
 =FLUIDFITTINGS.KV_TO_CV(10)
 ```
 ```text
-11.5609922835
+#NUM!: no_value: withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** Divides by the same fixed unit factor.
@@ -1345,7 +1345,7 @@ None. This function takes no argument.
 =FLUIDFITTINGS.KV_TO_K(100, 0.1)
 ```
 ```text
-15.9887591298
+#NUM!: no_value: withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
@@ -1492,12 +1492,12 @@ node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_f
 
 <!-- expected output of excel/examples/example.ts -->
 ```text
-=FLUIDFITTINGS.CV_TO_KV(10) -> 8.64977655442
+=FLUIDFITTINGS.CV_TO_K(10, 0.1) -> 2137.00226543
 =FLUIDFITTINGS.PRESSURE_DROP(0.5, 998, 2) -> 998
 =FLUIDFITTINGS.EXPANSION_SUDDEN(0.05, 0.1) -> 0.5625
 =FLUIDFITTINGS.BEND_MITER(45) -> 0.304196330927
 =FLUIDFITTINGS.ORIFICE_COEFFICIENT(0.1, 0.05, 100000, 0) -> 0.606873163265
-=FLUIDFITTINGS.K_TO_KV(-1, 0.1) -> #NUM!: invalid_input (k): must be finite and greater than 0
+=FLUIDFITTINGS.K_TO_CV(-1, 0.1) -> #NUM!: invalid_input (k): must be finite and greater than 0
 =FLUIDFITTINGS.<unknown call>() -> #VALUE!: bad_call: unknown function name: no_such
 ```
 
@@ -1527,14 +1527,14 @@ function cell(formula: string, run: () => number): string {
 }
 
 const rows: string[] = [
-  cell("=FLUIDFITTINGS.CV_TO_KV(10)", () => fn.cv_to_kv(10)),
+  cell("=FLUIDFITTINGS.CV_TO_K(10, 0.1)", () => fn.cv_to_k(10, 0.1)),
   cell("=FLUIDFITTINGS.PRESSURE_DROP(0.5, 998, 2)", () => fn.pressure_drop(0.5, 998, 2)),
   cell("=FLUIDFITTINGS.EXPANSION_SUDDEN(0.05, 0.1)", () => fn.expansion_sudden(0.05, 0.1)),
   cell("=FLUIDFITTINGS.BEND_MITER(45)", () => fn.bend_miter(45)),
   cell("=FLUIDFITTINGS.ORIFICE_COEFFICIENT(0.1, 0.05, 100000, 0)", () =>
     fn.orifice_coefficient(0.1, 0.05, 100000, 0),
   ),
-  cell("=FLUIDFITTINGS.K_TO_KV(-1, 0.1)", () => fn.k_to_kv(-1, 0.1)),
+  cell("=FLUIDFITTINGS.K_TO_CV(-1, 0.1)", () => fn.k_to_cv(-1, 0.1)),
   cell("=FLUIDFITTINGS.<unknown call>()", () => call(() => engine().f64.call("no_such", []))),
 ];
 console.log(rows.join("\n"));

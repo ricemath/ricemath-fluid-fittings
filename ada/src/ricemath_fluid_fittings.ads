@@ -139,6 +139,14 @@ is
           0,
           No_Value_Reason'Length,
           (No_Value, 0, No_Value_Reason'Length, No_Value_Reason));
+      Withdrawn_Reason   : constant String :=
+        "withdrawn: no clear free source, see docs/WITHDRAWN.md";
+      function Withdrawn return Result
+      is (False,
+          No_Value,
+          0,
+          Withdrawn_Reason'Length,
+          (No_Value, 0, Withdrawn_Reason'Length, Withdrawn_Reason));
       function Checked (X : Real) return Result
       is (if Is_Finite (X) then (True, No_Value, 0, 0, X) else No_Result);
    end Numerics;

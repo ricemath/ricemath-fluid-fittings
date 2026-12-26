@@ -179,15 +179,17 @@ fn guide_examples_match_executable_tests() {
 // Given the guide inputs, when computed, then the example and edge checks succeed.
 #[test]
 fn convert_valve_flow_coefficients_block_1() -> Result<(), ricemath_fluid_fittings::Error> {
-    use ricemath_fluid_fittings::{Error, cv_to_kv, k_to_cv, kv_to_k};
+    use ricemath_fluid_fittings::{Error, cv_to_k, k_to_cv};
     let cv = 10.0_f64; // US gal/min at 1 psi
     let diameter_m = 0.05; // pipe inner diameter, m
-    let kv = cv_to_kv(cv)?;
-    let k = kv_to_k(kv, diameter_m)?;
+    let k = cv_to_k(cv, diameter_m)?;
     let recovered_cv = k_to_cv(k, diameter_m)?;
-    println!("Kv = {kv} m³/h at 1 bar; K = {k}; Cv = {recovered_cv}");
+    println!("K = {k}; Cv = {recovered_cv}");
     assert!((recovered_cv - cv).abs() <= 16.0 * f64::EPSILON * cv);
-    assert!(matches!(cv_to_kv(0.0_f64), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        cv_to_k(0.0_f64, diameter_m),
+        Err(Error::InvalidInput { .. })
+    ));
     Ok::<(), Error>(())
 }
 
@@ -360,12 +362,7 @@ fn iso_5167_orifice_and_nozzle_flow_block_1() -> Result<(), ricemath_fluid_fitti
     let density_kg_m3 = 1000.0;
     let viscosity_pa_s = 0.001;
     let epsilon = 1.0; // incompressible liquid
-    for meter in [
-        Meter::Orifice(Taps::Corner),
-        Meter::Isa1932Nozzle,
-        Meter::LongRadiusNozzle,
-        Meter::VenturiNozzle,
-    ] {
+    for meter in [Meter::Orifice(Taps::Corner), Meter::Orifice(Taps::Flange)] {
         let qm = mass_flow(
             meter,
             pipe_diameter_m,

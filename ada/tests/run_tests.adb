@@ -133,10 +133,10 @@ procedure Run_Tests is
          end Visit;
       begin
          Read ("tests/fixtures/values.tsv", Visit'Access);
-         Assert (Count = 2905, "double row count differs from Go");
+         Assert (Count = 2349, "double row count differs from Go");
          Count := 0;
          Read ("tests/fixtures/values_f32.tsv", Visit'Access);
-         Assert (Count = 2857, "single row count differs from Go");
+         Assert (Count = 2301, "single row count differs from Go");
          Assert (Number ("nan", 1).Kind = Not_A_Number, "NaN");
          Assert (Number ("inf", 1).Kind = Positive_Infinity, "inf");
          Assert (Number ("-inf", 1).Kind = Negative_Infinity, "-inf");
