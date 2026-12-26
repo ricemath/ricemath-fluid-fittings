@@ -434,8 +434,8 @@ pub fn orifice_loss_coefficient<T: Float>(d: T, d_o: T, c: T) -> Result<T, Error
 ///
 /// ```
 /// use ricemath_fluid_fittings::orifice::orifice_quarter_circle_coefficient;
-/// let c = orifice_quarter_circle_coefficient(0.1_f64, 0.05).unwrap();
-/// assert!((c - 0.8018).abs() < 1e-3);
+/// // Withdrawn: the call returns an error.
+/// assert!(orifice_quarter_circle_coefficient(0.1_f64, 0.05).is_err());
 /// ```
 ///
 /// # How it fits

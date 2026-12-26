@@ -89,12 +89,9 @@ use crate::orifice::orifice_coefficient;
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_fittings::{mass_flow, venturi_nozzle_coefficient, Meter};
-/// let qm = mass_flow(Meter::VenturiNozzle, 0.1_f64, 0.05, 100.0, 998.0, 1e-3, 1.0).unwrap();
-/// let c = venturi_nozzle_coefficient(0.1_f64, 0.05).unwrap();
-/// let expected = c * core::f64::consts::PI / 4.0 * 0.05_f64.powi(2)
-///     * (2.0_f64 * 100.0 * 998.0).sqrt() / (1.0_f64 - 0.5_f64.powi(4)).sqrt();
-/// assert!((qm - expected).abs() <= 16.0 * f64::EPSILON * expected);
+/// use ricemath_fluid_fittings::{mass_flow, Meter};
+/// // The nozzle meters are withdrawn: each call returns an error.
+/// assert!(mass_flow(Meter::VenturiNozzle, 0.1_f64, 0.05, 100.0, 998.0, 1e-3, 1.0).is_err());
 /// ```
 ///
 /// # How it fits
@@ -180,10 +177,9 @@ pub fn mass_flow<T: Float>(
 ///
 /// ```
 /// use ricemath_fluid_fittings::{mass_flow, differential_pressure, Meter};
-/// let meter = Meter::VenturiNozzle;
-/// let qm = mass_flow(meter, 0.1_f64, 0.05, 100.0, 998.0, 1e-3, 1.0).unwrap();
-/// let dp = differential_pressure(meter, 0.1, 0.05, qm, 998.0, 1e-3, 1.0).unwrap();
-/// assert!((dp - 100.0).abs() <= 128.0 * f64::EPSILON * 100.0);
+/// // The nozzle meters are withdrawn: each call returns an error.
+/// assert!(mass_flow(Meter::VenturiNozzle, 0.1_f64, 0.05, 100.0, 998.0, 1e-3, 1.0).is_err());
+/// assert!(differential_pressure(Meter::VenturiNozzle, 0.1_f64, 0.05, 5.0, 998.0, 1e-3, 1.0).is_err());
 /// ```
 ///
 /// # How it fits

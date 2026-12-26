@@ -35,8 +35,8 @@ fn pipe_limit(d_o: f64) -> Limit {
 /// use ricemath_fluid_fittings::nozzle::isa_1932_nozzle_coefficient_u;
 /// use ricemath_fluid_fittings::uncertain::Measured;
 /// let m = |v, s| Measured::new(v, s).unwrap();
-/// let r = isa_1932_nozzle_coefficient_u(m(0.1_f64, 0.0005), m(0.05, 0.0005), m(1.0e5, 1.0e3)).unwrap();
-/// assert!(r.std_dev > 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(isa_1932_nozzle_coefficient_u(m(0.1_f64, 0.0005), m(0.05, 0.0005), m(1.0e5, 1.0e3)).is_err());
 /// ```
 ///
 /// # See also
@@ -65,8 +65,8 @@ pub fn isa_1932_nozzle_coefficient_u<T: Float>(
 ///
 /// ```
 /// use ricemath_fluid_fittings::nozzle::isa_1932_nozzle_coefficient_propagate;
-/// let p = isa_1932_nozzle_coefficient_propagate([0.1_f64, 0.05, 1.0e5], [0.0_f64; 3], None).unwrap();
-/// assert_eq!(p.output.std_dev, 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(isa_1932_nozzle_coefficient_propagate([0.1_f64, 0.05, 1.0e5], [0.0_f64; 3], None).is_err());
 /// ```
 ///
 /// # See also
@@ -97,8 +97,8 @@ pub fn isa_1932_nozzle_coefficient_propagate<T: Float>(
 /// use ricemath_fluid_fittings::nozzle::long_radius_nozzle_coefficient_u;
 /// use ricemath_fluid_fittings::uncertain::Measured;
 /// let m = |v, s| Measured::new(v, s).unwrap();
-/// let r = long_radius_nozzle_coefficient_u(m(0.1_f64, 0.0005), m(0.05, 0.0005), m(1.0e5, 1.0e3)).unwrap();
-/// assert!(r.std_dev > 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(long_radius_nozzle_coefficient_u(m(0.1_f64, 0.0005), m(0.05, 0.0005), m(1.0e5, 1.0e3)).is_err());
 /// ```
 ///
 /// # See also
@@ -127,8 +127,8 @@ pub fn long_radius_nozzle_coefficient_u<T: Float>(
 ///
 /// ```
 /// use ricemath_fluid_fittings::nozzle::long_radius_nozzle_coefficient_propagate;
-/// let p = long_radius_nozzle_coefficient_propagate([0.1_f64, 0.05, 1.0e5], [0.0_f64; 3], None).unwrap();
-/// assert_eq!(p.output.std_dev, 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(long_radius_nozzle_coefficient_propagate([0.1_f64, 0.05, 1.0e5], [0.0_f64; 3], None).is_err());
 /// ```
 ///
 /// # See also
@@ -159,8 +159,8 @@ pub fn long_radius_nozzle_coefficient_propagate<T: Float>(
 /// use ricemath_fluid_fittings::nozzle::venturi_nozzle_coefficient_u;
 /// use ricemath_fluid_fittings::uncertain::Measured;
 /// let m = |v, s| Measured::new(v, s).unwrap();
-/// let r = venturi_nozzle_coefficient_u(m(0.1_f64, 0.0005), m(0.05, 0.0005)).unwrap();
-/// assert!(r.std_dev > 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(venturi_nozzle_coefficient_u(m(0.1_f64, 0.0005), m(0.05, 0.0005)).is_err());
 /// ```
 ///
 /// # See also
@@ -188,8 +188,8 @@ pub fn venturi_nozzle_coefficient_u<T: Float>(
 ///
 /// ```
 /// use ricemath_fluid_fittings::nozzle::venturi_nozzle_coefficient_propagate;
-/// let p = venturi_nozzle_coefficient_propagate([0.1_f64, 0.05], [0.0_f64; 2], None).unwrap();
-/// assert_eq!(p.output.std_dev, 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(venturi_nozzle_coefficient_propagate([0.1_f64, 0.05], [0.0_f64; 2], None).is_err());
 /// ```
 ///
 /// # See also

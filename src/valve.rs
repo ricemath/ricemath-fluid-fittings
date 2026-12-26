@@ -54,8 +54,8 @@ const GPM_M3S: f64 = GALLON_M3 / 60.0;
 ///
 /// ```
 /// use ricemath_fluid_fittings::cv_to_kv;
-/// let kv = cv_to_kv(10.0_f64).unwrap();
-/// assert!((kv - 8.649_776_554_423_017).abs() < 1e-13);
+/// // Withdrawn: the call returns an error.
+/// assert!(cv_to_kv(10.0_f64).is_err());
 /// ```
 ///
 /// # How it fits
@@ -100,8 +100,8 @@ pub fn cv_to_kv<T: Float>(cv: T) -> Result<T, Error> {
 ///
 /// ```
 /// use ricemath_fluid_fittings::kv_to_cv;
-/// let cv = kv_to_cv(10.0_f64).unwrap();
-/// assert!((cv - 11.560_992_283_536_564).abs() < 1e-12);
+/// // Withdrawn: the call returns an error.
+/// assert!(kv_to_cv(10.0_f64).is_err());
 /// ```
 ///
 /// # How it fits
@@ -148,8 +148,8 @@ pub fn kv_to_cv<T: Float>(kv: T) -> Result<T, Error> {
 ///
 /// ```
 /// use ricemath_fluid_fittings::k_to_kv;
-/// let kv = k_to_kv(1.0_f64, 0.1).unwrap();
-/// assert!((kv - 399.859_464_434_253).abs() < 1e-9);
+/// // Withdrawn: the call returns an error.
+/// assert!(k_to_kv(1.0_f64, 0.1).is_err());
 /// ```
 ///
 /// # How it fits
@@ -198,8 +198,8 @@ pub fn k_to_kv<T: Float>(k: T, d: T) -> Result<T, Error> {
 ///
 /// ```
 /// use ricemath_fluid_fittings::kv_to_k;
-/// let k = kv_to_k(400.0_f64, 0.1).unwrap();
-/// assert!((k - 0.999_297_445_610_297_5).abs() < 1e-12);
+/// // Withdrawn: the call returns an error.
+/// assert!(kv_to_k(400.0_f64, 0.1).is_err());
 /// ```
 ///
 /// # How it fits

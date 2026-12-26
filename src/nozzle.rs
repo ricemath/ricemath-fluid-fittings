@@ -84,8 +84,8 @@ use crate::float::Float;
 ///
 /// ```
 /// use ricemath_fluid_fittings::isa_1932_nozzle_coefficient;
-/// let c = isa_1932_nozzle_coefficient(1.0_f64, 0.5, 1.0e6).unwrap();
-/// assert!((c - 0.976_557_628_990_061_8).abs() < 1e-12);
+/// // Withdrawn: the call returns an error.
+/// assert!(isa_1932_nozzle_coefficient(1.0_f64, 0.5, 1.0e6).is_err());
 /// ```
 ///
 /// # How it fits
@@ -145,8 +145,8 @@ pub fn isa_1932_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result<T,
 ///
 /// ```
 /// use ricemath_fluid_fittings::long_radius_nozzle_coefficient;
-/// let c = long_radius_nozzle_coefficient(1.0_f64, 0.5, 1.0e6).unwrap();
-/// assert!((c - 0.991_882_592_718_851_9).abs() < 1e-12);
+/// // Withdrawn: the call returns an error.
+/// assert!(long_radius_nozzle_coefficient(1.0_f64, 0.5, 1.0e6).is_err());
 /// ```
 ///
 /// # How it fits
@@ -204,8 +204,8 @@ pub fn long_radius_nozzle_coefficient<T: Float>(d: T, d_o: T, re_d: T) -> Result
 ///
 /// ```
 /// use ricemath_fluid_fittings::venturi_nozzle_coefficient;
-/// let c = venturi_nozzle_coefficient(1.0_f64, 0.5).unwrap();
-/// assert!((c - 0.977_137_941_930_464_8).abs() < 1e-12);
+/// // Withdrawn: the call returns an error.
+/// assert!(venturi_nozzle_coefficient(1.0_f64, 0.5).is_err());
 /// ```
 ///
 /// # How it fits

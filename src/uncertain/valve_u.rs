@@ -18,8 +18,8 @@ use crate::valve::{cv_to_k, k_to_cv};
 /// use ricemath_fluid_fittings::valve::cv_to_kv_u;
 /// use ricemath_fluid_fittings::uncertain::Measured;
 /// let m = |v, s| Measured::new(v, s).unwrap();
-/// let r = cv_to_kv_u(m(100.0_f64, 1.0)).unwrap();
-/// assert!(r.std_dev > 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(cv_to_kv_u(m(100.0_f64, 1.0)).is_err());
 /// ```
 ///
 /// # See also
@@ -44,8 +44,8 @@ pub fn cv_to_kv_u<T: Float>(cv: Measured<T>) -> Result<Uncertain<T>, UncertainEr
 ///
 /// ```
 /// use ricemath_fluid_fittings::valve::cv_to_kv_propagate;
-/// let p = cv_to_kv_propagate([100.0_f64], [0.0_f64; 1], None).unwrap();
-/// assert_eq!(p.output.std_dev, 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(cv_to_kv_propagate([100.0_f64], [0.0_f64; 1], None).is_err());
 /// ```
 ///
 /// # See also
@@ -76,8 +76,8 @@ pub fn cv_to_kv_propagate<T: Float>(
 /// use ricemath_fluid_fittings::valve::kv_to_cv_u;
 /// use ricemath_fluid_fittings::uncertain::Measured;
 /// let m = |v, s| Measured::new(v, s).unwrap();
-/// let r = kv_to_cv_u(m(100.0_f64, 1.0)).unwrap();
-/// assert!(r.std_dev > 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(kv_to_cv_u(m(100.0_f64, 1.0)).is_err());
 /// ```
 ///
 /// # See also
@@ -102,8 +102,8 @@ pub fn kv_to_cv_u<T: Float>(kv: Measured<T>) -> Result<Uncertain<T>, UncertainEr
 ///
 /// ```
 /// use ricemath_fluid_fittings::valve::kv_to_cv_propagate;
-/// let p = kv_to_cv_propagate([100.0_f64], [0.0_f64; 1], None).unwrap();
-/// assert_eq!(p.output.std_dev, 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(kv_to_cv_propagate([100.0_f64], [0.0_f64; 1], None).is_err());
 /// ```
 ///
 /// # See also
@@ -134,8 +134,8 @@ pub fn kv_to_cv_propagate<T: Float>(
 /// use ricemath_fluid_fittings::valve::k_to_kv_u;
 /// use ricemath_fluid_fittings::uncertain::Measured;
 /// let m = |v, s| Measured::new(v, s).unwrap();
-/// let r = k_to_kv_u(m(5.0_f64, 0.1), m(0.05, 0.001)).unwrap();
-/// assert!(r.std_dev > 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(k_to_kv_u(m(5.0_f64, 0.1), m(0.05, 0.001)).is_err());
 /// ```
 ///
 /// # See also
@@ -160,8 +160,8 @@ pub fn k_to_kv_u<T: Float>(k: Measured<T>, d: Measured<T>) -> Result<Uncertain<T
 ///
 /// ```
 /// use ricemath_fluid_fittings::valve::k_to_kv_propagate;
-/// let p = k_to_kv_propagate([5.0_f64, 0.05], [0.0_f64; 2], None).unwrap();
-/// assert_eq!(p.output.std_dev, 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(k_to_kv_propagate([5.0_f64, 0.05], [0.0_f64; 2], None).is_err());
 /// ```
 ///
 /// # See also
@@ -192,8 +192,8 @@ pub fn k_to_kv_propagate<T: Float>(
 /// use ricemath_fluid_fittings::valve::kv_to_k_u;
 /// use ricemath_fluid_fittings::uncertain::Measured;
 /// let m = |v, s| Measured::new(v, s).unwrap();
-/// let r = kv_to_k_u(m(50.0_f64, 1.0), m(0.05, 0.001)).unwrap();
-/// assert!(r.std_dev > 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(kv_to_k_u(m(50.0_f64, 1.0), m(0.05, 0.001)).is_err());
 /// ```
 ///
 /// # See also
@@ -221,8 +221,8 @@ pub fn kv_to_k_u<T: Float>(
 ///
 /// ```
 /// use ricemath_fluid_fittings::valve::kv_to_k_propagate;
-/// let p = kv_to_k_propagate([50.0_f64, 0.05], [0.0_f64; 2], None).unwrap();
-/// assert_eq!(p.output.std_dev, 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(kv_to_k_propagate([50.0_f64, 0.05], [0.0_f64; 2], None).is_err());
 /// ```
 ///
 /// # See also

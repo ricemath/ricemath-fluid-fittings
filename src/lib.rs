@@ -41,10 +41,9 @@
 //!
 //! ```
 //! use ricemath_fluid_fittings::{cv_to_kv, expansion_sudden, kv_to_k};
-//! let kv = cv_to_kv(10.0_f64).unwrap(); // 8.6497...
-//! assert!((kv - 8.649_776_554_423_017).abs() < 1e-13);
-//! let k = kv_to_k(400.0_f64, 0.1).unwrap(); // K in a 0.1 m pipe
-//! assert!((k - 0.999_297_445_610_297_5).abs() < 1e-12);
+//! // `cv_to_kv` and `kv_to_k` are withdrawn: each call returns an error.
+//! assert!(cv_to_kv(10.0_f64).is_err());
+//! assert!(kv_to_k(400.0_f64, 0.1).is_err());
 //! assert_eq!(expansion_sudden(0.5_f64, 1.0), Ok(0.5625));
 //! ```
 #![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]

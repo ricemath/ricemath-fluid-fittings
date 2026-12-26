@@ -510,8 +510,8 @@ pub fn orifice_loss_coefficient_propagate<T: Float>(
 /// use ricemath_fluid_fittings::orifice::orifice_quarter_circle_coefficient_u;
 /// use ricemath_fluid_fittings::uncertain::Measured;
 /// let m = |v, s| Measured::new(v, s).unwrap();
-/// let r = orifice_quarter_circle_coefficient_u(m(0.1_f64, 0.0005), m(0.05, 0.0005)).unwrap();
-/// assert!(r.std_dev > 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(orifice_quarter_circle_coefficient_u(m(0.1_f64, 0.0005), m(0.05, 0.0005)).is_err());
 /// ```
 ///
 /// # See also
@@ -539,8 +539,8 @@ pub fn orifice_quarter_circle_coefficient_u<T: Float>(
 ///
 /// ```
 /// use ricemath_fluid_fittings::orifice::orifice_quarter_circle_coefficient_propagate;
-/// let p = orifice_quarter_circle_coefficient_propagate([0.1_f64, 0.05], [0.0_f64; 2], None).unwrap();
-/// assert_eq!(p.output.std_dev, 0.0);
+/// // Withdrawn: the call returns an error.
+/// assert!(orifice_quarter_circle_coefficient_propagate([0.1_f64, 0.05], [0.0_f64; 2], None).is_err());
 /// ```
 ///
 /// # See also
