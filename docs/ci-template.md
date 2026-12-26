@@ -26,6 +26,10 @@ Change its package name and URL by hand.
 - No wasm crate: remove `LIB_WASM_PACKAGE` and the replay steps that use it in `wheels.yml`.
 - No Python package: delete `wheels.yml`.
 
+## Package test
+
+The jobs `native`, `musl` and `emulated` of `release-ci.yml` test the core crate from the unpacked package, as a user gets it: `cargo package --no-verify --locked`, exactly one `.crate` file, unpack it in a new folder, then `cargo test --release` there (`cross test` in the job `emulated`, with `CROSS_CONFIG` set to `.github/cross.toml`). The other crates of the workspace keep their tests (`--workspace --exclude "$LIB_CRATE"`). While the core crate version is not on crates.io, each of these steps passes `--config` with `patch.crates-io` and copies `vendor/generated/num-core` into the unpacked folder; the copy is only for this test. Remove both when the version is published.
+
 ## Fixed rules
 
 - Pin each action to a full commit id.

@@ -222,6 +222,40 @@ PYPACKAGE
 }
 if [ "${1:-}" = "--check-crate-package" ]; then check_crate_package "${2:?directory}"; exit; fi
 
+# Test the crate package as a user gets it: unpack the one .crate in a new folder outside the
+# repository and run its tests there with a PATH that has only the Rust build tools (no python3,
+# node or git). The core crate 0.1.3 is not on crates.io yet and cargo ignores [patch.crates-io] of a
+# package, so the copy of vendor/generated/num-core in the unpacked folder is only for this test.
+check_package_tests() {
+  local repo=$PWD cfg='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+  local work crate_dir tool bin found out count
+  local -a crates
+  rm -f "$repo"/target/package/ricemath-fluid-fittings-*.crate
+  nice -n 10 cargo package --no-verify --allow-dirty --offline --config "$cfg" >/dev/null 2>&1 \
+    || fail "cargo package failed"
+  crates=("$repo"/target/package/ricemath-fluid-fittings-*.crate)
+  [ "${#crates[@]}" -eq 1 ] && [ -f "${crates[0]}" ] || fail "expected exactly one .crate file"
+  work=$(mktemp -d)
+  bin="$work/bin"
+  mkdir -p "$bin"
+  tar -xzf "${crates[0]}" -C "$work"
+  crate_dir=$(echo "$work"/ricemath-fluid-fittings-*/)
+  mkdir -p "$crate_dir/vendor/generated"
+  cp -R "$repo/vendor/generated/num-core" "$crate_dir/vendor/generated/num-core"
+  for name in cargo rustc cc gcc ld as ar; do
+    found=$(command -v "$name" || true)
+    if [ -n "$found" ]; then ln -s "$found" "$bin/$name"; fi
+  done
+  out="$work/test.log"
+  (cd "$crate_dir" && nice -n 10 env PATH="$bin" CARGO_TARGET_DIR="$repo/target/package-test" \
+    "$bin/cargo" test --offline --config "$cfg" $J >"$out" 2>&1) \
+    || { tail -n 40 "$out"; fail "tests of the unpacked package failed"; }
+  count=$(grep -E '^test result: ok\. [0-9]+ passed' "$out" | awk '{n += $4} END {print n + 0}')
+  [ "$count" -gt 0 ] || fail "no test ran in the unpacked package"
+  echo "unpacked package: $count tests passed"
+  rm -rf "$work"
+}
+
 # Ada tools are optional. All compiler and proof output stays outside ada/.
 ada_tool() { command -v "$1" >/dev/null 2>&1; }
 ada_run() {
@@ -422,6 +456,9 @@ cargo test --offline --locked $J --test ada_coverage
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+
+step "crates.io package: unpacked package tests (no python3, node or git)"
+check_package_tests
 
 step "validation report is equal to docs/validation-report.json"
 mkdir -p target
