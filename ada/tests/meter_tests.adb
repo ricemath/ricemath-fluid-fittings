@@ -198,6 +198,7 @@ is
          Assert (Y.Fault.Name = Name, Message & ": name " & Y.Fault.Name);
       end Expect;
 
+      procedure Withdrawn (Y : N.Result);
       procedure Withdrawn (Y : N.Result) is
       begin
          Assert (not Y.Success, "withdrawn: error expected");
