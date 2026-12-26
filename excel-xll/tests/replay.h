@@ -65,10 +65,21 @@
 #define ARITY5 5
 #define ARITYT 4
 #define ARITYM 7
+/* The eight withdrawn functions return no_value for every input. */
+static int is_withdrawn(const char *name) {
+    static const char *const names[] = {"cv_to_kv", "kv_to_cv", "k_to_kv", "kv_to_k",
+        "isa_1932_nozzle_coefficient", "long_radius_nozzle_coefficient",
+        "venturi_nozzle_coefficient", "orifice_quarter_circle_coefficient"};
+    for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) {
+        if (strcmp(name, names[i]) == 0) { return 1; }
+    }
+    return 0;
+}
 #define BASELINE(fn, shape, sample) \
     static double baseline_ ## fn(void) { \
         double out = 0; const double *args = sample; (void)args; \
-        check(rm_fluidfittings_ ## fn(C ## shape(args)) == 0); return out; }
+        int32_t status = rm_fluidfittings_ ## fn(C ## shape(args)); \
+        check(is_withdrawn(#fn) ? status == RM_FLUIDFITTINGS_NO_VALUE : status == 0); return out; }
 REPLAY_FUNCTIONS(BASELINE)
 #undef BASELINE
 static const struct { const char *name; unsigned arity; const double *sample; double (*baseline)(void); } replay_rows[] = {
@@ -128,6 +139,9 @@ static void test_samples(HMODULE module) {
         if (proc == NULL) { continue; }
         double expected = replay_rows[i].baseline();
         const XLOPER12 *value = invoke(proc, replay_rows[i].arity, replay_rows[i].sample);
+        if (is_withdrawn(replay_rows[i].name)) {
+            check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum); continue;
+        }
         check(value != NULL && value->xltype == xltypeNum && same_bits(value->val.num, expected));
     }
 }

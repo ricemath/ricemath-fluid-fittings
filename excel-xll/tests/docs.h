@@ -13,7 +13,7 @@ static const struct {
     unsigned arity;
     int error;
 } doc_examples[] = {
-    {"cv_to_kv", "FLUIDFITTINGS.CV_TO_KV(10)", {10}, 1, 0},
+    {"cv_to_k", "FLUIDFITTINGS.CV_TO_K(10, 0.1)", {10, 0.1}, 2, 0},
     {"expansion_sudden", "FLUIDFITTINGS.EXPANSION_SUDDEN(0.05, 0.1)", {0.05, 0.1}, 2, 0},
     {"pressure_drop", "FLUIDFITTINGS.PRESSURE_DROP(2, 1000, 3)", {2, 1000, 3}, 3, 0},
     {"pressure_drop", "FLUIDFITTINGS.PRESSURE_DROP(-1, 1000, 3)", {-1, 1000, 3}, 3, 1}
