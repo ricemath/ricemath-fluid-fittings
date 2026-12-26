@@ -10,7 +10,7 @@ This library is a set of small calculations for pipes. Water, oil, air and other
 - The same bits on every platform: all transcendental math uses `libm`.
 - One dependency only: `libm`.
 
-Bibliography: of 43 public functions of the listed modules, 20 show a complete source and method, 15 are gaps and 8 are closed; see [docs/pages/bibliography.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/bibliography.md).
+Bibliography: of 39 public functions of the listed modules, 16 show a complete source and method, 15 are gaps and 8 are closed; see [docs/pages/bibliography.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/bibliography.md).
 
 ## Install
 
@@ -1668,6 +1668,8 @@ Not in this language: batch_kernel, change_k_basis_batch, expansion_sudden_batch
 The batch functions are in the Rust library only.
 
 ## Numbers with an uncertainty (optional)
+
+The type `Measured` is shared by the ricemath libraries. In Rust it is the type of `ricemath_core::measured`, so a measured value of one library goes into a `_u` function of another with no conversion.
 
 You can skip this section. Everything above works with plain numbers, and the plain calls do not change. If your inputs are measurements, the `_u` form of a function takes a value and a standard deviation for each input, in the order of the plain function. The result has the same value as the plain call, and a standard deviation.
 

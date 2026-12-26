@@ -153,3 +153,5 @@ The `std_dev` comes from the slope of the function at the nominal point. It is e
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+The type `Measured` is shared by the ricemath libraries. In Rust it is the type of `ricemath_core::measured`, so a measured value of one library goes into a `_u` function of another with no conversion.

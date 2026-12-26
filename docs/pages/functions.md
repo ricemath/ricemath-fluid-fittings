@@ -945,6 +945,8 @@ These functions link the flow in a pipe to the pressure difference across a mete
 
 ## Numbers with an uncertainty (optional)
 
+The type `Measured` is shared by the ricemath libraries. In Rust it is the type of `ricemath_core::measured`, so a measured value of one library goes into a `_u` function of another with no conversion.
+
 The calls above take plain numbers and need nothing from this section. If you know how exact each input is, use the `_u` form of a function: it takes one measured number `Measured::new(value, std_dev)` for each input, in the order of the plain function, and gives the same value as the plain call with its `std_dev` and an optional warning. `Measured::exact(value)` has `std_dev` 0. The `_propagate` form also gives the partial derivatives and takes an optional correlation matrix for linked inputs.
 
 ```rust

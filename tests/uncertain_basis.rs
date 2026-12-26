@@ -98,7 +98,7 @@ fn std_dev_uses_the_variance_formula_and_correlation() {
 #[test]
 fn bad_std_dev_and_bad_correlation() {
     assert_eq!(
-        Measured::new(1.0_f64, -1.0),
+        Measured::new(1.0_f64, -1.0).map_err(UncertainError::from),
         Err(UncertainError::BadStdDev { input: "" })
     );
     assert!(Measured::new(1.0_f64, f64::NAN).is_err());

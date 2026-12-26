@@ -82,7 +82,17 @@ fn pyo3_package_is_outside_the_root_workspace() -> Result<(), String> {
         1,
     );
     assert_eq!(
-        blank_version(&manifest.replacen(entry, "", 1)),
+        blank_version(
+            &manifest
+                .replacen(entry, "", 1)
+                // Owner exception 2026-12-25: the shared number crate and its patch.
+                .replacen("num_core = { package = \"ricemath-core\", version = \"0.1.3\" }\n", "", 1)
+                .replacen(
+                    "[patch.crates-io]\nricemath-core = { path = \"vendor/generated/num-core\" }\n\n",
+                    "",
+                    1
+                )
+        ),
         blank_version(&before.replacen(entry, "", 1))
     );
     Ok(())
