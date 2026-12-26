@@ -1065,8 +1065,6 @@ is
    function Seam_Gone return Call_Result is
       Gone : Output;
    begin
-      goto Here;
-      <<Here>>
       Gone.Why (1 .. Seam_Reason'Length) := Seam_Reason;
       Gone.Why_Len := Seam_Reason'Length;
       return (True, No_Value, 0, 0, Gone, 4, Zeros);
