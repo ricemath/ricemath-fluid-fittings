@@ -1,3 +1,4 @@
 start: read src/nozzle.rs, valve.rs; plan: stub withdrawn fns to NoValue, rewrite cv_to_k, fix tests/fixtures, check_withdrawn.py, docs.
 read valve/nozzle/flow; next: add withdrawn() in error.rs, stub plain fns + propagate, rewrite cv_to_k/k_to_cv, mass_flow nozzle meters
 stubbed plain+propagate; valve rewritten; fixing imports/compile
+src compiles; next: tests/, tools/, fixtures, docs, check_withdrawn
