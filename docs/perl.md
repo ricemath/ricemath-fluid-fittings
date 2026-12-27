@@ -166,17 +166,6 @@ A function name below links to its section. Arguments are positional. Every func
 - `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
 
-- **Example:**
-
-```perl
-use Math::RiceMath::FluidFittings qw(cv_to_kv);
-printf "cv_to_kv(10) = %.12g\n", cv_to_kv(10);
-```
-
-```text
-cv_to_k(10, 0.05) = 133.562641589
-```
-
 - **Method:** Multiplies by a fixed unit factor.
 
 ### `kv_to_cv`
