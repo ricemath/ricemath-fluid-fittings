@@ -10,3 +10,4 @@
 - 2026-12-27T19:28:17Z launcher: no commit for 60 s; 516 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-834b05eabd13463cabd4e2bea48d4836.md.
 - 2026-12-27T19:29:18Z launcher: no commit for 60 s; 577 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-834b05eabd13463cabd4e2bea48d4836.md.
 - 2026-12-27T19:30:19Z launcher: no commit for 60 s; 638 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-834b05eabd13463cabd4e2bea48d4836.md.
+- node --test: 93/93 pass. gate running in background (tools/gate.sh). next: wait for GATE GREEN, commit
