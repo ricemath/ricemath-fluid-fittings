@@ -89,7 +89,7 @@ fn units(page: &str, text: &str) -> Vec<Unit> {
         out.push(Unit {
             place: format!("{page}:{start}"),
             heading: heading.to_owned(),
-            text: std::mem::take(body),
+            text: core::mem::take(body),
         });
     };
     for (i, line) in text.lines().enumerate() {
@@ -131,7 +131,10 @@ fn each_section_or_row_with_a_withdrawn_name_says_withdrawn() {
             let hit = names.iter().find(|n| has_word(&unit.text, n));
             if let Some(name) = hit {
                 if !unit.text.contains("Withdrawn") {
-                    faults.push(format!("{}: names {name} without the word Withdrawn", unit.place));
+                    faults.push(format!(
+                        "{}: names {name} without the word Withdrawn",
+                        unit.place
+                    ));
                 }
             }
         }
@@ -154,7 +157,10 @@ fn meter_sections_name_the_three_meters_without_value() {
                 .to_ascii_lowercase();
             let is_meter = flat.ends_with("massflow") || flat.ends_with("differentialpressure");
             if is_meter && !unit.text.contains("Withdrawn") {
-                faults.push(format!("{}: meter section without the word Withdrawn", unit.place));
+                faults.push(format!(
+                    "{}: meter section without the word Withdrawn",
+                    unit.place
+                ));
             }
         }
     }
