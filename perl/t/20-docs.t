@@ -48,7 +48,6 @@ my $text_block    = qr{\s* (?:<!--[^\n]*-->\n \s*)? ^```text\n (.*?) ^```$}xms;
 while ( $doc =~ m{$perl_block$text_block}xmsg ) {
     my ( $example, $output ) = ( $1, $2 );
     $example_count++;
-    next if grep { $example =~ m{(?<![\w:])\Q$_\E\b}xms } keys %withdrawn;
     my ( $fh, $file ) = tempfile( 'example_XXXXXX', SUFFIX => '.pl', TMPDIR => 1, UNLINK => 1 );
     print {$fh} $example or croak "$file: $!";
     close $fh            or croak "$file: $!";
@@ -57,7 +56,7 @@ while ( $doc =~ m{$perl_block$text_block}xmsg ) {
     ok( close($run), "example $example_count exits successfully" );
     is( $printed, $output, "example $example_count prints its output" );
 }
-cmp_ok( $example_count, '>=', 40, 'the page has its examples' );
+cmp_ok( $example_count, '>=', 33, 'the page has its examples' );
 
 for my $name (@Math::RiceMath::FluidFittings::EXPORT_OK) {
     like( $doc, qr/`\Q$name\E`/xms, "$name is documented" );

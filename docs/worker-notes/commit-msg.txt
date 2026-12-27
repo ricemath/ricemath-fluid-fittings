@@ -1,0 +1,13 @@
+FFIT-PERL-PAGE-EXAMPLES-RUN-AS-THEY-ARE: each Perl example runs as it is
+
+- docs/perl.md: the eight withdrawn functions (cv_to_kv, kv_to_cv, k_to_kv,
+  kv_to_k, orifice_quarter_circle_coefficient, isa_1932_nozzle_coefficient,
+  long_radius_nozzle_coefficient, venturi_nozzle_coefficient) lose their example
+  blocks and outputs; each section starts with "Withdrawn: this function gives
+  no value. See docs/WITHDRAWN.md."
+- perl/t/20-docs.t: the exemption list is removed; every example with an output
+  is written to a file as it is and run in a new process. The count check is
+  now >= 33 (the examples that remain).
+- The other examples already start with their use Math::RiceMath::FluidFittings line.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
