@@ -402,6 +402,9 @@ step "npm.yml: publish only on an npm-v tag from environment npm; a manual run i
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "third-party notices: NOTICE holds the licence texts of the compiled crates"
+python3 -I tools/third_party_notices.py --check
+
 step "release files: CITATION.cff and .zenodo.json"
 check_release_files .
 
@@ -705,9 +708,24 @@ step "Python: wheel build (maturin, pyo3 abi3), fresh venv install, compiled-mod
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 mkdir -p target/wheels
 find target/wheels -maxdepth 1 -name 'pyrmathfluidfittings-*.whl' -delete
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 (cd python && maturin build --release --locked --offline --compatibility linux --out ../target/wheels)
 wheels=(target/wheels/pyrmathfluidfittings-0.1.2-cp311-abi3-*.whl)
 [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathfluidfittings-0.1.2-cp311-abi3-*.whl"
+step "Python wheel: LICENSE-MIT, LICENSE-APACHE and NOTICE are the root files"
+python3 -I - "${wheels[0]}" <<'PYWHEELNOTICE'
+import sys
+import zipfile
+from pathlib import Path
+
+wheel = zipfile.ZipFile(sys.argv[1])
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    found = [m for m in wheel.namelist() if m.endswith(".dist-info/licenses/" + name)]
+    if len(found) != 1:
+        sys.exit(f"wheel: expected one {name} in dist-info/licenses, found {found}")
+    if wheel.read(found[0]) != Path(name).read_bytes():
+        sys.exit(f"wheel: {name} differs from the root file")
+PYWHEELNOTICE
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${wheels[0]}"
 PYRMATH_WHEEL="$PWD/${wheels[0]}" PYRMATH_WHEEL_PYTHON="$PWD/target/wheel-venv/bin/python" cargo test --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --test pyo3_wheel -- --ignored
