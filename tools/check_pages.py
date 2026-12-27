@@ -232,7 +232,7 @@ def self_test() -> int:
     assert all(f"{d}/README.md" in PAGES for d in ("kotlin", "php", "swift", "vb"))
     prep = good.replace("## Roof", f"{PREP}\n\n## Roof").replace("wall_area", "x")
     stub = prep.split("## Roof")[0] + "## Release notes\n\nNone.\n\n" + FOOTER + "\n"
-    assert faults(stub) == [], faults(stub)
+    assert not faults(stub), faults(stub)
     assert has(stub.replace(PREP, ""), "no section")
     print("check_pages: self-test ok")
     return 0
