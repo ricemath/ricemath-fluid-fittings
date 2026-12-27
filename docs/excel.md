@@ -35,6 +35,8 @@ Windows or Excel may warn about an unsigned add-in. Your organisation may block 
 
 ## Quick start
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). These functions give no value: `K_TO_KV`.
+
 Type this formula in a cell. It changes a valve rating from Cv (US) to a loss coefficient K in a 0.1 m pipe:
 
 <!-- example-check -->
@@ -832,6 +834,8 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiu
 
 ### `ISA_1932_NOZZLE_COEFFICIENT`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
+
 - **In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
 
 - **Call:** `=FLUIDFITTINGS.ISA_1932_NOZZLE_COEFFICIENT(d, d_o, re_d)`
@@ -864,6 +868,8 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiu
 - **Method:** The equation of ISO 5167-3.
 
 ### `LONG_RADIUS_NOZZLE_COEFFICIENT`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
 
 - **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
 
@@ -932,6 +938,8 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiu
 - **Method:** The formula of ISO 5167-3.
 
 ### `VENTURI_NOZZLE_COEFFICIENT`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
 
 - **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
 
@@ -1134,6 +1142,8 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiu
 
 ### `ORIFICE_QUARTER_CIRCLE_COEFFICIENT`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
+
 - **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
 
 - **Call:** `=FLUIDFITTINGS.ORIFICE_QUARTER_CIRCLE_COEFFICIENT(d, d_o)`
@@ -1198,6 +1208,8 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiu
 
 ### `CV_TO_KV`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
+
 - **In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
 
 - **Call:** `=FLUIDFITTINGS.CV_TO_KV(cv)`
@@ -1261,6 +1273,8 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiu
 
 ### `K_TO_KV`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
+
 - **In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
 
 - **Call:** `=FLUIDFITTINGS.K_TO_KV(k, d)`
@@ -1293,6 +1307,8 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiu
 
 ### `KV_TO_CV`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
+
 - **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
 
 - **Call:** `=FLUIDFITTINGS.KV_TO_CV(kv)`
@@ -1323,6 +1339,8 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiu
 - **Method:** Divides by the same fixed unit factor.
 
 ### `KV_TO_K`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
 
 - **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
 

@@ -206,6 +206,8 @@ go test -race -run 'Example|Docs' -v ./...
 
 ## Example
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). These functions give no value: `CvToKv`.
+
 Inside a function, with `fmt` and `fluidfittings` imported, change the diameter basis:
 
 ```go
@@ -237,6 +239,8 @@ invalid input cv: must be finite and greater than 0
 ```
 
 ## cgo package
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). These functions give no value: `OrificeQuarterCircleCoefficient`.
 
 The optional package imports as
 `ricemath.com/fluid-fittings/cgo` (package name

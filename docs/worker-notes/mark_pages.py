@@ -14,7 +14,11 @@ def names():
         n = line.split("\t")[0]
         if n and not n.startswith("#") and "[" not in n and not n.endswith(("_u", "_propagate")):
             out.append(n)
-    return out + METERS
+    spelled = []
+    for n in out:
+        camel = "".join(p[:1].upper() + p[1:] for p in n.split("_"))
+        spelled += [camel, camel[:1].lower() + camel[1:], n.upper()]
+    return out + spelled + METERS
 
 
 def has_word(text, name):

@@ -194,15 +194,7 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
   - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
   - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
 
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.cv_to_kv(10));
-```
-```text
-8.64977655442
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Multiplies by a fixed unit factor.
 
@@ -228,15 +220,7 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
   - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
   - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
 
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.kv_to_cv(10));
-```
-```text
-11.5609922835
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Divides by the same fixed unit factor.
 
@@ -263,15 +247,7 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
   - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
   - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
 
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.k_to_kv(0.5, 0.1));
-```
-```text
-565.486677646
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
@@ -298,15 +274,7 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
   - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
   - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
 
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.kv_to_k(100, 0.1));
-```
-```text
-15.9887591298
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
@@ -1036,15 +1004,7 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
   - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
   - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
 
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.isa_1932_nozzle_coefficient(0.1, 0.05, 100000));
-```
-```text
-0.973255060188
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -1072,15 +1032,7 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
   - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
   - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
 
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.long_radius_nozzle_coefficient(0.1, 0.05, 100000));
-```
-```text
-0.981898476107
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -1107,15 +1059,7 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
   - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
   - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
 
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.venturi_nozzle_coefficient(0.1, 0.05));
-```
-```text
-0.97713794193
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -1434,15 +1378,7 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
   - A wrong class, a wrong argument count or a wrong selector also throws. Correct the call.
   - Catch it with `try` and `catch fault`, then read `fault.identifier`. Or use the two-output form `[result, err] = ...`.
 
-- **Example:**
-
-<!-- example-check -->
-```matlab
-fprintf('%.12g\n', ricemath.fluidfittings.orifice_quarter_circle_coefficient(0.1, 0.05));
-```
-```text
-0.801835
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** A fit against the diameter ratio, as in ISO 15377.
 

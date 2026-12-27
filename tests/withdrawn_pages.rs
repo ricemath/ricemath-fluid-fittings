@@ -43,6 +43,21 @@ fn withdrawn_names() -> Vec<String> {
         .filter(|n| !n.ends_with("_u") && !n.ends_with("_propagate"))
         .map(str::to_owned)
         .collect();
+    let mut spelled = Vec::new();
+    for name in &names {
+        let camel: String = name
+            .split('_')
+            .map(|p| {
+                let mut c = p.chars();
+                c.next()
+                    .map(|f| f.to_ascii_uppercase().to_string() + c.as_str())
+                    .unwrap_or_default()
+            })
+            .collect();
+        let lower = camel[..1].to_ascii_lowercase() + &camel[1..];
+        spelled.extend([camel, lower, name.to_ascii_uppercase()]);
+    }
+    names.extend(spelled);
     names.extend(METERS.iter().map(|m| (*m).to_owned()));
     names
 }

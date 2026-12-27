@@ -24,6 +24,9 @@ for line in lines:
         continue
     out.append(line)
 text = "\n".join(out)
+if "c-api" not in path:
+    open(path, "w", encoding="utf-8").write(text)
+    sys.exit(0)
 text = text.replace("rm_fluidfittings_mass_flow(5, 0.1,", "rm_fluidfittings_mass_flow(0, 0.1,")
 text = text.replace("rm_fluidfittings_mass_flow_f32(5, 0.1f,", "rm_fluidfittings_mass_flow_f32(0, 0.1f,")
 text = text.replace("rm_fluidfittings_differential_pressure(5, 0.1,", "rm_fluidfittings_differential_pressure(0, 0.1,")
