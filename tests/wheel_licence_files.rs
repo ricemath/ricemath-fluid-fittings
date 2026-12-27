@@ -22,7 +22,9 @@ fn jobs(text: &str) -> Vec<(String, String)> {
             .strip_prefix("  ")
             .filter(|rest| !rest.starts_with(' '))
             .and_then(|rest| rest.strip_suffix(':'))
-            .filter(|rest| !rest.is_empty() && rest.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'));
+            .filter(|rest| {
+                !rest.is_empty() && rest.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+            });
         if let Some(name) = name {
             found.push((name.to_string(), String::new()));
         } else if let Some((_, body)) = found.last_mut() {
@@ -89,7 +91,11 @@ fn unchecked_jobs(text: &str) -> Vec<String> {
 #[test]
 fn given_the_wheel_workflow_when_a_step_builds_a_wheel_then_it_stages_the_licences_first() {
     let text = read(WORKFLOW);
-    assert!(unstaged_builds(&text).is_empty(), "{:?}", unstaged_builds(&text));
+    assert!(
+        unstaged_builds(&text).is_empty(),
+        "{:?}",
+        unstaged_builds(&text)
+    );
     let builds = jobs(&text)
         .iter()
         .flat_map(|(_, job)| steps(job))
@@ -101,7 +107,11 @@ fn given_the_wheel_workflow_when_a_step_builds_a_wheel_then_it_stages_the_licenc
 #[test]
 fn given_the_wheel_workflow_when_a_wheel_job_ends_then_it_checks_the_wheels_before_the_upload() {
     let text = read(WORKFLOW);
-    assert!(unchecked_jobs(&text).is_empty(), "{:?}", unchecked_jobs(&text));
+    assert!(
+        unchecked_jobs(&text).is_empty(),
+        "{:?}",
+        unchecked_jobs(&text)
+    );
     let built: Vec<String> = jobs(&text)
         .into_iter()
         .filter(|(_, job)| job.contains("maturin build"))
@@ -114,7 +124,10 @@ fn given_the_wheel_workflow_when_a_wheel_job_ends_then_it_checks_the_wheels_befo
 fn given_a_copy_without_the_stage_call_when_it_is_checked_then_it_is_refused() {
     let text = read(WORKFLOW);
     let copy = text.replace(&format!("bash {STAGE}\n"), "");
-    assert!(copy.len() < text.len(), "the copy must differ from the workflow");
+    assert!(
+        copy.len() < text.len(),
+        "the copy must differ from the workflow"
+    );
     assert!(!unstaged_builds(&copy).is_empty());
 }
 
@@ -128,8 +141,14 @@ fn given_a_copy_without_the_check_call_when_it_is_checked_then_it_is_refused() {
 #[test]
 fn given_the_gate_when_it_builds_the_wheel_then_it_stages_the_licences_and_checks_the_wheel() {
     let gate = read("tools/gate.sh");
-    let build = gate.find("maturin build --release --locked --offline").expect("gate wheel build");
-    let stage = gate.find(&format!("bash {STAGE}")).expect("gate stage call");
-    let check = gate.find(&format!("python3 -I {CHECK}")).expect("gate check call");
+    let build = gate
+        .find("maturin build --release --locked --offline")
+        .expect("gate wheel build");
+    let stage = gate
+        .find(&format!("bash {STAGE}"))
+        .expect("gate stage call");
+    let check = gate
+        .find(&format!("python3 -I {CHECK}"))
+        .expect("gate check call");
     assert!(stage < build && build < check);
 }
