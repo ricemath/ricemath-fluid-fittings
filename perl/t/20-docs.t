@@ -5,6 +5,7 @@ use Carp qw(croak);
 use Test2::V0;
 use FindBin                       ();
 use Math::RiceMath::FluidFittings ();
+use File::Temp                    qw(tempfile);
 
 plan skip_all => 'repository checkout required'
     if !-e "$FindBin::Bin/../../.git";
@@ -38,6 +39,31 @@ is( scalar @actual, scalar @expected, 'example output line count' );
 for my $i ( 0 .. $#expected ) {
     is( $actual[$i], $expected[$i], 'example output line ' . ( $i + 1 ) );
 }
+# Given each example of the page with an output, when it runs alone in a new process, then it prints that output.
+# The examples that call a withdrawn function (docs/withdrawn.txt) raise NoValue: they are named here until the
+# owner decides whether they stay on the page.
+my %withdrawn = map { $_ => 1 } qw(
+    cv_to_kv kv_to_cv k_to_kv kv_to_k orifice_quarter_circle_coefficient
+    isa_1932_nozzle_coefficient long_radius_nozzle_coefficient venturi_nozzle_coefficient
+);
+my $example_count = 0;
+while (
+    $doc =~ m{^```perl\n (.*?) ^```\n \s* (?:<!--[^\n]*-->\n \s*)? ^```text\n (.*?) ^```$}xmsg
+    )
+{
+    my ( $example, $output ) = ( $1, $2 );
+    $example_count++;
+    next if grep { $example =~ m{(?<![\w:])\Q$_\E\b}xms } keys %withdrawn;
+    my ( $fh, $file ) = tempfile( 'example_XXXXXX', SUFFIX => '.pl', TMPDIR => 1, UNLINK => 1 );
+    print {$fh} $example or croak "$file: $!";
+    close $fh or croak "$file: $!";
+    open my $run, '-|', $^X, "-I$root/perl/lib", $file or croak "example: $!";
+    my $printed = do { local $/ = undef; <$run> };
+    ok( close($run), "example $example_count exits successfully" );
+    is( $printed, $output, "example $example_count prints its output" );
+}
+cmp_ok( $example_count, '>=', 40, 'the page has its examples' );
+
 for my $name (@Math::RiceMath::FluidFittings::EXPORT_OK) {
     like( $doc, qr/`\Q$name\E`/xms, "$name is documented" );
 }
