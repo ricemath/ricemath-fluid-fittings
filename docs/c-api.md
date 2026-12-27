@@ -2042,6 +2042,8 @@ field=k reason=must be finite and greater than 0
 
 ## Numbers with an uncertainty
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). These functions give no value: `cv_to_kv`, `k_to_kv`, `kv_to_cv`, `kv_to_k`.
+
 The optional header `ricemath_fluid_fittings_uncertain.h` adds a measured call for the functions below. This page of the manual covers the first group; the other functions follow in a later release. The plain header and the plain calls are unchanged.
 
 A measured call has the name of the plain call plus `_u` (double) or `_f32_u` (float), for example `rm_fluid_fittings_cv_to_kv_u`. Each real input becomes an `rm_measured` (`value`, `std_dev`). The other arguments keep their place. The result is one `rm_measured_out` (`value`, `std_dev`, `note`). The error detail is last. Units are the units of the plain call, and `std_dev` has the unit of its value.

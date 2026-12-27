@@ -1482,6 +1482,8 @@ fprintf('%.12g\n', ricemath.fluidfittings.orifice_coefficient_from_loss(0.1, 0.0
 
 ## Errors
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). These functions give no value: `k_to_kv`.
+
 Every function can fail.
 There are two output forms:
 

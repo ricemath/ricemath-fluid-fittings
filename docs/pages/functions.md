@@ -4,6 +4,8 @@
 
 ## In plain words
 
+Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md). These functions give no value: `cv_to_kv`, `isa_1932_nozzle_coefficient`, `kv_to_k`.
+
 This library tells you how much pressure a [pipe fitting](https://en.wikipedia.org/wiki/Piping_and_plumbing_fitting) costs a flowing fluid. It also turns the pressure difference across a [flow meter](https://en.wikipedia.org/wiki/Flow_measurement) into a flow.
 
 **What you can do with it:**
@@ -82,6 +84,8 @@ let k_valve = kv_to_k(400.0_f64, 0.1).unwrap();         // 0.9992974456102975
 - **<abbr title="The international standard series for flow meters that use a pressure difference.">ISO 5167</abbr>:** the international standard for flow meters that use a pressure difference. The orifice and nozzle functions follow its equations.
 
 ## How the parts fit together
+
+Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md). These functions give no value: `cv_to_kv`, `isa_1932_nozzle_coefficient`, `k_to_kv`, `kv_to_cv`, `kv_to_k`.
 
 ![Map of the function groups: fitting functions give K, pressure_drop turns K into pascals, meter coefficient functions feed mass_flow and differential_pressure.](../images/call-map.svg)
 
@@ -202,6 +206,8 @@ These functions change one way of rating a valve into another way.
 
 ### k_to_cv
 
+Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md). These functions give no value: `k_to_kv`.
+
 **In plain words:** Tells you the US valve rating (Cv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a US valve data sheet.
 
 **More detail:** This works like [k_to_kv](#k_to_kv), but it gives the rating in US units: US gallons per minute at a drop of 1 psi. A larger K gives a smaller Cv. The pipe diameter d must be in metres. Example: K = 1 in a pipe of 0.1 m gives Cv 462.2772182823463.
@@ -221,6 +227,8 @@ These functions change one way of rating a valve into another way.
 **Sources:** NASA (2014), KSC-STD-Z-0017: eq. 1, p. 19; formula; read directly. Method: `docs/methods/valve.md#k_to_cv`. Status: complete.
 
 ### cv_to_k
+
+Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md). These functions give no value: `kv_to_k`.
 
 **In plain words:** Tells you the loss coefficient K of a valve when you know its US rating (Cv) and the pipe size. Use it to add the valve to a pipe loss sum.
 
@@ -287,6 +295,8 @@ These functions link a loss coefficient to a pressure drop. They also move a los
 **Sources:** definition in this repository. Method: `docs/methods/basis.md#pressure_drop`. Status: complete.
 
 ### k_from_pressure_drop
+
+Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md). These functions give no value: `k_to_kv`.
 
 **In plain words:** Tells you the loss coefficient K of a fitting from a pressure drop that you measured. Use it to turn a test result into a K value.
 
@@ -681,6 +691,8 @@ An orifice plate is a flat plate with a round hole. You fit it in a pipe to meas
 
 ### orifice_coefficient
 
+Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md). These functions give no value: `isa_1932_nozzle_coefficient`.
+
 **In plain words:** Tells you the discharge coefficient of an orifice plate. It tells you how much of the ideal flow really passes. You need it to turn a pressure difference into a flow.
 
 **More detail:** The discharge coefficient C is the real flow divided by the ideal flow. The function uses the equation of Reader-Harris and Sattary (NSFMW 1996, paper 24, eq. 11a and 11b). C depends on beta = d_o / d, on the pipe [Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number) and on where the taps are. Give the diameters in metres. Example: d = 0.1 m, d_o = 0.05 m, Re = 1e6 and corner taps give C of about 0.604. The code docs recall these ranges of the standard but do not check them: pipe 50 mm to 1000 mm, hole at least 12.5 mm, beta 0.1 to 0.75 and Re at least 5000.
@@ -884,6 +896,8 @@ A nozzle is a smooth, shaped throat that you fit in a pipe to measure flow. Thes
 
 ### nozzle_expansibility
 
+Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md). These functions give no value: `isa_1932_nozzle_coefficient`, `long_radius_nozzle_coefficient`, `venturi_nozzle_coefficient`.
+
 **In plain words:** Tells you the expansion factor of a gas that flows through a nozzle. The gas gets thinner as its pressure falls. This factor corrects for that.
 
 **More detail:** A liquid keeps its density when its pressure falls, but a gas does not. The factor epsilon is 1 when p2 = p1 and falls below 1 as p2 / p1 falls. The formula of ISO 5167-3 uses beta = d_o / d, the pressure ratio and the [isentropic exponent](https://en.wikipedia.org/wiki/Heat_capacity_ratio) kappa, which must be more than 1. Use absolute pressures. The function writes the ratio in a form that stays exact when p2 is very near p1. The code docs recall that the standard covers p2 / p1 of at least 0.75, and the function does not check it.
@@ -906,6 +920,8 @@ A nozzle is a smooth, shaped throat that you fit in a pipe to measure flow. Thes
 **Sources:** US Government (2026), 40 CFR 1065.640, flow meter calibration calculations: eq. 1065.640-6 and 1065.640-7; formula; read directly. Method: `docs/methods/nozzle.md#nozzle_expansibility`. Status: complete.
 
 ## Flow through a meter
+
+Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 These functions link the flow in a pipe to the pressure difference across a meter. A meter is an orifice plate or a nozzle. You choose it with `Meter` (`Orifice(taps)`, `Isa1932Nozzle`, `LongRadiusNozzle` or `VenturiNozzle`).
 

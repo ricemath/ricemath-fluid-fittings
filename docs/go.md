@@ -155,6 +155,8 @@ product before addition, so no architecture fuses the operations into an FMA.
 
 ## Tests
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). These functions give no value: `cv_to_kv`.
+
 Go tests replay `tests/fixtures/values.tsv` and `tests/fixtures/values_f32.tsv` from
 the repository root's fixture directory. They check reference values, error rows,
 route X values when present, monotonic groups and additional properties.

@@ -76,6 +76,8 @@ console.log(m.f64.cvToK(10, 0.1));
 
 ## Functions
 
+Withdrawn: see [WITHDRAWN.md](../../docs/WITHDRAWN.md). These functions give no value: `cv_to_kv`.
+
 `load()` gives an object `m` with `version`, `exports`, `functionNames`, `f64` and `f32`.
 Each of `f64` and `f32` has `call(name, args)` and one camelCase member for each function.
 Arguments are positional numbers. Every function gives one number.

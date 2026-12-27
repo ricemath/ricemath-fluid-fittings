@@ -1342,6 +1342,8 @@ A negative, infinite or NaN `std_dev` raises `InvalidInput` with the field `std_
 
 ## Errors
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). These functions give no value: `k_to_kv`.
+
 - A failed call throws an object. Catch it with `eval`, copy `$@` at once, and test it with `->isa` before you call its methods.
 - A wrong number of arguments throws a plain Carp message, not an object.
 - Every native error class is a subclass of `Math::RiceMath::FluidFittings::Error`. Stringifying an error gives its message.
@@ -1379,6 +1381,8 @@ Fields (methods) of an error object:
 Each call owns its detail, so a later call does not change an earlier error. `LibraryNotFound` has a `message` with the path, and no other detail.
 
 ## Number types
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). These functions give no value: `cv_to_kv`.
 
 - Each function has two forms. The plain name (for example `cv_to_kv`) computes in `float64` (double precision).
 - The name with `_f32` (for example `cv_to_kv_f32`) takes `float32` inputs, computes in single precision and returns that value as a Perl number. Single precision uses less memory and has fewer digits.

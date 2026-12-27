@@ -84,6 +84,8 @@ The function returns `Error::InvalidInput`, and `name` says which argument is wr
 
 ## Functions
 
+Withdrawn: see [WITHDRAWN.md](docs/WITHDRAWN.md). These functions give no value: `cv_to_kv`, `isa_1932_nozzle_coefficient`, `k_to_kv`, `kv_to_cv`, `kv_to_k`, `long_radius_nozzle_coefficient`, `orifice_quarter_circle_coefficient`, `venturi_nozzle_coefficient`.
+
 Note: some functions are withdrawn because they lack a clear free source; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 <a id="function-index"></a>
@@ -1693,6 +1695,8 @@ Newest first. These notes list what a Rust user can see. Read the [full CHANGELO
 
 ### 0.1.2 (2026-12-14)
 
+Withdrawn: see [WITHDRAWN.md](docs/WITHDRAWN.md). These functions give no value: `orifice_quarter_circle_coefficient`.
+
 - The repository has six functions that crates.io 0.1.1 does not have: `contraction_beveled`, `diffuser_curved`, `diffuser_pipe_reducer`, `entrance_beveled_orifice`, `orifice_quarter_circle_coefficient` and `orifice_coefficient_from_loss`.
 - Plain-language pages for the library and for every function.
 
@@ -1701,6 +1705,8 @@ Newest first. These notes list what a Rust user can see. Read the [full CHANGELO
 - Crate `ricemath-fluid-fittings` 0.1.1 on crates.io.
 
 ### 0.1.0 (2026-12-08)
+
+Withdrawn: see [WITHDRAWN.md](docs/WITHDRAWN.md). These functions give no value: `cv_to_kv`, `isa_1932_nozzle_coefficient`, `k_to_kv`, `kv_to_cv`, `kv_to_k`, `long_radius_nozzle_coefficient`, `venturi_nozzle_coefficient`.
 
 First release of the crate on crates.io. It has 32 functions, each for `f32` and `f64`.
 
