@@ -92,22 +92,22 @@ The C column names the f64 entry point; append `_f32` for the f32 entry point.
 | `entrance_distance` | `entrance_distance_f32` | `rm_fluidfittings_entrance_distance` |
 | `exit_normal` | `exit_normal_f32` | `rm_fluidfittings_exit_normal` |
 | `expansion_sudden` | `expansion_sudden_f32` | `rm_fluidfittings_expansion_sudden` |
-| `isa_1932_nozzle_coefficient` | `isa_1932_nozzle_coefficient_f32` | `rm_fluidfittings_isa_1932_nozzle_coefficient` |
-| `long_radius_nozzle_coefficient` | `long_radius_nozzle_coefficient_f32` | `rm_fluidfittings_long_radius_nozzle_coefficient` |
-| `venturi_nozzle_coefficient` | `venturi_nozzle_coefficient_f32` | `rm_fluidfittings_venturi_nozzle_coefficient` |
+| `isa_1932_nozzle_coefficient` | `isa_1932_nozzle_coefficient_f32` | `rm_fluidfittings_isa_1932_nozzle_coefficient` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `isa_1932_nozzle_coefficient`. |
+| `long_radius_nozzle_coefficient` | `long_radius_nozzle_coefficient_f32` | `rm_fluidfittings_long_radius_nozzle_coefficient` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `long_radius_nozzle_coefficient`. |
+| `venturi_nozzle_coefficient` | `venturi_nozzle_coefficient_f32` | `rm_fluidfittings_venturi_nozzle_coefficient` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `venturi_nozzle_coefficient`. |
 | `nozzle_expansibility` | `nozzle_expansibility_f32` | `rm_fluidfittings_nozzle_expansibility` |
 | `orifice_coefficient` | `orifice_coefficient_f32` | `rm_fluidfittings_orifice_coefficient` |
 | `orifice_expansibility` | `orifice_expansibility_f32` | `rm_fluidfittings_orifice_expansibility` |
 | `orifice_pressure_loss` | `orifice_pressure_loss_f32` | `rm_fluidfittings_orifice_pressure_loss` |
 | `orifice_loss_coefficient` | `orifice_loss_coefficient_f32` | `rm_fluidfittings_orifice_loss_coefficient` |
-| `orifice_quarter_circle_coefficient` | `orifice_quarter_circle_coefficient_f32` | `rm_fluidfittings_orifice_quarter_circle_coefficient` |
+| `orifice_quarter_circle_coefficient` | `orifice_quarter_circle_coefficient_f32` | `rm_fluidfittings_orifice_quarter_circle_coefficient` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `orifice_quarter_circle_coefficient`. |
 | `orifice_coefficient_from_loss` | `orifice_coefficient_from_loss_f32` | `rm_fluidfittings_orifice_coefficient_from_loss` |
 | `mass_flow` | `mass_flow_f32` | `rm_fluidfittings_mass_flow` |
 | `differential_pressure` | `differential_pressure_f32` | `rm_fluidfittings_differential_pressure` |
-| `cv_to_kv` | `cv_to_kv_f32` | `rm_fluidfittings_cv_to_kv` |
-| `kv_to_cv` | `kv_to_cv_f32` | `rm_fluidfittings_kv_to_cv` |
-| `k_to_kv` | `k_to_kv_f32` | `rm_fluidfittings_k_to_kv` |
-| `kv_to_k` | `kv_to_k_f32` | `rm_fluidfittings_kv_to_k` |
+| `cv_to_kv` | `cv_to_kv_f32` | `rm_fluidfittings_cv_to_kv` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `cv_to_kv`. |
+| `kv_to_cv` | `kv_to_cv_f32` | `rm_fluidfittings_kv_to_cv` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `kv_to_cv`. |
+| `k_to_kv` | `k_to_kv_f32` | `rm_fluidfittings_k_to_kv` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `k_to_kv`. |
+| `kv_to_k` | `kv_to_k_f32` | `rm_fluidfittings_kv_to_k` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `kv_to_k`. |
 | `k_to_cv` | `k_to_cv_f32` | `rm_fluidfittings_k_to_cv` |
 | `cv_to_k` | `cv_to_k_f32` | `rm_fluidfittings_cv_to_k` |
 

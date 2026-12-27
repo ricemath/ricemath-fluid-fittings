@@ -484,6 +484,8 @@ Call it as `FluidFittings.expansionSudden(...)` with `double` arguments, or with
 
 ### differentialPressure
 
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+
 **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
 
 **Inputs:**
@@ -508,6 +510,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 Call it as `FluidFittings.differentialPressure(...)` with `double` arguments, or with `float` arguments for single precision.
 
 ### massFlow
+
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 **In plain words:** Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. Use it to read a flow from a meter gauge.
 

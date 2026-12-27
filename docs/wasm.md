@@ -69,10 +69,10 @@ Numbers 0–31 follow C exports; 32–37 are core functions absent from the C AB
 
 | No | Function | Arguments | Result (one f64) |
 |---|---|---|---|
-| 0 | `cv_to_kv` | cv | Kv |
-| 1 | `kv_to_cv` | kv | Cv |
-| 2 | `k_to_kv` | k, d | Kv |
-| 3 | `kv_to_k` | kv, d | K |
+| 0 | `cv_to_kv` | cv | Kv Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| 1 | `kv_to_cv` | kv | Cv Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| 2 | `k_to_kv` | k, d | Kv Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| 3 | `kv_to_k` | kv, d | K Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | 4 | `k_to_cv` | k, d | Cv |
 | 5 | `cv_to_k` | cv, d | K |
 | 6 | `change_k_basis` | k1, d1, d2 | K |
@@ -94,9 +94,9 @@ Numbers 0–31 follow C exports; 32–37 are core functions absent from the C AB
 | 22 | `orifice_expansibility` | d, d_o, p1, p2, kappa | expansibility |
 | 23 | `orifice_pressure_loss` | d, d_o, c, dp | pressure drop |
 | 24 | `orifice_loss_coefficient` | d, d_o, c | K |
-| 25 | `isa_1932_nozzle_coefficient` | d, d_o, re_d | discharge coefficient |
-| 26 | `long_radius_nozzle_coefficient` | d, d_o, re_d | discharge coefficient |
-| 27 | `venturi_nozzle_coefficient` | d, d_o | discharge coefficient |
+| 25 | `isa_1932_nozzle_coefficient` | d, d_o, re_d | discharge coefficient Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| 26 | `long_radius_nozzle_coefficient` | d, d_o, re_d | discharge coefficient Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| 27 | `venturi_nozzle_coefficient` | d, d_o | discharge coefficient Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | 28 | `nozzle_expansibility` | d, d_o, p1, p2, kappa | expansibility |
 | 29 | `orifice_coefficient` | d, d_o, re_d, taps | discharge coefficient |
 | 30 | `mass_flow` | meter, d, d_o, dp, rho, mu, epsilon | mass flow |
@@ -105,7 +105,7 @@ Numbers 0–31 follow C exports; 32–37 are core functions absent from the C AB
 | 33 | `diffuser_curved` | d1, d2, l | K |
 | 34 | `diffuser_pipe_reducer` | d1, d2, l, fd1, fd2 | K |
 | 35 | `entrance_beveled_orifice` | d, d_o, l, angle | K |
-| 36 | `orifice_quarter_circle_coefficient` | d, d_o | discharge coefficient |
+| 36 | `orifice_quarter_circle_coefficient` | d, d_o | discharge coefficient Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | 37 | `orifice_coefficient_from_loss` | d, d_o, k | discharge coefficient |
 
 ## JavaScript wrapper
@@ -122,16 +122,16 @@ A function number is found by its name in `functionNames`. Each of `f64` and `f3
 
 | Member | Function | | Member | Function |
 |---|---|---|---|---|
-| `cvToKv` | `cv_to_kv` | | `contractionConical` | `contraction_conical` |
-| `kvToCv` | `kv_to_cv` | | `diffuserConical` | `diffuser_conical` |
-| `kToKv` | `k_to_kv` | | `bendRounded` | `bend_rounded` |
-| `kvToK` | `kv_to_k` | | `bendMiter` | `bend_miter` |
+| `cvToKv` | `cv_to_kv` | | `contractionConical` | `contraction_conical` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `cv_to_kv`. |
+| `kvToCv` | `kv_to_cv` | | `diffuserConical` | `diffuser_conical` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `kv_to_cv`. |
+| `kToKv` | `k_to_kv` | | `bendRounded` | `bend_rounded` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `k_to_kv`. |
+| `kvToK` | `kv_to_k` | | `bendMiter` | `bend_miter` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `kv_to_k`. |
 | `kToCv` | `k_to_cv` | | `orificeExpansibility` | `orifice_expansibility` |
 | `cvToK` | `cv_to_k` | | `orificePressureLoss` | `orifice_pressure_loss` |
 | `changeKBasis` | `change_k_basis` | | `orificeLossCoefficient` | `orifice_loss_coefficient` |
-| `pressureDrop` | `pressure_drop` | | `isa1932NozzleCoefficient` | `isa_1932_nozzle_coefficient` |
-| `kFromPressureDrop` | `k_from_pressure_drop` | | `longRadiusNozzleCoefficient` | `long_radius_nozzle_coefficient` |
-| `expansionSudden` | `expansion_sudden` | | `venturiNozzleCoefficient` | `venturi_nozzle_coefficient` |
+| `pressureDrop` | `pressure_drop` | | `isa1932NozzleCoefficient` | `isa_1932_nozzle_coefficient` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `isa_1932_nozzle_coefficient`. |
+| `kFromPressureDrop` | `k_from_pressure_drop` | | `longRadiusNozzleCoefficient` | `long_radius_nozzle_coefficient` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `long_radius_nozzle_coefficient`. |
+| `expansionSudden` | `expansion_sudden` | | `venturiNozzleCoefficient` | `venturi_nozzle_coefficient` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `venturi_nozzle_coefficient`. |
 | `entranceSharp` | `entrance_sharp` | | `nozzleExpansibility` | `nozzle_expansibility` |
 | `exitNormal` | `exit_normal` | | `orificeCoefficient` | `orifice_coefficient` |
 | `entranceRounded` | `entrance_rounded` | | `massFlow` | `mass_flow` |
@@ -140,7 +140,7 @@ A function number is found by its name in `functionNames`. Each of `f64` and `f3
 | `entranceDistance` | `entrance_distance` | | `diffuserCurved` | `diffuser_curved` |
 | `contractionSudden` | `contraction_sudden` | | `diffuserPipeReducer` | `diffuser_pipe_reducer` |
 | `contractionRounded` | `contraction_rounded` | | `entranceBeveledOrifice` | `entrance_beveled_orifice` |
-| | | | `orificeQuarterCircleCoefficient` | `orifice_quarter_circle_coefficient` |
+| | | | `orificeQuarterCircleCoefficient` | `orifice_quarter_circle_coefficient` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | | | | `orificeCoefficientFromLoss` | `orifice_coefficient_from_loss` |
 
 A failed call throws `FluidFittingsError`: `status` is the C code (kind plus 256 times the argument position), `code` is the kind name, `input` is the detail field and `reason` the detail text. A wrong call has status 100 and code `bad_call`.

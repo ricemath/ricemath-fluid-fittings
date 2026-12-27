@@ -65,6 +65,8 @@ must be finite and greater than 0
 
 ## Functions
 
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). These functions give no value: `cv_to_kv`, `isa_1932_nozzle_coefficient`, `k_to_kv`, `kv_to_cv`, `kv_to_k`, `long_radius_nozzle_coefficient`, `orifice_quarter_circle_coefficient`, `venturi_nozzle_coefficient`.
+
 Each function takes numbers and returns a `float`. No function returns a struct or an object.
 Each function also has an `_f32` form with the same arguments. The `_f32` form calculates in single precision (about 7 digits) and returns a Python `float`.
 
@@ -786,6 +788,8 @@ Index:
 
 ### `differential_pressure`
 
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+
 - **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
 
 - **Call:** `def differential_pressure(meter: float, d: float, d_o: float, qm: float, rho: float, mu: float, epsilon: float) -> float`. The single-precision form is `differential_pressure_f32`, with the same arguments.
@@ -823,6 +827,8 @@ Index:
 - **Method:** Solves the meter flow equation directly for the pressure difference.
 
 ### `mass_flow`
+
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 - **In plain words:** Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. Use it to read a flow from a meter gauge.
 
@@ -881,7 +887,7 @@ Index:
 
   - `InvalidInputError` (also a `ValueError`). Cause: A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:** none, because the function is withdrawn.
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -905,7 +911,7 @@ Index:
 
   - `InvalidInputError` (also a `ValueError`). Cause: A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:** none, because the function is withdrawn.
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -964,7 +970,7 @@ Index:
 
   - `InvalidInputError` (also a `ValueError`). Cause: A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:** none, because the function is withdrawn.
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -1161,7 +1167,7 @@ Index:
 
   - `InvalidInputError` (also a `ValueError`). Cause: A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:** none, because the function is withdrawn.
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** A fit against the diameter ratio, as in ISO 15377.
 
@@ -1216,7 +1222,7 @@ Index:
 
   - `InvalidInputError` (also a `ValueError`). Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:** none, because the function is withdrawn.
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Multiplies by a fixed unit factor.
 
@@ -1272,7 +1278,7 @@ Index:
 
   - `InvalidInputError` (also a `ValueError`). Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:** none, because the function is withdrawn.
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
@@ -1294,7 +1300,7 @@ Index:
 
   - `InvalidInputError` (also a `ValueError`). Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:** none, because the function is withdrawn.
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Divides by the same fixed unit factor.
 
@@ -1317,7 +1323,7 @@ Index:
 
   - `InvalidInputError` (also a `ValueError`). Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:** none, because the function is withdrawn.
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 

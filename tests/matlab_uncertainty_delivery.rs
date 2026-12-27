@@ -8,7 +8,9 @@ const OCTAVE_TEST: &str = include_str!("../matlab/tests/test_measured.m");
 
 #[test]
 fn plain_call_comes_before_any_uncertainty_text() {
-    let plain = MATLAB_DOC.find("cv_to_kv(10)").expect("plain example");
+    let plain = MATLAB_DOC
+        .find("entrance_beveled_orifice(0.1, 0.05, 0.01, 45)")
+        .expect("plain example");
     let section = MATLAB_DOC.find("## Measured inputs").expect("section");
     assert!(plain < section);
     let intro = MATLAB_DOC[..section].to_lowercase();

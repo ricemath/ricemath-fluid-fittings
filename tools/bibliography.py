@@ -28,6 +28,7 @@ MODULES = (
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 READ_WORDS = {"direct": "read directly", "via": "read through another work", "none": "not read"}
 READ_RANK = {"none": 0, "via": 1, "direct": 2}
+WITHDRAWN_LINE = "**Withdrawn:** see [WITHDRAWN.md](../WITHDRAWN.md). This function gives no value."
 FN = re.compile(r"^(\s*)pub\s+(?:(?:const|unsafe)\s+)*fn\s+(\w+)")
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)")
 
@@ -302,11 +303,22 @@ def page_text(reg: Register) -> str:
 
 
 def page_functions(reg: Register, text: str) -> str:
-    """Put one Sources line at the end of each function section of the functions page."""
+    """Put one Sources line at the end of each function section of the functions page.
+
+    The first line of the section of a withdrawn function says so.
+    """
     lines = text.split("\n")
     out: list[str] = []
     current = ""
+    drop_blank = False
     for line in (*lines, "## end"):
+        if drop_blank and not line.strip():
+            drop_blank = False
+            continue
+        drop_blank = False
+        if line.startswith("**Withdrawn:**"):
+            drop_blank = True
+            continue
         if re.match(r"#{1,4} ", line):
             if current in reg.funcs:
                 while out and not out[-1].strip():
@@ -315,6 +327,8 @@ def page_functions(reg: Register, text: str) -> str:
             current = line.lstrip("# ").strip("` ").split()[0] if line.startswith("### ") else ""
         if not line.startswith("**Sources:**"):
             out.append(line)
+            if current in reg.withdrawn and line.startswith("### "):
+                out += ["", WITHDRAWN_LINE]
     return "\n".join(out[:-1])
 
 

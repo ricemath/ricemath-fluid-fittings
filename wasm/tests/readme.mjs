@@ -108,7 +108,9 @@ test('each function example runs and prints the block after it', () => {
   const pairs = pairsOf(readme).filter((p) => p.section === '## Functions');
   const names = [...readme.matchAll(/^### `(\w+)`$/gm)].map((x) => x[1]);
   assert.ok(names.length >= 38, `only ${names.length} function sections`);
-  assert.equal(pairs.length, names.length, 'one example for each function section');
+  const withdrawn = readme.split(/^### /m).slice(1).filter((s) => s.split('\n').slice(1, 4).join('\n').includes('**Withdrawn.**'));
+  assert.equal(withdrawn.length, 8, 'eight withdrawn sections, which print no number');
+  assert.equal(pairs.length, names.length - withdrawn.length, 'one example for each function section that is not withdrawn');
   const body = pairs.map((p) => `{\n${p.code}\n}`).join('\n');
   const program = `import { load } from '@ricemath/fluid-fittings';\nconst m = await load();\n${body}\n`;
   assert.deepEqual(runInPackage(program), pairs.flatMap((p) => p.expected));

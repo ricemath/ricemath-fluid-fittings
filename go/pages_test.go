@@ -65,8 +65,8 @@ func TestPagesExamplesRunAndMatch(t *testing.T) {
 		t.Fatal(err)
 	}
 	examples := pageExamples(t, string(text))
-	if len(examples) < 40 {
-		t.Fatalf("got %d examples, want at least 40", len(examples))
+	if len(examples) < 32 {
+		t.Fatalf("got %d examples, want at least 32", len(examples))
 	}
 	var body, calls strings.Builder
 	var snippets []pageExample

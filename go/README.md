@@ -172,19 +172,7 @@ A function name below links to its section. All functions are in the package `fl
 - `ErrInvalidInput` (`*InvalidInputError`): An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `Name` field gives.
 - `ErrNoValue` (`*NoValueError`): the result is not finite in the chosen type. Use inputs in a smaller range.
 
-- **Example:**
-
-```go
-result, err := fluidfittings.CvToKv(10.0)
-if err != nil {
-	panic(err)
-}
-fmt.Printf("CvToKv(10.0) = %.10g\n", result)
-```
-
-```text
-CvToKv(10.0) = 8.649776554
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Multiplies by a fixed unit factor.
 
@@ -207,19 +195,7 @@ CvToKv(10.0) = 8.649776554
 - `ErrInvalidInput` (`*InvalidInputError`): An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `Name` field gives.
 - `ErrNoValue` (`*NoValueError`): the result is not finite in the chosen type. Use inputs in a smaller range.
 
-- **Example:**
-
-```go
-result, err := fluidfittings.KvToCv(10.0)
-if err != nil {
-	panic(err)
-}
-fmt.Printf("KvToCv(10.0) = %.10g\n", result)
-```
-
-```text
-KvToCv(10.0) = 11.56099228
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Divides by the same fixed unit factor.
 
@@ -243,19 +219,7 @@ KvToCv(10.0) = 11.56099228
 - `ErrInvalidInput` (`*InvalidInputError`): An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `Name` field gives.
 - `ErrNoValue` (`*NoValueError`): the result is not finite in the chosen type. Use inputs in a smaller range.
 
-- **Example:**
-
-```go
-result, err := fluidfittings.KToKv(2.0, 0.1)
-if err != nil {
-	panic(err)
-}
-fmt.Printf("KToKv(2.0, 0.1) = %.10g\n", result)
-```
-
-```text
-KToKv(2.0, 0.1) = 282.7433388
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
@@ -279,19 +243,7 @@ KToKv(2.0, 0.1) = 282.7433388
 - `ErrInvalidInput` (`*InvalidInputError`): An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `Name` field gives.
 - `ErrNoValue` (`*NoValueError`): the result is not finite in the chosen type. Use inputs in a smaller range.
 
-- **Example:**
-
-```go
-result, err := fluidfittings.KvToK(50.0, 0.1)
-if err != nil {
-	panic(err)
-}
-fmt.Printf("KvToK(50.0, 0.1) = %.10g\n", result)
-```
-
-```text
-KvToK(50.0, 0.1) = 63.95503652
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
@@ -1212,19 +1164,7 @@ OrificeLossCoefficient(0.1, 0.05, 0.6) = 30.60272137
 - `ErrInvalidInput` (`*InvalidInputError`): A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. Correct the input that the `Name` field gives.
 - `ErrNoValue` (`*NoValueError`): the result is not finite in the chosen type. Use inputs in a smaller range.
 
-- **Example:**
-
-```go
-result, err := fluidfittings.OrificeQuarterCircleCoefficient(0.1, 0.05)
-if err != nil {
-	panic(err)
-}
-fmt.Printf("OrificeQuarterCircleCoefficient(0.1, 0.05) = %.10g\n", result)
-```
-
-```text
-OrificeQuarterCircleCoefficient(0.1, 0.05) = 0.801835
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** A fit against the diameter ratio, as in ISO 15377.
 
@@ -1284,19 +1224,7 @@ OrificeCoefficientFromLoss(0.1, 0.05, 10.0) = 0.9585724646
 - `ErrInvalidInput` (`*InvalidInputError`): A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. Correct the input that the `Name` field gives.
 - `ErrNoValue` (`*NoValueError`): the result is not finite in the chosen type. Use inputs in a smaller range.
 
-- **Example:**
-
-```go
-result, err := fluidfittings.Isa1932NozzleCoefficient(0.1, 0.05, 100000.0)
-if err != nil {
-	panic(err)
-}
-fmt.Printf("Isa1932NozzleCoefficient(0.1, 0.05, 100000.0) = %.10g\n", result)
-```
-
-```text
-Isa1932NozzleCoefficient(0.1, 0.05, 100000.0) = 0.9732550602
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -1321,19 +1249,7 @@ Isa1932NozzleCoefficient(0.1, 0.05, 100000.0) = 0.9732550602
 - `ErrInvalidInput` (`*InvalidInputError`): A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. Correct the input that the `Name` field gives.
 - `ErrNoValue` (`*NoValueError`): the result is not finite in the chosen type. Use inputs in a smaller range.
 
-- **Example:**
-
-```go
-result, err := fluidfittings.LongRadiusNozzleCoefficient(0.1, 0.05, 100000.0)
-if err != nil {
-	panic(err)
-}
-fmt.Printf("LongRadiusNozzleCoefficient(0.1, 0.05, 100000.0) = %.10g\n", result)
-```
-
-```text
-LongRadiusNozzleCoefficient(0.1, 0.05, 100000.0) = 0.9818984761
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -1357,19 +1273,7 @@ LongRadiusNozzleCoefficient(0.1, 0.05, 100000.0) = 0.9818984761
 - `ErrInvalidInput` (`*InvalidInputError`): A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. Correct the input that the `Name` field gives.
 - `ErrNoValue` (`*NoValueError`): the result is not finite in the chosen type. Use inputs in a smaller range.
 
-- **Example:**
-
-```go
-result, err := fluidfittings.VenturiNozzleCoefficient(0.1, 0.05)
-if err != nil {
-	panic(err)
-}
-fmt.Printf("VenturiNozzleCoefficient(0.1, 0.05) = %.10g\n", result)
-```
-
-```text
-VenturiNozzleCoefficient(0.1, 0.05) = 0.9771379419
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -1412,6 +1316,8 @@ NozzleExpansibility(0.1, 0.05, 200000.0, 190000.0, 1.4) = 0.9705633992
 
 ### `MassFlow`
 
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+
 - **In plain words:** Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. Use it to read a flow from a meter gauge.
 
 - **Call:** `MassFlow[T Float](meter Meter, d, do, dp, rho, mu, epsilon T) (T, error)`. Pass `float32` values to compute in single precision.
@@ -1451,6 +1357,8 @@ MassFlow(NewOrificeMeter(TapsCorner), 0.1, 0.05, 100.0, 1000.0, 0.001, 1.0) = 0.
 - **Method:** Repeats a guess of the flow until the discharge coefficient and the flow agree.
 
 ### `DifferentialPressure`
+
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 - **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
 
@@ -1553,6 +1461,8 @@ Newest first. These notes list what a Go user can see. The full list is in [CHAN
 To report a problem or ask a question, open an issue on the [issues page](https://github.com/ricemath/ricemath-fluid-fittings/issues).
 
 ## Technical notes
+
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). These functions give no value: `OrificeQuarterCircleCoefficient`.
 
 These notes are for people who work on the Go package.
 
