@@ -48,8 +48,9 @@ my %withdrawn = map { $_ => 1 } qw(
     isa_1932_nozzle_coefficient long_radius_nozzle_coefficient venturi_nozzle_coefficient
 );
 my $example_count = 0;
-my $perl_block = qr{^```perl\n (.*?) ^```\n}xms;
-my $text_block = qr{\s* (?:<!--[^\n]*-->\n \s*)? ^```text\n (.*?) ^```$}xms;
+my $perl_block    = qr{^```perl\n (.*?) ^```\n}xms;
+my $text_block    = qr{\s* (?:<!--[^\n]*-->\n \s*)? ^```text\n (.*?) ^```$}xms;
+
 while ( $doc =~ m{$perl_block$text_block}xmsg ) {
     my ( $example, $output ) = ( $1, $2 );
     $example_count++;
