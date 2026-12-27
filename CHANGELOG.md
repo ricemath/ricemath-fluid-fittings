@@ -6,6 +6,8 @@
 
 Changes after the last release:
 
+- C library: the shared library no longer names the folder of the build machine. A program that is linked with it now finds it where it is installed, on Linux and macOS.
+
 - Wheels: every step of `.github/workflows/wheels.yml` that runs `maturin build` first runs `tools/python/stage_licences.sh` (it copies `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` into `python/`, and stops when one is missing). Each wheel job runs `tools/python/check_wheel_licences.py` on its wheels before the upload. `tests/wheel_licence_files.rs` checks both calls.
 
 - Licences: `NOTICE` holds the licence texts of the crates that the compiled packages contain (`tools/third_party_notices.py`; `tools/gate.sh` checks it with `--check`). The wheel and the npm package and the C archive carry `NOTICE`, `LICENSE-MIT` and `LICENSE-APACHE`. `NOTICE` names libm as MIT only.

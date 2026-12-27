@@ -26,7 +26,7 @@ Compile and link with the static library:
 cc -std=c99 -I capi/include prog.c target/release/libricemath_fluid_fittings_capi.a -ldl -lpthread -lm
 ```
 
-Compile and link with the shared library. Set `LD_LIBRARY_PATH` to run the program:
+Compile and link with the shared library. The program finds it by its short name, in a standard folder or in an rpath that you set when you link; to run it from another folder, set `LD_LIBRARY_PATH` (`DYLD_LIBRARY_PATH` on macOS) to the folder that has the file:
 
 ```sh
 cc -std=c99 -I capi/include prog.c -L target/release -lricemath_fluid_fittings_capi -lm
