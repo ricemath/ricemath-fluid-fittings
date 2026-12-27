@@ -9,7 +9,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://github.com/ricemath/ricemath-fluid-fittings/blob/main/"
-UC = "docs/pages/under-construction.md"
 ENTRIES = (
     ("Rust", "README.md"),
     ("Go", "go/README.md"),
@@ -20,14 +19,14 @@ ENTRIES = (
     ("Perl", "docs/perl.md"),
     ("Java", "java/README.md"),
     ("Ada", "docs/ada.md"),
-    ("Kotlin (under construction)", f"{UC}#kotlin"),
+    ("Kotlin", "kotlin/README.md"),
     ("Fortran", "fortran/README.md"),
     ("MATLAB and Octave", "docs/matlab.md"),
     ("C# and .NET", "csharp/README.md"),
     ("Excel", "docs/excel.md"),
-    ("PHP (under construction)", f"{UC}#php"),
-    ("Swift (under construction)", f"{UC}#swift"),
-    ("Visual Basic (under construction)", f"{UC}#vb"),
+    ("PHP", "php/README.md"),
+    ("Swift", "swift/README.md"),
+    ("Visual Basic", "vb/README.md"),
     ("COBOL", "cobol/README.md"),
 )
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({BASE}{p})" for n, p in ENTRIES)
@@ -63,8 +62,13 @@ PAGES = (
     "r/README.md",
     "fortran/README.md",
     "cobol/README.md",
+    "kotlin/README.md",
+    "php/README.md",
+    "swift/README.md",
+    "vb/README.md",
     "docs/guide/numbers-with-an-uncertainty.md",
 )
+PREP = "<!-- package: in preparation -->"
 NOT_FUNCTIONS = {"Error", "Float", "Meter", "Taps", "VERSION"}
 TECH = "## Technical notes"
 SKIP_PAGES = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
@@ -164,7 +168,7 @@ def check_page(name: str, text: str, funcs: list[str], plain: dict[str, str | No
     if base not in SKIP_PAGES and "## Release notes" not in text:
         faults.append("## Release notes is missing")
     faults.extend(f"banned text: {b}" for b in BANNED if b in main)
-    if base not in SKIP_PAGES:
+    if base not in SKIP_PAGES and PREP not in text:
         faults.extend(check_functions(main, funcs, plain))
     return faults
 
@@ -225,6 +229,11 @@ def self_test() -> int:
     lib = "pub use a::{b_c,\n    D, e};\npub use f::g;\npub use error::Error;"
     assert public_functions(lib) == ["b_c", "e", "g"]
     assert "cobol/README.md" in PAGES
+    assert all(f"{d}/README.md" in PAGES for d in ("kotlin", "php", "swift", "vb"))
+    prep = good.replace("## Roof", f"{PREP}\n\n## Roof").replace("wall_area", "x")
+    stub = prep.split("## Roof")[0] + "## Release notes\n\nNone.\n\n" + FOOTER + "\n"
+    assert faults(stub) == [], faults(stub)
+    assert has(stub.replace(PREP, ""), "no section")
     print("check_pages: self-test ok")
     return 0
 

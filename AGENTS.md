@@ -136,3 +136,5 @@
 - Order: null checks, core call, output on success, `detail`, return. Success writes an all-zero struct.
 - The code gives the C argument position; `field` gives the core name of the argument.
 - The library stores no error between calls: no `thread_local`, no `static mut`, no lock.
+
+- The folders `kotlin/`, `php/`, `swift/` and `vb/` each have a package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.

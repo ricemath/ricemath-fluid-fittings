@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Pages for Kotlin, PHP, Swift and Visual Basic say that the packages are in preparation; the Languages line links to them.
 - Rust API change (for release 0.2.0): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` of `uncertain` are now the shared types of `ricemath-core` (`ricemath_core::measured`), so a measured value goes from one ricemath library to another with no conversion. `Fraction` is also exported, and `Measured::from_fraction` gives an input with no uncertainty. `Measured::new` now gives the shared `UncertainError`; `?` changes it into the error of this library with the same text. The C structs, the headers and every result are the same.
 
 Changes after the last release:
