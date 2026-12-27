@@ -20,7 +20,13 @@ fn target_dir() -> PathBuf {
 fn built_shared_library() -> PathBuf {
     let target = target_dir();
     let status = Command::new(env!("CARGO"))
-        .args(["build", "--offline", "-p", "ricemath-fluid-fittings-capi", "--lib"])
+        .args([
+            "build",
+            "--offline",
+            "-p",
+            "ricemath-fluid-fittings-capi",
+            "--lib",
+        ])
         .arg("--target-dir")
         .arg(&target)
         .status()
@@ -91,7 +97,10 @@ fn given_program_linked_by_full_path_when_needed_read_then_only_the_short_name_i
     assert!(status.success(), "linking the probe failed");
     let (_, needed) = dynamic_names(&program);
     let _ = fs::remove_dir_all(&dir);
-    assert!(needed.iter().any(|n| n == SHORT_NAME), "NEEDED is {needed:?}");
+    assert!(
+        needed.iter().any(|n| n == SHORT_NAME),
+        "NEEDED is {needed:?}"
+    );
     assert!(
         needed.iter().all(|n| !n.contains('/')),
         "a NEEDED entry has a folder: {needed:?}"
