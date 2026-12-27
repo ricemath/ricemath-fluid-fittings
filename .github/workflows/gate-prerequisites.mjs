@@ -358,7 +358,8 @@ test('setup fetches every tracked Cargo.lock with its manifest and --locked', ()
   assert.equal(locks.status, 0, locks.stderr);
   const commands = setupCommands();
   for (const lock of locks.stdout.trim().split('\n')) {
-    const manifest = lock.replace(/Cargo.lock$/, 'Cargo.toml');
+    // The setup passes "$folder/Cargo.toml", so the root lockfile gives ./Cargo.toml.
+    const manifest = lock === 'Cargo.lock' ? './Cargo.toml' : lock.replace(/Cargo.lock$/, 'Cargo.toml');
     assert.ok(commands.includes(`cargo <fetch> <--locked> <--manifest-path> <${manifest}>`), `${manifest}: ${commands}`);
   }
 });
