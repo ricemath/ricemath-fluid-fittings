@@ -1,7 +1,8 @@
 # The C library is built by "cargo build --release -p ricemath-fluid-fittings-capi".
-# Set RICEMATH_CAPI_DIR to the folder that holds libricemath_fluid_fittings_capi.so
+# Set RICEMATH_CAPI_DIR to the folder that holds libricemath_fluid_fittings_capi.a
 # and RICEMATH_CAPI_INCLUDE to the folder of ricemath_fluidfittings.h.
+# The static library is linked, so the installed package does not need the build folder.
 RICEMATH_CAPI_DIR ?= $(abspath ../../target/release)
 RICEMATH_CAPI_INCLUDE ?= $(abspath ../../capi/include)
 PKG_CPPFLAGS = -I$(RICEMATH_CAPI_INCLUDE)
-PKG_LIBS = -L$(RICEMATH_CAPI_DIR) -lricemath_fluid_fittings_capi -Wl,-rpath,$(RICEMATH_CAPI_DIR)
+PKG_LIBS = $(RICEMATH_CAPI_DIR)/libricemath_fluid_fittings_capi.a -ldl -lpthread -lm
