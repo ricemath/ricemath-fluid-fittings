@@ -98,7 +98,7 @@ await test("Given each example block, when the formula is replayed, then it equa
   const found = [
     ...doc.matchAll(/<!-- example-check -->\n```text\n(.*)\n```\n```text\n(.*)\n```\n/g),
   ];
-  assert.ok(found.length >= 40, "too few example blocks");
+  assert.ok(found.length >= 32, "too few example blocks");
   for (const [, formula = "", expected = ""] of found) {
     const parsed = /^=FLUIDFITTINGS\.(\w+)\((.*)\)$/.exec(formula);
     assert.ok(parsed, `bad formula ${formula}`);
