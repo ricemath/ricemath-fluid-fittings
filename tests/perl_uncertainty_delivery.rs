@@ -6,7 +6,9 @@ const PERL_FFI: &str = include_str!("../perl/lib/Math/RiceMath/FluidFittings/FFI
 
 #[test]
 fn plain_call_comes_before_any_uncertainty_text() {
-    let plain = PERL_DOC.find("cv_to_kv(10)").expect("plain example");
+    let plain = PERL_DOC
+        .find("pressure_drop(2, 1000, 3)")
+        .expect("plain example");
     let section = PERL_DOC.find("## Uncertain inputs").expect("section");
     assert!(plain < section);
     let intro = PERL_DOC[..plain].to_lowercase();

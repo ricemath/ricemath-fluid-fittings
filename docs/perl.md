@@ -151,6 +151,8 @@ A function name below links to its section. Arguments are positional. Every func
 
 ### `cv_to_kv`
 
+Withdrawn: this function gives no value. See docs/WITHDRAWN.md.
+
 - **In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
 
 - **Call:** `Math::RiceMath::FluidFittings::cv_to_kv(cv)`. Import it with `use Math::RiceMath::FluidFittings qw(cv_to_kv);`. The twin `cv_to_kv_f32` takes `float32` inputs, computes in `float32` and returns that value.
@@ -166,19 +168,11 @@ A function name below links to its section. Arguments are positional. Every func
 - `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
 
-- **Example:**
-
-```perl
-printf "cv_to_kv(10) = %.12g\n", cv_to_kv(10);
-```
-
-```text
-cv_to_k(10, 0.05) = 133.562641589
-```
-
 - **Method:** Multiplies by a fixed unit factor.
 
 ### `kv_to_cv`
+
+Withdrawn: this function gives no value. See docs/WITHDRAWN.md.
 
 - **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
 
@@ -195,19 +189,11 @@ cv_to_k(10, 0.05) = 133.562641589
 - `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
 
-- **Example:**
-
-```perl
-printf "kv_to_cv(10) = %.12g\n", kv_to_cv(10);
-```
-
-```text
-kv_to_cv(10) = 11.5609922835
-```
-
 - **Method:** Divides by the same fixed unit factor.
 
 ### `k_to_kv`
+
+Withdrawn: this function gives no value. See docs/WITHDRAWN.md.
 
 - **In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
 
@@ -225,19 +211,11 @@ kv_to_cv(10) = 11.5609922835
 - `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
 
-- **Example:**
-
-```perl
-printf "k_to_kv(2, 0.1) = %.12g\n", k_to_kv(2, 0.1);
-```
-
-```text
-k_to_kv(2, 0.1) = 282.743338823
-```
-
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
 ### `kv_to_k`
+
+Withdrawn: this function gives no value. See docs/WITHDRAWN.md.
 
 - **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
 
@@ -254,16 +232,6 @@ k_to_kv(2, 0.1) = 282.743338823
 
 - `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
-
-- **Example:**
-
-```perl
-printf "kv_to_k(50, 0.1) = %.12g\n", kv_to_k(50, 0.1);
-```
-
-```text
-kv_to_k(50, 0.1) = 63.9550365191
-```
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
@@ -288,6 +256,7 @@ kv_to_k(50, 0.1) = 63.9550365191
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(k_to_cv);
 printf "k_to_cv(2, 0.1) = %.12g\n", k_to_cv(2, 0.1);
 ```
 
@@ -318,6 +287,7 @@ k_to_cv(2, 0.1) = 326.879355836
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(cv_to_k);
 printf "cv_to_k(50, 0.1) = %.12g\n", cv_to_k(50, 0.1);
 ```
 
@@ -349,6 +319,7 @@ cv_to_k(50, 0.1) = 85.4800906171
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(change_k_basis);
 printf "change_k_basis(0.5, 0.05, 0.1) = %.12g\n", change_k_basis(0.5, 0.05, 0.1);
 ```
 
@@ -380,6 +351,7 @@ change_k_basis(0.5, 0.05, 0.1) = 8
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(pressure_drop);
 printf "pressure_drop(2, 1000, 3) = %.12g\n", pressure_drop(2, 1000, 3);
 ```
 
@@ -411,6 +383,7 @@ pressure_drop(2, 1000, 3) = 9000
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(k_from_pressure_drop);
 printf "k_from_pressure_drop(9000, 1000, 3) = %.12g\n", k_from_pressure_drop(9000, 1000, 3);
 ```
 
@@ -441,6 +414,7 @@ k_from_pressure_drop(9000, 1000, 3) = 2
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(expansion_sudden);
 printf "expansion_sudden(0.05, 0.1) = %.12g\n", expansion_sudden(0.05, 0.1);
 ```
 
@@ -471,6 +445,7 @@ expansion_sudden(0.05, 0.1) = 0.5625
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(contraction_sudden);
 printf "contraction_sudden(0.1, 0.05) = %.12g\n", contraction_sudden(0.1, 0.05);
 ```
 
@@ -502,6 +477,7 @@ contraction_sudden(0.1, 0.05) = 0.495580478454
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(contraction_rounded);
 printf "contraction_rounded(0.1, 0.05, 0.01) = %.12g\n", contraction_rounded(0.1, 0.05, 0.01);
 ```
 
@@ -534,6 +510,7 @@ contraction_rounded(0.1, 0.05, 0.01) = 0.0876511145484
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(contraction_conical);
 printf "contraction_conical(0.1, 0.05, 30, 0.02) = %.12g\n", contraction_conical(0.1, 0.05, 30, 0.02);
 ```
 
@@ -566,6 +543,7 @@ contraction_conical(0.1, 0.05, 30, 0.02) = 0.0503002770155
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(contraction_beveled);
 printf "contraction_beveled(0.1, 0.05, 0.02, 30) = %.12g\n", contraction_beveled(0.1, 0.05, 0.02, 30);
 ```
 
@@ -598,6 +576,7 @@ contraction_beveled(0.1, 0.05, 0.02, 30) = 0.354312614043
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(diffuser_conical);
 printf "diffuser_conical(0.05, 0.1, 10, 0.02) = %.12g\n", diffuser_conical(0.05, 0.1, 10, 0.02);
 ```
 
@@ -629,6 +608,7 @@ diffuser_conical(0.05, 0.1, 10, 0.02) = 0.092599211271
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(diffuser_curved);
 printf "diffuser_curved(0.05, 0.1, 0.3) = %.12g\n", diffuser_curved(0.05, 0.1, 0.3);
 ```
 
@@ -662,6 +642,7 @@ diffuser_curved(0.05, 0.1, 0.3) = 0.717283125
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(diffuser_pipe_reducer);
 printf "diffuser_pipe_reducer(0.05, 0.1, 0.3, 0.02, 0.02) = %.12g\n", diffuser_pipe_reducer(0.05, 0.1, 0.3, 0.02, 0.02);
 ```
 
@@ -689,6 +670,7 @@ This function takes no input.
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(entrance_sharp);
 printf "entrance_sharp() = %.12g\n", entrance_sharp();
 ```
 
@@ -719,6 +701,7 @@ entrance_sharp() = 0.57
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(entrance_rounded);
 printf "entrance_rounded(0.1, 0.02) = %.12g\n", entrance_rounded(0.1, 0.02);
 ```
 
@@ -748,6 +731,7 @@ entrance_rounded(0.1, 0.02) = 0.114619668651
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(entrance_angled);
 printf "entrance_angled(30) = %.12g\n", entrance_angled(30);
 ```
 
@@ -779,6 +763,7 @@ entrance_angled(30) = 0.979807621135
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(entrance_beveled);
 printf "entrance_beveled(0.1, 0.02, 30) = %.12g\n", entrance_beveled(0.1, 0.02, 30);
 ```
 
@@ -811,6 +796,7 @@ entrance_beveled(0.1, 0.02, 30) = 0.320961655274
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(entrance_beveled_orifice);
 printf "entrance_beveled_orifice(0.1, 0.05, 0.02, 30) = %.12g\n", entrance_beveled_orifice(0.1, 0.05, 0.02, 30);
 ```
 
@@ -841,6 +827,7 @@ entrance_beveled_orifice(0.1, 0.05, 0.02, 30) = 1.56788182712
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(entrance_distance);
 printf "entrance_distance(0.1, 0.01) = %.12g\n", entrance_distance(0.1, 0.01);
 ```
 
@@ -868,6 +855,7 @@ This function takes no input.
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(exit_normal);
 printf "exit_normal() = %.12g\n", exit_normal();
 ```
 
@@ -900,6 +888,7 @@ exit_normal() = 1
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(bend_rounded);
 printf "bend_rounded(0.1, 0.15, 90, 0.02) = %.12g\n", bend_rounded(0.1, 0.15, 90, 0.02);
 ```
 
@@ -929,6 +918,7 @@ bend_rounded(0.1, 0.15, 90, 0.02) = 0.242591880944
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(bend_miter);
 printf "bend_miter(90) = %.12g\n", bend_miter(90);
 ```
 
@@ -961,6 +951,7 @@ bend_miter(90) = 1.20208152802
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(orifice_coefficient);
 printf "orifice_coefficient(0.1, 0.05, 100000, 0) = %.12g\n", orifice_coefficient(0.1, 0.05, 100000, 0);
 ```
 
@@ -994,6 +985,7 @@ orifice_coefficient(0.1, 0.05, 100000, 0) = 0.606873163265
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(orifice_expansibility);
 printf "orifice_expansibility(0.1, 0.05, 200000, 190000, 1.4) = %.12g\n", orifice_expansibility(0.1, 0.05, 200000, 190000, 1.4);
 ```
 
@@ -1026,6 +1018,7 @@ orifice_expansibility(0.1, 0.05, 200000, 190000, 1.4) = 0.986666478739
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(orifice_pressure_loss);
 printf "orifice_pressure_loss(0.1, 0.05, 0.6, 5000) = %.12g\n", orifice_pressure_loss(0.1, 0.05, 0.6, 5000);
 ```
 
@@ -1057,6 +1050,7 @@ orifice_pressure_loss(0.1, 0.05, 0.6, 5000) = 3672.32656462
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(orifice_loss_coefficient);
 printf "orifice_loss_coefficient(0.1, 0.05, 0.6) = %.12g\n", orifice_loss_coefficient(0.1, 0.05, 0.6);
 ```
 
@@ -1067,6 +1061,8 @@ orifice_loss_coefficient(0.1, 0.05, 0.6) = 30.6027213718
 - **Method:** The formula of ISO 5167-2.
 
 ### `orifice_quarter_circle_coefficient`
+
+Withdrawn: this function gives no value. See docs/WITHDRAWN.md.
 
 - **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
 
@@ -1083,16 +1079,6 @@ orifice_loss_coefficient(0.1, 0.05, 0.6) = 30.6027213718
 
 - `Math::RiceMath::FluidFittings::Error::InvalidInput`: A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
-
-- **Example:**
-
-```perl
-printf "orifice_quarter_circle_coefficient(0.1, 0.05) = %.12g\n", orifice_quarter_circle_coefficient(0.1, 0.05);
-```
-
-```text
-orifice_quarter_circle_coefficient(0.1, 0.05) = 0.801835
-```
 
 - **Method:** A fit against the diameter ratio, as in ISO 15377.
 
@@ -1118,6 +1104,7 @@ orifice_quarter_circle_coefficient(0.1, 0.05) = 0.801835
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(orifice_coefficient_from_loss);
 printf "orifice_coefficient_from_loss(0.1, 0.05, 10) = %.12g\n", orifice_coefficient_from_loss(0.1, 0.05, 10);
 ```
 
@@ -1128,6 +1115,8 @@ orifice_coefficient_from_loss(0.1, 0.05, 10) = 0.958572464614
 - **Method:** Solves the loss formula of the orifice for the coefficient.
 
 ### `isa_1932_nozzle_coefficient`
+
+Withdrawn: this function gives no value. See docs/WITHDRAWN.md.
 
 - **In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
 
@@ -1146,19 +1135,11 @@ orifice_coefficient_from_loss(0.1, 0.05, 10) = 0.958572464614
 - `Math::RiceMath::FluidFittings::Error::InvalidInput`: A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
 
-- **Example:**
-
-```perl
-printf "isa_1932_nozzle_coefficient(0.1, 0.05, 100000) = %.12g\n", isa_1932_nozzle_coefficient(0.1, 0.05, 100000);
-```
-
-```text
-isa_1932_nozzle_coefficient(0.1, 0.05, 100000) = 0.973255060188
-```
-
 - **Method:** The equation of ISO 5167-3.
 
 ### `long_radius_nozzle_coefficient`
+
+Withdrawn: this function gives no value. See docs/WITHDRAWN.md.
 
 - **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
 
@@ -1177,19 +1158,11 @@ isa_1932_nozzle_coefficient(0.1, 0.05, 100000) = 0.973255060188
 - `Math::RiceMath::FluidFittings::Error::InvalidInput`: A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
 
-- **Example:**
-
-```perl
-printf "long_radius_nozzle_coefficient(0.1, 0.05, 100000) = %.12g\n", long_radius_nozzle_coefficient(0.1, 0.05, 100000);
-```
-
-```text
-long_radius_nozzle_coefficient(0.1, 0.05, 100000) = 0.981898476107
-```
-
 - **Method:** The equation of ISO 5167-3.
 
 ### `venturi_nozzle_coefficient`
+
+Withdrawn: this function gives no value. See docs/WITHDRAWN.md.
 
 - **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
 
@@ -1206,16 +1179,6 @@ long_radius_nozzle_coefficient(0.1, 0.05, 100000) = 0.981898476107
 
 - `Math::RiceMath::FluidFittings::Error::InvalidInput`: A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
-
-- **Example:**
-
-```perl
-printf "venturi_nozzle_coefficient(0.1, 0.05) = %.12g\n", venturi_nozzle_coefficient(0.1, 0.05);
-```
-
-```text
-venturi_nozzle_coefficient(0.1, 0.05) = 0.97713794193
-```
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -1243,6 +1206,7 @@ venturi_nozzle_coefficient(0.1, 0.05) = 0.97713794193
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(nozzle_expansibility);
 printf "nozzle_expansibility(0.1, 0.05, 200000, 190000, 1.4) = %.12g\n", nozzle_expansibility(0.1, 0.05, 200000, 190000, 1.4);
 ```
 
@@ -1279,6 +1243,7 @@ nozzle_expansibility(0.1, 0.05, 200000, 190000, 1.4) = 0.970563399218
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(mass_flow);
 printf "mass_flow(0, 0.1, 0.05, 100, 1000, 0.001, 1) = %.12g\n", mass_flow(0, 0.1, 0.05, 100, 1000, 0.001, 1);
 ```
 
@@ -1314,6 +1279,7 @@ mass_flow(0, 0.1, 0.05, 100, 1000, 0.001, 1) = 0.564363239934
 - **Example:**
 
 ```perl
+use Math::RiceMath::FluidFittings qw(differential_pressure);
 printf "differential_pressure(0, 0.1, 0.05, 0.5, 1000, 0.001, 1) = %.12g\n", differential_pressure(0, 0.1, 0.05, 0.5, 1000, 0.001, 1);
 ```
 
@@ -1332,6 +1298,7 @@ Every in-scope function accepts a record `{ value => ..., std_dev => ... }` in p
 Both calls below take the same inputs in the same order. The `std_dev` of a record is in the unit of its value. For a temperature, give a standard deviation as a temperature difference. The plain call does not change: its signature, result and errors are the same as before. The library treats the inputs as independent. An input that is a plain number adds no variance.
 
 ```perl
+use Math::RiceMath::FluidFittings qw(change_k_basis);
 my $plain = change_k_basis( 0.5, 0.025, 0.05 );
 my $r     = change_k_basis( { value => 0.5, std_dev => 0.05 },
     { value => 0.025, std_dev => 0.0005 }, 0.05 );
@@ -1355,6 +1322,7 @@ gradient = 16 -1280 640
 When two inputs are not independent, use the gradient `g`, the deviations `u` in the unit of each input and the correlation `r` yourself. The variance is the sum over all pairs of `g[i] * u[i] * r[i][j] * g[j] * u[j]`. Here `d1` and `d2` move together (`r = 1`), so their effects cancel:
 
 ```perl
+use Math::RiceMath::FluidFittings qw(change_k_basis);
 my @u = ( 0.05, 0.0005, 0.001 );
 my $c = change_k_basis( { value => 0.5, std_dev => $u[0] },
     { value => 0.025, std_dev => $u[1] }, { value => 0.05, std_dev => $u[2] } );

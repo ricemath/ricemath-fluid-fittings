@@ -5,6 +5,7 @@ use Carp qw(croak);
 use Test2::V0;
 use FindBin                       ();
 use Math::RiceMath::FluidFittings ();
+use File::Temp                    qw(tempfile);
 
 plan skip_all => 'repository checkout required'
     if !-e "$FindBin::Bin/../../.git";
@@ -38,6 +39,25 @@ is( scalar @actual, scalar @expected, 'example output line count' );
 for my $i ( 0 .. $#expected ) {
     is( $actual[$i], $expected[$i], 'example output line ' . ( $i + 1 ) );
 }
+
+# Given each example of the page with an output, when it runs alone in a new process, then it prints that output.
+my $example_count = 0;
+my $perl_block    = qr{^```perl\n (.*?) ^```\n}xms;
+my $text_block    = qr{\s* (?:<!--[^\n]*-->\n \s*)? ^```text\n (.*?) ^```$}xms;
+
+while ( $doc =~ m{$perl_block$text_block}xmsg ) {
+    my ( $example, $output ) = ( $1, $2 );
+    $example_count++;
+    my ( $fh, $file ) = tempfile( 'example_XXXXXX', SUFFIX => '.pl', TMPDIR => 1, UNLINK => 1 );
+    print {$fh} $example or croak "$file: $!";
+    close $fh            or croak "$file: $!";
+    open my $run, '-|', $^X, "-I$root/perl/lib", $file or croak "example: $!";
+    my $printed = do { local $/ = undef; <$run> };
+    ok( close($run), "example $example_count exits successfully" );
+    is( $printed, $output, "example $example_count prints its output" );
+}
+cmp_ok( $example_count, '>=', 33, 'the page has its examples' );
+
 for my $name (@Math::RiceMath::FluidFittings::EXPORT_OK) {
     like( $doc, qr/`\Q$name\E`/xms, "$name is documented" );
 }
