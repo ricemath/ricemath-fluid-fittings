@@ -3,3 +3,4 @@ Read AGENTS.md, gate.sh, wasm lib.rs line 55; check toolchain availability.
 - wasm/src/lib.rs fixed (PhantomData lane arg); 1.85.0 cargo check passes. Next: gate step.
 - gate MSRV step added before cargo test
 - 2026-12-27T01:09:42Z launcher: no commit for 78 s; 139 s elapsed. Files changed so far: docs/worker-notes/demand-a4cab6a462e1409bb6f9b42177f0cad5.md, tools/gate.sh, wasm/src/lib.rs.
+- 2026-12-27T01:10:46Z launcher: no commit for 60 s; 203 s elapsed. Files changed so far: docs/worker-notes/demand-a4cab6a462e1409bb6f9b42177f0cad5.md, tools/gate.sh, wasm/src/lib.rs.
