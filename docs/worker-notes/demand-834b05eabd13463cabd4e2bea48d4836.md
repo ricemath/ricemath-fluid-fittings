@@ -21,3 +21,4 @@
 - 2026-12-27T19:39:26Z launcher: no commit for 60 s; 1185 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-834b05eabd13463cabd4e2bea48d4836.md.
 - 2026-12-27T19:40:26Z launcher: no commit for 60 s; 1245 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-834b05eabd13463cabd4e2bea48d4836.md.
 - gate run 1 ended without GATE GREEN (killed by 900s timeout). rerunning gate in background to /tmp/gate-run2.txt
+- 2026-12-27T19:41:58Z launcher: no commit for 60 s; 1337 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-834b05eabd13463cabd4e2bea48d4836.md.
