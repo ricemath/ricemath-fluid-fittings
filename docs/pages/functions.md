@@ -116,6 +116,8 @@ These functions change one way of rating a valve into another way.
 
 ### cv_to_kv
 
+**Withdrawn:** see [WITHDRAWN.md](../WITHDRAWN.md). This function gives no value.
+
 **In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
 
 **More detail:** Cv and Kv rate the same valve in two unit systems. Cv is the flow of water in US gallons per minute at a pressure drop of 1 psi. Kv is the flow of water in cubic metres per hour at a pressure drop of 1 bar. The function multiplies Cv by the fixed factor 0.8649776554..., which it builds from the exact definitions of the gallon, the pound-force and the psi. Example: Cv 10 gives Kv 8.649776554423017.
@@ -134,6 +136,8 @@ These functions change one way of rating a valve into another way.
 **Sources:** closed; withdrawn (docs/WITHDRAWN.md).
 
 ### kv_to_cv
+
+**Withdrawn:** see [WITHDRAWN.md](../WITHDRAWN.md). This function gives no value.
 
 **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
 
@@ -154,6 +158,8 @@ These functions change one way of rating a valve into another way.
 
 ### k_to_kv
 
+**Withdrawn:** see [WITHDRAWN.md](../WITHDRAWN.md). This function gives no value.
+
 **In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
 
 **More detail:** A fitting with a large K lets little water pass, so its Kv is small. The function asks this: how many cubic metres per hour of water pass this fitting at a pressure drop of 1 bar? The answer is Kv = 900 pi d^2 sqrt(200 / K). Here 3600 seconds per hour times the pipe area gives the factor 900 pi d^2, and sqrt(200 / K) is the water speed in m/s at which K gives a drop of 1 bar. Example: K = 1 in a pipe of 0.1 m gives Kv 399.859464434253.
@@ -173,6 +179,8 @@ These functions change one way of rating a valve into another way.
 **Sources:** closed; withdrawn (docs/WITHDRAWN.md).
 
 ### kv_to_k
+
+**Withdrawn:** see [WITHDRAWN.md](../WITHDRAWN.md). This function gives no value.
 
 **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
 
@@ -761,6 +769,8 @@ An orifice plate is a flat plate with a round hole. You fit it in a pipe to meas
 
 ### orifice_quarter_circle_coefficient
 
+**Withdrawn:** see [WITHDRAWN.md](../WITHDRAWN.md). This function gives no value.
+
 **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
 
 **More detail:** A quarter-circle orifice has a rounded inlet edge. It works well at a low Reynolds number, where a square-edged plate does not. The function uses a cubic polynomial of beta = d_o / d: C = ((1.5084 beta - 1.16158) beta + 0.3309) beta + 0.73823. This is the equation of ISO 15377 as recalled in the code docs. Example: d = 0.1 m and d_o = 0.05 m give C of about 0.8018. The function does not check the range of use.
@@ -806,6 +816,8 @@ A nozzle is a smooth, shaped throat that you fit in a pipe to measure flow. Thes
 
 ### isa_1932_nozzle_coefficient
 
+**Withdrawn:** see [WITHDRAWN.md](../WITHDRAWN.md). This function gives no value.
+
 **In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
 
 **More detail:** An ISA 1932 nozzle is a smooth, rounded inlet with a short straight throat. The function uses the equation of ISO 5167-3. C depends on beta = d_o / d and on the pipe Reynolds number. Example: d = 1, d_o = 0.5 and Re = 1e6 give C = 0.9765576289900618. The code docs recall that the standard covers beta from 0.3 to 0.8 and Re from 2e4 to 1e7. The function does not check these limits.
@@ -827,6 +839,8 @@ A nozzle is a smooth, shaped throat that you fit in a pipe to measure flow. Thes
 
 ### long_radius_nozzle_coefficient
 
+**Withdrawn:** see [WITHDRAWN.md](../WITHDRAWN.md). This function gives no value.
+
 **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
 
 **More detail:** A long radius nozzle has a long, smoothly curved inlet. The function uses the equation of ISO 5167-3: C = 0.9965 - 0.00653 sqrt(beta 1e6 / Re), with beta = d_o / d. Example: d = 1, d_o = 0.5 and Re = 1e6 give C = 0.9918825927188519. The code docs recall that the standard covers beta from 0.2 to 0.8 and Re from 1e4 to 1e7. The function does not check these limits.
@@ -847,6 +861,8 @@ A nozzle is a smooth, shaped throat that you fit in a pipe to measure flow. Thes
 **Sources:** closed; withdrawn (docs/WITHDRAWN.md).
 
 ### venturi_nozzle_coefficient
+
+**Withdrawn:** see [WITHDRAWN.md](../WITHDRAWN.md). This function gives no value.
 
 **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
 
