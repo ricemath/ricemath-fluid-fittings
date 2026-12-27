@@ -6,6 +6,7 @@
 
 Changes after the last release:
 
+- Rust: the library builds with the minimum Rust version of `Cargo.toml` (1.85). The wasm dispatch table no longer needs a `_` const argument. `tools/gate.sh` has an MSRV step (`cargo check --lib` with that toolchain; it says when the toolchain is not installed, and fails in CI). No result changes.
 - Ada: `tools/gate.sh` now runs gnatcheck (it finds the tool in `$HOME/.local/opt/gnatcheck/gate-bin`, reads the rules by full path, stops on any finding and prints it); the rules file has the four valid rules, and `Diffuser_Conical` in the Ada uncertain package is split into helpers (cyclomatic complexity 23 to under 20) with no change of result.
 - Package: the crate package leaves out the tests of the repository (documents, lint, generators, language ports); `tools/gate.sh` and `release-ci.yml` (native, Alpine and emulated jobs) now run the tests of the unpacked package, and the gate still runs every left-out test.
 - Withdrawn functions: the nozzle coefficients, `orifice_quarter_circle_coefficient`, `cv_to_kv`, `kv_to_cv`, `k_to_kv`, `kv_to_k`, their `_propagate` and `_u` forms, and `mass_flow` and `differential_pressure` for the nozzle meters now return `Error::NoValue` for every input. No clear free source was found; this is caution. The owner decided on 2026-12-25. `cv_to_k` and `k_to_cv` no longer call the Kv functions: they use 1 psi and 1000 kg/m3 (NASA KSC-STD-Z-0017 Eq. 1 prints 890.3, 0.09 % higher), and the last bit of some results changes. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).

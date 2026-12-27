@@ -32,7 +32,7 @@ fn code_of(v: f64) -> i32 {
 /// Converts the list to `T`, runs `f` and appends the result.
 #[rustfmt::skip]
 fn one<T: Float, const N: usize>(args: &[f64], names: [&str; N], out: &mut Vec<f64>,
-    f: impl FnOnce([T; N]) -> Result<T, Error>) -> Result<(), Fault> {
+    f: impl FnOnce([T; N]) -> Result<T, Error>, _lane: core::marker::PhantomData<T>) -> Result<(), Fault> {
     if args.len() != N {
         return Err(Fault::BadCall("wrong argument count"));
     }
@@ -52,7 +52,7 @@ macro_rules! functions {
         /// or `Core` for an error from the core function.
         pub fn call<$t: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
             if args.len() > MAX_VALUES { return Err(Fault::BadCall("the argument list is too long")); }
-            match function { $($number => one::<$t, _>(args, $names, out, $body),)* _ => Err(Fault::BadCall("unknown function number")) }
+            match function { $($number => one(args, $names, out, $body, core::marker::PhantomData::<$t>),)* _ => Err(Fault::BadCall("unknown function number")) }
         }
         #[cfg(test)]
         mod core_bits {

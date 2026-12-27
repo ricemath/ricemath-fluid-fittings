@@ -476,6 +476,22 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "Ada coverage: every uncertainty form of the C header has an Ada form"
 cargo test --offline --locked $J --test ada_coverage
 
+# The minimum Rust version of Cargo.toml (rust-version) must build the library. The version is read from
+# Cargo.toml, not written here again. Without the toolchain the step says so and the gate goes on; with
+# CI=true a missing toolchain is a fault.
+step "MSRV: cargo check --lib with the rust-version of Cargo.toml"
+msrv=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+[ -n "$msrv" ] || fail "Cargo.toml has no rust-version"
+if rustup toolchain list 2>/dev/null | awk -v v="$msrv" '$1 == v || $1 ~ ("^" v "\\.0-") || $1 ~ ("^" v "-") {found=1} END {exit !found}'; then
+  echo "MSRV step: running cargo check with Rust $msrv"
+  RUSTUP_TOOLCHAIN=$msrv CARGO_TARGET_DIR=target/msrv cargo check --offline --locked --release --workspace --lib
+  echo "MSRV step: cargo check with Rust $msrv passed"
+elif [ "${CI:-}" = "true" ]; then
+  fail "Rust $msrv (rust-version of Cargo.toml) is not installed; CI requires it (rustup toolchain install $msrv)"
+else
+  echo "MSRV step: NOT RUN: Rust $msrv (rust-version of Cargo.toml) is not installed (rustup toolchain install $msrv)"
+fi
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
