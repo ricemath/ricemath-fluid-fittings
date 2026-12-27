@@ -15,13 +15,6 @@ const TOOLS = [
 ];
 const TARGETS = ["aarch64-unknown-linux-gnu", "thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
 
-// Given CI setup, when prerequisites are installed, then a JDK supporting release 22 is included.
-test("CI setup installs a JDK supporting Java 22", () => {
-  const setup = readFileSync(".github/workflows/gate-setup.sh", "utf8");
-  const versions = [...setup.matchAll(/\bopenjdk-(\d+)-jdk-headless\b/g)];
-  assert.ok(versions.some((match) => Number(match[1]) >= 22));
-});
-
 function stub(bin, name, body) {
   const path = join(bin, name);
   writeFileSync(path, `#!/bin/sh\n${body}\n`);
@@ -157,15 +150,18 @@ test("a filled DOI in .zenodo.json fails the release step", () => {
   assert.equal(releaseFiles({ zenodo: JSON.stringify(metadata) }).status, 1);
 });
 
-// Given the CI workflow, when inspected, then both events run setup, tests and the gate.
-test("CI runs the gate on push and pull request with pinned actions", () => {
-  const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
+const GATE_IMAGE_DIGEST = "sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046";
+
+// Given the CI workflow text, when checked, then the gate job runs in the shared image with a full checkout.
+function checkGateWorkflow(workflow) {
   assert.match(workflow, /^name: gate$/m);
   assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:$/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
-  assert.match(workflow, /runs-on: ubuntu-24\.04/);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
-  assert.doesNotMatch(workflow, /dtolnay/);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04\n    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}\n/m);
+  assert.ok(workflow.includes(`image: ghcr.io/ricemath/ricemath-gate@${GATE_IMAGE_DIGEST}\n`), "image must use the pinned digest");
+  assert.match(workflow, /- uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n        with:\n          fetch-depth: 0\n/);
+  assert.match(workflow, /^      - run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m);
+  assert.doesNotMatch(workflow, /dtolnay|setup-node|setup-go|apt-get|rustup|RUSTUP_TOOLCHAIN/);
   const commands = [
     "bash .github/workflows/gate-setup.sh",
     "node --test .github/workflows/gate-prerequisites.mjs",
@@ -177,10 +173,31 @@ test("CI runs the gate on push and pull request with pinned actions", () => {
     assert.ok(next > position, command);
     position = next;
   }
-  assert.equal((workflow.match(/uses:/g) ?? []).length, 3);
+  assert.equal((workflow.match(/uses:/g) ?? []).length, 1);
+}
+
+// Given the CI workflow, when inspected, then the gate job uses the image by digest with fetch-depth 0 and safe.directory.
+test("CI runs the gate in the shared image by digest with a full checkout", () => {
+  checkGateWorkflow(readFileSync(".github/workflows/ci.yml", "utf8"));
   const result = spawnSync("/bin/bash", [gate, "--check-pins", resolve(".github/workflows")], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
 });
+
+// Given a mutated CI workflow, when checked, then a tag instead of a digest, a shallow checkout or a missing safe.directory fails.
+const gateWorkflowMutations = {
+  "image tag instead of digest": (w) => w.replace(`@${GATE_IMAGE_DIGEST}`, ":latest"),
+  "shallow checkout": (w) => w.replace("          fetch-depth: 0\n", ""),
+  "missing safe.directory": (w) => w.replace(/ *- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"\n/, ""),
+  "tool installation step": (w) => w.replace("      - run: bash .github/workflows/gate-setup.sh", "      - run: sudo apt-get install -y gfortran\n      - run: bash .github/workflows/gate-setup.sh"),
+};
+for (const [name, mutate] of Object.entries(gateWorkflowMutations)) {
+  test(`CI gate workflow rejects a ${name} mutation`, () => {
+    const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
+    const invalid = mutate(workflow);
+    assert.notEqual(invalid, workflow);
+    assert.throws(() => checkGateWorkflow(invalid), { name: "AssertionError" });
+  });
+}
 
 // Given malformed or changed metadata, when checked, then each release invariant is enforced.
 for (const [name, mutate] of [
@@ -336,83 +353,6 @@ function setupCommands(source = readFileSync('.github/workflows/gate-setup.sh', 
   return result.stdout;
 }
 
-const providers = {
-  'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu', 'qemu-aarch64': 'qemu-user',
-  'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
-  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
-  mkoctfile: 'octave-dev', octave: 'octave', wine: 'wine',
-  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
-  R: 'r-base-dev', Rscript: 'r-base-dev',
-  gfortran: 'gfortran', fpm: 'fortran-fpm', cobc: 'gnucobol3',
-  dotnet: 'dotnet-sdk-10.0', java: 'openjdk-25-jdk-headless', javac: 'openjdk-25-jdk-headless', javadoc: 'openjdk-25-jdk-headless',
-  mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit',
-  gofumpt: 'mvdan.cc/gofumpt', goimports: 'golang.org/x/tools/cmd/goimports',
-  staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
-  'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint',
-  tsc: 'typescript', eslint: 'eslint', prettier: 'prettier', ruff: 'ruff', maturin: 'maturin',
-};
-const runnerTools = new Set(['bash', 'git', 'perl', 'podchecker', 'prove', 'python3', 'rustup']);
-const gateSource = readFileSync(gate, 'utf8');
-const requiredTools = new Set([
-  ...TOOLS,
-  ...[...gateSource.matchAll(/(?:require_tool|command -v) ([\w+-]+)/g)].map((m) => m[1]),
-  ...[...gateSource.matchAll(/for tool in ([^;\n]+); do/g)].flatMap((m) => m[1].split(' ')),
-]);
-
-function checkSetupTool(commands, tool) {
-  if (runnerTools.has(tool)) return;
-  if (['cargo', 'node', 'go'].includes(tool)) {
-    // release.yml is a light check with trusted publishing: it pins only the Rust toolchain, as LIB_TOOLCHAIN.
-    const files = tool === 'cargo' ? ['ci.yml', 'release.yml'] : ['ci.yml'];
-    for (const file of files) {
-      const workflow = readFileSync(`.github/workflows/${file}`, 'utf8');
-      const requirement = tool === 'cargo' ? (file === 'release.yml' ? /LIB_TOOLCHAIN: 1\.100\.1/ : /RUSTUP_TOOLCHAIN: 1\.100\.1/) :
-        tool === 'node' ? /node-version: ['"]?22\.22\.1['"]?/ : /go-version: ['"]1\.26\.11['"]/;
-      assert.match(workflow, requirement, `${file}: missing pinned ${tool}`);
-    }
-    return;
-  }
-  const provider = providers[tool];
-  assert.ok(provider, `no setup provider for gate tool ${tool}`);
-  assert.ok(commands.includes(`<${provider}>`) || commands.includes(`<${provider}@`) ||
-    commands.includes(`<${provider}==`), `setup does not install ${tool} (${provider})`);
-}
-
-test('setup covers each gate tool with an install or a runner tool', () => {
-  const commands = setupCommands();
-  for (const tool of requiredTools) checkSetupTool(commands, tool);
-});
-
-// Given a removed install, when coverage runs, then it fails and names the tool.
-for (const [tool, provider] of Object.entries(providers)) {
-  test(`setup coverage names removed ${tool}`, () => {
-    const source = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
-    const changed = source.replaceAll(provider, 'removed-provider');
-    assert.throws(() => checkSetupTool(setupCommands(changed), tool), (error) => error.message.includes(tool));
-  });
-}
-
-test('setup installs the Python wheel builder and venv support', () => {
-  const commands = setupCommands();
-  assert.ok(commands.includes('<maturin==1.16.0>'), 'missing pinned maturin');
-  assert.ok(commands.includes('<python3-venv>'), 'missing python3-venv');
-  for (const module of ['pytest', 'ruff', 'miss_hit']) {
-    assert.match(commands, new RegExp(`<${module}==\\d+\\.\\d+\\.\\d+>`), module);
-  }
-  for (const module of ['libffi-platypus-perl', 'libtest2-suite-perl']) {
-    assert.ok(commands.includes(`<${module}>`), module);
-  }
-  for (const pkg of ['@types/node', 'typescript', 'eslint', 'typescript-eslint', 'prettier']) {
-    assert.ok(commands.includes(`<${pkg}@`), pkg);
-  }
-});
-
-test('setup installs each gate Rust target', () => {
-  const commands = setupCommands();
-  const targets = gateSource.match(/for target in ([^;]+); do/)[1].split(' ');
-  for (const target of targets) assert.ok(commands.includes(`<${target}>`), target);
-});
-
 test('setup fetches every tracked Cargo.lock with its manifest and --locked', () => {
   const locks = spawnSync('git', ['ls-files', 'Cargo.lock', '*/Cargo.lock'], { encoding: 'utf8' });
   assert.equal(locks.status, 0, locks.stderr);
@@ -428,80 +368,28 @@ test('setup also fetches a new independent lockfile without a setup edit', () =>
   assert.ok(commands.includes('cargo <fetch> <--locked> <--manifest-path> <extra/Cargo.toml>'));
 });
 
-// Given apt setup, when inspected, then it updates and omits recommended packages.
-test('setup installs apt packages without recommendations', () => {
-  const commands = setupCommands().split('\n');
-  const update = commands.findIndex((line) => line === 'sudo <apt-get> <update>');
-  const install = commands.findIndex((line) => line.startsWith('sudo <apt-get> <install>'));
-  assert.ok(update >= 0 && install > update, 'apt-get update must precede install');
-  assert.ok(commands[install].includes('<--no-install-recommends>'), 'apt-get install needs --no-install-recommends');
-});
-
-function checkInstallVersions(commands) {
-  for (const line of commands.split('\n')) {
-    if (/^(?:sudo <npm>|npm).*<install>/.test(line)) {
-      const packages = [...line.matchAll(/<([^>]+)>/g)].map((match) => match[1]);
-      const option = packages.includes('--no-save') ? '--no-save' : '--global';
-      const start = packages.indexOf(option) + 1;
-      for (const pkg of packages.slice(start)) {
-        assert.match(pkg, /^.+@\d+\.\d+\.\d+$/, `npm package needs a fixed version: ${pkg}`);
-      }
-    } else if (line.startsWith('python3 <-m> <pip> <install>')) {
-      for (const [, pkg] of line.matchAll(/<([^>-][^>]*)>/g)) {
-        if (['pip', 'install'].includes(pkg)) continue;
-        assert.match(pkg, /^.+==\d+\.\d+\.\d+$/, `pip package needs a fixed version: ${pkg}`);
-      }
-    } else if (line.startsWith('go <install>')) {
-      assert.match(line, /^go <install> <.+@v\d+\.\d+\.\d+>$/, 'Go tool needs a fixed version');
-    }
+// Given the setup script, when its commands run with stubs, then it installs no tool: only cargo fetch runs.
+function checkSetupInstallsNoTool(source) {
+  assert.doesNotMatch(source, /apt-get|\bapt\b|\bsudo\b|rustup|\bnpm\b|\bpip\b|\bgo install\b|\bcurl\b|\bwget\b|\bbrew\b/);
+  const commands = setupCommands(source).split("\n").filter(Boolean);
+  assert.ok(commands.length > 0, "setup must fetch at least one manifest");
+  for (const line of commands) {
+    assert.match(line, /^cargo <fetch> <--locked> <--manifest-path> <[^>]+\/?Cargo\.toml>$/, line);
   }
 }
 
-// Given installed packages, when their commands run with stubs, then versions are exact.
-test('setup pins every npm, pip and Go install', () => {
-  checkInstallVersions(setupCommands());
+test("gate-setup.sh installs no tool", () => {
+  checkSetupInstallsNoTool(readFileSync(".github/workflows/gate-setup.sh", "utf8"));
 });
-for (const [name, before, after] of [
-  ['npm', 'typescript@5.9.3', 'typescript@latest'],
-  ['pip', 'pytest==9.2.0', 'pytest'],
-  ['Go', 'gofumpt@v0.8.0', 'gofumpt@latest'],
+
+// Given a setup script that installs a tool, when checked, then the check fails.
+for (const [name, line] of [
+  ["apt package", "sudo apt-get install -y gfortran"],
+  ["npm package", "npm install -g typescript@5.9.3"],
+  ["Rust target", "rustup target add wasm32-unknown-unknown"],
 ]) {
-  test(`setup rejects an unpinned ${name} install`, () => {
-    const source = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
-    assert.throws(() => checkInstallVersions(setupCommands(source.replaceAll(before, after))));
-  });
-}
-
-const moduleProviders = {
-  'FFI::Platypus': 'libffi-platypus-perl',
-  'Test2::V0': 'libtest2-suite-perl',
-  pytest: 'pytest',
-  testthat: 'r-cran-testthat',
-  '@types/node': '@types/node',
-  'typescript-eslint': 'typescript-eslint',
-};
-function checkSetupModule(commands, name) {
-  const provider = moduleProviders[name];
-  assert.ok(provider, `no setup provider for gate module ${name}`);
-  assert.ok(commands.includes(`<${provider}>`) || commands.includes(`<${provider}@`) ||
-    commands.includes(`<${provider}==`), `setup does not install module ${name}`);
-}
-
-// Given module checks in the gate, when setup runs, then their packages are installed.
-test('setup covers each module required by the gate', () => {
-  const modules = [
-    ...[...gateSource.matchAll(/perl -M([\w:]+)/g)].map((match) => match[1]),
-    ...[...gateSource.matchAll(/python3 -c 'import (\w+)'/g)].map((match) => match[1]),
-    ...[...gateSource.matchAll(/required package ([\w@/-]+) is not installed/g)].map((match) => match[1]),
-  ];
-  assert.ok(modules.length > 0);
-  const commands = setupCommands();
-  for (const name of modules) checkSetupModule(commands, name);
-});
-for (const [name, provider] of Object.entries(moduleProviders)) {
-  test(`setup coverage names removed module ${name}`, () => {
-    const source = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
-    const changed = source.replaceAll(provider, 'removed-provider');
-    assert.throws(() => checkSetupModule(setupCommands(changed), name), (error) => error.message.includes(name));
+  test(`gate-setup.sh rejects an installed ${name}`, () => {
+    const source = readFileSync(".github/workflows/gate-setup.sh", "utf8");
+    assert.throws(() => checkSetupInstallsNoTool(`${source}\n${line}\n`));
   });
 }
