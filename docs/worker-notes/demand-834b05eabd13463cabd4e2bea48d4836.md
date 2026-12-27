@@ -1,0 +1,2 @@
+- start: edit ci.yml, gate-setup.sh, gate-prerequisites.mjs per packet; tools/gate.sh untouched
+- wrote ci.yml and gate-setup.sh (proven text). next: rewrite gate-prerequisites.mjs: drop tool-install cases, add 4 new cases
