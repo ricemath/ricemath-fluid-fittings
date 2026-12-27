@@ -27,7 +27,7 @@ include = [
     "!/tests/python_uncertain/**", "!/tests/r_uncertain.rs", "!/tests/r_uncertain/**",
     "!/tests/uncertain_forms_gate.rs", "!/tests/uncertainty_guide.rs",
     "!/tests/validation_report_coverage.rs", "!/tests/wasm_uncertainty_delivery.rs",
-    "!/tests/withdrawn_gate.rs", "!/tests/tool_present/**", "!/tests/data/plain_api.txt",
+    "!/tests/withdrawn_gate.rs", "!/tests/withdrawn_pages.rs", "!/tests/tool_present/**", "!/tests/data/plain_api.txt",
 ]
 
 [lib]
