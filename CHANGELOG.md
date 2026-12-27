@@ -6,6 +6,7 @@
 
 Changes after the last release:
 
+- Licences: `NOTICE` holds the licence texts of the crates that the compiled packages contain (`tools/third_party_notices.py`; `tools/gate.sh` checks it with `--check`). The wheel and the npm package and the C archive carry `NOTICE`, `LICENSE-MIT` and `LICENSE-APACHE`. `NOTICE` names libm as MIT only.
 - Rust: the library builds with the minimum Rust version of `Cargo.toml` (1.85). The wasm dispatch table no longer needs a `_` const argument. `tools/gate.sh` has an MSRV step (`cargo check --lib` with that toolchain; it says when the toolchain is not installed, and fails in CI). No result changes.
 - Ada: `tools/gate.sh` now runs gnatcheck (it finds the tool in `$HOME/.local/opt/gnatcheck/gate-bin`, reads the rules by full path, stops on any finding and prints it); the rules file has the four valid rules, and `Diffuser_Conical` in the Ada uncertain package is split into helpers (cyclomatic complexity 23 to under 20) with no change of result.
 - Package: the crate package leaves out the tests of the repository (documents, lint, generators, language ports); `tools/gate.sh` and `release-ci.yml` (native, Alpine and emulated jobs) now run the tests of the unpacked package, and the gate still runs every left-out test.

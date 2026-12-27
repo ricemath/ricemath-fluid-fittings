@@ -16,6 +16,7 @@ include = [
     # Tests of the repository, not of the crate (see docs/release-checklist-0.1.md): each reads a file
     # outside the package or starts python3, node, git or a compiler. The gate still runs them.
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
+    "!/tests/notice_packages.rs",
     "!/tests/sverif.rs", "!/tests/sverif/**", "!/examples/validation_report.rs",
     "!/tests/ada_coverage.rs", "!/tests/bibliography.rs", "!/tests/bibliography/**",
     "!/tests/cobol_uncertain.rs", "!/tests/csharp_uncertainty_delivery.rs",

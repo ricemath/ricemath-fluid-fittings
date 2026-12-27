@@ -21,3 +21,4 @@ __pycache__/
 *.o
 *.rlib
 *.rmeta
+/python/NOTICE
