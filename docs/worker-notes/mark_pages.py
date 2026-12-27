@@ -78,6 +78,19 @@ for page in PAGES:
                 body.append(text[j])
                 j += 1
             joined = "\n".join(b for b in body if not b.startswith("|"))
+            mentioned = sorted({n for n in NAMES if has_word(joined, n)})
+            if mentioned and "Withdrawn" not in joined and not any(has_word(line, n) for n in NAMES):
+                funcs = [f"`{n}`" for n in mentioned if n not in METERS]
+                parts = []
+                if funcs:
+                    parts.append("These functions give no value: " + ", ".join(funcs) + ".")
+                if any(n in METERS for n in mentioned):
+                    parts.append("The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.")
+                result += ["", f"Withdrawn: see [WITHDRAWN.md]({link}). " + " ".join(parts)]
+                if not body or body[0].strip():
+                    result.append("")
+                i += 1
+                continue
             head_named = any(has_word(line, n) for n in NAMES if n not in METERS)
             is_meter = flat.endswith("massflow") or flat.endswith("differentialpressure")
             if (head_named or is_meter) and "Withdrawn" not in joined:

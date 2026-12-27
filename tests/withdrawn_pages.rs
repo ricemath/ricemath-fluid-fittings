@@ -70,7 +70,7 @@ fn units(page: &str, text: &str) -> Vec<Unit> {
     let mut body = String::new();
     let mut start = 0;
     let mut fenced = false;
-    let mut flush = |heading: &str, body: &mut String, start: usize, out: &mut Vec<Unit>| {
+    let flush = |heading: &str, body: &mut String, start: usize, out: &mut Vec<Unit>| {
         out.push(Unit {
             place: format!("{page}:{start}"),
             heading: heading.to_owned(),
@@ -161,9 +161,10 @@ fn no_example_of_a_withdrawn_function_prints_a_number() {
                 continue;
             }
             for line in unit.text.lines() {
-                let printed = ["out=", "Printed result", "result=", "= 8.", "0.97"]
+                let printed = ["out=", "Printed result", "result="]
                     .iter()
-                    .any(|m| line.contains(m));
+                    .any(|m| line.contains(m))
+                    || line.trim().parse::<f64>().is_ok();
                 if printed && !line.contains("NoValue") && !line.contains("no_value") {
                     faults.push(format!("{}: prints a number: {line}", unit.place));
                 }
