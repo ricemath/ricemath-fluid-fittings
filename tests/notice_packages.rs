@@ -15,7 +15,10 @@ fn given_the_npm_build_when_it_copies_files_then_it_copies_notice() {
     assert!(script.contains("cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/"));
     let package = read("wasm/js/package.json");
     for name in ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"] {
-        assert!(package.contains(&format!("\"{name}\"")), "package.json lacks {name}");
+        assert!(
+            package.contains(&format!("\"{name}\"")),
+            "package.json lacks {name}"
+        );
     }
 }
 
@@ -34,7 +37,9 @@ fn given_the_wheel_workflow_when_it_builds_then_it_copies_notice_into_python() {
 #[test]
 fn given_the_notice_file_when_read_then_libm_is_mit_only() {
     let notice = read("NOTICE");
-    assert!(notice.contains("5. libm (Rust crate), the only dependency, MIT (its Cargo.toml says so)."));
+    assert!(
+        notice.contains("5. libm (Rust crate), the only dependency, MIT (its Cargo.toml says so).")
+    );
     assert!(!notice.contains("libm (Rust crate), the only dependency, MIT OR Apache-2.0"));
     assert!(notice.contains("==== Licence texts of the code that compiled packages contain ===="));
     assert!(notice.contains("---- libm 0.2.16 (MIT) ----"));
