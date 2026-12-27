@@ -23,6 +23,8 @@ See docs/perl.md in the repository for the full list of functions.
 
 ## Withdrawn functions
 
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). These functions give no value: `cv_to_kv`, `isa_1932_nozzle_coefficient`, `k_to_kv`, `kv_to_cv`, `kv_to_k`, `long_radius_nozzle_coefficient`, `orifice_quarter_circle_coefficient`, `venturi_nozzle_coefficient`.
+
 These functions are withdrawn: `isa_1932_nozzle_coefficient`, `long_radius_nozzle_coefficient`,
 `venturi_nozzle_coefficient`, `orifice_quarter_circle_coefficient`, `cv_to_kv`, `kv_to_cv`, `k_to_kv`
 and `kv_to_k`, with their `_f32` twins. The binding stays. Nobody works on them, and a later version

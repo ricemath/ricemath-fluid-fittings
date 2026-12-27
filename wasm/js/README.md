@@ -85,13 +85,13 @@ Arguments are positional numbers. Every function gives one number.
 
 | Group | Functions |
 |---|---|
-| Valve ratings | [`cvToKv`](#cvtokv), [`kvToCv`](#kvtocv), [`kToKv`](#ktokv), [`kvToK`](#kvtok), [`kToCv`](#ktocv), [`cvToK`](#cvtok) |
+| Valve ratings | [`cvToKv`](#cvtokv), [`kvToCv`](#kvtocv), [`kToKv`](#ktokv), [`kvToK`](#kvtok), [`kToCv`](#ktocv), [`cvToK`](#cvtok) Withdrawn: see [WITHDRAWN.md](../../docs/WITHDRAWN.md) for `cvToKv`, `kToKv`, `kvToCv`, `kvToK`. |
 | Pressure drop and basis | [`changeKBasis`](#changekbasis), [`pressureDrop`](#pressuredrop), [`kFromPressureDrop`](#kfrompressuredrop) |
 | Changes of pipe size | [`expansionSudden`](#expansionsudden), [`contractionSudden`](#contractionsudden), [`contractionRounded`](#contractionrounded), [`contractionConical`](#contractionconical), [`contractionBeveled`](#contractionbeveled), [`diffuserConical`](#diffuserconical), [`diffuserCurved`](#diffusercurved), [`diffuserPipeReducer`](#diffuserpipereducer) |
 | Entrances and exits | [`entranceSharp`](#entrancesharp), [`entranceRounded`](#entrancerounded), [`entranceAngled`](#entranceangled), [`entranceBeveled`](#entrancebeveled), [`entranceBeveledOrifice`](#entrancebeveledorifice), [`entranceDistance`](#entrancedistance), [`exitNormal`](#exitnormal) |
 | Bends | [`bendRounded`](#bendrounded), [`bendMiter`](#bendmiter) |
-| Orifice plates | [`orificeCoefficient`](#orificecoefficient), [`orificeExpansibility`](#orificeexpansibility), [`orificePressureLoss`](#orificepressureloss), [`orificeLossCoefficient`](#orificelosscoefficient), [`orificeQuarterCircleCoefficient`](#orificequartercirclecoefficient), [`orificeCoefficientFromLoss`](#orificecoefficientfromloss) |
-| Nozzles | [`isa1932NozzleCoefficient`](#isa1932nozzlecoefficient), [`longRadiusNozzleCoefficient`](#longradiusnozzlecoefficient), [`venturiNozzleCoefficient`](#venturinozzlecoefficient), [`nozzleExpansibility`](#nozzleexpansibility) |
+| Orifice plates | [`orificeCoefficient`](#orificecoefficient), [`orificeExpansibility`](#orificeexpansibility), [`orificePressureLoss`](#orificepressureloss), [`orificeLossCoefficient`](#orificelosscoefficient), [`orificeQuarterCircleCoefficient`](#orificequartercirclecoefficient), [`orificeCoefficientFromLoss`](#orificecoefficientfromloss) Withdrawn: see [WITHDRAWN.md](../../docs/WITHDRAWN.md) for `orificeQuarterCircleCoefficient`. |
+| Nozzles | [`isa1932NozzleCoefficient`](#isa1932nozzlecoefficient), [`longRadiusNozzleCoefficient`](#longradiusnozzlecoefficient), [`venturiNozzleCoefficient`](#venturinozzlecoefficient), [`nozzleExpansibility`](#nozzleexpansibility) Withdrawn: see [WITHDRAWN.md](../../docs/WITHDRAWN.md) for `isa1932NozzleCoefficient`, `longRadiusNozzleCoefficient`, `venturiNozzleCoefficient`. |
 | Flow through a meter | [`massFlow`](#massflow), [`differentialPressure`](#differentialpressure) |
 
 ### `cvToKv`

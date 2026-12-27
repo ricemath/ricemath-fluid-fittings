@@ -1558,6 +1558,8 @@ To report a problem or ask a question, open an issue on the [issues page](https:
 
 ## Technical notes
 
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). These functions give no value: `OrificeQuarterCircleCoefficient`.
+
 These notes are for people who work on the Go package.
 
 - A release is the git tag `go/vX.Y.Z`. The version is the version of the Rust crate. Version v0 makes no stability promise. See [CHANGELOG.md](CHANGELOG.md).
