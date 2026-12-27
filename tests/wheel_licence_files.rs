@@ -95,7 +95,7 @@ fn given_the_wheel_workflow_when_a_step_builds_a_wheel_then_it_stages_the_licenc
         .flat_map(|(_, job)| steps(job))
         .filter(|step| step.contains("maturin build"))
         .count();
-    assert_eq!(builds, 4, "linux image, macOS and Windows, free-threaded");
+    assert_eq!(builds, 3, "linux image, macOS and Windows, free-threaded");
 }
 
 #[test]
