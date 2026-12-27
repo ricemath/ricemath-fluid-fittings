@@ -128,14 +128,22 @@ fn given_a_copy_without_the_stage_call_when_it_is_checked_then_it_is_refused() {
         copy.len() < text.len(),
         "the copy must differ from the workflow"
     );
-    assert!(!unstaged_builds(&copy).is_empty());
+    assert_ne!(
+        unstaged_builds(&copy),
+        Vec::<String>::new(),
+        "the copy must be refused"
+    );
 }
 
 #[test]
 fn given_a_copy_without_the_check_call_when_it_is_checked_then_it_is_refused() {
     let text = read(WORKFLOW);
     let copy = text.replace(CHECK, "tools/python/other.py");
-    assert!(!unchecked_jobs(&copy).is_empty());
+    assert_ne!(
+        unchecked_jobs(&copy),
+        Vec::<String>::new(),
+        "the copy must be refused"
+    );
 }
 
 #[test]
