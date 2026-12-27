@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- `simd` on x86-64: the AVX2 batch kernels were slower than the plain batch in 22 of 24 measured rows, so they are removed. `batch_kernel()` gives `scalar` on x86-64. Results are unchanged. NEON is unchanged (not measured).
 
 - Pages for Kotlin, PHP, Swift and Visual Basic say that the packages are in preparation; the Languages line links to them.
 - Rust API change (for release 0.2.0): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` of `uncertain` are now the shared types of `ricemath-core` (`ricemath_core::measured`), so a measured value goes from one ricemath library to another with no conversion. `Fraction` is also exported, and `Measured::from_fraction` gives an input with no uncertainty. `Measured::new` now gives the shared `UncertainError`; `?` changes it into the error of this library with the same text. The C structs, the headers and every result are the same.
