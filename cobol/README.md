@@ -49,7 +49,7 @@ infinite or NaN deviation gives an error that names `std_dev`.
 
 ## Functions
 
-Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). These functions give no value: `cv_to_kv`, `isa_1932_nozzle_coefficient`, `k_to_kv`, `kv_to_cv`, `kv_to_k`, `long_radius_nozzle_coefficient`, `orifice_quarter_circle_coefficient`, `venturi_nozzle_coefficient`.
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). These functions give no value: `cv_to_kv`, `isa_1932_nozzle_coefficient`, `k_to_kv`, `kv_to_cv`, `kv_to_k`, `long_radius_nozzle_coefficient`, `orifice_quarter_circle_coefficient`, `venturi_nozzle_coefficient`.
 
 Every function of the library is here, except the batch functions. A function has the C name `rm_fluidfittings_` followed by the name in the list. Each call takes the real numbers `BY VALUE` as `COMP-2`, and the integer meter code as `PIC S9(9) COMP-5`. It gives the result `BY REFERENCE` in a `COMP-2` item and the detail `BY REFERENCE` in `RM-DETAIL`. The call returns a status in a `PIC S9(9) COMP-5` item: `RM-OK` is success. The lengths of a call are in one common unit unless the section says metres. Angles are in degrees. Pressures are in pascals (Pa).
 
@@ -789,7 +789,7 @@ mass_flow(1, 0.1, 0.05, 100, 998, 0.001, 1) =       0.5630
 
 ### mass_flow
 
-Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 **In plain words:** Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. Use it to read a flow from a meter gauge.
 
@@ -810,7 +810,7 @@ Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, L
 
 ### differential_pressure
 
-Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
 

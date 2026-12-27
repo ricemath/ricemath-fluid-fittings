@@ -1316,7 +1316,7 @@ NozzleExpansibility(0.1, 0.05, 200000.0, 190000.0, 1.4) = 0.9705633992
 
 ### `MassFlow`
 
-Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 - **In plain words:** Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. Use it to read a flow from a meter gauge.
 
@@ -1358,7 +1358,7 @@ MassFlow(NewOrificeMeter(TapsCorner), 0.1, 0.05, 100.0, 1000.0, 0.001, 1.0) = 0.
 
 ### `DifferentialPressure`
 
-Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 - **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
 
@@ -1462,7 +1462,7 @@ To report a problem or ask a question, open an issue on the [issues page](https:
 
 ## Technical notes
 
-Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). These functions give no value: `OrificeQuarterCircleCoefficient`.
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). These functions give no value: `OrificeQuarterCircleCoefficient`.
 
 These notes are for people who work on the Go package.
 

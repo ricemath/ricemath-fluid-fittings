@@ -76,7 +76,7 @@ console.log(m.f64.cvToK(10, 0.1));
 
 ## Functions
 
-Withdrawn: see [WITHDRAWN.md](../../docs/WITHDRAWN.md). These functions give no value: `cv_to_kv`.
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). These functions give no value: `cv_to_kv`.
 
 `load()` gives an object `m` with `version`, `exports`, `functionNames`, `f64` and `f32`.
 Each of `f64` and `f32` has `call(name, args)` and one camelCase member for each function.
@@ -85,13 +85,13 @@ Arguments are positional numbers. Every function gives one number.
 
 | Group | Functions |
 |---|---|
-| Valve ratings | [`cvToKv`](#cvtokv), [`kvToCv`](#kvtocv), [`kToKv`](#ktokv), [`kvToK`](#kvtok), [`kToCv`](#ktocv), [`cvToK`](#cvtok) Withdrawn: see [WITHDRAWN.md](../../docs/WITHDRAWN.md) for `cvToKv`, `kToKv`, `kvToCv`, `kvToK`. |
+| Valve ratings | [`cvToKv`](#cvtokv), [`kvToCv`](#kvtocv), [`kToKv`](#ktokv), [`kvToK`](#kvtok), [`kToCv`](#ktocv), [`cvToK`](#cvtok) Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md) for `cvToKv`, `kToKv`, `kvToCv`, `kvToK`. |
 | Pressure drop and basis | [`changeKBasis`](#changekbasis), [`pressureDrop`](#pressuredrop), [`kFromPressureDrop`](#kfrompressuredrop) |
 | Changes of pipe size | [`expansionSudden`](#expansionsudden), [`contractionSudden`](#contractionsudden), [`contractionRounded`](#contractionrounded), [`contractionConical`](#contractionconical), [`contractionBeveled`](#contractionbeveled), [`diffuserConical`](#diffuserconical), [`diffuserCurved`](#diffusercurved), [`diffuserPipeReducer`](#diffuserpipereducer) |
 | Entrances and exits | [`entranceSharp`](#entrancesharp), [`entranceRounded`](#entrancerounded), [`entranceAngled`](#entranceangled), [`entranceBeveled`](#entrancebeveled), [`entranceBeveledOrifice`](#entrancebeveledorifice), [`entranceDistance`](#entrancedistance), [`exitNormal`](#exitnormal) |
 | Bends | [`bendRounded`](#bendrounded), [`bendMiter`](#bendmiter) |
-| Orifice plates | [`orificeCoefficient`](#orificecoefficient), [`orificeExpansibility`](#orificeexpansibility), [`orificePressureLoss`](#orificepressureloss), [`orificeLossCoefficient`](#orificelosscoefficient), [`orificeQuarterCircleCoefficient`](#orificequartercirclecoefficient), [`orificeCoefficientFromLoss`](#orificecoefficientfromloss) Withdrawn: see [WITHDRAWN.md](../../docs/WITHDRAWN.md) for `orificeQuarterCircleCoefficient`. |
-| Nozzles | [`isa1932NozzleCoefficient`](#isa1932nozzlecoefficient), [`longRadiusNozzleCoefficient`](#longradiusnozzlecoefficient), [`venturiNozzleCoefficient`](#venturinozzlecoefficient), [`nozzleExpansibility`](#nozzleexpansibility) Withdrawn: see [WITHDRAWN.md](../../docs/WITHDRAWN.md) for `isa1932NozzleCoefficient`, `longRadiusNozzleCoefficient`, `venturiNozzleCoefficient`. |
+| Orifice plates | [`orificeCoefficient`](#orificecoefficient), [`orificeExpansibility`](#orificeexpansibility), [`orificePressureLoss`](#orificepressureloss), [`orificeLossCoefficient`](#orificelosscoefficient), [`orificeQuarterCircleCoefficient`](#orificequartercirclecoefficient), [`orificeCoefficientFromLoss`](#orificecoefficientfromloss) Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md) for `orificeQuarterCircleCoefficient`. |
+| Nozzles | [`isa1932NozzleCoefficient`](#isa1932nozzlecoefficient), [`longRadiusNozzleCoefficient`](#longradiusnozzlecoefficient), [`venturiNozzleCoefficient`](#venturinozzlecoefficient), [`nozzleExpansibility`](#nozzleexpansibility) Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md) for `isa1932NozzleCoefficient`, `longRadiusNozzleCoefficient`, `venturiNozzleCoefficient`. |
 | Flow through a meter | [`massFlow`](#massflow), [`differentialPressure`](#differentialpressure) |
 
 ### `cvToKv`
@@ -1227,7 +1227,7 @@ Printed result (first line `f64`, second line `f32`):
 
 ### `massFlow`
 
-Withdrawn: see [WITHDRAWN.md](../../docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 - **In plain words:** Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. Use it to read a flow from a meter gauge.
 
@@ -1267,7 +1267,7 @@ Printed result (first line `f64`, second line `f32`):
 
 ### `differentialPressure`
 
-Withdrawn: see [WITHDRAWN.md](../../docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 - **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
 
