@@ -26,3 +26,4 @@ Read AGENTS.md, gate.sh, wasm lib.rs line 55; check toolchain availability.
 - 2026-12-27T01:31:06Z launcher: no commit for 61 s; 1423 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-a4cab6a462e1409bb6f9b42177f0cad5.md, tools/gate.sh, wasm/src/lib.rs.
 - 2026-12-27T01:32:12Z launcher: no commit for 64 s; 1489 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-a4cab6a462e1409bb6f9b42177f0cad5.md, tools/gate.sh, wasm/src/lib.rs.
 - 2026-12-27T01:33:16Z launcher: no commit for 60 s; 1553 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-a4cab6a462e1409bb6f9b42177f0cad5.md, tools/gate.sh, wasm/src/lib.rs.
+- gate GREEN with MSRV step (1.85 check ran). Committing.
