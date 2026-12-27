@@ -151,6 +151,8 @@ A function name below links to its section. Arguments are positional. Every func
 
 ### `cv_to_kv`
 
+Withdrawn: this function gives no value. See docs/WITHDRAWN.md.
+
 - **In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
 
 - **Call:** `Math::RiceMath::FluidFittings::cv_to_kv(cv)`. Import it with `use Math::RiceMath::FluidFittings qw(cv_to_kv);`. The twin `cv_to_kv_f32` takes `float32` inputs, computes in `float32` and returns that value.
@@ -170,6 +172,8 @@ A function name below links to its section. Arguments are positional. Every func
 
 ### `kv_to_cv`
 
+Withdrawn: this function gives no value. See docs/WITHDRAWN.md.
+
 - **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
 
 - **Call:** `Math::RiceMath::FluidFittings::kv_to_cv(kv)`. Import it with `use Math::RiceMath::FluidFittings qw(kv_to_cv);`. The twin `kv_to_cv_f32` takes `float32` inputs, computes in `float32` and returns that value.
@@ -185,20 +189,11 @@ A function name below links to its section. Arguments are positional. Every func
 - `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
 
-- **Example:**
-
-```perl
-use Math::RiceMath::FluidFittings qw(kv_to_cv);
-printf "kv_to_cv(10) = %.12g\n", kv_to_cv(10);
-```
-
-```text
-kv_to_cv(10) = 11.5609922835
-```
-
 - **Method:** Divides by the same fixed unit factor.
 
 ### `k_to_kv`
+
+Withdrawn: this function gives no value. See docs/WITHDRAWN.md.
 
 - **In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
 
@@ -216,20 +211,11 @@ kv_to_cv(10) = 11.5609922835
 - `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
 
-- **Example:**
-
-```perl
-use Math::RiceMath::FluidFittings qw(k_to_kv);
-printf "k_to_kv(2, 0.1) = %.12g\n", k_to_kv(2, 0.1);
-```
-
-```text
-k_to_kv(2, 0.1) = 282.743338823
-```
-
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
 ### `kv_to_k`
+
+Withdrawn: this function gives no value. See docs/WITHDRAWN.md.
 
 - **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
 
@@ -246,17 +232,6 @@ k_to_kv(2, 0.1) = 282.743338823
 
 - `Math::RiceMath::FluidFittings::Error::InvalidInput`: An input is not a finite number (NaN or infinity), or it is outside the limits in the Inputs table. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
-
-- **Example:**
-
-```perl
-use Math::RiceMath::FluidFittings qw(kv_to_k);
-printf "kv_to_k(50, 0.1) = %.12g\n", kv_to_k(50, 0.1);
-```
-
-```text
-kv_to_k(50, 0.1) = 63.9550365191
-```
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
@@ -1087,6 +1062,8 @@ orifice_loss_coefficient(0.1, 0.05, 0.6) = 30.6027213718
 
 ### `orifice_quarter_circle_coefficient`
 
+Withdrawn: this function gives no value. See docs/WITHDRAWN.md.
+
 - **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
 
 - **Call:** `Math::RiceMath::FluidFittings::orifice_quarter_circle_coefficient(d, d_o)`. Import it with `use Math::RiceMath::FluidFittings qw(orifice_quarter_circle_coefficient);`. The twin `orifice_quarter_circle_coefficient_f32` takes `float32` inputs, computes in `float32` and returns that value.
@@ -1102,17 +1079,6 @@ orifice_loss_coefficient(0.1, 0.05, 0.6) = 30.6027213718
 
 - `Math::RiceMath::FluidFittings::Error::InvalidInput`: A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
-
-- **Example:**
-
-```perl
-use Math::RiceMath::FluidFittings qw(orifice_quarter_circle_coefficient);
-printf "orifice_quarter_circle_coefficient(0.1, 0.05) = %.12g\n", orifice_quarter_circle_coefficient(0.1, 0.05);
-```
-
-```text
-orifice_quarter_circle_coefficient(0.1, 0.05) = 0.801835
-```
 
 - **Method:** A fit against the diameter ratio, as in ISO 15377.
 
@@ -1150,6 +1116,8 @@ orifice_coefficient_from_loss(0.1, 0.05, 10) = 0.958572464614
 
 ### `isa_1932_nozzle_coefficient`
 
+Withdrawn: this function gives no value. See docs/WITHDRAWN.md.
+
 - **In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
 
 - **Call:** `Math::RiceMath::FluidFittings::isa_1932_nozzle_coefficient(d, d_o, re_d)`. Import it with `use Math::RiceMath::FluidFittings qw(isa_1932_nozzle_coefficient);`. The twin `isa_1932_nozzle_coefficient_f32` takes `float32` inputs, computes in `float32` and returns that value.
@@ -1167,20 +1135,11 @@ orifice_coefficient_from_loss(0.1, 0.05, 10) = 0.958572464614
 - `Math::RiceMath::FluidFittings::Error::InvalidInput`: A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
 
-- **Example:**
-
-```perl
-use Math::RiceMath::FluidFittings qw(isa_1932_nozzle_coefficient);
-printf "isa_1932_nozzle_coefficient(0.1, 0.05, 100000) = %.12g\n", isa_1932_nozzle_coefficient(0.1, 0.05, 100000);
-```
-
-```text
-isa_1932_nozzle_coefficient(0.1, 0.05, 100000) = 0.973255060188
-```
-
 - **Method:** The equation of ISO 5167-3.
 
 ### `long_radius_nozzle_coefficient`
+
+Withdrawn: this function gives no value. See docs/WITHDRAWN.md.
 
 - **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
 
@@ -1199,20 +1158,11 @@ isa_1932_nozzle_coefficient(0.1, 0.05, 100000) = 0.973255060188
 - `Math::RiceMath::FluidFittings::Error::InvalidInput`: A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
 
-- **Example:**
-
-```perl
-use Math::RiceMath::FluidFittings qw(long_radius_nozzle_coefficient);
-printf "long_radius_nozzle_coefficient(0.1, 0.05, 100000) = %.12g\n", long_radius_nozzle_coefficient(0.1, 0.05, 100000);
-```
-
-```text
-long_radius_nozzle_coefficient(0.1, 0.05, 100000) = 0.981898476107
-```
-
 - **Method:** The equation of ISO 5167-3.
 
 ### `venturi_nozzle_coefficient`
+
+Withdrawn: this function gives no value. See docs/WITHDRAWN.md.
 
 - **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
 
@@ -1229,17 +1179,6 @@ long_radius_nozzle_coefficient(0.1, 0.05, 100000) = 0.981898476107
 
 - `Math::RiceMath::FluidFittings::Error::InvalidInput`: A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. Correct the input that the `field` method gives.
 - `Math::RiceMath::FluidFittings::Error::NoValue`: the result is not finite in the chosen precision. Use inputs in a smaller range.
-
-- **Example:**
-
-```perl
-use Math::RiceMath::FluidFittings qw(venturi_nozzle_coefficient);
-printf "venturi_nozzle_coefficient(0.1, 0.05) = %.12g\n", venturi_nozzle_coefficient(0.1, 0.05);
-```
-
-```text
-venturi_nozzle_coefficient(0.1, 0.05) = 0.97713794193
-```
 
 - **Method:** The equation of ISO 5167-3.
 

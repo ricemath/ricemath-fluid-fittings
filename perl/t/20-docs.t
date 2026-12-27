@@ -41,12 +41,6 @@ for my $i ( 0 .. $#expected ) {
 }
 
 # Given each example of the page with an output, when it runs alone in a new process, then it prints that output.
-# The examples that call a withdrawn function (docs/withdrawn.txt) raise NoValue: they are named here until the
-# owner decides whether they stay on the page.
-my %withdrawn = map { $_ => 1 } qw(
-    cv_to_kv kv_to_cv k_to_kv kv_to_k orifice_quarter_circle_coefficient
-    isa_1932_nozzle_coefficient long_radius_nozzle_coefficient venturi_nozzle_coefficient
-);
 my $example_count = 0;
 my $perl_block    = qr{^```perl\n (.*?) ^```\n}xms;
 my $text_block    = qr{\s* (?:<!--[^\n]*-->\n \s*)? ^```text\n (.*?) ^```$}xms;
