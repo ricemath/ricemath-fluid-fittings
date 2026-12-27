@@ -17,7 +17,7 @@ cargo build --release -p ricemath-fluid-fittings-capi
 R CMD INSTALL r
 ```
 
-The package uses the C library in `target/release`, so keep that folder. If the library is somewhere else, set `RICEMATH_CAPI_DIR` to its folder and `RICEMATH_CAPI_INCLUDE` to the folder of its header before you install.
+The package links the static C library (`libricemath_fluid_fittings_capi.a`) in `target/release` when you install it. Keep that folder until the install is done; after that you can delete it or move the source. If the library is somewhere else, set `RICEMATH_CAPI_DIR` to its folder and `RICEMATH_CAPI_INCLUDE` to the folder of its header before you install.
 
 ## Example
 
