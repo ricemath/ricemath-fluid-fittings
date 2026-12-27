@@ -887,7 +887,7 @@ Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, L
 
   - `InvalidInputError` (also a `ValueError`). Cause: A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:** none, because the function is withdrawn.
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -911,7 +911,7 @@ Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, L
 
   - `InvalidInputError` (also a `ValueError`). Cause: A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:** none, because the function is withdrawn.
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -970,7 +970,7 @@ Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, L
 
   - `InvalidInputError` (also a `ValueError`). Cause: A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:** none, because the function is withdrawn.
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -1167,7 +1167,7 @@ Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, L
 
   - `InvalidInputError` (also a `ValueError`). Cause: A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:** none, because the function is withdrawn.
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** A fit against the diameter ratio, as in ISO 15377.
 
@@ -1222,7 +1222,7 @@ Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, L
 
   - `InvalidInputError` (also a `ValueError`). Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:** none, because the function is withdrawn.
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Multiplies by a fixed unit factor.
 
@@ -1278,7 +1278,7 @@ Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, L
 
   - `InvalidInputError` (also a `ValueError`). Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:** none, because the function is withdrawn.
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
@@ -1300,7 +1300,7 @@ Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, L
 
   - `InvalidInputError` (also a `ValueError`). Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:** none, because the function is withdrawn.
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Divides by the same fixed unit factor.
 
@@ -1323,7 +1323,7 @@ Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, L
 
   - `InvalidInputError` (also a `ValueError`). Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correction: read `error.name` and `error.reason`, then correct that argument.
 
-- **Example:** none, because the function is withdrawn.
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 

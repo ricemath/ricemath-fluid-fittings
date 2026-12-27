@@ -112,24 +112,7 @@ Arguments are positional numbers. Every function gives one number.
 
 - **Errors:** A failed call throws `FluidFittingsError`. An input is not a finite number (NaN or infinity), or it is outside the range above. The `code` is `invalid_input`, `no_value` or `no_convergence`, and `input` names the bad argument. Correct the argument that `input` names.
 
-- **Example:** `m` comes from `await load()`.
-
-```js
-for (const f of [m.f64, m.f32]) {
-  try {
-    f.cvToKv(10);
-  } catch (e) {
-    console.log(e.code, e.reason);
-  }
-}
-```
-
-Printed result (first line `f64`, second line `f32`):
-
-```text
-no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
-no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Multiplies by a fixed unit factor.
 
@@ -151,24 +134,7 @@ no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
 
 - **Errors:** A failed call throws `FluidFittingsError`. An input is not a finite number (NaN or infinity), or it is outside the range above. The `code` is `invalid_input`, `no_value` or `no_convergence`, and `input` names the bad argument. Correct the argument that `input` names.
 
-- **Example:** `m` comes from `await load()`.
-
-```js
-for (const f of [m.f64, m.f32]) {
-  try {
-    f.kvToCv(8.65);
-  } catch (e) {
-    console.log(e.code, e.reason);
-  }
-}
-```
-
-Printed result (first line `f64`, second line `f32`):
-
-```text
-no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
-no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Divides by the same fixed unit factor.
 
@@ -191,24 +157,7 @@ no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
 
 - **Errors:** A failed call throws `FluidFittingsError`. An input is not a finite number (NaN or infinity), or it is outside the range above. The `code` is `invalid_input`, `no_value` or `no_convergence`, and `input` names the bad argument. Correct the argument that `input` names.
 
-- **Example:** `m` comes from `await load()`.
-
-```js
-for (const f of [m.f64, m.f32]) {
-  try {
-    f.kToKv(2.5, 0.1);
-  } catch (e) {
-    console.log(e.code, e.reason);
-  }
-}
-```
-
-Printed result (first line `f64`, second line `f32`):
-
-```text
-no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
-no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
@@ -231,24 +180,7 @@ no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
 
 - **Errors:** A failed call throws `FluidFittingsError`. An input is not a finite number (NaN or infinity), or it is outside the range above. The `code` is `invalid_input`, `no_value` or `no_convergence`, and `input` names the bad argument. Correct the argument that `input` names.
 
-- **Example:** `m` comes from `await load()`.
-
-```js
-for (const f of [m.f64, m.f32]) {
-  try {
-    f.kvToK(50, 0.1);
-  } catch (e) {
-    console.log(e.code, e.reason);
-  }
-}
-```
-
-Printed result (first line `f64`, second line `f32`):
-
-```text
-no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
-no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
@@ -1148,24 +1080,7 @@ Printed result (first line `f64`, second line `f32`):
 
 - **Errors:** A failed call throws `FluidFittingsError`. A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. The `code` is `invalid_input`, `no_value` or `no_convergence`, and `input` names the bad argument. Correct the argument that `input` names.
 
-- **Example:** `m` comes from `await load()`.
-
-```js
-for (const f of [m.f64, m.f32]) {
-  try {
-    f.orificeQuarterCircleCoefficient(0.1, 0.05);
-  } catch (e) {
-    console.log(e.code, e.reason);
-  }
-}
-```
-
-Printed result (first line `f64`, second line `f32`):
-
-```text
-no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
-no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** A fit against the diameter ratio, as in ISO 15377.
 
@@ -1223,24 +1138,7 @@ Printed result (first line `f64`, second line `f32`):
 
 - **Errors:** A failed call throws `FluidFittingsError`. A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. The `code` is `invalid_input`, `no_value` or `no_convergence`, and `input` names the bad argument. Correct the argument that `input` names.
 
-- **Example:** `m` comes from `await load()`.
-
-```js
-for (const f of [m.f64, m.f32]) {
-  try {
-    f.isa1932NozzleCoefficient(0.1, 0.05, 100000);
-  } catch (e) {
-    console.log(e.code, e.reason);
-  }
-}
-```
-
-Printed result (first line `f64`, second line `f32`):
-
-```text
-no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
-no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -1264,24 +1162,7 @@ no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
 
 - **Errors:** A failed call throws `FluidFittingsError`. A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. The `code` is `invalid_input`, `no_value` or `no_convergence`, and `input` names the bad argument. Correct the argument that `input` names.
 
-- **Example:** `m` comes from `await load()`.
-
-```js
-for (const f of [m.f64, m.f32]) {
-  try {
-    f.longRadiusNozzleCoefficient(0.1, 0.05, 100000);
-  } catch (e) {
-    console.log(e.code, e.reason);
-  }
-}
-```
-
-Printed result (first line `f64`, second line `f32`):
-
-```text
-no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
-no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -1304,24 +1185,7 @@ no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
 
 - **Errors:** A failed call throws `FluidFittingsError`. A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. The `code` is `invalid_input`, `no_value` or `no_convergence`, and `input` names the bad argument. Correct the argument that `input` names.
 
-- **Example:** `m` comes from `await load()`.
-
-```js
-for (const f of [m.f64, m.f32]) {
-  try {
-    f.venturiNozzleCoefficient(0.1, 0.05);
-  } catch (e) {
-    console.log(e.code, e.reason);
-  }
-}
-```
-
-Printed result (first line `f64`, second line `f32`):
-
-```text
-no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
-no_value withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 

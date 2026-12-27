@@ -855,15 +855,7 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
   - `#NUM!` (`invalid_input`). Cause: A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. Correct the argument that the hover message names.
   - Hover over the cell to read the message.
 
-- **Example:**
-
-<!-- example-check -->
-```text
-=FLUIDFITTINGS.ISA_1932_NOZZLE_COEFFICIENT(0.1, 0.05, 100000)
-```
-```text
-#NUM!: no_value: withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -890,15 +882,7 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
   - `#NUM!` (`invalid_input`). Cause: A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. Correct the argument that the hover message names.
   - Hover over the cell to read the message.
 
-- **Example:**
-
-<!-- example-check -->
-```text
-=FLUIDFITTINGS.LONG_RADIUS_NOZZLE_COEFFICIENT(0.1, 0.05, 100000)
-```
-```text
-#NUM!: no_value: withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -959,15 +943,7 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
   - `#NUM!` (`invalid_input`). Cause: A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. Correct the argument that the hover message names.
   - Hover over the cell to read the message.
 
-- **Example:**
-
-<!-- example-check -->
-```text
-=FLUIDFITTINGS.VENTURI_NOZZLE_COEFFICIENT(0.1, 0.05)
-```
-```text
-#NUM!: no_value: withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -1162,15 +1138,7 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
   - `#NUM!` (`invalid_input`). Cause: A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. Correct the argument that the hover message names.
   - Hover over the cell to read the message.
 
-- **Example:**
-
-<!-- example-check -->
-```text
-=FLUIDFITTINGS.ORIFICE_QUARTER_CIRCLE_COEFFICIENT(0.1, 0.05)
-```
-```text
-#NUM!: no_value: withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** A fit against the diameter ratio, as in ISO 15377.
 
@@ -1227,15 +1195,7 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
   - `#NUM!` (`invalid_input`). Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the argument that the hover message names.
   - Hover over the cell to read the message.
 
-- **Example:**
-
-<!-- example-check -->
-```text
-=FLUIDFITTINGS.CV_TO_KV(10)
-```
-```text
-#NUM!: no_value: withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Multiplies by a fixed unit factor.
 
@@ -1293,15 +1253,7 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
   - `#NUM!` (`invalid_input`). Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the argument that the hover message names.
   - Hover over the cell to read the message.
 
-- **Example:**
-
-<!-- example-check -->
-```text
-=FLUIDFITTINGS.K_TO_KV(0.5, 0.1)
-```
-```text
-#NUM!: no_value: withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
@@ -1326,15 +1278,7 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
   - `#NUM!` (`invalid_input`). Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the argument that the hover message names.
   - Hover over the cell to read the message.
 
-- **Example:**
-
-<!-- example-check -->
-```text
-=FLUIDFITTINGS.KV_TO_CV(10)
-```
-```text
-#NUM!: no_value: withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Divides by the same fixed unit factor.
 
@@ -1360,15 +1304,7 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
   - `#NUM!` (`invalid_input`). Cause: An input is not a finite number (NaN or infinity), or it is outside the range above. Correct the argument that the hover message names.
   - Hover over the cell to read the message.
 
-- **Example:**
-
-<!-- example-check -->
-```text
-=FLUIDFITTINGS.KV_TO_K(100, 0.1)
-```
-```text
-#NUM!: no_value: withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
