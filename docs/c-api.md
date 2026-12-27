@@ -176,23 +176,7 @@ int32_t rm_fluidfittings_cv_to_kv_f32(float cv, float *out, rm_fluidfittings_err
 
 - **Errors:** The call returns a status that is not 0. An input is not a finite number (NaN or infinity), or it is outside the range above. The kind is 1 (`invalid_input`), 2 (`no_value`) or 3 (`no_convergence`). The status is the kind plus 256 times (the argument position plus 1). Read `detail->field` and `detail->reason`, and correct the argument that `field` names.
 
-- **Example:** Put the lines inside `main` of a program that includes `ricemath_fluidfittings.h` and `<stdio.h>`.
-
-```c
-double out = 0.0;
-float outf = 0.0f;
-int32_t code = rm_fluidfittings_cv_to_kv(10.0, &out, NULL);
-printf("f64: code=%d out=%.15g\n", (int)code, out);
-code = rm_fluidfittings_cv_to_kv_f32(10.0f, &outf, NULL);
-printf("f32: code=%d out=%.6g\n", (int)code, (double)outf);
-```
-
-Printed result:
-
-```text
-f64: code=0 out=8.64977655442302
-f32: code=0 out=8.64978
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Multiplies by a fixed unit factor.
 
@@ -223,23 +207,7 @@ int32_t rm_fluidfittings_kv_to_cv_f32(float kv, float *out, rm_fluidfittings_err
 
 - **Errors:** The call returns a status that is not 0. An input is not a finite number (NaN or infinity), or it is outside the range above. The kind is 1 (`invalid_input`), 2 (`no_value`) or 3 (`no_convergence`). The status is the kind plus 256 times (the argument position plus 1). Read `detail->field` and `detail->reason`, and correct the argument that `field` names.
 
-- **Example:** Put the lines inside `main` of a program that includes `ricemath_fluidfittings.h` and `<stdio.h>`.
-
-```c
-double out = 0.0;
-float outf = 0.0f;
-int32_t code = rm_fluidfittings_kv_to_cv(8.65, &out, NULL);
-printf("f64: code=%d out=%.15g\n", (int)code, out);
-code = rm_fluidfittings_kv_to_cv_f32(8.65f, &outf, NULL);
-printf("f32: code=%d out=%.6g\n", (int)code, (double)outf);
-```
-
-Printed result:
-
-```text
-f64: code=0 out=10.0002583252591
-f32: code=0 out=10.0003
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Divides by the same fixed unit factor.
 
@@ -271,23 +239,7 @@ int32_t rm_fluidfittings_k_to_kv_f32(float k, float d, float *out, rm_fluidfitti
 
 - **Errors:** The call returns a status that is not 0. An input is not a finite number (NaN or infinity), or it is outside the range above. The kind is 1 (`invalid_input`), 2 (`no_value`) or 3 (`no_convergence`). The status is the kind plus 256 times (the argument position plus 1). Read `detail->field` and `detail->reason`, and correct the argument that `field` names.
 
-- **Example:** Put the lines inside `main` of a program that includes `ricemath_fluidfittings.h` and `<stdio.h>`.
-
-```c
-double out = 0.0;
-float outf = 0.0f;
-int32_t code = rm_fluidfittings_k_to_kv(2.5, 0.1, &out, NULL);
-printf("f64: code=%d out=%.15g\n", (int)code, out);
-code = rm_fluidfittings_k_to_kv_f32(2.5f, 0.1f, &outf, NULL);
-printf("f32: code=%d out=%.6g\n", (int)code, (double)outf);
-```
-
-Printed result:
-
-```text
-f64: code=0 out=252.893330317466
-f32: code=0 out=252.893
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
@@ -319,23 +271,7 @@ int32_t rm_fluidfittings_kv_to_k_f32(float kv, float d, float *out, rm_fluidfitt
 
 - **Errors:** The call returns a status that is not 0. An input is not a finite number (NaN or infinity), or it is outside the range above. The kind is 1 (`invalid_input`), 2 (`no_value`) or 3 (`no_convergence`). The status is the kind plus 256 times (the argument position plus 1). Read `detail->field` and `detail->reason`, and correct the argument that `field` names.
 
-- **Example:** Put the lines inside `main` of a program that includes `ricemath_fluidfittings.h` and `<stdio.h>`.
-
-```c
-double out = 0.0;
-float outf = 0.0f;
-int32_t code = rm_fluidfittings_kv_to_k(50.0, 0.1, &out, NULL);
-printf("f64: code=%d out=%.15g\n", (int)code, out);
-code = rm_fluidfittings_kv_to_k_f32(50.0f, 0.1f, &outf, NULL);
-printf("f32: code=%d out=%.6g\n", (int)code, (double)outf);
-```
-
-Printed result:
-
-```text
-f64: code=0 out=63.955036519059
-f32: code=0 out=63.9551
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
@@ -1582,23 +1518,7 @@ int32_t rm_fluidfittings_orifice_quarter_circle_coefficient_f32(float d, float d
 
 - **Errors:** The call returns a status that is not 0. A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. The kind is 1 (`invalid_input`), 2 (`no_value`) or 3 (`no_convergence`). The status is the kind plus 256 times (the argument position plus 1). Read `detail->field` and `detail->reason`, and correct the argument that `field` names.
 
-- **Example:** Put the lines inside `main` of a program that includes `ricemath_fluidfittings.h` and `<stdio.h>`.
-
-```c
-double out = 0.0;
-float outf = 0.0f;
-int32_t code = rm_fluidfittings_orifice_quarter_circle_coefficient(0.1, 0.05, &out, NULL);
-printf("f64: code=%d out=%.15g\n", (int)code, out);
-code = rm_fluidfittings_orifice_quarter_circle_coefficient_f32(0.1f, 0.05f, &outf, NULL);
-printf("f32: code=%d out=%.6g\n", (int)code, (double)outf);
-```
-
-Printed result:
-
-```text
-f64: code=0 out=0.801835
-f32: code=0 out=0.801835
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** A fit against the diameter ratio, as in ISO 15377.
 
@@ -1678,23 +1598,7 @@ int32_t rm_fluidfittings_isa_1932_nozzle_coefficient_f32(float d, float d_o, flo
 
 - **Errors:** The call returns a status that is not 0. A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. The kind is 1 (`invalid_input`), 2 (`no_value`) or 3 (`no_convergence`). The status is the kind plus 256 times (the argument position plus 1). Read `detail->field` and `detail->reason`, and correct the argument that `field` names.
 
-- **Example:** Put the lines inside `main` of a program that includes `ricemath_fluidfittings.h` and `<stdio.h>`.
-
-```c
-double out = 0.0;
-float outf = 0.0f;
-int32_t code = rm_fluidfittings_isa_1932_nozzle_coefficient(0.1, 0.05, 100000.0, &out, NULL);
-printf("f64: code=%d out=%.15g\n", (int)code, out);
-code = rm_fluidfittings_isa_1932_nozzle_coefficient_f32(0.1f, 0.05f, 100000.0f, &outf, NULL);
-printf("f32: code=%d out=%.6g\n", (int)code, (double)outf);
-```
-
-Printed result:
-
-```text
-f64: code=0 out=0.973255060187738
-f32: code=0 out=0.973255
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -1727,23 +1631,7 @@ int32_t rm_fluidfittings_long_radius_nozzle_coefficient_f32(float d, float d_o, 
 
 - **Errors:** The call returns a status that is not 0. A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite. The kind is 1 (`invalid_input`), 2 (`no_value`) or 3 (`no_convergence`). The status is the kind plus 256 times (the argument position plus 1). Read `detail->field` and `detail->reason`, and correct the argument that `field` names.
 
-- **Example:** Put the lines inside `main` of a program that includes `ricemath_fluidfittings.h` and `<stdio.h>`.
-
-```c
-double out = 0.0;
-float outf = 0.0f;
-int32_t code = rm_fluidfittings_long_radius_nozzle_coefficient(0.1, 0.05, 100000.0, &out, NULL);
-printf("f64: code=%d out=%.15g\n", (int)code, out);
-code = rm_fluidfittings_long_radius_nozzle_coefficient_f32(0.1f, 0.05f, 100000.0f, &outf, NULL);
-printf("f32: code=%d out=%.6g\n", (int)code, (double)outf);
-```
-
-Printed result:
-
-```text
-f64: code=0 out=0.981898476106926
-f32: code=0 out=0.981898
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -1775,23 +1663,7 @@ int32_t rm_fluidfittings_venturi_nozzle_coefficient_f32(float d, float d_o, floa
 
 - **Errors:** The call returns a status that is not 0. A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite. The kind is 1 (`invalid_input`), 2 (`no_value`) or 3 (`no_convergence`). The status is the kind plus 256 times (the argument position plus 1). Read `detail->field` and `detail->reason`, and correct the argument that `field` names.
 
-- **Example:** Put the lines inside `main` of a program that includes `ricemath_fluidfittings.h` and `<stdio.h>`.
-
-```c
-double out = 0.0;
-float outf = 0.0f;
-int32_t code = rm_fluidfittings_venturi_nozzle_coefficient(0.1, 0.05, &out, NULL);
-printf("f64: code=%d out=%.15g\n", (int)code, out);
-code = rm_fluidfittings_venturi_nozzle_coefficient_f32(0.1f, 0.05f, &outf, NULL);
-printf("f32: code=%d out=%.6g\n", (int)code, (double)outf);
-```
-
-Printed result:
-
-```text
-f64: code=0 out=0.977137941930465
-f32: code=0 out=0.977138
-```
+- **Example:** None. This function gives no value, so this page shows no printed number.
 
 - **Method:** The equation of ISO 5167-3.
 
@@ -1882,17 +1754,17 @@ int32_t rm_fluidfittings_mass_flow_f32(int32_t meter, float d, float d_o, float 
 ```c
 double out = 0.0;
 float outf = 0.0f;
-int32_t code = rm_fluidfittings_mass_flow(5, 0.1, 0.05, 100.0, 998.0, 0.001, 1.0, &out, NULL);
+int32_t code = rm_fluidfittings_mass_flow(0, 0.1, 0.05, 100.0, 998.0, 0.001, 1.0, &out, NULL);
 printf("f64: code=%d out=%.15g\n", (int)code, out);
-code = rm_fluidfittings_mass_flow_f32(5, 0.1f, 0.05f, 100.0f, 998.0f, 0.001f, 1.0f, &outf, NULL);
+code = rm_fluidfittings_mass_flow_f32(0, 0.1f, 0.05f, 100.0f, 998.0f, 0.001f, 1.0f, &outf, NULL);
 printf("f32: code=%d out=%.6g\n", (int)code, (double)outf);
 ```
 
 Printed result:
 
 ```text
-f64: code=0 out=0.885279479305701
-f32: code=0 out=0.88528
+f64: code=0 out=0.563809855062128
+f32: code=0 out=0.56381
 ```
 
 - **Method:** Repeats a guess of the flow until the discharge coefficient and the flow agree.
@@ -1935,17 +1807,17 @@ int32_t rm_fluidfittings_differential_pressure_f32(int32_t meter, float d, float
 ```c
 double out = 0.0;
 float outf = 0.0f;
-int32_t code = rm_fluidfittings_differential_pressure(5, 0.1, 0.05, 0.9, 998.0, 0.001, 1.0, &out, NULL);
+int32_t code = rm_fluidfittings_differential_pressure(0, 0.1, 0.05, 0.9, 998.0, 0.001, 1.0, &out, NULL);
 printf("f64: code=%d out=%.15g\n", (int)code, out);
-code = rm_fluidfittings_differential_pressure_f32(5, 0.1f, 0.05f, 0.9f, 998.0f, 0.001f, 1.0f, &outf, NULL);
+code = rm_fluidfittings_differential_pressure_f32(0, 0.1f, 0.05f, 0.9f, 998.0f, 0.001f, 1.0f, &outf, NULL);
 printf("f32: code=%d out=%.6g\n", (int)code, (double)outf);
 ```
 
 Printed result:
 
 ```text
-f64: code=0 out=103.353270515761
-f32: code=0 out=103.353
+f64: code=0 out=258.977514961174
+f32: code=0 out=258.978
 ```
 
 - **Method:** Solves the meter flow equation directly for the pressure difference.

@@ -769,7 +769,7 @@ orifice_loss_coefficient(0.1, 0.05, 0.6) =      30.6027
 Example for this group, from `cobol/examples/functions.cob`:
 
 ```cobol
-MOVE 5 TO METER-CODE
+MOVE 1 TO METER-CODE
 MOVE 0.1 TO A1
 MOVE 0.05 TO A2
 MOVE 100 TO A3
@@ -784,7 +784,7 @@ CALL "rm_fluidfittings_mass_flow" USING BY VALUE METER-CODE BY VALUE A1 BY VALUE
 Output:
 
 ```text
-mass_flow(5, 0.1, 0.05, 100, 998, 0.001, 1) =       0.8853
+mass_flow(1, 0.1, 0.05, 100, 998, 0.001, 1) =       0.5630
 ```
 
 ### mass_flow
