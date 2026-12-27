@@ -45,7 +45,7 @@ fn built_shared_library() -> Result<PathBuf, String> {
     Ok(path)
 }
 
-/// The DT_SONAME and DT_NEEDED entries of an ELF file, read with readelf -d.
+/// The `DT_SONAME` and `DT_NEEDED` entries of an ELF file, read with readelf -d.
 fn dynamic_names(path: &Path) -> Result<(Option<String>, Vec<String>), String> {
     let out = Command::new("readelf")
         .arg("-d")
