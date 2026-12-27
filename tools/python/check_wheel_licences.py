@@ -17,16 +17,20 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def normal(data: bytes) -> bytes:
+    """Return the bytes with CRLF line ends changed to LF."""
     return data.replace(b"\r\n", b"\n")
 
 
 def check_wheel(path: Path) -> list[str]:
+    """Return the problems of one wheel; an empty list means it carries the root files."""
     problems = []
     with zipfile.ZipFile(path) as wheel:
         for name in NAMES:
             found = [m for m in wheel.namelist() if m.endswith(".dist-info/licenses/" + name)]
             if len(found) != 1:
-                problems.append(f"{path.name}: expected one {name} in dist-info/licenses, found {found}")
+                problems.append(
+                    f"{path.name}: expected one {name} in dist-info/licenses, found {found}"
+                )
                 continue
             if normal(wheel.read(found[0])) != normal((ROOT / name).read_bytes()):
                 problems.append(f"{path.name}: {name} differs from the root file")
@@ -34,6 +38,7 @@ def check_wheel(path: Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Check every wheel of the folder in argv[1]; return the exit status."""
     if len(argv) != 2:
         print("usage: check_wheel_licences.py FOLDER", file=sys.stderr)
         return 2
