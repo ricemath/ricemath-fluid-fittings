@@ -1412,6 +1412,8 @@ NozzleExpansibility(0.1, 0.05, 200000.0, 190000.0, 1.4) = 0.9705633992
 
 ### `MassFlow`
 
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+
 - **In plain words:** Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. Use it to read a flow from a meter gauge.
 
 - **Call:** `MassFlow[T Float](meter Meter, d, do, dp, rho, mu, epsilon T) (T, error)`. Pass `float32` values to compute in single precision.
@@ -1451,6 +1453,8 @@ MassFlow(NewOrificeMeter(TapsCorner), 0.1, 0.05, 100.0, 1000.0, 0.001, 1.0) = 0.
 - **Method:** Repeats a guess of the flow until the discharge coefficient and the flow agree.
 
 ### `DifferentialPressure`
+
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 - **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
 

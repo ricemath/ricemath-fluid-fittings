@@ -315,11 +315,17 @@ For `meter`, give `RM_METER_ORIFICE_CORNER`, `RM_METER_ORIFICE_FLANGE`, `RM_METE
 **Inputs:** `d` (any one length unit): pipe diameter; more than 0. `d_o` (same unit): throat diameter; more than 0 and less than `d`. `p1` (any one pressure unit): pressure before the nozzle; more than 0. `p2` (same unit): pressure after the nozzle; more than 0 and not more than `p1`. `kappa` (no unit): isentropic exponent of the gas; more than 1. **Result:** The expansibility factor (no unit).
 
 ### mass_flow
+
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+
 **In plain words:** Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. Use it to read a flow from a meter gauge.
 
 **Inputs:** `meter`: the kind of meter (0 to 5). `d` (metres): pipe diameter; more than 0. `d_o` (metres): throat or hole diameter; more than 0 and less than `d`. `dp` (Pa): measured pressure difference; more than 0. `rho` (kg/m^3): fluid density before the meter; more than 0. `mu` (Pa s): dynamic viscosity; more than 0. `epsilon` (no unit): expansion factor; more than 0 and up to 1 (use 1 for a liquid). **Result:** The mass flow in kilograms per second (kg/s).
 
 ### differential_pressure
+
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+
 **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
 
 **Inputs:** `meter`: the kind of meter (0 to 5). `d` (metres): pipe diameter; more than 0. `d_o` (metres): throat or hole diameter; more than 0 and less than `d`. `qm` (kg/s): mass flow; more than 0. `rho` (kg/m^3): fluid density before the meter; more than 0. `mu` (Pa s): dynamic viscosity; more than 0. `epsilon` (no unit): expansion factor; more than 0 and up to 1 (use 1 for a liquid). **Result:** The pressure difference in pascals (Pa).

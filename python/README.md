@@ -786,6 +786,8 @@ Index:
 
 ### `differential_pressure`
 
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+
 - **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
 
 - **Call:** `def differential_pressure(meter: float, d: float, d_o: float, qm: float, rho: float, mu: float, epsilon: float) -> float`. The single-precision form is `differential_pressure_f32`, with the same arguments.
@@ -823,6 +825,8 @@ Index:
 - **Method:** Solves the meter flow equation directly for the pressure difference.
 
 ### `mass_flow`
+
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 - **In plain words:** Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. Use it to read a flow from a meter gauge.
 

@@ -70,10 +70,10 @@ validity ranges. The XLL has no formula of its own.
 | `FLUIDFITTINGS.PRESSURE_DROP` | k (1), rho (kg/m³), v (m/s) | `pressure_drop` |
 | `FLUIDFITTINGS.K_FROM_PRESSURE_DROP` | dp (Pa), rho (kg/m³), v (m/s) | `k_from_pressure_drop` |
 | `FLUIDFITTINGS.BEND_ROUNDED` | d (m), rc (m), angle (degrees), fd (1) | `bend_rounded` |
-| `FLUIDFITTINGS.CV_TO_KV` | cv (US gal/min) | `cv_to_kv` |
-| `FLUIDFITTINGS.KV_TO_CV` | kv (m³/h) | `kv_to_cv` |
-| `FLUIDFITTINGS.K_TO_KV` | k (1), d (m) | `k_to_kv` |
-| `FLUIDFITTINGS.KV_TO_K` | kv (m³/h), d (m) | `kv_to_k` |
+| `FLUIDFITTINGS.CV_TO_KV` | cv (US gal/min) | `cv_to_kv` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `FLUIDFITTINGS.KV_TO_CV` | kv (m³/h) | `kv_to_cv` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `FLUIDFITTINGS.K_TO_KV` | k (1), d (m) | `k_to_kv` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `FLUIDFITTINGS.KV_TO_K` | kv (m³/h), d (m) | `kv_to_k` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `FLUIDFITTINGS.K_TO_CV` | k (1), d (m) | `k_to_cv` |
 | `FLUIDFITTINGS.CV_TO_K` | cv (US gal/min), d (m) | `cv_to_k` |
 | `FLUIDFITTINGS.EXPANSION_SUDDEN` | d1 (m), d2 (m) | `expansion_sudden` |
@@ -91,9 +91,9 @@ validity ranges. The XLL has no formula of its own.
 | `FLUIDFITTINGS.ORIFICE_EXPANSIBILITY` | d (m), d_o (m), p1 (Pa), p2 (Pa), kappa (1) | `orifice_expansibility` |
 | `FLUIDFITTINGS.ORIFICE_PRESSURE_LOSS` | d (m), d_o (m), c (1), dp (Pa) | `orifice_pressure_loss` |
 | `FLUIDFITTINGS.ORIFICE_LOSS_COEFFICIENT` | d (m), d_o (m), c (1) | `orifice_loss_coefficient` |
-| `FLUIDFITTINGS.ISA_1932_NOZZLE_COEFFICIENT` | d (m), d_o (m), re_d (1) | `isa_1932_nozzle_coefficient` |
-| `FLUIDFITTINGS.LONG_RADIUS_NOZZLE_COEFFICIENT` | d (m), d_o (m), re_d (1) | `long_radius_nozzle_coefficient` |
-| `FLUIDFITTINGS.VENTURI_NOZZLE_COEFFICIENT` | d (m), d_o (m) | `venturi_nozzle_coefficient` |
+| `FLUIDFITTINGS.ISA_1932_NOZZLE_COEFFICIENT` | d (m), d_o (m), re_d (1) | `isa_1932_nozzle_coefficient` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `FLUIDFITTINGS.LONG_RADIUS_NOZZLE_COEFFICIENT` | d (m), d_o (m), re_d (1) | `long_radius_nozzle_coefficient` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `FLUIDFITTINGS.VENTURI_NOZZLE_COEFFICIENT` | d (m), d_o (m) | `venturi_nozzle_coefficient` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `FLUIDFITTINGS.NOZZLE_EXPANSIBILITY` | d (m), d_o (m), p1 (Pa), p2 (Pa), kappa (1) | `nozzle_expansibility` |
 | `FLUIDFITTINGS.ORIFICE_COEFFICIENT` | d (m), d_o (m), re_d (1), taps (code) | `orifice_coefficient` |
 | `FLUIDFITTINGS.MASS_FLOW` | meter (code), d (m), d_o (m), dp (Pa), rho (kg/m³), mu (Pa s), epsilon (1) | `mass_flow` |
@@ -102,7 +102,7 @@ validity ranges. The XLL has no formula of its own.
 | `FLUIDFITTINGS.DIFFUSER_CURVED` | d1 (m), d2 (m), l (m) | `diffuser_curved` |
 | `FLUIDFITTINGS.DIFFUSER_PIPE_REDUCER` | d1 (m), d2 (m), l (m), fd1 (1), fd2 (1) | `diffuser_pipe_reducer` |
 | `FLUIDFITTINGS.ENTRANCE_BEVELED_ORIFICE` | d (m), d_o (m), l (m), angle (degrees) | `entrance_beveled_orifice` |
-| `FLUIDFITTINGS.ORIFICE_QUARTER_CIRCLE_COEFFICIENT` | d (m), d_o (m) | `orifice_quarter_circle_coefficient` |
+| `FLUIDFITTINGS.ORIFICE_QUARTER_CIRCLE_COEFFICIENT` | d (m), d_o (m) | `orifice_quarter_circle_coefficient` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `FLUIDFITTINGS.ORIFICE_COEFFICIENT_FROM_LOSS` | d (m), d_o (m), k (1) | `orifice_coefficient_from_loss` |
 
 Enum arguments must be integer codes, not text or fractional numbers:

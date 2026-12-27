@@ -1505,6 +1505,8 @@ Err(NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }
 
 ### `mass_flow`
 
+Withdrawn: see [WITHDRAWN.md](docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+
 - **In plain words:** Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. Use it to read a flow from a meter gauge.
 
 - **Call:** `T` is `f32` or `f64`.
@@ -1559,6 +1561,8 @@ Err(NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }
 - **Method:** Repeats a guess of the flow until the discharge coefficient and the flow agree.
 
 ### `differential_pressure`
+
+Withdrawn: see [WITHDRAWN.md](docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 - **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
 

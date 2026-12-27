@@ -140,16 +140,18 @@ The arguments are the inputs in the order of the tables below, then `out`, then 
 
 | Group | Functions |
 |---|---|
-| Valve ratings | [`rm_fluidfittings_cv_to_kv`](#cv_to_kv), [`rm_fluidfittings_kv_to_cv`](#kv_to_cv), [`rm_fluidfittings_k_to_kv`](#k_to_kv), [`rm_fluidfittings_kv_to_k`](#kv_to_k), [`rm_fluidfittings_k_to_cv`](#k_to_cv), [`rm_fluidfittings_cv_to_k`](#cv_to_k) |
+| Valve ratings | [`rm_fluidfittings_cv_to_kv`](#cv_to_kv), [`rm_fluidfittings_kv_to_cv`](#kv_to_cv), [`rm_fluidfittings_k_to_kv`](#k_to_kv), [`rm_fluidfittings_kv_to_k`](#kv_to_k), [`rm_fluidfittings_k_to_cv`](#k_to_cv), [`rm_fluidfittings_cv_to_k`](#cv_to_k) Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `cv_to_kv`, `k_to_kv`, `kv_to_cv`, `kv_to_k`. |
 | Pressure drop and basis | [`rm_fluidfittings_change_k_basis`](#change_k_basis), [`rm_fluidfittings_pressure_drop`](#pressure_drop), [`rm_fluidfittings_k_from_pressure_drop`](#k_from_pressure_drop) |
 | Changes of pipe size | [`rm_fluidfittings_expansion_sudden`](#expansion_sudden), [`rm_fluidfittings_contraction_sudden`](#contraction_sudden), [`rm_fluidfittings_contraction_rounded`](#contraction_rounded), [`rm_fluidfittings_contraction_conical`](#contraction_conical), [`rm_fluidfittings_contraction_beveled`](#contraction_beveled), [`rm_fluidfittings_diffuser_conical`](#diffuser_conical), [`rm_fluidfittings_diffuser_curved`](#diffuser_curved), [`rm_fluidfittings_diffuser_pipe_reducer`](#diffuser_pipe_reducer) |
 | Entrances and exits | [`rm_fluidfittings_entrance_sharp`](#entrance_sharp), [`rm_fluidfittings_entrance_rounded`](#entrance_rounded), [`rm_fluidfittings_entrance_angled`](#entrance_angled), [`rm_fluidfittings_entrance_beveled`](#entrance_beveled), [`rm_fluidfittings_entrance_beveled_orifice`](#entrance_beveled_orifice), [`rm_fluidfittings_entrance_distance`](#entrance_distance), [`rm_fluidfittings_exit_normal`](#exit_normal) |
 | Bends | [`rm_fluidfittings_bend_rounded`](#bend_rounded), [`rm_fluidfittings_bend_miter`](#bend_miter) |
-| Orifice plates | [`rm_fluidfittings_orifice_coefficient`](#orifice_coefficient), [`rm_fluidfittings_orifice_expansibility`](#orifice_expansibility), [`rm_fluidfittings_orifice_pressure_loss`](#orifice_pressure_loss), [`rm_fluidfittings_orifice_loss_coefficient`](#orifice_loss_coefficient), [`rm_fluidfittings_orifice_quarter_circle_coefficient`](#orifice_quarter_circle_coefficient), [`rm_fluidfittings_orifice_coefficient_from_loss`](#orifice_coefficient_from_loss) |
-| Nozzles | [`rm_fluidfittings_isa_1932_nozzle_coefficient`](#isa_1932_nozzle_coefficient), [`rm_fluidfittings_long_radius_nozzle_coefficient`](#long_radius_nozzle_coefficient), [`rm_fluidfittings_venturi_nozzle_coefficient`](#venturi_nozzle_coefficient), [`rm_fluidfittings_nozzle_expansibility`](#nozzle_expansibility) |
+| Orifice plates | [`rm_fluidfittings_orifice_coefficient`](#orifice_coefficient), [`rm_fluidfittings_orifice_expansibility`](#orifice_expansibility), [`rm_fluidfittings_orifice_pressure_loss`](#orifice_pressure_loss), [`rm_fluidfittings_orifice_loss_coefficient`](#orifice_loss_coefficient), [`rm_fluidfittings_orifice_quarter_circle_coefficient`](#orifice_quarter_circle_coefficient), [`rm_fluidfittings_orifice_coefficient_from_loss`](#orifice_coefficient_from_loss) Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `orifice_quarter_circle_coefficient`. |
+| Nozzles | [`rm_fluidfittings_isa_1932_nozzle_coefficient`](#isa_1932_nozzle_coefficient), [`rm_fluidfittings_long_radius_nozzle_coefficient`](#long_radius_nozzle_coefficient), [`rm_fluidfittings_venturi_nozzle_coefficient`](#venturi_nozzle_coefficient), [`rm_fluidfittings_nozzle_expansibility`](#nozzle_expansibility) Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `isa_1932_nozzle_coefficient`, `long_radius_nozzle_coefficient`, `venturi_nozzle_coefficient`. |
 | Flow through a meter | [`rm_fluidfittings_mass_flow`](#mass_flow), [`rm_fluidfittings_differential_pressure`](#differential_pressure) |
 
 ### `cv_to_kv`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
 
 - **In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
 
@@ -196,6 +198,8 @@ f32: code=0 out=8.64978
 
 ### `kv_to_cv`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
+
 - **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
 
 - **Call:**
@@ -240,6 +244,8 @@ f32: code=0 out=10.0003
 - **Method:** Divides by the same fixed unit factor.
 
 ### `k_to_kv`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
 
 - **In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
 
@@ -286,6 +292,8 @@ f32: code=0 out=252.893
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
 ### `kv_to_k`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
 
 - **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
 
@@ -1548,6 +1556,8 @@ f32: code=0 out=30.6027
 
 ### `orifice_quarter_circle_coefficient`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
+
 - **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
 
 - **Call:**
@@ -1641,6 +1651,8 @@ f32: code=0 out=1.76256
 
 ### `isa_1932_nozzle_coefficient`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
+
 - **In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
 
 - **Call:**
@@ -1688,6 +1700,8 @@ f32: code=0 out=0.973255
 
 ### `long_radius_nozzle_coefficient`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
+
 - **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
 
 - **Call:**
@@ -1734,6 +1748,8 @@ f32: code=0 out=0.981898
 - **Method:** The equation of ISO 5167-3.
 
 ### `venturi_nozzle_coefficient`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
 
 - **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
 
@@ -1830,6 +1846,8 @@ f32: code=0 out=0.970563
 
 ### `mass_flow`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+
 - **In plain words:** Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. Use it to read a flow from a meter gauge.
 
 - **Call:**
@@ -1880,6 +1898,8 @@ f32: code=0 out=0.88528
 - **Method:** Repeats a guess of the flow until the discharge coefficient and the flow agree.
 
 ### `differential_pressure`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 - **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
 

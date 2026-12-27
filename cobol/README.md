@@ -787,6 +787,8 @@ mass_flow(5, 0.1, 0.05, 100, 998, 0.001, 1) =       0.8853
 
 ### mass_flow
 
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+
 **In plain words:** Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. Use it to read a flow from a meter gauge.
 
 **Call:** `CALL "rm_fluidfittings_mass_flow" USING BY VALUE METER BY VALUE D BY VALUE D-O BY VALUE DP BY VALUE RHO BY VALUE MU BY VALUE EPSILON BY REFERENCE RESULT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`. Types: `METER` is PIC S9(9) COMP-5 (a 32 bit integer); `D` is COMP-2 (a double); `D-O` is COMP-2 (a double); `DP` is COMP-2 (a double); `RHO` is COMP-2 (a double); `MU` is COMP-2 (a double); `EPSILON` is COMP-2 (a double); `RESULT` is COMP-2; `STATUS-CODE` is PIC S9(9) COMP-5. Copy `RMFFDET` for `RM-DETAIL`.
@@ -805,6 +807,8 @@ mass_flow(5, 0.1, 0.05, 100, 998, 0.001, 1) =       0.8853
 **Errors:** The call returns `RM-INVALID-INPUT` when this is true: An input is out of range or not finite, `d_o` is not smaller than `d`, the coefficient function fails, or the repeated solution does not settle in 100 steps. `RM-DET-FIELD` names the input and `RM-DET-REASON` gives the reason.
 
 ### differential_pressure
+
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
 

@@ -911,6 +911,8 @@ These functions link the flow in a pipe to the pressure difference across a mete
 
 ### mass_flow
 
+Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+
 **In plain words:** Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. Use it to read a flow from a meter gauge.
 
 **More detail:** The flow follows qm = C epsilon (pi / 4) d_o^2 sqrt(2 dp rho) / sqrt(1 - beta^4), with beta = d_o / d. The discharge coefficient C depends on the Reynolds number, and the Reynolds number depends on the flow. So the function guesses the flow, finds C for that flow, makes a better flow, and repeats. This is a [fixed-point iteration](https://en.wikipedia.org/wiki/Fixed-point_iteration). It usually needs about 10 steps (one for the venturi nozzle) and gives an error after 100. Example: a venturi nozzle with d = 0.1 m, d_o = 0.05 m, dp = 100 Pa, rho = 998 kg/m^3, mu = 0.001 Pa s and epsilon = 1 gives about 0.885 kg/s.
@@ -935,6 +937,8 @@ These functions link the flow in a pipe to the pressure difference across a mete
 **Sources:** Reader-Harris, Hodges, Rushworth (2008), Title not recorded (NSFMW 2008, paper 12): eq. 1; formula; read directly. Method: `docs/methods/flow.md#mass_flow`. Status: complete.
 
 ### differential_pressure
+
+Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
 

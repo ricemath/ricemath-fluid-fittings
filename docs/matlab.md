@@ -133,10 +133,10 @@ Use `ricemath.fluidfittings.functions()` to get the names as a cell column. Use 
 
 | Function | Call | What it gives |
 |---|---|---|
-| [`cv_to_kv`](#cv_to_kv) | `ricemath.fluidfittings.cv_to_kv(cv)` | The metric flow coefficient Kv, in cubic metres per hour at 1 bar. |
-| [`kv_to_cv`](#kv_to_cv) | `ricemath.fluidfittings.kv_to_cv(kv)` | The US flow coefficient Cv. |
-| [`k_to_kv`](#k_to_kv) | `ricemath.fluidfittings.k_to_kv(k, d)` | The metric flow coefficient Kv. |
-| [`kv_to_k`](#kv_to_k) | `ricemath.fluidfittings.kv_to_k(kv, d)` | The loss coefficient K (no unit). |
+| [`cv_to_kv`](#cv_to_kv) | `ricemath.fluidfittings.cv_to_kv(cv)` | The metric flow coefficient Kv, in cubic metres per hour at 1 bar. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`kv_to_cv`](#kv_to_cv) | `ricemath.fluidfittings.kv_to_cv(kv)` | The US flow coefficient Cv. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`k_to_kv`](#k_to_kv) | `ricemath.fluidfittings.k_to_kv(k, d)` | The metric flow coefficient Kv. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`kv_to_k`](#kv_to_k) | `ricemath.fluidfittings.kv_to_k(kv, d)` | The loss coefficient K (no unit). Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`k_to_cv`](#k_to_cv) | `ricemath.fluidfittings.k_to_cv(k, d)` | The US flow coefficient Cv. |
 | [`cv_to_k`](#cv_to_k) | `ricemath.fluidfittings.cv_to_k(cv, d)` | The loss coefficient K (no unit). |
 | [`change_k_basis`](#change_k_basis) | `ricemath.fluidfittings.change_k_basis(k1, d1, d2)` | The loss coefficient K for the new pipe (no unit). |
@@ -158,9 +158,9 @@ Use `ricemath.fluidfittings.functions()` to get the names as a cell column. Use 
 | [`orifice_expansibility`](#orifice_expansibility) | `ricemath.fluidfittings.orifice_expansibility(d, d_o, p1, p2, kappa)` | The expansibility factor (no unit). |
 | [`orifice_pressure_loss`](#orifice_pressure_loss) | `ricemath.fluidfittings.orifice_pressure_loss(d, d_o, c, dp)` | The permanent pressure loss in pascals (Pa). |
 | [`orifice_loss_coefficient`](#orifice_loss_coefficient) | `ricemath.fluidfittings.orifice_loss_coefficient(d, d_o, c)` | The loss coefficient K (no unit), for the speed in the pipe. |
-| [`isa_1932_nozzle_coefficient`](#isa_1932_nozzle_coefficient) | `ricemath.fluidfittings.isa_1932_nozzle_coefficient(d, d_o, re_d)` | The discharge coefficient (no unit). |
-| [`long_radius_nozzle_coefficient`](#long_radius_nozzle_coefficient) | `ricemath.fluidfittings.long_radius_nozzle_coefficient(d, d_o, re_d)` | The discharge coefficient (no unit). |
-| [`venturi_nozzle_coefficient`](#venturi_nozzle_coefficient) | `ricemath.fluidfittings.venturi_nozzle_coefficient(d, d_o)` | The discharge coefficient (no unit). |
+| [`isa_1932_nozzle_coefficient`](#isa_1932_nozzle_coefficient) | `ricemath.fluidfittings.isa_1932_nozzle_coefficient(d, d_o, re_d)` | The discharge coefficient (no unit). Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`long_radius_nozzle_coefficient`](#long_radius_nozzle_coefficient) | `ricemath.fluidfittings.long_radius_nozzle_coefficient(d, d_o, re_d)` | The discharge coefficient (no unit). Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`venturi_nozzle_coefficient`](#venturi_nozzle_coefficient) | `ricemath.fluidfittings.venturi_nozzle_coefficient(d, d_o)` | The discharge coefficient (no unit). Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`nozzle_expansibility`](#nozzle_expansibility) | `ricemath.fluidfittings.nozzle_expansibility(d, d_o, p1, p2, kappa)` | The expansibility factor (no unit). |
 | [`orifice_coefficient`](#orifice_coefficient) | `ricemath.fluidfittings.orifice_coefficient(d, d_o, re_d, taps)` | The discharge coefficient (no unit). |
 | [`mass_flow`](#mass_flow) | `ricemath.fluidfittings.mass_flow(meter, d, d_o, dp, rho, mu, epsilon)` | The mass flow in kilograms per second (kg/s). |
@@ -169,10 +169,12 @@ Use `ricemath.fluidfittings.functions()` to get the names as a cell column. Use 
 | [`diffuser_curved`](#diffuser_curved) | `ricemath.fluidfittings.diffuser_curved(d1, d2, l)` | The loss coefficient K (no unit), for the speed in the small pipe. |
 | [`diffuser_pipe_reducer`](#diffuser_pipe_reducer) | `ricemath.fluidfittings.diffuser_pipe_reducer(d1, d2, l, fd1, fd2)` | The loss coefficient K (no unit), for the speed in the small pipe. |
 | [`entrance_beveled_orifice`](#entrance_beveled_orifice) | `ricemath.fluidfittings.entrance_beveled_orifice(d, d_o, l, angle)` | The loss coefficient K (no unit). |
-| [`orifice_quarter_circle_coefficient`](#orifice_quarter_circle_coefficient) | `ricemath.fluidfittings.orifice_quarter_circle_coefficient(d, d_o)` | The discharge coefficient (no unit). |
+| [`orifice_quarter_circle_coefficient`](#orifice_quarter_circle_coefficient) | `ricemath.fluidfittings.orifice_quarter_circle_coefficient(d, d_o)` | The discharge coefficient (no unit). Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`orifice_coefficient_from_loss`](#orifice_coefficient_from_loss) | `ricemath.fluidfittings.orifice_coefficient_from_loss(d, d_o, k)` | The discharge coefficient (no unit). |
 
 ### `cv_to_kv`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
 
 - **In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
 
@@ -206,6 +208,8 @@ fprintf('%.12g\n', ricemath.fluidfittings.cv_to_kv(10));
 
 ### `kv_to_cv`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
+
 - **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
 
 - **Call:** `ricemath.fluidfittings.kv_to_cv(kv)`
@@ -237,6 +241,8 @@ fprintf('%.12g\n', ricemath.fluidfittings.kv_to_cv(10));
 - **Method:** Divides by the same fixed unit factor.
 
 ### `k_to_kv`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
 
 - **In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
 
@@ -270,6 +276,8 @@ fprintf('%.12g\n', ricemath.fluidfittings.k_to_kv(0.5, 0.1));
 - **Method:** Uses the link between K, the pipe area and the Kv definition.
 
 ### `kv_to_k`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
 
 - **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
 
@@ -1006,6 +1014,8 @@ fprintf('%.12g\n', ricemath.fluidfittings.orifice_loss_coefficient(0.1, 0.05, 0.
 
 ### `isa_1932_nozzle_coefficient`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
+
 - **In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
 
 - **Call:** `ricemath.fluidfittings.isa_1932_nozzle_coefficient(d, d_o, re_d)`
@@ -1040,6 +1050,8 @@ fprintf('%.12g\n', ricemath.fluidfittings.isa_1932_nozzle_coefficient(0.1, 0.05,
 
 ### `long_radius_nozzle_coefficient`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
+
 - **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
 
 - **Call:** `ricemath.fluidfittings.long_radius_nozzle_coefficient(d, d_o, re_d)`
@@ -1073,6 +1085,8 @@ fprintf('%.12g\n', ricemath.fluidfittings.long_radius_nozzle_coefficient(0.1, 0.
 - **Method:** The equation of ISO 5167-3.
 
 ### `venturi_nozzle_coefficient`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
 
 - **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
 
@@ -1178,6 +1192,8 @@ fprintf('%.12g\n', ricemath.fluidfittings.orifice_coefficient(0.1, 0.05, 100000,
 
 ### `mass_flow`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+
 - **In plain words:** Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. Use it to read a flow from a meter gauge.
 
 - **Call:** `ricemath.fluidfittings.mass_flow(meter, d, d_o, dp, rho, mu, epsilon)`
@@ -1216,6 +1232,8 @@ fprintf('%.12g\n', ricemath.fluidfittings.mass_flow(0, 0.1, 0.05, 100, 1000, 0.0
 - **Method:** Repeats a guess of the flow until the discharge coefficient and the flow agree.
 
 ### `differential_pressure`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 - **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
 
@@ -1394,6 +1412,8 @@ fprintf('%.12g\n', ricemath.fluidfittings.entrance_beveled_orifice(0.1, 0.05, 0.
 - **Method:** A curve fit that uses the diameter ratio, the bevel length and the angle.
 
 ### `orifice_quarter_circle_coefficient`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). This function gives no value.
 
 - **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
 

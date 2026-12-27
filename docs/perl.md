@@ -87,10 +87,10 @@ A function name below links to its section. Arguments are positional. Every func
 
 | Name | What it does |
 | --- | --- |
-| [`cv_to_kv`](#cv_to_kv) | Changes a US valve rating (Cv) into the metric rating (Kv). |
-| [`kv_to_cv`](#kv_to_cv) | Changes a metric valve rating (Kv) into the US rating (Cv). |
-| [`k_to_kv`](#k_to_kv) | Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. |
-| [`kv_to_k`](#kv_to_k) | Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. |
+| [`cv_to_kv`](#cv_to_kv) | Changes a US valve rating (Cv) into the metric rating (Kv). Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`kv_to_cv`](#kv_to_cv) | Changes a metric valve rating (Kv) into the US rating (Cv). Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`k_to_kv`](#k_to_kv) | Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`kv_to_k`](#kv_to_k) | Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`k_to_cv`](#k_to_cv) | Tells you the US valve rating (Cv) of a fitting when you know its loss coefficient K. |
 | [`cv_to_k`](#cv_to_k) | Tells you the loss coefficient K of a valve when you know its US rating (Cv) and the pipe size. |
 | [`change_k_basis`](#change_k_basis) | Moves a loss coefficient K from one pipe size to another. |
@@ -117,11 +117,11 @@ A function name below links to its section. Arguments are positional. Every func
 | [`orifice_expansibility`](#orifice_expansibility) | Tells you the expansion factor of a gas that flows through an orifice plate. |
 | [`orifice_pressure_loss`](#orifice_pressure_loss) | Tells you how much pressure the orifice plate takes from the flow for good. |
 | [`orifice_loss_coefficient`](#orifice_loss_coefficient) | Tells you the loss coefficient K of an orifice plate. |
-| [`orifice_quarter_circle_coefficient`](#orifice_quarter_circle_coefficient) | Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. |
+| [`orifice_quarter_circle_coefficient`](#orifice_quarter_circle_coefficient) | Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`orifice_coefficient_from_loss`](#orifice_coefficient_from_loss) | Tells you the discharge coefficient of an orifice when you know its loss coefficient K. |
-| [`isa_1932_nozzle_coefficient`](#isa_1932_nozzle_coefficient) | Tells you the discharge coefficient of an ISA 1932 nozzle. |
-| [`long_radius_nozzle_coefficient`](#long_radius_nozzle_coefficient) | Tells you the discharge coefficient of a long radius nozzle. |
-| [`venturi_nozzle_coefficient`](#venturi_nozzle_coefficient) | Tells you the discharge coefficient of a venturi nozzle. |
+| [`isa_1932_nozzle_coefficient`](#isa_1932_nozzle_coefficient) | Tells you the discharge coefficient of an ISA 1932 nozzle. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`long_radius_nozzle_coefficient`](#long_radius_nozzle_coefficient) | Tells you the discharge coefficient of a long radius nozzle. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`venturi_nozzle_coefficient`](#venturi_nozzle_coefficient) | Tells you the discharge coefficient of a venturi nozzle. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`nozzle_expansibility`](#nozzle_expansibility) | Tells you the expansion factor of a gas that flows through a nozzle. |
 | [`mass_flow`](#mass_flow) | Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. |
 | [`differential_pressure`](#differential_pressure) | Tells you the pressure difference that a meter shows for a given flow. |
@@ -1218,6 +1218,8 @@ nozzle_expansibility(0.1, 0.05, 200000, 190000, 1.4) = 0.970563399218
 
 ### `mass_flow`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+
 - **In plain words:** Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. Use it to read a flow from a meter gauge.
 
 - **Call:** `Math::RiceMath::FluidFittings::mass_flow(meter, d, d_o, dp, rho, mu, epsilon)`. Import it with `use Math::RiceMath::FluidFittings qw(mass_flow);`. The twin `mass_flow_f32` takes `float32` inputs, computes in `float32` and returns that value.
@@ -1254,6 +1256,8 @@ mass_flow(0, 0.1, 0.05, 100, 1000, 0.001, 1) = 0.564363239934
 - **Method:** Repeats a guess of the flow until the discharge coefficient and the flow agree.
 
 ### `differential_pressure`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
 
 - **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
 

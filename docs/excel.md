@@ -85,22 +85,22 @@ Each argument is one number. Type it, or point to one cell, for example `=FLUIDF
 | [`FLUIDFITTINGS.EXPANSION_SUDDEN`](#expansion_sudden) | Tells you the loss when a pipe gets wider in one step. |
 | [`FLUIDFITTINGS.DIFFERENTIAL_PRESSURE`](#differential_pressure) | Tells you the pressure difference that a meter shows for a given flow. |
 | [`FLUIDFITTINGS.MASS_FLOW`](#mass_flow) | Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. |
-| [`FLUIDFITTINGS.ISA_1932_NOZZLE_COEFFICIENT`](#isa_1932_nozzle_coefficient) | Tells you the discharge coefficient of an ISA 1932 nozzle. |
-| [`FLUIDFITTINGS.LONG_RADIUS_NOZZLE_COEFFICIENT`](#long_radius_nozzle_coefficient) | Tells you the discharge coefficient of a long radius nozzle. |
+| [`FLUIDFITTINGS.ISA_1932_NOZZLE_COEFFICIENT`](#isa_1932_nozzle_coefficient) | Tells you the discharge coefficient of an ISA 1932 nozzle. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`FLUIDFITTINGS.LONG_RADIUS_NOZZLE_COEFFICIENT`](#long_radius_nozzle_coefficient) | Tells you the discharge coefficient of a long radius nozzle. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`FLUIDFITTINGS.NOZZLE_EXPANSIBILITY`](#nozzle_expansibility) | Tells you the expansion factor of a gas that flows through a nozzle. |
-| [`FLUIDFITTINGS.VENTURI_NOZZLE_COEFFICIENT`](#venturi_nozzle_coefficient) | Tells you the discharge coefficient of a venturi nozzle. |
+| [`FLUIDFITTINGS.VENTURI_NOZZLE_COEFFICIENT`](#venturi_nozzle_coefficient) | Tells you the discharge coefficient of a venturi nozzle. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`FLUIDFITTINGS.ORIFICE_COEFFICIENT`](#orifice_coefficient) | Tells you the discharge coefficient of an orifice plate. |
 | [`FLUIDFITTINGS.ORIFICE_COEFFICIENT_FROM_LOSS`](#orifice_coefficient_from_loss) | Tells you the discharge coefficient of an orifice when you know its loss coefficient K. |
 | [`FLUIDFITTINGS.ORIFICE_EXPANSIBILITY`](#orifice_expansibility) | Tells you the expansion factor of a gas that flows through an orifice plate. |
 | [`FLUIDFITTINGS.ORIFICE_LOSS_COEFFICIENT`](#orifice_loss_coefficient) | Tells you the loss coefficient K of an orifice plate. |
 | [`FLUIDFITTINGS.ORIFICE_PRESSURE_LOSS`](#orifice_pressure_loss) | Tells you how much pressure the orifice plate takes from the flow for good. |
-| [`FLUIDFITTINGS.ORIFICE_QUARTER_CIRCLE_COEFFICIENT`](#orifice_quarter_circle_coefficient) | Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. |
+| [`FLUIDFITTINGS.ORIFICE_QUARTER_CIRCLE_COEFFICIENT`](#orifice_quarter_circle_coefficient) | Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`FLUIDFITTINGS.CV_TO_K`](#cv_to_k) | Tells you the loss coefficient K of a valve when you know its US rating (Cv) and the pipe size. |
-| [`FLUIDFITTINGS.CV_TO_KV`](#cv_to_kv) | Changes a US valve rating (Cv) into the metric rating (Kv). |
+| [`FLUIDFITTINGS.CV_TO_KV`](#cv_to_kv) | Changes a US valve rating (Cv) into the metric rating (Kv). Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`FLUIDFITTINGS.K_TO_CV`](#k_to_cv) | Tells you the US valve rating (Cv) of a fitting when you know its loss coefficient K. |
-| [`FLUIDFITTINGS.K_TO_KV`](#k_to_kv) | Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. |
-| [`FLUIDFITTINGS.KV_TO_CV`](#kv_to_cv) | Changes a metric valve rating (Kv) into the US rating (Cv). |
-| [`FLUIDFITTINGS.KV_TO_K`](#kv_to_k) | Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. |
+| [`FLUIDFITTINGS.K_TO_KV`](#k_to_kv) | Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`FLUIDFITTINGS.KV_TO_CV`](#kv_to_cv) | Changes a metric valve rating (Kv) into the US rating (Cv). Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`FLUIDFITTINGS.KV_TO_K`](#kv_to_k) | Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 
 ### `CHANGE_K_BASIS`
 
@@ -753,6 +753,8 @@ None. This function takes no argument.
 
 ### `DIFFERENTIAL_PRESSURE`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+
 - **In plain words:** Tells you the pressure difference that a meter shows for a given flow. Use it to check what a gauge must read.
 
 - **Call:** `=FLUIDFITTINGS.DIFFERENTIAL_PRESSURE(meter, d, d_o, qm, rho, mu, epsilon)`
@@ -761,7 +763,7 @@ None. This function takes no argument.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `meter` | number (one cell or one value) | no unit | Integer meter code: 0 OrificeCorner, 1 OrificeFlange, 2 OrificeDAndHalfD; 3 Isa1932Nozzle, 4 LongRadiusNozzle, 5 VenturiNozzle | whole number; see the codes in Number types |
+| `meter` | number (one cell or one value) | no unit | Integer meter code: 0 OrificeCorner, 1 OrificeFlange, 2 OrificeDAndHalfD; 3 Isa1932Nozzle, 4 LongRadiusNozzle, 5 VenturiNozzle | whole number; see the codes in Number types Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `Isa1932Nozzle`, `LongRadiusNozzle`, `VenturiNozzle`. |
 | `d` | number (one cell or one value) | m | Pipe diameter in m | finite and positive |
 | `d_o` | number (one cell or one value) | m | Bore diameter in m | finite and positive, less than d |
 | `qm` | number (one cell or one value) | see meaning | Mass flow in kg/s | finite and positive |
@@ -790,6 +792,8 @@ None. This function takes no argument.
 
 ### `MASS_FLOW`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). The meters Isa1932Nozzle, LongRadiusNozzle and VenturiNozzle give no value.
+
 - **In plain words:** Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. Use it to read a flow from a meter gauge.
 
 - **Call:** `=FLUIDFITTINGS.MASS_FLOW(meter, d, d_o, dp, rho, mu, epsilon)`
@@ -798,7 +802,7 @@ None. This function takes no argument.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `meter` | number (one cell or one value) | no unit | Integer meter code: 0 OrificeCorner, 1 OrificeFlange, 2 OrificeDAndHalfD; 3 Isa1932Nozzle, 4 LongRadiusNozzle, 5 VenturiNozzle | whole number; see the codes in Number types |
+| `meter` | number (one cell or one value) | no unit | Integer meter code: 0 OrificeCorner, 1 OrificeFlange, 2 OrificeDAndHalfD; 3 Isa1932Nozzle, 4 LongRadiusNozzle, 5 VenturiNozzle | whole number; see the codes in Number types Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `Isa1932Nozzle`, `LongRadiusNozzle`, `VenturiNozzle`. |
 | `d` | number (one cell or one value) | m | Pipe diameter in m | finite and positive |
 | `d_o` | number (one cell or one value) | m | Bore diameter in m | finite and positive, less than d |
 | `dp` | number (one cell or one value) | Pa | Measured differential pressure in Pa | finite and positive |

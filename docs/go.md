@@ -71,20 +71,20 @@ Otherwise typed arguments or Go's default `float64` literals select it.
 | `expansion_sudden` | `ExpansionSudden` |
 | `mass_flow` | `MassFlow` |
 | `differential_pressure` | `DifferentialPressure` |
-| `isa_1932_nozzle_coefficient` | `Isa1932NozzleCoefficient` |
-| `long_radius_nozzle_coefficient` | `LongRadiusNozzleCoefficient` |
-| `venturi_nozzle_coefficient` | `VenturiNozzleCoefficient` |
+| `isa_1932_nozzle_coefficient` | `Isa1932NozzleCoefficient` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `long_radius_nozzle_coefficient` | `LongRadiusNozzleCoefficient` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `venturi_nozzle_coefficient` | `VenturiNozzleCoefficient` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `nozzle_expansibility` | `NozzleExpansibility` |
 | `orifice_coefficient` | `OrificeCoefficient` |
 | `orifice_expansibility` | `OrificeExpansibility` |
 | `orifice_pressure_loss` | `OrificePressureLoss` |
 | `orifice_loss_coefficient` | `OrificeLossCoefficient` |
-| `orifice_quarter_circle_coefficient` | `OrificeQuarterCircleCoefficient` |
+| `orifice_quarter_circle_coefficient` | `OrificeQuarterCircleCoefficient` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `orifice_coefficient_from_loss` | `OrificeCoefficientFromLoss` |
-| `cv_to_kv` | `CvToKv` |
-| `kv_to_cv` | `KvToCv` |
-| `k_to_kv` | `KToKv` |
-| `kv_to_k` | `KvToK` |
+| `cv_to_kv` | `CvToKv` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `kv_to_cv` | `KvToCv` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `k_to_kv` | `KToKv` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `kv_to_k` | `KvToK` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `k_to_cv` | `KToCv` |
 | `cv_to_k` | `CvToK` |
 
@@ -101,9 +101,9 @@ Otherwise typed arguments or Go's default `float64` literals select it.
 | `Taps::DAndHalfD` | `TapsDAndHalfD` |
 | `Meter` | `Meter` with `Kind MeterKind` and `Taps Taps` |
 | `Meter::Orifice(taps)` | `NewOrificeMeter(taps)`; `MeterOrifice` |
-| `Meter::Isa1932Nozzle` | `NewIsa1932NozzleMeter()`; `MeterIsa1932Nozzle` |
-| `Meter::LongRadiusNozzle` | `NewLongRadiusNozzleMeter()`; `MeterLongRadiusNozzle` |
-| `Meter::VenturiNozzle` | `NewVenturiNozzleMeter()`; `MeterVenturiNozzle` |
+| `Meter::Isa1932Nozzle` | `NewIsa1932NozzleMeter()`; `MeterIsa1932Nozzle` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `Isa1932Nozzle`. |
+| `Meter::LongRadiusNozzle` | `NewLongRadiusNozzleMeter()`; `MeterLongRadiusNozzle` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `LongRadiusNozzle`. |
+| `Meter::VenturiNozzle` | `NewVenturiNozzleMeter()`; `MeterVenturiNozzle` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md) for `VenturiNozzle`. |
 
 `MeterKind` selects the correlation. Only an orifice meter uses its `Taps` field.
 `Taps.String()` returns the fixture spelling, or `unknown` for an unrecognized value.
