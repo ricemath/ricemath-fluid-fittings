@@ -39,6 +39,7 @@ is( scalar @actual, scalar @expected, 'example output line count' );
 for my $i ( 0 .. $#expected ) {
     is( $actual[$i], $expected[$i], 'example output line ' . ( $i + 1 ) );
 }
+
 # Given each example of the page with an output, when it runs alone in a new process, then it prints that output.
 # The examples that call a withdrawn function (docs/withdrawn.txt) raise NoValue: they are named here until the
 # owner decides whether they stay on the page.
@@ -47,16 +48,15 @@ my %withdrawn = map { $_ => 1 } qw(
     isa_1932_nozzle_coefficient long_radius_nozzle_coefficient venturi_nozzle_coefficient
 );
 my $example_count = 0;
-while (
-    $doc =~ m{^```perl\n (.*?) ^```\n \s* (?:<!--[^\n]*-->\n \s*)? ^```text\n (.*?) ^```$}xmsg
-    )
-{
+my $perl_block = qr{^```perl\n (.*?) ^```\n}xms;
+my $text_block = qr{\s* (?:<!--[^\n]*-->\n \s*)? ^```text\n (.*?) ^```$}xms;
+while ( $doc =~ m{$perl_block$text_block}xmsg ) {
     my ( $example, $output ) = ( $1, $2 );
     $example_count++;
     next if grep { $example =~ m{(?<![\w:])\Q$_\E\b}xms } keys %withdrawn;
     my ( $fh, $file ) = tempfile( 'example_XXXXXX', SUFFIX => '.pl', TMPDIR => 1, UNLINK => 1 );
     print {$fh} $example or croak "$file: $!";
-    close $fh or croak "$file: $!";
+    close $fh            or croak "$file: $!";
     open my $run, '-|', $^X, "-I$root/perl/lib", $file or croak "example: $!";
     my $printed = do { local $/ = undef; <$run> };
     ok( close($run), "example $example_count exits successfully" );
