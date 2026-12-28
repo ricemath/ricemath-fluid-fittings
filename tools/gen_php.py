@@ -374,8 +374,11 @@ def readme_block(funcs: list[Func], functions_md: str, withdrawn: str) -> str:
         rows.append(f"| {calls} | {inputs} | {result} |")
         plain = field(body, "In plain words")
         if plain:
-            note = f"\n\n**Withdrawn:** see [WITHDRAWN.md]({WITHDRAWN_URL}). It gives no value." \
-                if base in gone else ""
+            note = (
+                f"\n\n**Withdrawn:** see [WITHDRAWN.md]({WITHDRAWN_URL}). It gives no value."
+                if base in gone
+                else ""
+            )
             sections.append(
                 f"### {camel(base)}\n\n**In plain words:** {plain}{note}\n\n"
                 f"**PHP methods:** {calls}.\n"
@@ -409,13 +412,18 @@ def build() -> dict[str, str]:
     }
 
 
+def read_or_empty(path: Path) -> str:
+    """Return the text of a file, or an empty text when the file is absent."""
+    return path.read_text() if path.is_file() else ""
+
+
 def main() -> int:
     """Write the generated files, or check them with --check."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail when a file is out of date")
     args = parser.parse_args()
     outputs = build()
-    stale = [p for p, t in outputs.items() if (ROOT / p).read_text() != t]
+    stale = [p for p, t in outputs.items() if read_or_empty(ROOT / p) != t]
     if args.check:
         for path in stale:
             print(f"gen_php: {path} is out of date; run python3 -I tools/gen_php.py")
