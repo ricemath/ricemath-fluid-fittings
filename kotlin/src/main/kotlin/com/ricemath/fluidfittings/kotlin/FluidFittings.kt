@@ -3,7 +3,7 @@ package com.ricemath.fluidfittings.kotlin
 
 import com.ricemath.fluidfittings.FluidFittings as JavaFluidFittings
 
-/** Loss coefficients, flow meters and valve ratings for pipe fittings. */
+/** Loss coefficients, flow meters and valve ratings. */
 object FluidFittings {
     /**
      * Gives the version of the core crate.

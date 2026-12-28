@@ -192,13 +192,9 @@ def render(method: Method, target: str) -> str:
 
 def render_object(name: str, methods: list[Method], summary: str) -> str:
     """Write a Kotlin file with one object that wraps the methods."""
-    imports = (
-        f"import com.ricemath.fluidfittings.{name} as Java{name}\n\n"
-    )
+    imports = f"import com.ricemath.fluidfittings.{name} as Java{name}\n\n"
     body = "\n".join(render(m, f"Java{name}") for m in methods)
-    return (
-        HEADER + PACKAGE + imports + f"/** {summary} */\nobject {name} {{\n" + body + "}\n"
-    )
+    return HEADER + PACKAGE + imports + f"/** {summary} */\nobject {name} {{\n" + body + "}\n"
 
 
 def norm(name: str) -> str:
@@ -241,15 +237,6 @@ def input_cells(section: str) -> str:
     return ", ".join(cells) or "none"
 
 
-def forms(name: str, has_float: bool) -> str:
-    """Write the sentence about the forms of a function."""
-    single = "entranceSharpF32" if name in ("entranceSharp", "exitNormal") else name
-    text = f"`{name}` takes `Double` and returns `Double`."
-    if has_float:
-        text += f" `{single}` takes `Float` and returns `Float`."
-    return text
-
-
 def page_block(methods: list[Method]) -> str:
     """Write the function table and the function sections of the page."""
     sections = doc_sections()
@@ -282,7 +269,7 @@ def outputs() -> dict[Path, str]:
     files = {
         OUT / "Types.kt": HEADER + PACKAGE + TYPES_KT,
         OUT / "FluidFittings.kt": render_object(
-            "FluidFittings", main, "Loss coefficients, flow meters and valve ratings for pipe fittings."
+            "FluidFittings", main, "Loss coefficients, flow meters and valve ratings."
         ),
         OUT / "Uncertain.kt": render_object(
             "Uncertain", low, "Lower-level propagation calls over arrays of inputs."
