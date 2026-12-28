@@ -130,7 +130,7 @@ function run(string $file, bool $single, array &$failures, array $whole, array $
         $o = number($f[9]);
         $bound = number($f[11]) * $eps * number($f[10]);
         if (!(abs($y - $o) <= $bound)) {
-            $failures[] = "$at: got " . fmt($y) . ", oracle " . fmt($o) . ", bound " . fmt($bound) . "";
+            $failures[] = "$at: got " . fmt($y) . ", oracle " . fmt($o) . ", bound " . fmt($bound);
         }
         if ($f[12] !== '-') {
             $x = number($f[12]);
