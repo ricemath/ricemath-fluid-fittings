@@ -37,8 +37,7 @@ ricemath-fluid-fittings = { version = "0.1", features = ["simd"] }
 The four batch functions are `expansion_sudden_batch`, `change_k_basis_batch`,
 `pressure_drop_batch`, and `k_from_pressure_drop_batch`. Each accepts input slices
 and an output slice of `Result` values. All slices must have the same length.
-With `simd`, ARM64 uses NEON. On x86-64, `std` detects AVX2 at runtime.
-Other targets use scalar code. The x86-64 build without `std` also uses scalar code.
+With `simd`, ARM64 uses NEON. All other targets, including x86-64, use scalar code: the AVX2 kernels were slower than the plain batch and were removed.
 Each result has the same bits as the scalar function for that element.
 Errors also match the scalar function. The kernels keep the scalar operation order
 and do not use fused multiply-add. Use `batch_kernel()` to check the selected kernel.

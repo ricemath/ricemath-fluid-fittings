@@ -37,14 +37,29 @@ The SIMD column comes from a separate run with the same inputs.
 | `k_from_pressure_drop_batch` | f64 | 1000 | 15495.38 | 16849.18 | 17638.05 |
 | `k_from_pressure_drop_batch` | f64 | 100000 | 1794926.50 | 1784612.00 | 1386095.60 |
 
-AVX2 was slower than the scalar batch in 23 of the 24 cases in this run.
-For `k_from_pressure_drop_batch` with f64 and 100000 elements, it was about
-1.29 times as fast. Several f32 cases took about twice as long.
-The gain was limited to one case.
-The kernels still check each lane and store a `Result` for each element.
-SIMD arithmetic alone does not ensure a faster batch call.
-CPU load and clock changes can affect these short measurements.
-Use these results as a sample, not a speed guarantee.
+Repair (2026-12-27). Median of five samples per cell, run on the same machine as the table; the
+AVX2 column below is the batch before this change, measured again at the same time (ns per call).
+Times vary by about 20 percent between runs on this shared machine.
+
+| Function | Type | 1000 elements: plain batch (ns) | 1000 elements: AVX2 batch (ns) |
+|---|---|---|---|
+| expansion_sudden_batch | f32 | 13223.54 | 20379.60 |
+| change_k_basis_batch | f32 | 14442.07 | 20111.92 |
+| pressure_drop_batch | f32 | 13330.26 | 19822.26 |
+| k_from_pressure_drop_batch | f32 | 13192.52 | 16934.83 |
+| expansion_sudden_batch | f64 | 14856.22 | 14561.54 |
+| change_k_basis_batch | f64 | 16731.96 | 16318.05 |
+| pressure_drop_batch | f64 | 8917.34 | 9186.97 |
+| k_from_pressure_drop_batch | f64 | 10804.43 | 13780.71 |
+
+Cause: the arithmetic of one element is tiny (a few multiplications), but each element still needs
+the scalar input checks and a `Result` store of several words. The AVX2 kernel added a vector step, a
+copy through an array and `T::from_f64` for each lane, and then ran the same checks as the scalar function.
+Vector arithmetic could not remove the checks or the `Result` writes, which cost more than the arithmetic
+(cause c of the task). No kernel was faster than the plain loop at 1000 elements (f64 differences are
+inside the noise), so no kernel keeps an AVX2 path. On x86-64 the batch functions use the scalar kernel and
+`batch_kernel()` gives `scalar`. The AVX2 SIMD column of the first table is therefore history. The
+public functions and the feature `simd` stay. NEON was not measured and is unchanged.
 
 To repeat from the repository root:
 

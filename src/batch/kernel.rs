@@ -5,7 +5,7 @@ use crate::float::Float;
 
 /// Tells you which kernel the batch functions use.
 ///
-/// The kernel in use. NEON needs `simd` on ARM64. AVX2 also needs `std` and an AVX2 processor.
+/// The kernel in use. NEON needs `simd` on ARM64. On x86-64 it is always `scalar`: the AVX2 kernels were slower than the plain batch and were removed.
 ///
 /// # Usage
 ///
