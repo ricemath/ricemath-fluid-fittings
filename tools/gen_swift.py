@@ -4,10 +4,12 @@ The wrappers come from the two C headers of the C library. Run with --check to
 compare the files on disk with the output without writing.
 """
 
+import importlib
 import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[1]
 INCLUDE = ROOT / "capi/include"
@@ -564,26 +566,10 @@ def norm(name: str) -> str:
     return name.replace("_", "").lower()
 
 
-def doc_sections() -> dict[str, str]:
-    """Map the normalised name of each function to its section of functions.md."""
-    out: dict[str, str] = {}
-    name = ""
-    buf: list[str] = []
-    for line in (*FUNCTIONS_MD.read_text().splitlines(), "### end"):
-        head = re.match(r"###? (\w+)", line)
-        if head and line.startswith("###"):
-            if name:
-                out.setdefault(name, "\n".join(buf))
-            name, buf = norm(head.group(1)), []
-        else:
-            buf.append(line)
-    return out
-
-
-def field_of(section: str, label: str) -> str:
-    """Return the text after a bold label, up to the next blank line or label."""
-    found = re.search(rf"\*\*{label}:\*\*[ \t]*(.*?)(?:\n\s*\n|\Z)", section, re.DOTALL)
-    return " ".join(found.group(1).split()) if found else ""
+def load_kotlin() -> ModuleType:
+    """Import the Kotlin generator, which shares the functions.md readers."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    return importlib.import_module("gen_kotlin")
 
 
 def input_cells(section: str) -> str:
@@ -601,14 +587,15 @@ def input_cells(section: str) -> str:
 
 def page_block(groups: list[Group]) -> str:
     """Write the function tables and the function sections of the page."""
-    sections = doc_sections()
+    kotlin = load_kotlin()
+    sections = kotlin.doc_sections()
     rows = ["| Function | Inputs with units | Result with unit |", "|---|---|---|"]
     corr = ["| Function | Inputs with units | Result |", "|---|---|---|"]
     parts = []
     for group in groups:
         name = camel(group.base)
         sec = sections.get(norm(group.base), "")
-        result = field_of(sec, "Result").replace("|", "\\|") or "a number"
+        result = kotlin.field_of(sec, "Result").replace("|", "\\|") or "a number"
         flavours = ["Double"]
         if "plain32" in group.forms:
             flavours.append("Float")
@@ -621,7 +608,7 @@ def page_block(groups: list[Group]) -> str:
                 f"| `{name}Propagate` | {cells} | `Propagation`: value, standard deviation,"
                 " note and gradient |"
             )
-        words = field_of(sec, "In plain words") or "Calls the C function of the same name."
+        words = kotlin.field_of(sec, "In plain words") or "Calls the C function of the same name."
         parts.append(f"### {name}\n\n**In plain words:** {words}\n")
     return "\n".join(rows) + "\n\n" + "\n".join(corr) + "\n\n" + "\n".join(parts)
 
@@ -646,21 +633,27 @@ def outputs() -> dict[Path, str]:
     return files
 
 
+def stale_files() -> list[Path]:
+    """Return the paths whose text on disk differs from the output."""
+    return [
+        path
+        for path, text in outputs().items()
+        if not path.is_file() or path.read_text() != text
+    ]
+
+
 def main() -> int:
     """Write the files, or compare them when --check is given."""
-    check = "--check" in sys.argv[1:]
-    bad = 0
-    for path, text in outputs().items():
-        old = path.read_text() if path.is_file() else None
-        if old == text:
-            continue
-        if check:
+    todo = stale_files()
+    if "--check" in sys.argv[1:]:
+        for path in todo:
             print(f"gen_swift: {path.relative_to(ROOT)} differs; run tools/gen_swift.py")
-            bad = 1
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text)
-    return bad
+        return 1 if todo else 0
+    text = outputs()
+    for path in todo:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text[path])
+    return 0
 
 
 if __name__ == "__main__":
