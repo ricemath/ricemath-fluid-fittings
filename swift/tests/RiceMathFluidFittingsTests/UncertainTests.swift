@@ -4,7 +4,7 @@ import XCTest
 final class UncertainTests: XCTestCase {
     func testExactMeasuredEqualsPlain() throws {
         let plain = try FluidFittings.expansionSudden(d1: 0.05, d2: 0.1)
-        let result = try FluidFittings.expansionSudden(d1: .exact(0.05), d2: .exact(0.1))
+        let result = try FluidFittings.expansionSudden(d1: Measured.exact(0.05), d2: Measured.exact(0.1))
         XCTAssertEqual(result.value, plain)
         XCTAssertEqual(result.stdDev, 0)
         XCTAssertNil(result.note)

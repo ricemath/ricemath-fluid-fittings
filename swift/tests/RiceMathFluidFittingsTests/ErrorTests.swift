@@ -29,7 +29,7 @@ final class ErrorTests: XCTestCase {
     }
 
     func testMeasuredCallThrowsOnBadValue() {
-        XCTAssertThrowsError(try FluidFittings.contractionSudden(d1: .exact(-1), d2: .exact(1))) {
+        XCTAssertThrowsError(try FluidFittings.contractionSudden(d1: Measured.exact(-1), d2: Measured.exact(1))) {
             XCTAssertEqual(($0 as? FluidFittingsError)?.kind, .invalidInput)
         }
     }

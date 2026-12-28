@@ -48,7 +48,7 @@ struct ReplayResult {
 /// Replay the rows of one data file at the tolerance of the Java replay test.
 func replay(file: String, single: Bool, table: [String: Entry], withdrawn: Withdrawn) -> ReplayResult {
     var result = ReplayResult()
-    let eps = single ? pow(2.0, -23) : pow(2.0, -52)
+    let eps = single ? Double(Float.ulpOfOne) : Double.ulpOfOne
     var last: [String: (Double, Double)] = [:]
     for line in readRepositoryFile(file).split(separator: "\n", omittingEmptySubsequences: false) {
         if line.hasPrefix("#") || line.hasPrefix("function\t") || line.isEmpty {
