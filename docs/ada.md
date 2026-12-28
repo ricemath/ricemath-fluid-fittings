@@ -162,6 +162,8 @@ instance such as `Valve_64`, made with
 
 ### Cv_To_Kv
 
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
+
 **In plain words:** Changes a US valve rating (Cv) into the metric rating (Kv). You need it when a data sheet gives Cv and your design uses Kv.
 
 **Package:** `Ricemath_Fluid_Fittings.Valve`
@@ -179,13 +181,10 @@ function Cv_To_Kv (Cv : Real) return N.Result;
 
 **It fails when:** An input is not a finite number (NaN or infinity), or it is outside the range above.
 
-**Example:**
-
-```ada
-Result : constant Valve_64.N.Result := Valve_64.Cv_To_Kv (10.0);
-```
 
 ### Kv_To_Cv
+
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
 
 **In plain words:** Changes a metric valve rating (Kv) into the US rating (Cv). You need it when a data sheet gives Kv and your design uses Cv.
 
@@ -204,13 +203,10 @@ function Kv_To_Cv (Kv : Real) return N.Result;
 
 **It fails when:** An input is not a finite number (NaN or infinity), or it is outside the range above.
 
-**Example:**
-
-```ada
-Result : constant Valve_64.N.Result := Valve_64.Kv_To_Cv (8.0);
-```
 
 ### K_To_Kv
+
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
 
 **In plain words:** Tells you the metric valve rating (Kv) of a fitting when you know its loss coefficient K. Use it to compare a fitting with a valve data sheet.
 
@@ -230,13 +226,10 @@ function K_To_Kv (K, D : Real) return N.Result;
 
 **It fails when:** An input is not a finite number (NaN or infinity), or it is outside the range above.
 
-**Example:**
-
-```ada
-Result : constant Valve_64.N.Result := Valve_64.K_To_Kv (0.5, 0.1);
-```
 
 ### Kv_To_K
+
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
 
 **In plain words:** Tells you the loss coefficient K of a valve when you know its metric rating (Kv) and the pipe size. Use it to add the valve to a pipe loss sum.
 
@@ -256,11 +249,6 @@ function Kv_To_K (Kv, D : Real) return N.Result;
 
 **It fails when:** An input is not a finite number (NaN or infinity), or it is outside the range above.
 
-**Example:**
-
-```ada
-Result : constant Valve_64.N.Result := Valve_64.Kv_To_K (80.0, 0.1);
-```
 
 ### K_To_Cv
 
@@ -973,6 +961,8 @@ Result : constant Orifice_Plate_64.N.Result := Orifice_Plate_64.Orifice_Loss_Coe
 
 ### Orifice_Quarter_Circle_Coefficient
 
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
+
 **In plain words:** Tells you the discharge coefficient of a quarter-circle orifice, a plate with a rounded hole edge. It is made for slow, thick fluids.
 
 **Package:** `Ricemath_Fluid_Fittings.Orifice_Plate`
@@ -991,11 +981,6 @@ function Orifice_Quarter_Circle_Coefficient (D, D_O : Real) return N.Result;
 
 **It fails when:** A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite.
 
-**Example:**
-
-```ada
-Result : constant Orifice_Plate_64.N.Result := Orifice_Plate_64.Orifice_Quarter_Circle_Coefficient (0.1, 0.05);
-```
 
 ### Orifice_Coefficient_From_Loss
 
@@ -1026,6 +1011,8 @@ Result : constant Orifice_Plate_64.N.Result := Orifice_Plate_64.Orifice_Coeffici
 
 ### Isa_1932_Nozzle_Coefficient
 
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
+
 **In plain words:** Tells you the discharge coefficient of an ISA 1932 nozzle. You need it to turn a pressure difference into a flow.
 
 **Package:** `Ricemath_Fluid_Fittings.Nozzle`
@@ -1045,13 +1032,10 @@ function Isa_1932_Nozzle_Coefficient (D, D_O, Re_D : Real) return N.Result;
 
 **It fails when:** A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite.
 
-**Example:**
-
-```ada
-Result : constant Nozzle_64.N.Result := Nozzle_64.Isa_1932_Nozzle_Coefficient (0.1, 0.05, 100_000.0);
-```
 
 ### Long_Radius_Nozzle_Coefficient
+
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
 
 **In plain words:** Tells you the discharge coefficient of a long radius nozzle. You need it to turn a pressure difference into a flow.
 
@@ -1072,13 +1056,10 @@ function Long_Radius_Nozzle_Coefficient (D, D_O, Re_D : Real) return N.Result;
 
 **It fails when:** A diameter or `re_d` is 0 or less, `d_o` is larger than `d`, or an input is not finite.
 
-**Example:**
-
-```ada
-Result : constant Nozzle_64.N.Result := Nozzle_64.Long_Radius_Nozzle_Coefficient (0.1, 0.05, 100_000.0);
-```
 
 ### Venturi_Nozzle_Coefficient
+
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
 
 **In plain words:** Tells you the discharge coefficient of a venturi nozzle. It does not depend on the Reynolds number, so it takes no flow input.
 
@@ -1098,11 +1079,6 @@ function Venturi_Nozzle_Coefficient (D, D_O : Real) return N.Result;
 
 **It fails when:** A diameter is 0 or less, `d_o` is not smaller than `d`, or an input is not finite.
 
-**Example:**
-
-```ada
-Result : constant Nozzle_64.N.Result := Nozzle_64.Venturi_Nozzle_Coefficient (0.1, 0.05);
-```
 
 ### Nozzle_Expansibility
 
@@ -1232,9 +1208,9 @@ A plain call and a call with an uncertainty, for the same function:
 
 ```ada
 Plain   : constant Orifice_64.N.Result :=
-  Orifice_64.Orifice_Quarter_Circle_Coefficient (0.1, 0.05);
+  Orifice_64.Orifice_Coefficient_From_Loss (0.1, 0.05, 5.0);
 Counted : constant U.Call_Result :=
-  U.Orifice_Quarter_Circle_Coefficient ((0.1, 0.0005), (0.05, 0.0005));
+  U.Orifice_Coefficient_From_Loss ((0.1, 0.0005), (0.05, 0.0005), (5.0, 0.05));
 ```
 
 ```ada
