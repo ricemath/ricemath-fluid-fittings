@@ -40,7 +40,7 @@ import re
 from pathlib import Path
 
 page = Path("swift/README.md").read_text()
-pairs = re.findall(r"```swift\n(.*?)```\n\nOutput:\n\n```text\n(.*?)```", page, re.DOTALL)
+pairs = re.findall(r"```swift\n((?:(?!```).)*)```\n\nOutput:\n\n```text\n(.*?)```", page, re.DOTALL)
 if not pairs:
     raise SystemExit("Swift gate: the page has no example with an output")
 code, output = pairs[0]
