@@ -6,3 +6,4 @@ t2: wrote gen_swift.py, Package.swift, modulemap, tests (coverage,error,uncertai
 t3: package builds, replay+error+thread+uncertain pass; fixing coverage test failure, then gate.sh and README.
 t4: README, gate.sh written; running gate.sh
 - 2026-12-28T01:49:15Z launcher: no commit for 70 s; 659 s elapsed. Files changed so far: docs/worker-notes/demand-39ddab1faa74441bb5e4f69105eb6fc5.md, swift/Package.swift, swift/README.md, swift/Sources/CRiceMathFluidFittings/module.modulemap, swift/Sources/RiceMathFluidFittings/FluidFittings.swift, swift/Sources/RiceMathFluidFittings/Measured.swift, swift/Sources/RiceMathFluidFittings/Propagate.swift, swift/Sources/RiceMathFluidFittings/Types.swift, swift/Sources/RiceMathFluidFittingsExample/main.swift, swift/gate.sh, swift/not-in-this-package.tsv, swift/tests/RiceMathFluidFittingsTests/CoverageTests.swift.
+t5: swift/gate.sh passes (18 tests), check_pages, lints ok. Done.
