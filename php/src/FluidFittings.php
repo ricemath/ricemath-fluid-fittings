@@ -932,7 +932,7 @@ final class FluidFittings
     {
         $ffi = Native::ffi();
 
-        return \FFI::string($ffi->rm_fluidfittings_error_kind_name($code));
+        return $ffi->rm_fluidfittings_error_kind_name($code);
     }
 
     /** Fixed functions: The version of the core crate, as a static C string. */
@@ -940,7 +940,7 @@ final class FluidFittings
     {
         $ffi = Native::ffi();
 
-        return \FFI::string($ffi->rm_fluidfittings_version());
+        return $ffi->rm_fluidfittings_version();
     }
 
     /** The static text of a note (0 gives "no issue"). */
@@ -948,7 +948,7 @@ final class FluidFittings
     {
         $ffi = Native::ffi();
 
-        return \FFI::string($ffi->rm_fluid_fittings_note_text($note));
+        return $ffi->rm_fluid_fittings_note_text($note);
     }
 
     /** The static text of a note (0 gives "no issue"). Gives the gradient too. */

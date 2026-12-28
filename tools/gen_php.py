@@ -283,7 +283,7 @@ def fixed_method(func: Func) -> list[str]:
         "    {",
         "        $ffi = Native::ffi();",
         "",
-        f"        return {'\\FFI::string(' + body + ')' if text else body};",
+        f"        return {body};",
         "    }",
     ]
 
