@@ -8,7 +8,7 @@ This library is a set of small calculations for pipes. Water, oil, air and other
 - No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - Each function works with `f32` and `f64`.
 - The same bits on every platform: all transcendental math uses `libm`.
-- One dependency only: `libm`.
+- Two dependencies: `libm` for elementary functions and `ricemath-core` for shared measured-value types and floating-point support.
 
 Bibliography: of 39 public functions of the listed modules, 16 show a complete source and method, 15 are gaps and 8 are closed; see [docs/pages/bibliography.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/bibliography.md).
 
@@ -1641,7 +1641,7 @@ The sealed `Float` trait supports `f32` and `f64`.
 Select the type with a suffix such as `0.05_f32`.
 For functions with no argument, use a turbofish such as `entrance_sharp::<f32>()`.
 Use one type for all numeric arguments of a call.
-The crate allocates nothing and uses `libm` for transcendental math. No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
+The crate allocates nothing. `libm` supplies transcendental math, and `ricemath-core` supplies shared measured-value types and floating-point support. No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 
 ## Accuracy
 
