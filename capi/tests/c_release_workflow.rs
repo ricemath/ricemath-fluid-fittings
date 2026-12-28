@@ -163,12 +163,10 @@ fn given_nuget_workflow_when_read_then_only_a_v_tag_publishes_and_actions_are_pi
     assert!(actions_are_pinned(&text));
     assert!(!text.contains("uses: ricemath/"));
     assert!(text.contains("tags: ['v*']"));
-    let (before, publish) = text.split_once("\n  publish:\n").unwrap_or_default();
-    assert!(publish.contains("if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')"));
-    assert!(publish.contains("environment: nuget"));
-    assert!(publish.contains("NUGET_API_KEY is not set"));
-    assert!(publish.contains("is already on NuGet"));
-    assert!(!before.contains("nuget push"));
+    assert!(!text.contains("\n  publish:\n"));
+    assert!(!text.contains("nuget push"));
+    assert!(!text.contains("NUGET_API_KEY"));
+    assert!(text.contains("name: nuget-package"));
     for target in TARGETS {
         assert!(text.contains(target), "missing: {target}");
     }
