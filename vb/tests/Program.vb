@@ -92,7 +92,7 @@ Module Tests
 
     Private Sub Replay(file As String, single As Boolean, name As String)
         Dim eps As Double = If(single, Math.Pow(2, -23), Math.Pow(2, -52))
-        Dim wanted As String = If(single, name & "", name)
+        Dim wanted As String = name
         Dim rows As Integer = 0
         For Each line As String In File.ReadLines(file)
             If line.Length = 0 OrElse line.StartsWith("#"c) OrElse line.StartsWith("function" & vbTab) Then Continue For
