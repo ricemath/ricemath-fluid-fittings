@@ -170,7 +170,7 @@ private fun replay() {
 
 private fun expectError(field: String, kind: ErrorKind, block: () -> Any?) {
     try {
-        block()
+        block().let { }
     } catch (e: FluidFittingsException) {
         if (e.kind() != kind || e.field() != field) fail("wrong error: ${e.kind()} ${e.field()} ${e.message}")
         return
