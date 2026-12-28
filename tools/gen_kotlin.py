@@ -207,7 +207,7 @@ def doc_sections() -> dict[str, str]:
     out: dict[str, str] = {}
     name = ""
     buf: list[str] = []
-    for line in [*FUNCTIONS_MD.read_text().splitlines(), "### end"]:
+    for line in (*FUNCTIONS_MD.read_text().splitlines(), "### end"):
         head = re.match(r"###? (\w+)", line)
         if head and line.startswith("###"):
             if name:
