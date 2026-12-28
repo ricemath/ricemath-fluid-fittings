@@ -1,0 +1,36 @@
+rm_fluid_fittings_bend_miter_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_bend_rounded_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_change_k_basis_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_contraction_beveled_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_contraction_conical_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_contraction_rounded_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_contraction_sudden_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_cv_to_k_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_cv_to_kv_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_diffuser_conical_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_diffuser_curved_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_diffuser_pipe_reducer_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_entrance_angled_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_entrance_beveled_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_entrance_beveled_orifice_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_entrance_distance_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_entrance_rounded_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_expansion_sudden_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_isa_1932_nozzle_coefficient_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_k_from_pressure_drop_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_k_to_cv_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_k_to_kv_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_kv_to_cv_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_kv_to_k_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_long_radius_nozzle_coefficient_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_note_text	The Java package reads the note inside the result; use warnings.
+rm_fluid_fittings_nozzle_expansibility_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_orifice_coefficient_from_loss_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_orifice_expansibility_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_orifice_loss_coefficient_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_orifice_pressure_loss_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_orifice_quarter_circle_coefficient_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_pressure_drop_f32_u	The Java package has no Measured form in single precision.
+rm_fluid_fittings_venturi_nozzle_coefficient_f32_u	The Java package has no Measured form in single precision.
+rm_fluidfittings_error_kind	The package reads the status code inside the exception; use kind().
+rm_fluidfittings_error_kind_name	The package reads the status code inside the exception; use kind().
