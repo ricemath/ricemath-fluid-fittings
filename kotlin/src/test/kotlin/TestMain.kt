@@ -159,7 +159,7 @@ private fun replay() {
     val b = replayFile("tests/fixtures/values_f32.tsv", true, failures, seen)
     val names = FluidFittings::class.java.methods
         .filter { it.returnType == Double::class.javaPrimitiveType && it.declaringClass == FluidFittings::class.java }
-        .map { it.name }.toSortedSet()
+        .map { it.name }.filter { !it.contains('$') }.toSortedSet()
     names.filter { it !in seen }.forEach { println("replay: no replay data for $it: the value tables have no row for it") }
     if (failures.isNotEmpty()) {
         failures.take(20).forEach { System.err.println(it) }
