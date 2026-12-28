@@ -3,8 +3,8 @@
 A name of docs/withdrawn.txt is matched in every spelling (score_class, scoreClass, ScoreClass,
 Score_Class) by comparing identifiers with the underscores removed and the case folded. A code block
 that calls such a name is allowed only when the same part of the page (the text from one heading to
-the next) says "withdrawn". A name with a [meters] suffix stays for the other meters: a block that uses
-it is a problem only when the block names one of the withdrawn meters.
+the next) says "withdrawn". A name with a [meters] suffix stays for the other meters: a block
+that uses it is a problem only when the block names one of the withdrawn meters.
 
 Usage: check_withdrawn_examples.py [list_file] [root]
        check_withdrawn_examples.py --self-test
@@ -46,7 +46,7 @@ def load_list(list_file: Path) -> tuple[set[str], set[str]]:
 def parts(lines: list[str]) -> list[tuple[int, int]]:
     """Return the (start, end) line index of each part, cut at headings."""
     starts = [i for i, ln in enumerate(lines) if HEADING.match(ln)]
-    bounds = [0] + starts + [len(lines)]
+    bounds = [0, *starts, len(lines)]
     return [(a, b) for a, b in pairwise(bounds) if b > a]
 
 
@@ -83,7 +83,8 @@ def check_text(path: str, text: str, closed: set[str], metered: set[str]) -> lis
         a, b = span_of.get(first, (0, len(lines)))
         if "withdrawn" in "\n".join(lines[a:b]).lower():
             continue
-        problems.append(f"{path}:{first + 1}: code block calls withdrawn name(s) {', '.join(hits)}")
+        names = ", ".join(hits)
+        problems.append(f"{path}:{first + 1}: code block calls withdrawn name(s) {names}")
     return problems
 
 
