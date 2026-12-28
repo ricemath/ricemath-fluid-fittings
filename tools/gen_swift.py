@@ -27,7 +27,7 @@ DECL = re.compile(r"^int32_t (rm_fluid_?fittings_\w+)\(([^)]*)\);", re.MULTILINE
 MACRO = re.compile(r"^RM_FF_PROPAGATE\((\w+)\);", re.MULTILINE)
 DOC = re.compile(r"^/\* ([^*\n]*?) \*/\n(?=int32_t)", re.MULTILINE)
 
-TYPES_SWIFT = '''\
+TYPES_SWIFT = """\
 /// The namespace of the calls of the library.
 public enum FluidFittings {
     /// The version text of the C library.
@@ -333,7 +333,7 @@ func propagate(
         value: outValue, stdDev: outStd, note: makeNote(outNote), gradient: gradient
     )
 }
-'''
+"""
 
 
 @dataclass

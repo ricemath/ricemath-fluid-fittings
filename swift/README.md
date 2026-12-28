@@ -2,7 +2,107 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/cobol/README.md)
 
+## What this library does
+
+This library is a set of small calculations for pipes. Water, oil, air and other fluids flow through pipes. Bends, valves and changes of pipe size take some pressure away from the flow. The library tells you how much. It also reads a flow from a meter, such as an orifice plate or a nozzle.
+
+The Swift package is `RiceMathFluidFittings`. It is for Swift 6 on Linux. It does no calculation: each call goes to the C library `ricemath_fluid_fittings_capi`. The parts for iPhone and Mac are not in this release. The package is not in a package index: you build it from the source folder.
+
+## Install
+
+You need Swift 6 and a Rust toolchain. Build the C library with cargo in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-fluid-fittings-capi
+```
+
+The C library is then `target/release/libricemath_fluid_fittings_capi.so`. Use the folder `swift/` as a path dependency in the `Package.swift` of your program:
+
+```swift
+dependencies: [
+    .package(path: "path/to/ricemath-fluid-fittings/swift"),
+],
+targets: [
+    .executableTarget(
+        name: "YourProgram",
+        dependencies: [.product(name: "RiceMathFluidFittings", package: "swift")]
+    ),
+],
+```
+
+Tell the linker where the C library is, and tell the program where to find it when it runs:
+
+```sh
+swift build -Xlinker -L -Xlinker path/to/target/release -Xlinker -rpath -Xlinker path/to/target/release
+```
+
+## Quick start
+
+A complete program. It makes a plain call, a meter call, a call with a standard deviation and a call with a bad input:
+
+```swift
+import Foundation
+import RiceMathFluidFittings
+
+func line(_ x: Double) -> String {
+    String(format: "%.6f", x)
+}
+
+// A plain call.
+print(line(try FluidFittings.cvToK(cv: 10.0, d: 0.05)))
+
+// A meter call: the meter is an enum.
+let flow = try FluidFittings.massFlow(
+    meter: .orificeCorner, d: 0.1, dO: 0.05, dp: 100.0, rho: 998.0, mu: 1e-3, epsilon: 1.0)
+print(line(flow), "kg/s")
+
+// A call with a standard deviation.
+let result = try FluidFittings.cvToK(cv: Measured(10.0, stdDev: 0.5), d: .exact(0.05))
+print(line(result.value), line(result.stdDev), result.note == nil ? "no note" : "note")
+
+// A bad input throws an error.
+do {
+    _ = try FluidFittings.contractionSudden(d1: -0.1, d2: 0.05)
+} catch let error as FluidFittingsError {
+    print(error.kind, error.field, error.reason)
+}
+```
+
+Output:
+
+```text
+133.562642
+0.563810 kg/s
+133.562642 13.356264 no note
+invalidInput d1 must be finite and greater than 0
+```
+
+All calls are static functions of the enum `FluidFittings`. They have named arguments and they throw. Write `try` before each call. A call with `Double` arguments gives a `Double`. A call with `Float` arguments has the same name and computes in single precision. The two calls without inputs have the names `entranceSharp()` and `exitNormal()` for `Double`, and `entranceSharpF32()` and `exitNormalF32()` for `Float`. The meter and the taps are the enums `Meter` and `Taps`.
+
+## Errors
+
+When the C library rejects an input, the call throws a `FluidFittingsError`. Your program goes on. The error has these parts:
+
+- `kind`: an `ErrorKind`, one of `invalidInput`, `noValue`, `noConvergence`, `nullPointer`, `panic` and `unknownError`;
+- `field`: the name of the argument that is wrong, or an empty text;
+- `argumentPosition`: the place of that argument, from 0, or `nil`;
+- `reason`: the reason in words, or an empty text.
+
+The last lines of the example above show how to read an error: `catch let error as FluidFittingsError`, then `error.kind`, `error.field` and `error.reason`.
+
+## Uncertain inputs
+
+Every call has a call of the same name that takes `Measured` arguments. A `Measured` is a value with its standard deviation: `Measured(10.0, stdDev: 0.5)`. The call `Measured.exact(0.05)` makes a value with a standard deviation of 0. The call returns a `MeasuredResult` with the fields `value`, `stdDev`, `note` and `isAvailable`. Single precision has the types `MeasuredF32` and `MeasuredResultF32`.
+
+The third line of the example shows a call with a standard deviation. The result has a standard deviation of 13.356264 for an input of 10.0 with a standard deviation of 0.5.
+
+The `note` is `nil` when there is nothing to report. When an input is within two standard deviations of a limit of its range, the call still gives the result. The `note` then has the kind `nearLimit`, the place of the input in `inputPosition` and a text such as `near_limit: angle`. When the library cannot give an output, `isAvailable` is false, the note has the kind `unavailable`, and `value` and `stdDev` are NaN. When the nominal value is outside its range, the call throws a `FluidFittingsError`, as the plain call does.
+
+The calls with the name ending in `Propagate` take arrays: the values, the standard deviations and an optional correlation matrix (row by row, `corr`). The meter calls take the `meter` first. `orificeCoefficientPropagate` takes `taps`. The result is a `Propagation` with `value`, `stdDev`, `note` and `gradient` (one number for each input, in order).
+
 ## Functions
+
+Each function in the first table is a call of the enum `FluidFittings`. The forms in the brackets are the argument types that the call takes. The second table lists the calls with correlation. A call that a section marks as withdrawn gives no value.
 
 <!-- functions:start -->
 
@@ -242,7 +342,7 @@
 
 ## Release notes
 
-No release yet.
+Release 0.1: the first release of the Swift package for Swift 6 on Linux. The parts for iPhone and Mac are not in this release.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
