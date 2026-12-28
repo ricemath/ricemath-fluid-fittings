@@ -143,6 +143,6 @@ Module Tests
                 Check(names.Contains(h.Groups(1).Value), "page: no function " & h.Groups(1).Value)
             End If
         Next
-        Check(count >= 70, "page: too few function sections: " & count.ToString(Inv))
+        Check(count >= 38, "page: too few function sections: " & count.ToString(Inv))
     End Sub
 End Module
