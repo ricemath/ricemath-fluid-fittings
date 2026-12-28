@@ -90,8 +90,8 @@ Module Tests
         End Try
     End Sub
 
-    Private Sub Replay(file As String, single As Boolean, name As String)
-        Dim eps As Double = If(single, Math.Pow(2, -23), Math.Pow(2, -52))
+    Private Sub Replay(file As String, isSingle As Boolean, name As String)
+        Dim eps As Double = If(isSingle, Math.Pow(2, -23), Math.Pow(2, -52))
         Dim wanted As String = name
         Dim rows As Integer = 0
         For Each line As String In File.ReadLines(file)
@@ -104,12 +104,12 @@ Module Tests
             Next
             Dim m As MethodInfo = GetType(FluidFittings).GetMethods(BindingFlags.Public Or BindingFlags.Static).
                 FirstOrDefault(Function(q) q.Name = wanted AndAlso q.GetParameters().Length = args.Count _
-                    AndAlso (q.ReturnType = GetType(Single)) = single)
+                    AndAlso (q.ReturnType = GetType(Single)) = isSingle)
             If m Is Nothing Then
                 Failures.Add("replay: no method " & wanted)
                 Return
             End If
-            Dim callArgs As Object() = args.Select(Function(a) If(single, CObj(CSng(a)), CObj(a))).ToArray()
+            Dim callArgs As Object() = args.Select(Function(a) If(isSingle, CObj(CSng(a)), CObj(a))).ToArray()
             Dim at As String = Path.GetFileName(file) & " " & wanted & "[" & String.Join(",", args) & "]"
             Dim y As Double
             Try
