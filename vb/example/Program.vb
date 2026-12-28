@@ -14,7 +14,7 @@ Module Example
         Try
             FluidFittings.ContractionSudden(-0.1, 0.05)
         Catch e As FluidFittingsException
-            Console.WriteLine(e.Kind)
+            Console.WriteLine(e.Kind.ToString())
             Console.WriteLine(e.Field)
             Console.WriteLine(e.Reason)
         End Try

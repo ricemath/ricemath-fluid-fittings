@@ -47,7 +47,7 @@ Module Example
         Try
             FluidFittings.ContractionSudden(-0.1, 0.05)
         Catch e As FluidFittingsException
-            Console.WriteLine(e.Kind)
+            Console.WriteLine(e.Kind.ToString())
             Console.WriteLine(e.Field)
             Console.WriteLine(e.Reason)
         End Try
@@ -58,7 +58,14 @@ End Module
 Output:
 
 ```text
-OUTPUT
+133.562642
+0.562500
+0.563810 kg/s
+13.356264
+2.979692 +/- 0.0006167979 (near_limit: angle)
+InvalidInput
+d1
+must be finite and greater than 0
 ```
 
 Write `10.0`, not `10`, for a `Double`. A whole number such as `10` can pick the `Single` form of the method.
@@ -111,6 +118,8 @@ Not in this language: errorKind, errorKindName. The package reads the status cod
 | `EntranceSharp` | Tells you the loss when a fluid enters a pipe through a sharp square edge. |
 | `ExitNormal` | Tells you the loss when a fluid leaves a pipe into a large tank. |
 | `ExpansionSudden` | Tells you the loss when a pipe gets wider in one step. |
+| `DifferentialPressure` | Tells you the pressure difference that a meter shows for a given flow. |
+| `MassFlow` | Tells you how much fluid flows in a pipe when you measured the pressure difference across a meter. |
 | `Isa1932NozzleCoefficient` | Tells you the discharge coefficient of an ISA 1932 nozzle. |
 | `LongRadiusNozzleCoefficient` | Tells you the discharge coefficient of a long radius nozzle. |
 | `NozzleExpansibility` | Tells you the expansion factor of a gas that flows through a nozzle. |
