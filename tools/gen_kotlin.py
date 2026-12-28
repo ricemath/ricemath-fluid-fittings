@@ -168,7 +168,7 @@ def parse_methods(text: str) -> list[Method]:
 def kdoc(method: Method, indent: str) -> str:
     """Write the KDoc comment of a method."""
     lines = [method.summary, ""]
-    lines.extend(f"@{word} {rest}" for word, rest in method.tags)
+    lines.extend(f"{word} {rest}" for word, rest in method.tags)
     body = "\n".join(f"{indent} * {x}".rstrip() for x in lines)
     return f"{indent}/**\n{body}\n{indent} */\n"
 
