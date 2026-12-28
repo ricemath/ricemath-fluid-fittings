@@ -13,6 +13,7 @@ Usage: check_withdrawn_examples.py [list_file] [root]
 import re
 import sys
 import tempfile
+from itertools import pairwise
 from pathlib import Path
 
 WITHDRAWN_METERS = ("isa1932nozzle", "longradiusnozzle", "venturinozzle")
@@ -46,11 +47,7 @@ def parts(lines: list[str]) -> list[tuple[int, int]]:
     """Return the (start, end) line index of each part, cut at headings."""
     starts = [i for i, ln in enumerate(lines) if HEADING.match(ln)]
     bounds = [0] + starts + [len(lines)]
-    spans = []
-    for a, b in zip(bounds, bounds[1:]):
-        if b > a:
-            spans.append((a, b))
-    return spans
+    return [(a, b) for a, b in pairwise(bounds) if b > a]
 
 
 def blocks(lines: list[str]) -> list[tuple[int, int]]:
