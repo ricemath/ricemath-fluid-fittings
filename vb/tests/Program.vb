@@ -90,11 +90,11 @@ Module Tests
         End Try
     End Sub
 
-    Private Sub Replay(file As String, isSingle As Boolean, name As String)
+    Private Sub Replay(path As String, isSingle As Boolean, name As String)
         Dim eps As Double = If(isSingle, Math.Pow(2, -23), Math.Pow(2, -52))
         Dim wanted As String = name
         Dim rows As Integer = 0
-        For Each line As String In File.ReadLines(file)
+        For Each line As String In File.ReadLines(path)
             If line.Length = 0 OrElse line.StartsWith("#"c) OrElse line.StartsWith("function" & vbTab) Then Continue For
             Dim f As String() = line.Split(vbTab(0))
             If Pascal(f(0)) <> wanted Then Continue For
@@ -110,7 +110,7 @@ Module Tests
                 Return
             End If
             Dim callArgs As Object() = args.Select(Function(a) If(isSingle, CObj(CSng(a)), CObj(a))).ToArray()
-            Dim at As String = Path.GetFileName(file) & " " & wanted & "[" & String.Join(",", args) & "]"
+            Dim at As String = IO.Path.GetFileName(path) & " " & wanted & "[" & String.Join(",", args) & "]"
             Dim y As Double
             Try
                 y = Convert.ToDouble(m.Invoke(Nothing, callArgs), Inv)
@@ -130,7 +130,7 @@ Module Tests
             Check(Math.Abs(y - o) <= bound, at & ": got " & y.ToString(Inv) & ", oracle " & o.ToString(Inv))
             rows += 1
         Next
-        Check(rows >= 5, file & " " & wanted & ": too few rows: " & rows.ToString(Inv))
+        Check(rows >= 5, path & " " & wanted & ": too few rows: " & rows.ToString(Inv))
     End Sub
 
     Private Sub PageNames(page As String)
