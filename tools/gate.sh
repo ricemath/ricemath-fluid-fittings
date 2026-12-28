@@ -648,6 +648,9 @@ env -u RICEMATH_FLUID_FITTINGS_LIB dotnet restore csharp/replay/Replay.csproj --
 env -u RICEMATH_FLUID_FITTINGS_LIB dotnet build csharp/replay/Replay.csproj --no-restore -warnaserror -p:FluidFittingsVersion="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)"
 env -u RICEMATH_FLUID_FITTINGS_LIB dotnet target/csharp/bin/Replay/Debug/net10.0/Replay.dll "$PWD"
 
+step "C# package: csharp/pack.sh packs target/csharp/pkg and replays the fixtures from that package"
+bash csharp/pack.sh
+
 step "Java jar: bundled native library, replay, platform error, cleanup and POM metadata"
 java_platform=$(python3 - <<'PYJAVA'
 import platform
