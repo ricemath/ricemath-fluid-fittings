@@ -2,7 +2,149 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/cobol/README.md)
 
+## What this library does
+
+This package lets a PHP program calculate the pressure loss of pipe fittings and the flow of flow meters. It has one static method for each function of the C library `ricemath-fluid-fittings-capi`. The package uses the FFI extension of PHP to call that library. It has no other dependency.
+
+You need PHP 8.2 or later with `ext-ffi`. The code runs on PHP 8.2 to 8.5 with `error_reporting(E_ALL)` and it prints no message.
+
+Each method has up to five forms:
+
+- `name(...)`: `float` inputs, computed in double precision. It returns a `float`.
+- `nameF32(...)`: the same, computed in single precision.
+- `nameMeasured(...)`: each real input is a `Measured` (a value and a standard deviation). It returns a `MeasuredResult`.
+- `nameF32Measured(...)`: the single precision form of the call above.
+- `namePropagate(...)`: inputs as lists, with an optional correlation matrix. It returns a `PropagateResult` with the gradient.
+
+## Install
+
+The package is not on a package index. Copy the `php/` folder of this repository and build the C library with cargo. Run these steps in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-fluid-fittings-capi
+```
+
+The C library is in `target/release/`: `libricemath_fluid_fittings_capi.so` on Linux, `libricemath_fluid_fittings_capi.dylib` on macOS and `ricemath_fluid_fittings_capi.dll` on Windows.
+
+Copy the `php/` folder into your project, for example to `libs/fluid-fittings/`. Add it as a Composer path repository in the `composer.json` of your project:
+
+```json
+{
+    "repositories": [{"type": "path", "url": "libs/fluid-fittings"}],
+    "require": {"ricemath/fluid-fittings": "*"}
+}
+```
+
+Then run `composer update ricemath/fluid-fittings`. Without Composer, load the classes of `php/src/` with your own autoloader. The namespace is `RiceMath\FluidFittings`.
+
+The loader looks for the C library in this order:
+
+1. The environment variable `RICEMATH_FLUID_FITTINGS_LIB`: the path of the library file.
+2. The folder `lib/` of the package (`php/lib/`).
+3. The search of the system (the name of the file alone).
+
+When no place works, the exception names each place that it tried.
+
+### The FFI extension
+
+The FFI extension must be on, and `ffi.enable` must allow it. In the PHP command line the default is `ffi.enable=1`, so it works at once. A web server is different. The default value of `ffi.enable` is `preload`: FFI works only in a file that PHP preloads. For a web server, choose one of these:
+
+- Set `ffi.enable=1` in `php.ini`. This is the simple way. Any script of the server can then use FFI, so use it only for a server that you control.
+- Keep `ffi.enable=preload` and set `opcache.preload` to a file of yours that loads the classes of this package. Preload needs OPcache. Check the setting with `php -r 'var_dump(ini_get("ffi.enable"));'`.
+
+To test a command line program, use `php -d ffi.enable=1 your_program.php`.
+
+## Quick start
+
+A complete program:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use RiceMath\FluidFittings\FluidFittings;
+use RiceMath\FluidFittings\Measured;
+
+$plain = FluidFittings::cvToK(10.0, 0.05);
+$measured = FluidFittings::cvToKMeasured(new Measured(10.0, 0.5), Measured::exact(0.05));
+printf("%.6f\n", $plain);
+printf("%.6f\n", $measured->value);
+printf("%.6f\n", $measured->stdDev);
+echo implode(', ', FluidFittings::entranceAngledMeasured(new Measured(89.9, 0.1))->warnings), "\n";
+```
+
+Output:
+
+```text
+133.562642
+133.562642
+13.356264
+near_limit: angle
+```
+
+## Errors
+
+When the C library rejects an input, the method throws `FluidFittingsException`. It extends `RuntimeException`. The exception has these public fields:
+
+- `kind`: an `ErrorKind` (`InvalidInput`, `NoValue`, `NoConvergence`, `NullPointer`, `Panic`, `UnknownError`, `Unavailable` or `LibraryNotFound`);
+- `status`: the status code of the C library, or 0;
+- `field`: the name of the argument that is wrong, or an empty text;
+- `argumentPosition`: the place of that argument, from 0, or `null`;
+- `reason`: the reason in words, or an empty text;
+- `expected`, `found`, `index`, `expectedValue` and `foundValue`: a number, or `null` when the C library did not set it.
+
+A program that shows an error:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use RiceMath\FluidFittings\FluidFittings;
+use RiceMath\FluidFittings\FluidFittingsException;
+
+try {
+    FluidFittings::contractionSudden(-0.1, 0.05);
+} catch (FluidFittingsException $e) {
+    echo $e->kind->value, "\n", $e->field, "\n", $e->reason, "\n";
+}
+```
+
+Output:
+
+```text
+invalid_input
+d1
+must be finite and greater than 0
+```
+
+When a list of inputs has the wrong length, the `Propagate` methods throw `InvalidArgumentException`.
+
+## Results with a standard deviation
+
+A method with `Measured` in its name takes a `Measured` for each real input. A `Measured` is a value and its standard deviation. For an input that you know exactly, use `Measured::exact(10.0)`: its standard deviation is 0. The meter and the taps stay plain: use the enums `Meter` and `Taps`.
+
+The method returns a `MeasuredResult` with these fields:
+
+- `value` and `stdDev`: the result and its standard deviation. The value has the same bits as the plain call.
+- `note`: the note of the C library. 0 means that there is nothing to report.
+- `available`: `false` when the library cannot give a result. Then `value` and `stdDev` are `NAN`.
+- `warnings`: a list of texts. `near_limit: angle` means that the input `angle` is within two standard deviations of a limit of its range. The call still gives the result. Always read `warnings` and `available`.
+
+When the nominal value of an input is outside its range, the method throws `FluidFittingsException`, as the plain call does.
+
+A `Propagate` method takes the real inputs and their standard deviations as two lists, and an optional correlation matrix (row by row, `null` for no correlation). It returns a `PropagateResult`: the same fields as a `MeasuredResult`, and `gradient`, the derivative of the value for each real input.
+
 ## Functions
+
+Each function is a static method of `FluidFittings`. The names are in camelCase: `cv_to_k` is `cvToK`. The meter is the enum `Meter` and the taps are the enum `Taps`. The methods `errorKind`, `errorKindName`, `noteText` and `version` give the text and the numbers of the C library. Use the table to find the inputs and the result of each method. A method has no array or callback argument, except the `Propagate` forms.
+
+The functions `cv_to_kv`, `kv_to_k`, `isa_1932_nozzle_coefficient`, `long_radius_nozzle_coefficient` and `venturi_nozzle_coefficient` are withdrawn. They give no value. See [WITHDRAWN.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md).
 
 <!-- BEGIN generated functions: tools/gen_php.py -->
 
