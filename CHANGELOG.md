@@ -1,6 +1,8 @@
 # Release notes
 
 ## Unreleased
+
+- Docs: the reference parts of the withdrawn functions in `docs/ada.md` (the four Kv functions, `Orifice_Quarter_Circle_Coefficient` and the three nozzle coefficients) no longer show an example; each says it is withdrawn. The uncertainty example in `docs/ada.md` now uses `Orifice_Coefficient_From_Loss` instead of the withdrawn orifice function. The C# quick example in `csharp/README.md` now uses `CvToKPropagate` instead of `KToKvPropagate`. `Mass_Flow` and `Differential_Pressure` in `docs/ada.md`, and `mass_flow` and `differential_pressure` in `docs/perl.md` and the ISO 5167 guide, stay as they are: their examples use the orifice meters, which are not withdrawn. The gate step `tools/check_withdrawn_examples.py` checks the page code blocks, with a self-test.
 - `simd` on x86-64: the AVX2 batch kernels were slower than the plain batch in 22 of 24 measured rows, so they are removed. `batch_kernel()` gives `scalar` on x86-64. Results are unchanged. NEON is unchanged (not measured).
 
 - Pages for Kotlin, PHP, Swift and Visual Basic say that the packages are in preparation; the Languages line links to them.

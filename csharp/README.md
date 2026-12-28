@@ -125,7 +125,7 @@ A jump of the formula within 2 standard deviations of the nominal point has no r
 For correlated inputs, call the method with the ending `Propagate`. It takes `ReadOnlySpan<double>` for the values and the standard deviations, and an optional row-major correlation matrix (empty for the identity):
 
 ```csharp
-UncertainResult c = FluidFittings.KToKvPropagate([2.0, 0.05], [0.1, 0.002], [1.0, 0.9, 0.9, 1.0]);
+UncertainResult c = FluidFittings.CvToKPropagate([10.0, 0.05], [0.1, 0.002], [1.0, 0.9, 0.9, 1.0]);
 ```
 
 ## Errors
