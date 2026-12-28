@@ -150,7 +150,7 @@ test("a filled DOI in .zenodo.json fails the release step", () => {
   assert.equal(releaseFiles({ zenodo: JSON.stringify(metadata) }).status, 1);
 });
 
-const GATE_IMAGE_DIGEST = "sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046";
+const GATE_IMAGE_DIGEST = "sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9";
 
 // Given the CI workflow text, when checked, then the gate job runs in the shared image with a full checkout.
 function checkGateWorkflow(workflow) {
