@@ -16,7 +16,7 @@ Module Tests
         MeasuredForm()
         RejectedInput()
         Replay(root & "/tests/fixtures/values.tsv", False, "ContractionSudden")
-        Replay(root & "/tests/fixtures/values.tsv", False, "DiffuserCurved")
+        Replay(root & "/tests/fixtures/values.tsv", False, "DiffuserConical")
         Replay(root & "/tests/fixtures/values_f32.tsv", True, "ExpansionSudden")
         PageNames(root & "/vb/README.md")
         If Failures.Count > 0 Then
