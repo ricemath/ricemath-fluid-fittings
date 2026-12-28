@@ -16,6 +16,11 @@ check(str_contains($page, '## Release notes'), 'no Release notes');
 check(str_contains($page, 'ffi.enable'), 'the page does not explain ffi.enable');
 check(str_contains($page, 'preload'), 'the page does not explain preloading');
 
+$composer = json_decode((string) file_get_contents($root . '/php/composer.json'), true, 512, JSON_THROW_ON_ERROR);
+check($composer['name'] === 'ricemath/fluid-fittings', 'composer name');
+check($composer['require']['php'] === '>=8.2' && isset($composer['require']['ext-ffi']), 'composer require');
+check(count($composer['require']) === 2, 'composer: no other package');
+
 $count = preg_match_all('/```php\n(.*?)```\s*\nOutput:\s*\n\s*```text\n(.*?)```/s', $page, $found, PREG_SET_ORDER);
 check($count >= 2, 'the page needs a complete example and an error example, each with its output');
 $dir = $root . '/target/php';
