@@ -38,7 +38,7 @@ final class ThreadTests: XCTestCase {
                 for _ in 0..<2000 {
                     do {
                         collected.add(try FluidFittings.expansionSudden(d1: 0.05, d2: 0.1))
-                        _ = try FluidFittings.contractionSudden(d1: -1, d2: 1)
+                        let _: Double = try FluidFittings.contractionSudden(d1: -1, d2: 1)
                         collected.fail()
                     } catch {
                         continue
