@@ -449,9 +449,7 @@ def render_plain(group: Group) -> str:
         if not params and kind == "float":
             name += "F32"
         sig = ", ".join(f"{n}: {t}" for n, t in params)
-        args = ", ".join(
-            f"{n}.rawValue" if t in {"Meter", "Taps"} else n for n, t in params
-        )
+        args = ", ".join(f"{n}.rawValue" if t in {"Meter", "Taps"} else n for n, t in params)
         args = f"{args}, " if args else ""
         result = "Float" if kind == "float" else "Double"
         doc = group.forms["plain"].doc
@@ -480,9 +478,7 @@ def render_measured(group: Group) -> str:
             if "*" not in t
         ]
         sig = ", ".join(f"{n}: {t}" for n, t in params)
-        args = ", ".join(
-            f"{n}.rawValue" if t in {"Meter", "Taps"} else f"{n}.c" for n, t in params
-        )
+        args = ", ".join(f"{n}.rawValue" if t in {"Meter", "Taps"} else f"{n}.c" for n, t in params)
         result = kind.replace("Measured", "MeasuredResult")
         doc = group.forms["plain"].doc if "plain" in group.forms else ""
         parts.append(
@@ -535,9 +531,7 @@ def replay_entry(group: Group, kind: str) -> str | None:
             args.append(f"{pname}: a[{index}]")
     call = f"FluidFittings.{name}({', '.join(args)})"
     body = f"Double(try {call})" if kind == "float" else f"try {call}"
-    return (
-        f'        "{group.base}": Entry(arity: {len(params)}) {{ a in {body} }},\n'
-    )
+    return f'        "{group.base}": Entry(arity: {len(params)}) {{ a in {body} }},\n'
 
 
 def render_table(groups: list[Group]) -> str:
