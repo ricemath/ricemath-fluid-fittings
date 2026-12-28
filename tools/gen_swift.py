@@ -26,11 +26,8 @@ ENUM_PARAMS = {"meter", "taps"}
 DECL = re.compile(r"^int32_t (rm_fluid_?fittings_\w+)\(([^)]*)\);", re.MULTILINE)
 MACRO = re.compile(r"^RM_FF_PROPAGATE\((\w+)\);", re.MULTILINE)
 DOC = re.compile(r"^/\* ([^*\n]*?) \*/\n(?=int32_t)", re.MULTILINE)
-OUT_RE = re.compile(r"\*out\b")
 
 TYPES_SWIFT = '''\
-@_exported import struct CRiceMathFluidFittings.rm_fluidfittings_error_detail
-
 /// The namespace of the calls of the library.
 public enum FluidFittings {
     /// The version text of the C library.
@@ -394,7 +391,7 @@ def read_functions() -> dict[str, Group]:
         for found in DECL.finditer(text):
             params = split_params(found.group(2))
             propagate = found.group(1).endswith("_propagate")
-            if not propagate and not any(OUT_RE.search(f"{t} {n}") for t, n in params):
+            if not propagate and not any(n == "out" for _, n in params):
                 continue
             base, form = form_of(found.group(1))
             doc = docs.get(found.start(), "")
@@ -452,8 +449,9 @@ def render_plain(group: Group) -> str:
         )
         args = f"{args}, " if args else ""
         result = "Float" if kind == "float" else "Double"
+        doc = group.forms["plain"].doc
         parts.append(
-            doc_lines(func.doc)
+            doc_lines(doc + (" In single precision." if kind == "float" else ""))
             + f"    public static func {name}({sig}) throws -> {result} {{\n"
             + f"        try call {{ {func.c_name}({args}$0, $1) }}\n"
             + "    }\n"
@@ -499,13 +497,11 @@ def render_propagate(group: Group) -> str:
     names = {"meter": "Meter", "taps": "Taps"}
     lead = ", ".join(f"{n}: {names[n]}" for n in before)
     lead = f"{lead}, " if lead else ""
-    call = ["v", "s"] if "meter" not in before else []
     call_args = "$0, $1, $2, $3, $4, $5, $6, $7"
     if "meter" in before:
         call_args = f"meter.rawValue, {call_args}"
     if "taps" in before:
         call_args = "$0, $1, taps.rawValue, $2, $3, $4, $5, $6, $7"
-    del call
     doc = group.forms["plain"].doc if "plain" in group.forms else ""
     return (
         doc_lines(doc and f"{doc} Correlated propagation.")

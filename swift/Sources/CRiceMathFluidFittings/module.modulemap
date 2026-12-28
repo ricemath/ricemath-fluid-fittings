@@ -1,0 +1,6 @@
+module CRiceMathFluidFittings [system] {
+    header "../../../capi/include/ricemath_fluidfittings.h"
+    header "../../../capi/include/ricemath_fluid_fittings_uncertain.h"
+    link "ricemath_fluid_fittings_capi"
+    export *
+}
