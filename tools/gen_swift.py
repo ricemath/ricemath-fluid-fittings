@@ -65,9 +65,14 @@ public struct FluidFittingsError: Error, Sendable, CustomStringConvertible {
     /// The reason in words, or an empty text.
     public let reason: String
 
+    /// The name of the kind that the C library gives for the status code.
+    public var kindName: String {
+        String(cString: rm_fluidfittings_error_kind_name(code))
+    }
+
     /// The error in one line.
     public var description: String {
-        "\\(kind): \\(field) \\(reason)"
+        "\\(kindName): \\(field) \\(reason)"
     }
 }
 
