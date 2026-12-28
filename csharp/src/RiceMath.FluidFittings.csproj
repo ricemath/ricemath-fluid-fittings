@@ -25,4 +25,7 @@
   <ItemGroup Condition="'$(NativeDir)' != ''">
     <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/" />
   </ItemGroup>
+  <ItemGroup Condition="'$(NativeRoot)' != ''">
+    <None Include="$(NativeRoot)/**/*" Pack="true" PackagePath="runtimes/" />
+  </ItemGroup>
 </Project>
