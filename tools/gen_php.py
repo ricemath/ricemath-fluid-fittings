@@ -6,6 +6,7 @@ import argparse
 import re
 import sys
 from dataclasses import dataclass
+from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +22,6 @@ END = "<!-- END generated functions -->"
 WITHDRAWN_URL = "https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/WITHDRAWN.md"
 PROTO = re.compile(r"^(int32_t|const char \*)\s*(rm_\w+)\((.*)\);$")
 ENUM_NAMES = {"meter": "Meter", "taps": "Taps"}
-NOTE_OUT = ("out_value", "out_std_dev", "out_note", "out_grad", "detail")
 
 
 @dataclass(frozen=True)
@@ -272,7 +272,7 @@ def propagate_method(func: Func, count: int, names: list[str]) -> list[str]:
 
 def fixed_method(func: Func) -> list[str]:
     """Return the PHP lines of a call with no output pointer."""
-    pairs = [php_param(t, n) for t, n in func.params]
+    pairs = list(starmap(php_param, func.params))
     sig = ", ".join(f"{t} ${camel(n)}" for (t, _), (_, n) in zip(pairs, func.params, strict=True))
     call = ", ".join(c for _, c in pairs)
     text = func.ret.endswith("*")
@@ -337,7 +337,8 @@ def field(body: str, label: str) -> str:
 def inputs_text(body: str) -> str:
     """Return the inputs of a section as 'name (unit)' parts."""
     pattern = re.compile(r"^- `(\w+)`(?: \(([^)]*)\))?", re.MULTILINE)
-    items = pattern.finditer(field_raw(body, "Inputs"))
+    raw = field_raw(body, "Inputs")
+    items = pattern.finditer(raw)
     parts = [f"`{i.group(1)}` ({i.group(2) or 'no unit'})" for i in items]
     return "; ".join(parts) if parts else "none"
 
