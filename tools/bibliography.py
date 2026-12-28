@@ -355,7 +355,7 @@ def readme_text(reg: Register) -> str:
         elif x.startswith("Bibliography: "):
             lines.append("\0")
     lines = [x for x in lines if x != "\0"]
-    at = next(i for i, x in enumerate(lines) if x.startswith("- One dependency only")) + 1
+    at = next(i for i, x in enumerate(lines) if x.startswith("- Two dependencies:")) + 1
     return "\n".join([*lines[:at], "", counts(reg), *lines[at:]])
 
 

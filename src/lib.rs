@@ -37,7 +37,8 @@
 //! of the cross-section that the function names. Angles are in degrees.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
-//! transcendental math goes through `libm`, so results are the same bits on every platform.
+//! transcendental math goes through `libm`, so results are the same bits on every platform. The
+//! crate also uses `ricemath-core` for shared measured-value types and floating-point support.
 //!
 //! ```
 //! use ricemath_fluid_fittings::{cv_to_kv, expansion_sudden, kv_to_k};
