@@ -87,7 +87,7 @@ fn release_notes_and_footer() {
     assert!(README.contains("### 0.1.2 (2026-12-14)"));
     assert!(README.contains("### 0.1.1 (2026-12-08)"));
     assert!(README.contains("### 0.1.0 (2026-12-08)"));
-    assert!(README.contains("/blob/main/CHANGELOG.d/_frame.md"));
+    assert!(README.contains("/blob/main/CHANGELOG.md"));
     assert!(README.contains("[justanyone.com](https://justanyone.com)"));
     assert!(README.contains("Copyright (c) 2026 Kevin J. Rice"));
     assert!(README.contains("MIT licence") && README.contains("Apache Licence 2.0"));

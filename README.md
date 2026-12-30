@@ -1690,7 +1690,7 @@ Read [numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-fi
 
 ## Release notes
 
-Newest first. These notes list what a Rust user can see. Read the [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.d/_frame.md).
+Newest first. These notes list what a Rust user can see. Read the [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md).
 
 ### 0.1.2 (2026-12-14)
 

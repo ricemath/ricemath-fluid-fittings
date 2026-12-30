@@ -1440,7 +1440,7 @@ The batch functions are in the Rust library only.
 
 ## Release notes
 
-Newest first. These notes list what a Go user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.d/_frame.md).
+Newest first. These notes list what a Go user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md).
 
 ### Unreleased
 

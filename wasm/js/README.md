@@ -1373,7 +1373,7 @@ The batch functions are in the Rust library only.
 
 ## Release notes
 
-Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.d/_frame.md) has all changes.
+Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md) has all changes.
 
 - Unreleased: plain-language pages for the library and for every function.
 - 0.1.1 (npm, 2026-12-12): the package `@ricemath/fluid-fittings` runs the library as WebAssembly and works with `f64` and `f32`.

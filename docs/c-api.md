@@ -1882,7 +1882,7 @@ The batch functions are in the Rust library only.
 
 ## Release notes
 
-Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.d/_frame.md) has all changes.
+Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md) has all changes.
 
 - Unreleased: plain-language pages for the library and for every function.
 - 0.1.1: the C library (`capi/`) has a static library, a shared library and a header for every function, in `f64` and `f32`. You build it from a checkout.
