@@ -26,6 +26,7 @@ MODULES = (
     "valve",
 )
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
+MADE_FILES = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 READ_WORDS = {"direct": "read directly", "via": "read through another work", "none": "not read"}
 READ_RANK = {"none": 0, "via": 1, "direct": 2}
 WITHDRAWN_LINE = "**Withdrawn:** see [WITHDRAWN.md](../WITHDRAWN.md). This function gives no value."
@@ -332,33 +333,6 @@ def page_functions(reg: Register, text: str) -> str:
     return "\n".join(out[:-1])
 
 
-def counts(reg: Register) -> str:
-    """Return the README line with the true counts."""
-    names = list(reg.public())
-    closed = sum(n in reg.withdrawn for n in names)
-    done = sum(reg.complete(n) for n in names if n not in reg.withdrawn)
-    gaps = len(names) - closed - done
-    return (
-        f"Bibliography: of {len(names)} public functions of the listed modules, "
-        f"{done} show a complete "
-        f"source and method, {gaps} are gaps and {closed} are closed; see "
-        "[docs/pages/bibliography.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/bibliography.md)."
-    )
-
-
-def readme_text(reg: Register) -> str:
-    """Return the README with its one Bibliography line after the list of features."""
-    lines: list[str] = []
-    for x in (reg.root / "README.md").read_text().split("\n"):
-        if not x.startswith("Bibliography: ") and not (x == "" and lines[-1:] == ["\0"]):
-            lines.append(x)
-        elif x.startswith("Bibliography: "):
-            lines.append("\0")
-    lines = [x for x in lines if x != "\0"]
-    at = next(i for i, x in enumerate(lines) if x.startswith("- Two dependencies:")) + 1
-    return "\n".join([*lines[:at], "", counts(reg), *lines[at:]])
-
-
 def outputs(reg: Register) -> dict[str, str]:
     """Return the text of each written file."""
     files = {
@@ -368,8 +342,6 @@ def outputs(reg: Register) -> dict[str, str]:
     page = reg.root / "docs/pages/functions.md"
     if page.exists():
         files["docs/pages/functions.md"] = page_functions(reg, page.read_text())
-    if (reg.root / "README.md").exists():
-        files["README.md"] = readme_text(reg)
     by_file: dict[str, dict[str, int]] = {}
     for name, (rel, index) in reg.public().items():
         if reg.entry(name) is not None:
@@ -390,11 +362,16 @@ def main(argv: list[str]) -> int:
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(text)
     elif mode == "--check":
+        made = outputs(reg)
         faults += [
             f"{rel}: differs from `--write`; run tools/bibliography.py --write"
-            for rel, text in outputs(reg).items()
-            if not (root / rel).exists() or (root / rel).read_text() != text
+            for rel, text in made.items()
+            if rel not in MADE_FILES
+            and (not (root / rel).exists() or (root / rel).read_text() != text)
         ]
+        for rel in MADE_FILES:
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(made[rel])
     else:
         faults.append("usage: bibliography.py --check | --write [root]")
     for fault in faults:
