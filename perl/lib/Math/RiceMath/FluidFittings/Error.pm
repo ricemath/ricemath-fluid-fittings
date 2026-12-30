@@ -1,5 +1,6 @@
 package Math::RiceMath::FluidFittings::Error;
 use strict;
+
 use warnings;
 use Carp qw(croak);
 use overload q{""} => 'message', fallback => 1;
