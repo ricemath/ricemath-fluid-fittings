@@ -1,6 +1,6 @@
-// Runs the self-test of tools/gate_scope.py, the program that leaves out the gate steps of the
-// languages that a review does not touch. The crate package has no tools/ folder, so the test
-// passes with a message when python3 or the program is not there.
+//! Runs the self-test of tools/gate_scope.py, the program that leaves out the gate steps of the
+//! languages that a review does not touch. The crate package has no tools/ folder, so the test
+//! passes with a message when python3 or the program is not there.
 
 use std::path::Path;
 use std::process::Command;
@@ -14,7 +14,7 @@ fn gate_scope_self_test_passes() {
         return;
     }
     let python = Command::new("python3").arg("--version").output();
-    if python.map(|out| !out.status.success()).unwrap_or(true) {
+    if python.map_or(true, |out| !out.status.success()) {
         println!("gate_scope self-test: skipped, python3 is not installed");
         return;
     }
