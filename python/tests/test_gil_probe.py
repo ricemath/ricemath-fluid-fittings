@@ -20,7 +20,7 @@ def run_probe() -> str:
             sys.executable,
             str(PROBE),
             stdout=asyncio.subprocess.PIPE,
-            env={**os.environ, "PYTHONPATH": str(PROBE.parent.parent)},
+            env=os.environ | {"PYTHONPATH": str(PROBE.parent.parent)},
         )
         out, _ = await asyncio.wait_for(process.communicate(), timeout=30.0)
         assert process.returncode == 0
