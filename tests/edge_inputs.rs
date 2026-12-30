@@ -117,3 +117,15 @@ fn meters() {
             => differential_pressure(Meter::Orifice(Taps::Corner), a, b, c, d, e, f);
     }
 }
+
+#[test]
+fn wrong_lengths_and_empty_lists() {
+    let mut out = [Err(Error::NoValue { reason: "" }); 2];
+    let mut none: [Result<f64, Error>; 0] = [];
+    assert!(expansion_sudden_batch::<f64>(&[], &[], &mut none).is_ok());
+    assert!(expansion_sudden_batch(&[0.05_f64], &[0.1], &mut out).is_err());
+    assert!(expansion_sudden_batch(&[0.05_f64, 0.1], &[0.1], &mut out).is_err());
+    assert!(change_k_basis_batch(&[1.0_f64, 1.0], &[0.1], &[0.1, 0.1], &mut out).is_err());
+    assert!(pressure_drop_batch(&[1.0_f64, 1.0], &[1.0, 1.0], &[1.0, 1.0, 1.0], &mut out).is_err());
+    assert!(k_from_pressure_drop_batch(&[1.0_f64], &[1.0], &[1.0], &mut out).is_err());
+}
