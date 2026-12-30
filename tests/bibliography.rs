@@ -67,9 +67,26 @@ fn fails_with(name: &str, file: &str, from: &str, to: &str, word: &str) {
 
 #[test]
 fn the_repository_passes_its_own_check() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let (ok, err) = tool("--check", root);
+    // A copy, so that the joined files exist also in a clone where `parts.py --write` never ran.
+    let from = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let root = std::env::temp_dir().join(format!(
+        "bibliography-test-{}-repository",
+        std::process::id()
+    ));
+    let _ = fs::remove_dir_all(&root);
+    for folder in ["docs", "src", "tools"] {
+        copy_dir(&from.join(folder), &root.join(folder));
+    }
+    let joined = Command::new("python3")
+        .arg("-I")
+        .arg(root.join("tools/parts.py"))
+        .arg("--write")
+        .output()
+        .expect("python3 runs");
+    assert!(joined.status.success(), "{joined:?}");
+    let (ok, err) = tool("--check", &root);
     assert!(ok, "{err}");
+    let _ = fs::remove_dir_all(&root);
 }
 
 #[test]
@@ -185,9 +202,21 @@ fn a_direct_ref_with_no_locator_fails() {
 fn a_written_file_that_differs_fails() {
     fails_with(
         "differs",
-        "docs/bibliography/works.bib",
+        "src/basis.rs",
         "Smith",
         "Jones",
         "differs from `--write`",
     );
+}
+
+#[test]
+fn a_made_file_is_written_and_not_compared() {
+    let root = sample("made");
+    edit(&root, "docs/bibliography/works.bib", "Smith", "Jones");
+    fs::remove_file(root.join("docs/pages/bibliography.md")).unwrap();
+    assert!(tool("--check", &root).0, "the made files are not compared");
+    assert!(root.join("docs/pages/bibliography.md").is_file());
+    let bib = fs::read_to_string(root.join("docs/bibliography/works.bib")).unwrap();
+    assert!(bib.contains("Smith"), "the check writes works.bib again");
+    let _ = fs::remove_dir_all(&root);
 }
