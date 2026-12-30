@@ -81,7 +81,11 @@ fn workflow_files(dir: &Path) -> Vec<String> {
     let mut names: Vec<String> = fs::read_dir(dir)
         .expect("workflow folder")
         .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
-        .filter(|name| name.ends_with(".yml"))
+        .filter(|name| {
+            Path::new(name)
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("yml"))
+        })
         .collect();
     names.sort();
     names
@@ -101,7 +105,10 @@ fn each_lib_name_used_is_defined() {
             })
             .collect();
         for name in lib_names(&text) {
-            assert!(defined.contains(&name), "{file}: {name} is used and not defined");
+            assert!(
+                defined.contains(&name),
+                "{file}: {name} is used and not defined"
+            );
         }
     }
 }
@@ -120,8 +127,10 @@ fn each_tool_is_installed_before_its_first_use() {
                 assert!(at < use_at, "{file} {job}: cpanm installed too late");
             }
             if let Some(use_at) = first(&steps, |s| s.contains("pytest -q")) {
-                let at = first(&steps, |s| s.contains("pip install") && s.contains("pytest"))
-                    .unwrap_or_else(|| panic!("{file} {job}: pytest is not installed"));
+                let at = first(&steps, |s| {
+                    s.contains("pip install") && s.contains("pytest")
+                })
+                .unwrap_or_else(|| panic!("{file} {job}: pytest is not installed"));
                 assert!(at <= use_at, "{file} {job}: pytest installed too late");
             }
             let java = first(&steps, |s| {
@@ -135,7 +144,10 @@ fn each_tool_is_installed_before_its_first_use() {
         }
     }
     let maven = read(&dir, "maven.yml");
-    assert!(!maven.contains("JAVA_HOME_25"), "maven.yml: a named JDK variable is left");
+    assert!(
+        !maven.contains("JAVA_HOME_25"),
+        "maven.yml: a named JDK variable is left"
+    );
 }
 
 /// The `run:` text of the tag check step.
@@ -154,7 +166,8 @@ fn tag_check_script(text: &str) -> String {
 }
 
 fn run_tag_check(script: &str, tag: &str, tarball: &str) -> bool {
-    let root = std::env::temp_dir().join(format!("tagcheck-{}-{tag}-{tarball}", std::process::id()));
+    let root =
+        std::env::temp_dir().join(format!("tagcheck-{}-{tag}-{tarball}", std::process::id()));
     fs::create_dir_all(root.join("dist")).expect("make folder");
     fs::write(root.join("dist").join(tarball), "").expect("empty tarball");
     let status = Command::new("bash")
@@ -176,8 +189,17 @@ fn tag_check_compares_both_sides_without_v() {
         "Math-RiceMath-FluidFittings-v0.2.0.tar.gz",
         "Math-RiceMath-FluidFittings-0.2.0.tar.gz",
     ] {
-        assert!(run_tag_check(&script, "v0.2.0", tarball), "v0.2.0 / {tarball}");
-        assert!(run_tag_check(&script, "perl-v0.2.0", tarball), "perl-v0.2.0 / {tarball}");
-        assert!(!run_tag_check(&script, "v0.2.1", tarball), "v0.2.1 / {tarball}");
+        assert!(
+            run_tag_check(&script, "v0.2.0", tarball),
+            "v0.2.0 / {tarball}"
+        );
+        assert!(
+            run_tag_check(&script, "perl-v0.2.0", tarball),
+            "perl-v0.2.0 / {tarball}"
+        );
+        assert!(
+            !run_tag_check(&script, "v0.2.1", tarball),
+            "v0.2.1 / {tarball}"
+        );
     }
 }
