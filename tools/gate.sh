@@ -565,6 +565,23 @@ target/capi/propagate
 step "C library: C99 measured-call test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/measured.c target/release/libricemath_fluid_fittings_capi.a -ldl -lpthread -lm -o target/capi/measured
 target/capi/measured
+step "C library: parts list (SBOM) and pkg-config file of the archive"
+BASICS_TMP=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-fluid-fittings-capi "$BASICS_TMP/capi.cdx.json"
+python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); assert d["bomFormat"] == "CycloneDX" and d["components"], "empty parts list"' "$BASICS_TMP/capi.cdx.json"
+mkdir -p "$BASICS_TMP/pkg/include" "$BASICS_TMP/pkg/lib"
+cp capi/include/*.h "$BASICS_TMP/pkg/include/"
+cp target/release/libricemath_fluid_fittings_capi.so "$BASICS_TMP/pkg/lib/"
+python3 -I tools/c_pkg_config.py "$BASICS_TMP/pkg" ricemath_fluid_fittings_capi
+BASICS_PC="$BASICS_TMP/pkg/lib/pkgconfig"
+PKG_CONFIG_PATH="$BASICS_PC" pkg-config --cflags --libs ricemath_fluid_fittings_capi
+# shellcheck disable=SC2046
+cc -std=c99 -Wall -Wextra -Werror -pedantic capi/examples/example.c $(PKG_CONFIG_PATH="$BASICS_PC" pkg-config --cflags --libs ricemath_fluid_fittings_capi) -lm -o "$BASICS_TMP/example"
+LD_LIBRARY_PATH="$BASICS_TMP/pkg/lib" "$BASICS_TMP/example" > /dev/null
+rm -rf "$BASICS_TMP"
+step "Repository basics: self-test, then the check"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-fluid-fittings-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_fluid_fittings_capi.a

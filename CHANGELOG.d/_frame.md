@@ -11,6 +11,8 @@
 
 Changes after the last release:
 
+- Repository: `tools/check_basics.py` checks files, versions, workflows, links and words (gate step, with a self-test). Release workflows make a parts list (SBOM) and a build proof; the C archives carry a pkg-config file (`tools/c_pkg_config.py`); `wheels.yml` publishes on a `py-v*` tag. `python/tests/gil_probe.py` checks the lock state around the import. The Fortran and R package files now say 0.1.2.
+
 - C library: the shared library no longer names the folder of the build machine. A program that is linked with it now finds it where it is installed, on Linux and macOS.
 
 - Wheels: every step of `.github/workflows/wheels.yml` that runs `maturin build` first runs `tools/python/stage_licences.sh` (it copies `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` into `python/`, and stops when one is missing). Each wheel job runs `tools/python/check_wheel_licences.py` on its wheels before the upload. `tests/wheel_licence_files.rs` checks both calls.
