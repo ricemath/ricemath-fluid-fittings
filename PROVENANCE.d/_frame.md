@@ -15,6 +15,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Reader-Harris and Sattary, NSFMW 1996, paper 24; Reader-Harris, NSFMW 1998, paper 22; Reader-Harris, Hodges and Rushworth, NSFMW 2008, paper 12 (https://nfogm.no) | as published | copyright of the authors; the formula only | read directly | the orifice coefficient, the orifice expansibility, the flow equation; no text, table or figure copied |
 | NASA KSC-STD-Z-0017 | 2014 | US government publication | read directly | the orifice loss coefficient (eq. 20) and Cv to K (eq. 1) |
 | 40 CFR 1065.640 | current | US government publication (public domain) | read directly | the nozzle expansibility (eq. 1065.640-6 and -7) |
+<!-- parts -->
 
 Values: fluids 1.3.1, mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (Python 3.14.4) were installed in the oracle
 environment of the owner. The generator calls these packages for values. Their source code was not read. A
