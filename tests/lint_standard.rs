@@ -91,6 +91,13 @@ fn given_repository_when_standard_and_mutation_checks_run_then_both_pass() {
     if !python3_runs() {
         return;
     }
+    // The baseline is a joined file: a clone where `parts.py --write` never ran has none.
+    let joined = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--write"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("join the parts");
+    assert!(joined.status.success(), "{joined:?}");
     for arguments in [
         vec!["-I", "tools/lint/check_lints.py"],
         vec!["-I", "tools/lint/check_lints.py", "--self-test"],
