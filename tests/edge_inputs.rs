@@ -31,6 +31,7 @@ const SPECIAL: [f64; 12] = [
 // not here: kv_to_k: withdrawn (docs/withdrawn.txt), no value is tested
 // not here: error_kind: takes an error value, no number argument
 // not here: error_kind_name: takes a code, no number argument
+// not here: batch_kernel: internal helper of the batch module, no public number argument
 // not here: version: no argument
 
 /// Runs the call; a panic gives the name of the function.

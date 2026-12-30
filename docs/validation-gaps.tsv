@@ -10,3 +10,4 @@ orifice_quarter_circle_coefficient	withdrawn (docs/withdrawn.txt); the report no
 error_kind	gives a code of an error, no reference value
 error_kind_name	gives a text
 version	gives a text
+batch_kernel	internal helper of the batch module; not a plain call
