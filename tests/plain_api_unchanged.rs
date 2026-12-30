@@ -362,7 +362,9 @@ fn emit_snapshot() -> TestResult {
 fn libm_version_is_exact() {
     let manifest = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"))
         .unwrap_or_default();
-    let line = manifest.lines().find(|l| l.trim_start().starts_with("libm"));
+    let line = manifest
+        .lines()
+        .find(|l| l.trim_start().starts_with("libm"));
     assert!(
         line.is_some_and(|l| l.contains("\"=0.2.16\"")),
         "libm must be pinned to =0.2.16: {line:?}"

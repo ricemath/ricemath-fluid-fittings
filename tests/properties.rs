@@ -35,26 +35,43 @@ fn close(what: &str, got: f64, want: f64, tolerance: f64) {
 
 #[test]
 fn pressure_drop_and_k_are_inverse_functions() {
-    law(13, [(0.1, 50.0), (100.0, 1500.0), (0.1, 20.0)], |[k, rho, v]| {
-        let dp = pressure_drop(k, rho, v).unwrap();
-        close("k", k_from_pressure_drop(dp, rho, v).unwrap(), k, 1e-12);
-    });
+    law(
+        13,
+        [(0.1, 50.0), (100.0, 1500.0), (0.1, 20.0)],
+        |[k, rho, v]| {
+            let dp = pressure_drop(k, rho, v).unwrap();
+            close("k", k_from_pressure_drop(dp, rho, v).unwrap(), k, 1e-12);
+        },
+    );
 }
 
 #[test]
 fn pressure_drop_scales_with_the_square_of_speed() {
-    law(17, [(0.1, 50.0), (100.0, 1500.0), (0.1, 20.0)], |[k, rho, v]| {
-        let one = pressure_drop(k, rho, v).unwrap();
-        close("dp", pressure_drop(k, rho, 2.0 * v).unwrap(), 4.0 * one, 1e-12);
-    });
+    law(
+        17,
+        [(0.1, 50.0), (100.0, 1500.0), (0.1, 20.0)],
+        |[k, rho, v]| {
+            let one = pressure_drop(k, rho, v).unwrap();
+            close(
+                "dp",
+                pressure_drop(k, rho, 2.0 * v).unwrap(),
+                4.0 * one,
+                1e-12,
+            );
+        },
+    );
 }
 
 #[test]
 fn change_of_basis_round_trips() {
-    law(19, [(0.1, 50.0), (0.05, 0.5), (0.05, 0.5)], |[k, d1, d2]| {
-        let there = change_k_basis(k, d1, d2).unwrap();
-        close("k", change_k_basis(there, d2, d1).unwrap(), k, 1e-11);
-    });
+    law(
+        19,
+        [(0.1, 50.0), (0.05, 0.5), (0.05, 0.5)],
+        |[k, d1, d2]| {
+            let there = change_k_basis(k, d1, d2).unwrap();
+            close("k", change_k_basis(there, d2, d1).unwrap(), k, 1e-11);
+        },
+    );
 }
 
 #[test]
@@ -94,31 +111,44 @@ fn orifice_loss_and_coefficient_round_trip() {
     law(37, [(0.1, 0.5), (0.3, 0.7), (0.6, 0.62)], |[d, beta, c]| {
         let d_o = d * beta;
         let k = orifice_loss_coefficient(d, d_o, c).unwrap();
-        close("c", orifice_coefficient_from_loss(d, d_o, k).unwrap(), c, 1e-9);
+        close(
+            "c",
+            orifice_coefficient_from_loss(d, d_o, k).unwrap(),
+            c,
+            1e-9,
+        );
     });
 }
 
 #[test]
 fn mass_flow_and_differential_pressure_round_trip() {
-    law(41, [(0.1, 0.5), (0.3, 0.6), (1.0e3, 1.0e5)], |[d, beta, dp]| {
-        let meter = Meter::Orifice(Taps::Corner);
-        let d_o = d * beta;
-        let (rho, mu) = (998.0, 1.0e-3);
-        let qm = mass_flow(meter, d, d_o, dp, rho, mu, 1.0).unwrap();
-        let back = differential_pressure(meter, d, d_o, qm, rho, mu, 1.0).unwrap();
-        close("dp", back, dp, 1e-6);
-    });
+    law(
+        41,
+        [(0.1, 0.5), (0.3, 0.6), (1.0e3, 1.0e5)],
+        |[d, beta, dp]| {
+            let meter = Meter::Orifice(Taps::Corner);
+            let d_o = d * beta;
+            let (rho, mu) = (998.0, 1.0e-3);
+            let qm = mass_flow(meter, d, d_o, dp, rho, mu, 1.0).unwrap();
+            let back = differential_pressure(meter, d, d_o, qm, rho, mu, 1.0).unwrap();
+            close("dp", back, dp, 1e-6);
+        },
+    );
 }
 
 #[test]
 fn expansibility_is_one_without_pressure_drop_and_falls_with_it() {
-    law(43, [(0.1, 0.5), (0.3, 0.6), (1.0e5, 5.0e5)], |[d, beta, p1]| {
-        let d_o = d * beta;
-        let one = orifice_expansibility(d, d_o, p1, p1, 1.4).unwrap();
-        close("epsilon", one, 1.0, 1e-12);
-        let less = orifice_expansibility(d, d_o, p1, 0.95 * p1, 1.4).unwrap();
-        assert!(less < 1.0 && less > 0.0, "epsilon {less}");
-    });
+    law(
+        43,
+        [(0.1, 0.5), (0.3, 0.6), (1.0e5, 5.0e5)],
+        |[d, beta, p1]| {
+            let d_o = d * beta;
+            let one = orifice_expansibility(d, d_o, p1, p1, 1.4).unwrap();
+            close("epsilon", one, 1.0, 1e-12);
+            let less = orifice_expansibility(d, d_o, p1, 0.95 * p1, 1.4).unwrap();
+            assert!(less < 1.0 && less > 0.0, "epsilon {less}");
+        },
+    );
 }
 
 #[test]
