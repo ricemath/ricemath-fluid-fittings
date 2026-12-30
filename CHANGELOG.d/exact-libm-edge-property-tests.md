@@ -1,0 +1,2 @@
+- The version of `libm` is exact: `=0.2.16`. No result changes.
+- New tests: `tests/edge_inputs.rs` (special inputs for each plain function; no fault was found, so no behaviour changed), `tests/properties.rs` (laws with a fixed seed) and `tests/api_names.rs` (each plain function is in the pins, the edge test and the validation report or `docs/validation-gaps.tsv`).

@@ -1,0 +1,12 @@
+# function<TAB>reason: functions that are not in docs/validation-report.json
+cv_to_kv	withdrawn (docs/withdrawn.txt); the report no longer replays it
+kv_to_cv	withdrawn (docs/withdrawn.txt); the report no longer replays it
+k_to_kv	withdrawn (docs/withdrawn.txt); the report no longer replays it
+kv_to_k	withdrawn (docs/withdrawn.txt); the report no longer replays it
+isa_1932_nozzle_coefficient	withdrawn (docs/withdrawn.txt); the report no longer replays it
+long_radius_nozzle_coefficient	withdrawn (docs/withdrawn.txt); the report no longer replays it
+venturi_nozzle_coefficient	withdrawn (docs/withdrawn.txt); the report no longer replays it
+orifice_quarter_circle_coefficient	withdrawn (docs/withdrawn.txt); the report no longer replays it
+error_kind	gives a code of an error, no reference value
+error_kind_name	gives a text
+version	gives a text

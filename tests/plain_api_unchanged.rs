@@ -345,3 +345,26 @@ fn emit_snapshot() -> TestResult {
     writeln!(out, "END PLAIN API")?;
     Ok(())
 }
+
+// not here: isa_1932_nozzle_coefficient: withdrawn (docs/withdrawn.txt), no value is pinned
+// not here: long_radius_nozzle_coefficient: withdrawn (docs/withdrawn.txt), no value is pinned
+// not here: venturi_nozzle_coefficient: withdrawn (docs/withdrawn.txt), no value is pinned
+// not here: orifice_quarter_circle_coefficient: withdrawn (docs/withdrawn.txt), no value is pinned
+// not here: cv_to_kv: withdrawn (docs/withdrawn.txt), no value is pinned
+// not here: kv_to_cv: withdrawn (docs/withdrawn.txt), no value is pinned
+// not here: k_to_kv: withdrawn (docs/withdrawn.txt), no value is pinned
+// not here: kv_to_k: withdrawn (docs/withdrawn.txt), no value is pinned
+// not here: error_kind: C function that gives a code of an error, pinned as a C signature in tests/data/plain_api.txt
+// not here: error_kind_name: C function that gives a text, pinned as a C signature in tests/data/plain_api.txt
+// not here: version: C function that gives a text, pinned as a C signature in tests/data/plain_api.txt
+
+#[test]
+fn libm_version_is_exact() {
+    let manifest = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"))
+        .unwrap_or_default();
+    let line = manifest.lines().find(|l| l.trim_start().starts_with("libm"));
+    assert!(
+        line.is_some_and(|l| l.contains("\"=0.2.16\"")),
+        "libm must be pinned to =0.2.16: {line:?}"
+    );
+}
