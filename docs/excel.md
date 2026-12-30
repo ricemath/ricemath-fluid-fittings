@@ -1397,7 +1397,7 @@ The batch functions are in the Rust library only.
 
 ## Release notes
 
-Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md).
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.d/_frame.md).
 
 - **Unreleased:** the Excel add-in and the XLL are in this repository. They have no registry or app store release. You build them from a checkout.
 - **0.1.1 (2026-12-08):** the library files that the add-in and the XLL use have f64 functions. You build them from a checkout.

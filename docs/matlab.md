@@ -1521,7 +1521,7 @@ The batch functions are in the Rust library only.
 
 ## Release notes
 
-Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md).
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.d/_frame.md).
 
 - **Unreleased:** the MATLAB and Octave functions are in this repository. They have no package registry release. You build them from a checkout.
 - **0.1.1 (2026-12-08):** the C library that the MEX file calls has f64 and f32 functions. You build it from a checkout.

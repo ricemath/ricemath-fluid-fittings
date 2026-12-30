@@ -40,7 +40,7 @@ Issues = "https://github.com/ricemath/ricemath-fluid-fittings/issues"
 Install = "https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/python-install.md"
 Wheels = "https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/python-wheels.md"
 "Python notes" = "https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/python-notes.md"
-Changelog = "https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md"
+Changelog = "https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.d/_frame.md"
 
 [tool.maturin]
 bindings = "pyo3"

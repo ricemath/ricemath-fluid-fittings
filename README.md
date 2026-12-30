@@ -10,7 +10,7 @@ This library is a set of small calculations for pipes. Water, oil, air and other
 - The same bits on every platform: all transcendental math uses `libm`.
 - Two dependencies: `libm` for elementary functions and `ricemath-core` for shared measured-value types and floating-point support.
 
-The [bibliography](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/bibliography/README.md) names the source of each function.
 
 ## Install
 
@@ -1665,7 +1665,7 @@ The methods, in plain words:
 - Reference values for the tests: the Python packages mpmath and fluids.
 
 The author did not read the books and standards. The crate uses their equations as recalled.
-[PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/PROVENANCE.md) lists each source, what was read, and the table of citations.
+[PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/PROVENANCE.d/_frame.md) lists each source, what was read, and the table of citations.
 [NOTICE](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/NOTICE) records third-party use.
 
 Not in this language: batch_kernel, change_k_basis_batch, expansion_sudden_batch, k_from_pressure_drop_batch, pressure_drop_batch
@@ -1690,7 +1690,7 @@ Read [numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-fi
 
 ## Release notes
 
-Newest first. These notes list what a Rust user can see. Read the [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md).
+Newest first. These notes list what a Rust user can see. Read the [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.d/_frame.md).
 
 ### 0.1.2 (2026-12-14)
 
