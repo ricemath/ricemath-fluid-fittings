@@ -10,7 +10,7 @@ This library is a set of small calculations for pipes. Water, oil, air and other
 - The same bits on every platform: all transcendental math uses `libm`.
 - Two dependencies: `libm` for elementary functions and `ricemath-core` for shared measured-value types and floating-point support.
 
-Bibliography: of 39 public functions of the listed modules, 16 show a complete source and method, 15 are gaps and 8 are closed; see [docs/pages/bibliography.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/bibliography.md).
+The [bibliography](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ## Install
 
