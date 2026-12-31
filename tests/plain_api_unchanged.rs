@@ -314,8 +314,18 @@ fn given_scope_table_when_compared_then_every_public_function_is_classified() ->
     let doc = fs::read_to_string(
         Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/uncertainty-scope.md"),
     )?;
+    let mut generated = String::new();
+    for entry in fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated"))? {
+        generated.push_str(&fs::read_to_string(entry?.path())?);
+    }
     for key in signatures()?.keys().filter(|key| key.starts_with("rust:")) {
         let name = key.strip_prefix("rust:").ok_or("Rust key")?;
+        // The tool writes the f32 and ratio forms and their documentation from the plain function.
+        if generated.contains(&format!("pub fn {name}<"))
+            || generated.contains(&format!("pub fn {name}("))
+        {
+            continue;
+        }
         let prefix = format!("| `{name}` |");
         let row = doc
             .lines()

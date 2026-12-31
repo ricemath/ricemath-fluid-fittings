@@ -353,3 +353,8 @@ fn strict_throat<T: Float>(d: T, d_o: T) -> Result<Ratio<T>, Error> {
 }
 
 pub use crate::uncertain::nozzle_u::*;
+
+#[rustfmt::skip]
+#[path = "generated/nozzle.rs"]
+mod forms;
+pub use forms::*;

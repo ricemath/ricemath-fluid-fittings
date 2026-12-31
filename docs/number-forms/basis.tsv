@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+change_k_basis	yes	native	yes	rounded	yes		1.0_f64, 0.1, 0.2	
+pressure_drop	yes	native	yes	rounded	yes		0.5_f64, 1000.0, 2.0	
+k_from_pressure_drop	yes	native	yes	rounded	yes		1000.0_f64, 1000.0, 2.0	

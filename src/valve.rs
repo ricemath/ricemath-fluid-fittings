@@ -329,6 +329,11 @@ pub fn cv_to_k<T: Float>(cv: T, d: T) -> Result<T, Error> {
 
 pub use crate::uncertain::valve_u::*;
 
+#[rustfmt::skip]
+#[path = "generated/valve.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{GALLON_M3, GPM_M3S, PSI_PA};
