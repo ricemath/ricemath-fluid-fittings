@@ -35,6 +35,7 @@ LANGUAGES = {  # folder: the endings of its source files
 SKIP = re.compile(r"(^|/)(tests?|t|examples?|package-tests|target|node_modules|build|obj|man)/")
 TEST = re.compile(r"_test\.go$|Test\.java$|(^|/)test_|\.test\.")
 NAME = re.compile(r"\b(rm_\w+)\s*\(")
+MACRO = re.compile(r"^#define\s+(\w+)\(name\)[^\n]*?\b(rm_\w*?)##name##(\w*)\s*\(", re.MULTILINE)
 WORD = re.compile(r"[A-Za-z0-9_]+")
 HELPER = re.compile(
     r"((status|detail|note|error)_?(message|text|name|kind|kind_name)|status|abi_version"
@@ -61,6 +62,10 @@ def c_names(root: Path) -> set[str]:
     found: set[str] = set()
     for path in root.glob("capi/include/*.h"):
         text = path.read_text(encoding="utf-8")
+        for macro, head, tail in MACRO.findall(text):  # a macro that makes one name per use
+            found |= {
+                head + x + tail for x in re.findall(rf"^{macro}\((\w+)\)", text, re.MULTILINE)
+            }
         text = re.sub(r"/\*.*?\*/|//[^\n]*|^\s*#.*?$", " ", text, flags=re.DOTALL | re.MULTILINE)
         found |= set(NAME.findall(text))
     return found
