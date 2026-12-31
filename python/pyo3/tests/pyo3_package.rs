@@ -98,6 +98,8 @@ fn pyo3_package_is_outside_the_root_workspace() -> Result<(), String> {
             &manifest
                 .replacen(entry, "", 1)
                 // Owner exception 2026-12-25: the shared number crate and its patch.
+                // Owner decision (exact libm): the pin `=0.2.16` replaces the baseline `0.2`.
+                .replacen("libm = \"=0.2.16\"", "libm = \"0.2\"", 1)
                 .replacen("num_core = { package = \"ricemath-core\", version = \"0.1.3\" }\n", "", 1)
                 .replacen(
                     "[patch.crates-io]\nricemath-core = { path = \"vendor/generated/num-core\" }\n\n",
