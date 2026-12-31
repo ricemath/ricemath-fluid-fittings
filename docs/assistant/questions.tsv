@@ -1,0 +1,38 @@
+How much loss does a sharp elbow made from two cut pipes cause?	bend_miter
+What is the loss of a smooth elbow with a known radius?	bend_rounded
+How do I move a loss coefficient to another pipe diameter?	change_k_basis
+What loss does a short chamfered narrowing cause?	contraction_beveled
+How much loss occurs in a tapered pipe reducer?	contraction_conical
+What is the loss where a pipe narrows through a rounded edge?	contraction_rounded
+What loss occurs at an abrupt step to a smaller pipe?	contraction_sudden
+How do I turn a US valve flow rating into a loss coefficient?	cv_to_k
+How do I change a US valve rating to a metric rating?	cv_to_kv
+What pressure difference should an orifice meter show at a given mass flow?	differential_pressure
+What is the loss in a gradually widening pipe with straight cone walls?	diffuser_conical
+How much loss occurs in a widening pipe with curved walls?	diffuser_curved
+What loss does a pipe reducer cause when used backwards?	diffuser_pipe_reducer
+What is the loss at a pipe entrance cut at a slant?	entrance_angled
+What is the loss for a pipe inlet with a bevelled wall edge?	entrance_beveled
+What is the entrance loss through a bevelled hole in a plate?	entrance_beveled_orifice
+What is the inlet loss when a pipe sticks into a tank?	entrance_distance
+What is the loss at a pipe entrance with a rounded lip?	entrance_rounded
+What loss coefficient should I use for a sharp square pipe entrance?	entrance_sharp
+What is the loss when a pipe empties into a large tank?	exit_normal
+What loss occurs when a small pipe suddenly opens into a larger pipe?	expansion_sudden
+What discharge correction would an ISA 1932 flow nozzle use?	isa_1932_nozzle_coefficient
+How do I get a loss coefficient from measured pressure drop and speed?	k_from_pressure_drop
+What US valve flow rating matches a known loss coefficient?	k_to_cv
+What metric valve flow rating matches a known loss coefficient?	k_to_kv
+How do I change a metric valve rating to a US rating?	kv_to_cv
+How do I turn a metric valve flow rating into a loss coefficient?	kv_to_k
+What discharge correction would a long radius flow nozzle use?	long_radius_nozzle_coefficient
+How much fluid flows through an orifice meter from its pressure difference?	mass_flow
+How do I correct a nozzle for gas expansion as pressure falls?	nozzle_expansibility
+What discharge coefficient do I need for a plate with pressure taps and a known Reynolds number?	orifice_coefficient
+How do I get an orifice discharge coefficient from its loss coefficient?	orifice_coefficient_from_loss
+How do I correct a plate meter for gas expansion as pressure falls?	orifice_expansibility
+What loss coefficient should I use for a plate with a known discharge coefficient?	orifice_loss_coefficient
+How much pressure is permanently lost across a plate compared with its measured differential?	orifice_pressure_loss
+What discharge correction would a quarter circle plate for thick fluids use?	orifice_quarter_circle_coefficient
+How many pascals does a fitting lose at a known speed and density?	pressure_drop
+What discharge correction would a venturi flow nozzle use?	venturi_nozzle_coefficient

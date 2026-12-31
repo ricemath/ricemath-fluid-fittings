@@ -1,0 +1,1 @@
+- Add assistant function descriptions, search words and example results to the Python package, with 38 plain-language search questions and gate checks for catalog completeness, results and wheel resources.
