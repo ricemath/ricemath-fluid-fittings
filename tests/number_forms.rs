@@ -2,7 +2,7 @@
 
 mod tool_present;
 
-use ricemath_fluidfittings::{ExactNumber, Fraction};
+use ricemath_fluid_fittings::{ExactNumber, Fraction};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
