@@ -3,10 +3,10 @@ basis	change_k_basis	yes	native	yes	rounded	yes		1.0_f64, 0.1, 0.2
 basis	pressure_drop	yes	native	yes	rounded	yes		0.5_f64, 1000.0, 2.0	
 basis	k_from_pressure_drop	yes	native	yes	rounded	yes		1000.0_f64, 1000.0, 2.0	
 batch/kernel	batch_kernel	-	-	-	-	-			no real number
-batch/lanes	expansion_sudden_batch	yes	native	-	rounded	yes		&[0.05_f64, 0.1], &[0.1, 0.1], &mut [Ok(0.0); 2]	no exact arithmetic formula
-batch/lanes	change_k_basis_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0], &[1.0], &mut [Ok(0.0); 1]	no exact arithmetic formula
-batch/lanes	pressure_drop_batch	yes	native	-	rounded	yes		&[2.0_f64], &[1000.0], &[3.0], &mut [Ok(0.0); 1]	no exact arithmetic formula
-batch/lanes	k_from_pressure_drop_batch	yes	native	-	rounded	yes		&[9000.0_f64], &[1000.0], &[3.0], &mut [Ok(0.0); 1]	no exact arithmetic formula
+batch/lanes	expansion_sudden_batch	yes	native	-	-	-		&[0.05_f64, 0.1], &[0.1, 0.1], &mut [Ok(0.0); 2]	batch results are output slices
+batch/lanes	change_k_basis_batch	yes	native	-	-	-		&[1.0_f64], &[1.0], &[1.0], &mut [Ok(0.0); 1]	batch results are output slices
+batch/lanes	pressure_drop_batch	yes	native	-	-	-		&[2.0_f64], &[1000.0], &[3.0], &mut [Ok(0.0); 1]	batch results are output slices
+batch/lanes	k_from_pressure_drop_batch	yes	native	-	-	-		&[9000.0_f64], &[1000.0], &[3.0], &mut [Ok(0.0); 1]	batch results are output slices
 bend	bend_rounded	yes	native	yes	rounded	yes		0.1_f64, 0.15, 90.0, 0.0	
 bend	bend_miter	yes	native	yes	rounded	yes		90.0_f64	
 contraction	contraction_sudden	yes	native	yes	rounded	yes		0.1_f64, 0.05	
