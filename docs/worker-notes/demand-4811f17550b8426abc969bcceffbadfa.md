@@ -6,3 +6,4 @@ The factory will run the full gate; this session will not invoke it.
 Read API pages and withdrawal rules; eight retained exports need error examples, not numerical values. Added Rust criteria tests and the supplied checker; catalog construction follows.
 Catalog drafted for all 38 public scalar functions and 38 questions. First generation found a missing discharge-coefficient example argument; corrected it and checked search rankings.
 All 38 examples and 38 search questions now pass, including documented withdrawal errors. Added package inclusion and a gate part; checking Rust lint and building an installed wheel next.
+Focused Rust negative and search/example tests passed (2 tests, 0.39 seconds); clippy and Python lint passed. Reviewed generated results; changed the inverse plate example to a realistic K=30. Wheel build is running offline with two jobs.

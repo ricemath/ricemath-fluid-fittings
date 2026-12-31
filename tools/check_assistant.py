@@ -205,14 +205,23 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        # One entry per line keeps the two shipped copies within the task's line budget.
+        # Compact nested fields keep both copies within the task's added-line limit.
+        entries = [
+            "  {\n"
+            + ",\n".join(
+                "   " + json.dumps(k) + ": " + json.dumps(v, ensure_ascii=False)
+                for k, v in entry.items()
+            )
+            + "\n  }"
+            for entry in data["functions"]
+        ]
         text = (
             '{\n "library": '
             + json.dumps(data["library"])
             + ',\n "groups": '
             + json.dumps(data["groups"], ensure_ascii=False)
             + ',\n "functions": [\n'
-            + ",\n".join("  " + json.dumps(e, ensure_ascii=False) for e in data["functions"])
+            + ",\n".join(entries)
             + "\n ]\n}\n"
         )
         source.write_text(text, encoding="utf-8")
