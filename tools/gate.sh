@@ -278,7 +278,6 @@ check_package_tests() {
 }
 
 # Ada tools are needed. All compiler and proof output stays outside ada/.
-ada_tool() { command -v "$1" >/dev/null 2>&1; }
 ada_run() {
   local tool=$1; shift
   require_tools gprbuild "$tool"

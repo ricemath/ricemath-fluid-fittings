@@ -1,0 +1,1 @@
+- The gate stops with `MISSING TOOL: name` (exit code 1) for each missing tool, Rust target, Perl, Python or R module. One function at the start of `tools/gate.sh` names all missing tools at one time. The Ada tools, `maturin` and the Rust version of `rust-version` are now needed.
