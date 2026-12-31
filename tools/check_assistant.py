@@ -43,6 +43,11 @@ SUMMARY, FIRST, WORD_START, PHRASE = 100, 3, 4, 20.0
 OTHER_NAMES, QUESTION_COUNT = range(2, 9), range(20, 51)
 Entry = dict[str, typing.Any]
 Function = Callable[..., object]
+WITHDRAWN = {
+    line.split("\t")[0]
+    for line in (ROOT / "docs/withdrawn.txt").read_text(encoding="utf-8").splitlines()
+    if "[" not in line
+}
 
 
 def words(value: object) -> list[str]:
@@ -91,7 +96,17 @@ def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example."""
     kinds = typing.get_type_hints(function)
     arguments = entry["example"]["arguments"]
-    return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
+    try:
+        result = function(**{k: build(kinds.get(k), v) for k, v in arguments.items()})
+    except ArithmeticError as exc:
+        # Withdrawn exports have no numerical example; check only their documented error.
+        if function.__name__ not in WITHDRAWN or "withdrawn:" not in str(exc):
+            raise
+        return {"error": type(exc).__name__, "reason": exc.reason}
+    if function.__name__ in WITHDRAWN:
+        msg = f"{function.__name__}: withdrawn function returned a value"
+        raise ValueError(msg)
+    return simple(result)
 
 
 def search(entries: list[Entry], question: str) -> list[str]:
@@ -190,7 +205,13 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        # One entry per line keeps the two shipped copies within the task's line budget.
+        text = (
+            '{\n "library": ' + json.dumps(data["library"]) + ',\n "groups": '
+            + json.dumps(data["groups"], ensure_ascii=False) + ',\n "functions": [\n'
+            + ",\n".join("  " + json.dumps(e, ensure_ascii=False) for e in data["functions"])
+            + "\n ]\n}\n"
+        )
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
