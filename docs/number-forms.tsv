@@ -1,0 +1,44 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+basis	change_k_basis	yes	native	yes	rounded	yes		1.0_f64, 0.1, 0.2	
+basis	pressure_drop	yes	native	yes	rounded	yes		0.5_f64, 1000.0, 2.0	
+basis	k_from_pressure_drop	yes	native	yes	rounded	yes		1000.0_f64, 1000.0, 2.0	
+batch/kernel	batch_kernel	-	-	-	-	-			no real number
+batch/lanes	expansion_sudden_batch	yes	native	-	rounded	yes		&[0.05_f64, 0.1], &[0.1, 0.1], &mut [Ok(0.0); 2]	no exact arithmetic formula
+batch/lanes	change_k_basis_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0], &[1.0], &mut [Ok(0.0); 1]	no exact arithmetic formula
+batch/lanes	pressure_drop_batch	yes	native	-	rounded	yes		&[2.0_f64], &[1000.0], &[3.0], &mut [Ok(0.0); 1]	no exact arithmetic formula
+batch/lanes	k_from_pressure_drop_batch	yes	native	-	rounded	yes		&[9000.0_f64], &[1000.0], &[3.0], &mut [Ok(0.0); 1]	no exact arithmetic formula
+bend	bend_rounded	yes	native	yes	rounded	yes		0.1_f64, 0.15, 90.0, 0.0	
+bend	bend_miter	yes	native	yes	rounded	yes		90.0_f64	
+contraction	contraction_sudden	yes	native	yes	rounded	yes		0.1_f64, 0.05	
+contraction	contraction_rounded	yes	native	yes	rounded	yes		0.1_f64, 0.05, 0.05	
+contraction	contraction_conical	yes	native	yes	rounded	yes		0.1_f64, 0.05, 180.0, 0.0	
+contraction	contraction_beveled	yes	native	yes	rounded	yes		1.0_f64, 0.5, 0.0, 45.0	
+diffuser	diffuser_conical	yes	native	yes	rounded	yes		0.05_f64, 0.1, 180.0, 0.0	
+diffuser	diffuser_curved	yes	native	yes	rounded	yes		1.0_f64, 1.0, 0.5	
+diffuser	diffuser_pipe_reducer	yes	native	yes	rounded	yes		0.5_f64, 1.0, 0.5, 0.0, 0.0	
+entrance	entrance_sharp	yes	native	-	-	-			no real parameter
+entrance	entrance_rounded	yes	native	yes	rounded	yes		0.1_f64, 0.1	
+entrance	entrance_angled	yes	native	yes	rounded	yes		90.0_f64	
+entrance	entrance_beveled	yes	native	yes	rounded	yes		0.1_f64, 0.1, 45.0	
+entrance	entrance_beveled_orifice	yes	native	yes	rounded	yes		1.0_f64, 0.5, 0.0, 45.0	
+entrance	entrance_distance	yes	native	yes	rounded	yes		0.1_f64, 0.01	
+entrance	exit_normal	yes	native	-	-	-			no real parameter
+expansion	expansion_sudden	yes	native	yes	rounded	yes		0.05_f64, 0.1	
+flow	mass_flow	yes	native	yes	rounded	yes		Meter::VenturiNozzle, 0.1_f64, 0.05, 100.0, 998.0, 1e-3, 1.0	
+flow	differential_pressure	yes	native	yes	rounded	yes		Meter::VenturiNozzle, 0.1_f64, 0.05, 5.0, 998.0, 1e-3, 1.0	
+nozzle	isa_1932_nozzle_coefficient	yes	native	yes	rounded	yes		1.0_f64, 0.5, 1.0e6	
+nozzle	long_radius_nozzle_coefficient	yes	native	yes	rounded	yes		1.0_f64, 0.5, 1.0e6	
+nozzle	venturi_nozzle_coefficient	yes	native	yes	rounded	yes		1.0_f64, 0.5	
+nozzle	nozzle_expansibility	yes	native	yes	rounded	yes		0.1_f64, 0.05, 1.0e5, 0.9e5, 1.4	
+orifice	orifice_coefficient	yes	native	yes	rounded	yes		0.1_f64, 0.05, 1.0e6, Taps::Corner	
+orifice	orifice_expansibility	yes	native	yes	rounded	yes		0.1_f64, 0.05, 2.0e5, 1.8e5, 1.4	
+orifice	orifice_pressure_loss	yes	native	yes	rounded	yes		0.1_f64, 0.05, 0.6, 1_000.0	
+orifice	orifice_loss_coefficient	yes	native	yes	rounded	yes		0.1_f64, 0.05, 0.6	
+orifice	orifice_quarter_circle_coefficient	yes	native	yes	rounded	yes		0.1_f64, 0.05	
+orifice	orifice_coefficient_from_loss	yes	native	yes	rounded	yes		0.1_f64, 0.05, 10.0	
+valve	cv_to_kv	yes	native	yes	rounded	yes		10.0_f64	
+valve	kv_to_cv	yes	native	yes	rounded	yes		10.0_f64	
+valve	k_to_kv	yes	native	yes	rounded	yes		1.0_f64, 0.1	
+valve	kv_to_k	yes	native	yes	rounded	yes		400.0_f64, 0.1	
+valve	k_to_cv	yes	native	yes	rounded	yes		1.0_f64, 0.1	
+valve	cv_to_k	yes	native	yes	rounded	yes		462.0_f64, 0.1	
