@@ -4,3 +4,4 @@ Verify missing entries, search ranking, examples, and installed wheel resources 
 The factory will run the full gate; this session will not invoke it.
 - 2026-12-31T17:53:09Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-4811f17550b8426abc969bcceffbadfa.md.
 Read API pages and withdrawal rules; eight retained exports need error examples, not numerical values. Added Rust criteria tests and the supplied checker; catalog construction follows.
+Catalog drafted for all 38 public scalar functions and 38 questions. First generation found a missing discharge-coefficient example argument; corrected it and checked search rankings.
