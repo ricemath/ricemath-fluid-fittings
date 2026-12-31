@@ -3,3 +3,4 @@ Keep formulas and library source unchanged; add package data, validation, and fo
 Verify missing entries, search ranking, examples, and installed wheel resources with focused checks.
 The factory will run the full gate; this session will not invoke it.
 - 2026-12-31T17:53:09Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-4811f17550b8426abc969bcceffbadfa.md.
+Read API pages and withdrawal rules; eight retained exports need error examples, not numerical values. Added Rust criteria tests and the supplied checker; catalog construction follows.
