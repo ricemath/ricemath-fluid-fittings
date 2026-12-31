@@ -3,6 +3,7 @@
 //! linter. The crate package has no tools/ folder: then each test prints one line and ends.
 
 use std::fs;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -35,13 +36,21 @@ fn git(repo: &Path, args: &[&str]) {
         .current_dir(repo)
         .output()
         .expect("git runs");
-    assert!(out.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 /// A repository with tools/lint.sh, the folders go/ and perl/, and a PATH whose linters are false.
 fn setup(name: &str, linter_ok: bool) -> Option<(PathBuf, PathBuf, String)> {
     let script = script()?;
-    if Command::new("git").arg("--version").output().map_or(true, |o| !o.status.success()) {
+    if Command::new("git")
+        .arg("--version")
+        .output()
+        .map_or(true, |o| !o.status.success())
+    {
         println!("lint script test: skipped, git is not installed");
         return None;
     }
@@ -51,15 +60,17 @@ fn setup(name: &str, linter_ok: bool) -> Option<(PathBuf, PathBuf, String)> {
     fs::create_dir_all(repo.join("go")).expect("go dir");
     fs::create_dir_all(repo.join("perl/lib")).expect("perl dir");
     fs::copy(&script, repo.join("tools/lint.sh")).expect("copy script");
-    fs::write(repo.join("go/a.go"), "package a\n").expect("go file");
     fs::write(repo.join("perl/lib/A.pm"), "1;\n").expect("perl file");
     let bin = repo.join("fake-bin");
     fs::create_dir_all(&bin).expect("bin dir");
     for tool in ["gofmt", "go", "golangci-lint", "perlcritic", "podchecker"] {
-        let body = if linter_ok { "exit 0" } else { "echo finding; exit 1" };
+        let body = if linter_ok {
+            "exit 0"
+        } else {
+            "echo finding; exit 1"
+        };
         let file = bin.join(tool);
         fs::write(&file, format!("#!/bin/sh\n{body}\n")).expect("fake tool");
-        use std::os::unix::fs::PermissionsExt;
         fs::set_permissions(&file, fs::Permissions::from_mode(0o755)).expect("mode");
     }
     git(&repo, &["init", "-q"]);
@@ -72,16 +83,23 @@ fn setup(name: &str, linter_ok: bool) -> Option<(PathBuf, PathBuf, String)> {
 
 #[test]
 fn clean_branch_names_no_language() {
-    let Some((repo, lint, path)) = setup("clean", true) else { return };
+    let Some((repo, lint, path)) = setup("clean", true) else {
+        return;
+    };
     let out = run(&lint, &[], &repo, &path);
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(out.status.success(), "{text}");
-    assert!(!text.contains("lint: go") && !text.contains("lint: perl"), "{text}");
+    assert!(
+        !text.contains("lint: go") && !text.contains("lint: perl"),
+        "{text}"
+    );
 }
 
 #[test]
 fn new_file_lints_only_its_language() {
-    let Some((repo, lint, path)) = setup("one", true) else { return };
+    let Some((repo, lint, path)) = setup("one", true) else {
+        return;
+    };
     fs::write(repo.join("go/b.go"), "package a\n").expect("new file");
     let out = run(&lint, &[], &repo, &path);
     let text = String::from_utf8_lossy(&out.stdout);
@@ -92,7 +110,9 @@ fn new_file_lints_only_its_language() {
 
 #[test]
 fn finding_exits_1_and_names_the_language() {
-    let Some((repo, lint, path)) = setup("red", false) else { return };
+    let Some((repo, lint, path)) = setup("red", false) else {
+        return;
+    };
     fs::write(repo.join("perl/lib/B.pm"), "1;\n").expect("new file");
     let out = run(&lint, &[], &repo, &path);
     let text = String::from_utf8_lossy(&out.stdout);
@@ -103,7 +123,9 @@ fn finding_exits_1_and_names_the_language() {
 
 #[test]
 fn missing_tool_fails() {
-    let Some((repo, lint, _)) = setup("missing", true) else { return };
+    let Some((repo, lint, _)) = setup("missing", true) else {
+        return;
+    };
     let out = run(&lint, &["perl"], &repo, "/usr/bin:/bin");
     assert_eq!(out.status.code(), Some(1));
 }
