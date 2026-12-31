@@ -59,4 +59,11 @@ mod tests {
         let big = diffuser_curved_ratio(9_007_199_254_740_993_i64, 1_i64, (1, 2));
         assert_eq!(big.err(), Some(number::refused("d1")));
     }
+
+    #[test]
+    fn diffuser_pipe_reducer_forms() {
+        assert_eq!(diffuser_pipe_reducer_ratio((1, 2), 1_i64, (1, 2), 0_i64, 0_i64), super::super::diffuser_pipe_reducer(0.5, 1.0, 0.5, 0.0, 0.0));
+        let big = diffuser_pipe_reducer_ratio(9_007_199_254_740_993_i64, 1_i64, (1, 2), 0_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("d1")));
+    }
 }
