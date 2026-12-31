@@ -5,3 +5,4 @@ The Excel ESLint program includes source and tests but omits examples, while the
 Reproduced the exact examples/example.ts parser error. Expanded the existing ESLint program to cover all Excel TypeScript files, retained strict rules, and started all-language lint plus the four script tests.
 All four lint-script tests passed, also with an empty HOME and PATH=/usr/bin:/bin. Prettier accepted the configuration; the all-language run is still active, and I am checking Excel separately as well.
 The focused script tests finish in under one second and the diff has no whitespace errors. Waiting for the real all-language lint and Excel lint processes to finish before recording final evidence.
+The separate Excel lint now exits 0, confirming the retained parser error is resolved. The all-language run has completed C, wasm, Go, Ada and R so far without findings.
