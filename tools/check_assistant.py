@@ -74,8 +74,9 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    asdict = getattr(value, "_asdict", None)
+    if callable(asdict):
+        return {k: simple(v) for k, v in asdict().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
@@ -100,9 +101,14 @@ def run(function: Function, entry: Entry) -> object:
         result = function(**{k: build(kinds.get(k), v) for k, v in arguments.items()})
     except ArithmeticError as exc:
         # Withdrawn exports have no numerical example; check only their documented error.
-        if function.__name__ not in WITHDRAWN or "withdrawn:" not in str(exc):
+        reason = getattr(exc, "reason", None)
+        if (
+            function.__name__ not in WITHDRAWN
+            or "withdrawn:" not in str(exc)
+            or not isinstance(reason, str)
+        ):
             raise
-        return {"error": type(exc).__name__, "reason": exc.reason}
+        return {"error": type(exc).__name__, "reason": reason}
     if function.__name__ in WITHDRAWN:
         msg = f"{function.__name__}: withdrawn function returned a value"
         raise ValueError(msg)
