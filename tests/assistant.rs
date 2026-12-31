@@ -23,16 +23,19 @@ fn check(mode: Option<&str>) {
 }
 
 #[test]
+#[ignore = "needs the Python library and installed wheel from the Python gate steps"]
 fn missing_entry_wrong_example_and_unmatched_question_are_rejected() {
     check(Some("--self-test"));
 }
 
 #[test]
+#[ignore = "needs the Python library and installed wheel from the Python gate steps"]
 fn all_questions_find_their_function_and_examples_match() {
     check(None);
 }
 
 #[test]
+#[ignore = "needs the Python library and installed wheel from the Python gate steps"]
 fn installed_wheel_contains_equal_assistant_resource() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let python = root.join("target/wheel-venv/bin/python");
