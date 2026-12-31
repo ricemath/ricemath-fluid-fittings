@@ -108,7 +108,7 @@ lint_excel() {
     type_check excel || return 1
     if [ -f excel/.eslintrc.json ]; then
         ESLINT_USE_FLAT_CONFIG=false node "$JS/eslint/bin/eslint.js" --no-eslintrc -c excel/.eslintrc.json 'excel/tests/*.mjs'
-    elif [ -f excel/eslint.config.js ]; then
+    elif [ -f excel/eslint.config.mjs ]; then
         (cd excel && node "$JS/eslint/bin/eslint.js" .)
     fi
 }
