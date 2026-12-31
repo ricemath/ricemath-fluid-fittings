@@ -1,0 +1,142 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+bend_miter_f32: ada excel excel-xll matlab r wasm
+bend_miter_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+bend_miter_propagate: ada excel excel-xll matlab perl python r
+bend_miter_u: ada cobol csharp java matlab perl r wasm
+bend_rounded_f32: ada excel excel-xll matlab r wasm
+bend_rounded_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+bend_rounded_propagate: ada excel excel-xll matlab perl python r
+bend_rounded_u: ada cobol csharp java matlab perl r wasm
+change_k_basis_f32: ada excel excel-xll matlab r wasm
+change_k_basis_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+change_k_basis_propagate: ada excel excel-xll matlab perl r
+change_k_basis_u: ada cobol csharp java matlab perl r wasm
+contraction_beveled_f32: ada excel excel-xll matlab r wasm
+contraction_beveled_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+contraction_beveled_propagate: ada excel excel-xll matlab perl python r
+contraction_beveled_u: ada cobol csharp java matlab perl r wasm
+contraction_conical_f32: ada excel excel-xll matlab r wasm
+contraction_conical_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+contraction_conical_propagate: ada excel excel-xll matlab perl python r
+contraction_conical_u: ada cobol csharp java matlab perl r wasm
+contraction_rounded_f32: ada excel excel-xll matlab r wasm
+contraction_rounded_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+contraction_rounded_propagate: ada excel excel-xll matlab perl python r
+contraction_rounded_u: ada cobol csharp java matlab perl r wasm
+contraction_sudden_f32: ada excel excel-xll matlab r wasm
+contraction_sudden_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+contraction_sudden_propagate: ada excel excel-xll matlab perl python r
+contraction_sudden_u: ada cobol csharp java matlab perl r wasm
+cv_to_k_f32: ada excel excel-xll matlab r wasm
+cv_to_k_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+cv_to_k_propagate: ada excel excel-xll matlab perl python r
+cv_to_k_u: ada cobol csharp java matlab perl r wasm
+cv_to_kv_f32: ada excel excel-xll matlab r wasm
+cv_to_kv_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+cv_to_kv_propagate: ada excel excel-xll matlab perl python r
+cv_to_kv_u: ada cobol csharp java matlab perl r wasm
+differential_pressure_f32: ada excel excel-xll matlab r wasm
+differential_pressure_propagate: ada excel excel-xll matlab perl
+diffuser_conical_f32: ada excel excel-xll matlab r wasm
+diffuser_conical_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+diffuser_conical_propagate: ada excel excel-xll matlab perl python r
+diffuser_conical_u: ada cobol csharp java matlab perl r wasm
+diffuser_curved_f32: ada excel excel-xll matlab r wasm
+diffuser_curved_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+diffuser_curved_propagate: ada excel excel-xll matlab perl python r
+diffuser_curved_u: ada cobol csharp java matlab perl r wasm
+diffuser_pipe_reducer_f32: ada excel excel-xll matlab r wasm
+diffuser_pipe_reducer_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+diffuser_pipe_reducer_propagate: ada excel excel-xll matlab perl python r
+diffuser_pipe_reducer_u: ada cobol csharp java matlab perl r wasm
+entrance_angled_f32: ada excel excel-xll matlab r wasm
+entrance_angled_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+entrance_angled_propagate: ada excel excel-xll matlab perl python r
+entrance_angled_u: ada cobol csharp java matlab perl r wasm
+entrance_beveled_f32: ada excel excel-xll matlab r wasm
+entrance_beveled_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+entrance_beveled_orifice_f32: ada excel excel-xll matlab r wasm
+entrance_beveled_orifice_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+entrance_beveled_orifice_propagate: ada excel excel-xll matlab perl python r
+entrance_beveled_orifice_u: ada cobol csharp java matlab perl r wasm
+entrance_beveled_propagate: ada excel excel-xll matlab perl python r
+entrance_beveled_u: ada cobol csharp java matlab perl r wasm
+entrance_distance_f32: ada excel excel-xll matlab r wasm
+entrance_distance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+entrance_distance_propagate: ada excel excel-xll matlab perl python r
+entrance_distance_u: ada cobol csharp java matlab perl r wasm
+entrance_rounded_f32: ada excel excel-xll matlab r wasm
+entrance_rounded_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+entrance_rounded_propagate: ada excel excel-xll matlab perl python r
+entrance_rounded_u: ada cobol csharp java matlab perl r wasm
+entrance_sharp_f32: ada excel excel-xll matlab r wasm
+exit_normal_f32: ada excel excel-xll matlab r wasm
+expansion_sudden_f32: ada excel excel-xll matlab r wasm
+expansion_sudden_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+expansion_sudden_propagate: ada excel excel-xll matlab perl python r
+expansion_sudden_u: ada cobol csharp java matlab perl r wasm
+isa_1932_nozzle_coefficient_f32: ada excel excel-xll matlab r wasm
+isa_1932_nozzle_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+isa_1932_nozzle_coefficient_propagate: ada excel excel-xll matlab perl python r
+isa_1932_nozzle_coefficient_u: ada cobol csharp java matlab perl r wasm
+k_from_pressure_drop_f32: ada excel excel-xll matlab r wasm
+k_from_pressure_drop_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+k_from_pressure_drop_propagate: ada excel excel-xll matlab perl r
+k_from_pressure_drop_u: ada cobol csharp java matlab perl r wasm
+k_to_cv_f32: ada excel excel-xll matlab r wasm
+k_to_cv_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+k_to_cv_propagate: ada excel excel-xll matlab perl python r
+k_to_cv_u: ada cobol csharp java matlab perl r wasm
+k_to_kv_f32: ada excel excel-xll matlab r wasm
+k_to_kv_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+k_to_kv_propagate: ada excel excel-xll matlab perl python r
+k_to_kv_u: ada cobol csharp java matlab perl r wasm
+kv_to_cv_f32: ada excel excel-xll matlab r wasm
+kv_to_cv_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+kv_to_cv_propagate: ada excel excel-xll matlab perl python r
+kv_to_cv_u: ada cobol csharp java matlab perl r wasm
+kv_to_k_f32: ada excel excel-xll matlab r wasm
+kv_to_k_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+kv_to_k_propagate: ada excel excel-xll matlab perl python r
+kv_to_k_u: ada cobol csharp java matlab perl r wasm
+long_radius_nozzle_coefficient_f32: ada excel excel-xll matlab r wasm
+long_radius_nozzle_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+long_radius_nozzle_coefficient_propagate: ada excel excel-xll matlab perl python r
+long_radius_nozzle_coefficient_u: ada cobol csharp java matlab perl r wasm
+mass_flow_f32: ada excel excel-xll matlab r wasm
+mass_flow_propagate: ada excel excel-xll matlab perl
+nozzle_expansibility_f32: ada excel excel-xll matlab r wasm
+nozzle_expansibility_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+nozzle_expansibility_propagate: ada excel excel-xll matlab perl python r
+nozzle_expansibility_u: ada cobol csharp java matlab perl r wasm
+orifice_coefficient_f32: ada excel excel-xll matlab r wasm
+orifice_coefficient_from_loss_f32: ada excel excel-xll matlab r wasm
+orifice_coefficient_from_loss_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+orifice_coefficient_from_loss_propagate: ada excel excel-xll matlab perl python r
+orifice_coefficient_from_loss_u: ada cobol csharp java matlab perl r wasm
+orifice_coefficient_propagate: ada excel excel-xll matlab perl
+orifice_expansibility_f32: ada excel excel-xll matlab r wasm
+orifice_expansibility_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+orifice_expansibility_propagate: ada excel excel-xll matlab perl python r
+orifice_expansibility_u: ada cobol csharp java matlab perl r wasm
+orifice_loss_coefficient_f32: ada excel excel-xll matlab r wasm
+orifice_loss_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+orifice_loss_coefficient_propagate: ada excel excel-xll matlab perl python r
+orifice_loss_coefficient_u: ada cobol csharp java matlab perl r wasm
+orifice_pressure_loss_f32: ada excel excel-xll matlab r wasm
+orifice_pressure_loss_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+orifice_pressure_loss_propagate: ada excel excel-xll matlab perl python r
+orifice_pressure_loss_u: ada cobol csharp java matlab perl r wasm
+orifice_quarter_circle_coefficient_f32: ada excel excel-xll matlab r wasm
+orifice_quarter_circle_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+orifice_quarter_circle_coefficient_propagate: ada excel excel-xll matlab perl python r
+orifice_quarter_circle_coefficient_u: ada cobol csharp java matlab perl r wasm
+pressure_drop_f32: ada excel excel-xll matlab r wasm
+pressure_drop_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+pressure_drop_propagate: ada excel excel-xll matlab perl r
+pressure_drop_u: ada cobol csharp java matlab perl r wasm
+venturi_nozzle_coefficient_f32: ada excel excel-xll matlab r wasm
+venturi_nozzle_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+venturi_nozzle_coefficient_propagate: ada excel excel-xll matlab perl python r
+venturi_nozzle_coefficient_u: ada cobol csharp java matlab perl r wasm
+version: excel-xll
