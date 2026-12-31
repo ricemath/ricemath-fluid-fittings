@@ -183,3 +183,8 @@ pub fn k_from_pressure_drop_batch<T: Float>(
     );
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/lanes.rs"]
+mod forms;
+pub use forms::*;
