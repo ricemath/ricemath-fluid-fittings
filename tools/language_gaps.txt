@@ -139,4 +139,3 @@ venturi_nozzle_coefficient_f32: ada excel excel-xll matlab r wasm
 venturi_nozzle_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 venturi_nozzle_coefficient_propagate: ada excel excel-xll matlab perl python r
 venturi_nozzle_coefficient_u: ada cobol csharp java matlab perl r wasm
-version: excel-xll

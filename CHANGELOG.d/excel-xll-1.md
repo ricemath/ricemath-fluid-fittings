@@ -1,0 +1,1 @@
+- Add `FLUIDFITTINGS.VERSION()` to the Excel XLL, returning the core library version as text, with registration and repeated-call checks against the C API.

@@ -4,6 +4,7 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stdint.h>
+#include <string.h>
 #include <wchar.h>
 
 #define WIDE_INNER(text) L ## text
@@ -34,6 +35,18 @@ static XLOPER12 *finish(int32_t status, double value) {
         result.val.err = kind == RM_FLUIDFITTINGS_INVALID_INPUT || kind == RM_FLUIDFITTINGS_NO_VALUE
             ? xlerrNum : xlerrValue;
     }
+    return &result;
+}
+/* Excel strings have a length prefix; the version bytes are ASCII. */
+__declspec(dllexport) XLOPER12 *xll_version(void);
+XLOPER12 *xll_version(void) {
+    static _Thread_local XCHAR text[256];
+    const char *version = rm_fluidfittings_version();
+    size_t length = strlen(version);
+    if (length > 255) { return finish(RM_FLUIDFITTINGS_UNKNOWN_ERROR, 0); }
+    for (size_t i = 0; i < length; ++i) { text[i + 1] = (XCHAR)(unsigned char)version[i]; }
+    text[0] = (XCHAR)length;
+    result.xltype = xltypeStr; result.val.str = text;
     return &result;
 }
 /* Bound before conversion: NaN, infinities and fractions map to an invalid code. */
@@ -142,6 +155,7 @@ static XLOPER12 *finish_u(int32_t status, const rm_measured_out *out) {
 #include "udf_list_u.h"
 #undef UDFU
 static const struct { const XCHAR *procedure, *name, *type, *help; } rows[] = {
+    {L"xll_version", L"FLUIDFITTINGS.VERSION", TYPE_S0, L"Core library version as text."},
 #define UDF(fn, id, shape, help) {L"xll_" WIDE(#fn), L"FLUIDFITTINGS." WIDE(#id), TYPE_ ## shape, WIDE(help)},
 #include "udf_list.h"
 #undef UDF
