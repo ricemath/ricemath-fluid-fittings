@@ -18,19 +18,29 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
   fi
   unset SKYBUILD_REVIEW_BASE
 fi
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
 export CARGO_NET_OFFLINE=true
 export RICEMATH_REPO_TESTS=1
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 fail() { echo "gate: ERROR: $*" >&2; exit 1; }
-require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+# One check for a list of tools: it names every missing tool at one time and ends with exit code 1.
+# Defined before the first step that calls it, also for the part files of tools/gate.d/.
+require_tools() {
+  local t missing=0
+  for t in "$@"; do
+    if ! command -v "$t" >/dev/null 2>&1; then echo "MISSING TOOL: $t" >&2; missing=1; fi
+  done
+  [ "$missing" -eq 0 ] || exit 1
+}
+require_tool() { require_tools "$1"; }
 require_target() {
   local listed
   listed=$(rustup target list --installed 2>/dev/null) || fail "cannot list installed Rust targets"
   case $'\n'"$listed"$'\n' in
     *$'\n'"$1"$'\n'*) ;;
-    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
+    *) echo "MISSING TOOL: Rust target $1 (rustup target add $1)" >&2; exit 1 ;;
   esac
 }
 
@@ -267,18 +277,15 @@ check_package_tests() {
   rm -rf "$work"
 }
 
-# Ada tools are optional. All compiler and proof output stays outside ada/.
+# Ada tools are needed. All compiler and proof output stays outside ada/.
 ada_tool() { command -v "$1" >/dev/null 2>&1; }
 ada_run() {
   local tool=$1; shift
-  if ! ada_tool gprbuild; then echo "SKIPPED: gprbuild"
-  elif ! ada_tool "$tool"; then echo "SKIPPED: $tool"
-  else nice -n 10 "$tool" "$@"
-  fi
+  require_tools gprbuild "$tool"
+  nice -n 10 "$tool" "$@"
 }
 check_ada() {
   local build_dir="$PWD/target/ada" before after rc
-  if [ -d "${HOME:-}/.local/opt/gnatcheck/gate-bin" ]; then PATH="${HOME:-}/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
   before=$(find ada -type f -exec cksum {} + | sort)
   step "Ada: build with warnings as errors"
   ada_run gprbuild -p -j2 -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir"
@@ -303,7 +310,7 @@ check_ada() {
   ada_run gnatprove -P ada/ricemath_fluid_fittings.gpr -XADA_BUILD_DIR="$build_dir" -U --level=2 --mode=silver -j2 --checks-as-errors=on
   step "Ada: AUnit tests (Float and Long_Float)"
   ada_run gprbuild -p -j2 -P ada/tests/tests.gpr -XADA_BUILD_DIR="$build_dir"
-  if ada_tool gprbuild; then "$build_dir/bin/run_tests"; fi
+  "$build_dir/bin/run_tests"
   after=$(find ada -type f -exec cksum {} + | sort)
   [ "$before" = "$after" ] || fail "Ada build changed files under ada/"
 }
@@ -346,23 +353,24 @@ function runGate(missing = '', failBuild = false, dirtyBuild = false, checkFail 
     rmSync(root, { recursive: true, force: true });
   }
 }
-for (const missing of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', '']) {
-  test(`Given missing tool '${missing}', available Ada steps run and the gate ends green`, () => {
+for (const missing of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove']) {
+  test(`Given missing tool '${missing}', the gate stops and names it`, () => {
     const result = runGate(missing);
-    assert.equal(result.status, 0, result.stderr);
-    const skipped = result.stdout.match(/^SKIPPED: .*$/gm) ?? [];
-    const expected = missing === 'gprbuild' ? Array(5).fill('SKIPPED: gprbuild') :
-      missing ? [`SKIPPED: ${missing}`] : [];
-    assert.deepEqual(skipped, expected);
-    assert.match(result.stdout, /GATE GREEN\n$/);
-    if (missing !== 'gprbuild') assert.match(result.stdout, /AUnit stub/);
-    if (!missing) {
-      assert.match(result.stdout, /gnatformat --check/);
-      assert.match(result.stdout, /gnatcheck .*gnatcheck.rules/);
-      assert.match(result.stdout, /gnatprove .*--level=2 --mode=silver/);
-    }
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, new RegExp(`^MISSING TOOL: ${missing}$`, 'm'));
+    assert.doesNotMatch(result.stdout, /GATE GREEN/);
   });
 }
+test('Given all Ada tools, the Ada steps run and the gate ends green', () => {
+  const result = runGate('');
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /MISSING TOOL/);
+  assert.match(result.stdout, /GATE GREEN\n$/);
+  assert.match(result.stdout, /AUnit stub/);
+  assert.match(result.stdout, /gnatformat --check/);
+  assert.match(result.stdout, /gnatcheck .*gnatcheck.rules/);
+  assert.match(result.stdout, /gnatprove .*--level=2 --mode=silver/);
+});
 test('Given gnatcheck exit 1 with a report, the step stops and prints the finding', () => {
   const result = runGate('', false, false, true);
   assert.equal(result.status, 1, result.stderr);
@@ -385,18 +393,16 @@ ADAGATE
 if [ "${1:-}" = "--check-ada-gate" ]; then check_ada_gate; exit; fi
 if [ "${1:-}" = "--check-ada" ]; then check_ada; printf '\nGATE GREEN\n'; exit; fi
 
-for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc gfortran fpm; do
-  require_tool "$tool"
-done
+require_tools aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc gfortran fpm maturin gprbuild gnatformat gnatcheck gnatprove eslint prettier
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
-perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' >/dev/null 2>&1 || fail "required R package testthat is missing"
-cargo fmt --version >/dev/null 2>&1 || fail "required component rustfmt is not installed"
-cargo clippy --version >/dev/null 2>&1 || fail "required component clippy is not installed"
+perl -MFFI::Platypus -e1 >/dev/null 2>&1 || { echo "MISSING TOOL: Perl module FFI::Platypus" >&2; exit 1; }
+perl -MTest2::V0 -e1 >/dev/null 2>&1 || { echo "MISSING TOOL: Perl module Test2::V0" >&2; exit 1; }
+python3 -c 'import pytest' >/dev/null 2>&1 || { echo "MISSING TOOL: Python module pytest" >&2; exit 1; }
+Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' >/dev/null 2>&1 || { echo "MISSING TOOL: R package testthat" >&2; exit 1; }
+cargo fmt --version >/dev/null 2>&1 || { echo "MISSING TOOL: rustfmt" >&2; exit 1; }
+cargo clippy --version >/dev/null 2>&1 || { echo "MISSING TOOL: clippy" >&2; exit 1; }
 
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
@@ -469,7 +475,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "no C files in this repository"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -481,7 +487,7 @@ else
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
+if [ -z "$JS_FILES" ]; then echo "no JavaScript files in this repository"; fi
 for f in $JS_FILES; do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ] ; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python: package name prefix is pyrmath"
@@ -497,8 +503,7 @@ step "Ada coverage: every uncertainty form of the C header has an Ada form"
 cargo test --offline --locked $J --test ada_coverage
 
 # The minimum Rust version of Cargo.toml (rust-version) must build the library. The version is read from
-# Cargo.toml, not written here again. Without the toolchain the step says so and the gate goes on; with
-# CI=true a missing toolchain is a fault.
+# Cargo.toml, not written here again. Without the toolchain the gate stops.
 step "MSRV: cargo check --lib with the rust-version of Cargo.toml"
 msrv=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
 [ -n "$msrv" ] || fail "Cargo.toml has no rust-version"
@@ -506,10 +511,8 @@ if rustup toolchain list 2>/dev/null | awk -v v="$msrv" '$1 == v || $1 ~ ("^" v 
   echo "MSRV step: running cargo check with Rust $msrv"
   RUSTUP_TOOLCHAIN=$msrv CARGO_TARGET_DIR=target/msrv cargo check --offline --locked --release --workspace --lib
   echo "MSRV step: cargo check with Rust $msrv passed"
-elif [ "${CI:-}" = "true" ]; then
-  fail "Rust $msrv (rust-version of Cargo.toml) is not installed; CI requires it (rustup toolchain install $msrv)"
 else
-  echo "MSRV step: NOT RUN: Rust $msrv (rust-version of Cargo.toml) is not installed (rustup toolchain install $msrv)"
+  echo "MISSING TOOL: Rust toolchain $msrv (rust-version of Cargo.toml; rustup toolchain install $msrv)" >&2; exit 1
 fi
 
 step "cargo test"
@@ -742,7 +745,7 @@ cargo clippy --offline --locked $J --release --manifest-path python/pyo3/Cargo.t
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
 RICEMATH_FLUID_FITTINGS_LIB="$PWD/target/release/libricemath_fluid_fittings_capi.so" cargo test --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
 step "Python: wheel build (maturin, pyo3 abi3), fresh venv install, compiled-module check and replay"
-command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+require_tools maturin
 mkdir -p target/wheels
 find target/wheels -maxdepth 1 -name 'pyrmathfluidfittings-*.whl' -delete
 bash tools/python/stage_licences.sh
@@ -909,7 +912,7 @@ step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
 else
-  echo "SKIPPED: excel/tools/addin.mjs is not present; functions.json check"
+  echo "excel/tools/addin.mjs is not present, no functions.json check"
 fi
 step "Excel: tsc --strict --noEmit"
 require_tool tsc
@@ -937,7 +940,7 @@ step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
 else
-  echo "SKIPPED: excel/manifest.xml is not present; manifest check"
+  echo "excel/manifest.xml is not present, no manifest check"
 fi
 step "Excel: custom functions under Node over the wasm module"
 RICEMATH_FLUID_FITTINGS_WASM="$PWD/target/wasm/ricemath_fluid_fittings_wasm.wasm" RICEMATH_FLUID_FITTINGS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
@@ -945,7 +948,7 @@ step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs build target/excel/dist
 else
-  echo "SKIPPED: excel/tools/addin.mjs is not present; add-in build"
+  echo "excel/tools/addin.mjs is not present, no add-in build"
 fi
 printf 'Excel steps: %s seconds\n' "$((SECONDS - excel_start))"
 

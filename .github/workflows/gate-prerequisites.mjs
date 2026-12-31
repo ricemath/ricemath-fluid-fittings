@@ -11,7 +11,7 @@ const TOOLS = [
   "aarch64-linux-gnu-gcc", "qemu-aarch64", "c++", "cargo", "cc", "clang-tidy", "cppcheck", "dotnet", "g++", "gcc", "go", "gofumpt", "goimports",
   "golangci-lint", "java", "javac", "javadoc", "mh_lint", "mh_metric", "mh_style", "mkoctfile", "node", "octave", "perl",
   "perlcritic", "perltidy", "podchecker", "prove", "python3", "R", "Rscript", "ruff", "rustup", "staticcheck",
-  "tsc", "wine", "x86_64-w64-mingw32-gcc", "gfortran", "fpm",
+  "tsc", "wine", "x86_64-w64-mingw32-gcc", "gfortran", "fpm", "maturin", "gprbuild", "gnatformat", "gnatcheck", "gnatprove", "eslint", "prettier",
 ];
 const TARGETS = ["aarch64-unknown-linux-gnu", "thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
 
@@ -28,7 +28,7 @@ function runGate({ missing = "", targets = TARGETS, badModule = "", noPytest = f
   const bin = join(home, "bin");
   mkdirSync(bin);
   for (const tool of TOOLS) {
-    if (tool === missing) continue;
+    if (missing.split(",").includes(tool)) continue;
     if (tool === "cargo") {
       stub(bin, tool, 'case "$1" in fmt|clippy) [ "$2" = --version ] && exit 0;; esac\necho unexpected cargo invocation\nexit 73');
     } else if (tool === "rustup") {
@@ -52,7 +52,7 @@ function runGate({ missing = "", targets = TARGETS, badModule = "", noPytest = f
 
 function assertRefused(r, message) {
   assert.equal(r.status, 1);
-  assert.ok(r.err.includes(`gate: ERROR: ${message}`), r.err);
+  assert.ok(r.err.includes(`MISSING TOOL: ${message}`), r.err);
   assert.ok(!r.out.includes("SKIPPED"));
   assert.ok(!r.out.includes("GATE GREEN"));
   assert.ok(!r.out.includes("unexpected cargo invocation"));
@@ -60,34 +60,44 @@ function assertRefused(r, message) {
 
 for (const tool of TOOLS) {
   test(`gate stops when ${tool} is missing`, () => {
-    assertRefused(runGate({ missing: tool }), `required tool ${tool} is not installed`);
+    assertRefused(runGate({ missing: tool }), tool);
   });
 }
 for (const target of TARGETS) {
   test(`gate stops when Rust target ${target} is missing`, () => {
     const rest = TARGETS.filter((t) => t !== target);
-    assertRefused(runGate({ targets: rest }), `required Rust target ${target} is not installed (rustup target add ${target})`);
+    assertRefused(runGate({ targets: rest }), `Rust target ${target} (rustup target add ${target})`);
   });
 }
 test("gate stops when rustup fails", () => {
-  assertRefused(runGate({ targets: null }), "cannot list installed Rust targets");
+  const r = runGate({ targets: null });
+  assert.equal(r.status, 1);
+  assert.ok(r.err.includes("gate: ERROR: cannot list installed Rust targets"), r.err);
+});
+// Given a PATH without two tools, when the gate starts, then one run names both.
+test("gate names all missing tools at one time", () => {
+  const r = runGate({ missing: "gcc,ruff" });
+  assert.equal(r.status, 1);
+  assert.ok(r.err.includes("MISSING TOOL: gcc\n"), r.err);
+  assert.ok(r.err.includes("MISSING TOOL: ruff\n"), r.err);
+  assert.ok(!r.out.includes("GATE GREEN"));
 });
 for (const mod of ["FFI::Platypus", "Test2::V0"]) {
   test(`gate stops when Perl module ${mod} is missing`, () => {
-    assertRefused(runGate({ badModule: mod }), `required Perl module ${mod} is missing`);
+    assertRefused(runGate({ badModule: mod }), `Perl module ${mod}`);
   });
 }
 test("gate stops when pytest is missing", () => {
-  assertRefused(runGate({ noPytest: true }), "required Python module pytest is missing");
+  assertRefused(runGate({ noPytest: true }), "Python module pytest");
 });
 test("gate stops when testthat is missing", () => {
-  assertRefused(runGate({ noTestthat: true }), "required R package testthat is missing");
+  assertRefused(runGate({ noTestthat: true }), "R package testthat");
 });
 test("gate includes local Perl modules before checking prerequisites", () => {
   const result = runGate({ localPerl: true });
   assert.equal(result.status, 73);
   assert.match(result.out, /unexpected cargo invocation/);
-  assert.doesNotMatch(result.out, /required Perl module/);
+  assert.doesNotMatch(result.out, /MISSING TOOL: Perl module/);
 });
 
 function pins(line) {
