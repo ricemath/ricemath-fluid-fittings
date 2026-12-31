@@ -80,7 +80,7 @@ test("Maven publishes only v tags after all native platforms replay the combined
   assert.match(replay, /CoverageTest ReplayTest ErrorTest ThreadTest JarTest/);
   assert.match(workflow, /merge-multiple: true/);
   for (const line of workflow.split("\n").filter((l) => /^\s*-?\s*uses:/.test(l))) {
-    assert.match(line, /uses: (actions\/(checkout|upload-artifact|download-artifact)|dtolnay\/rust-toolchain)@[a-f0-9]{40} # /);
+    assert.match(line, /uses: (actions\/(checkout|upload-artifact|download-artifact|setup-java)|dtolnay\/rust-toolchain)@[a-f0-9]{40} # /);
     assert.doesNotMatch(line, /uses: ricemath\/|\.github\/workflows\//);
   }
 });

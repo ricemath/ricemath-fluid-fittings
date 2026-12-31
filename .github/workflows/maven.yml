@@ -82,14 +82,10 @@ jobs:
           pattern: java-native-*
           merge-multiple: true
           path: java/src/main/resources
-      - name: Select runner JDK 25
-        shell: bash
-        run: |
-          jdk_variable="JAVA_HOME_25_${RUNNER_ARCH}"
-          jdk="${!jdk_variable:-}"
-          test -n "$jdk" || { echo 'ERROR: runner JDK 25 is required' >&2; exit 1; }
-          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
-          echo "$jdk/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build the single jar with all five native libraries
         run: mvn --batch-mode --no-transfer-progress -f java/pom.xml -DskipTests package
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -119,13 +115,10 @@ jobs:
         with:
           name: java-jars
           path: java/target
-      - name: Select runner JDK 25
-        run: |
-          jdk_variable="JAVA_HOME_25_${RUNNER_ARCH}"
-          jdk="${!jdk_variable:-}"
-          test -n "$jdk" || { echo 'ERROR: runner JDK 25 is required' >&2; exit 1; }
-          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
-          echo "$jdk/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay from the downloaded jar without a native override
         run: |
           unset RICEMATH_FLUID_FITTINGS_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
@@ -199,14 +192,11 @@ jobs:
         with:
           name: java-jars
           path: tested-jars
-      - name: Select runner JDK 25
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         if: steps.central.outputs.publish == 'true'
-        run: |
-          jdk_variable="JAVA_HOME_25_${RUNNER_ARCH}"
-          jdk="${!jdk_variable:-}"
-          test -n "$jdk" || { echo 'ERROR: runner JDK 25 is required' >&2; exit 1; }
-          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
-          echo "$jdk/bin" >> "$GITHUB_PATH"
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Verify reproducible jars against the replayed artifacts
         if: steps.central.outputs.publish == 'true'
         shell: bash
