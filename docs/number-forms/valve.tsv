@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+cv_to_kv	yes	native	yes	rounded	yes		10.0_f64	
+kv_to_cv	yes	native	yes	rounded	yes		10.0_f64	
+k_to_kv	yes	native	yes	rounded	yes		1.0_f64, 0.1	
+kv_to_k	yes	native	yes	rounded	yes		400.0_f64, 0.1	
+k_to_cv	yes	native	yes	rounded	yes		1.0_f64, 0.1	
+cv_to_k	yes	native	yes	rounded	yes		462.0_f64, 0.1	

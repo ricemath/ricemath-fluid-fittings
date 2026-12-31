@@ -292,3 +292,8 @@ pub fn diffuser_pipe_reducer<T: Float>(d1: T, d2: T, l: T, fd1: T, fd2: T) -> Re
 }
 
 pub use crate::uncertain::diffuser_u::*;
+
+#[rustfmt::skip]
+#[path = "generated/diffuser.rs"]
+mod forms;
+pub use forms::*;

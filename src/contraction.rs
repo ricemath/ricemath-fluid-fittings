@@ -402,3 +402,8 @@ pub fn contraction_beveled<T: Float>(d1: T, d2: T, l: T, angle: T) -> Result<T, 
 }
 
 pub use crate::uncertain::contraction_u::*;
+
+#[rustfmt::skip]
+#[path = "generated/contraction.rs"]
+mod forms;
+pub use forms::*;

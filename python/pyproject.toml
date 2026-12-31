@@ -48,3 +48,4 @@ manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathfluidfittings._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathfluidfittings"]
+include = [{ path = "pyrmathfluidfittings/assistant.json", format = ["wheel", "sdist"] }]

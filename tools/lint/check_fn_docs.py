@@ -113,6 +113,8 @@ def main() -> int:
     """Check the crate and print file:line diagnostics; return one on violations."""
     failures = 0
     for path in sorted((ROOT / "src").rglob("*.rs")):
+        if "generated" in path.relative_to(ROOT).parts:
+            continue  # the tool writes these forms' documentation from the plain function
         for line, name, missing in check_source(path.read_text(encoding="utf-8")):
             print(f"{path.relative_to(ROOT)}:{line}: {name}: missing {', '.join(missing)}")
             failures += 1

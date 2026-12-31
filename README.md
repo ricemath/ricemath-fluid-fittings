@@ -96,6 +96,8 @@ Valve conversions and ISO 5167 meter equations require diameters in metres.
 Kv and Cv use water at 1000 kg/m³. Each K uses the velocity basis that its note names.
 
 - [`cv_to_kv`](#cv_to_kv): returns Kv (m³/h at 1 bar); inputs Cv (US gal/min at 1 psi). Exact water-flow unit definitions.
+- [`ExactNumber`](#ExactNumber): returns an exact ratio input value or its exactly representable `f64` value.
+- [`Fraction`](#Fraction): returns a normalized exact rational number.
 - [`kv_to_cv`](#kv_to_cv): returns Cv (US gal/min at 1 psi); inputs Kv (m³/h at 1 bar). Exact water-flow unit definitions.
 - [`k_to_kv`](#k_to_kv): returns Kv (m³/h at 1 bar); inputs K (dimensionless), pipe diameter (m). Exact definitions; water density 1000 kg/m³.
 - [`kv_to_k`](#kv_to_k): returns K (dimensionless); inputs Kv (m³/h at 1 bar), pipe diameter (m). Pipe velocity basis; exact definitions.

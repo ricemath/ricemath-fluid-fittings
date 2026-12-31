@@ -494,3 +494,8 @@ pub fn exit_normal<T: Float>() -> T {
 }
 
 pub use crate::uncertain::entrance_u::*;
+
+#[rustfmt::skip]
+#[path = "generated/entrance.rs"]
+mod forms;
+pub use forms::*;

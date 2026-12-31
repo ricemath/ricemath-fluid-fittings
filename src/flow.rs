@@ -269,3 +269,8 @@ fn coefficient<T: Float>(meter: Meter, d: T, d_o: T, re: T) -> Result<T, Error> 
     }
 }
 pub use crate::uncertain::flow_u::*;
+
+#[rustfmt::skip]
+#[path = "generated/flow.rs"]
+mod forms;
+pub use forms::*;
