@@ -13,7 +13,7 @@ const config = ts.readConfigFile(path.join(root, "tsconfig.json"), ts.sys.readFi
 if (config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText, "\n"));
 const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
 const program = ts.createProgram(
-  [...parsed.fileNames, ...ts.sys.readDirectory(path.join(root, "tests"), [".ts"])],
+  [...new Set([...parsed.fileNames, ...ts.sys.readDirectory(root, [".ts"], ["node_modules"])])],
   { ...parsed.options, types: ["node"], typeRoots: [path.join(tools, "node_modules/@types")] },
 );
 

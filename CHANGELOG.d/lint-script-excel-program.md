@@ -1,0 +1,1 @@
+- Include every Excel TypeScript file in the ESLint program so the all-language lint script checks examples with the existing strict rules.
