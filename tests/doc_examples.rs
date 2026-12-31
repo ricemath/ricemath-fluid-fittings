@@ -176,6 +176,80 @@ fn guide_examples_match_executable_tests() {
     }
 }
 
+// Given the worked examples page, when checked, then every Rust example matches an executable test and its result.
+#[test]
+fn worked_examples_page_matches_executable_tests() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let folder = root.join("docs/pages");
+    if !folder.is_dir() {
+        eprintln!("docs/pages is absent in the unpacked crate; skipping page check");
+        return;
+    }
+    let page_path = folder.join("examples.md");
+    let page = std::fs::read_to_string(page_path).expect("worked examples page must exist");
+    let source = include_str!("doc_examples.rs");
+    let cases = [
+        ("pipe expansion", "worked_example_expansion", "K = 0.5625"),
+        (
+            "pressure drop",
+            "worked_example_pressure_drop",
+            "Pressure drop = 1000 Pa",
+        ),
+        ("sharp pipe entrance", "worked_example_entrance", "K = 0.57"),
+    ];
+    assert!(page.starts_with("# Worked examples\n"));
+    assert!(page.matches("```rust\n").count() >= cases.len());
+    assert_eq!(page.matches("```python\n").count(), cases.len());
+    for (heading, test, result) in cases {
+        assert!(page.contains(&format!("## {heading}")), "{heading}");
+        assert!(page.contains(result), "missing result {result}");
+        let block = page
+            .split_once(&format!("## {heading}"))
+            .and_then(|(_, rest)| rest.split_once("```rust\n"))
+            .and_then(|(_, rest)| rest.split_once("```"))
+            .map(|(body, _)| body.trim());
+        let signature = format!("fn {test}()");
+        let tested = source
+            .split_once(&signature)
+            .and_then(|(_, rest)| rest.split_once("{\n"))
+            .and_then(|(_, rest)| rest.split_once("\n}"))
+            .map(|(body, _)| body.trim());
+        assert_eq!(block, tested, "{heading} Rust block must match its test");
+    }
+}
+
+// Given worked example inputs, when evaluated, then their displayed outputs are exact.
+#[test]
+fn worked_example_expansion() -> Result<(), ricemath_fluid_fittings::Error> {
+    use ricemath_fluid_fittings::{Error, expansion_sudden};
+    let small_diameter_m = 0.05_f64;
+    let large_diameter_m = 0.10;
+    let k = expansion_sudden(small_diameter_m, large_diameter_m)?;
+    println!("K = {k}");
+    assert_eq!(k, 0.5625);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn worked_example_pressure_drop() -> Result<(), ricemath_fluid_fittings::Error> {
+    use ricemath_fluid_fittings::{Error, pressure_drop};
+    let k = 0.5_f64;
+    let density_kg_m3 = 1000.0;
+    let velocity_m_s = 2.0;
+    let dp_pa = pressure_drop(k, density_kg_m3, velocity_m_s)?;
+    println!("Pressure drop = {dp_pa} Pa");
+    assert_eq!(dp_pa, 1000.0);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn worked_example_entrance() {
+    use ricemath_fluid_fittings::entrance_sharp;
+    let k = entrance_sharp::<f64>();
+    println!("K = {k}");
+    assert_eq!(k, 0.57);
+}
+
 // Given the guide inputs, when computed, then the example and edge checks succeed.
 #[test]
 fn convert_valve_flow_coefficients_block_1() -> Result<(), ricemath_fluid_fittings::Error> {

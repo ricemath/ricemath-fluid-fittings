@@ -136,6 +136,8 @@ Kv and Cv use water at 1000 kg/m³. Each K uses the velocity basis that its note
 
 Task guides:
 
+- [Worked examples](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/pages/examples.md).
+
 - [Convert valve Cv, Kv and K](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/guide/convert-valve-flow-coefficients.md).
 - [Calculate pressure drop from a loss coefficient](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/guide/pressure-drop-from-loss-coefficient.md).
 - [Calculate pipe entrance and exit losses](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/guide/pipe-entrance-and-exit-loss-coefficients.md).
