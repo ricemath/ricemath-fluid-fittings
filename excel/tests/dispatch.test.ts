@@ -129,7 +129,7 @@ await test("Given missing tools, when the gate runs, then it fails without chang
       { encoding: "utf8" },
     );
     assert.equal(result.status, 1);
-    assert.match(result.stderr, new RegExp(`gate: ERROR: required tool ${tool} is not installed`));
+    assert.match(result.stderr, new RegExp(`^MISSING TOOL: ${tool}$`, "m"));
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
   }
   assert.deepEqual(snapshot(), before);
