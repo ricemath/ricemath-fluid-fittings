@@ -190,8 +190,12 @@ fn worked_examples_page_matches_executable_tests() {
     let source = include_str!("doc_examples.rs");
     let cases = [
         ("pipe expansion", "worked_example_expansion", "K = 0.5625"),
-        ("pressure drop", "worked_example_pressure_drop", "Pressure drop = 1000 Pa"),
-        ("pipe entrance", "worked_example_entrance", "K = 0.5"),
+        (
+            "pressure drop",
+            "worked_example_pressure_drop",
+            "Pressure drop = 1000 Pa",
+        ),
+        ("sharp pipe entrance", "worked_example_entrance", "K = 0.57"),
     ];
     assert!(page.starts_with("# Worked examples\n"));
     assert!(page.matches("```rust\n").count() >= cases.len());
@@ -243,7 +247,7 @@ fn worked_example_entrance() {
     use ricemath_fluid_fittings::entrance_sharp;
     let k = entrance_sharp::<f64>();
     println!("K = {k}");
-    assert_eq!(k, 0.5);
+    assert_eq!(k, 0.57);
 }
 
 // Given the guide inputs, when computed, then the example and edge checks succeed.

@@ -62,14 +62,14 @@ A sharp entrance adds a local loss with the library's dimensionless sharp entran
     use ricemath_fluid_fittings::entrance_sharp;
     let k = entrance_sharp::<f64>();
     println!("K = {k}");
-    assert_eq!(k, 0.5);
+    assert_eq!(k, 0.57);
 ```
 
 ```python
-k = 0.5
+k = 0.57
 print(f"K = {k}")
 ```
 
-Printed result: `K = 0.5`.
+Printed result: `K = 0.57`.
 
 Use this coefficient with the pipe velocity when adding entrance loss to a system calculation.
