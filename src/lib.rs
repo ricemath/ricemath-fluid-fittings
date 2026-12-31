@@ -36,6 +36,8 @@
 //! A loss coefficient `K` gives the pressure drop `dp = K rho v^2 / 2` at the velocity `v`
 //! of the cross-section that the function names. Angles are in degrees.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform. The
 //! crate also uses `ricemath-core` for shared measured-value types and floating-point support.
@@ -53,6 +55,7 @@
 
 mod error;
 mod float;
+mod number;
 
 #[cfg(feature = "simd")]
 #[cfg_attr(
@@ -82,6 +85,7 @@ pub use batch::*;
 pub use error::Error;
 pub use float::Float;
 pub use meter::{Meter, Taps};
+pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of every public function of the function modules.
 pub use basis::{change_k_basis, k_from_pressure_drop, pressure_drop};

@@ -1,0 +1,1 @@
+- Rust: exact input numbers now include `i32`, `u32`, `i64`, `u64`, and `Fraction` ratios through `ExactNumber`; integers that cannot be represented exactly as `f64` are rejected.
