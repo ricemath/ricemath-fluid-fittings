@@ -5,11 +5,10 @@ docs/language-coverage.md has the exceptions: a table with rows `| language | fu
 The function may be a pattern (`*_u`). A reason such as "later" is refused.
 tools/language_gaps.txt has the functions that are not written yet: `function: language language`.
 This list only becomes shorter: --write takes lines away, and makes the file when there is none.
---exports compares the header with the names in the compiled C library.
+--exports compares the header with the names in the compiled C library (its string table).
 """
 
 import re
-import subprocess
 import sys
 from collections import Counter
 from fnmatch import fnmatch
@@ -170,9 +169,8 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
 
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
-    command = ["nm", "--dynamic", "--defined-only", "--format=posix", library]
-    done = subprocess.run(command, capture_output=True, text=True, check=True)
-    there = {x.split()[0] for x in done.stdout.splitlines() if x.startswith("rm_")}
+    data = Path(library).read_bytes()  # the names of the dynamic symbol table, one per string
+    there = {x.decode() for x in re.findall(rb"(?<=\x00)rm_\w+(?=\x00)", data)}
     want = c_names(root)
     out = [f"{n} is in the header and not in the library" for n in sorted(want - there)]
     return out + [f"{n} is in the library and not in the header" for n in sorted(there - want)]

@@ -1,0 +1,1 @@
+- Each language folder is compared with the C header and the header with the C library (tools/check_language_functions.py, docs/language-coverage.md, tools/language_gaps.txt).
