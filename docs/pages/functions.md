@@ -20,6 +20,8 @@ This library tells you how much pressure a [pipe fitting](https://en.wikipedia.o
 - Read the mass flow from a meter with [mass_flow](#mass_flow). Predict the pressure difference of a given flow with [differential_pressure](#differential_pressure).
 - Run many lanes in one call: [expansion_sudden_batch](#expansion_sudden_batch) and the other batch functions.
 
+For number inputs, the plain `name` form uses `f64` by default; generic functions also accept `f32` directly. A generated `name_f32` form takes `f32` and rounds its result once, while `name_u` takes measured numbers and `name_ratio` takes integers and exact ratios. A ratio result is exact when `docs/number-forms.tsv` gives a formula; otherwise it rounds each ratio once to `f64`. An integer that `f64` cannot hold is an error. For example, `pressure_drop(0.5_f64, 1000.0, 2.0)` gives `1000.0`; `pressure_drop(0.5_f32, 1000.0, 2.0)` gives `1000.0_f32`; `pressure_drop_u(Measured::exact(0.5), Measured::exact(1000.0), Measured::exact(2.0))` gives value `1000.0` and standard deviation `0.0`; and `pressure_drop_ratio((1, 2), 1000_i64, 2_i64)` gives `1000.0`.
+
 **Who uses it:**
 
 - Process and plant engineers, who add up the losses of all the bends and valves of a line to choose a [pump](https://en.wikipedia.org/wiki/Pump).

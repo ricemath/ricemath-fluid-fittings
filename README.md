@@ -1692,6 +1692,7 @@ assert_eq!(r.value, plain);
 
 Read [numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/docs/guide/numbers-with-an-uncertainty.md) for warnings, corners and correlated inputs.
 
+Plain functions named `name` use `f64` by default; generic functions also accept `f32` directly. A generated `name_f32` form takes `f32`, calculates in `f64`, and rounds the result once. A `name_u` form takes measured numbers. A `name_ratio` form takes integers and exact ratios. Its result is exact when the list in `docs/number-forms.tsv` gives a formula; otherwise it rounds the ratios once to `f64`. An integer that `f64` cannot hold is an error. For example, `pressure_drop(0.5_f64, 1000.0, 2.0)` gives `1000.0`; `pressure_drop(0.5_f32, 1000.0, 2.0)` gives `1000.0_f32`; `pressure_drop_u(Measured::exact(0.5), Measured::exact(1000.0), Measured::exact(2.0))` gives a value of `1000.0` with standard deviation `0.0`; and `pressure_drop_ratio((1, 2), 1000_i64, 2_i64)` gives `1000.0`.
 ## Release notes
 
 Newest first. These notes list what a Rust user can see. Read the [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-fittings/blob/main/CHANGELOG.md).
