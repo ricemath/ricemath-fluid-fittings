@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-expansion_sudden_batch	yes	native	-	rounded	yes		&[0.05_f64, 0.1], &[0.1, 0.1], &mut out	?
-change_k_basis_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0], &[1.0], &mut out	?
-pressure_drop_batch	yes	native	-	rounded	yes		&[2.0_f64], &[1000.0], &[3.0], &mut out	?
-k_from_pressure_drop_batch	yes	native	-	rounded	yes		&[9000.0_f64], &[1000.0], &[3.0], &mut out	?
+expansion_sudden_batch	yes	native	-	rounded	yes		&[0.05_f64, 0.1], &[0.1, 0.1], &mut [Ok(0.0); 2]	no exact arithmetic formula
+change_k_basis_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0], &[1.0], &mut [Ok(0.0); 1]	no exact arithmetic formula
+pressure_drop_batch	yes	native	-	rounded	yes		&[2.0_f64], &[1000.0], &[3.0], &mut [Ok(0.0); 1]	no exact arithmetic formula
+k_from_pressure_drop_batch	yes	native	-	rounded	yes		&[9000.0_f64], &[1000.0], &[3.0], &mut [Ok(0.0); 1]	no exact arithmetic formula

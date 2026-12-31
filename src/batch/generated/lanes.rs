@@ -80,27 +80,27 @@ mod tests {
 
     #[test]
     fn expansion_sudden_batch_forms() {
-        assert_eq!(expansion_sudden_batch_ratio(&[(1, 20), (1, 10)], &[(1, 10), (1, 10)], &mut out, &mut [0.0; 64]), super::super::expansion_sudden_batch(&[0.05, 0.1], &[0.1, 0.1], &mut out));
+        assert_eq!(expansion_sudden_batch_ratio(&[(1, 20), (1, 10)], &[(1, 10), (1, 10)], &mut [Ok(0.0); 2], &mut [0.0; 64]), super::super::expansion_sudden_batch(&[0.05, 0.1], &[0.1, 0.1], &mut [Ok(0.0); 2]));
     }
 
     #[test]
     fn change_k_basis_batch_forms() {
-        assert_eq!(change_k_basis_batch_ratio(&[1_i64], &[1_i64], &[1_i64], &mut out, &mut [0.0; 64]), super::super::change_k_basis_batch(&[1.0], &[1.0], &[1.0], &mut out));
-        let big = change_k_basis_batch_ratio(&[9_007_199_254_740_993_i64], &[1_i64], &[1_i64], &mut out, &mut [0.0; 64]);
+        assert_eq!(change_k_basis_batch_ratio(&[1_i64], &[1_i64], &[1_i64], &mut [Ok(0.0); 1], &mut [0.0; 64]), super::super::change_k_basis_batch(&[1.0], &[1.0], &[1.0], &mut [Ok(0.0); 1]));
+        let big = change_k_basis_batch_ratio(&[9_007_199_254_740_993_i64], &[1_i64], &[1_i64], &mut [Ok(0.0); 1], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("k1")));
     }
 
     #[test]
     fn pressure_drop_batch_forms() {
-        assert_eq!(pressure_drop_batch_ratio(&[2_i64], &[1_000_i64], &[3_i64], &mut out, &mut [0.0; 64]), super::super::pressure_drop_batch(&[2.0], &[1_000.0], &[3.0], &mut out));
-        let big = pressure_drop_batch_ratio(&[9_007_199_254_740_993_i64], &[1_000_i64], &[3_i64], &mut out, &mut [0.0; 64]);
+        assert_eq!(pressure_drop_batch_ratio(&[2_i64], &[1_000_i64], &[3_i64], &mut [Ok(0.0); 1], &mut [0.0; 64]), super::super::pressure_drop_batch(&[2.0], &[1_000.0], &[3.0], &mut [Ok(0.0); 1]));
+        let big = pressure_drop_batch_ratio(&[9_007_199_254_740_993_i64], &[1_000_i64], &[3_i64], &mut [Ok(0.0); 1], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("k")));
     }
 
     #[test]
     fn k_from_pressure_drop_batch_forms() {
-        assert_eq!(k_from_pressure_drop_batch_ratio(&[9_000_i64], &[1_000_i64], &[3_i64], &mut out, &mut [0.0; 64]), super::super::k_from_pressure_drop_batch(&[9_000.0], &[1_000.0], &[3.0], &mut out));
-        let big = k_from_pressure_drop_batch_ratio(&[9_007_199_254_740_993_i64], &[1_000_i64], &[3_i64], &mut out, &mut [0.0; 64]);
+        assert_eq!(k_from_pressure_drop_batch_ratio(&[9_000_i64], &[1_000_i64], &[3_i64], &mut [Ok(0.0); 1], &mut [0.0; 64]), super::super::k_from_pressure_drop_batch(&[9_000.0], &[1_000.0], &[3.0], &mut [Ok(0.0); 1]));
+        let big = k_from_pressure_drop_batch_ratio(&[9_007_199_254_740_993_i64], &[1_000_i64], &[3_i64], &mut [Ok(0.0); 1], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("dp")));
     }
 }
