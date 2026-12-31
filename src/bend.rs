@@ -184,6 +184,11 @@ pub fn bend_miter<T: Float>(angle: T) -> Result<T, Error> {
 
 pub use crate::uncertain::bend_u::*;
 
+#[rustfmt::skip]
+#[path = "generated/bend.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::check_bend_angle;

@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+diffuser_conical	yes	native	yes	rounded	yes		0.05_f64, 0.1, 180.0, 0.0	
+diffuser_curved	yes	native	yes	rounded	yes		1.0_f64, 1.0, 0.5	
+diffuser_pipe_reducer	yes	native	yes	rounded	yes		?	

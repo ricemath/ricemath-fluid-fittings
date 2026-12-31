@@ -527,3 +527,8 @@ pub fn orifice_coefficient_from_loss<T: Float>(d: T, d_o: T, k: T) -> Result<T, 
     value((gap4 / (fourth * (k + T::TWO * k.sqrt()))).sqrt())
 }
 pub use crate::uncertain::orifice_u::*;
+
+#[rustfmt::skip]
+#[path = "generated/orifice.rs"]
+mod forms;
+pub use forms::*;

@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+isa_1932_nozzle_coefficient	yes	native	yes	rounded	yes		1.0_f64, 0.5, 1.0e6	
+long_radius_nozzle_coefficient	yes	native	yes	rounded	yes		1.0_f64, 0.5, 1.0e6	
+venturi_nozzle_coefficient	yes	native	yes	rounded	yes		1.0_f64, 0.5	
+nozzle_expansibility	yes	native	yes	rounded	yes		0.1_f64, 0.05, 1.0e5, 0.9e5, 1.4	

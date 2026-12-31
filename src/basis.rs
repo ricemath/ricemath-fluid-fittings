@@ -180,3 +180,8 @@ pub fn k_from_pressure_drop<T: Float>(dp: T, rho: T, v: T) -> Result<T, Error> {
 }
 
 pub use crate::uncertain::basis_u::*;
+
+#[rustfmt::skip]
+#[path = "generated/basis.rs"]
+mod forms;
+pub use forms::*;

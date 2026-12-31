@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+orifice_coefficient	yes	native	yes	rounded	yes		0.1_f64, 0.05, 1.0e6, Taps::Corner	
+orifice_expansibility	yes	native	yes	rounded	yes		0.1_f64, 0.05, 2.0e5, 1.8e5, 1.4	
+orifice_pressure_loss	yes	native	yes	rounded	yes		0.1_f64, 0.05, 0.6, 1_000.0	
+orifice_loss_coefficient	yes	native	yes	rounded	yes		0.1_f64, 0.05, 0.6	
+orifice_quarter_circle_coefficient	yes	native	yes	rounded	yes		0.1_f64, 0.05	
+orifice_coefficient_from_loss	yes	native	yes	rounded	yes		0.1_f64, 0.05, 10.0	

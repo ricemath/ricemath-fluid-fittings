@@ -71,3 +71,8 @@ pub fn expansion_sudden<T: Float>(d1: T, d2: T) -> Result<T, Error> {
 }
 
 pub use crate::uncertain::expansion_u::*;
+
+#[rustfmt::skip]
+#[path = "generated/expansion.rs"]
+mod forms;
+pub use forms::*;
