@@ -1,5 +1,7 @@
 from typing import Protocol, TypeVar, overload
 
+from . import _forms
+from ._forms import *
 from ._native import Detail
 
 class _Uncertain(Protocol):
@@ -507,3 +509,4 @@ def cv_to_k(cv: float | _U, d: float | _U) -> float | _U: ...
 def cv_to_k_f32(cv: float, d: float) -> float: ...
 @overload
 def cv_to_k_f32(cv: float | _U, d: float | _U) -> float | _U: ...
+__all__ += _forms.__all__

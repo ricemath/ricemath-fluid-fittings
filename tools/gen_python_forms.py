@@ -66,7 +66,10 @@ def table_text(found: dict[str, tuple[list[str], list[str]]]) -> str:
 
 def stub_text(found: dict[str, tuple[list[str], list[str]]]) -> str:
     """Return the text of _forms.pyi."""
-    out = [FIRST, "from fractions import Fraction", "", "__all__: list[str]", ""]
+    names = [f"{n}_ratio" for n, a in found.items() if a[0]]
+    names += [f"{n}_i64" for n, a in found.items() if a[1]]
+    out = [FIRST, "from fractions import Fraction", "", "__all__ = ["]
+    out += [f'    "{n}",' for n in sorted(names)] + ["]", ""]
     for name, (ratio, integer) in found.items():
         if ratio:
             args = ", ".join(
