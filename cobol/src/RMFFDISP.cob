@@ -66,36 +66,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "cv_to_kv_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_cv_to_kv_ratio" USING
-                BY VALUE LK-A(1)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_cv_to_kv_ratio_f32" USING
-                BY VALUE WD1
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "cv_to_kv_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_cv_to_kv_i64" USING
-                BY VALUE LK-A(1)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_cv_to_kv_i64_f32" USING
-                BY VALUE WD1
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "kv_to_cv"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_kv_to_cv" USING
@@ -106,36 +76,6 @@ MAIN.
             MOVE LK-A(1) TO WF1
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_kv_to_cv_f32" USING
-                BY VALUE WD1
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "kv_to_cv_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_kv_to_cv_ratio" USING
-                BY VALUE LK-A(1)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_kv_to_cv_ratio_f32" USING
-                BY VALUE WD1
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "kv_to_cv_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_kv_to_cv_i64" USING
-                BY VALUE LK-A(1)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_kv_to_cv_i64_f32" USING
                 BY VALUE WD1
                 BY REFERENCE WO32
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
@@ -153,42 +93,6 @@ MAIN.
             MOVE LK-A(2) TO WF2
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_k_to_kv_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "k_to_kv_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_k_to_kv_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_k_to_kv_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "k_to_kv_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_k_to_kv_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_k_to_kv_i64_f32" USING
                 BY VALUE WD1
                 BY VALUE WD2
                 BY REFERENCE WO32
@@ -213,42 +117,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "kv_to_k_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_kv_to_k_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_kv_to_k_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "kv_to_k_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_kv_to_k_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_kv_to_k_i64_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "k_to_cv"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_k_to_cv" USING
@@ -261,42 +129,6 @@ MAIN.
             MOVE LK-A(2) TO WF2
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_k_to_cv_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "k_to_cv_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_k_to_cv_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_k_to_cv_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "k_to_cv_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_k_to_cv_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_k_to_cv_i64_f32" USING
                 BY VALUE WD1
                 BY VALUE WD2
                 BY REFERENCE WO32
@@ -321,42 +153,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "cv_to_k_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_cv_to_k_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_cv_to_k_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "cv_to_k_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_cv_to_k_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_cv_to_k_i64_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "change_k_basis"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_change_k_basis" USING
@@ -371,48 +167,6 @@ MAIN.
             MOVE LK-A(3) TO WF3
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_change_k_basis_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "change_k_basis_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_change_k_basis_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_change_k_basis_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "change_k_basis_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_change_k_basis_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_change_k_basis_i64_f32" USING
                 BY VALUE WD1
                 BY VALUE WD2
                 BY VALUE WD3
@@ -441,48 +195,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "pressure_drop_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_pressure_drop_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_pressure_drop_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "pressure_drop_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_pressure_drop_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_pressure_drop_i64_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "k_from_pressure_drop"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_k_from_pressure_drop" USING
@@ -504,48 +216,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "k_from_pressure_drop_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_k_from_pressure_drop_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_k_from_pressure_drop_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "k_from_pressure_drop_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_k_from_pressure_drop_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_k_from_pressure_drop_i64_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "expansion_sudden"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_expansion_sudden" USING
@@ -558,42 +228,6 @@ MAIN.
             MOVE LK-A(2) TO WF2
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_expansion_sudden_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "expansion_sudden_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_expansion_sudden_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_expansion_sudden_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "expansion_sudden_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_expansion_sudden_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_expansion_sudden_i64_f32" USING
                 BY VALUE WD1
                 BY VALUE WD2
                 BY REFERENCE WO32
@@ -642,42 +276,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "entrance_rounded_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_entrance_rounded_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_entrance_rounded_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "entrance_rounded_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_entrance_rounded_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_entrance_rounded_i64_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "entrance_angled"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_entrance_angled" USING
@@ -688,36 +286,6 @@ MAIN.
             MOVE LK-A(1) TO WF1
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_entrance_angled_f32" USING
-                BY VALUE WD1
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "entrance_angled_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_entrance_angled_ratio" USING
-                BY VALUE LK-A(1)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_entrance_angled_ratio_f32" USING
-                BY VALUE WD1
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "entrance_angled_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_entrance_angled_i64" USING
-                BY VALUE LK-A(1)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_entrance_angled_i64_f32" USING
                 BY VALUE WD1
                 BY REFERENCE WO32
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
@@ -744,48 +312,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "entrance_beveled_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_entrance_beveled_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_entrance_beveled_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "entrance_beveled_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_entrance_beveled_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_entrance_beveled_i64_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "entrance_distance"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_entrance_distance" USING
@@ -804,42 +330,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "entrance_distance_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_entrance_distance_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_entrance_distance_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "entrance_distance_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_entrance_distance_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_entrance_distance_i64_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "contraction_sudden"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_contraction_sudden" USING
@@ -852,42 +342,6 @@ MAIN.
             MOVE LK-A(2) TO WF2
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_contraction_sudden_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "contraction_sudden_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_contraction_sudden_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_contraction_sudden_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "contraction_sudden_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_contraction_sudden_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_contraction_sudden_i64_f32" USING
                 BY VALUE WD1
                 BY VALUE WD2
                 BY REFERENCE WO32
@@ -915,48 +369,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "contraction_rounded_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_contraction_rounded_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_contraction_rounded_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "contraction_rounded_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_contraction_rounded_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_contraction_rounded_i64_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "contraction_conical"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_contraction_conical" USING
@@ -973,54 +385,6 @@ MAIN.
             MOVE LK-A(4) TO WF4
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_contraction_conical_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "contraction_conical_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_contraction_conical_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_contraction_conical_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "contraction_conical_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_contraction_conical_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_contraction_conical_i64_f32" USING
                 BY VALUE WD1
                 BY VALUE WD2
                 BY VALUE WD3
@@ -1053,54 +417,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "diffuser_conical_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_diffuser_conical_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_diffuser_conical_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "diffuser_conical_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_diffuser_conical_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_diffuser_conical_i64_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "bend_rounded"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_bend_rounded" USING
@@ -1125,54 +441,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "bend_rounded_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_bend_rounded_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_bend_rounded_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "bend_rounded_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_bend_rounded_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_bend_rounded_i64_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "bend_miter"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_bend_miter" USING
@@ -1183,36 +451,6 @@ MAIN.
             MOVE LK-A(1) TO WF1
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_bend_miter_f32" USING
-                BY VALUE WD1
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "bend_miter_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_bend_miter_ratio" USING
-                BY VALUE LK-A(1)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_bend_miter_ratio_f32" USING
-                BY VALUE WD1
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "bend_miter_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_bend_miter_i64" USING
-                BY VALUE LK-A(1)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_bend_miter_i64_f32" USING
                 BY VALUE WD1
                 BY REFERENCE WO32
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
@@ -1236,60 +474,6 @@ MAIN.
             MOVE LK-A(5) TO WF5
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_orifice_expansibility_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY VALUE WD5
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "orifice_expansibility_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_orifice_expansibility_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY VALUE LK-A(5)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-A(5) TO WF5
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_orifice_expansibility_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY VALUE WD5
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "orifice_expansibility_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_orifice_expansibility_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY VALUE LK-A(5)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-A(5) TO WF5
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_orifice_expansibility_i64_f32" USING
                 BY VALUE WD1
                 BY VALUE WD2
                 BY VALUE WD3
@@ -1323,54 +507,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "orifice_pressure_loss_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_orifice_pressure_loss_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_orifice_pressure_loss_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "orifice_pressure_loss_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_orifice_pressure_loss_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_orifice_pressure_loss_i64_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "orifice_loss_coefficient"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_orifice_loss_coefficient" USING
@@ -1385,48 +521,6 @@ MAIN.
             MOVE LK-A(3) TO WF3
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_orifice_loss_coefficient_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "orifice_loss_coefficient_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_orifice_loss_coefficient_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_orifice_loss_coefficient_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "orifice_loss_coefficient_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_orifice_loss_coefficient_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_orifice_loss_coefficient_i64_f32" USING
                 BY VALUE WD1
                 BY VALUE WD2
                 BY VALUE WD3
@@ -1455,48 +549,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "isa_1932_nozzle_coefficient_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_isa_1932_nozzle_coefficient_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_isa_1932_nozzle_coefficient_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "isa_1932_nozzle_coefficient_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_isa_1932_nozzle_coefficient_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_isa_1932_nozzle_coefficient_i64_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "long_radius_nozzle_coefficient"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_long_radius_nozzle_coefficient" USING
@@ -1511,48 +563,6 @@ MAIN.
             MOVE LK-A(3) TO WF3
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_long_radius_nozzle_coefficient_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "long_radius_nozzle_coefficient_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_long_radius_nozzle_coefficient_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_long_radius_nozzle_coefficient_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "long_radius_nozzle_coefficient_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_long_radius_nozzle_coefficient_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_long_radius_nozzle_coefficient_i64_f32" USING
                 BY VALUE WD1
                 BY VALUE WD2
                 BY VALUE WD3
@@ -1578,42 +588,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "venturi_nozzle_coefficient_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_venturi_nozzle_coefficient_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_venturi_nozzle_coefficient_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "venturi_nozzle_coefficient_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_venturi_nozzle_coefficient_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_venturi_nozzle_coefficient_i64_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "nozzle_expansibility"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_nozzle_expansibility" USING
@@ -1632,60 +606,6 @@ MAIN.
             MOVE LK-A(5) TO WF5
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_nozzle_expansibility_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY VALUE WD5
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "nozzle_expansibility_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_nozzle_expansibility_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY VALUE LK-A(5)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-A(5) TO WF5
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_nozzle_expansibility_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY VALUE WD5
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "nozzle_expansibility_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_nozzle_expansibility_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY VALUE LK-A(5)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-A(5) TO WF5
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_nozzle_expansibility_i64_f32" USING
                 BY VALUE WD1
                 BY VALUE WD2
                 BY VALUE WD3
@@ -1720,56 +640,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "orifice_coefficient_ratio"
-        IF LK-SINGLE = 0
-            MOVE LK-A(4) TO WI
-            CALL "rm_fluidfittings_orifice_coefficient_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE WI
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WI
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_orifice_coefficient_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WI
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "orifice_coefficient_i64"
-        IF LK-SINGLE = 0
-            MOVE LK-A(4) TO WI
-            CALL "rm_fluidfittings_orifice_coefficient_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE WI
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WI
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_orifice_coefficient_i64_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WI
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "mass_flow"
         IF LK-SINGLE = 0
             MOVE LK-A(1) TO WI
@@ -1793,74 +663,6 @@ MAIN.
             MOVE LK-A(7) TO WF7
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_mass_flow_f32" USING
-                BY VALUE WI
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY VALUE WD5
-                BY VALUE WD6
-                BY VALUE WD7
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "mass_flow_ratio"
-        IF LK-SINGLE = 0
-            MOVE LK-A(1) TO WI
-            CALL "rm_fluidfittings_mass_flow_ratio" USING
-                BY VALUE WI
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY VALUE LK-A(5)
-                BY VALUE LK-A(6)
-                BY VALUE LK-A(7)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WI
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-A(5) TO WF5
-            MOVE LK-A(6) TO WF6
-            MOVE LK-A(7) TO WF7
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_mass_flow_ratio_f32" USING
-                BY VALUE WI
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY VALUE WD5
-                BY VALUE WD6
-                BY VALUE WD7
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "mass_flow_i64"
-        IF LK-SINGLE = 0
-            MOVE LK-A(1) TO WI
-            CALL "rm_fluidfittings_mass_flow_i64" USING
-                BY VALUE WI
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY VALUE LK-A(5)
-                BY VALUE LK-A(6)
-                BY VALUE LK-A(7)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WI
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-A(5) TO WF5
-            MOVE LK-A(6) TO WF6
-            MOVE LK-A(7) TO WF7
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_mass_flow_i64_f32" USING
                 BY VALUE WI
                 BY VALUE WD2
                 BY VALUE WD3
@@ -1906,74 +708,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "differential_pressure_ratio"
-        IF LK-SINGLE = 0
-            MOVE LK-A(1) TO WI
-            CALL "rm_fluidfittings_differential_pressure_ratio" USING
-                BY VALUE WI
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY VALUE LK-A(5)
-                BY VALUE LK-A(6)
-                BY VALUE LK-A(7)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WI
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-A(5) TO WF5
-            MOVE LK-A(6) TO WF6
-            MOVE LK-A(7) TO WF7
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_differential_pressure_ratio_f32" USING
-                BY VALUE WI
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY VALUE WD5
-                BY VALUE WD6
-                BY VALUE WD7
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "differential_pressure_i64"
-        IF LK-SINGLE = 0
-            MOVE LK-A(1) TO WI
-            CALL "rm_fluidfittings_differential_pressure_i64" USING
-                BY VALUE WI
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY VALUE LK-A(5)
-                BY VALUE LK-A(6)
-                BY VALUE LK-A(7)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WI
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-A(5) TO WF5
-            MOVE LK-A(6) TO WF6
-            MOVE LK-A(7) TO WF7
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_differential_pressure_i64_f32" USING
-                BY VALUE WI
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY VALUE WD5
-                BY VALUE WD6
-                BY VALUE WD7
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "contraction_beveled"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_contraction_beveled" USING
@@ -1998,54 +732,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "contraction_beveled_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_contraction_beveled_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_contraction_beveled_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "contraction_beveled_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_contraction_beveled_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_contraction_beveled_i64_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "diffuser_curved"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_diffuser_curved" USING
@@ -2060,48 +746,6 @@ MAIN.
             MOVE LK-A(3) TO WF3
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_diffuser_curved_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "diffuser_curved_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_diffuser_curved_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_diffuser_curved_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "diffuser_curved_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_diffuser_curved_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_diffuser_curved_i64_f32" USING
                 BY VALUE WD1
                 BY VALUE WD2
                 BY VALUE WD3
@@ -2136,60 +780,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "diffuser_pipe_reducer_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_diffuser_pipe_reducer_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY VALUE LK-A(5)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-A(5) TO WF5
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_diffuser_pipe_reducer_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY VALUE WD5
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "diffuser_pipe_reducer_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_diffuser_pipe_reducer_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY VALUE LK-A(5)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-A(5) TO WF5
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_diffuser_pipe_reducer_i64_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY VALUE WD5
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "entrance_beveled_orifice"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_entrance_beveled_orifice" USING
@@ -2206,54 +796,6 @@ MAIN.
             MOVE LK-A(4) TO WF4
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_entrance_beveled_orifice_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "entrance_beveled_orifice_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_entrance_beveled_orifice_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_entrance_beveled_orifice_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY VALUE WD4
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "entrance_beveled_orifice_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_entrance_beveled_orifice_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY VALUE LK-A(4)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-A(4) TO WF4
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_entrance_beveled_orifice_i64_f32" USING
                 BY VALUE WD1
                 BY VALUE WD2
                 BY VALUE WD3
@@ -2280,42 +822,6 @@ MAIN.
                 BY REFERENCE RM-DETAIL RETURNING LK-STATUS
             MOVE WO32 TO LK-GOT
         END-IF
-    WHEN "orifice_quarter_circle_coefficient_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_orifice_quarter_circle_coefficient_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_orifice_quarter_circle_coefficient_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "orifice_quarter_circle_coefficient_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_orifice_quarter_circle_coefficient_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_orifice_quarter_circle_coefficient_i64_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
     WHEN "orifice_coefficient_from_loss"
         IF LK-SINGLE = 0
             CALL "rm_fluidfittings_orifice_coefficient_from_loss" USING
@@ -2330,48 +836,6 @@ MAIN.
             MOVE LK-A(3) TO WF3
             MOVE LK-GOT TO WO32
             CALL "rm_fluidfittings_orifice_coefficient_from_loss_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "orifice_coefficient_from_loss_ratio"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_orifice_coefficient_from_loss_ratio" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_orifice_coefficient_from_loss_ratio_f32" USING
-                BY VALUE WD1
-                BY VALUE WD2
-                BY VALUE WD3
-                BY REFERENCE WO32
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-            MOVE WO32 TO LK-GOT
-        END-IF
-    WHEN "orifice_coefficient_from_loss_i64"
-        IF LK-SINGLE = 0
-            CALL "rm_fluidfittings_orifice_coefficient_from_loss_i64" USING
-                BY VALUE LK-A(1)
-                BY VALUE LK-A(2)
-                BY VALUE LK-A(3)
-                BY REFERENCE LK-GOT
-                BY REFERENCE RM-DETAIL RETURNING LK-STATUS
-        ELSE
-            MOVE LK-A(1) TO WF1
-            MOVE LK-A(2) TO WF2
-            MOVE LK-A(3) TO WF3
-            MOVE LK-GOT TO WO32
-            CALL "rm_fluidfittings_orifice_coefficient_from_loss_i64_f32" USING
                 BY VALUE WD1
                 BY VALUE WD2
                 BY VALUE WD3
