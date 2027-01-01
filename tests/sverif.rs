@@ -1814,13 +1814,30 @@ fn independent_recheck_grade_matches_open_findings() {
         .lines()
         .filter(|line| line.starts_with("### F") && line.contains(": OPEN"))
         .map(|line| {
-            let grade = line.split("(grade ").nth(1).unwrap().split(')').next().unwrap();
-            grades.iter().position(|candidate| *candidate == grade).unwrap()
+            let grade = line
+                .split("(grade ")
+                .nth(1)
+                .unwrap()
+                .split(')')
+                .next()
+                .unwrap();
+            grades
+                .iter()
+                .position(|candidate| *candidate == grade)
+                .unwrap()
         })
         .max()
         .unwrap_or(0);
     let last: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
-    assert_eq!(last, ["SVERIF:", grades[worst], "2027-01-01", "1a223c52e597581e0e78e076ed126dce76af4869"]);
+    assert_eq!(
+        last,
+        [
+            "SVERIF:",
+            grades[worst],
+            "2027-01-01",
+            "1a223c52e597581e0e78e076ed126dce76af4869"
+        ]
+    );
     assert!(recheck.contains("F2") && recheck.contains("L-SOURCE"));
     assert!(recheck.contains("factory") && recheck.contains("not run"));
 }
