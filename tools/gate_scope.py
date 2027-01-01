@@ -84,15 +84,14 @@ def owner(name: str) -> str | None:
                 return lang
     if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
         # Match complete name components, so "r" cannot claim "shared" or "ruff".
-        filename = Path(name).name
+        aliases = {stem: lang for lang, (_, _, stems) in LANGUAGES.items() for stem in stems}
+        pattern = "|".join(re.escape(stem) for stem in sorted(aliases, key=len, reverse=True))
         found = {
-            lang
-            for lang, (_, _, stems) in LANGUAGES.items()
-            for stem in stems
-            if re.search(rf"(?:^|[._-]){re.escape(stem)}(?:[._-]|$)", filename)
+            aliases[match[1]]
+            for match in re.finditer(rf"(?:^|[/._-])({pattern})(?=[/._-]|$)", name)
         }
         return found.pop() if len(found) == 1 else None
-    return "" if name.startswith("docs/") else None
+    return "" if name.startswith("docs/") and name != "docs/c-api.md" else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
@@ -181,6 +180,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         for i, (title, _) in enumerate(parts[:-1])
         if title
         and title not in REPOSITORY
+        and not (title == "C library: release build" and langs - {"rust", "go"})
         and (
             language(title) not in {None, *langs}
             or ("rust" not in langs and CORE.match(title))
@@ -226,6 +226,56 @@ def valid(text: str) -> bool:
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
 
 
+def check_shortening() -> list[str]:
+    """Check observable step selection and prerequisites without running the gate."""
+    script = """#!/usr/bin/env bash
+set -eu
+step() { :; }
+step "repository check"
+:
+step "cargo test"
+:
+step "C library: release build"
+:
+step "C library: C99 smoke test"
+:
+step "Python lint v1"
+:
+step "PHP package tests"
+:
+step "WebAssembly: build"
+:
+step "Excel: tests"
+:
+step "Go: tests"
+:
+printf '\\nGATE GREEN\\n'
+"""
+    errors = []
+    for files, expected in (
+        (["php/a.php"], {"PHP package tests", "C library: release build"}),
+        (["tests/example.rs"], {"cargo test"}),
+        (["README.md"], set()),
+        (["excel/functions.ts"], {"Excel: tests", "WebAssembly: build", "C library: release build"}),
+        (["go/example.go"], {"Go: tests"}),
+    ):
+        short, _ = shorten(script, kept(files) or set())
+        titles = {title for title, _ in sections(short) if title}
+        if titles != expected | {"repository check", "Python lint v1"}:
+            errors.append(f"{files}: wrong generated steps: {sorted(titles)}")
+    # A removed step that defines a value or fills a folder needed later must stay.
+    prerequisite = '''step "Go: build"
+RESULT=ok
+mkdir -p target/shared
+step "PHP: tests"
+echo "$RESULT" target/shared/example
+'''
+    _, removed = shorten(prerequisite, {"php"})
+    if removed:
+        errors.append("a shared setup prerequisite was removed")
+    return errors
+
+
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     text = GATE.read_text()
@@ -246,6 +296,13 @@ def self_test() -> int:
             (["tools/gate.d/20-shared.sh"], None),
             (["tools/language_gaps/php.txt"], {"php"}),
             (["tools/lint/php.toml"], {"php"}),
+            (["tools/lint/php/rules.toml"], {"php"}),
+            (["tools/gate.d/20-excel-xll.sh"], {"xll", "excel", "wasm"}),
+            (["tools/gate.d/20-r.sh"], {"r"}),
+            (["tools/gate.d/20-php-swift.sh"], None),
+            (["tools/lint/shared.toml"], None),
+            (["docs/c-api.md"], None),
+            (["docs/wasm.md"], {"wasm"}),
             (["tools/lint/ruff.toml"], None),
             (["AGENTS.md", "README.md", "docs/guide/example.md"], set()),
             (["php/a.php", "AGENTS.md", "README.md", "docs/new-page.md"], {"php"}),
@@ -255,11 +312,13 @@ def self_test() -> int:
         )
         if kept(files) != want
     ]
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+    errors.extend(check_shortening())
+    for lang in [*LANGUAGES, "rust", ""]:
+        langs = kept([LANGUAGES[lang][1][0] + "example"]) if lang in LANGUAGES else {lang} - {""}
+        short, left_out = shorten(text, langs or set())
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
+        if any(language(title) in langs for title in left_out):
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
