@@ -330,7 +330,11 @@ def self_test() -> int:
     ]
     errors.extend(check_shortening())
     for lang in (*LANGUAGES, "rust", ""):
-        langs = (kept([LANGUAGES[lang][1][0] + "example"]) or set()) if lang in LANGUAGES else {lang} - {""}
+        langs = (
+            (kept([LANGUAGES[lang][1][0] + "example"]) or set())
+            if lang in LANGUAGES
+            else {lang} - {""}
+        )
         short, left_out = shorten(text, langs)
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
