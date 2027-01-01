@@ -80,6 +80,17 @@ def outcome(call: Callable[[], float]) -> float | str:
         return type(error).__name__
 
 
+def integer_note(name: str, args: list[float], skip: set[int]) -> str:
+    """Compare the integer form with the plain one; return a finding or an empty text."""
+    whole = [a if i in skip else max(1, round(a)) for i, a in enumerate(args)]
+    floats = [a if i in skip else float(a) for i, a in enumerate(whole)]
+    wanted = outcome(partial(getattr(ff, name), *floats))
+    result = outcome(partial(getattr(ff, name + "_i64"), *whole))
+    if isinstance(wanted, float) and isinstance(result, float) and same(wanted, result):
+        return ""
+    return "" if wanted == result else f"{name}_i64: {result} is not {wanted}"
+
+
 def forms() -> list[str]:
     """One call of each form with the example; compare with the plain function."""
     bad = []
@@ -98,15 +109,9 @@ def forms() -> list[str]:
             exact = [a if i in skip else Fraction(repr(a)) for i, a in enumerate(args)]
             got["_ratio"] = (getattr(ff, name + "_ratio")(*exact), 1e-12)
         if row["integer"] != "-":
-            whole = [a if i in skip else max(1, round(a)) for i, a in enumerate(args)]
-            floats = [a if i in skip else float(a) for i, a in enumerate(whole)]
-            wanted = outcome(partial(getattr(ff, name), *floats))
-            result = outcome(partial(getattr(ff, name + "_i64"), *whole))
-            close = isinstance(wanted, float) and isinstance(result, float)
-            if close and isinstance(wanted, float) and isinstance(result, float):
-                close = same(wanted, result)
-            if wanted != result and not close:
-                bad.append(f"{name}_i64: {result} is not {wanted}")
+            note = integer_note(name, args, skip)
+            if note:
+                bad.append(note)
         for suffix, (value, tolerance) in got.items():
             if abs(value - plain) > tolerance * max(abs(plain), 1e-300):
                 bad.append(f"{name}{suffix}: {value} is not {plain}")
