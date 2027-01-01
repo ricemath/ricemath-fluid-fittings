@@ -1,0 +1,1 @@
+- Kotlin, PHP, Swift and Visual Basic gate scripts now fail with a named `MISSING TOOL` error when their required compiler or runtime is unavailable. A focused gate step checks the diagnostics and rejects skipped-tool messages.
