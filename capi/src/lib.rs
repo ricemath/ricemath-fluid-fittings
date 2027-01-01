@@ -8,6 +8,7 @@
 use core::ffi::c_char;
 use ricemath_fluid_fittings::{Error, Meter, Taps};
 pub mod measured;
+#[rustfmt::skip]
 mod forms;
 pub use forms::*;
 mod propagate;
