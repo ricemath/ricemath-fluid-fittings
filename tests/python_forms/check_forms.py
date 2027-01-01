@@ -6,7 +6,9 @@ MODE is `coverage`, `forms` or `edges`. The examples come from docs/number-forms
 import importlib
 import re
 import sys
+from collections.abc import Callable
 from fractions import Fraction
+from functools import partial
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,12 +35,8 @@ def example(row: dict[str, str]) -> list[float | int] | None:
     text = row["example"]
     if "&" in text or text in {"", "()"}:
         return None
-    values = []
-    for item in (x.strip() for x in text.split(",")):
-        values.append(
-            code(item) if "::" in item else float(item.replace("_f64", "").replace("_", ""))
-        )
-    return values
+    items = [x.strip() for x in text.split(",")]
+    return [code(i) if "::" in i else float(i.replace("_f64", "").replace("_", "")) for i in items]
 
 
 def selectors(row: dict[str, str]) -> set[int]:
@@ -58,9 +56,9 @@ def coverage() -> list[str]:
             "_i64": row["integer"],
         }
         for suffix, state in wanted.items():
-            if state != "-" and not hasattr(ff, name + suffix):
-                if not (name in README and (row["reason"] or name) in README):
-                    bad.append(f"{name}{suffix}: missing and the page has no reason")
+            said = name in README and (row["reason"] or name) in README
+            if state != "-" and not hasattr(ff, name + suffix) and not said:
+                bad.append(f"{name}{suffix}: missing and the page has no reason")
         if "-" in (row["ratio"], row["integer"]) and name not in README:
             bad.append(f"{name}: has no such form and the page does not name it")
     return bad
@@ -71,7 +69,8 @@ def same(a: float, b: float) -> bool:
     return abs(a - b) <= 1e-12 * max(abs(a), abs(b), 1e-300)
 
 
-def outcome(call) -> float | str:
+def outcome(call: Callable[[], float]) -> float | str:
+    # float | str:
     """Return the result or the error class name."""
     try:
         return call()
@@ -87,7 +86,7 @@ def forms() -> list[str]:
         if args is None or row["f64"] == "-":
             continue
         skip = selectors(row)
-        plain = outcome(lambda: getattr(ff, name)(*args))
+        plain = outcome(partial(getattr(ff, name), *args))
         if isinstance(plain, str):
             continue  # a withdrawn function: no value to compare
         got = {}
@@ -99,8 +98,8 @@ def forms() -> list[str]:
         if row["integer"] != "-":
             whole = [a if i in skip else max(1, round(a)) for i, a in enumerate(args)]
             floats = [a if i in skip else float(a) for i, a in enumerate(whole)]
-            wanted = outcome(lambda: getattr(ff, name)(*floats))
-            result = outcome(lambda: getattr(ff, name + "_i64")(*whole))
+            wanted = outcome(partial(getattr(ff, name), *floats))
+            result = outcome(partial(getattr(ff, name + "_i64"), *whole))
             if wanted != result and not (isinstance(wanted, float) and same(wanted, result)):
                 bad.append(f"{name}_i64: {result} is not {wanted}")
         for suffix, (value, tolerance) in got.items():
@@ -109,13 +108,16 @@ def forms() -> list[str]:
     return bad
 
 
-def raises(kind: type[BaseException], call) -> bool:
+def raises(kind: type[BaseException], call: Callable[[], object]) -> bool:
     """Tell whether the call raises the error."""
     try:
         call()
     except kind:
         return True
     return False
+
+
+BOOLS = (bool(1), 1, 2)
 
 
 def edges() -> list[str]:
@@ -129,7 +131,7 @@ def edges() -> list[str]:
             ff.InvalidInputError, lambda: ff.change_k_basis_ratio(1, (1, 0), 2)
         ),
         "above f32": raises(ff.FluidFittingsError, lambda: ff.change_k_basis_f32(1, 1e39, 2)),
-        "bool": raises(TypeError, lambda: ff.change_k_basis_ratio(True, 1, 2)),
+        "bool": raises(TypeError, lambda: ff.change_k_basis_ratio(*BOOLS)),
         "float only": ff.change_k_basis_ratio(1.0, 0.1, 0.2) == ff.change_k_basis(1.0, 0.1, 0.2),
     }
     return [name for name, ok in checks.items() if not ok]
