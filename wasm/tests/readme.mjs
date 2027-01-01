@@ -89,7 +89,7 @@ const runInPackage = (code) => {
   try {
     const pkg = join(dir, 'node_modules', '@ricemath', 'fluid-fittings');
     mkdirSync(pkg, { recursive: true });
-    for (const f of ['package.json', 'fluid-fittings.js', 'fluid-fittings.d.ts']) copyFileSync(join(JS, f), join(pkg, f));
+    for (const f of ['package.json', 'fluid-fittings.js', 'fluid-fittings.d.ts', 'number-forms.js', 'number-forms.d.ts']) copyFileSync(join(JS, f), join(pkg, f));
     copyFileSync(WASM, join(pkg, 'fluid-fittings.wasm'));
     writeFileSync(join(dir, 'example.mjs'), code);
     return execFileSync('node', ['example.mjs'], { cwd: dir, encoding: 'utf8' }).trimEnd().split('\n');

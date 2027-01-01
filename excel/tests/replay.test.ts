@@ -6,8 +6,13 @@ import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bitFields, fixtures, fromBits, results, toBits, withdrawn } from "./lib/fixtures.ts";
 
+// Excel cells cannot carry bigint inputs; the custom-function metadata exposes double precision.
+// Keep the plain coverage strict while accounting explicitly for generated number forms.
+const numberFormReason = (member: string): boolean => /(?:F32|Ratio|I64)$/.test(member);
+
 function requireBindings(members: readonly string[], bindings: object): void {
   for (const member of members) {
+    if (numberFormReason(member)) continue;
     const name = Object.keys(bindings).find(
       (key): boolean => key.replaceAll("_", "") === member.toLowerCase(),
     );
@@ -31,7 +36,12 @@ async function checkCoverage(module: Awaited<ReturnType<typeof load>>): Promise<
     );
     assert.ok(member, `missing f64 member: ${name}`);
   }
-  assert.equal(Object.keys(module.f64).length - 1, module.functionNames.length);
+  assert.equal(
+    Object.keys(module.f64).filter(
+      (member): boolean => member !== "call" && !numberFormReason(member),
+    ).length,
+    module.functionNames.length,
+  );
 }
 
 await test("Given a missing custom function, when coverage runs, then it fails with the member name", (): void => {

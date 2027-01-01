@@ -1325,11 +1325,50 @@ A failed call throws `FluidFittingsError`. It has four fields:
 
 ## Number types
 
-- Inputs and results are JavaScript Numbers (`f64`, double precision).
-- `m.f32` rounds each input to single precision (`f32`), computes in `f32` and returns each result as a Number with the `f32` value.
-- Codes such as `meter` and `taps` are whole Numbers.
-- A result must be finite in the chosen precision. A result that is not finite gives `no_value`.
-- Use one module instance for each thread.
+Plain inputs and results are JavaScript `number` values (double precision).
+The ending `F32` rounds every real input with `Math.fround`, computes in single
+precision and returns the single precision value as a `number`. The existing
+`m.f32` object also computes in single precision. Meter and tap codes stay numbers.
+A value outside the finite range of single precision throws `FluidFittingsError`.
+
+The ending `Ratio` takes a `bigint` or `{ num, den }` with bigint parts for each
+real input. You can mix the two. The ending `I64` takes bigint integers only.
+Integers and ratio parts must fit signed 64 bits; a zero denominator is an error.
+An integer such as `9007199254740993n` that double precision cannot hold exactly
+is an error. An explicit ratio is rounded once to double precision before the
+formula runs. All ratio forms in the current list have rounded `number` results;
+there is no exact-result formula in this package's list.
+
+```js
+console.log(m.f64.pressureDrop(1, 1000, 2));
+console.log(m.f64.pressureDropF32(1, 1000, 2));
+console.log(m.f64.pressureDropI64(1n, 1000n, 2n));
+console.log(m.f64.pressureDropRatio({ num: 1n, den: 2n }, 1000n, 2n));
+```
+
+```text
+2000
+2000
+2000
+1000
+```
+
+`entrance_sharp` and `exit_normal` have no ratio or integer form: they have no
+real input. They do have an `F32` form.
+
+**Withdrawn.** The functions `cv_to_kv`, `kv_to_cv`, `k_to_kv`, `kv_to_k`,
+`isa_1932_nozzle_coefficient`, `long_radius_nozzle_coefficient`,
+`venturi_nozzle_coefficient` and `orifice_quarter_circle_coefficient` get no new
+forms. Their existing bindings remain; see the withdrawal notice above.
+For `mass_flow` and `differential_pressure`, the list's Venturi nozzle example
+is withdrawn too; use the supported Orifice meter (code 0).
+
+The functions `expansion_sudden_batch`, `change_k_basis_batch`,
+`pressure_drop_batch` and `k_from_pressure_drop_batch` have no JavaScript forms:
+the present scalar ABI cannot carry their input and output slices. `batch_kernel`
+is a Rust dispatch selector, with no real numbers and no JavaScript binding.
+
+Use one module instance for each thread.
 
 ## Measured inputs
 

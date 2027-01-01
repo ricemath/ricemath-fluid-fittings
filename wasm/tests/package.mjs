@@ -95,6 +95,8 @@ test('package.json: public, version of Cargo.toml, files list', async () => {
     'fluid-fittings.d.ts',
     'fluid-fittings.js',
     'fluid-fittings.wasm',
+    'number-forms.d.ts',
+    'number-forms.js',
   ]);
   assert.deepEqual(json.publishConfig, { access: 'public' });
   assert.equal(json.repository.directory, 'wasm/js');
