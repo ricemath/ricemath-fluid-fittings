@@ -44,6 +44,9 @@ const declared = new Set([...((block?.[1] ?? '') + forms).matchAll(/^ {2}(\w+)\(
 const members = new Set(Object.keys(m.f64).filter((k) => k !== 'call'));
 missing(members, declared, 'f64 of the module', 'Functions');
 missing(declared, members, 'Functions', 'f64 of the module');
+const singleMembers = new Set(Object.keys(m.f32).filter((k) => k !== 'call'));
+missing(declared, singleMembers, 'Functions', 'f32 of the module');
+missing(singleMembers, declared, 'f32 of the module', 'Functions');
 if ([...declared].filter((name) => !/(F32|Ratio|I64)$/.test(name)).length !== m.functionNames.length) {
   problems.push(`Functions has ${declared.size} members, the module ${m.functionNames.length} functions`);
 }
@@ -62,5 +65,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log(
-  `types check: ${sorted(runtime).length} value exports, ${declared.size} members of Functions equal the module`,
+  `types check: ${sorted(runtime).length} value exports, ${declared.size} declared members match both precision objects`,
 );

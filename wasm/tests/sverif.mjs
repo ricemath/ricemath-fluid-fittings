@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { FluidFittingsError, load, STATUS } from '../js/fluid-fittings.js';
+import { FORMS } from '../js/number-forms.js';
 
 const precision = process.argv[2];
 assert.ok(precision === 'f64' || precision === 'f32');
@@ -14,7 +15,8 @@ assert.deepEqual(STATUS, { OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE:
   NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100 });
 const camel = (name) => name.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
 const object = m[precision];
-assert.deepEqual(Object.keys(object).sort(), ['call', ...api.map((r) => camel(r[1]))].sort());
+const numberForms = FORMS.flatMap((row) => [row.f32, row.ratio, row.integer].filter((name) => name !== undefined));
+assert.deepEqual(Object.keys(object).sort(), ['call', ...api.map((r) => camel(r[1])), ...numberForms].sort());
 const view = new DataView(new ArrayBuffer(8));
 const bits = (v) => { view.setFloat64(0, v); return view.getBigUint64(0).toString(16).padStart(16, '0'); };
 const kinds = ['ok', 'invalid_input', 'no_value', 'no_convergence'];
