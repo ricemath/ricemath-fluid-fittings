@@ -13,7 +13,7 @@ const withdrawn = new Set((await readFile(new URL('docs/withdrawn.txt', root), '
   .split('\n').map((line) => line.split('\t')[0]).filter((name) => !name.includes('[')));
 const page = await readFile(new URL('../js/README.md', import.meta.url), 'utf8');
 const camel = (name) => name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
-const plainArgs = (row) => row.example === '()' ? [] : row.example.split(',').map((text) => {
+const plainArgs = (row) => !row.example || row.example === '()' ? [] : row.example.split(',').map((text) => {
   if (text.includes('::')) return 0; // Corner taps and Orifice(Corner) in the list.
   return Number(text.replace(/_f64|_/g, ''));
 });
@@ -51,12 +51,14 @@ for (const row of rows.filter((r) => m.functionNames.includes(r.function) && !wi
       const mixed = ratios.map((x, i) => !isEnum(i) && Number.isInteger(args[i]) ? BigInt(args[i]) : x);
       assert.equal(m.f64[name + 'Ratio'](...mixed), m.f64[name](...args));
       const plain = () => m.f64[name](...integers.map((x) => Number(x)));
-      try {
-        const expected = plain();
-        assert.equal(m.f64[name + 'I64'](...integers), expected);
-      } catch (error) {
-        assert.ok(error instanceof FluidFittingsError);
+      let expected;
+      let plainError;
+      try { expected = plain(); } catch (error) { plainError = error; }
+      if (plainError) {
+        assert.ok(plainError instanceof FluidFittingsError);
         assert.throws(() => m.f64[name + 'I64'](...integers), FluidFittingsError);
+      } else {
+        assert.equal(m.f64[name + 'I64'](...integers), expected);
       }
       const i = args.findIndex((_, j) => !isEnum(j));
       if (i >= 0) {
