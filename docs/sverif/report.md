@@ -1,8 +1,59 @@
 # SVERIF: release 0.1 against docs/sverif/dod.md
 
+## Independent recheck
+
+Rechecked 2027-01-01 against task base
+`1a223c52e597581e0e78e076ed126dce76af4869`. Grade **B**: F2 is the
+only open finding and has grade B. F1, F3, F4 and F5 remain closed on the
+focused evidence below. No implementation, fixture or tolerance was corrected.
+The current results in this section supersede historical counts and outcomes.
+
+`nice -n 10 cargo test --offline --locked -j 2 --test sverif -- --nocapture`
+reran the original suite: **60 passed, 0 failed, 0 ignored** (0.27 s).
+The new `independent_recheck_grade_matches_open_findings` first failed because
+this independent record was absent. Final focused results are recorded below.
+The default suite does not execute the optional runtime binding matrix unless
+`SVERIF_BINDINGS=1` is set; its default pass alone is not binding evidence.
+
+### Current statement table
+
+| Statement | Rechecked result | Evidence and limits |
+|---|---|---|
+| D1.6 | SKIPPED X; F2 open | `python3 -I -c 'import fluids'` fails with `ModuleNotFoundError: No module named 'fluids'`; no upstream inventory was obtained. |
+| D1.13 | yes, structural only | READ `src/float.rs`: private sealing trait implemented only for f32/f64; the historical compile-fail experiment is not claimed to pass. |
+| D2.1 | LIMIT L-SOURCE (B) | Both Cv/Kv conversion functions are withdrawn: no free primary source for Kv was found. No numerical test was run for them. |
+| D2.2 | partial O; SKIPPED X; L-SOURCE (B) | Active `k_to_cv` and `cv_to_k` pass fresh O replays. `k_to_kv` and `kv_to_k` are withdrawn for the Kv source limit. No upstream difference was measured. |
+| D2.3 to D2.15, D2.16, D2.17 | yes O for active scope; SKIPPED X | `fresh_points_f64`, `fresh_points_f32`, `d2_fresh_point_quotas_and_f64_gaps`: 304 stored active rows plus 12 constant rows across 30 active original functions; three orifice taps only in flow. Eight original functions and nozzle flow paths are withdrawn. No 38-function numerical coverage is claimed. |
+| D3.16 | reachability and reason pass; LIMIT L-ITER-COUNT (B) | `d3_16_no_convergence_search`, `d3_16_d3_19_iteration_count_has_no_public_observable`; READ `src/flow.rs` bounded `0..100` loop. The public API gives no iteration count; the test checks the error reason, not an executed update count. |
+| D3.19 | LIMIT L-SOURCE (B) | Venturi flow depends on a withdrawn coefficient. The old first-update numerical comparison was not rerun; no executed iteration count or owner acceptance is claimed. |
+| D5.11, D5.12, D5.16 | inventory pass; runtime evidence below | `f4_d1_9_all_functions_are_reexported`, `f4_surfaces_are_inventoried_as_complete` pass. All six extra cgo wrappers exist in both types; withdrawn exports are error stubs, not active numerical models. The historical no/missing-wrapper statements are superseded. |
+| D5.19, D5.20 | qualified | A C version checks the linked library, not a distinct cgo version API. The matrix does not establish a literal SAFETY comment at every declaration. These qualifications remain in F2. |
+| D6.8 | inventory pass; gate examples deferred | `d5_d6_binding_evidence_is_reproducible` passes and enumerates 38/38 base names in each of eight binding documents. Names include withdrawn stubs; presence does not prove an active calculation. The historical no result is superseded for this inventory. |
+| D7.5 | yes | No ignore attribute remains in `tests/sverif.rs`; the original 60 tests all ran. |
+| D7.8 | SKIPPED: coverage measurement; SKIPPED: mutation rerun | READ `docs/mutants/1-diffuser-entrance.md` and `docs/mutants/2-diffuser.md`: historical scoped sweeps only, not complete current coverage. Long measurements belong to factory verification and were not run. |
+| D7.9 | DEFERRED to factory | The full gate was not run, as explicitly required by this session. Historical failures and GATE GREEN records do not certify this head. |
+| D7.10 | SKIPPED X | Fresh route-X accounting prints accepted 0, rejected 0 and SKIPPED counts for all 30 active functions (316 total rows). Zero accepted/rejected is absence of data, not measured agreement. Current per-function counts are in the accounting table below. |
+
+**L-SOURCE (grade B)** remains a verification limit: `docs/withdrawn.txt`
+closes eight original functions and the dependent nozzle-meter paths. The nozzle
+fitted coefficients trace only to a paid standard; the quarter-circle correlation
+has a paid-document dependency and a differing constant; the Kv definition lacks
+a free primary source. These cannot be validated or reopened by using forbidden
+sources. An acceptable independent source and the owner's reopening decision
+would be required. Rechecking a stub's error behavior does not close this limit.
+
+Focused integrity commands all exit 0: `python3 -I tools/check_withdrawn.py`
+(`withdrawn list ok`), `python3 -I tools/check_fixtures.py` (5 files match
+MANIFEST), and `python3 -I tools/check_specs.py` (14 specs, 38 function signatures,
+all consistent). Isolated Python imports mpmath 1.3.0, so no fallback interpreter
+was needed. No external source was fetched or forbidden source read.
+The `mw-test tests/sverif.rs` wrapper failed before running tests because it
+appended unsupported `--collect-only` to cargo; the repository's focused cargo
+command was used instead.
+
 ## Current repair record
 
-This repair does not assign a grade. The evidence and limitations for every open
+Historical repair context: this repair does not assign a grade. The evidence and limitations for every open
 finding and historical SKIPPED or no result are recorded in
 `docs/sverif/followups.md`, under Current finding dispositions.
 The remainder of this report is a historical verification record. Its counts,
@@ -55,7 +106,7 @@ The generator imports only the approved oracle modules and public fluids APIs, n
 System Python lacks mpmath; the isolated oracle Python lacks fluids. Route X remains SKIPPED.
 The new quota regression first failed on the original data (`cv_to_kv: 5 < 6`).
 
-## Statements
+## Historical statement table
 
 A qualified result identifies partial evidence, rather than claiming the entire statement is proved.
 CMD audits below used Python standard-library parsing of the named repository files; READ means direct inspection.
@@ -143,9 +194,13 @@ CMD audits below used Python standard-library parsing of the named repository fi
 
 ### F1 (grade C): CLOSED
 
+Independent evidence, 2027-01-01: `d3_10_orifice_kappa_one_is_accepted` passes in the independent recheck; no formula repair was needed.
+
 The owner corrected D3.10: orifice kappa > 0, nozzle kappa > 1. No production correction was needed. Renamed the enabled misleading test to `d3_10_orifice_kappa_one_is_accepted`; it passes and still rejects zero/negative kappa. The old failure is historical evidence, not an open defect.
 
 ### F3 (grade C): CLOSED — entrance and contraction contract conflicts (recheck 2, 2026-12-06)
+
+Independent evidence, 2027-01-01: `f3_d4_8_distance_follows_published_correlation`, `f3_d4_8_rounded_zero_radius_is_the_correlation_endpoint`, `f3_d4_9_rounded_endpoint_keeps_formula`, `f3_d4_10_beveled_equal_diameters_are_zero` and `f3_contraction_contract_evidence_agrees` all pass. All are enabled; older ignore wording below is historical.
 
 Contraction portion CLOSED for core behavior, independent evidence, and Rust replay expectations. Recheck 2: `cargo test --offline --test sverif` passes 58 tests with 0 ignored, and `tools/gate.sh` ends with GATE GREEN, so the earlier native replay block is gone. F3 is closed. Owner decision: Option 3 retains the rounded formula and makes beveled equality return zero (no area change); the owner may revisit. D4.9 and D4.10 now state these contracts, and `f3_contraction_contract_evidence_agrees` checks the DOD/report evidence links.
 
@@ -157,21 +212,30 @@ F3 entrance part was resolved by the owner (option 1; see the entrance paragraph
 
 ### F2 (grade B): OPEN — incomplete independent verification
 
-Core checks added in this row close the point quotas, f64 near-unity gaps, first-error names,
-rounded endpoint oracle pair, venturi first-update identity, all-meter monotonicity, exact tap
-isolation and 100-repeat/thread evidence. The first-error tests pin the documented small-diameter-first
-order; they do not claim the literal signature-order wording is true for simultaneous bad diameters.
-Iteration-count claims remain unproved through the public API. The venturi result equals the first
-update, but that identity cannot distinguish one executed update from repeated identical updates.
-Route X and the exact-definition upstream difference are SKIPPED because fluids is unavailable.
-Recheck 3 (2026-12-06): still OPEN, grade B. `python3 -I -c 'import mpmath'` now succeeds (mpmath 1.3.0), but `python3 -I -c 'import fluids'` fails with `ModuleNotFoundError: No module named 'fluids'`; route X cannot be checked. L-ITER-COUNT waits for the owner's agreement. Follow-ups: SVERIF-FIX-R4-1 and SVERIF-FIX-R4-2.
-F2 stays open for binding and documentation coverage outside this core-only row.
+Independent recheck, 2027-01-01: the active route O and closed-finding regressions
+pass, but route X remains SKIPPED because isolated Python cannot import fluids.
+D1.6, the active parts of D2.1 to D2.15, and D7.10 are not established by upstream
+values. D2.1 and the other withdrawn numerical requirements retain **L-SOURCE
+(grade B)** for the reasons above; no forbidden source was used.
+
+**L-ITER-COUNT (grade B)** remains for D3.16: public NoConvergence reachability
+and the 100-step reason pass, and the source bounds the loop, but no executed
+count is observable. D3.19 is withdrawn; its old numerical identity is not
+current evidence. No owner decision accepting this limit is assumed.
+D7.8 coverage and long mutation measurements, and D7.9 full-gate verification,
+remain deferred to the factory. Binding qualifications about cgo version and
+exhaustive SAFETY-comment association remain explicit rather than silently closed.
+These are all limits of F2, the only open graded finding; the grade remains B.
 
 ### F4 (grade B): CLOSED — public surfaces completed
+
+Independent evidence, 2027-01-01: `f4_d1_9_all_functions_are_reexported` and `f4_surfaces_are_inventoried_as_complete` pass. Runtime binding results are recorded in the independent recheck; the historical missing-wrapper no results are superseded.
 
 The six extra functions are now re-exported at the crate root and `f4_d1_9_all_functions_are_reexported` runs without an ignore. go/cgo/fluidfittingscgo.go has f64 and F32 wrappers for all six through the existing C boundary; `TestExtraWrappers` in go/cgo/fluidfittingscgo_test.go compares both precisions with the pure Go core and checks the InvalidInput mapping. No formula changed.
 
 ### F5 (grade B): CLOSED — verification documentation reconciled
+
+Independent evidence, 2027-01-01: `documentation_precision_and_sources_cover_all_functions`, `documentation_contract_and_validation_limits_are_explicit`, `f5_d6_4_unread_citations_have_missing_locators`, `open_findings_have_current_dispositions` and `verification_limits_respect_withdrawals_and_missing_tools` pass. Current scope respects withdrawal and no grade is inferred from a repair label.
 
 The enabled citation regression rejects unread non-missing locators. All 38 rustdocs now state the actual caller-type precision rule and spec sources without claiming any book or standard was read. D3.4/D3.5 match the approved diffuser equality and angle contract. The D6.10 example no longer matches its own prefix. D7.3 identifies both generated dataset directories; D7.4 distinguishes property bounds from strict per-row numerical replay. The new Rust documentation audits and the inventory below provide regression evidence. F2 remains open for the independent verification gaps listed above.
 
@@ -223,9 +287,10 @@ to raw upstream values, not silently in the generator. Accepted X values are com
 using the X acceptance bound plus the type's oracle rounding bound. The four exact-definition
 K/unit conversions are checked for the documented rounding difference (relative 0.0002 to 0.001)
 rather than required to agree with X. Both directions of Cv/Kv are required to agree at 1e-9.
-All functions below are **SKIPPED: fluids package unavailable**; a skipped rejection count is
-unmeasured, not zero. The Rust test prints accepted/rejected/skipped counts per function when run
-with `--nocapture`. This run has no numeric X values to validate the available-package path.
+Current recheck: all 30 active functions below are **SKIPPED: fluids package unavailable**.
+No rejection count can be measured without upstream values. The test prints zero
+accepted/rejected and the following skipped counts; withdrawn functions have no
+rows and were not tested for values. Constant rows are added by the Rust reader.
 
 | Function | O rows | X accepted | X rejected at 1e-9 | X skipped |
 |---|---:|---|---|---:|
@@ -237,7 +302,7 @@ with `--nocapture`. This run has no numeric X values to validate the available-p
 | `contraction_rounded` | 16 | SKIPPED | SKIPPED | 16 |
 | `contraction_sudden` | 11 | SKIPPED | SKIPPED | 11 |
 | `cv_to_k` | 9 | SKIPPED | SKIPPED | 9 |
-| `differential_pressure` | 24 | SKIPPED | SKIPPED | 24 |
+| `differential_pressure` | 12 | SKIPPED | SKIPPED | 12 |
 | `diffuser_conical` | 14 | SKIPPED | SKIPPED | 14 |
 | `diffuser_curved` | 14 | SKIPPED | SKIPPED | 14 |
 | `diffuser_pipe_reducer` | 14 | SKIPPED | SKIPPED | 14 |
@@ -246,10 +311,12 @@ with `--nocapture`. This run has no numeric X values to validate the available-p
 | `entrance_beveled_orifice` | 9 | SKIPPED | SKIPPED | 9 |
 | `entrance_distance` | 9 | SKIPPED | SKIPPED | 9 |
 | `entrance_rounded` | 9 | SKIPPED | SKIPPED | 9 |
+| `entrance_sharp` | 6 | SKIPPED | SKIPPED | 6 |
+| `exit_normal` | 6 | SKIPPED | SKIPPED | 6 |
 | `expansion_sudden` | 11 | SKIPPED | SKIPPED | 11 |
 | `k_from_pressure_drop` | 9 | SKIPPED | SKIPPED | 9 |
 | `k_to_cv` | 9 | SKIPPED | SKIPPED | 9 |
-| `mass_flow` | 24 | SKIPPED | SKIPPED | 24 |
+| `mass_flow` | 12 | SKIPPED | SKIPPED | 12 |
 | `nozzle_expansibility` | 9 | SKIPPED | SKIPPED | 9 |
 | `orifice_coefficient` | 18 | SKIPPED | SKIPPED | 18 |
 | `orifice_coefficient_from_loss` | 9 | SKIPPED | SKIPPED | 9 |
@@ -332,4 +399,4 @@ Route X recheck (SVERIF-FIX-R3-1): `python3 -I -c "import fluids"` still fails w
 
 Recheck 3 (after SVERIF-FIX-R3-1 and SVERIF-FIX-R3-2): `cargo test --offline --test sverif` gives **59 passed, 0 failed, 0 ignored** (0.64 seconds). No finding test was ignored, so no ignore was removed. F1, F3, F4 and F5 stay CLOSED. F2 stays OPEN (grade B) for two reasons: (1) system Python now imports mpmath, but fluids is still not importable, so D1.6, D2.1, D2.2 upstream difference, D2.3 to D2.15 X and every D7.10 row stay SKIPPED with that reason; (2) D3.16 and D3.19 carry limit L-ITER-COUNT, and the owner's agreement is still pending. No check showed wrong code. The follow-up consistency test now requires R4 key tails.
 
-SVERIF: B 2026-12-06 4e8f6712fb61be45c5e5504189fe91ce7c8145c2
+SVERIF: B 2027-01-01 1a223c52e597581e0e78e076ed126dce76af4869
