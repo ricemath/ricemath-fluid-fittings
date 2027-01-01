@@ -152,5 +152,4 @@ EXPORTS_FORMS = {
     **{f"{n}_ratio": _ratio(n, a) for n, a in RATIO.items()},
     **{f"{n}_i64": _integer(n, a) for n, a in INTEGER.items()},
 }
-__all__ = [*EXPORTS_FORMS]
 globals().update(EXPORTS_FORMS)
