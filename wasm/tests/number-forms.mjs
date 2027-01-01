@@ -81,6 +81,7 @@ await test('Given large ratio parts, when converted, then rounding is once with 
   const identity = (ratio) => m.f64.pressureDropRatio(ratio, 2n, 1n);
   assert.equal(identity({ num: limit + 1n, den: 1n }), Number(limit));
   assert.equal(identity({ num: limit + 3n, den: 1n }), Number(limit + 4n));
+  assert.equal(identity({ num: limit + 1n, den: 3n }), Number((limit + 1n) / 3n));
   assert.equal(identity({ num: -limit - 3n, den: -1n }), Number(limit + 4n));
   assert.equal(identity({ num: (1n << 63n) - 1n, den: (1n << 63n) - 2n }), 1);
   assert.equal(identity({ num: -(1n << 63n), den: -(1n << 63n) }), 1);
