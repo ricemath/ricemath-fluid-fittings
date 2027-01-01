@@ -22,7 +22,7 @@ pub struct RmRatio {
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_cv_to_kv_ratio(cv: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["cv"], detail, || ricemath_fluid_fittings::valve::cv_to_kv_ratio((cv.num, cv.den))) }
 }
 
@@ -35,7 +35,7 @@ pub unsafe extern "C" fn rm_fluidfittings_cv_to_kv_ratio(cv: RmRatio, out: *mut 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_cv_to_kv_i64(cv: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["cv"], detail, || ricemath_fluid_fittings::valve::cv_to_kv_ratio(cv)) }
 }
 
@@ -48,7 +48,7 @@ pub unsafe extern "C" fn rm_fluidfittings_cv_to_kv_i64(cv: i64, out: *mut f64, d
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_kv_to_cv_ratio(kv: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["kv"], detail, || ricemath_fluid_fittings::valve::kv_to_cv_ratio((kv.num, kv.den))) }
 }
 
@@ -61,7 +61,7 @@ pub unsafe extern "C" fn rm_fluidfittings_kv_to_cv_ratio(kv: RmRatio, out: *mut 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_kv_to_cv_i64(kv: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["kv"], detail, || ricemath_fluid_fittings::valve::kv_to_cv_ratio(kv)) }
 }
 
@@ -74,7 +74,7 @@ pub unsafe extern "C" fn rm_fluidfittings_kv_to_cv_i64(kv: i64, out: *mut f64, d
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_k_to_kv_ratio(k: RmRatio, d: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["k", "d"], detail, || ricemath_fluid_fittings::valve::k_to_kv_ratio((k.num, k.den), (d.num, d.den))) }
 }
 
@@ -87,7 +87,7 @@ pub unsafe extern "C" fn rm_fluidfittings_k_to_kv_ratio(k: RmRatio, d: RmRatio, 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_k_to_kv_i64(k: i64, d: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["k", "d"], detail, || ricemath_fluid_fittings::valve::k_to_kv_ratio(k, d)) }
 }
 
@@ -100,7 +100,7 @@ pub unsafe extern "C" fn rm_fluidfittings_k_to_kv_i64(k: i64, d: i64, out: *mut 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_kv_to_k_ratio(kv: RmRatio, d: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["kv", "d"], detail, || ricemath_fluid_fittings::valve::kv_to_k_ratio((kv.num, kv.den), (d.num, d.den))) }
 }
 
@@ -113,7 +113,7 @@ pub unsafe extern "C" fn rm_fluidfittings_kv_to_k_ratio(kv: RmRatio, d: RmRatio,
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_kv_to_k_i64(kv: i64, d: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["kv", "d"], detail, || ricemath_fluid_fittings::valve::kv_to_k_ratio(kv, d)) }
 }
 
@@ -126,7 +126,7 @@ pub unsafe extern "C" fn rm_fluidfittings_kv_to_k_i64(kv: i64, d: i64, out: *mut
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_k_to_cv_ratio(k: RmRatio, d: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["k", "d"], detail, || ricemath_fluid_fittings::valve::k_to_cv_ratio((k.num, k.den), (d.num, d.den))) }
 }
 
@@ -139,7 +139,7 @@ pub unsafe extern "C" fn rm_fluidfittings_k_to_cv_ratio(k: RmRatio, d: RmRatio, 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_k_to_cv_i64(k: i64, d: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["k", "d"], detail, || ricemath_fluid_fittings::valve::k_to_cv_ratio(k, d)) }
 }
 
@@ -152,7 +152,7 @@ pub unsafe extern "C" fn rm_fluidfittings_k_to_cv_i64(k: i64, d: i64, out: *mut 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_cv_to_k_ratio(cv: RmRatio, d: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["cv", "d"], detail, || ricemath_fluid_fittings::valve::cv_to_k_ratio((cv.num, cv.den), (d.num, d.den))) }
 }
 
@@ -165,7 +165,7 @@ pub unsafe extern "C" fn rm_fluidfittings_cv_to_k_ratio(cv: RmRatio, d: RmRatio,
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_cv_to_k_i64(cv: i64, d: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["cv", "d"], detail, || ricemath_fluid_fittings::valve::cv_to_k_ratio(cv, d)) }
 }
 
@@ -178,7 +178,7 @@ pub unsafe extern "C" fn rm_fluidfittings_cv_to_k_i64(cv: i64, d: i64, out: *mut
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_change_k_basis_ratio(k1: RmRatio, d1: RmRatio, d2: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["k1", "d1", "d2"], detail, || ricemath_fluid_fittings::basis::change_k_basis_ratio((k1.num, k1.den), (d1.num, d1.den), (d2.num, d2.den))) }
 }
 
@@ -191,7 +191,7 @@ pub unsafe extern "C" fn rm_fluidfittings_change_k_basis_ratio(k1: RmRatio, d1: 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_change_k_basis_i64(k1: i64, d1: i64, d2: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["k1", "d1", "d2"], detail, || ricemath_fluid_fittings::basis::change_k_basis_ratio(k1, d1, d2)) }
 }
 
@@ -204,7 +204,7 @@ pub unsafe extern "C" fn rm_fluidfittings_change_k_basis_i64(k1: i64, d1: i64, d
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_pressure_drop_ratio(k: RmRatio, rho: RmRatio, v: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["k", "rho", "v"], detail, || ricemath_fluid_fittings::basis::pressure_drop_ratio((k.num, k.den), (rho.num, rho.den), (v.num, v.den))) }
 }
 
@@ -217,7 +217,7 @@ pub unsafe extern "C" fn rm_fluidfittings_pressure_drop_ratio(k: RmRatio, rho: R
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_pressure_drop_i64(k: i64, rho: i64, v: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["k", "rho", "v"], detail, || ricemath_fluid_fittings::basis::pressure_drop_ratio(k, rho, v)) }
 }
 
@@ -230,7 +230,7 @@ pub unsafe extern "C" fn rm_fluidfittings_pressure_drop_i64(k: i64, rho: i64, v:
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_k_from_pressure_drop_ratio(dp: RmRatio, rho: RmRatio, v: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["dp", "rho", "v"], detail, || ricemath_fluid_fittings::basis::k_from_pressure_drop_ratio((dp.num, dp.den), (rho.num, rho.den), (v.num, v.den))) }
 }
 
@@ -243,7 +243,7 @@ pub unsafe extern "C" fn rm_fluidfittings_k_from_pressure_drop_ratio(dp: RmRatio
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_k_from_pressure_drop_i64(dp: i64, rho: i64, v: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["dp", "rho", "v"], detail, || ricemath_fluid_fittings::basis::k_from_pressure_drop_ratio(dp, rho, v)) }
 }
 
@@ -256,7 +256,7 @@ pub unsafe extern "C" fn rm_fluidfittings_k_from_pressure_drop_i64(dp: i64, rho:
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_expansion_sudden_ratio(d1: RmRatio, d2: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d1", "d2"], detail, || ricemath_fluid_fittings::expansion::expansion_sudden_ratio((d1.num, d1.den), (d2.num, d2.den))) }
 }
 
@@ -269,7 +269,7 @@ pub unsafe extern "C" fn rm_fluidfittings_expansion_sudden_ratio(d1: RmRatio, d2
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_expansion_sudden_i64(d1: i64, d2: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d1", "d2"], detail, || ricemath_fluid_fittings::expansion::expansion_sudden_ratio(d1, d2)) }
 }
 
@@ -282,7 +282,7 @@ pub unsafe extern "C" fn rm_fluidfittings_expansion_sudden_i64(d1: i64, d2: i64,
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_entrance_rounded_ratio(d: RmRatio, rc: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "rc"], detail, || ricemath_fluid_fittings::entrance::entrance_rounded_ratio((d.num, d.den), (rc.num, rc.den))) }
 }
 
@@ -295,7 +295,7 @@ pub unsafe extern "C" fn rm_fluidfittings_entrance_rounded_ratio(d: RmRatio, rc:
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_entrance_rounded_i64(d: i64, rc: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "rc"], detail, || ricemath_fluid_fittings::entrance::entrance_rounded_ratio(d, rc)) }
 }
 
@@ -308,7 +308,7 @@ pub unsafe extern "C" fn rm_fluidfittings_entrance_rounded_i64(d: i64, rc: i64, 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_entrance_angled_ratio(angle: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["angle"], detail, || ricemath_fluid_fittings::entrance::entrance_angled_ratio((angle.num, angle.den))) }
 }
 
@@ -321,7 +321,7 @@ pub unsafe extern "C" fn rm_fluidfittings_entrance_angled_ratio(angle: RmRatio, 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_entrance_angled_i64(angle: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["angle"], detail, || ricemath_fluid_fittings::entrance::entrance_angled_ratio(angle)) }
 }
 
@@ -334,7 +334,7 @@ pub unsafe extern "C" fn rm_fluidfittings_entrance_angled_i64(angle: i64, out: *
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_entrance_beveled_ratio(d: RmRatio, l: RmRatio, angle: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "l", "angle"], detail, || ricemath_fluid_fittings::entrance::entrance_beveled_ratio((d.num, d.den), (l.num, l.den), (angle.num, angle.den))) }
 }
 
@@ -347,7 +347,7 @@ pub unsafe extern "C" fn rm_fluidfittings_entrance_beveled_ratio(d: RmRatio, l: 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_entrance_beveled_i64(d: i64, l: i64, angle: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "l", "angle"], detail, || ricemath_fluid_fittings::entrance::entrance_beveled_ratio(d, l, angle)) }
 }
 
@@ -360,7 +360,7 @@ pub unsafe extern "C" fn rm_fluidfittings_entrance_beveled_i64(d: i64, l: i64, a
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_entrance_distance_ratio(d: RmRatio, t: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "t"], detail, || ricemath_fluid_fittings::entrance::entrance_distance_ratio((d.num, d.den), (t.num, t.den))) }
 }
 
@@ -373,7 +373,7 @@ pub unsafe extern "C" fn rm_fluidfittings_entrance_distance_ratio(d: RmRatio, t:
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_entrance_distance_i64(d: i64, t: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "t"], detail, || ricemath_fluid_fittings::entrance::entrance_distance_ratio(d, t)) }
 }
 
@@ -386,7 +386,7 @@ pub unsafe extern "C" fn rm_fluidfittings_entrance_distance_i64(d: i64, t: i64, 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_contraction_sudden_ratio(d1: RmRatio, d2: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d1", "d2"], detail, || ricemath_fluid_fittings::contraction::contraction_sudden_ratio((d1.num, d1.den), (d2.num, d2.den))) }
 }
 
@@ -399,7 +399,7 @@ pub unsafe extern "C" fn rm_fluidfittings_contraction_sudden_ratio(d1: RmRatio, 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_contraction_sudden_i64(d1: i64, d2: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d1", "d2"], detail, || ricemath_fluid_fittings::contraction::contraction_sudden_ratio(d1, d2)) }
 }
 
@@ -412,7 +412,7 @@ pub unsafe extern "C" fn rm_fluidfittings_contraction_sudden_i64(d1: i64, d2: i6
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_contraction_rounded_ratio(d1: RmRatio, d2: RmRatio, rc: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d1", "d2", "rc"], detail, || ricemath_fluid_fittings::contraction::contraction_rounded_ratio((d1.num, d1.den), (d2.num, d2.den), (rc.num, rc.den))) }
 }
 
@@ -425,7 +425,7 @@ pub unsafe extern "C" fn rm_fluidfittings_contraction_rounded_ratio(d1: RmRatio,
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_contraction_rounded_i64(d1: i64, d2: i64, rc: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d1", "d2", "rc"], detail, || ricemath_fluid_fittings::contraction::contraction_rounded_ratio(d1, d2, rc)) }
 }
 
@@ -438,7 +438,7 @@ pub unsafe extern "C" fn rm_fluidfittings_contraction_rounded_i64(d1: i64, d2: i
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_contraction_conical_ratio(d1: RmRatio, d2: RmRatio, angle: RmRatio, fd: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d1", "d2", "angle", "fd"], detail, || ricemath_fluid_fittings::contraction::contraction_conical_ratio((d1.num, d1.den), (d2.num, d2.den), (angle.num, angle.den), (fd.num, fd.den))) }
 }
 
@@ -451,7 +451,7 @@ pub unsafe extern "C" fn rm_fluidfittings_contraction_conical_ratio(d1: RmRatio,
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_contraction_conical_i64(d1: i64, d2: i64, angle: i64, fd: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d1", "d2", "angle", "fd"], detail, || ricemath_fluid_fittings::contraction::contraction_conical_ratio(d1, d2, angle, fd)) }
 }
 
@@ -464,7 +464,7 @@ pub unsafe extern "C" fn rm_fluidfittings_contraction_conical_i64(d1: i64, d2: i
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_diffuser_conical_ratio(d1: RmRatio, d2: RmRatio, angle: RmRatio, fd: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d1", "d2", "angle", "fd"], detail, || ricemath_fluid_fittings::diffuser::diffuser_conical_ratio((d1.num, d1.den), (d2.num, d2.den), (angle.num, angle.den), (fd.num, fd.den))) }
 }
 
@@ -477,7 +477,7 @@ pub unsafe extern "C" fn rm_fluidfittings_diffuser_conical_ratio(d1: RmRatio, d2
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_diffuser_conical_i64(d1: i64, d2: i64, angle: i64, fd: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d1", "d2", "angle", "fd"], detail, || ricemath_fluid_fittings::diffuser::diffuser_conical_ratio(d1, d2, angle, fd)) }
 }
 
@@ -490,7 +490,7 @@ pub unsafe extern "C" fn rm_fluidfittings_diffuser_conical_i64(d1: i64, d2: i64,
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_bend_rounded_ratio(d: RmRatio, rc: RmRatio, angle: RmRatio, fd: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "rc", "angle", "fd"], detail, || ricemath_fluid_fittings::bend::bend_rounded_ratio((d.num, d.den), (rc.num, rc.den), (angle.num, angle.den), (fd.num, fd.den))) }
 }
 
@@ -503,7 +503,7 @@ pub unsafe extern "C" fn rm_fluidfittings_bend_rounded_ratio(d: RmRatio, rc: RmR
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_bend_rounded_i64(d: i64, rc: i64, angle: i64, fd: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "rc", "angle", "fd"], detail, || ricemath_fluid_fittings::bend::bend_rounded_ratio(d, rc, angle, fd)) }
 }
 
@@ -516,7 +516,7 @@ pub unsafe extern "C" fn rm_fluidfittings_bend_rounded_i64(d: i64, rc: i64, angl
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_bend_miter_ratio(angle: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["angle"], detail, || ricemath_fluid_fittings::bend::bend_miter_ratio((angle.num, angle.den))) }
 }
 
@@ -529,7 +529,7 @@ pub unsafe extern "C" fn rm_fluidfittings_bend_miter_ratio(angle: RmRatio, out: 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_bend_miter_i64(angle: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["angle"], detail, || ricemath_fluid_fittings::bend::bend_miter_ratio(angle)) }
 }
 
@@ -542,7 +542,7 @@ pub unsafe extern "C" fn rm_fluidfittings_bend_miter_i64(angle: i64, out: *mut f
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_orifice_expansibility_ratio(d: RmRatio, d_o: RmRatio, p1: RmRatio, p2: RmRatio, kappa: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "p1", "p2", "kappa"], detail, || ricemath_fluid_fittings::orifice::orifice_expansibility_ratio((d.num, d.den), (d_o.num, d_o.den), (p1.num, p1.den), (p2.num, p2.den), (kappa.num, kappa.den))) }
 }
 
@@ -555,7 +555,7 @@ pub unsafe extern "C" fn rm_fluidfittings_orifice_expansibility_ratio(d: RmRatio
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_orifice_expansibility_i64(d: i64, d_o: i64, p1: i64, p2: i64, kappa: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "p1", "p2", "kappa"], detail, || ricemath_fluid_fittings::orifice::orifice_expansibility_ratio(d, d_o, p1, p2, kappa)) }
 }
 
@@ -568,7 +568,7 @@ pub unsafe extern "C" fn rm_fluidfittings_orifice_expansibility_i64(d: i64, d_o:
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_orifice_pressure_loss_ratio(d: RmRatio, d_o: RmRatio, c: RmRatio, dp: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "c", "dp"], detail, || ricemath_fluid_fittings::orifice::orifice_pressure_loss_ratio((d.num, d.den), (d_o.num, d_o.den), (c.num, c.den), (dp.num, dp.den))) }
 }
 
@@ -581,7 +581,7 @@ pub unsafe extern "C" fn rm_fluidfittings_orifice_pressure_loss_ratio(d: RmRatio
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_orifice_pressure_loss_i64(d: i64, d_o: i64, c: i64, dp: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "c", "dp"], detail, || ricemath_fluid_fittings::orifice::orifice_pressure_loss_ratio(d, d_o, c, dp)) }
 }
 
@@ -594,7 +594,7 @@ pub unsafe extern "C" fn rm_fluidfittings_orifice_pressure_loss_i64(d: i64, d_o:
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_orifice_loss_coefficient_ratio(d: RmRatio, d_o: RmRatio, c: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "c"], detail, || ricemath_fluid_fittings::orifice::orifice_loss_coefficient_ratio((d.num, d.den), (d_o.num, d_o.den), (c.num, c.den))) }
 }
 
@@ -607,7 +607,7 @@ pub unsafe extern "C" fn rm_fluidfittings_orifice_loss_coefficient_ratio(d: RmRa
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_orifice_loss_coefficient_i64(d: i64, d_o: i64, c: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "c"], detail, || ricemath_fluid_fittings::orifice::orifice_loss_coefficient_ratio(d, d_o, c)) }
 }
 
@@ -620,7 +620,7 @@ pub unsafe extern "C" fn rm_fluidfittings_orifice_loss_coefficient_i64(d: i64, d
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_isa_1932_nozzle_coefficient_ratio(d: RmRatio, d_o: RmRatio, re_d: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "re_d"], detail, || ricemath_fluid_fittings::nozzle::isa_1932_nozzle_coefficient_ratio((d.num, d.den), (d_o.num, d_o.den), (re_d.num, re_d.den))) }
 }
 
@@ -633,7 +633,7 @@ pub unsafe extern "C" fn rm_fluidfittings_isa_1932_nozzle_coefficient_ratio(d: R
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_isa_1932_nozzle_coefficient_i64(d: i64, d_o: i64, re_d: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "re_d"], detail, || ricemath_fluid_fittings::nozzle::isa_1932_nozzle_coefficient_ratio(d, d_o, re_d)) }
 }
 
@@ -646,7 +646,7 @@ pub unsafe extern "C" fn rm_fluidfittings_isa_1932_nozzle_coefficient_i64(d: i64
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_long_radius_nozzle_coefficient_ratio(d: RmRatio, d_o: RmRatio, re_d: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "re_d"], detail, || ricemath_fluid_fittings::nozzle::long_radius_nozzle_coefficient_ratio((d.num, d.den), (d_o.num, d_o.den), (re_d.num, re_d.den))) }
 }
 
@@ -659,7 +659,7 @@ pub unsafe extern "C" fn rm_fluidfittings_long_radius_nozzle_coefficient_ratio(d
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_long_radius_nozzle_coefficient_i64(d: i64, d_o: i64, re_d: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "re_d"], detail, || ricemath_fluid_fittings::nozzle::long_radius_nozzle_coefficient_ratio(d, d_o, re_d)) }
 }
 
@@ -672,7 +672,7 @@ pub unsafe extern "C" fn rm_fluidfittings_long_radius_nozzle_coefficient_i64(d: 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_venturi_nozzle_coefficient_ratio(d: RmRatio, d_o: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o"], detail, || ricemath_fluid_fittings::nozzle::venturi_nozzle_coefficient_ratio((d.num, d.den), (d_o.num, d_o.den))) }
 }
 
@@ -685,7 +685,7 @@ pub unsafe extern "C" fn rm_fluidfittings_venturi_nozzle_coefficient_ratio(d: Rm
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_venturi_nozzle_coefficient_i64(d: i64, d_o: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o"], detail, || ricemath_fluid_fittings::nozzle::venturi_nozzle_coefficient_ratio(d, d_o)) }
 }
 
@@ -698,7 +698,7 @@ pub unsafe extern "C" fn rm_fluidfittings_venturi_nozzle_coefficient_i64(d: i64,
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_nozzle_expansibility_ratio(d: RmRatio, d_o: RmRatio, p1: RmRatio, p2: RmRatio, kappa: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "p1", "p2", "kappa"], detail, || ricemath_fluid_fittings::nozzle::nozzle_expansibility_ratio((d.num, d.den), (d_o.num, d_o.den), (p1.num, p1.den), (p2.num, p2.den), (kappa.num, kappa.den))) }
 }
 
@@ -711,7 +711,7 @@ pub unsafe extern "C" fn rm_fluidfittings_nozzle_expansibility_ratio(d: RmRatio,
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_nozzle_expansibility_i64(d: i64, d_o: i64, p1: i64, p2: i64, kappa: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "p1", "p2", "kappa"], detail, || ricemath_fluid_fittings::nozzle::nozzle_expansibility_ratio(d, d_o, p1, p2, kappa)) }
 }
 
@@ -724,7 +724,7 @@ pub unsafe extern "C" fn rm_fluidfittings_nozzle_expansibility_i64(d: i64, d_o: 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_orifice_coefficient_ratio(d: RmRatio, d_o: RmRatio, re_d: RmRatio, taps: i32, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "re_d", "taps"], detail, || ricemath_fluid_fittings::orifice::orifice_coefficient_ratio((d.num, d.den), (d_o.num, d_o.den), (re_d.num, re_d.den), taps_of(taps)?)) }
 }
 
@@ -737,7 +737,7 @@ pub unsafe extern "C" fn rm_fluidfittings_orifice_coefficient_ratio(d: RmRatio, 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_orifice_coefficient_i64(d: i64, d_o: i64, re_d: i64, taps: i32, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "re_d", "taps"], detail, || ricemath_fluid_fittings::orifice::orifice_coefficient_ratio(d, d_o, re_d, taps_of(taps)?)) }
 }
 
@@ -750,7 +750,7 @@ pub unsafe extern "C" fn rm_fluidfittings_orifice_coefficient_i64(d: i64, d_o: i
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_mass_flow_ratio(meter: i32, d: RmRatio, d_o: RmRatio, dp: RmRatio, rho: RmRatio, mu: RmRatio, epsilon: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["meter", "d", "d_o", "dp", "rho", "mu", "epsilon"], detail, || ricemath_fluid_fittings::flow::mass_flow_ratio(meter_of(meter)?, (d.num, d.den), (d_o.num, d_o.den), (dp.num, dp.den), (rho.num, rho.den), (mu.num, mu.den), (epsilon.num, epsilon.den))) }
 }
 
@@ -763,7 +763,7 @@ pub unsafe extern "C" fn rm_fluidfittings_mass_flow_ratio(meter: i32, d: RmRatio
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_mass_flow_i64(meter: i32, d: i64, d_o: i64, dp: i64, rho: i64, mu: i64, epsilon: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["meter", "d", "d_o", "dp", "rho", "mu", "epsilon"], detail, || ricemath_fluid_fittings::flow::mass_flow_ratio(meter_of(meter)?, d, d_o, dp, rho, mu, epsilon)) }
 }
 
@@ -776,7 +776,7 @@ pub unsafe extern "C" fn rm_fluidfittings_mass_flow_i64(meter: i32, d: i64, d_o:
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_differential_pressure_ratio(meter: i32, d: RmRatio, d_o: RmRatio, qm: RmRatio, rho: RmRatio, mu: RmRatio, epsilon: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["meter", "d", "d_o", "qm", "rho", "mu", "epsilon"], detail, || ricemath_fluid_fittings::flow::differential_pressure_ratio(meter_of(meter)?, (d.num, d.den), (d_o.num, d_o.den), (qm.num, qm.den), (rho.num, rho.den), (mu.num, mu.den), (epsilon.num, epsilon.den))) }
 }
 
@@ -789,7 +789,7 @@ pub unsafe extern "C" fn rm_fluidfittings_differential_pressure_ratio(meter: i32
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_differential_pressure_i64(meter: i32, d: i64, d_o: i64, qm: i64, rho: i64, mu: i64, epsilon: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["meter", "d", "d_o", "qm", "rho", "mu", "epsilon"], detail, || ricemath_fluid_fittings::flow::differential_pressure_ratio(meter_of(meter)?, d, d_o, qm, rho, mu, epsilon)) }
 }
 
@@ -802,7 +802,7 @@ pub unsafe extern "C" fn rm_fluidfittings_differential_pressure_i64(meter: i32, 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_contraction_beveled_ratio(d1: RmRatio, d2: RmRatio, l: RmRatio, angle: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d1", "d2", "l", "angle"], detail, || ricemath_fluid_fittings::contraction::contraction_beveled_ratio((d1.num, d1.den), (d2.num, d2.den), (l.num, l.den), (angle.num, angle.den))) }
 }
 
@@ -815,7 +815,7 @@ pub unsafe extern "C" fn rm_fluidfittings_contraction_beveled_ratio(d1: RmRatio,
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_contraction_beveled_i64(d1: i64, d2: i64, l: i64, angle: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d1", "d2", "l", "angle"], detail, || ricemath_fluid_fittings::contraction::contraction_beveled_ratio(d1, d2, l, angle)) }
 }
 
@@ -828,7 +828,7 @@ pub unsafe extern "C" fn rm_fluidfittings_contraction_beveled_i64(d1: i64, d2: i
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_diffuser_curved_ratio(d1: RmRatio, d2: RmRatio, l: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d1", "d2", "l"], detail, || ricemath_fluid_fittings::diffuser::diffuser_curved_ratio((d1.num, d1.den), (d2.num, d2.den), (l.num, l.den))) }
 }
 
@@ -841,7 +841,7 @@ pub unsafe extern "C" fn rm_fluidfittings_diffuser_curved_ratio(d1: RmRatio, d2:
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_diffuser_curved_i64(d1: i64, d2: i64, l: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d1", "d2", "l"], detail, || ricemath_fluid_fittings::diffuser::diffuser_curved_ratio(d1, d2, l)) }
 }
 
@@ -854,7 +854,7 @@ pub unsafe extern "C" fn rm_fluidfittings_diffuser_curved_i64(d1: i64, d2: i64, 
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_diffuser_pipe_reducer_ratio(d1: RmRatio, d2: RmRatio, l: RmRatio, fd1: RmRatio, fd2: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d1", "d2", "l", "fd1", "fd2"], detail, || ricemath_fluid_fittings::diffuser::diffuser_pipe_reducer_ratio((d1.num, d1.den), (d2.num, d2.den), (l.num, l.den), (fd1.num, fd1.den), (fd2.num, fd2.den))) }
 }
 
@@ -867,7 +867,7 @@ pub unsafe extern "C" fn rm_fluidfittings_diffuser_pipe_reducer_ratio(d1: RmRati
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_diffuser_pipe_reducer_i64(d1: i64, d2: i64, l: i64, fd1: i64, fd2: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d1", "d2", "l", "fd1", "fd2"], detail, || ricemath_fluid_fittings::diffuser::diffuser_pipe_reducer_ratio(d1, d2, l, fd1, fd2)) }
 }
 
@@ -880,7 +880,7 @@ pub unsafe extern "C" fn rm_fluidfittings_diffuser_pipe_reducer_i64(d1: i64, d2:
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_entrance_beveled_orifice_ratio(d: RmRatio, d_o: RmRatio, l: RmRatio, angle: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "l", "angle"], detail, || ricemath_fluid_fittings::entrance::entrance_beveled_orifice_ratio((d.num, d.den), (d_o.num, d_o.den), (l.num, l.den), (angle.num, angle.den))) }
 }
 
@@ -893,7 +893,7 @@ pub unsafe extern "C" fn rm_fluidfittings_entrance_beveled_orifice_ratio(d: RmRa
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_entrance_beveled_orifice_i64(d: i64, d_o: i64, l: i64, angle: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "l", "angle"], detail, || ricemath_fluid_fittings::entrance::entrance_beveled_orifice_ratio(d, d_o, l, angle)) }
 }
 
@@ -906,7 +906,7 @@ pub unsafe extern "C" fn rm_fluidfittings_entrance_beveled_orifice_i64(d: i64, d
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_orifice_quarter_circle_coefficient_ratio(d: RmRatio, d_o: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o"], detail, || ricemath_fluid_fittings::orifice::orifice_quarter_circle_coefficient_ratio((d.num, d.den), (d_o.num, d_o.den))) }
 }
 
@@ -919,7 +919,7 @@ pub unsafe extern "C" fn rm_fluidfittings_orifice_quarter_circle_coefficient_rat
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_orifice_quarter_circle_coefficient_i64(d: i64, d_o: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o"], detail, || ricemath_fluid_fittings::orifice::orifice_quarter_circle_coefficient_ratio(d, d_o)) }
 }
 
@@ -932,7 +932,7 @@ pub unsafe extern "C" fn rm_fluidfittings_orifice_quarter_circle_coefficient_i64
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_orifice_coefficient_from_loss_ratio(d: RmRatio, d_o: RmRatio, k: RmRatio, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "k"], detail, || ricemath_fluid_fittings::orifice::orifice_coefficient_from_loss_ratio((d.num, d.den), (d_o.num, d_o.den), (k.num, k.den))) }
 }
 
@@ -945,6 +945,6 @@ pub unsafe extern "C" fn rm_fluidfittings_orifice_coefficient_from_loss_ratio(d:
 /// for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidfittings_orifice_coefficient_from_loss_i64(d: i64, d_o: i64, k: i64, out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {
-    // SAFETY: the contract of `out` and `detail` is the contract of this function.
+    // SAFETY: the contract of `out` and `detail` is that of this function.
     unsafe { run(out, &["d", "d_o", "k"], detail, || ricemath_fluid_fittings::orifice::orifice_coefficient_from_loss_ratio(d, d_o, k)) }
 }

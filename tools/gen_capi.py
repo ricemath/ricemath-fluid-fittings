@@ -68,7 +68,7 @@ def form_rows() -> dict[str, str]:
 
 
 def example_values(function: str, args: list[tuple[str, bool]]) -> list[str]:
-    """The tokens of the example of the list, one for each argument."""
+    """Return the tokens of the example of the list, one for each argument."""
     tokens = [t.strip() for t in form_table()[function][8].split(",")]
     tokens = [t.removesuffix("_f64") for t in tokens]
     if len(tokens) != len(args):
@@ -91,8 +91,9 @@ def forms_test(source: str) -> str:
     for name64, _, path, args, _ in form_items(source):
         function = path.split("::")[-1]
         values = example_values(function, args)
-        plain = ", ".join(v if whole else f"{v}_f64" for v, (_, whole) in zip(values, args, strict=True))
-        single = ", ".join(v if whole else f"{v}_f32" for v, (_, whole) in zip(values, args, strict=True))
+        pairs = list(zip(values, args, strict=True))
+        plain = ", ".join(v if w else f"{v}_f64" for v, (_, w) in pairs)
+        single = ", ".join(v if w else f"{v}_f32" for v, (_, w) in pairs)
         ratios, whole_values, whole_plain = [], [], []
         for v, (_, whole) in zip(values, args, strict=True):
             if whole:
@@ -105,11 +106,13 @@ def forms_test(source: str) -> str:
             integer = round(fraction)
             whole_values.append(f"{integer:_}_i64")
             whole_plain.append(f"{integer:_}.0_f64")
-        calls = [("status", f"{name64}({plain}{', ' if plain else ''}", "plain"),
-                 ("code_single", f"{name64}_f32({single}{', ' if single else ''}", "single"),
-                 ("code_ratio", f"{name64}_ratio({', '.join(ratios)}{', ' if ratios else ''}", "exact"),
-                 ("status_whole", f"{name64}({', '.join(whole_plain)}{', ' if args else ''}", "whole_plain"),
-                 ("code_whole", f"{name64}_i64({', '.join(whole_values)}{', ' if args else ''}", "whole")]
+        sep = ", " if args else ""
+        r_args, w_args, p_args = ", ".join(ratios), ", ".join(whole_values), ", ".join(whole_plain)
+        calls = [("status", f"{name64}({plain}{sep}", "plain"),
+                 ("code_single", f"{name64}_f32({single}{sep}", "single"),
+                 ("code_ratio", f"{name64}_ratio({r_args}{sep}", "exact"),
+                 ("status_whole", f"{name64}({p_args}{sep}", "whole_plain"),
+                 ("code_whole", f"{name64}_i64({w_args}{sep}", "whole")]
         out += ["", "#[test]", f"fn {function}_forms() {{",
                 "    let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);",
                 "    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);"]
@@ -149,7 +152,7 @@ def form_items(source: str) -> list[tuple[str, str, str, list[tuple[str, bool]],
 
 
 def form_declarations(name64: str, args: list[tuple[str, bool]]) -> list[str]:
-    """The C declarations of `_ratio` and `_i64` for one function."""
+    """Return the C declarations of `_ratio` and `_i64` for one function."""
     lines = []
     for suffix, ctype in (("ratio", "rm_ratio"), ("i64", "int64_t")):
         params = [f"{'int32_t' if whole else ctype} {a}" for a, whole in args]
@@ -197,7 +200,7 @@ def forms_source(source: str) -> str:
             body = (f"    unsafe {{ run(out, &[{names}], detail, || "
                     f"{path}_ratio({', '.join(call)})) }}")
             out += ["", f"/// {doc} Form `_{suffix}`.", SAFETY, "#[unsafe(no_mangle)]", head,
-                    "    // SAFETY: the contract of `out` and `detail` is the contract of this function.",
+                    "    // SAFETY: the contract of `out` and `detail` is that of this function.",
                     body, "}"]
     return "\n".join(out) + "\n"
 
