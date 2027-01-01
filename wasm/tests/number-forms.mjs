@@ -86,7 +86,7 @@ await test('Given large ratio parts, when converted, then rounding is once with 
   assert.equal(identity({ num: -(1n << 63n), den: -(1n << 63n) }), 1);
   assert.equal(identity({ num: 0n, den: -1n }), 0);
   assert.equal(m.f64.pressureDropI64(limit + 2n, 2n, 1n), Number(limit + 2n));
-  assert.equal(m.f64.pressureDropI64(-(1n << 63n), 2n, 0n), 0);
+  assert.equal(m.f64.pressureDropI64(0n, 2n, -(1n << 63n)), 0);
 });
 await test('Given malformed inputs, when a number form runs, then it reports the input name', () => {
   for (const bad of [1, null, {}, { num: 1n, den: 2 }, { num: 1n, den: -(1n << 63n) - 1n }]) {

@@ -36,7 +36,12 @@ async function checkCoverage(module: Awaited<ReturnType<typeof load>>): Promise<
     );
     assert.ok(member, `missing f64 member: ${name}`);
   }
-  assert.equal(Object.keys(module.f64).filter((member): boolean => member !== "call" && !numberFormReason(member)).length, module.functionNames.length);
+  assert.equal(
+    Object.keys(module.f64).filter(
+      (member): boolean => member !== "call" && !numberFormReason(member),
+    ).length,
+    module.functionNames.length,
+  );
 }
 
 await test("Given a missing custom function, when coverage runs, then it fails with the member name", (): void => {
