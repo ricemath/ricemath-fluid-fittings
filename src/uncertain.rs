@@ -224,6 +224,9 @@ fn std_dev<const N: usize>(g: &[f64; N], u: &[f64; N], corr: Option<&[[f64; N]; 
             scaled_var += (gi * ui / m) * (gj * uj / m) * r;
         }
     }
+    if !scaled_var.is_finite() {
+        return f64::NAN;
+    }
     m * libm::sqrt(scaled_var.max(0.0))
 }
 

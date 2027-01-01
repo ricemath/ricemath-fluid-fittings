@@ -294,6 +294,9 @@ is
             end if;
          end loop;
       end loop;
+      if not Is_Finite (Var) then
+         return N.Sqrt (-One);
+      end if;
       return Scale * (if Var > Zero then Sqrt (Var) else Zero);
    end Deviation_Of;
 
