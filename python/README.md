@@ -1367,6 +1367,22 @@ must be finite and greater than 0
 - Each result is a Python `float`.
 - A selector argument (`meter` or `taps`) is a whole-number code. The table of the function gives the codes.
 - A function that ends in `_f32` calculates in single precision. Use it when you need to match single-precision results from another language.
+- A function that ends in `_ratio` takes `int`, `fractions.Fraction` or `float` arguments. With only `int` and `Fraction` the library rounds each ratio once. With a `float` beside an `int`, the plain function runs and each `int` is checked: an `int` above 2**53 is a `ValueError`. With `numpy.float32` in all arguments, the `_f32` function runs (the package does not import numpy). A `bool` is a `TypeError`.
+- A function that ends in `_i64` takes `int` arguments only. An `int` above 2**53 is an `InvalidInputError`.
+- A result is always a `float`: no function here has an exact `Fraction` result.
+
+```python
+from fractions import Fraction
+import pyrmathfluidfittings as ff
+
+ff.change_k_basis_ratio(1, Fraction(1, 10), Fraction(1, 5))  # 16.0
+ff.change_k_basis_i64(1, 1, 2)  # 16.0
+ff.change_k_basis_f32(1.0, 0.1, 0.2)  # 16.0 (single precision)
+```
+
+These functions have no such form: `entrance_sharp` and `exit_normal` (no real parameter), and
+`batch_kernel`, `expansion_sudden_batch`, `change_k_basis_batch`, `pressure_drop_batch` and
+`k_from_pressure_drop_batch` (batch results are output slices; the Python binding does not have them).
 
 ## Accuracy
 

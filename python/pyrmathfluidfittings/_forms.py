@@ -31,7 +31,7 @@ def _is_f32(value: object) -> bool:
 
 
 def _refuse_bool(values: list[object]) -> None:
-    """A bool is not a number here."""
+    """Refuse a bool: it is not a number here."""
     if any(isinstance(v, bool) for v in values):
         msg = "a bool is not a number argument"
         raise TypeError(msg)
@@ -69,7 +69,9 @@ def _run(native: Callable[..., int], converted: list[object]) -> float:
     return out.value
 
 
-def _bind(name: str, suffix: str, names: list[str], kind: type[ct.Structure] | type) -> Callable[..., int]:
+def _bind(
+    name: str, suffix: str, names: list[str], kind: type[ct.Structure] | type
+) -> Callable[..., int]:
     """Set the prototype of a native function and return it."""
     native = getattr(LIB, f"rm_fluidfittings_{name}_{suffix}")
     native.restype = ct.c_int32
@@ -93,7 +95,12 @@ def _ratio(name: str, arguments: str) -> Callable[..., float]:
         if reals and all(_is_f32(a) for a in reals):
             return single(*args)
         if any(isinstance(a, float) for a in reals):
-            return plain(*[a if n in SELECTORS else _exact_float_or_float(a) for a, n in zip(args, names, strict=True)])
+            return plain(
+                *[
+                    a if n in SELECTORS else _exact_float_or_float(a)
+                    for a, n in zip(args, names, strict=True)
+                ]
+            )
         converted = [
             int(a) if n in SELECTORS else Ratio(*_pair(a)) for a, n in zip(args, names, strict=True)
         ]
@@ -132,7 +139,9 @@ def _integer(name: str, arguments: str) -> Callable[..., float]:
     return _named(function, f"{name}_i64", names, "int")
 
 
-def _named(function: Callable[..., float], name: str, names: list[str], kind: str) -> Callable[..., float]:
+def _named(
+    function: Callable[..., float], name: str, names: list[str], kind: str
+) -> Callable[..., float]:
     """Give a generated function its name and a documentation line."""
     function.__name__ = function.__qualname__ = name
     function.__doc__ = f"Call {name}({', '.join(names)}); the argument type is {kind}."
@@ -143,5 +152,5 @@ EXPORTS_FORMS = {
     **{f"{n}_ratio": _ratio(n, a) for n, a in RATIO.items()},
     **{f"{n}_i64": _integer(n, a) for n, a in INTEGER.items()},
 }
-__all__ = sorted(EXPORTS_FORMS)
+__all__ = [*EXPORTS_FORMS]
 globals().update(EXPORTS_FORMS)

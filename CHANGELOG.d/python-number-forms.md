@@ -1,0 +1,1 @@
+- Python package: `name_ratio` and `name_i64` forms for the scalar functions, written by `tools/gen_python_forms.py` from `docs/number-forms.tsv`; the plain and `_f32` functions do not change.

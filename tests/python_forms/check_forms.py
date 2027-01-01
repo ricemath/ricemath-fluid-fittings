@@ -16,7 +16,9 @@ ff = importlib.import_module("pyrmathfluidfittings")
 HEADER = (ROOT / "capi/include/ricemath_fluidfittings.h").read_text()
 README = (ROOT / "python/README.md").read_text()
 LINES = (ROOT / "docs/number-forms.tsv").read_text().splitlines()
-ROWS = [dict(zip(LINES[0].split("\t"), [*line.split("\t"), ""] * 2, strict=False)) for line in LINES[1:]]
+ROWS = [
+    dict(zip(LINES[0].split("\t"), [*line.split("\t"), ""] * 2, strict=False)) for line in LINES[1:]
+]
 
 
 def code(text: str) -> int:
@@ -33,7 +35,9 @@ def example(row: dict[str, str]) -> list[float | int] | None:
         return None
     values = []
     for item in (x.strip() for x in text.split(",")):
-        values.append(code(item) if "::" in item else float(item.replace("_f64", "").replace("_", "")))
+        values.append(
+            code(item) if "::" in item else float(item.replace("_f64", "").replace("_", ""))
+        )
     return values
 
 
@@ -47,7 +51,12 @@ def coverage() -> list[str]:
     bad = []
     for row in ROWS:
         name = row["function"]
-        wanted = {"": row["f64"], "_f32": row["f32"], "_ratio": row["ratio"], "_i64": row["integer"]}
+        wanted = {
+            "": row["f64"],
+            "_f32": row["f32"],
+            "_ratio": row["ratio"],
+            "_i64": row["integer"],
+        }
         for suffix, state in wanted.items():
             if state != "-" and not hasattr(ff, name + suffix):
                 if not (name in README and (row["reason"] or name) in README):
@@ -116,7 +125,9 @@ def edges() -> list[str]:
         "i64 2^53+1": raises(ff.InvalidInputError, lambda: ff.change_k_basis_i64(1, big, 2)),
         "float beside 2^53+1": raises(ValueError, lambda: ff.change_k_basis_ratio(1.0, big, 2.0)),
         "exact 2^53+1": ff.change_k_basis_ratio(1, big, 1) > 0.0,
-        "denominator 0": raises(ff.InvalidInputError, lambda: ff.change_k_basis_ratio(1, (1, 0), 2)),
+        "denominator 0": raises(
+            ff.InvalidInputError, lambda: ff.change_k_basis_ratio(1, (1, 0), 2)
+        ),
         "above f32": raises(ff.FluidFittingsError, lambda: ff.change_k_basis_f32(1, 1e39, 2)),
         "bool": raises(TypeError, lambda: ff.change_k_basis_ratio(True, 1, 2)),
         "float only": ff.change_k_basis_ratio(1.0, 0.1, 0.2) == ff.change_k_basis(1.0, 0.1, 0.2),
