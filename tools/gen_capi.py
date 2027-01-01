@@ -137,6 +137,7 @@ def forms_source(source: str) -> str:
 def exports(source: str) -> list[str]:
     """Read macro invocations and explicit signatures, rejecting unknown shapes."""
     lines = []
+    forms = {item[0]: item[3] for item in form_items(source)}
     signatures = re.compile(
         r'pub (?:unsafe )?extern "C" fn (\$?\w+)\((.*?)\)\s*->\s*([^\n{]+)\{', re.DOTALL,
     )
@@ -169,16 +170,14 @@ def exports(source: str) -> list[str]:
             message = f"line {line}: unknown or malformed export shape {shape}"
             raise ValueError(message)
         name64, name32, path, *args = parts
-        whole = {"taps": args[-1:], "meter": args[:1]}.get(shape, [])
-        if path.split("::")[-1] not in form_rows() or form_rows()[path.split("::")[-1]] == "-":
-            whole = None
         group = path.split("::")[-2]
         lines.append(f"/* {group}: {doc} */")
         for name, ctype in ((name64, "double"), (name32, "float")):
             params = [f"{'int32_t' if a in {'taps', 'meter'} else ctype} {a}" for a in args]
             params += [f"{ctype} *out", "rm_fluidfittings_error_detail *detail"]
             lines.append(f"int32_t {name}({', '.join(params)});")
-        lines += form_declarations(name64, [(a, a in whole) for a in args])
+        if name64 in forms:
+            lines += form_declarations(name64, forms[name64])
     return lines
 
 
@@ -198,6 +197,7 @@ def generate(source: str) -> str:
     if struct is None:
         message = "missing repr(C) RmFluidfittingsErrorDetail"
         raise ValueError(message)
+    lines.append(RATIO_TYPE.rstrip("\n"))
     lines.append("typedef struct rm_fluidfittings_error_detail {")
     for docs, name, rust in re.findall(r"/// ([^\n]+)\n\s*pub (\w+): ([^\n]+),", struct[1]):
         lines.append(f"    {declaration(name, rust)}; /* {docs} */")
@@ -212,17 +212,20 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     try:
-        generated = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8"))
+        lib = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8")
+        generated = generate(lib)
+        forms = forms_source(lib)
     except (ValueError, KeyError) as error:
         print(f"capi/src/lib.rs: {error}")
         return 1
-    path = ROOT / HEADER
-    if args.check:
-        if not path.exists() or path.read_text(encoding="utf-8") != generated:
-            print(f"{HEADER} is stale: run python3 -I tools/gen_capi.py")
-            return 1
-    else:
-        path.write_text(generated, encoding="utf-8")
+    for name, text in ((HEADER, generated), (FORMS_RS, forms)):
+        path = ROOT / name
+        if args.check:
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
+                print(f"{name} is stale: run python3 -I tools/gen_capi.py")
+                return 1
+        else:
+            path.write_text(text, encoding="utf-8")
     return 0
 
 
