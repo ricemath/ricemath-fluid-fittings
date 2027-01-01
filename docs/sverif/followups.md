@@ -64,3 +64,4 @@ Focused validation of this repair:
 - `nice -n 10 cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` passed.
 - `cargo fmt --all --check`, `python3 -I tools/check_withdrawn.py`, `python3 -I tools/check_fixtures.py`, and `python3 -I tools/check_specs.py` passed.
 - The full gate was not run, as required by this session; D7.9 awaits the factory result.
+- `SVERIF_BINDINGS=1 XDG_CACHE_HOME="$PWD/target/sverif-cache" TMPDIR="$PWD/target/sverif-tmp" nice -n 10 cargo test --offline --locked -j 2 --test sverif d5_runtime_binding_matrix -- --nocapture`: passed in 62.54 s including initial Go compilation. Both precisions passed C/Python and Go checks; WebAssembly checked 1146 f64 and 1104 f32 rows. This existing runtime matrix is separate from the two new documentation tests, which each complete in under one second.
