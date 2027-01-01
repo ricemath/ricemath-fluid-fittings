@@ -62,7 +62,7 @@ def _exact_float(value: int) -> float:
 
 def _run(native: Callable[..., int], converted: Sequence[object]) -> float:
     """Call a native function with an output and a detail and check the status."""
-    pyo3 = importlib.import_module(__package__)._pyo3
+    pyo3 = vars(importlib.import_module(__package__))["_pyo3"]
     native_types = importlib.import_module("._native", __package__)
     out, detail = ct.c_double(), native_types.Detail()
     status = native(*converted, ct.byref(out), ct.byref(detail))
@@ -91,7 +91,7 @@ def _ratio(name: str, arguments: str) -> Callable[..., float]:
     names = arguments.split()
 
     def function(*args: object) -> float:
-        public = importlib.import_module(__package__)._public
+        public = vars(importlib.import_module(__package__))
         plain, single = public[name], public[name + "_f32"]
         if len(args) != len(names):
             msg = f"{name}_ratio takes {len(names)} arguments, {len(args)} given"

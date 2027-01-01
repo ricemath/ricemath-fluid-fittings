@@ -15,6 +15,19 @@ for name in n.__all__:
     assert getattr(p, name) is getattr(n, name), name
 assert p.expansion_sudden.__module__ == "pyrmathfluidfittings._native_pyo3"
 assert "pyrmathfluidfittings._native" not in sys.modules
+assert p.change_k_basis_ratio(1.0, 0.1, 0.2) == p.change_k_basis(1.0, 0.1, 0.2)
+assert "pyrmathfluidfittings._native" not in sys.modules
+assert "numpy" not in sys.modules
+assert p.change_k_basis_ratio(1, 1, 2) == 16.0
+assert p.change_k_basis_i64(1, 1, 2) == 16.0
+for call in (p.change_k_basis_ratio, p.change_k_basis_i64):
+    try:
+        call(1, -1, 2)
+    except p.InvalidInputError as error:
+        assert error.status == 513
+        assert error.name == "d1"
+    else:
+        raise AssertionError("a number form did not raise the selected backend's error")
 print(" ".join(sorted(p.__all__)))
 "#,
     )?;
