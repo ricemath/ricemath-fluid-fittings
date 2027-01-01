@@ -1,0 +1,1 @@
+- Independently rechecked SVERIF findings, retained grade B for missing upstream values and verification limits, refreshed active-scope evidence and follow-ups, and added a regression for the report grade.
