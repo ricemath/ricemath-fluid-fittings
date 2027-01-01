@@ -1,4 +1,6 @@
-// Declarations of fluid-fittings.js, written by hand.
+// Declarations of fluid-fittings.js; number forms are generated separately.
+import type { NumberForms } from './number-forms.js';
+export type { Ratio, RatioInput } from './number-forms.js';
 
 export const STATUS: Readonly<{
   OK: 0;
@@ -52,7 +54,7 @@ export interface MeasuredResult {
  * One member for each function of the module. The plain overload comes first and gives one number;
  * the second overload takes `{ value, stdDev }` records mixed with plain numbers.
  */
-export interface Functions {
+export interface Functions extends NumberForms {
   cvToKv(cv: number): number;
   cvToKv(cv: Input): MeasuredResult;
   kvToCv(kv: number): number;

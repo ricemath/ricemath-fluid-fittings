@@ -1,5 +1,6 @@
 // JavaScript wrapper of the fluid fittings WebAssembly module (ES module, Node 22 and browsers).
-// The wrapper computes nothing: every number comes from the module. See docs/wasm.md.
+// Formula results come from the module; input conversions are checked here. See docs/wasm.md.
+import { FORMS } from './number-forms.js';
 
 /** Status kinds of the C library, and the status of a wrong call. */
 export const STATUS = Object.freeze({
@@ -84,6 +85,69 @@ const TABLE = [
   ['orificeCoefficientFromLoss', 'orifice_coefficient_from_loss', ['d', 'd_o', 'k']],
 ];
 
+/**
+ * Validate a signed 64-bit part before any conversion to Number.
+ * @param {any} value
+ * @param {string} input
+ * @returns {bigint}
+ */
+function integerPart(value, input) {
+  if (typeof value !== 'bigint' || value < -(1n << 63n) || value >= (1n << 63n)) {
+    throw new FluidFittingsError(STATUS.INVALID_INPUT, 'invalid_input', input, 'must be a signed 64-bit bigint');
+  }
+  return value;
+}
+
+/**
+ * Round a ratio once, using an exact quotient and ties to even.
+ * Both parts fit i64, so the result is normal and finite in f64.
+ * @param {bigint} numerator
+ * @param {bigint} denominator
+ * @returns {number}
+ */
+function nearestRatio(numerator, denominator) {
+  const negative = (numerator < 0n) !== (denominator < 0n);
+  const n = numerator < 0n ? -numerator : numerator;
+  const d = denominator < 0n ? -denominator : denominator;
+  if (n === 0n) return 0;
+  let exponent = n.toString(2).length - d.toString(2).length;
+  if (exponent >= 0 ? n < (d << BigInt(exponent)) : (n << BigInt(-exponent)) < d) exponent -= 1;
+  const shift = 52 - exponent;
+  const a = shift >= 0 ? n << BigInt(shift) : n;
+  const b = shift >= 0 ? d : d << BigInt(-shift);
+  let q = a / b;
+  const remainder = a % b;
+  if (2n * remainder > b || (2n * remainder === b && q % 2n !== 0n)) q += 1n;
+  return (negative ? -Number(q) : Number(q)) * 2 ** (exponent - 52);
+}
+
+/**
+ * Accept integers without loss and round explicit ratios only once.
+ * @param {any} value
+ * @param {string} input
+ * @param {boolean} integerOnly
+ * @returns {number}
+ */
+function ratioInput(value, input, integerOnly) {
+  if (typeof value === 'bigint' || integerOnly) {
+    const integer = integerPart(value, input);
+    const number = Number(integer);
+    if (BigInt(number) !== integer) {
+      throw new FluidFittingsError(STATUS.INVALID_INPUT, 'invalid_input', input, 'integer is not exactly representable in f64');
+    }
+    return number;
+  }
+  if (typeof value !== 'object' || value === null) {
+    throw new FluidFittingsError(STATUS.INVALID_INPUT, 'invalid_input', input, 'must be a bigint or { num, den }');
+  }
+  const num = integerPart(value.num, input);
+  const den = integerPart(value.den, input);
+  if (den === 0n) {
+    throw new FluidFittingsError(STATUS.INVALID_INPUT, 'invalid_input', input, 'denominator must not be zero');
+  }
+  return nearestRatio(num, den);
+}
+
 const DECODER = new TextDecoder();
 
 /**
@@ -119,8 +183,9 @@ function precision(ex, callExport, functionNames, propagateExport) {
   /**
    * @param {string} name
    * @param {ArrayLike<number>} args
+   * @param {string} [target]
    */
-  const call = (name, args) => {
+  const call = (name, args, target = callExport) => {
     const number = functionNames.indexOf(name);
     if (number < 0) {
       throw new FluidFittingsError(STATUS.BAD_CALL, 'bad_call', '', `unknown function name: ${name}`);
@@ -130,7 +195,7 @@ function precision(ex, callExport, functionNames, propagateExport) {
     if (at === 0 && list.length > 0) throw fail(STATUS.BAD_CALL);
     // The memory can grow during a call: make each view after the export call.
     new Float64Array(memory.buffer, at, list.length).set(list);
-    const status = ex[callExport](number);
+    const status = ex[target](number);
     if (status !== 0) throw fail(status);
     const n = ex.rm_fluidfittings_wasm_result_len();
     const values = new Float64Array(memory.buffer, ex.rm_fluidfittings_wasm_result_ptr(), n);
@@ -216,6 +281,33 @@ function precision(ex, callExport, functionNames, propagateExport) {
       }
       return call(name, args);
     };
+  }
+  for (const row of FORMS) {
+    for (const form of ['f32', 'ratio', 'integer']) {
+      const member = row[/** @type {'f32' | 'ratio' | 'integer'} */ (form)];
+      if (member === undefined) continue;
+      object[member] = (/** @type {any[]} */ ...args) => {
+        if (args.length !== row.args.length) {
+          throw new FluidFittingsError(STATUS.BAD_CALL, 'bad_call', '', 'wrong argument count');
+        }
+        const values = args.map((value, i) => {
+          const input = row.args[i];
+          if (input === 'taps' || input === 'meter') {
+            if (typeof value !== 'number') {
+              throw new FluidFittingsError(STATUS.INVALID_INPUT, 'invalid_input', input, 'enum must be a number');
+            }
+            return value;
+          }
+          if (form !== 'f32') return ratioInput(value, input, form === 'integer');
+          if (typeof value !== 'number' || !Number.isFinite(Math.fround(value))) {
+            throw new FluidFittingsError(STATUS.INVALID_INPUT, 'invalid_input', input, 'must be finite in f32');
+          }
+          return Math.fround(value);
+        });
+        const result = call(row.name, values, form === 'f32' ? 'rm_fluidfittings_wasm_call_f32' : 'rm_fluidfittings_wasm_call');
+        return form === 'f32' ? Math.fround(result) : result;
+      };
+    }
   }
   return Object.freeze(object);
 }
