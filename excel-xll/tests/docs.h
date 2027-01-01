@@ -1,5 +1,6 @@
 /* Included by harness.c so the gate runs the document check with the UDF tests. */
 static const char *const doc_ids[] = {
+    "| `FLUIDFITTINGS.VERSION` |",
 #define UDF(fn, id, shape, help) "| `FLUIDFITTINGS." #id "` |",
 #include "udf_list.h"
 #undef UDF

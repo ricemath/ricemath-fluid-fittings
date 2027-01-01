@@ -30,6 +30,7 @@ static unsigned failures, registrations, frees;
 #define TYPE_M6 L"QBBBBBBBBBBBBB$"
 static int reject_registration;
 static const struct { const wchar_t *procedure, *name, *type; } rows[] = {
+    {L"xll_version", L"FLUIDFITTINGS.VERSION", TYPE_S0},
 #define UDF(fn, id, shape, help) {L"xll_" WIDE(#fn), L"FLUIDFITTINGS." WIDE(#id), TYPE_ ## shape},
 #include "udf_list.h"
 #undef UDF
@@ -99,6 +100,20 @@ static void test_edges(HMODULE module) {
         check(value->xltype == xltypeErr && value->val.err == xlerrValue);
     }
 }
+/* Given the loaded XLL, when VERSION is called repeatedly, then it returns the C version as text. */
+static void test_version(HMODULE module) {
+    union { FARPROC raw; XLOPER12 *(*call)(void); } version;
+    version.raw = GetProcAddress(module, "xll_version");
+    check(version.raw != NULL);
+    if (version.raw == NULL) { return; }
+    const char *expected = rm_fluidfittings_version();
+    wchar_t text[256];
+    check(MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, expected, -1, text, 256) > 0);
+    check(expected[0] != '\0');
+    for (unsigned i = 0; i < 3; ++i) {
+        check(equal(version.call(), text));
+    }
+}
 static void test_udfs(HMODULE module) {
     TEST3(change_k_basis, 2, 0.1, 0.2);
     TEST3(pressure_drop, 2, 1000, 3);
@@ -131,6 +146,14 @@ int main(int argc, char **argv) {
     if (open.raw != NULL) { check(open.call() == 1); }
     check(registrations == sizeof rows / sizeof rows[0]); check(frees == 1);
     for (uint64_t i = 0; i < sizeof seen / sizeof seen[0]; ++i) { check(seen[i] == 1); }
+    if (argc > 2 && strcmp(argv[2], "--version-only") == 0) {
+        test_version(module);
+        if (close.raw != NULL) { check(close.call() == 1); }
+        check(FreeLibrary(module) != 0);
+        printf("XLL version: %u registrations, %u failures\n", registrations, failures);
+        return failures == 0 ? 0 : 1;
+    }
+    test_version(module);
     test_coverage(module); test_samples(module); test_replay_edges(module);
     replay(module, argc > 2 ? argv[2] : NULL);
     test_udfs(module); test_edges(module); test_docs(module);

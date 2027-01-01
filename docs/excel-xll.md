@@ -53,19 +53,21 @@ one route at a time to avoid duplicate function names.
 
 ## Functions
 
-All arguments and results are scalar, double-precision numbers. Arguments appear
+`FLUIDFITTINGS.VERSION()` takes no arguments and returns the core library version as text.
+All other plain functions take and return scalar, double-precision numbers. Arguments appear
 in the order shown. Units below use metres for lengths; fitting loss coefficients
 also accept any one consistent length unit. Valve conversions and meter equations
 require metres. `1` means dimensionless. Kv and Cv refer to water at 1000 kg/m³.
 
-Each C name below is prefixed with `rm_fluidfittings_`. The XLL calls the f64 C
-function with the listed arguments, then output and error-detail pointers; those
+Each C name below is prefixed with `rm_fluidfittings_`. For numeric functions, the XLL calls
+the f64 C function with the listed arguments, then output and error-detail pointers; those
 pointers are not worksheet arguments. See [the C API](c-api.md) for result units,
 input domains and error details, and the [guide index](guide/index.md) for formula
 validity ranges. The XLL has no formula of its own.
 
 | Excel name | Arguments (units) | C function (after `rm_fluidfittings_`) |
 | --- | --- | --- |
+| `FLUIDFITTINGS.VERSION` | none; returns text | `version` |
 | `FLUIDFITTINGS.CHANGE_K_BASIS` | k1 (1), d1 (m), d2 (m) | `change_k_basis` |
 | `FLUIDFITTINGS.PRESSURE_DROP` | k (1), rho (kg/m³), v (m/s) | `pressure_drop` |
 | `FLUIDFITTINGS.K_FROM_PRESSURE_DROP` | dp (Pa), rho (kg/m³), v (m/s) | `k_from_pressure_drop` |
