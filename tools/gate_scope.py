@@ -57,6 +57,7 @@ CORE = re.compile(
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/")
 TEXT_FILES = {"AGENTS.md", "CLAUDE.md", "README.md", "CHANGELOG.md"}
+LANGUAGE_FILES = {"tools/lint/tsconfig.lint.json": "wasm"}
 # These titles name a language, but their commands check files across the repository.
 REPOSITORY = {
     "Python lint v1",
@@ -72,18 +73,21 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL) or name in TEXT_FILES:
-        return ""
+    if name.startswith(NEUTRAL) or name in TEXT_FILES or name in LANGUAGE_FILES:
+        return LANGUAGE_FILES.get(name, "")
     if name.startswith("tests/") or name == "docs/validation-report.json":
         return "rust"
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
         for stem in stems:
-            own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
+            own = (
+                rf"docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|"
+                rf"tools/gen_{stem}(?:_\w+)?\.\w+"
+            )
             if re.fullmatch(own, name):
                 return lang
-    if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
+    if name.startswith(("tools/gate.d/", "tools/language_gaps", "tools/lint/")):
         # Match complete name components, so "r" cannot claim "shared" or "ruff".
         aliases = {stem: lang for lang, (_, _, stems) in LANGUAGES.items() for stem in stems}
         pattern = "|".join(re.escape(stem) for stem in sorted(aliases, key=len, reverse=True))
@@ -181,7 +185,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         for i, (title, _) in enumerate(parts[:-1])
         if title
         and title not in REPOSITORY
-        and not (title == "C library: release build" and langs - {"rust", "go"})
+        and not (title == "C library: release build" and "python" in langs)
         and (
             language(title) not in {None, *langs}
             or ("rust" not in langs and CORE.match(title))
@@ -254,12 +258,13 @@ printf '\\nGATE GREEN\\n'
 """
     errors = []
     for files, expected in (
-        (["php/a.php"], {"PHP package tests", "C library: release build"}),
+        (["php/a.php"], {"PHP package tests"}),
+        (["python/example.py"], {"C library: release build"}),
         (["tests/example.rs"], {"cargo test"}),
         (["README.md"], set()),
         (
             ["excel/functions.ts"],
-            {"Excel: tests", "WebAssembly: build", "C library: release build"},
+            {"Excel: tests", "WebAssembly: build"},
         ),
         (["go/example.go"], {"Go: tests"}),
     ):
@@ -300,6 +305,11 @@ def self_test() -> int:
             (["tools/gate.d/20-shared.sh"], None),
             (["tools/language_gaps/php.txt"], {"php"}),
             (["tools/lint/php.toml"], {"php"}),
+            (["tools/lint/tsconfig.lint.json"], {"wasm"}),
+            (["tools/language_gaps.php.txt"], {"php"}),
+            (["tools/language_gaps.txt"], None),
+            (["tools/gen_python_forms.py"], {"python"}),
+            (["tools/gen_wasm_number_forms.py"], {"wasm"}),
             (["tools/lint/php/rules.toml"], {"php"}),
             (["tools/gate.d/20-excel-xll.sh"], {"xll", "excel", "wasm"}),
             (["tools/gate.d/20-r.sh"], {"r"}),
