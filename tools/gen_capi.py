@@ -192,12 +192,13 @@ def forms_source(source: str) -> str:
                     call.append(f"{'meter_of' if a == args[0][0] else 'taps_of'}({a})?")
                 else:
                     call.append(f"({a}.num, {a}.den)" if suffix == "ratio" else a)
-            out += ["", f"/// {doc} Form `_{suffix}`.", SAFETY, "#[unsafe(no_mangle)]",
-                    f"pub unsafe extern \"C\" fn {name64}_{suffix}({params}{', ' if params else ''}"
-                    "out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {",
+            head = (f"pub unsafe extern \"C\" fn {name64}_{suffix}({params}{', ' if params else ''}"
+                    "out: *mut f64, detail: *mut RmFluidfittingsErrorDetail) -> i32 {")
+            body = (f"    unsafe {{ run(out, &[{names}], detail, || "
+                    f"{path}_ratio({', '.join(call)})) }}")
+            out += ["", f"/// {doc} Form `_{suffix}`.", SAFETY, "#[unsafe(no_mangle)]", head,
                     "    // SAFETY: the contract of `out` and `detail` is the contract of this function.",
-                    f"    unsafe {{ run(out, &[{names}], detail, || "
-                    f"{path}_ratio({', '.join(call)})) }}", "}"]
+                    body, "}"]
     return "\n".join(out) + "\n"
 
 
