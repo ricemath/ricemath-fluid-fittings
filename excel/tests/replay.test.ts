@@ -6,7 +6,7 @@ import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bitFields, fixtures, fromBits, results, toBits, withdrawn } from "./lib/fixtures.ts";
 
-// Excel cells cannot carry bigint inputs; its f32 custom functions have a separate task.
+// Excel cells cannot carry bigint inputs; the custom-function metadata exposes double precision.
 // Keep the plain coverage strict while accounting explicitly for generated number forms.
 const numberFormReason = (member: string): boolean => /(?:F32|Ratio|I64)$/.test(member);
 

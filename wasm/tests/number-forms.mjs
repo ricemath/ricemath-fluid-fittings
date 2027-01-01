@@ -75,3 +75,30 @@ await test('Given f32 overflow, when the form runs, then it reports an error', (
   assert.throws(() => m.f64.pressureDropF32(1e39, 1000, 2), FluidFittingsError);
   assert.throws(() => m.f64.pressureDropF32(1e30, 1000, 1e10), FluidFittingsError);
 });
+
+await test('Given large ratio parts, when converted, then rounding is once with ties to even', () => {
+  const limit = 1n << 53n;
+  const identity = (ratio) => m.f64.pressureDropRatio(ratio, 2n, 1n);
+  assert.equal(identity({ num: limit + 1n, den: 1n }), Number(limit));
+  assert.equal(identity({ num: limit + 3n, den: 1n }), Number(limit + 4n));
+  assert.equal(identity({ num: -limit - 3n, den: -1n }), Number(limit + 4n));
+  assert.equal(identity({ num: (1n << 63n) - 1n, den: (1n << 63n) - 2n }), 1);
+  assert.equal(identity({ num: -(1n << 63n), den: -(1n << 63n) }), 1);
+  assert.equal(identity({ num: 0n, den: -1n }), 0);
+  assert.equal(m.f64.pressureDropI64(limit + 2n, 2n, 1n), Number(limit + 2n));
+  assert.equal(m.f64.pressureDropI64(-(1n << 63n), 2n, 0n), 0);
+});
+await test('Given malformed inputs, when a number form runs, then it reports the input name', () => {
+  for (const bad of [1, null, {}, { num: 1n, den: 2 }, { num: 1n, den: -(1n << 63n) - 1n }]) {
+    assert.throws(() => m.f64.pressureDropRatio(bad, 1000n, 2n),
+      (error) => error instanceof FluidFittingsError && error.input === 'k');
+  }
+  assert.throws(() => m.f64.pressureDropI64({ num: 1n, den: 1n }, 1000n, 2n), FluidFittingsError);
+  for (const bad of [1n, {}, NaN, Infinity, -Infinity]) {
+    assert.throws(() => m.f64.pressureDropF32(bad, 1000, 2), FluidFittingsError);
+  }
+  assert.throws(() => m.f64.pressureDropF32(1), FluidFittingsError);
+  assert.throws(() => m.f64.massFlowRatio(0n, 1n, 1n, 1n, 1n, 1n, 1n), FluidFittingsError);
+  assert.equal(m.f32.pressureDropRatio(1n, 1000n, 2n), 2000);
+  assert.equal(m.f32.pressureDropF32(1, 1000, 2), 2000);
+});
