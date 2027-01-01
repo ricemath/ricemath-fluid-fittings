@@ -100,6 +100,8 @@ def read_functions(texts: list[str]) -> list[Func]:
         proto = PROTO.match(line)
         if comment:
             doc = comment.group(1)
+        elif proto and proto.group(2).endswith(("_ratio", "_i64")):
+            continue  # the forms of this language come with its own task
         elif proto and proto.group(2) not in seen:
             params = parse_params(proto.group(3))
             form, base = classify(proto.group(2), params)

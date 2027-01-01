@@ -42,6 +42,11 @@ extern "C" {
 #define RM_FLUIDFITTINGS_METER_ISA_1932_NOZZLE 3 /* Code of the meter ISA 1932 nozzle. */
 #define RM_FLUIDFITTINGS_METER_LONG_RADIUS_NOZZLE 4 /* Code of the meter long radius nozzle. */
 #define RM_FLUIDFITTINGS_METER_VENTURI_NOZZLE 5 /* Code of the meter venturi nozzle. */
+/* A ratio num / den of two 64-bit integers; den 0 is an error. */
+typedef struct rm_ratio {
+    int64_t num;
+    int64_t den;
+} rm_ratio;
 typedef struct rm_fluidfittings_error_detail {
     int32_t code; /* The status code, as returned by the function. */
     uint32_t set; /* The bits of the numbers that are valid (`RM_FLUIDFITTINGS_DETAIL_*`). */
@@ -56,33 +61,53 @@ typedef struct rm_fluidfittings_error_detail {
 /* valve: Kv from Cv; m^3/h. */
 int32_t rm_fluidfittings_cv_to_kv(double cv, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_cv_to_kv_f32(float cv, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_cv_to_kv_ratio(rm_ratio cv, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_cv_to_kv_i64(int64_t cv, double *out, rm_fluidfittings_error_detail *detail);
 /* valve: Cv from Kv; US gal/min. */
 int32_t rm_fluidfittings_kv_to_cv(double kv, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_kv_to_cv_f32(float kv, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_kv_to_cv_ratio(rm_ratio kv, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_kv_to_cv_i64(int64_t kv, double *out, rm_fluidfittings_error_detail *detail);
 /* valve: Kv from K and the pipe diameter; m^3/h. */
 int32_t rm_fluidfittings_k_to_kv(double k, double d, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_k_to_kv_f32(float k, float d, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_k_to_kv_ratio(rm_ratio k, rm_ratio d, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_k_to_kv_i64(int64_t k, int64_t d, double *out, rm_fluidfittings_error_detail *detail);
 /* valve: K from Kv and the pipe diameter; dimensionless K. */
 int32_t rm_fluidfittings_kv_to_k(double kv, double d, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_kv_to_k_f32(float kv, float d, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_kv_to_k_ratio(rm_ratio kv, rm_ratio d, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_kv_to_k_i64(int64_t kv, int64_t d, double *out, rm_fluidfittings_error_detail *detail);
 /* valve: Cv from K and the pipe diameter; US gal/min. */
 int32_t rm_fluidfittings_k_to_cv(double k, double d, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_k_to_cv_f32(float k, float d, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_k_to_cv_ratio(rm_ratio k, rm_ratio d, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_k_to_cv_i64(int64_t k, int64_t d, double *out, rm_fluidfittings_error_detail *detail);
 /* valve: K from Cv and the pipe diameter; dimensionless K. */
 int32_t rm_fluidfittings_cv_to_k(double cv, double d, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_cv_to_k_f32(float cv, float d, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_cv_to_k_ratio(rm_ratio cv, rm_ratio d, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_cv_to_k_i64(int64_t cv, int64_t d, double *out, rm_fluidfittings_error_detail *detail);
 /* basis: K on a new diameter basis; dimensionless K. */
 int32_t rm_fluidfittings_change_k_basis(double k1, double d1, double d2, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_change_k_basis_f32(float k1, float d1, float d2, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_change_k_basis_ratio(rm_ratio k1, rm_ratio d1, rm_ratio d2, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_change_k_basis_i64(int64_t k1, int64_t d1, int64_t d2, double *out, rm_fluidfittings_error_detail *detail);
 /* basis: Pressure drop from K, density and velocity; Pa. */
 int32_t rm_fluidfittings_pressure_drop(double k, double rho, double v, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_pressure_drop_f32(float k, float rho, float v, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_pressure_drop_ratio(rm_ratio k, rm_ratio rho, rm_ratio v, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_pressure_drop_i64(int64_t k, int64_t rho, int64_t v, double *out, rm_fluidfittings_error_detail *detail);
 /* basis: K from pressure drop, density and velocity; dimensionless K. */
 int32_t rm_fluidfittings_k_from_pressure_drop(double dp, double rho, double v, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_k_from_pressure_drop_f32(float dp, float rho, float v, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_k_from_pressure_drop_ratio(rm_ratio dp, rm_ratio rho, rm_ratio v, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_k_from_pressure_drop_i64(int64_t dp, int64_t rho, int64_t v, double *out, rm_fluidfittings_error_detail *detail);
 /* expansion: K of a sudden expansion from inlet and outlet diameters; dimensionless K. */
 int32_t rm_fluidfittings_expansion_sudden(double d1, double d2, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_expansion_sudden_f32(float d1, float d2, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_expansion_sudden_ratio(rm_ratio d1, rm_ratio d2, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_expansion_sudden_i64(int64_t d1, int64_t d2, double *out, rm_fluidfittings_error_detail *detail);
 /* entrance: K of a sharp entrance; dimensionless K. */
 int32_t rm_fluidfittings_entrance_sharp(double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_entrance_sharp_f32(float *out, rm_fluidfittings_error_detail *detail);
@@ -92,81 +117,133 @@ int32_t rm_fluidfittings_exit_normal_f32(float *out, rm_fluidfittings_error_deta
 /* entrance: K of a rounded entrance; dimensionless K. */
 int32_t rm_fluidfittings_entrance_rounded(double d, double rc, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_entrance_rounded_f32(float d, float rc, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_entrance_rounded_ratio(rm_ratio d, rm_ratio rc, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_entrance_rounded_i64(int64_t d, int64_t rc, double *out, rm_fluidfittings_error_detail *detail);
 /* entrance: K of an angled entrance; dimensionless K. The angle is in degrees. */
 int32_t rm_fluidfittings_entrance_angled(double angle, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_entrance_angled_f32(float angle, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_entrance_angled_ratio(rm_ratio angle, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_entrance_angled_i64(int64_t angle, double *out, rm_fluidfittings_error_detail *detail);
 /* entrance: K of a beveled entrance; dimensionless K. The angle is in degrees. */
 int32_t rm_fluidfittings_entrance_beveled(double d, double l, double angle, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_entrance_beveled_f32(float d, float l, float angle, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_entrance_beveled_ratio(rm_ratio d, rm_ratio l, rm_ratio angle, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_entrance_beveled_i64(int64_t d, int64_t l, int64_t angle, double *out, rm_fluidfittings_error_detail *detail);
 /* entrance: K of an entrance with a protruding pipe; dimensionless K. */
 int32_t rm_fluidfittings_entrance_distance(double d, double t, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_entrance_distance_f32(float d, float t, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_entrance_distance_ratio(rm_ratio d, rm_ratio t, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_entrance_distance_i64(int64_t d, int64_t t, double *out, rm_fluidfittings_error_detail *detail);
 /* contraction: K of a sudden contraction; dimensionless K. */
 int32_t rm_fluidfittings_contraction_sudden(double d1, double d2, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_contraction_sudden_f32(float d1, float d2, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_contraction_sudden_ratio(rm_ratio d1, rm_ratio d2, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_contraction_sudden_i64(int64_t d1, int64_t d2, double *out, rm_fluidfittings_error_detail *detail);
 /* contraction: K of a rounded contraction; dimensionless K. */
 int32_t rm_fluidfittings_contraction_rounded(double d1, double d2, double rc, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_contraction_rounded_f32(float d1, float d2, float rc, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_contraction_rounded_ratio(rm_ratio d1, rm_ratio d2, rm_ratio rc, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_contraction_rounded_i64(int64_t d1, int64_t d2, int64_t rc, double *out, rm_fluidfittings_error_detail *detail);
 /* contraction: K of a conical contraction; dimensionless K. The angle is in degrees. */
 int32_t rm_fluidfittings_contraction_conical(double d1, double d2, double angle, double fd, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_contraction_conical_f32(float d1, float d2, float angle, float fd, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_contraction_conical_ratio(rm_ratio d1, rm_ratio d2, rm_ratio angle, rm_ratio fd, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_contraction_conical_i64(int64_t d1, int64_t d2, int64_t angle, int64_t fd, double *out, rm_fluidfittings_error_detail *detail);
 /* diffuser: K of a conical diffuser; dimensionless K. The angle is in degrees. */
 int32_t rm_fluidfittings_diffuser_conical(double d1, double d2, double angle, double fd, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_diffuser_conical_f32(float d1, float d2, float angle, float fd, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_diffuser_conical_ratio(rm_ratio d1, rm_ratio d2, rm_ratio angle, rm_ratio fd, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_diffuser_conical_i64(int64_t d1, int64_t d2, int64_t angle, int64_t fd, double *out, rm_fluidfittings_error_detail *detail);
 /* bend: K of a rounded bend; dimensionless K. The angle is in degrees. */
 int32_t rm_fluidfittings_bend_rounded(double d, double rc, double angle, double fd, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_bend_rounded_f32(float d, float rc, float angle, float fd, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_bend_rounded_ratio(rm_ratio d, rm_ratio rc, rm_ratio angle, rm_ratio fd, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_bend_rounded_i64(int64_t d, int64_t rc, int64_t angle, int64_t fd, double *out, rm_fluidfittings_error_detail *detail);
 /* bend: K of a miter bend; dimensionless K. The angle is in degrees. */
 int32_t rm_fluidfittings_bend_miter(double angle, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_bend_miter_f32(float angle, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_bend_miter_ratio(rm_ratio angle, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_bend_miter_i64(int64_t angle, double *out, rm_fluidfittings_error_detail *detail);
 /* orifice: Expansibility of an orifice plate; dimensionless epsilon. */
 int32_t rm_fluidfittings_orifice_expansibility(double d, double d_o, double p1, double p2, double kappa, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_orifice_expansibility_f32(float d, float d_o, float p1, float p2, float kappa, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_orifice_expansibility_ratio(rm_ratio d, rm_ratio d_o, rm_ratio p1, rm_ratio p2, rm_ratio kappa, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_orifice_expansibility_i64(int64_t d, int64_t d_o, int64_t p1, int64_t p2, int64_t kappa, double *out, rm_fluidfittings_error_detail *detail);
 /* orifice: Permanent pressure loss of an orifice plate; Pa. */
 int32_t rm_fluidfittings_orifice_pressure_loss(double d, double d_o, double c, double dp, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_orifice_pressure_loss_f32(float d, float d_o, float c, float dp, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_orifice_pressure_loss_ratio(rm_ratio d, rm_ratio d_o, rm_ratio c, rm_ratio dp, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_orifice_pressure_loss_i64(int64_t d, int64_t d_o, int64_t c, int64_t dp, double *out, rm_fluidfittings_error_detail *detail);
 /* orifice: Loss coefficient of an orifice plate; dimensionless K. */
 int32_t rm_fluidfittings_orifice_loss_coefficient(double d, double d_o, double c, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_orifice_loss_coefficient_f32(float d, float d_o, float c, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_orifice_loss_coefficient_ratio(rm_ratio d, rm_ratio d_o, rm_ratio c, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_orifice_loss_coefficient_i64(int64_t d, int64_t d_o, int64_t c, double *out, rm_fluidfittings_error_detail *detail);
 /* nozzle: Discharge coefficient of an ISA 1932 nozzle; dimensionless C. */
 int32_t rm_fluidfittings_isa_1932_nozzle_coefficient(double d, double d_o, double re_d, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_isa_1932_nozzle_coefficient_f32(float d, float d_o, float re_d, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_isa_1932_nozzle_coefficient_ratio(rm_ratio d, rm_ratio d_o, rm_ratio re_d, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_isa_1932_nozzle_coefficient_i64(int64_t d, int64_t d_o, int64_t re_d, double *out, rm_fluidfittings_error_detail *detail);
 /* nozzle: Discharge coefficient of a long radius nozzle; dimensionless C. */
 int32_t rm_fluidfittings_long_radius_nozzle_coefficient(double d, double d_o, double re_d, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_long_radius_nozzle_coefficient_f32(float d, float d_o, float re_d, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_long_radius_nozzle_coefficient_ratio(rm_ratio d, rm_ratio d_o, rm_ratio re_d, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_long_radius_nozzle_coefficient_i64(int64_t d, int64_t d_o, int64_t re_d, double *out, rm_fluidfittings_error_detail *detail);
 /* nozzle: Discharge coefficient of a venturi nozzle; dimensionless C. */
 int32_t rm_fluidfittings_venturi_nozzle_coefficient(double d, double d_o, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_venturi_nozzle_coefficient_f32(float d, float d_o, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_venturi_nozzle_coefficient_ratio(rm_ratio d, rm_ratio d_o, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_venturi_nozzle_coefficient_i64(int64_t d, int64_t d_o, double *out, rm_fluidfittings_error_detail *detail);
 /* nozzle: Expansibility of a nozzle; dimensionless epsilon. */
 int32_t rm_fluidfittings_nozzle_expansibility(double d, double d_o, double p1, double p2, double kappa, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_nozzle_expansibility_f32(float d, float d_o, float p1, float p2, float kappa, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_nozzle_expansibility_ratio(rm_ratio d, rm_ratio d_o, rm_ratio p1, rm_ratio p2, rm_ratio kappa, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_nozzle_expansibility_i64(int64_t d, int64_t d_o, int64_t p1, int64_t p2, int64_t kappa, double *out, rm_fluidfittings_error_detail *detail);
 /* orifice: Discharge coefficient of an orifice plate; dimensionless C. `taps` is 0 (corner), 1 (flange) or 2 (D and D/2). */
 int32_t rm_fluidfittings_orifice_coefficient(double d, double d_o, double re_d, int32_t taps, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_orifice_coefficient_f32(float d, float d_o, float re_d, int32_t taps, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_orifice_coefficient_ratio(rm_ratio d, rm_ratio d_o, rm_ratio re_d, int32_t taps, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_orifice_coefficient_i64(int64_t d, int64_t d_o, int64_t re_d, int32_t taps, double *out, rm_fluidfittings_error_detail *detail);
 /* flow: Mass flow of a meter from the pressure difference; kg/s. `meter` is 0 to 5 (`RM_FLUIDFITTINGS_METER_*`). */
 int32_t rm_fluidfittings_mass_flow(int32_t meter, double d, double d_o, double dp, double rho, double mu, double epsilon, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_mass_flow_f32(int32_t meter, float d, float d_o, float dp, float rho, float mu, float epsilon, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_mass_flow_ratio(int32_t meter, rm_ratio d, rm_ratio d_o, rm_ratio dp, rm_ratio rho, rm_ratio mu, rm_ratio epsilon, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_mass_flow_i64(int32_t meter, int64_t d, int64_t d_o, int64_t dp, int64_t rho, int64_t mu, int64_t epsilon, double *out, rm_fluidfittings_error_detail *detail);
 /* flow: Pressure difference of a meter from the mass flow; Pa. `meter` is 0 to 5 (`RM_FLUIDFITTINGS_METER_*`). */
 int32_t rm_fluidfittings_differential_pressure(int32_t meter, double d, double d_o, double qm, double rho, double mu, double epsilon, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_differential_pressure_f32(int32_t meter, float d, float d_o, float qm, float rho, float mu, float epsilon, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_differential_pressure_ratio(int32_t meter, rm_ratio d, rm_ratio d_o, rm_ratio qm, rm_ratio rho, rm_ratio mu, rm_ratio epsilon, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_differential_pressure_i64(int32_t meter, int64_t d, int64_t d_o, int64_t qm, int64_t rho, int64_t mu, int64_t epsilon, double *out, rm_fluidfittings_error_detail *detail);
 /* contraction: K of contraction beveled; dimensionless K. */
 int32_t rm_fluidfittings_contraction_beveled(double d1, double d2, double l, double angle, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_contraction_beveled_f32(float d1, float d2, float l, float angle, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_contraction_beveled_ratio(rm_ratio d1, rm_ratio d2, rm_ratio l, rm_ratio angle, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_contraction_beveled_i64(int64_t d1, int64_t d2, int64_t l, int64_t angle, double *out, rm_fluidfittings_error_detail *detail);
 /* diffuser: K of diffuser curved; dimensionless K. */
 int32_t rm_fluidfittings_diffuser_curved(double d1, double d2, double l, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_diffuser_curved_f32(float d1, float d2, float l, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_diffuser_curved_ratio(rm_ratio d1, rm_ratio d2, rm_ratio l, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_diffuser_curved_i64(int64_t d1, int64_t d2, int64_t l, double *out, rm_fluidfittings_error_detail *detail);
 /* diffuser: K of diffuser pipe reducer; dimensionless K. */
 int32_t rm_fluidfittings_diffuser_pipe_reducer(double d1, double d2, double l, double fd1, double fd2, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_diffuser_pipe_reducer_f32(float d1, float d2, float l, float fd1, float fd2, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_diffuser_pipe_reducer_ratio(rm_ratio d1, rm_ratio d2, rm_ratio l, rm_ratio fd1, rm_ratio fd2, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_diffuser_pipe_reducer_i64(int64_t d1, int64_t d2, int64_t l, int64_t fd1, int64_t fd2, double *out, rm_fluidfittings_error_detail *detail);
 /* entrance: K of entrance beveled orifice; dimensionless K. */
 int32_t rm_fluidfittings_entrance_beveled_orifice(double d, double d_o, double l, double angle, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_entrance_beveled_orifice_f32(float d, float d_o, float l, float angle, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_entrance_beveled_orifice_ratio(rm_ratio d, rm_ratio d_o, rm_ratio l, rm_ratio angle, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_entrance_beveled_orifice_i64(int64_t d, int64_t d_o, int64_t l, int64_t angle, double *out, rm_fluidfittings_error_detail *detail);
 /* orifice: Discharge coefficient of a quarter-circle orifice; dimensionless C. */
 int32_t rm_fluidfittings_orifice_quarter_circle_coefficient(double d, double d_o, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_orifice_quarter_circle_coefficient_f32(float d, float d_o, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_orifice_quarter_circle_coefficient_ratio(rm_ratio d, rm_ratio d_o, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_orifice_quarter_circle_coefficient_i64(int64_t d, int64_t d_o, double *out, rm_fluidfittings_error_detail *detail);
 /* orifice: Discharge coefficient of an orifice plate from its loss coefficient; dimensionless C. */
 int32_t rm_fluidfittings_orifice_coefficient_from_loss(double d, double d_o, double k, double *out, rm_fluidfittings_error_detail *detail);
 int32_t rm_fluidfittings_orifice_coefficient_from_loss_f32(float d, float d_o, float k, float *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_orifice_coefficient_from_loss_ratio(rm_ratio d, rm_ratio d_o, rm_ratio k, double *out, rm_fluidfittings_error_detail *detail);
+int32_t rm_fluidfittings_orifice_coefficient_from_loss_i64(int64_t d, int64_t d_o, int64_t k, double *out, rm_fluidfittings_error_detail *detail);
 /* Fixed functions: The kind of a status code (`code & 255`). */
 int32_t rm_fluidfittings_error_kind(int32_t code);
 /* Fixed functions: The name of the kind of a status code, as a static C string. */

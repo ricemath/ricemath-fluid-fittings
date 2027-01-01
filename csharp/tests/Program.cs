@@ -80,6 +80,12 @@ internal static class Program
         var names = new HashSet<string>();
         foreach (Match m in Regex.Matches(header, @"rm_fluidfittings_(\w+)\(([^)]*)\);"))
         {
+            if (m.Groups[1].Value.EndsWith("_ratio", StringComparison.Ordinal)
+                || m.Groups[1].Value.EndsWith("_i64", StringComparison.Ordinal))
+            {
+                continue; // the forms of this language come with its own task
+            }
+
             names.Add(m.Groups[1].Value);
         }
 

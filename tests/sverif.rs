@@ -1795,3 +1795,49 @@ fn verification_limits_respect_withdrawals_and_missing_tools() {
     assert!(scope.contains("must not be regenerated or tested for numerical values"));
     assert!(scope.contains("historical"));
 }
+
+// Given open findings, when the independent report is read, then its final grade is the lowest open grade.
+#[test]
+fn independent_recheck_grade_matches_open_findings() {
+    let report = include_str!("../docs/sverif/report.md");
+    let recheck = report
+        .split("## Independent recheck")
+        .nth(1)
+        .expect("an independent recheck must record fresh evidence")
+        .split("## Current repair record")
+        .next()
+        .unwrap();
+    assert!(recheck.contains("2027-01-01"));
+    assert!(recheck.contains("1a223c52e597581e0e78e076ed126dce76af4869"));
+    let grades = ["A", "B", "C", "D", "F"];
+    let worst = report
+        .lines()
+        .filter(|line| line.starts_with("### F") && line.contains(": OPEN"))
+        .map(|line| {
+            let grade = line
+                .split("(grade ")
+                .nth(1)
+                .unwrap()
+                .split(')')
+                .next()
+                .unwrap();
+            grades
+                .iter()
+                .position(|candidate| *candidate == grade)
+                .unwrap()
+        })
+        .max()
+        .unwrap_or(0);
+    let last: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
+    assert_eq!(
+        last,
+        [
+            "SVERIF:",
+            grades[worst],
+            "2027-01-01",
+            "1a223c52e597581e0e78e076ed126dce76af4869"
+        ]
+    );
+    assert!(recheck.contains("F2") && recheck.contains("L-SOURCE"));
+    assert!(recheck.contains("factory") && recheck.contains("not run"));
+}

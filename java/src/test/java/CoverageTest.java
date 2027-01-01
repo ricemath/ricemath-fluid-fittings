@@ -25,6 +25,9 @@ public final class CoverageTest {
         int seen = 0;
         int failed = 0;
         while (m.find()) {
+            if (m.group(1).endsWith("_ratio") || m.group(1).endsWith("_i64")) {
+                continue; // the forms of this language come with its own task
+            }
             String name = ReplayTest.camel(m.group(1).replaceAll("_f32$", ""));
             if (m.group(1).endsWith("_f32")
                     && (name.equals("entranceSharp") || name.equals("exitNormal"))) {

@@ -6,7 +6,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer for each C export; the linker keeps what a used static points to.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 152] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 224] = [
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::measured::rm_fluid_fittings_bend_miter_f32_u as *mut (),
     ),
@@ -223,62 +223,134 @@ pub(crate) static KEEP: [AtomicPtr<()>; 152] = [
     ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_bend_miter as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_bend_miter_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_bend_miter_i64 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_bend_miter_ratio as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_bend_rounded as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_bend_rounded_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_bend_rounded_i64 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_bend_rounded_ratio as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_change_k_basis as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_change_k_basis_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_change_k_basis_i64 as *mut ()),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_change_k_basis_propagate as *mut (),
     ),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_change_k_basis_ratio as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_contraction_beveled as *mut ()),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_contraction_beveled_f32 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_contraction_beveled_i64 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_contraction_beveled_ratio as *mut (),
     ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_contraction_conical as *mut ()),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_contraction_conical_f32 as *mut (),
     ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_contraction_conical_i64 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_contraction_conical_ratio as *mut (),
+    ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_contraction_rounded as *mut ()),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_contraction_rounded_f32 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_contraction_rounded_i64 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_contraction_rounded_ratio as *mut (),
     ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_contraction_sudden as *mut ()),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_contraction_sudden_f32 as *mut (),
     ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_contraction_sudden_i64 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_contraction_sudden_ratio as *mut (),
+    ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_cv_to_k as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_cv_to_k_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_cv_to_k_i64 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_cv_to_k_ratio as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_cv_to_kv as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_cv_to_kv_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_cv_to_kv_i64 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_cv_to_kv_ratio as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_differential_pressure as *mut ()),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_differential_pressure_f32 as *mut (),
     ),
     AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_differential_pressure_i64 as *mut (),
+    ),
+    AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_differential_pressure_propagate as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_differential_pressure_ratio as *mut (),
     ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_diffuser_conical as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_diffuser_conical_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_diffuser_conical_i64 as *mut ()),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_diffuser_conical_ratio as *mut (),
+    ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_diffuser_curved as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_diffuser_curved_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_diffuser_curved_i64 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_diffuser_curved_ratio as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_diffuser_pipe_reducer as *mut ()),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_diffuser_pipe_reducer_f32 as *mut (),
     ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_diffuser_pipe_reducer_i64 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_diffuser_pipe_reducer_ratio as *mut (),
+    ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_angled as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_angled_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_angled_i64 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_angled_ratio as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_beveled as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_beveled_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_beveled_i64 as *mut ()),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_beveled_orifice as *mut (),
     ),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_beveled_orifice_f32 as *mut (),
     ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_beveled_orifice_i64 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_beveled_orifice_ratio as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_beveled_ratio as *mut (),
+    ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_distance as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_distance_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_distance_i64 as *mut ()),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_distance_ratio as *mut (),
+    ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_rounded as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_rounded_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_rounded_i64 as *mut ()),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_rounded_ratio as *mut (),
+    ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_sharp as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_entrance_sharp_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_error_kind as *mut ()),
@@ -287,27 +359,51 @@ pub(crate) static KEEP: [AtomicPtr<()>; 152] = [
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_exit_normal_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_expansion_sudden as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_expansion_sudden_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_expansion_sudden_i64 as *mut ()),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_expansion_sudden_ratio as *mut (),
+    ),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_isa_1932_nozzle_coefficient as *mut (),
     ),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_isa_1932_nozzle_coefficient_f32 as *mut (),
     ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_isa_1932_nozzle_coefficient_i64 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_isa_1932_nozzle_coefficient_ratio as *mut (),
+    ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_k_from_pressure_drop as *mut ()),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_k_from_pressure_drop_f32 as *mut (),
     ),
     AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_k_from_pressure_drop_i64 as *mut (),
+    ),
+    AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_k_from_pressure_drop_propagate as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_k_from_pressure_drop_ratio as *mut (),
     ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_k_to_cv as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_k_to_cv_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_k_to_cv_i64 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_k_to_cv_ratio as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_k_to_kv as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_k_to_kv_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_k_to_kv_i64 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_k_to_kv_ratio as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_kv_to_cv as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_kv_to_cv_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_kv_to_cv_i64 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_kv_to_cv_ratio as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_kv_to_k as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_kv_to_k_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_kv_to_k_i64 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_kv_to_k_ratio as *mut ()),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_long_radius_nozzle_coefficient as *mut (),
     ),
@@ -315,12 +411,28 @@ pub(crate) static KEEP: [AtomicPtr<()>; 152] = [
         ricemath_fluid_fittings_capi::rm_fluidfittings_long_radius_nozzle_coefficient_f32
             as *mut (),
     ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_long_radius_nozzle_coefficient_i64
+            as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_long_radius_nozzle_coefficient_ratio
+            as *mut (),
+    ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_mass_flow as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_mass_flow_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_mass_flow_i64 as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_mass_flow_propagate as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_mass_flow_ratio as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_nozzle_expansibility as *mut ()),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_nozzle_expansibility_f32 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_nozzle_expansibility_i64 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_nozzle_expansibility_ratio as *mut (),
     ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_coefficient as *mut ()),
     AtomicPtr::new(
@@ -333,11 +445,30 @@ pub(crate) static KEEP: [AtomicPtr<()>; 152] = [
         ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_coefficient_from_loss_f32 as *mut (),
     ),
     AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_coefficient_from_loss_i64 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_coefficient_from_loss_ratio
+            as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_coefficient_i64 as *mut (),
+    ),
+    AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_coefficient_propagate as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_coefficient_ratio as *mut (),
     ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_expansibility as *mut ()),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_expansibility_f32 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_expansibility_i64 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_expansibility_ratio as *mut (),
     ),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_loss_coefficient as *mut (),
@@ -345,9 +476,21 @@ pub(crate) static KEEP: [AtomicPtr<()>; 152] = [
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_loss_coefficient_f32 as *mut (),
     ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_loss_coefficient_i64 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_loss_coefficient_ratio as *mut (),
+    ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_pressure_loss as *mut ()),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_pressure_loss_f32 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_pressure_loss_i64 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_pressure_loss_ratio as *mut (),
     ),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_quarter_circle_coefficient
@@ -357,16 +500,32 @@ pub(crate) static KEEP: [AtomicPtr<()>; 152] = [
         ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_quarter_circle_coefficient_f32
             as *mut (),
     ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_quarter_circle_coefficient_i64
+            as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_orifice_quarter_circle_coefficient_ratio
+            as *mut (),
+    ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_pressure_drop as *mut ()),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_pressure_drop_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_pressure_drop_i64 as *mut ()),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_pressure_drop_propagate as *mut (),
     ),
+    AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_pressure_drop_ratio as *mut ()),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_venturi_nozzle_coefficient as *mut (),
     ),
     AtomicPtr::new(
         ricemath_fluid_fittings_capi::rm_fluidfittings_venturi_nozzle_coefficient_f32 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_venturi_nozzle_coefficient_i64 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_fittings_capi::rm_fluidfittings_venturi_nozzle_coefficient_ratio as *mut (),
     ),
     AtomicPtr::new(ricemath_fluid_fittings_capi::rm_fluidfittings_version as *mut ()),
 ];
