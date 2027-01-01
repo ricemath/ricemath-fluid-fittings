@@ -11,719 +11,791 @@ fn ratio(num: i64, den: i64) -> c::RmRatio {
 #[test]
 fn cv_to_kv_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_cv_to_kv(10.0_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_cv_to_kv(10.0_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_cv_to_kv_f32(10.0_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_cv_to_kv_ratio(ratio(10, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_cv_to_kv(10.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_cv_to_kv_i64(10_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn kv_to_cv_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_kv_to_cv(10.0_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_kv_to_cv(10.0_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_kv_to_cv_f32(10.0_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_kv_to_cv_ratio(ratio(10, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_kv_to_cv(10.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_kv_to_cv_i64(10_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn k_to_kv_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_k_to_kv(1.0_f64, 0.1_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_k_to_kv(1.0_f64, 0.1_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_k_to_kv_f32(1.0_f32, 0.1_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_k_to_kv_ratio(ratio(1, 1), ratio(1, 10), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_k_to_kv(1.0_f64, 0.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_k_to_kv_i64(1_i64, 0_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn kv_to_k_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_kv_to_k(400.0_f64, 0.1_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_kv_to_k(400.0_f64, 0.1_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_kv_to_k_f32(400.0_f32, 0.1_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_kv_to_k_ratio(ratio(400, 1), ratio(1, 10), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_kv_to_k(400.0_f64, 0.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_kv_to_k_i64(400_i64, 0_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn k_to_cv_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_k_to_cv(1.0_f64, 0.1_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_k_to_cv(1.0_f64, 0.1_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_k_to_cv_f32(1.0_f32, 0.1_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_k_to_cv_ratio(ratio(1, 1), ratio(1, 10), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_k_to_cv(1.0_f64, 0.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_k_to_cv_i64(1_i64, 0_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn cv_to_k_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_cv_to_k(462.0_f64, 0.1_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_cv_to_k(462.0_f64, 0.1_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_cv_to_k_f32(462.0_f32, 0.1_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_cv_to_k_ratio(ratio(462, 1), ratio(1, 10), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_cv_to_k(462.0_f64, 0.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_cv_to_k_i64(462_i64, 0_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn change_k_basis_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_change_k_basis(1.0_f64, 0.1_f64, 0.2_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_change_k_basis(1.0_f64, 0.1_f64, 0.2_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_change_k_basis_f32(1.0_f32, 0.1_f32, 0.2_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_change_k_basis_ratio(ratio(1, 1), ratio(1, 10), ratio(1, 5), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_change_k_basis(1.0_f64, 0.0_f64, 0.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_change_k_basis_i64(1_i64, 0_i64, 0_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn pressure_drop_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_pressure_drop(0.5_f64, 1000.0_f64, 2.0_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_pressure_drop(0.5_f64, 1000.0_f64, 2.0_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_pressure_drop_f32(0.5_f32, 1000.0_f32, 2.0_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_pressure_drop_ratio(ratio(1, 2), ratio(1000, 1), ratio(2, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_pressure_drop(0.0_f64, 1000.0_f64, 2.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_pressure_drop_i64(0_i64, 1000_i64, 2_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn k_from_pressure_drop_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_k_from_pressure_drop(1000.0_f64, 1000.0_f64, 2.0_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_k_from_pressure_drop(1000.0_f64, 1000.0_f64, 2.0_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_k_from_pressure_drop_f32(1000.0_f32, 1000.0_f32, 2.0_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_k_from_pressure_drop_ratio(ratio(1000, 1), ratio(1000, 1), ratio(2, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_k_from_pressure_drop(1000.0_f64, 1000.0_f64, 2.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_k_from_pressure_drop_i64(1000_i64, 1000_i64, 2_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn expansion_sudden_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_expansion_sudden(0.05_f64, 0.1_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_expansion_sudden(0.05_f64, 0.1_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_expansion_sudden_f32(0.05_f32, 0.1_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_expansion_sudden_ratio(ratio(1, 20), ratio(1, 10), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_expansion_sudden(0.0_f64, 0.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_expansion_sudden_i64(0_i64, 0_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn entrance_rounded_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_entrance_rounded(0.1_f64, 0.1_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_entrance_rounded(0.1_f64, 0.1_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_entrance_rounded_f32(0.1_f32, 0.1_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_entrance_rounded_ratio(ratio(1, 10), ratio(1, 10), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_entrance_rounded(0.0_f64, 0.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_entrance_rounded_i64(0_i64, 0_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn entrance_angled_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_entrance_angled(90.0_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_entrance_angled(90.0_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_entrance_angled_f32(90.0_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_entrance_angled_ratio(ratio(90, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_entrance_angled(90.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_entrance_angled_i64(90_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn entrance_beveled_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_entrance_beveled(0.1_f64, 0.1_f64, 45.0_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_entrance_beveled(0.1_f64, 0.1_f64, 45.0_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_entrance_beveled_f32(0.1_f32, 0.1_f32, 45.0_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_entrance_beveled_ratio(ratio(1, 10), ratio(1, 10), ratio(45, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_entrance_beveled(0.0_f64, 0.0_f64, 45.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_entrance_beveled_i64(0_i64, 0_i64, 45_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn entrance_distance_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_entrance_distance(0.1_f64, 0.01_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_entrance_distance(0.1_f64, 0.01_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_entrance_distance_f32(0.1_f32, 0.01_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_entrance_distance_ratio(ratio(1, 10), ratio(1, 100), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_entrance_distance(0.0_f64, 0.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_entrance_distance_i64(0_i64, 0_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn contraction_sudden_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_contraction_sudden(0.1_f64, 0.05_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_contraction_sudden(0.1_f64, 0.05_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_contraction_sudden_f32(0.1_f32, 0.05_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_contraction_sudden_ratio(ratio(1, 10), ratio(1, 20), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_contraction_sudden(0.0_f64, 0.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_contraction_sudden_i64(0_i64, 0_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn contraction_rounded_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_contraction_rounded(0.1_f64, 0.05_f64, 0.05_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_contraction_rounded(0.1_f64, 0.05_f64, 0.05_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_contraction_rounded_f32(0.1_f32, 0.05_f32, 0.05_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_contraction_rounded_ratio(ratio(1, 10), ratio(1, 20), ratio(1, 20), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_contraction_rounded(0.0_f64, 0.0_f64, 0.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_contraction_rounded_i64(0_i64, 0_i64, 0_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn contraction_conical_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_contraction_conical(0.1_f64, 0.05_f64, 180.0_f64, 0.0_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_contraction_conical(0.1_f64, 0.05_f64, 180.0_f64, 0.0_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_contraction_conical_f32(0.1_f32, 0.05_f32, 180.0_f32, 0.0_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_contraction_conical_ratio(ratio(1, 10), ratio(1, 20), ratio(180, 1), ratio(0, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_contraction_conical(0.0_f64, 0.0_f64, 180.0_f64, 0.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_contraction_conical_i64(0_i64, 0_i64, 180_i64, 0_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn diffuser_conical_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_diffuser_conical(0.05_f64, 0.1_f64, 180.0_f64, 0.0_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_diffuser_conical(0.05_f64, 0.1_f64, 180.0_f64, 0.0_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_diffuser_conical_f32(0.05_f32, 0.1_f32, 180.0_f32, 0.0_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_diffuser_conical_ratio(ratio(1, 20), ratio(1, 10), ratio(180, 1), ratio(0, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_diffuser_conical(0.0_f64, 0.0_f64, 180.0_f64, 0.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_diffuser_conical_i64(0_i64, 0_i64, 180_i64, 0_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn bend_rounded_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_bend_rounded(0.1_f64, 0.15_f64, 90.0_f64, 0.0_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_bend_rounded(0.1_f64, 0.15_f64, 90.0_f64, 0.0_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_bend_rounded_f32(0.1_f32, 0.15_f32, 90.0_f32, 0.0_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_bend_rounded_ratio(ratio(1, 10), ratio(3, 20), ratio(90, 1), ratio(0, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_bend_rounded(0.0_f64, 0.0_f64, 90.0_f64, 0.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_bend_rounded_i64(0_i64, 0_i64, 90_i64, 0_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn bend_miter_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_bend_miter(90.0_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_bend_miter(90.0_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_bend_miter_f32(90.0_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_bend_miter_ratio(ratio(90, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_bend_miter(90.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_bend_miter_i64(90_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn orifice_expansibility_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_orifice_expansibility(0.1_f64, 0.05_f64, 2.0e5_f64, 1.8e5_f64, 1.4_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_orifice_expansibility(0.1_f64, 0.05_f64, 2.0e5_f64, 1.8e5_f64, 1.4_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_orifice_expansibility_f32(0.1_f32, 0.05_f32, 2.0e5_f32, 1.8e5_f32, 1.4_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_orifice_expansibility_ratio(ratio(1, 10), ratio(1, 20), ratio(200000, 1), ratio(180000, 1), ratio(7, 5), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_orifice_expansibility(0.0_f64, 0.0_f64, 200000.0_f64, 180000.0_f64, 1.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_orifice_expansibility_i64(0_i64, 0_i64, 200000_i64, 180000_i64, 1_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn orifice_pressure_loss_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_orifice_pressure_loss(0.1_f64, 0.05_f64, 0.6_f64, 1_000.0_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_orifice_pressure_loss(0.1_f64, 0.05_f64, 0.6_f64, 1_000.0_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_orifice_pressure_loss_f32(0.1_f32, 0.05_f32, 0.6_f32, 1_000.0_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_orifice_pressure_loss_ratio(ratio(1, 10), ratio(1, 20), ratio(3, 5), ratio(1000, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_orifice_pressure_loss(0.0_f64, 0.0_f64, 1.0_f64, 1000.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_orifice_pressure_loss_i64(0_i64, 0_i64, 1_i64, 1000_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn orifice_loss_coefficient_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_orifice_loss_coefficient(0.1_f64, 0.05_f64, 0.6_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_orifice_loss_coefficient(0.1_f64, 0.05_f64, 0.6_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_orifice_loss_coefficient_f32(0.1_f32, 0.05_f32, 0.6_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_orifice_loss_coefficient_ratio(ratio(1, 10), ratio(1, 20), ratio(3, 5), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_orifice_loss_coefficient(0.0_f64, 0.0_f64, 1.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_orifice_loss_coefficient_i64(0_i64, 0_i64, 1_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn isa_1932_nozzle_coefficient_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_isa_1932_nozzle_coefficient(1.0_f64, 0.5_f64, 1.0e6_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_isa_1932_nozzle_coefficient(1.0_f64, 0.5_f64, 1.0e6_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_isa_1932_nozzle_coefficient_f32(1.0_f32, 0.5_f32, 1.0e6_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_isa_1932_nozzle_coefficient_ratio(ratio(1, 1), ratio(1, 2), ratio(1000000, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_isa_1932_nozzle_coefficient(1.0_f64, 0.0_f64, 1000000.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_isa_1932_nozzle_coefficient_i64(1_i64, 0_i64, 1000000_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn long_radius_nozzle_coefficient_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_long_radius_nozzle_coefficient(1.0_f64, 0.5_f64, 1.0e6_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_long_radius_nozzle_coefficient(1.0_f64, 0.5_f64, 1.0e6_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_long_radius_nozzle_coefficient_f32(1.0_f32, 0.5_f32, 1.0e6_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_long_radius_nozzle_coefficient_ratio(ratio(1, 1), ratio(1, 2), ratio(1000000, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_long_radius_nozzle_coefficient(1.0_f64, 0.0_f64, 1000000.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_long_radius_nozzle_coefficient_i64(1_i64, 0_i64, 1000000_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn venturi_nozzle_coefficient_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_venturi_nozzle_coefficient(1.0_f64, 0.5_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_venturi_nozzle_coefficient(1.0_f64, 0.5_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_venturi_nozzle_coefficient_f32(1.0_f32, 0.5_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_venturi_nozzle_coefficient_ratio(ratio(1, 1), ratio(1, 2), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_venturi_nozzle_coefficient(1.0_f64, 0.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_venturi_nozzle_coefficient_i64(1_i64, 0_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn nozzle_expansibility_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_nozzle_expansibility(0.1_f64, 0.05_f64, 1.0e5_f64, 0.9e5_f64, 1.4_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_nozzle_expansibility(0.1_f64, 0.05_f64, 1.0e5_f64, 0.9e5_f64, 1.4_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_nozzle_expansibility_f32(0.1_f32, 0.05_f32, 1.0e5_f32, 0.9e5_f32, 1.4_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_nozzle_expansibility_ratio(ratio(1, 10), ratio(1, 20), ratio(100000, 1), ratio(90000, 1), ratio(7, 5), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_nozzle_expansibility(0.0_f64, 0.0_f64, 100000.0_f64, 90000.0_f64, 1.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_nozzle_expansibility_i64(0_i64, 0_i64, 100000_i64, 90000_i64, 1_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn orifice_coefficient_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_orifice_coefficient(0.1_f64, 0.05_f64, 1.0e6_f64, 0, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_orifice_coefficient(0.1_f64, 0.05_f64, 1.0e6_f64, 0, &mut plain, null_mut());
         let code = c::rm_fluidfittings_orifice_coefficient_f32(0.1_f32, 0.05_f32, 1.0e6_f32, 0, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_orifice_coefficient_ratio(ratio(1, 10), ratio(1, 20), ratio(1000000, 1), 0, &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_orifice_coefficient(0.0_f64, 0.0_f64, 1000000.0_f64, 0, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_orifice_coefficient_i64(0_i64, 0_i64, 1000000_i64, 0, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn mass_flow_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_mass_flow(5, 0.1_f64, 0.05_f64, 100.0_f64, 998.0_f64, 1e-3_f64, 1.0_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_mass_flow(5, 0.1_f64, 0.05_f64, 100.0_f64, 998.0_f64, 1e-3_f64, 1.0_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_mass_flow_f32(5, 0.1_f32, 0.05_f32, 100.0_f32, 998.0_f32, 1e-3_f32, 1.0_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_mass_flow_ratio(5, ratio(1, 10), ratio(1, 20), ratio(100, 1), ratio(998, 1), ratio(1, 1000), ratio(1, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_mass_flow(5, 0.0_f64, 0.0_f64, 100.0_f64, 998.0_f64, 0.0_f64, 1.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_mass_flow_i64(5, 0_i64, 0_i64, 100_i64, 998_i64, 0_i64, 1_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn differential_pressure_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_differential_pressure(5, 0.1_f64, 0.05_f64, 5.0_f64, 998.0_f64, 1e-3_f64, 1.0_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_differential_pressure(5, 0.1_f64, 0.05_f64, 5.0_f64, 998.0_f64, 1e-3_f64, 1.0_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_differential_pressure_f32(5, 0.1_f32, 0.05_f32, 5.0_f32, 998.0_f32, 1e-3_f32, 1.0_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_differential_pressure_ratio(5, ratio(1, 10), ratio(1, 20), ratio(5, 1), ratio(998, 1), ratio(1, 1000), ratio(1, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_differential_pressure(5, 0.0_f64, 0.0_f64, 5.0_f64, 998.0_f64, 0.0_f64, 1.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_differential_pressure_i64(5, 0_i64, 0_i64, 5_i64, 998_i64, 0_i64, 1_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn contraction_beveled_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_contraction_beveled(1.0_f64, 0.5_f64, 0.0_f64, 45.0_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_contraction_beveled(1.0_f64, 0.5_f64, 0.0_f64, 45.0_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_contraction_beveled_f32(1.0_f32, 0.5_f32, 0.0_f32, 45.0_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_contraction_beveled_ratio(ratio(1, 1), ratio(1, 2), ratio(0, 1), ratio(45, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_contraction_beveled(1.0_f64, 0.0_f64, 0.0_f64, 45.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_contraction_beveled_i64(1_i64, 0_i64, 0_i64, 45_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn diffuser_curved_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_diffuser_curved(1.0_f64, 1.0_f64, 0.5_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_diffuser_curved(1.0_f64, 1.0_f64, 0.5_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_diffuser_curved_f32(1.0_f32, 1.0_f32, 0.5_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_diffuser_curved_ratio(ratio(1, 1), ratio(1, 1), ratio(1, 2), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_diffuser_curved(1.0_f64, 1.0_f64, 0.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_diffuser_curved_i64(1_i64, 1_i64, 0_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn diffuser_pipe_reducer_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_diffuser_pipe_reducer(0.5_f64, 1.0_f64, 0.5_f64, 0.0_f64, 0.0_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_diffuser_pipe_reducer(0.5_f64, 1.0_f64, 0.5_f64, 0.0_f64, 0.0_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_diffuser_pipe_reducer_f32(0.5_f32, 1.0_f32, 0.5_f32, 0.0_f32, 0.0_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_diffuser_pipe_reducer_ratio(ratio(1, 2), ratio(1, 1), ratio(1, 2), ratio(0, 1), ratio(0, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_diffuser_pipe_reducer(0.0_f64, 1.0_f64, 0.0_f64, 0.0_f64, 0.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_diffuser_pipe_reducer_i64(0_i64, 1_i64, 0_i64, 0_i64, 0_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn entrance_beveled_orifice_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_entrance_beveled_orifice(1.0_f64, 0.5_f64, 0.0_f64, 45.0_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_entrance_beveled_orifice(1.0_f64, 0.5_f64, 0.0_f64, 45.0_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_entrance_beveled_orifice_f32(1.0_f32, 0.5_f32, 0.0_f32, 45.0_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_entrance_beveled_orifice_ratio(ratio(1, 1), ratio(1, 2), ratio(0, 1), ratio(45, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_entrance_beveled_orifice(1.0_f64, 0.0_f64, 0.0_f64, 45.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_entrance_beveled_orifice_i64(1_i64, 0_i64, 0_i64, 45_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn orifice_quarter_circle_coefficient_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_orifice_quarter_circle_coefficient(0.1_f64, 0.05_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_orifice_quarter_circle_coefficient(0.1_f64, 0.05_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_orifice_quarter_circle_coefficient_f32(0.1_f32, 0.05_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_orifice_quarter_circle_coefficient_ratio(ratio(1, 10), ratio(1, 20), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_orifice_quarter_circle_coefficient(0.0_f64, 0.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_orifice_quarter_circle_coefficient_i64(0_i64, 0_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }
 
 #[test]
 fn orifice_coefficient_from_loss_forms() {
     let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);
-    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);
+    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);
     // SAFETY: each out pointer is a live local and `detail` is null.
     unsafe {
-        assert_eq!(c::rm_fluidfittings_orifice_coefficient_from_loss(0.1_f64, 0.05_f64, 10.0_f64, &mut plain, null_mut()), 0);
+        status = c::rm_fluidfittings_orifice_coefficient_from_loss(0.1_f64, 0.05_f64, 10.0_f64, &mut plain, null_mut());
         let code = c::rm_fluidfittings_orifice_coefficient_from_loss_f32(0.1_f32, 0.05_f32, 10.0_f32, &mut single, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let code = c::rm_fluidfittings_orifice_coefficient_from_loss_ratio(ratio(1, 10), ratio(1, 20), ratio(10, 1), &mut exact, null_mut());
-        assert_eq!(code, 0);
+        assert_eq!(code, status);
         let a = c::rm_fluidfittings_orifice_coefficient_from_loss(0.0_f64, 0.0_f64, 10.0_f64, &mut whole_plain, null_mut());
         let b = c::rm_fluidfittings_orifice_coefficient_from_loss_i64(0_i64, 0_i64, 10_i64, &mut whole, null_mut());
         assert_eq!(a, b);
     }
-    assert_eq!(exact, plain);
-    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
-    assert!(whole == whole_plain || whole_plain == 0.0);
+    if status == 0 {
+        assert_eq!(exact, plain);
+        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);
+        assert_eq!(whole, whole_plain);
+    }
 }

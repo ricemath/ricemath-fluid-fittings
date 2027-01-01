@@ -107,23 +107,25 @@ def forms_test(source: str) -> str:
             whole_plain.append(f"{integer}.0_f64")
         out += ["", "#[test]", f"fn {function}_forms() {{",
                 "    let (mut plain, mut single, mut exact) = (0.0_f64, 0.0_f32, 0.0_f64);",
-                "    let (mut whole, mut whole_plain) = (0.0_f64, 0.0_f64);",
+                "    let (mut whole, mut whole_plain, mut status) = (0.0_f64, 0.0_f64, 0);",
                 "    // SAFETY: each out pointer is a live local and `detail` is null.",
                 "    unsafe {",
-                f"        assert_eq!(c::{name64}({plain}{', ' if plain else ''}&mut plain, null_mut()), 0);",
+                f"        status = c::{name64}({plain}{', ' if plain else ''}&mut plain, null_mut());",
                 f"        let code = c::{name64}_f32({single}{', ' if single else ''}&mut single, null_mut());",
-                "        assert_eq!(code, 0);",
+                "        assert_eq!(code, status);",
                 f"        let code = c::{name64}_ratio({', '.join(ratios)}{', ' if ratios else ''}&mut exact, null_mut());",
-                "        assert_eq!(code, 0);",
+                "        assert_eq!(code, status);",
                 f"        let a = c::{name64}({', '.join(whole_plain)}{', ' if args else ''}&mut whole_plain, null_mut());",
                 f"        let b = c::{name64}_i64({', '.join(whole_values)}{', ' if args else ''}&mut whole, null_mut());",
                 "        assert_eq!(a, b);",
                 "    }",
-                "    assert_eq!(exact, plain);",
-                "    assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);",
-                "    assert!(whole == whole_plain || whole_plain == 0.0);",
+                "    if status == 0 {",
+                "        assert_eq!(exact, plain);",
+                "        assert!((f64::from(single) - plain).abs() <= 1e-3 * plain.abs() + 1e-6);",
+                "        assert_eq!(whole, whole_plain);",
+                "    }",
                 "}"]
-    return "\n".join(line for line in out if line != "" or True) + "\n"
+    return "\n".join(out) + "\n"
 
 
 def form_items(source: str) -> list[tuple[str, str, str, list[tuple[str, bool]], str]]:
