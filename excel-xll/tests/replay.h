@@ -112,7 +112,15 @@ static FARPROC address_of(HMODULE module, const char *name) {
 }
 /* Number forms of the XLL come with their own task (docs/language-coverage.md). */
 static int deferred_number_form(const char *name) {
-    return strstr(name, "_f32") != NULL;
+    const char *ending = strrchr(name, '_');
+    if (ending == NULL || (strcmp(ending, "_f32") != 0 &&
+        strcmp(ending, "_ratio") != 0 && strcmp(ending, "_i64") != 0)) { return 0; }
+    size_t length = (size_t)(ending - name);
+    for (size_t i = 0; i < sizeof replay_rows / sizeof replay_rows[0]; ++i) {
+        if (strlen(replay_rows[i].name) == length &&
+            strncmp(name, replay_rows[i].name, length) == 0) { return 1; }
+    }
+    return 0;
 }
 /* Given form names, only a supported ending on an existing plain UDF is deferred. */
 static void test_number_form_names(void) {

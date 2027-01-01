@@ -1,1 +1,2 @@
 - C library: `rm_fluidfittings_NAME_ratio` takes `rm_ratio` for each real parameter and `rm_fluidfittings_NAME_i64` takes `int64_t`; both give a `double`, and an integer above 2^53 or a denominator of 0 is an error. `tools/gen_capi.py` writes `capi/src/forms.rs`, the header lines and `capi/tests/number_forms.rs` from `docs/number-forms.tsv`. New test: `capi/tests/number_forms_edge.rs`.
+- Keep XLL header coverage focused on plain UDFs: defer C number forms only when the plain UDF exists, with regression checks for unknown names and suffixes.
