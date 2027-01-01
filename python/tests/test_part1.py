@@ -78,19 +78,33 @@ def test_core_bits_and_faults(row: list[str]) -> None:
 def test_surface_and_version() -> None:
     """Given the package, then every public name and signature has a matching stub."""
     tree = ast.parse((ROOT / "python/pyrmathfluidfittings/__init__.pyi").read_text())
-    exports = next(
-        node.value
+    exports = [
+        ast.literal_eval(node.value)
         for node in tree.body
-        if isinstance(node, ast.Assign)
-        and any(isinstance(target, ast.Name) and target.id == "__all__" for target in node.targets)
-    )
-    assert set(ast.literal_eval(exports)) == set(ff.__all__)
+        if (
+            isinstance(node, ast.Assign)
+            and any(isinstance(target, ast.Name) and target.id == "__all__" for target in node.targets)
+        )
+        or (
+            isinstance(node, ast.AugAssign)
+            and isinstance(node.op, ast.Add)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "__all__"
+        )
+    ]
+    assert {name for group in exports for name in group} == set(ff.__all__)
     definitions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     names = {node.name for node in tree.body if isinstance(node, ast.ClassDef)} | definitions.keys()
     names |= {
         node.target.id
         for node in tree.body
         if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+    }
+    names |= {
+        alias.asname or alias.name
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom) and node.level == 1 and node.module == "_forms"
+        for alias in node.names
     }
     assert set(ff.__all__) <= names
     for name, node in definitions.items():
