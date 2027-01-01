@@ -154,6 +154,7 @@ int main(int argc, char **argv) {
         return failures == 0 ? 0 : 1;
     }
     test_version(module);
+    test_number_form_names();
     test_coverage(module); test_samples(module); test_replay_edges(module);
     replay(module, argc > 2 ? argv[2] : NULL);
     test_udfs(module); test_edges(module); test_docs(module);

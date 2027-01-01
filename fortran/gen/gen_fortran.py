@@ -19,6 +19,8 @@ def parse() -> list[tuple[str, list[tuple[str, str]]]]:
         name, args = m.group(1), [a.strip() for a in m.group(2).split(",")]
         if name == "error_kind":
             continue
+        if name.endswith(("_ratio", "_i64")):
+            continue  # the forms of this language come with its own task
         parsed = []
         for raw in args:
             if raw.endswith("rm_fluidfittings_error_detail *detail"):

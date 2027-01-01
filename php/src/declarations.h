@@ -1,4 +1,8 @@
 /* DO NOT EDIT: made by tools/gen_php.py from the C headers. */
+typedef struct rm_ratio {
+    int64_t num;
+    int64_t den;
+} rm_ratio;
 typedef struct rm_fluidfittings_error_detail {
     int32_t code;
     uint32_t set;

@@ -399,6 +399,8 @@ def read_functions() -> dict[str, Group]:
             propagate = found.group(1).endswith("_propagate")
             if not propagate and not any(n == "out" for _, n in params):
                 continue
+            if found.group(1).endswith(("_ratio", "_i64")):
+                continue  # the forms of this language come with its own task
             base, form = form_of(found.group(1))
             doc = docs.get(found.start(), "")
             group = groups.setdefault(base, Group(base))
