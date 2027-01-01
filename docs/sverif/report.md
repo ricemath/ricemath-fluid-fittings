@@ -26,7 +26,7 @@ The default suite does not execute the optional runtime binding matrix unless
 | D2.3 to D2.15, D2.16, D2.17 | yes O for active scope; SKIPPED X | `fresh_points_f64`, `fresh_points_f32`, `d2_fresh_point_quotas_and_f64_gaps`: 304 stored active rows plus 12 constant rows across 30 active original functions; three orifice taps only in flow. Eight original functions and nozzle flow paths are withdrawn. No 38-function numerical coverage is claimed. |
 | D3.16 | reachability and reason pass; LIMIT L-ITER-COUNT (B) | `d3_16_no_convergence_search`, `d3_16_d3_19_iteration_count_has_no_public_observable`; READ `src/flow.rs` bounded `0..100` loop. The public API gives no iteration count; the test checks the error reason, not an executed update count. |
 | D3.19 | LIMIT L-SOURCE (B) | Venturi flow depends on a withdrawn coefficient. The old first-update numerical comparison was not rerun; no executed iteration count or owner acceptance is claimed. |
-| D5.11, D5.12, D5.16 | inventory pass; runtime evidence below | `f4_d1_9_all_functions_are_reexported`, `f4_surfaces_are_inventoried_as_complete` pass. All six extra cgo wrappers exist in both types; withdrawn exports are error stubs, not active numerical models. The historical no/missing-wrapper statements are superseded. |
+| D5.11, D5.12, D5.16 | yes, active scope; qualified | `f4_d1_9_all_functions_are_reexported`, `f4_surfaces_are_inventoried_as_complete` pass. All six extra cgo wrappers exist in both types; withdrawn exports are error stubs, not active numerical models. The historical no/missing-wrapper statements are superseded. |
 | D5.19, D5.20 | qualified | A C version checks the linked library, not a distinct cgo version API. The matrix does not establish a literal SAFETY comment at every declaration. These qualifications remain in F2. |
 | D6.8 | inventory pass; gate examples deferred | `d5_d6_binding_evidence_is_reproducible` passes and enumerates 38/38 base names in each of eight binding documents. Names include withdrawn stubs; presence does not prove an active calculation. The historical no result is superseded for this inventory. |
 | D7.5 | yes | No ignore attribute remains in `tests/sverif.rs`; the original 60 tests all ran. |
@@ -50,6 +50,15 @@ was needed. No external source was fetched or forbidden source read.
 The `mw-test tests/sverif.rs` wrapper failed before running tests because it
 appended unsupported `--collect-only` to cargo; the repository's focused cargo
 command was used instead.
+
+### Final focused evidence
+
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: **61 passed, 0 failed, 0 ignored** (0.29 s), including the new grade regression and all closed-finding tests.
+- `nice -n 10 cargo test --offline --locked -j 2 --no-default-features --test sverif`: **61 passed, 0 failed, 0 ignored** (0.22 s).
+- `SVERIF_BINDINGS=1 XDG_CACHE_HOME="$PWD/target/sverif-cache" TMPDIR="$PWD/target/sverif-tmp" nice -n 10 cargo test --offline --locked -j 2 --test sverif d5_runtime_binding_matrix -- --nocapture`: **1 passed**, 28.10 s. Freshly built C and wasm artifacts were used. The matrix checked 1,146 f64 and 1,104 f32 rows: active numerical results plus boundaries/errors, including withdrawn-stub errors. C/Python inventory, detail fields, bits and three core error kinds passed; wasm names/bits/boundaries/errors passed; pure Go tolerances/errors and cgo exact bits passed with every wrapper present. This supersedes historical D5.11/D5.12 no and D5.16 missing-wrapper findings; it does not reopen any withdrawn calculation.
+- `nice -n 10 cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`: exit 0.
+- `cargo fmt --all --check`, `python3 -I tools/parts.py --check`, `python3 -I tools/check_withdrawn.py`, `python3 -I tools/check_fixtures.py`, and `python3 -I tools/check_specs.py`: exit 0.
+- Full gate, coverage and long mutation checks: **not run**, reserved for the factory. No full-gate pass is claimed for this head.
 
 ## Current repair record
 

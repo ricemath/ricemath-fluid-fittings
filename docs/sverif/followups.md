@@ -43,6 +43,7 @@ CRITERIA:
 2. Given available factory measurements, when tests/sverif.rs::verification_limits_respect_withdrawals_and_missing_tools runs, then D7.8 records measured scope or retains explicit missing coverage and mutation evidence, without testing withdrawn numerical functions.
 
 ## Current finding dispositions
+
 This independent recheck covers each open finding and each historical SKIPPED or no statement.
 `repaired` identifies an evidenced correction; `cannot close here` preserves a limitation,
 its reason and the evidence that is still supported. It does not certify the whole library.
@@ -65,3 +66,17 @@ No ignore attribute remains in `tests/sverif.rs`; the original suite reran with 
 Numerical route O replays and the binding matrix continue to cover active functions;
 they do not fill missing route X values. Historical counts, 38-function numerical claims, failures, grades and proposed owner decisions are not new measurements or decisions. Reopening a withdrawn function requires the
 source and owner decision specified in `docs/WITHDRAWN.md`.
+
+## Independent recheck evidence
+
+`nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes 61 tests
+with 0 failed and 0 ignored (0.29 s); no_std also passes 61 (0.22 s).
+`SVERIF_BINDINGS=1 XDG_CACHE_HOME="$PWD/target/sverif-cache" TMPDIR="$PWD/target/sverif-tmp" nice -n 10 cargo test --offline --locked -j 2 --test sverif d5_runtime_binding_matrix -- --nocapture`
+passes in 28.10 s, checking 1,146 f64 and 1,104 f32 matrix rows against freshly
+built C and wasm artifacts. C/Python, wasm, pure Go and cgo inventories, active
+values and error mappings pass. Withdrawn stubs contribute errors only.
+Focused Clippy with warnings denied, formatting, joined-part consistency,
+withdrawal, fixture-integrity and spec checks pass. No ignore was removed.
+The report's final grade is checked by
+`tests/sverif.rs::independent_recheck_grade_matches_open_findings`.
+The full gate, coverage and long mutation runs remain with the factory.
