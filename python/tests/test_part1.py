@@ -8,6 +8,7 @@ import re
 import struct
 import subprocess
 import sys
+from itertools import chain
 from pathlib import Path
 
 import pyrmathfluidfittings as ff
@@ -94,7 +95,7 @@ def test_surface_and_version() -> None:
             and node.target.id == "__all__"
         )
     ]
-    assert {name for group in exports for name in group} == set(ff.__all__)
+    assert set(chain.from_iterable(exports)) == set(ff.__all__)
     definitions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     names = {node.name for node in tree.body if isinstance(node, ast.ClassDef)} | definitions.keys()
     names |= {
