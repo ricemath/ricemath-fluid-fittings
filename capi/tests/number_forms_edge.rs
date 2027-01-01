@@ -8,45 +8,53 @@ fn ratio(num: i64, den: i64) -> c::RmRatio {
     c::RmRatio { num, den }
 }
 
+fn expansion_i64(d1: i64, d2: i64) -> (i32, f64) {
+    let mut out = 0.0_f64;
+    let pointer = &raw mut out;
+    // SAFETY: `pointer` is a live local and `detail` is null.
+    let code = unsafe { c::rm_fluidfittings_expansion_sudden_i64(d1, d2, pointer, null_mut()) };
+    (code, out)
+}
+
+fn expansion_ratio(d1: c::RmRatio, d2: c::RmRatio) -> i32 {
+    let mut out = 0.0_f64;
+    let pointer = &raw mut out;
+    // SAFETY: `pointer` is a live local and `detail` is null.
+    unsafe { c::rm_fluidfittings_expansion_sudden_ratio(d1, d2, pointer, null_mut()) }
+}
+
 #[test]
 fn integer_above_two_pow_53_is_an_error() {
-    let mut out = 0.0_f64;
-    // SAFETY: `out` is a live local and `detail` is null.
-    let (odd, even, exact) = unsafe {
-        (
-            c::rm_fluidfittings_expansion_sudden_i64((1 << 53) + 1, (1 << 54) + 2, &mut out, null_mut()),
-            c::rm_fluidfittings_expansion_sudden_i64(1, 2, &mut out, null_mut()),
-            c::rm_fluidfittings_expansion_sudden_ratio(ratio((1 << 53) + 1, 1), ratio(1, 1), &mut out, null_mut()),
-        )
-    };
-    assert_eq!(odd, INVALID_AT_FIRST);
-    assert_eq!(even, 0);
-    assert_eq!(exact, INVALID_AT_FIRST);
+    assert_eq!(
+        expansion_i64((1 << 53) + 1, (1 << 54) + 2).0,
+        INVALID_AT_FIRST
+    );
+    assert_eq!(expansion_i64(1, 2).0, 0);
+    assert_eq!(
+        expansion_ratio(ratio((1 << 53) + 1, 1), ratio(1, 1)),
+        INVALID_AT_FIRST
+    );
 }
 
 #[test]
 fn two_pow_53_is_exact() {
-    let mut out = 0.0_f64;
-    // SAFETY: `out` is a live local and `detail` is null.
-    let code = unsafe { c::rm_fluidfittings_expansion_sudden_i64(1 << 53, 1 << 53, &mut out, null_mut()) };
-    assert_eq!(code, 0);
-    assert_eq!(out, 0.0);
+    assert_eq!(expansion_i64(1 << 53, 1 << 53), (0, 0.0));
 }
 
 #[test]
 fn denominator_zero_is_an_error() {
-    let mut out = 0.0_f64;
-    // SAFETY: `out` is a live local and `detail` is null.
-    let code = unsafe { c::rm_fluidfittings_expansion_sudden_ratio(ratio(1, 2), ratio(1, 0), &mut out, null_mut()) };
+    let code = expansion_ratio(ratio(1, 2), ratio(1, 0));
     assert_eq!(code, c::RM_FLUIDFITTINGS_INVALID_INPUT + 256 * 2);
 }
 
 #[test]
 fn value_above_the_f32_range_is_an_error() {
     let mut out = 0.0_f32;
+    let pointer = &raw mut out;
     // 1e20 fits in `f32`, the result 0.5e40 does not.
-    // SAFETY: `out` is a live local and `detail` is null.
-    let code = unsafe { c::rm_fluidfittings_pressure_drop_f32(1.0, 1.0, 1e20, &mut out, null_mut()) };
+    // SAFETY: `pointer` is a live local and `detail` is null.
+    let code =
+        unsafe { c::rm_fluidfittings_pressure_drop_f32(1.0, 1.0, 1e20, pointer, null_mut()) };
     assert_ne!(code, 0);
 }
 
@@ -60,7 +68,8 @@ fn null_out_is_reported() {
 #[test]
 fn each_form_of_the_list_is_in_the_header() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let header = std::fs::read_to_string(root.join("capi/include/ricemath_fluidfittings.h")).unwrap();
+    let header =
+        std::fs::read_to_string(root.join("capi/include/ricemath_fluidfittings.h")).unwrap();
     let list = std::fs::read_to_string(root.join("docs/number-forms.tsv")).unwrap();
     let mut checked = 0;
     for line in list.lines().skip(1) {
