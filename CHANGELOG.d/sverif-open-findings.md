@@ -1,0 +1,1 @@
+- Reconcile the independent verification report with withdrawn functions and current evidence; record every open or skipped finding with proof or a reason, and add regression checks without changing formulas, tolerances or grades.

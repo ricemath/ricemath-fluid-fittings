@@ -1740,7 +1740,15 @@ fn open_findings_have_current_dispositions() {
         assert!(matches!(cells[2], "repaired" | "cannot close here"), "{id}");
         assert!(!cells[3].is_empty() && !cells[4].is_empty(), "{id}");
     }
-    for id in ["D1.6", "D2.1", "D2.2", "D2.3 to D2.15", "D7.10", "D3.16", "D3.19"] {
+    for id in [
+        "D1.6",
+        "D2.1",
+        "D2.2",
+        "D2.3 to D2.15",
+        "D7.10",
+        "D3.16",
+        "D3.19",
+    ] {
         assert!(ledger.contains(id), "unaccounted statement: {id}");
     }
     let report = include_str!("../docs/sverif/report.md");
@@ -1754,16 +1762,21 @@ fn open_findings_have_current_dispositions() {
     assert!(current.contains("docs/sverif/followups.md"));
     assert!(current.contains("does not assign a grade"));
     assert!(current.contains("0 ignored"));
-    assert!(!include_str!("sverif.rs").lines().any(|line| {
-        line.trim_start().starts_with("#[ignore")
-    }));
+    assert!(
+        !include_str!("sverif.rs")
+            .lines()
+            .any(|line| { line.trim_start().starts_with("#[ignore") })
+    );
 }
 
 // Given unavailable observations, when limits are documented, then the reason and supported evidence are explicit.
 #[test]
 fn verification_limits_respect_withdrawals_and_missing_tools() {
     let followups = include_str!("../docs/sverif/followups.md");
-    let ledger = followups.split("## Current finding dispositions").nth(1).unwrap();
+    let ledger = followups
+        .split("## Current finding dispositions")
+        .nth(1)
+        .unwrap();
     for phrase in [
         "ModuleNotFoundError",
         "docs/withdrawn.txt",

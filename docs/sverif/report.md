@@ -1,5 +1,40 @@
 # SVERIF: release 0.1 against docs/sverif/dod.md
 
+## Current repair record
+
+This repair does not assign a grade. The evidence and limitations for every open
+finding and historical SKIPPED or no result are recorded in
+`docs/sverif/followups.md`, under Current finding dispositions.
+The remainder of this report is a historical verification record. Its counts,
+grades, missing-wrapper statements, ignore statements and pending decisions must
+be read in their dated context, not as the current API contract.
+
+The current scope is constrained by `docs/withdrawn.txt`. Eight original numerical
+functions and nozzle-meter flow paths are withdrawn. Their old numerical checks
+must not be regenerated or rerun. The remaining 30 original functions have fresh
+route O coverage; route X still has no upstream values because isolated Python
+cannot import fluids (`ModuleNotFoundError`). D1.6, D2.1, D2.2, D2.3 to D2.15 and
+D7.10 therefore retain their unavailable-source limit, rather than invented counts.
+
+L-ITER-COUNT remains an observation limit for D3.16 and D3.19. The public flow API
+returns a value or error, not an iteration count. The bounded loop can be inspected
+in `src/flow.rs`; the enabled test checks the public NoConvergence reason. It does
+not measure the number of updates. The old venturi identity claim is superseded
+by withdrawal, and no owner acceptance of a limit is claimed.
+
+All existing finding tests are enabled (0 ignored). The current repair adds two
+regressions for the disposition ledger and withdrawal/tool limits. No numerical
+formula, fixture, tolerance, API or lint exception is changed. The historical
+D5.11/D5.12 no entries are superseded by the F4 inventory tests and the active
+binding matrix, not by the date or grade of an earlier report.
+
+Coverage and mutation measurements remain unclaimed. The full gate is reserved
+for the factory by the session instructions; focused results are recorded in the
+current follow-up record and worker notes. Historical gate failures do not describe
+a new gate run, and historical green results do not certify this head.
+
+## Historical verification record
+
 The Binding verification R2-5 section below supersedes the earlier binding and gate evidence. Earlier recheck results and findings are retained as history.
 
 Base commit: 4092578824ce472742cbbda98140413eb0df9c8a. Grade: C (open F3).

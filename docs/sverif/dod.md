@@ -1,5 +1,20 @@
 SVERIF definitions of done, written from the inputs only, 2026-12-06, base fd0c72c
 
+## Current verification scope
+
+The statements below are historical acceptance statements, retained for provenance.
+The current source policy and `docs/withdrawn.txt` take precedence over their
+38-function numerical requirements. Withdrawn functions and withdrawn meter paths
+must not be regenerated or tested for numerical values. Active functions retain
+their existing bounds; withdrawal does not relax any active calculation check.
+
+`docs/sverif/followups.md` records each open finding and each SKIPPED or no result
+with evidence or the reason it cannot close here. Missing upstream packages are
+not numerical evidence. The iteration-count observation limit does not establish
+an executed count, and no pending owner decision is assumed. The full gate,
+coverage and long mutation measurements belong to factory verification in this
+session. This scope note neither changes the original statements nor assigns a grade.
+
 ## Input limits
 
 Read: AGENTS.md, PLAN.md, PROVENANCE.md, the `range_note` and `validation` fields of spec/, the `pub use` and `pub mod` lines of src/lib.rs, the `pub fn` lines of the modules, the `Error` enum in src/error.rs, the C header function names, the wasm type file `wasm/js/fluid-fittings.d.ts`, the Go and Go cgo `func` lines, and the Python `__all__`. Not read: function bodies, tests, oracle code, fixtures. Disclosure: one `grep` of `^func [A-Z]` over `go/*.go` also printed the names (not the bodies) of Go test functions.
