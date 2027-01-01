@@ -261,12 +261,13 @@ is
    function Deviation_Of
      (G, U : Vector; Count : Positive; R : Correlation) return Real
    is
-      Var : Real := Zero;
+      Var   : Real := Zero;
       Scale : Real := Zero;
    begin
       for I in 1 .. Count loop
          for J in 1 .. Count loop
-            if U (I) /= Zero and then U (J) /= Zero and then R (I, J) /= Zero then
+            if U (I) /= Zero and then U (J) /= Zero and then R (I, J) /= Zero
+            then
                Var := Var + G (I) * G (J) * U (I) * U (J) * R (I, J);
             end if;
          end loop;
@@ -283,8 +284,13 @@ is
       Var := Zero;
       for I in 1 .. Count loop
          for J in 1 .. Count loop
-            if U (I) /= Zero and then U (J) /= Zero and then R (I, J) /= Zero then
-               Var := Var + (G (I) * U (I) / Scale) * (G (J) * U (J) / Scale) * R (I, J);
+            if U (I) /= Zero and then U (J) /= Zero and then R (I, J) /= Zero
+            then
+               Var :=
+                 Var
+                 + (G (I) * U (I) / Scale)
+                   * (G (J) * U (J) / Scale)
+                   * R (I, J);
             end if;
          end loop;
       end loop;
