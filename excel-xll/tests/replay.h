@@ -110,6 +110,24 @@ static FARPROC address_of(HMODULE module, const char *name) {
     (void)snprintf(symbol, sizeof symbol, "xll_%s", name);
     return GetProcAddress(module, symbol);
 }
+/* Number forms of the XLL come with their own task (docs/language-coverage.md). */
+static int deferred_number_form(const char *name) {
+    return strstr(name, "_f32") != NULL;
+}
+/* Given form names, only a supported ending on an existing plain UDF is deferred. */
+static void test_number_form_names(void) {
+    check(deferred_number_form("pressure_drop_f32"));
+    check(deferred_number_form("pressure_drop_ratio"));
+    check(deferred_number_form("pressure_drop_i64"));
+    check(!deferred_number_form("pressure_drop"));
+    check(!deferred_number_form("missing_f32"));
+    check(!deferred_number_form("missing_ratio"));
+    check(!deferred_number_form("missing_i64"));
+    check(!deferred_number_form("pressure_drop_f32_extra"));
+    check(!deferred_number_form("pressure_drop_ratio_extra"));
+    check(!deferred_number_form("pressure_drop_i64_extra"));
+    check(!deferred_number_form("pressure_drop_u"));
+}
 /* Given the public header, every f64 calculation must have an exported UDF. */
 static void test_coverage(HMODULE module) {
     FILE *header = fopen("capi/include/ricemath_fluidfittings.h", "r");
@@ -119,7 +137,7 @@ static void test_coverage(HMODULE module) {
     while (fgets(line, sizeof line, header) != NULL) {
         char name[128] = {0};
         if (sscanf(line, "int32_t rm_fluidfittings_%127[^ (]", name) != 1 ||
-            strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+            deferred_number_form(name) || strcmp(name, "error_kind") == 0) { continue; }
         ++exports;
         unsigned matches = 0;
         for (size_t i = 0; i < sizeof replay_rows / sizeof replay_rows[0]; ++i) {
