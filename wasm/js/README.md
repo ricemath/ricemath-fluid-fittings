@@ -1356,7 +1356,7 @@ console.log(m.f64.pressureDropRatio({ num: 1n, den: 2n }, 1000n, 2n));
 `entrance_sharp` and `exit_normal` have no ratio or integer form: they have no
 real input. They do have an `F32` form.
 
-The withdrawn functions `cv_to_kv`, `kv_to_cv`, `k_to_kv`, `kv_to_k`,
+**Withdrawn.** The functions `cv_to_kv`, `kv_to_cv`, `k_to_kv`, `kv_to_k`,
 `isa_1932_nozzle_coefficient`, `long_radius_nozzle_coefficient`,
 `venturi_nozzle_coefficient` and `orifice_quarter_circle_coefficient` get no new
 forms. Their existing bindings remain; see the withdrawal notice above.
