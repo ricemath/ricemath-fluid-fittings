@@ -278,7 +278,7 @@ is
          Scale := Real'Max (Scale, abs (G (I) * U (I)));
       end loop;
       if not Is_Finite (Scale) or else Scale = Zero then
-         return Real'Last;
+         return N.Sqrt (-One);
       end if;
       Var := Zero;
       for I in 1 .. Count loop
@@ -305,12 +305,23 @@ is
    is
       Pre  : constant Call_Result := Pre_Check (U, Lim, Count, R);
       Mark : Note;
+      Dev  : Real;
    begin
       if not Pre.Success then
          return Pre;
       elsif not Plain.Success then
          return Failed (Plain.Fault);
       elsif not Finite (F) then
+         declare
+            Gone : Output;
+         begin
+            Gone.Why (1 .. Slope_Reason'Length) := Slope_Reason;
+            Gone.Why_Len := Slope_Reason'Length;
+            return (True, No_Value, 0, 0, Gone, Count, Zeros);
+         end;
+      end if;
+      Dev := Deviation_Of (F.D, U, Count, R);
+      if not Is_Finite (Dev) then
          declare
             Gone : Output;
          begin
@@ -339,7 +350,7 @@ is
          0,
          (Available => True,
           Nominal   => Plain.Value,
-          Deviation => Deviation_Of (F.D, U, Count, R),
+          Deviation => Dev,
           Mark      => Mark,
           Why       => [others => ' '],
           Why_Len   => 0),
