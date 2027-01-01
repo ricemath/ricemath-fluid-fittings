@@ -9,3 +9,4 @@ Focused default SVERIF passed 60 tests with zero ignored in 0.60 s; focused Clip
 The no_std focused suite also passed all 60 tests with zero ignored (0.37 s). Withdrawal, fixture-integrity and spec checks passed; the diff has 166 added lines across six scoped files. Binding artifacts are being built for a current runtime check.
 Native C release build passed; WebAssembly build is finishing. No additional defect appeared in the focused checks, and the current record explicitly leaves route X and runtime iteration counts unclaimed.
 Both binding release builds passed. The enabled binding matrix has passed its WebAssembly f64 rows and is checking C/Python and Go; the full gate remains intentionally unrun for factory verification.
+Added measured focused-check results to the findings ledger. The binding matrix is still running after its WebAssembly f64 pass, likely during first-use Go compilation; no runtime completion has been claimed.

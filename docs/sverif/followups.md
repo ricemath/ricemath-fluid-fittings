@@ -54,3 +54,13 @@ they do not fill missing route X values. The historical counts, 38-function clai
 old failures, grades and proposed owner decisions below the historical report heading
 are not new measurements or decisions. Reopening a withdrawn function requires the
 source and owner decision specified in `docs/WITHDRAWN.md`.
+
+
+Focused validation of this repair:
+
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: 60 passed, 0 failed, 0 ignored (0.60 s).
+- The same target with `--no-default-features`: 60 passed, 0 failed, 0 ignored (0.37 s).
+- Both new tests failed before the documentation repair: the current dispositions and scope sections were missing.
+- `nice -n 10 cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` passed.
+- `cargo fmt --all --check`, `python3 -I tools/check_withdrawn.py`, `python3 -I tools/check_fixtures.py`, and `python3 -I tools/check_specs.py` passed.
+- The full gate was not run, as required by this session; D7.9 awaits the factory result.
