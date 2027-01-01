@@ -1,0 +1,2 @@
+- Gate step 15: `tools/check_exact_numbers.py` stops each decimal literal that is not exact in the 19 files of `tools/exact_scope.txt`.
+- Not in the scope (refused literals): src/uncertain/orifice_u.rs (47), src/orifice.rs (26), src/diffuser.rs (20), src/uncertain/diffuser_u.rs (20), src/entrance.rs (17), src/uncertain/entrance_u.rs (17), src/uncertain/contraction_u.rs (16), src/contraction.rs (15), src/uncertain/bend_u.rs (8), src/uncertain.rs (6), src/bend.rs (5), src/valve.rs (5), src/uncertain/nozzle_u.rs (2), src/uncertain/seam.rs (1).
