@@ -207,7 +207,11 @@ fn std_dev<const N: usize>(g: &[f64; N], u: &[f64; N], corr: Option<&[[f64; N]; 
     for i in 0..N {
         for j in 0..N {
             let r = match corr {
-                Some(matrix) => matrix.get(i).and_then(|row| row.get(j)).copied().unwrap_or(0.0),
+                Some(matrix) => matrix
+                    .get(i)
+                    .and_then(|row| row.get(j))
+                    .copied()
+                    .unwrap_or(0.0),
                 None => f64::from(u8::from(i == j)),
             };
             let ui = u.get(i).copied().unwrap_or(0.0);

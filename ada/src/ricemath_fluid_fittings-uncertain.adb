@@ -262,13 +262,33 @@ is
      (G, U : Vector; Count : Positive; R : Correlation) return Real
    is
       Var : Real := Zero;
+      Scale : Real := Zero;
    begin
       for I in 1 .. Count loop
          for J in 1 .. Count loop
-            Var := Var + G (I) * G (J) * U (I) * U (J) * R (I, J);
+            if U (I) /= Zero and then U (J) /= Zero and then R (I, J) /= Zero then
+               Var := Var + G (I) * G (J) * U (I) * U (J) * R (I, J);
+            end if;
          end loop;
       end loop;
-      return (if Var > Zero then Sqrt (Var) else Zero);
+      if Is_Finite (Var) then
+         return (if Var > Zero then Sqrt (Var) else Zero);
+      end if;
+      for I in 1 .. Count loop
+         Scale := Real'Max (Scale, abs (G (I) * U (I)));
+      end loop;
+      if not Is_Finite (Scale) or else Scale = Zero then
+         return Real'Last;
+      end if;
+      Var := Zero;
+      for I in 1 .. Count loop
+         for J in 1 .. Count loop
+            if U (I) /= Zero and then U (J) /= Zero and then R (I, J) /= Zero then
+               Var := Var + (G (I) * U (I) / Scale) * (G (J) * U (J) / Scale) * R (I, J);
+            end if;
+         end loop;
+      end loop;
+      return Scale * (if Var > Zero then Sqrt (Var) else Zero);
    end Deviation_Of;
 
    Slope_Reason : constant String := "the slope is not finite";
