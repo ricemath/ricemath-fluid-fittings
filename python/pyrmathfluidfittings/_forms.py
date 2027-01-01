@@ -5,7 +5,7 @@ taken as a ratio, so a denominator of 0 reaches the library). `name_i64` takes `
 """
 
 import ctypes as ct
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from fractions import Fraction
 
 from ._errors import check
@@ -62,7 +62,7 @@ def _exact_float(value: int) -> float:
     return float(value)
 
 
-def _run(native: Callable[..., int], converted: list[object]) -> float:
+def _run(native: Callable[..., int], converted: Sequence[object]) -> float:
     """Call a native function with an output and a detail and check the status."""
     out, detail = ct.c_double(), Detail()
     check(native(*converted, ct.byref(out), ct.byref(detail)), detail)
@@ -101,12 +101,18 @@ def _ratio(name: str, arguments: str) -> Callable[..., float]:
                     for a, n in zip(args, names, strict=True)
                 ]
             )
-        converted = [
-            int(a) if n in SELECTORS else Ratio(*_pair(a)) for a, n in zip(args, names, strict=True)
+        converted: list[int | Ratio] = [
+            _selector(a) if n in SELECTORS else Ratio(*_pair(a))
+            for a, n in zip(args, names, strict=True)
         ]
         return _run(native, converted)
 
     return _named(function, f"{name}_ratio", names, "int | Fraction | float")
+
+
+def _selector(value: object) -> int:
+    """Return a selector argument as an int."""
+    return int(value) if isinstance(value, (int, float, Fraction)) else 0
 
 
 def _exact_float_or_float(value: object) -> float:
@@ -143,7 +149,7 @@ def _named(
     function: Callable[..., float], name: str, names: list[str], kind: str
 ) -> Callable[..., float]:
     """Give a generated function its name and a documentation line."""
-    function.__name__ = function.__qualname__ = name
+    function.__name__ = name
     function.__doc__ = f"Call {name}({', '.join(names)}); the argument type is {kind}."
     return function
 

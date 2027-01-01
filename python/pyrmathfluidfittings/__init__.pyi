@@ -39,7 +39,9 @@ from ._forms import entrance_rounded_ratio as entrance_rounded_ratio
 from ._forms import expansion_sudden_i64 as expansion_sudden_i64
 from ._forms import expansion_sudden_ratio as expansion_sudden_ratio
 from ._forms import isa_1932_nozzle_coefficient_i64 as isa_1932_nozzle_coefficient_i64
-from ._forms import isa_1932_nozzle_coefficient_ratio as isa_1932_nozzle_coefficient_ratio
+from ._forms import (
+    isa_1932_nozzle_coefficient_ratio as isa_1932_nozzle_coefficient_ratio,
+)
 from ._forms import k_from_pressure_drop_i64 as k_from_pressure_drop_i64
 from ._forms import k_from_pressure_drop_ratio as k_from_pressure_drop_ratio
 from ._forms import k_to_cv_i64 as k_to_cv_i64
@@ -50,14 +52,22 @@ from ._forms import kv_to_cv_i64 as kv_to_cv_i64
 from ._forms import kv_to_cv_ratio as kv_to_cv_ratio
 from ._forms import kv_to_k_i64 as kv_to_k_i64
 from ._forms import kv_to_k_ratio as kv_to_k_ratio
-from ._forms import long_radius_nozzle_coefficient_i64 as long_radius_nozzle_coefficient_i64
-from ._forms import long_radius_nozzle_coefficient_ratio as long_radius_nozzle_coefficient_ratio
+from ._forms import (
+    long_radius_nozzle_coefficient_i64 as long_radius_nozzle_coefficient_i64,
+)
+from ._forms import (
+    long_radius_nozzle_coefficient_ratio as long_radius_nozzle_coefficient_ratio,
+)
 from ._forms import mass_flow_i64 as mass_flow_i64
 from ._forms import mass_flow_ratio as mass_flow_ratio
 from ._forms import nozzle_expansibility_i64 as nozzle_expansibility_i64
 from ._forms import nozzle_expansibility_ratio as nozzle_expansibility_ratio
-from ._forms import orifice_coefficient_from_loss_i64 as orifice_coefficient_from_loss_i64
-from ._forms import orifice_coefficient_from_loss_ratio as orifice_coefficient_from_loss_ratio
+from ._forms import (
+    orifice_coefficient_from_loss_i64 as orifice_coefficient_from_loss_i64,
+)
+from ._forms import (
+    orifice_coefficient_from_loss_ratio as orifice_coefficient_from_loss_ratio,
+)
 from ._forms import orifice_coefficient_i64 as orifice_coefficient_i64
 from ._forms import orifice_coefficient_ratio as orifice_coefficient_ratio
 from ._forms import orifice_expansibility_i64 as orifice_expansibility_i64
@@ -66,7 +76,9 @@ from ._forms import orifice_loss_coefficient_i64 as orifice_loss_coefficient_i64
 from ._forms import orifice_loss_coefficient_ratio as orifice_loss_coefficient_ratio
 from ._forms import orifice_pressure_loss_i64 as orifice_pressure_loss_i64
 from ._forms import orifice_pressure_loss_ratio as orifice_pressure_loss_ratio
-from ._forms import orifice_quarter_circle_coefficient_i64 as orifice_quarter_circle_coefficient_i64
+from ._forms import (
+    orifice_quarter_circle_coefficient_i64 as orifice_quarter_circle_coefficient_i64,
+)
 from ._forms import (
     orifice_quarter_circle_coefficient_ratio as orifice_quarter_circle_coefficient_ratio,
 )

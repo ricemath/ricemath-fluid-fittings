@@ -27,7 +27,9 @@ def code(text: str) -> int:
     """Return the C code of `Meter::VenturiNozzle` or `Taps::Corner`."""
     kind, variant = text.split("::")
     macro = f"RM_FLUIDFITTINGS_{kind.upper()}_" + re.sub(r"(?<!^)(?=[A-Z])", "_", variant).upper()
-    return int(re.search(rf"#define {macro} (\d+)", HEADER).group(1))
+    found = re.search(rf"#define {macro} (\d+)", HEADER)
+    assert found is not None, macro
+    return int(found.group(1))
 
 
 def example(row: dict[str, str]) -> list[float | int] | None:
@@ -100,7 +102,10 @@ def forms() -> list[str]:
             floats = [a if i in skip else float(a) for i, a in enumerate(whole)]
             wanted = outcome(partial(getattr(ff, name), *floats))
             result = outcome(partial(getattr(ff, name + "_i64"), *whole))
-            if wanted != result and not (isinstance(wanted, float) and same(wanted, result)):
+            close = isinstance(wanted, float) and isinstance(result, float)
+            if close and isinstance(wanted, float) and isinstance(result, float):
+                close = same(wanted, result)
+            if wanted != result and not close:
                 bad.append(f"{name}_i64: {result} is not {wanted}")
         for suffix, (value, tolerance) in got.items():
             if abs(value - plain) > tolerance * max(abs(plain), 1e-300):

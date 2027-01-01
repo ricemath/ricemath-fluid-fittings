@@ -24,7 +24,7 @@ else:
 from . import _forms
 from ._warning import NearLimitWarning
 
-_public.update(_forms.EXPORTS_FORMS)
+_public.update(vars(_forms)["EXPORTS_FORMS"])
 
 _public["NearLimitWarning"] = NearLimitWarning
 globals().update(_public)
