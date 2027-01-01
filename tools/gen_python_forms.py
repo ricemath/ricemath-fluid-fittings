@@ -118,7 +118,7 @@ def with_blocks(old: str, found: dict[str, tuple[list[str], list[str]]]) -> str:
     text = OLD_TAIL.sub("\n", OLD_HEAD.sub("", old)).rstrip("\n") + "\n"
     head, tail = block_texts(found)
     anchor = "from ._native import Detail\n"
-    return text.replace(anchor, head + anchor, 1) + tail
+    return text.replace(anchor, head + anchor, 1) + "\n" + tail
 
 
 def main(argv: list[str]) -> int:
