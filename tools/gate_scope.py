@@ -329,9 +329,9 @@ def self_test() -> int:
         if kept(files) != want
     ]
     errors.extend(check_shortening())
-    for lang in [*LANGUAGES, "rust", ""]:
-        langs = kept([LANGUAGES[lang][1][0] + "example"]) if lang in LANGUAGES else {lang} - {""}
-        short, left_out = shorten(text, langs or set())
+    for lang in (*LANGUAGES, "rust", ""):
+        langs = (kept([LANGUAGES[lang][1][0] + "example"]) or set()) if lang in LANGUAGES else {lang} - {""}
+        short, left_out = shorten(text, langs)
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
         if any(language(title) in langs for title in left_out):
