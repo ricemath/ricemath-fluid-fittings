@@ -1,0 +1,1 @@
+- Uncertainty propagation now scales overflowing variance sums, so exact inputs and large correlated uncertainties do not collapse to zero.
