@@ -56,6 +56,22 @@ func TestPropagateCorrelatedAndExact(t *testing.T) {
 	}
 }
 
+func TestStdOfOverflowDoesNotBecomeZero(t *testing.T) {
+	ordinary := stdOf([]float64{2, 1}, []float64{0, 3}, nil)
+	if ordinary != 3 {
+		t.Fatalf("ordinary: got %v want 3", ordinary)
+	}
+	exactHuge := stdOf([]float64{1e200, 1}, []float64{0, 1}, nil)
+	if exactHuge != 1 {
+		t.Fatalf("exact huge slope: got %v want 1", exactHuge)
+	}
+	corr := [][]float64{{1, -0.5}, {-0.5, 1}}
+	large := stdOf([]float64{1e200, 1e200}, []float64{1, 1}, corr)
+	if math.Abs(large/1e200-1) > 1e-15 {
+		t.Fatalf("correlated overflow: got %v want 1e200", large)
+	}
+}
+
 func TestPropagateRejectsBadCorrelation(t *testing.T) {
 	in := []Measured[float64]{{Value: 3, StdDev: 0.1}, {Value: 4, StdDev: 0.2}}
 	lim := []Limit{Free("a"), Free("b")}

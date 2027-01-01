@@ -261,14 +261,43 @@ is
    function Deviation_Of
      (G, U : Vector; Count : Positive; R : Correlation) return Real
    is
-      Var : Real := Zero;
+      Var   : Real := Zero;
+      Scale : Real := Zero;
    begin
       for I in 1 .. Count loop
          for J in 1 .. Count loop
-            Var := Var + G (I) * G (J) * U (I) * U (J) * R (I, J);
+            if U (I) /= Zero and then U (J) /= Zero and then R (I, J) /= Zero
+            then
+               Var := Var + G (I) * G (J) * U (I) * U (J) * R (I, J);
+            end if;
          end loop;
       end loop;
-      return (if Var > Zero then Sqrt (Var) else Zero);
+      if Is_Finite (Var) then
+         return (if Var > Zero then Sqrt (Var) else Zero);
+      end if;
+      for I in 1 .. Count loop
+         Scale := Real'Max (Scale, abs (G (I) * U (I)));
+      end loop;
+      if not Is_Finite (Scale) or else Scale = Zero then
+         return N.Sqrt (-One);
+      end if;
+      Var := Zero;
+      for I in 1 .. Count loop
+         for J in 1 .. Count loop
+            if U (I) /= Zero and then U (J) /= Zero and then R (I, J) /= Zero
+            then
+               Var :=
+                 Var
+                 + (G (I) * U (I) / Scale)
+                   * (G (J) * U (J) / Scale)
+                   * R (I, J);
+            end if;
+         end loop;
+      end loop;
+      if not Is_Finite (Var) then
+         return N.Sqrt (-One);
+      end if;
+      return Scale * (if Var > Zero then Sqrt (Var) else Zero);
    end Deviation_Of;
 
    Slope_Reason : constant String := "the slope is not finite";
@@ -285,12 +314,23 @@ is
    is
       Pre  : constant Call_Result := Pre_Check (U, Lim, Count, R);
       Mark : Note;
+      Dev  : Real;
    begin
       if not Pre.Success then
          return Pre;
       elsif not Plain.Success then
          return Failed (Plain.Fault);
       elsif not Finite (F) then
+         declare
+            Gone : Output;
+         begin
+            Gone.Why (1 .. Slope_Reason'Length) := Slope_Reason;
+            Gone.Why_Len := Slope_Reason'Length;
+            return (True, No_Value, 0, 0, Gone, Count, Zeros);
+         end;
+      end if;
+      Dev := Deviation_Of (F.D, U, Count, R);
+      if not Is_Finite (Dev) then
          declare
             Gone : Output;
          begin
@@ -319,7 +359,7 @@ is
          0,
          (Available => True,
           Nominal   => Plain.Value,
-          Deviation => Deviation_Of (F.D, U, Count, R),
+          Deviation => Dev,
           Mark      => Mark,
           Why       => [others => ' '],
           Why_Len   => 0),

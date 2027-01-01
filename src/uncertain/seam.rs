@@ -41,17 +41,7 @@ enum Outcome {
 
 /// The standard deviation of the linear form with gradient `g`.
 fn std_of<const N: usize>(g: &[f64; N], u: &[f64; N], corr: Option<&[[f64; N]; N]>) -> f64 {
-    let mut var = 0.0;
-    for (i, (gi, ui)) in g.iter().zip(u).enumerate() {
-        for (j, (gj, uj)) in g.iter().zip(u).enumerate() {
-            let r = match corr {
-                Some(m) => m.get(i).and_then(|c| c.get(j)).copied().unwrap_or(0.0),
-                None => f64::from(u8::from(i == j)),
-            };
-            var += gi * gj * ui * uj * r;
-        }
-    }
-    libm::sqrt(var.max(0.0))
+    crate::uncertain::std_dev(g, u, corr)
 }
 
 fn scaled<const N: usize>(g: &[f64; N], f: f64) -> [f64; N] {

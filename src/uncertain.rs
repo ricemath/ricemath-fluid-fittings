@@ -173,6 +173,63 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
     Ok(())
 }
 
+/// Standard deviation of a linear form, retaining the ordinary finite evaluation order.
+fn std_dev<const N: usize>(g: &[f64; N], u: &[f64; N], corr: Option<&[[f64; N]; N]>) -> f64 {
+    let mut var = 0.0_f64;
+    for i in 0..N {
+        for j in 0..N {
+            let r = match corr {
+                Some(m) => m.get(i).and_then(|c| c.get(j)).copied().unwrap_or(0.0),
+                None => f64::from(u8::from(i == j)),
+            };
+            let gi = g.get(i).copied().unwrap_or(0.0);
+            let gj = g.get(j).copied().unwrap_or(0.0);
+            let ui = u.get(i).copied().unwrap_or(0.0);
+            let uj = u.get(j).copied().unwrap_or(0.0);
+            if ui == 0.0 || uj == 0.0 || r == 0.0 {
+                continue;
+            }
+            var += gi * gj * ui * uj * r;
+        }
+    }
+    if var.is_finite() {
+        return libm::sqrt(var.max(0.0));
+    }
+    let mut m = 0.0_f64;
+    for i in 0..N {
+        let product = g.get(i).copied().unwrap_or(0.0) * u.get(i).copied().unwrap_or(0.0);
+        m = m.max(product.abs());
+    }
+    if !m.is_finite() || m == 0.0 {
+        return f64::NAN;
+    }
+    let mut scaled_var = 0.0_f64;
+    for i in 0..N {
+        for j in 0..N {
+            let r = match corr {
+                Some(matrix) => matrix
+                    .get(i)
+                    .and_then(|row| row.get(j))
+                    .copied()
+                    .unwrap_or(0.0),
+                None => f64::from(u8::from(i == j)),
+            };
+            let ui = u.get(i).copied().unwrap_or(0.0);
+            let uj = u.get(j).copied().unwrap_or(0.0);
+            if ui == 0.0 || uj == 0.0 || r == 0.0 {
+                continue;
+            }
+            let gi = g.get(i).copied().unwrap_or(0.0);
+            let gj = g.get(j).copied().unwrap_or(0.0);
+            scaled_var += (gi * ui / m) * (gj * uj / m) * r;
+        }
+    }
+    if !scaled_var.is_finite() {
+        return f64::NAN;
+    }
+    m * libm::sqrt(scaled_var.max(0.0))
+}
+
 /// The shared tail of every `_propagate` function.
 ///
 /// `plain` is the result of the plain call on the nominal values (it fixes the bits of the
@@ -203,21 +260,7 @@ pub(crate) fn finish<T: Float, const N: usize>(
         *dst = v.to_f64();
     }
     let g = grad(&x);
-    let mut var = 0.0_f64;
-    for i in 0..N {
-        for j in 0..N {
-            let r = match corr {
-                Some(m) => m.get(i).and_then(|c| c.get(j)).copied().unwrap_or(0.0),
-                None => f64::from(u8::from(i == j)),
-            };
-            let gi = g.get(i).copied().unwrap_or(0.0);
-            let gj = g.get(j).copied().unwrap_or(0.0);
-            let ui = u.get(i).copied().unwrap_or(0.0);
-            let uj = u.get(j).copied().unwrap_or(0.0);
-            var += gi * gj * ui * uj * r;
-        }
-    }
-    let sd = libm::sqrt(var.max(0.0));
+    let sd = std_dev(&g, &u, corr);
     if !sd.is_finite() || g.iter().any(|d| !d.is_finite()) {
         return Err(UncertainError::Unavailable(Unavailable {
             reason: "the slope is not finite",
@@ -259,4 +302,20 @@ pub(crate) fn split<T: Float, const N: usize>(m: &[Measured<T>; N]) -> ([T; N], 
         *b = x.std_dev();
     }
     (v, s)
+}
+
+#[cfg(test)]
+mod overflow_tests {
+    use super::std_dev;
+
+    #[test]
+    fn overflow_does_not_turn_uncertainty_into_zero() {
+        let ordinary = std_dev(&[2.0, 1.0], &[0.0, 3.0], None);
+        assert_eq!(ordinary, 3.0);
+        let exact_huge_slope = std_dev(&[1e200, 1.0], &[0.0, 1.0], None);
+        assert_eq!(exact_huge_slope, 1.0);
+        let corr = [[1.0, -0.5], [-0.5, 1.0]];
+        let large_correlated = std_dev(&[1e200, 1e200], &[1.0, 1.0], Some(&corr));
+        assert!((large_correlated / 1e200 - 1.0).abs() < 1e-15);
+    }
 }
