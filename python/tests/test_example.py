@@ -1,6 +1,7 @@
 """The Python example prints the documented block, and that block is the C example block."""
 
 import asyncio
+import csv
 import re
 import sys
 from pathlib import Path
@@ -55,8 +56,18 @@ def test_document_block_equals_c_block() -> None:
 
 
 def test_api_table_names_every_public_name() -> None:
-    """Given __all__, when the API table is read, then every name appears in it."""
+    """Given __all__, when the API table is read, then each name or declared form is there."""
     text = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     table = text.split("## API", 1)[1].split("\n## ", 1)[0]
-    missing = [name for name in ff.__all__ if f"`{name}`" not in table]
+    documented = set(re.findall(r"`(\w+)`", table))
+    lines = (ROOT / "docs/number-forms.tsv").read_text(encoding="utf-8").splitlines()
+    for row in csv.DictReader(lines, delimiter="\t"):
+        for column, suffix in (("ratio", "_ratio"), ("integer", "_i64")):
+            if (
+                row[column] != "-"
+                and row["function"] in documented
+                and f"name{suffix}" in documented
+            ):
+                documented.add(row["function"] + suffix)
+    missing = sorted(set(ff.__all__) - documented)
     assert not missing, f"Names missing from the API table: {missing}"

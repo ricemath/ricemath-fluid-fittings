@@ -1476,7 +1476,7 @@ fn d5_d6_binding_evidence_is_reproducible() {
 }
 
 const PYTHON_BINDINGS: &str = r#"
-import ast, ctypes as c, importlib, os, pathlib, re, struct, subprocess, sys, tempfile, unittest
+import ast, csv, ctypes as c, importlib, os, pathlib, re, struct, subprocess, sys, tempfile, unittest
 checks = unittest.TestCase()
 sys.path.insert(0, str(pathlib.Path("tools").resolve()))
 import check_fixtures, check_specs, gen_capi
@@ -1530,6 +1530,12 @@ suffix = '_f32' if precision == 'f32' else ''
 scalar = c.c_float if suffix else c.c_double
 bits = lambda v: struct.pack('>d', v).hex()
 expected = {name + s for name in api for s in ('', '_f32')}
+# Number forms extend the Python surface only when the public table declares them.
+for form in csv.DictReader(read('docs/number-forms.tsv').splitlines(), delimiter='\t'):
+    if form['function'] in api:
+        for column, ending in (('ratio', '_ratio'), ('integer', '_i64')):
+            if form[column] != '-':
+                expected.add(form['function'] + ending)
 errors = {'FluidFittingsError', 'InvalidInputError', 'NoValueError', 'NoConvergenceError',
           'NullPointerError', 'PanicError', 'UnknownError', 'LibraryNotFoundError',
           'NearLimitWarning'}

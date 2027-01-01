@@ -1,0 +1,3 @@
+- Python package: `name_ratio` and `name_i64` forms for the scalar functions, written by `tools/gen_python_forms.py` from `docs/number-forms.tsv`; the plain and `_f32` functions do not change.
+- Python number-form inventory and documentation checks now include the declared ratio and integer forms, including generated stub exports.
+- Python number forms load the C backend when called, preserve ctypes-free PyO3 imports, and raise the selected backend's errors; the gate runs their coverage and numeric edge tests.

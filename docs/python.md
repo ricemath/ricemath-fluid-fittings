@@ -68,6 +68,16 @@ Each function takes floats and returns a float. Selector arguments (`meter`, `ta
 Each function has an `_f32` form that calls the single-precision C function and returns the result as a float.
 A nonzero C status raises an exception; nothing is returned in that case.
 
+Scalar functions with real parameters also have these forms. Replace `name` with a base name
+in the table below; `entrance_sharp` and `exit_normal` have no real parameters and no such forms.
+The available forms are recorded in [number-forms.tsv](number-forms.tsv).
+See [Number types](../python/README.md#number-types) for examples and input limits.
+
+| Python name pattern | Arguments | Result |
+|---|---|---|
+| `name_ratio` | `int`, `fractions.Fraction` or `float`; all `numpy.float32` inputs use single precision | `float` |
+| `name_i64` | `int` values that fit the checked integer range | `float` |
+
 The C column names the f64 entry point; append `_f32` for the f32 entry point.
 
 | Python name | f32 name | C function (f64 and f32) |

@@ -51,7 +51,7 @@ def run_code(code: str) -> str:
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             cwd=PYTHON.parent,
-            env={**os.environ, "PYTHONPATH": str(PYTHON)},
+            env=os.environ | {"PYTHONPATH": str(PYTHON)},
         )
         try:
             stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=20.0)

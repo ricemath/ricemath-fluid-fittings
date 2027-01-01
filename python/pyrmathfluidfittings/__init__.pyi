@@ -1,5 +1,91 @@
 from typing import Protocol, TypeVar, overload
 
+from ._forms import bend_miter_i64 as bend_miter_i64
+from ._forms import bend_miter_ratio as bend_miter_ratio
+from ._forms import bend_rounded_i64 as bend_rounded_i64
+from ._forms import bend_rounded_ratio as bend_rounded_ratio
+from ._forms import change_k_basis_i64 as change_k_basis_i64
+from ._forms import change_k_basis_ratio as change_k_basis_ratio
+from ._forms import contraction_beveled_i64 as contraction_beveled_i64
+from ._forms import contraction_beveled_ratio as contraction_beveled_ratio
+from ._forms import contraction_conical_i64 as contraction_conical_i64
+from ._forms import contraction_conical_ratio as contraction_conical_ratio
+from ._forms import contraction_rounded_i64 as contraction_rounded_i64
+from ._forms import contraction_rounded_ratio as contraction_rounded_ratio
+from ._forms import contraction_sudden_i64 as contraction_sudden_i64
+from ._forms import contraction_sudden_ratio as contraction_sudden_ratio
+from ._forms import cv_to_k_i64 as cv_to_k_i64
+from ._forms import cv_to_k_ratio as cv_to_k_ratio
+from ._forms import cv_to_kv_i64 as cv_to_kv_i64
+from ._forms import cv_to_kv_ratio as cv_to_kv_ratio
+from ._forms import differential_pressure_i64 as differential_pressure_i64
+from ._forms import differential_pressure_ratio as differential_pressure_ratio
+from ._forms import diffuser_conical_i64 as diffuser_conical_i64
+from ._forms import diffuser_conical_ratio as diffuser_conical_ratio
+from ._forms import diffuser_curved_i64 as diffuser_curved_i64
+from ._forms import diffuser_curved_ratio as diffuser_curved_ratio
+from ._forms import diffuser_pipe_reducer_i64 as diffuser_pipe_reducer_i64
+from ._forms import diffuser_pipe_reducer_ratio as diffuser_pipe_reducer_ratio
+from ._forms import entrance_angled_i64 as entrance_angled_i64
+from ._forms import entrance_angled_ratio as entrance_angled_ratio
+from ._forms import entrance_beveled_i64 as entrance_beveled_i64
+from ._forms import entrance_beveled_orifice_i64 as entrance_beveled_orifice_i64
+from ._forms import entrance_beveled_orifice_ratio as entrance_beveled_orifice_ratio
+from ._forms import entrance_beveled_ratio as entrance_beveled_ratio
+from ._forms import entrance_distance_i64 as entrance_distance_i64
+from ._forms import entrance_distance_ratio as entrance_distance_ratio
+from ._forms import entrance_rounded_i64 as entrance_rounded_i64
+from ._forms import entrance_rounded_ratio as entrance_rounded_ratio
+from ._forms import expansion_sudden_i64 as expansion_sudden_i64
+from ._forms import expansion_sudden_ratio as expansion_sudden_ratio
+from ._forms import isa_1932_nozzle_coefficient_i64 as isa_1932_nozzle_coefficient_i64
+from ._forms import (
+    isa_1932_nozzle_coefficient_ratio as isa_1932_nozzle_coefficient_ratio,
+)
+from ._forms import k_from_pressure_drop_i64 as k_from_pressure_drop_i64
+from ._forms import k_from_pressure_drop_ratio as k_from_pressure_drop_ratio
+from ._forms import k_to_cv_i64 as k_to_cv_i64
+from ._forms import k_to_cv_ratio as k_to_cv_ratio
+from ._forms import k_to_kv_i64 as k_to_kv_i64
+from ._forms import k_to_kv_ratio as k_to_kv_ratio
+from ._forms import kv_to_cv_i64 as kv_to_cv_i64
+from ._forms import kv_to_cv_ratio as kv_to_cv_ratio
+from ._forms import kv_to_k_i64 as kv_to_k_i64
+from ._forms import kv_to_k_ratio as kv_to_k_ratio
+from ._forms import (
+    long_radius_nozzle_coefficient_i64 as long_radius_nozzle_coefficient_i64,
+)
+from ._forms import (
+    long_radius_nozzle_coefficient_ratio as long_radius_nozzle_coefficient_ratio,
+)
+from ._forms import mass_flow_i64 as mass_flow_i64
+from ._forms import mass_flow_ratio as mass_flow_ratio
+from ._forms import nozzle_expansibility_i64 as nozzle_expansibility_i64
+from ._forms import nozzle_expansibility_ratio as nozzle_expansibility_ratio
+from ._forms import (
+    orifice_coefficient_from_loss_i64 as orifice_coefficient_from_loss_i64,
+)
+from ._forms import (
+    orifice_coefficient_from_loss_ratio as orifice_coefficient_from_loss_ratio,
+)
+from ._forms import orifice_coefficient_i64 as orifice_coefficient_i64
+from ._forms import orifice_coefficient_ratio as orifice_coefficient_ratio
+from ._forms import orifice_expansibility_i64 as orifice_expansibility_i64
+from ._forms import orifice_expansibility_ratio as orifice_expansibility_ratio
+from ._forms import orifice_loss_coefficient_i64 as orifice_loss_coefficient_i64
+from ._forms import orifice_loss_coefficient_ratio as orifice_loss_coefficient_ratio
+from ._forms import orifice_pressure_loss_i64 as orifice_pressure_loss_i64
+from ._forms import orifice_pressure_loss_ratio as orifice_pressure_loss_ratio
+from ._forms import (
+    orifice_quarter_circle_coefficient_i64 as orifice_quarter_circle_coefficient_i64,
+)
+from ._forms import (
+    orifice_quarter_circle_coefficient_ratio as orifice_quarter_circle_coefficient_ratio,
+)
+from ._forms import pressure_drop_i64 as pressure_drop_i64
+from ._forms import pressure_drop_ratio as pressure_drop_ratio
+from ._forms import venturi_nozzle_coefficient_i64 as venturi_nozzle_coefficient_i64
+from ._forms import venturi_nozzle_coefficient_ratio as venturi_nozzle_coefficient_ratio
 from ._native import Detail
 
 class _Uncertain(Protocol):
@@ -507,3 +593,78 @@ def cv_to_k(cv: float | _U, d: float | _U) -> float | _U: ...
 def cv_to_k_f32(cv: float, d: float) -> float: ...
 @overload
 def cv_to_k_f32(cv: float | _U, d: float | _U) -> float | _U: ...
+
+__all__ += [
+    "bend_miter_i64",
+    "bend_miter_ratio",
+    "bend_rounded_i64",
+    "bend_rounded_ratio",
+    "change_k_basis_i64",
+    "change_k_basis_ratio",
+    "contraction_beveled_i64",
+    "contraction_beveled_ratio",
+    "contraction_conical_i64",
+    "contraction_conical_ratio",
+    "contraction_rounded_i64",
+    "contraction_rounded_ratio",
+    "contraction_sudden_i64",
+    "contraction_sudden_ratio",
+    "cv_to_k_i64",
+    "cv_to_k_ratio",
+    "cv_to_kv_i64",
+    "cv_to_kv_ratio",
+    "differential_pressure_i64",
+    "differential_pressure_ratio",
+    "diffuser_conical_i64",
+    "diffuser_conical_ratio",
+    "diffuser_curved_i64",
+    "diffuser_curved_ratio",
+    "diffuser_pipe_reducer_i64",
+    "diffuser_pipe_reducer_ratio",
+    "entrance_angled_i64",
+    "entrance_angled_ratio",
+    "entrance_beveled_i64",
+    "entrance_beveled_orifice_i64",
+    "entrance_beveled_orifice_ratio",
+    "entrance_beveled_ratio",
+    "entrance_distance_i64",
+    "entrance_distance_ratio",
+    "entrance_rounded_i64",
+    "entrance_rounded_ratio",
+    "expansion_sudden_i64",
+    "expansion_sudden_ratio",
+    "isa_1932_nozzle_coefficient_i64",
+    "isa_1932_nozzle_coefficient_ratio",
+    "k_from_pressure_drop_i64",
+    "k_from_pressure_drop_ratio",
+    "k_to_cv_i64",
+    "k_to_cv_ratio",
+    "k_to_kv_i64",
+    "k_to_kv_ratio",
+    "kv_to_cv_i64",
+    "kv_to_cv_ratio",
+    "kv_to_k_i64",
+    "kv_to_k_ratio",
+    "long_radius_nozzle_coefficient_i64",
+    "long_radius_nozzle_coefficient_ratio",
+    "mass_flow_i64",
+    "mass_flow_ratio",
+    "nozzle_expansibility_i64",
+    "nozzle_expansibility_ratio",
+    "orifice_coefficient_from_loss_i64",
+    "orifice_coefficient_from_loss_ratio",
+    "orifice_coefficient_i64",
+    "orifice_coefficient_ratio",
+    "orifice_expansibility_i64",
+    "orifice_expansibility_ratio",
+    "orifice_loss_coefficient_i64",
+    "orifice_loss_coefficient_ratio",
+    "orifice_pressure_loss_i64",
+    "orifice_pressure_loss_ratio",
+    "orifice_quarter_circle_coefficient_i64",
+    "orifice_quarter_circle_coefficient_ratio",
+    "pressure_drop_i64",
+    "pressure_drop_ratio",
+    "venturi_nozzle_coefficient_i64",
+    "venturi_nozzle_coefficient_ratio",
+]
