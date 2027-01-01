@@ -77,6 +77,17 @@ func checkSemidefinite(r [][]float64, n int) error {
 	return nil
 }
 
+// correlationAt returns the pair correlation, using identity when corr is nil.
+func correlationAt(corr [][]float64, i, j int) float64 {
+	if corr != nil {
+		return corr[i][j]
+	}
+	if i == j {
+		return 1
+	}
+	return 0
+}
+
 // stdOf is the standard deviation of the linear form with gradient g:
 // variance = sum over i and j of g[i] g[j] u[i] u[j] r[i][j]. A nil corr is
 // the identity matrix. An input with u = 0 (exact) contributes nothing.
@@ -84,17 +95,34 @@ func stdOf(g, u []float64, corr [][]float64) float64 {
 	v := 0.0
 	for i := range g {
 		for j := range g {
-			r := 0.0
-			switch {
-			case corr != nil:
-				r = corr[i][j]
-			case i == j:
-				r = 1
+			r := correlationAt(corr, i, j)
+			if u[i] == 0 || u[j] == 0 || r == 0 {
+				continue
 			}
 			v += g[i] * g[j] * u[i] * u[j] * r
 		}
 	}
-	return math.Sqrt(math.Max(v, 0))
+	if !math.IsNaN(v) && !math.IsInf(v, 0) {
+		return math.Sqrt(math.Max(v, 0))
+	}
+	m := 0.0
+	for i := range g {
+		m = math.Max(m, math.Abs(g[i]*u[i]))
+	}
+	if math.IsNaN(m) || math.IsInf(m, 0) || m == 0 {
+		return math.NaN()
+	}
+	scaled := 0.0
+	for i := range g {
+		for j := range g {
+			r := correlationAt(corr, i, j)
+			if u[i] == 0 || u[j] == 0 || r == 0 {
+				continue
+			}
+			scaled += (g[i] * u[i] / m) * (g[j] * u[j] / m) * r
+		}
+	}
+	return m * math.Sqrt(math.Max(scaled, 0))
 }
 
 func allFinite(v []float64) bool {
