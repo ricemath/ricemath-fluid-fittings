@@ -30,5 +30,19 @@ and fails when a function has neither a reason here nor a line in that list.
 | perl | *_i64 | the forms of this language come with its own task |
 | r | *_ratio | the forms of this language come with its own task |
 | r | *_i64 | the forms of this language come with its own task |
-| wasm | *_ratio | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
+| wasm | cv_to_kv_ratio | withdrawn functions cannot receive new forms |
+| wasm | cv_to_kv_i64 | withdrawn functions cannot receive new forms |
+| wasm | kv_to_cv_ratio | withdrawn functions cannot receive new forms |
+| wasm | kv_to_cv_i64 | withdrawn functions cannot receive new forms |
+| wasm | k_to_kv_ratio | withdrawn functions cannot receive new forms |
+| wasm | k_to_kv_i64 | withdrawn functions cannot receive new forms |
+| wasm | kv_to_k_ratio | withdrawn functions cannot receive new forms |
+| wasm | kv_to_k_i64 | withdrawn functions cannot receive new forms |
+| wasm | isa_1932_nozzle_coefficient_ratio | withdrawn functions cannot receive new forms |
+| wasm | isa_1932_nozzle_coefficient_i64 | withdrawn functions cannot receive new forms |
+| wasm | long_radius_nozzle_coefficient_ratio | withdrawn functions cannot receive new forms |
+| wasm | long_radius_nozzle_coefficient_i64 | withdrawn functions cannot receive new forms |
+| wasm | venturi_nozzle_coefficient_ratio | withdrawn functions cannot receive new forms |
+| wasm | venturi_nozzle_coefficient_i64 | withdrawn functions cannot receive new forms |
+| wasm | orifice_quarter_circle_coefficient_ratio | withdrawn functions cannot receive new forms |
+| wasm | orifice_quarter_circle_coefficient_i64 | withdrawn functions cannot receive new forms |

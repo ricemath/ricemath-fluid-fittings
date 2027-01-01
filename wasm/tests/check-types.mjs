@@ -37,13 +37,17 @@ missing(dtsNames, runtime, 'fluid-fittings.d.ts', 'fluid-fittings.js');
 
 const { load } = await import(new URL('fluid-fittings.js', here));
 const m = await load(await readFile(wasmPath));
-const block = /^export interface Functions \{\n([\s\S]*?)^\}/m.exec(dts);
+const block = /^export interface Functions(?: extends NumberForms)? \{\n([\s\S]*?)^\}/m.exec(dts);
 if (!block) problems.push('fluid-fittings.d.ts has no interface Functions');
-const declared = new Set([...(block?.[1] ?? '').matchAll(/^ {2}(\w+)\(/gm)].map((x) => x[1]));
+const forms = await readFile(new URL('number-forms.d.ts', here), 'utf8');
+const declared = new Set([...((block?.[1] ?? '') + forms).matchAll(/^ {2}(\w+)\(/gm)].map((x) => x[1]));
 const members = new Set(Object.keys(m.f64).filter((k) => k !== 'call'));
 missing(members, declared, 'f64 of the module', 'Functions');
 missing(declared, members, 'Functions', 'f64 of the module');
-if (declared.size !== m.functionNames.length) {
+const singleMembers = new Set(Object.keys(m.f32).filter((k) => k !== 'call'));
+missing(declared, singleMembers, 'Functions', 'f32 of the module');
+missing(singleMembers, declared, 'f32 of the module', 'Functions');
+if ([...declared].filter((name) => !/(F32|Ratio|I64)$/.test(name)).length !== m.functionNames.length) {
   problems.push(`Functions has ${declared.size} members, the module ${m.functionNames.length} functions`);
 }
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
@@ -61,5 +65,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log(
-  `types check: ${sorted(runtime).length} value exports, ${declared.size} members of Functions equal the module`,
+  `types check: ${sorted(runtime).length} value exports, ${declared.size} declared members match both precision objects`,
 );
