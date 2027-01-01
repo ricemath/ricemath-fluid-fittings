@@ -105,7 +105,8 @@ def block_texts(found: dict[str, tuple[list[str], list[str]]]) -> tuple[str, str
     head = []
     for n in names:
         one = f"from ._forms import {n} as {n}"
-        head.append(one if len(one) <= IMPORT_LINE else f"from ._forms import (\n    {n} as {n},\n)")
+        wrapped = f"from ._forms import (\n    {n} as {n},\n)"
+        head.append(one if len(one) <= IMPORT_LINE else wrapped)
     tail = ["__all__ += [", *[f'    "{n}",' for n in names], "]"]
     return "\n".join(head) + "\n", "\n".join(tail) + "\n"
 
