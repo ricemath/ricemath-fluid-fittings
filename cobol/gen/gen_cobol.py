@@ -18,6 +18,8 @@ def parse() -> list[tuple[str, list[tuple[str, str]]]]:
     out = []
     for m in re.finditer(r"^int32_t rm_fluidfittings_(\w+)\(([^)]*)\);", text, re.MULTILINE):
         name, args = m.group(1), [a.strip() for a in m.group(2).split(",")]
+        if m.group(1).endswith(("_ratio", "_i64")):
+            continue  # the forms of this language come with its own task
         if not args[-1].endswith("rm_fluidfittings_error_detail *detail"):
             continue
         ins = []
