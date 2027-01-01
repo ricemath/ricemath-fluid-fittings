@@ -265,8 +265,7 @@ def generate(source: str) -> str:
     if struct is None:
         message = "missing repr(C) RmFluidfittingsErrorDetail"
         raise ValueError(message)
-    lines.append(RATIO_TYPE.rstrip("\n"))
-    lines.append("typedef struct rm_fluidfittings_error_detail {")
+    lines.extend((RATIO_TYPE.rstrip("\n"), "typedef struct rm_fluidfittings_error_detail {"))
     for docs, name, rust in re.findall(r"/// ([^\n]+)\n\s*pub (\w+): ([^\n]+),", struct[1]):
         lines.append(f"    {declaration(name, rust)}; /* {docs} */")
     lines += ["} rm_fluidfittings_error_detail;", *exports(source),
