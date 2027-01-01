@@ -83,7 +83,9 @@ def test_surface_and_version() -> None:
         for node in tree.body
         if (
             isinstance(node, ast.Assign)
-            and any(isinstance(target, ast.Name) and target.id == "__all__" for target in node.targets)
+            and any(
+                isinstance(target, ast.Name) and target.id == "__all__" for target in node.targets
+            )
         )
         or (
             isinstance(node, ast.AugAssign)
