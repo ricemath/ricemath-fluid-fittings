@@ -5,13 +5,11 @@ taken as a ratio, so a denominator of 0 reaches the library). `name_i64` takes `
 """
 
 import ctypes as ct
+import importlib
 from collections.abc import Callable, Sequence
 from fractions import Fraction
 
-from ._errors import check
 from ._forms_table import INTEGER, RATIO
-from ._functions import EXPORTS
-from ._native import LIB, Detail
 
 SELECTORS = {"meter", "taps"}
 EXACT_LIMIT = 1 << 53
@@ -64,8 +62,15 @@ def _exact_float(value: int) -> float:
 
 def _run(native: Callable[..., int], converted: Sequence[object]) -> float:
     """Call a native function with an output and a detail and check the status."""
-    out, detail = ct.c_double(), Detail()
-    check(native(*converted, ct.byref(out), ct.byref(detail)), detail)
+    pyo3 = importlib.import_module(__package__)._pyo3
+    native_types = importlib.import_module("._native", __package__)
+    out, detail = ct.c_double(), native_types.Detail()
+    status = native(*converted, ct.byref(out), ct.byref(detail))
+    if pyo3 is not None:
+        if status:
+            pyo3.raise_status(status, detail.field.decode(), detail.reason.decode())
+    else:
+        importlib.import_module("._errors", __package__).check(status, detail)
     return out.value
 
 
@@ -73,20 +78,21 @@ def _bind(
     name: str, suffix: str, names: list[str], kind: type[ct.Structure] | type
 ) -> Callable[..., int]:
     """Set the prototype of a native function and return it."""
-    native = getattr(LIB, f"rm_fluidfittings_{name}_{suffix}")
+    native_types = importlib.import_module("._native", __package__)
+    native = getattr(native_types.LIB, f"rm_fluidfittings_{name}_{suffix}")
     native.restype = ct.c_int32
     types = [ct.c_int32 if n in SELECTORS else kind for n in names]
-    native.argtypes = [*types, ct.POINTER(ct.c_double), ct.POINTER(Detail)]
+    native.argtypes = [*types, ct.POINTER(ct.c_double), ct.POINTER(native_types.Detail)]
     return native
 
 
 def _ratio(name: str, arguments: str) -> Callable[..., float]:
     """Build `name_ratio`."""
     names = arguments.split()
-    native = _bind(name, "ratio", names, Ratio)
-    plain, single = EXPORTS[name], EXPORTS[name + "_f32"]
 
     def function(*args: object) -> float:
+        public = importlib.import_module(__package__)._public
+        plain, single = public[name], public[name + "_f32"]
         if len(args) != len(names):
             msg = f"{name}_ratio takes {len(names)} arguments, {len(args)} given"
             raise TypeError(msg)
@@ -105,7 +111,7 @@ def _ratio(name: str, arguments: str) -> Callable[..., float]:
             _selector(a) if n in SELECTORS else Ratio(*_pair(a))
             for a, n in zip(args, names, strict=True)
         ]
-        return _run(native, converted)
+        return _run(_bind(name, "ratio", names, Ratio), converted)
 
     return _named(function, f"{name}_ratio", names, "int | Fraction | float")
 
@@ -127,7 +133,6 @@ def _exact_float_or_float(value: object) -> float:
 def _integer(name: str, arguments: str) -> Callable[..., float]:
     """Build `name_i64`."""
     names = arguments.split()
-    native = _bind(name, "i64", names, ct.c_int64)
 
     def function(*args: int) -> float:
         if len(args) != len(names):
@@ -140,7 +145,7 @@ def _integer(name: str, arguments: str) -> Callable[..., float]:
         if any(not -INT64 <= a < INT64 for a in args):
             msg = "an argument does not fit in 64 bits"
             raise ValueError(msg)
-        return _run(native, list(args))
+        return _run(_bind(name, "i64", names, ct.c_int64), list(args))
 
     return _named(function, f"{name}_i64", names, "int")
 
