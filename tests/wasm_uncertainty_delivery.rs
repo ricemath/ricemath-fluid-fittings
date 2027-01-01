@@ -61,7 +61,9 @@ fn numeric_path_checks_for_records_only_after_a_nonnumber() {
         .expect("plain call");
     assert!(plain > 0);
     // The record test is a function used only by `measured`, never by `call`.
-    let call = JS.find("const call = (name, args, target = callExport) => {").expect("call");
+    let call = JS
+        .find("const call = (name, args, target = callExport) => {")
+        .expect("call");
     let call_end = JS[call..]
         .find("The call with measured inputs")
         .expect("measured");
