@@ -50,7 +50,8 @@ NEEDS = {
 }
 # Slow steps that a change of languages only does not need.
 CORE = re.compile(
-    r"(cargo (test|clippy|doc)|SIMD|no_std|ARM64|Microcontroller|(crate|crates\.io) package)\b"
+    r"(cargo (test|clippy|doc)|SIMD|MSRV|validation report|no_std|ARM64|Microcontroller|"
+    r"(crate|crates\.io) package)\b"
 )
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
@@ -73,7 +74,7 @@ def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
     if name.startswith(NEUTRAL) or name in TEXT_FILES:
         return ""
-    if name.startswith("tests/"):
+    if name.startswith("tests/") or name == "docs/validation-report.json":
         return "rust"
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
@@ -256,7 +257,10 @@ printf '\\nGATE GREEN\\n'
         (["php/a.php"], {"PHP package tests", "C library: release build"}),
         (["tests/example.rs"], {"cargo test"}),
         (["README.md"], set()),
-        (["excel/functions.ts"], {"Excel: tests", "WebAssembly: build", "C library: release build"}),
+        (
+            ["excel/functions.ts"],
+            {"Excel: tests", "WebAssembly: build", "C library: release build"},
+        ),
         (["go/example.go"], {"Go: tests"}),
     ):
         short, _ = shorten(script, kept(files) or set())
@@ -264,12 +268,12 @@ printf '\\nGATE GREEN\\n'
         if titles != expected | {"repository check", "Python lint v1"}:
             errors.append(f"{files}: wrong generated steps: {sorted(titles)}")
     # A removed step that defines a value or fills a folder needed later must stay.
-    prerequisite = '''step "Go: build"
+    prerequisite = """step "Go: build"
 RESULT=ok
 mkdir -p target/shared
 step "PHP: tests"
 echo "$RESULT" target/shared/example
-'''
+"""
     _, removed = shorten(prerequisite, {"php"})
     if removed:
         errors.append("a shared setup prerequisite was removed")
@@ -303,6 +307,8 @@ def self_test() -> int:
             (["tools/lint/shared.toml"], None),
             (["docs/c-api.md"], None),
             (["docs/wasm.md"], {"wasm"}),
+            (["docs/validation-report.json"], {"rust"}),
+            (["tests/example.rs", "php/a.php"], {"rust", "php"}),
             (["tools/lint/ruff.toml"], None),
             (["AGENTS.md", "README.md", "docs/guide/example.md"], set()),
             (["php/a.php", "AGENTS.md", "README.md", "docs/new-page.md"], {"php"}),
@@ -322,6 +328,14 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+        if REPOSITORY & set(left_out):
+            errors.append(f"{lang}: a repository check is left out")
+        if lang in {"rust", ""} and any(
+            language(title) and title not in REPOSITORY for title, _ in sections(short)
+        ):
+            errors.append(f"{lang}: an unrelated binding step remains")
+        if lang == "rust" and "cargo test" in left_out:
+            errors.append("tests-only: cargo test is left out")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
