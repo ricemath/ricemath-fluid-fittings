@@ -1718,3 +1718,67 @@ fn d3_16_d3_19_iteration_count_has_no_public_observable() {
         assert!(r.contains("100 steps"), "{r}");
     }
 }
+
+// Given historical findings, when the current disposition is read, then every gap has evidence or a reason.
+#[test]
+fn open_findings_have_current_dispositions() {
+    let followups = include_str!("../docs/sverif/followups.md");
+    let ledger = followups
+        .split("## Current finding dispositions")
+        .nth(1)
+        .expect("current dispositions must supersede historical task proposals");
+    for id in [
+        "F1", "F2-X", "F2-ITER", "F3", "F4", "F5", "D1.13", "D5", "D7.8", "D7.9",
+    ] {
+        let prefix = format!("| {id} |");
+        let row = ledger
+            .lines()
+            .find(|line| line.starts_with(&prefix))
+            .unwrap_or_else(|| panic!("missing disposition: {id}"));
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        assert_eq!(cells.len(), 6, "{id}");
+        assert!(matches!(cells[2], "repaired" | "cannot close here"), "{id}");
+        assert!(!cells[3].is_empty() && !cells[4].is_empty(), "{id}");
+    }
+    for id in ["D1.6", "D2.1", "D2.2", "D2.3 to D2.15", "D7.10", "D3.16", "D3.19"] {
+        assert!(ledger.contains(id), "unaccounted statement: {id}");
+    }
+    let report = include_str!("../docs/sverif/report.md");
+    let current = report
+        .split("## Current repair record")
+        .nth(1)
+        .unwrap()
+        .split("## Historical verification record")
+        .next()
+        .unwrap();
+    assert!(current.contains("docs/sverif/followups.md"));
+    assert!(current.contains("does not assign a grade"));
+    assert!(current.contains("0 ignored"));
+    assert!(!include_str!("sverif.rs").lines().any(|line| {
+        line.trim_start().starts_with("#[ignore")
+    }));
+}
+
+// Given unavailable observations, when limits are documented, then the reason and supported evidence are explicit.
+#[test]
+fn verification_limits_respect_withdrawals_and_missing_tools() {
+    let followups = include_str!("../docs/sverif/followups.md");
+    let ledger = followups.split("## Current finding dispositions").nth(1).unwrap();
+    for phrase in [
+        "ModuleNotFoundError",
+        "docs/withdrawn.txt",
+        "NoConvergence",
+        "no iteration count",
+        "coverage measurement",
+        "mutation rerun",
+        "factory",
+        "d3_16_d3_19_iteration_count_has_no_public_observable",
+    ] {
+        assert!(ledger.contains(phrase), "missing limit evidence: {phrase}");
+    }
+    let dod = include_str!("../docs/sverif/dod.md");
+    let scope = dod.split("## Current verification scope").nth(1).unwrap();
+    assert!(scope.contains("docs/withdrawn.txt"));
+    assert!(scope.contains("must not be regenerated or tested for numerical values"));
+    assert!(scope.contains("historical"));
+}
