@@ -207,10 +207,25 @@ def self_test() -> int:
         f"{files}: wrong languages"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["CHANGELOG.md"], set()),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/gate_scope.rs"], {"rust"}),
+            (["tests/fixtures/example.csv"], {"rust"}),
+            (["src/lib.rs"], None),
+            (["capi/src/lib.rs"], None),
+            (["unknown.file"], None),
+            (["tools/gate.d/20-php.sh"], {"php"}),
+            (["tools/gate.d/20-shared.sh"], None),
+            (["tools/language_gaps/php.txt"], {"php"}),
+            (["tools/lint/php.toml"], {"php"}),
+            (["tools/lint/ruff.toml"], None),
+            (["AGENTS.md", "README.md", "docs/guide/example.md"], set()),
+            (["php/a.php", "AGENTS.md", "README.md", "docs/new-page.md"], {"php"}),
+            (["excel/functions.ts"], {"excel", "wasm"}),
+            (["vb/a.vb"], {"vb", "csharp"}),
+            (["kotlin/a.kt"], {"kotlin", "java"}),
         )
         if kept(files) != want
     ]
